@@ -132,7 +132,7 @@ suite("An Org is a container whose units follow their definitions (built server,
     await fsp.writeFile(path.join(root, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     await fsp.access(path.join(serverDir, "dist", "app.js"));
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? "", HOME: path.join(root, "home"), TMPDIR: process.env.TMPDIR ?? os.tmpdir(),
-      USER: process.env.USER ?? "tester", DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, ANTIGRAVITY_CLI_COMMAND: cli,
+      USER: process.env.USER ?? "tester", ANTIGRAVITY_CLI_COMMAND: cli,
       AGY_FAKE_CASE: "linked_skills", LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
     child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });

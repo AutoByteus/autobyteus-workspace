@@ -40,6 +40,7 @@ Part 6 and the stored state are AutoByteus-internal and change with the app.
 | `offeredOn` | `desktop-node` (only the desktop app's own node, used by every window) or `every-node` |
 | `platforms` | `<os>-<cpu>` values it supports (`process.platform`-`process.arch`); elsewhere "Not available on this computer" |
 | `translations` | optional; the card's name and description per app language |
+| `provides` | optional (added for autobyteus-661): a role the node itself uses, today only `"private-network"` (the AutoByteus Network program). At most one extension that is on provides a role on a node. An unknown value reads as no role |
 
 ### 2. The package
 
@@ -69,9 +70,16 @@ export default {
   stop(ctx: Context): Promise<void>,             // turned off, updated, removed, or the node stops
   actions: { [name: string]: (ctx: Context, input: { json: unknown; bytes: Uint8Array | null }) => Promise<unknown> },
 }
-type Context = { dir: string; platform: string; log(line: string): void };
+type Context = { dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext };
 type InstallContext = Context & { progress(p: { message: string; percent: number | null }): void };
+type PrivateNetworkContext = { callerSocketPath: string | null; nodePort: number | null };
 ```
+
+`ctx.privateNetwork` (optional, autobyteus-661) is given only to the extension with `provides: "private-network"`:
+where its program hands each private-network connection to the node (a Unix socket, on Windows a named pipe new at
+every start) and the node's port; `null` until the node listens. The provider's actions are its role: `status`,
+`machines`, `relay` (and `signIn`, `useAuthKey`, `leave` for its page); the node reads their answers strictly (module
+doc `private_network.md`).
 
 `ctx.dir` is the extension's own folder (kept on update, deleted on remove); it deletes downloaded archives after
 unpacking. Only the module's own `actions` keys can be called. It registers no routes and opens no ports. It runs inside
@@ -89,7 +97,14 @@ page → AutoByteus   { "id": "7", "call": "setLanguage", "input": { "language":
 AutoByteus → page   { "id": "7", "ok": true, "output": { … } }   or   { "id": "7", "ok": false, "error": "…" }
 page → AutoByteus   { "resize": { "height": 320 } }               (no reply; clamped to 48–2000 px)
 AutoByteus → page   { "locale": "zh-CN" }                          (once, when the page loads)
+page → AutoByteus   { "openUrl": "https://…" }                     (no reply; autobyteus-661)
 ```
+
+`openUrl` (optional, contract version unchanged) opens a link in the owner's system browser: the desktop app through
+its main process (`shell.openExternal`, IPC `extension-page:open-url`), a browser window with
+`window.open(url, '_blank', 'noopener')`. Only `https:` links, at most one per extension every 3 seconds, only from the
+extension's own frame; the link is never logged (only "opened a link for <extension>", or why one was ignored). A page
+that needs a sign-in in the owner's browser (Private Network's Sign in with Tailscale) uses it.
 
 ## On the node (AutoByteus-internal)
 
@@ -102,6 +117,7 @@ composed in `src/compositions/extensions-composition.ts`.
 | GraphQL `extensionLog(id)` | the last 200 lines of its log |
 | GraphQL `installExtension`, `updateExtension`, `removeExtension`, `setExtensionEnabled` | lifecycle; Install and Update return at once and the page polls the list |
 | `POST /rest/extensions/:id/actions/:action` | one action: `application/json` → `input.json`, `audio/wav` (≤ 100 MB) → `input.bytes`; `200 { output }` or `{ code, message }` with `EXTENSION_NOT_INSTALLED`, `EXTENSION_OFF`, `EXTENSION_BUSY`, `UNKNOWN_ACTION`, `RECORDING_TOO_LONG`, `ACTION_FAILED` |
+| `setExtensionEnabled(id, true)` for a second provider of a role | `EXTENSION_ROLE_TAKEN` (409 on REST): "<id> already provides this on this node: turn it off first" |
 | `GET /rest/extensions/:id/ui/*` | its page files from `package/ui/`, with the sandbox CSP |
 
 - **Catalog fetches** (each bounded at 10 s, shared while one runs): once after the node listens, when the Extensions
@@ -115,6 +131,9 @@ composed in `src/compositions/extensions-composition.ts`.
   `package/`, write `enabled: true`, then `start`. An install cut short leaves no `package/`. **Update:** the same, with
   the old package kept until the swap; a failed update keeps the old version running ("Update to x failed: …"). **Remove:**
   stop, delete `<id>/`, then its entry. One lifecycle operation per extension at a time.
+- **Roles** (`provides`, autobyteus-661): `manager.enabledProvider(role)` names the extension that is on and provides it
+  (the node resolves its Private Network through it at every call, never by importing the extension). Installing a
+  second provider of a role that another extension provides leaves it Off.
 - **Start and stop:** the extensions that are on start in the background after the node listens; turning one on starts
   it, off stops it (a late `start` result after Off is ignored); all stop with the node (5 s each).
 - **Containment:** an unreadable package, a server part that cannot be loaded, or a `status()` that throws or takes more
@@ -128,6 +147,11 @@ releasing). To try a package before it is released, point a node at your own sig
 `AUTOBYTEUS_EXTENSIONS_CATALOG_URL` (the catalog JSON; the signature is the same URL with `.sig`) and
 `AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY` (a PEM), read once at startup. Whoever sets the node's environment already
 controls that computer, so this is no way around "only AutoByteus-signed extensions".
+
+An extension that downloads a program may take the same kind of developer override, read from the node's environment:
+`AUTOBYTEUS_VOICE_INPUT_MANIFEST_URL` (Voice Input's runtime manifest) and `AUTOBYTEUS_PRIVATE_NETWORK_PROGRAM_URL`
+(Private Network: a folder, `http(s)` or a local path, with the network program's archives and their `SHA256SUMS`). Each
+download is still checked against its SHA-256.
 
 To add an extension: write its folder to the contract above, release its package, add its entry to the catalog and
 release the catalog. AutoByteus needs no change unless the extension needs something the contract does not have; that
@@ -144,3 +168,13 @@ choice and the Test are AutoByteus's own (the renderer's storage, shared by ever
 
 The desktop deletes the old desktop-only install (`<base data folder>/extensions`) once, in the background, at its first
 start after the update; Voice Input is then installed again from its card.
+
+## Private Network
+
+Offered on every node, `provides: "private-network"` (autobyteus-661; Tailscale only). Its server part installs the
+AutoByteus Network program (`AutoByteus/autobyteus-network`, pinned by each archive's SHA-256) into `ctx.dir` and runs
+it from `start` with `ctx.privateNetwork` (the node's caller socket): the node joins the owner's tailnet as a machine of
+its own, and the program hands each private-network connection to the node with the caller it proved
+(`src/private-network/`). Its actions are the role's (`status`, `machines`, `relay`) and its page's (`signIn`,
+`useAuthKey`, `leave`). The page opens Tailscale's sign-in link with the contract's `openUrl`. Sign-in links and auth
+keys travel only between the page and the program; neither is logged.

@@ -1,0 +1,13 @@
+{
+ "step": "cleared",
+ "bExtensionOn": {
+  "id": "pn-real",
+  "enabled": true
+ },
+ "availability": {
+  "available": true,
+  "refusalCode": null,
+  "unreachableReason": null
+ },
+ "possiblyBlocked": []
+}

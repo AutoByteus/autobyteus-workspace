@@ -126,12 +126,21 @@ AutoByteus → page   { "id": "7", "ok": true, "output": { … } }
 AutoByteus → page   { "id": "7", "ok": false, "error": "…" }
 page → AutoByteus   { "resize": { "height": 320 } }      (added 2026-11-24: optional, no reply; clamped to 48–2000 px)
 AutoByteus → page   { "locale": "zh-CN" }                (added 2026-11-26: sent once when the page loads; the page shows its texts in that language when it has them)
+page → AutoByteus   { "openUrl": "https://…" }           (added 2026-11-30, autobyteus-661: optional, no reply; opens the link in the owner's browser)
 ```
 
 The page loads only what part 2 allows. AutoByteus accepts messages only from that extension's own frame (`event.source`; a
 sandboxed page's origin is `null`) and replies to that frame. `resize` is not an action
 call (no `id`, no `call`), so it cannot collide with an action named `resize`. Left out:
 theme, navigation, events pushed to the page, bytes from the page.
+
+`openUrl` (autobyteus-661, contract version unchanged): a page cannot open a link itself (no popups, no navigation),
+and its server part may run on a node with no browser. AutoByteus opens the link in the owner's system browser: in the
+desktop app through its main process (`shell.openExternal`), in a browser window with
+`window.open(url, '_blank', 'noopener')`. Bounds: `https:` links only (anything else is ignored); at most one link per
+extension every 3 seconds (later ones are ignored); only from that extension's own frame; no reply, the page learns
+what followed from its own status. The link is never logged: AutoByteus logs only "opened a link for <extension>" or
+why it ignored one. Used by Private Network's Sign in with Tailscale.
 
 ## 6. Routing on the node (AutoByteus-internal, owner credential only)
 

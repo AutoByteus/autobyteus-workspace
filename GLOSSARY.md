@@ -39,11 +39,35 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **This node / remote node:** a point of view. Every node other than this one
   is a remote node, even a Docker node on the same machine. *Remote* names a
   location (remote runs, remote access, the remote chip, `nodeType: 'remote'`).
-- **Peer:** a remote node paired with this node: both nodes hold the same
-  **peer secret** and this node pinned the peer's node ID (`PeerNode`,
-  `peers.json`, "pair", `list_peer_nodes`). *Peer* names a relationship; a
-  remote node that isn't paired is not a peer. A peer recorded before nodes
-  paired has no secret (`paired: false`): the Nodes page shows "Pair again".
+- **Peer:** a node paired with this node: each holds the other's public
+  **node key** (`PeerNode`, `peers.json`, "pair", `list_peer_nodes`). *Peer*
+  names a relationship; a remote node that isn't paired is not a peer, and
+  being on the same network grants nothing. A peer is `own` (your node) or
+  `teammate` (someone else's: peer only, never control).
+- **Node key:** each node's own Ed25519 key pair
+  (`<data>/remote-collaboration/node-key.pem`, mode 0600, `NodeKey`). Its
+  private half never leaves the node and signs every request to a peer; a peer
+  keeps its public half (autobyteus-661).
+- **Pairing grant:** a one-time grant (10 minutes, in memory) a node's owner
+  makes for one pair from a node the same AutoByteus app controls: the one-click
+  pair of your own nodes (`createPairingGrant`). Any other pair waits for the
+  other owner's **Accept**.
+- **Pair again:** the state of a pair this node holds no node key for (made
+  before node keys, `paired: false`, or a peer whose machine changed): its
+  requests are refused until the two nodes pair again.
+- **Private Network:** the private network a node joins through the Private
+  Network extension and its **AutoByteus Network program** (Tailscale's
+  `tsnet`; autobyteus-661). Being on it, or in its machine list, grants nothing:
+  nodes on it still pair. Not the computer's own Tailscale app.
+- **Visible on my private network / Visible on my local network:** a node's two
+  owner switches, off by default (`PRIVATE_NETWORK_VISIBLE`,
+  `LOCAL_NETWORK_VISIBLE`). While one is on, other nodes on that network find
+  this node under **Found on your private network / local network**; the local
+  one announces the node by DNS-SD (`_autobyteus._tcp`).
+- **Network relay:** the AutoByteus Network program's local HTTP CONNECT relay
+  (127.0.0.1, a credential new at every start), through which a node reaches the
+  private addresses of its network (`PeerConnector`, the desktop's proxy). Not a
+  **provider relay**.
 - **Delegation state** (of a remote run): open while an open Task entry on the
   delegating node names the run, closed otherwise. Only the delegating node
   decides it; it sends it to the run's node (`POST
@@ -69,19 +93,21 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (node access model, `autobyteus-server-ts/docs/design/node_access_model.md`);
   the node keeps only its hash. Kinds: **owner credential** (`own_…`, a
   desktop's, one per desktop per node, full authority), **phone credential**
-  (`mra_…`), **peer secret** (shared by two paired nodes; never sent, it signs
-  their requests) and **memory sync source credential** (`mhub_…`). The MCP
+  (`mra_…`) and **memory sync source credential** (`mhub_…`). A peer presents
+  no credential: it signs each request with its node key. The MCP
   gateway token is the tool endpoint's own token, not a credential kind.
 - **Launch credential:** the owner credential the desktop app creates each time
   it starts its own node and hands it privately
   (`AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`, taken out of the node's environment
   at once); never stored.
 - **Setup code:** a one-time code (30 minutes) that a desktop exchanges for an
-  owner credential; read only on the node's own computer (`setup-code` of
-  `autobyteus-docker` or `dist/node-access-cli.js`) or created by an owner
-  desktop. It is never written to a file or a log.
-- **Peer invite code:** a one-time code (10 minutes) in a peer invite
-  (`abpi_…`) that a node's owner creates; another node exchanges it to pair.
+  owner credential; created on the node's own computer (inside an access code)
+  or by an owner desktop. It is never written to a file or a log.
+- **Access code:** `abps_…`, a setup code together with the node it is for
+  (its node ID) and the address another computer reaches it at, so one paste
+  adds and connects a node. Printed on the node's own computer (`access-code`
+  of `autobyteus-docker` or `dist/node-access-cli.js`) or by Create access code
+  on an owner desktop. Valid once, for 30 minutes, like the setup code inside.
 - **Network admission:** whether a node accepts a connection by where it
   arrived: this computer, its Tailscale address, an allowed local network, or
   a network listed in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS`. Refused with
@@ -317,6 +343,18 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   in the review dialog, "Keep as they are", or unlocked after the rule
   pre-locked it). The move banner leaves it out; the per-row hint still offers
   the move. Kept per device and node (`mcpSecretReviewState`).
+
+## Applications
+
+- **Application page:** an application's UI as the node serves it to a host (Studio's iframe). It runs in an opaque
+  origin: Studio sandboxes the iframe and the node sends a `sandbox` Content-Security-Policy with it. It is not the
+  application's backend and not the Applications page of Studio.
+- **Application page path:** `/application-pages/<applicationId>/<pageToken>`, under `/rest` for the page's files and
+  backend routes and under `/ws` for its WebSockets. The page's only node endpoints live there; Studio gets it from
+  `GET /rest/applications/:applicationId/page`.
+- **Application page token:** the unguessable path segment of an application page path,
+  `base64url(HMAC-SHA256(processSecret, applicationId))`, new at each node start. It tells the application's own page from
+  other `Origin: null` content. It is not a credential: the owner credential is still required.
 
 ## Application Configuration
 

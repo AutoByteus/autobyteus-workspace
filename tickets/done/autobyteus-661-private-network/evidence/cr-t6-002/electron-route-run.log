@@ -1,0 +1,11 @@
+PASS listed address: setup exchange succeeds through the relay — {"ok":true,"states":{"b":"connected","d":"needs_connecting"}}
+PASS the relay challenged with 407 first, then got the authorized request — [["POST",false],["POST",true]]
+PASS the relay saw the absolute URL of the private address
+PASS the node never received the relay credential or a Proxy-Authorization header
+PASS listed address: 401 NODE_CREDENTIAL_INVALID reaches the service and the credential is forgotten — {"b":"needs_connecting","d":"needs_connecting"}
+PASS listed address: revoke (DELETE) goes through the relay and succeeds
+PASS unlisted address (127.0.0.1): DIRECT, the relay sees nothing
+PASS unlisted address (192.0.2.11): DIRECT, the relay sees nothing
+PASS not joined: the formerly listed address goes DIRECT, the relay sees nothing — TimeoutError
+PASS not joined: no relay credential is given to any login
+10/10 checks pass

@@ -15,7 +15,7 @@
             :agent-name="agentName"
             :agent-avatar-url="agentAvatarUrl"
             :user-avatar-url="userAvatarUrl"
-            :peer-run="peerRun"
+            :peer-run-node="peerRunNode"
             :inter-agent-sender-name-by-id="interAgentSenderNameById"
             :show-token-costs="showTokenCosts"
             :enable-event-monitor-file-actions="enableEventMonitorFileActions"
@@ -79,10 +79,10 @@ const props = withDefaults(defineProps<{
   runId?: string;
   agentName?: string;
   agentAvatarUrl?: string | null;
-  /** The person's picture, or null: null for a run of another node (autobyteus-674 REQ-004). */
+  /** This node's person's picture, or null (autobyteus-674); shown only on the person's own messages. */
   userAvatarUrl?: string | null;
-  /** A run another node runs (autobyteus-677): its messages' sender marks are that node's, not this one's. */
-  peerRun?: boolean;
+  /** The node that runs this run, when another node runs it (autobyteus-685 D2): who wrote each person message. */
+  peerRunNode?: string | null;
   interAgentSenderNameById?: Record<string, string>;
   compactionActivities?: readonly CompactionActivity[];
   showTokenCosts?: boolean;

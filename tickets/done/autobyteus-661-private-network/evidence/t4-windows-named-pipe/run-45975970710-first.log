@@ -1,0 +1,602 @@
+Caller hand-over over a named pipe	Set up job	﻿2026-11-27T09:42:44.7617546Z Current runner version: '2.338.2'
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7662832Z ##[group]Runner Image Provisioner
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7663501Z Hosted Compute Agent
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7663903Z Version: 20261111.635
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7664342Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7664867Z Build Date: 2026-11-11T01:49:01Z
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7665329Z Worker ID: {6063ef62-a30c-4008-a9df-312a8ba955b5}
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7665822Z Region: westus3
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7666189Z Cloud: Azure
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7666539Z ##[endgroup]
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7667535Z ##[group]Operating System
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7668041Z Microsoft Windows Server 2022
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7668475Z 10.0.20348
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7668829Z Datacenter
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7669199Z ##[endgroup]
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7669605Z ##[group]Runner Image
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7670050Z Image: windows-2022
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7670432Z Version: 20261123.376.1
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7671262Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7673082Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7673784Z ##[endgroup]
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7674572Z ##[group]GITHUB_TOKEN Permissions
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7676022Z Contents: read
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7676459Z Metadata: read
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7676842Z ##[endgroup]
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7678368Z Secret source: Actions
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7679073Z Cache mode: write
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7679569Z Prepare workflow directory
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7936427Z Prepare all required actions
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:44.7991864Z Getting action download info
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:45.1863537Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:45.2775023Z Download action repository 'pnpm/action-setup@v4' (SHA:b906affcce14559ad1aafd4ab0e942779e9f58b1)
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:45.9423014Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Caller hand-over over a named pipe	Set up job	2026-11-27T09:42:46.2253074Z Complete job name: Caller hand-over over a named pipe
+Caller hand-over over a named pipe	Checkout workspace + submodules	﻿2026-11-27T09:42:46.4090370Z ##[group]Run actions/checkout@v4
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4091664Z with:
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4092282Z   submodules: recursive
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4093028Z   repository: AutoByteus/autobyteus-workspace
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4099080Z   token: ***
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4099696Z   ssh-strict: true
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4100339Z   ssh-user: git
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4100978Z   persist-credentials: true
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4101670Z   clean: true
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4102363Z   sparse-checkout-cone-mode: true
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4103157Z   fetch-depth: 1
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4103833Z   fetch-tags: false
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4104476Z   show-progress: true
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4105102Z   lfs: false
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4105727Z   set-safe-directory: true
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4106446Z   allow-unsafe-pr-checkout: false
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.4107475Z ##[endgroup]
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.5509195Z Syncing repository: AutoByteus/autobyteus-workspace
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.5511314Z ##[group]Getting Git version info
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.5512452Z Working directory is 'D:\a\autobyteus-workspace\autobyteus-workspace'
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:46.6102685Z [command]"C:\Program Files\Git\bin\git.exe" version
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.0602556Z git version 2.56.1.windows.1
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.0633359Z ##[endgroup]
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.0648516Z Temporarily overriding HOME='D:\a\_temp\611bb6b0-abf0-4438-90d2-1234a7c7d01f' before making global git config changes
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.0650307Z Adding repository directory to the temporary git global config as a safe directory
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.0657181Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\autobyteus-workspace\autobyteus-workspace
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.1251899Z Deleting the contents of 'D:\a\autobyteus-workspace\autobyteus-workspace'
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.1256084Z ##[group]Initializing the repository
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.1263872Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\autobyteus-workspace\autobyteus-workspace
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.1849688Z Initialized empty Git repository in D:/a/autobyteus-workspace/autobyteus-workspace/.git/
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.1882558Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/AutoByteus/autobyteus-workspace
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.2431131Z ##[endgroup]
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.2432393Z ##[group]Disabling automatic garbage collection
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.2437637Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.2676198Z ##[endgroup]
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.2677392Z ##[group]Setting up auth
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.2685844Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:47.2930084Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:48.6362901Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:48.6605120Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:49.0739744Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:49.0974781Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:49.5158868Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:49.5412654Z ##[endgroup]
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:49.5413690Z ##[group]Fetching the repository
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:42:49.5423109Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +420ed0898df049a08daaa763b7def7b67cc00439:refs/remotes/origin/codex/autobyteus-661-private-network
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:41.2922707Z From https://github.com/AutoByteus/autobyteus-workspace
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:41.2923586Z  * [new ref]             420ed0898df049a08daaa763b7def7b67cc00439 -> origin/codex/autobyteus-661-private-network
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:41.2951901Z ##[endgroup]
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:41.2952523Z ##[group]Determining the checkout info
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:41.2954995Z ##[endgroup]
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:41.2965119Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:41.3343994Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:41.3600652Z ##[group]Checking out the ref
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:41.3608722Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B codex/autobyteus-661-private-network refs/remotes/origin/codex/autobyteus-661-private-network
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:42.6551023Z Updating files:   5% (5454/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:42.8607551Z Updating files:   6% (6383/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:43.0368223Z Updating files:   7% (7447/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:43.4011653Z Updating files:   8% (8511/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:43.5123566Z Updating files:   9% (9574/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:43.9994712Z Updating files:   9% (9835/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:44.6104119Z Updating files:  10% (10638/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:44.8649450Z Updating files:  10% (11158/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:45.4385759Z Updating files:  11% (11702/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:45.5142373Z Updating files:  12% (12766/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:45.7378278Z Updating files:  12% (13057/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:46.0683250Z Updating files:  13% (13830/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:46.5170100Z Updating files:  14% (14893/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:46.7677665Z Updating files:  14% (15800/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:47.0636812Z Updating files:  15% (15957/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:47.4886229Z Updating files:  16% (17021/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:47.5294396Z Updating files:  17% (18085/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:48.2535020Z Updating files:  17% (18158/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:48.5210264Z Updating files:  18% (19148/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:48.7196790Z Updating files:  18% (19867/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:49.2171881Z Updating files:  19% (20212/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:49.5552217Z Updating files:  20% (21276/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:49.9439191Z Updating files:  20% (21349/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:50.3720230Z Updating files:  21% (22340/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:50.5451381Z Updating files:  22% (23403/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:51.2874834Z Updating files:  22% (23654/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:51.5281863Z Updating files:  23% (24467/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:51.7024494Z Updating files:  23% (25080/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:52.5291132Z Updating files:  24% (25531/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:52.8093812Z Updating files:  24% (26118/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:53.8894937Z Updating files:  25% (26595/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:53.9372155Z Updating files:  25% (27588/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:54.5431294Z Updating files:  26% (27659/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:55.2832298Z Updating files:  26% (28308/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:55.5402515Z Updating files:  27% (28722/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:55.6096116Z Updating files:  27% (29419/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:55.8174615Z Updating files:  28% (29786/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:56.7629385Z Updating files:  29% (30850/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:57.1003391Z Updating files:  29% (30968/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:57.5414891Z Updating files:  30% (31914/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:58.1365995Z Updating files:  30% (32843/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:58.5524016Z Updating files:  31% (32977/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:58.5597780Z Updating files:  31% (34020/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:59.5562943Z Updating files:  32% (34041/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:43:59.7443417Z Updating files:  32% (34684/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:00.2791138Z Updating files:  33% (35105/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:00.8549620Z Updating files:  34% (36169/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:01.3038681Z Updating files:  34% (36342/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:01.5578065Z Updating files:  35% (37232/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:02.5589840Z Updating files:  35% (37526/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:02.5963529Z Updating files:  35% (38262/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:03.2231133Z Updating files:  36% (38296/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:04.0669513Z Updating files:  37% (39360/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:04.2998263Z Updating files:  37% (40112/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:04.5625132Z Updating files:  38% (40424/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:04.5679189Z Updating files:  39% (41488/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:04.8706916Z Updating files:  39% (41522/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:05.5720924Z Updating files:  40% (42551/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:05.6898591Z Updating files:  40% (43130/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:06.1381283Z Updating files:  41% (43615/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:06.7484394Z Updating files:  42% (44679/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:06.9672029Z Updating files:  42% (45183/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:07.3005977Z Updating files:  43% (45743/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:07.5772225Z Updating files:  44% (46806/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:07.6086802Z Updating files:  44% (47752/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:08.5822489Z Updating files:  45% (47870/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:08.7566432Z Updating files:  45% (48571/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:09.5880536Z Updating files:  46% (48934/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:09.8648100Z Updating files:  46% (49458/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:10.2862638Z Updating files:  47% (49998/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:10.8229593Z Updating files:  48% (51061/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:11.1367781Z Updating files:  48% (51425/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:11.5121296Z Updating files:  49% (52125/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:11.5906652Z Updating files:  50% (53189/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:12.4491457Z Updating files:  50% (53464/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:12.5980091Z Updating files:  51% (54253/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:12.9490873Z Updating files:  51% (54672/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:13.6486083Z Updating files:  52% (55317/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:13.8307046Z Updating files:  52% (55815/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:14.3299684Z Updating files:  53% (56380/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:15.0312169Z Updating files:  54% (57444/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:15.2556586Z Updating files:  54% (58079/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:15.6099337Z Updating files:  55% (58508/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:15.6675667Z Updating files:  55% (59425/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:16.5285930Z Updating files:  56% (59572/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:16.6109032Z Updating files:  57% (60635/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:17.0301995Z Updating files:  57% (60940/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:17.7372317Z Updating files:  58% (61699/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:17.8472521Z Updating files:  58% (62438/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:18.3774723Z Updating files:  59% (62763/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:18.6125339Z Updating files:  60% (63827/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:19.4425692Z Updating files:  60% (64439/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:19.6230623Z Updating files:  61% (64890/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:20.5275737Z Updating files:  61% (65201/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:20.6238750Z Updating files:  62% (65954/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:21.1923080Z Updating files:  62% (66116/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:21.9226843Z Updating files:  63% (67018/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:22.4211433Z Updating files:  63% (67468/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:22.6298617Z Updating files:  64% (68082/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:23.4188971Z Updating files:  64% (68341/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:23.6286198Z Updating files:  65% (69146/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:23.7673322Z Updating files:  65% (69848/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:24.6992278Z Updating files:  66% (70209/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:24.7786899Z Updating files:  66% (71179/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:25.1122067Z Updating files:  67% (71273/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:25.4009348Z Updating files:  68% (72337/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:26.0263891Z Updating files:  69% (73401/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:26.1313896Z Updating files:  69% (74062/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:26.4397023Z Updating files:  70% (74464/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:26.6371203Z Updating files:  71% (75528/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:27.4834583Z Updating files:  71% (75722/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:27.6374027Z Updating files:  72% (76592/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:27.9320352Z Updating files:  72% (76963/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:28.7457303Z Updating files:  73% (77656/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:28.7838089Z Updating files:  73% (78663/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:29.3958523Z Updating files:  74% (78719/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:30.1012682Z Updating files:  75% (79783/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:30.4529494Z Updating files:  75% (80063/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:30.6644818Z Updating files:  76% (80847/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:30.8096332Z Updating files:  76% (81395/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:31.6300710Z Updating files:  77% (81911/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:31.6645365Z Updating files:  78% (82975/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:32.1463638Z Updating files:  78% (83059/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:32.9626001Z Updating files:  79% (84038/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:33.0197701Z Updating files:  79% (84918/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:33.5017626Z Updating files:  80% (85102/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:33.6673015Z Updating files:  81% (86166/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:34.4837584Z Updating files:  81% (86631/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:34.6779144Z Updating files:  82% (87230/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:34.7304474Z Updating files:  82% (88036/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:34.9538409Z Updating files:  83% (88293/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:35.2312555Z Updating files:  84% (89357/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:35.6993117Z Updating files:  85% (90421/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:36.3956668Z Updating files:  85% (90510/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:36.6861857Z Updating files:  86% (91485/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:37.5510390Z Updating files:  86% (91816/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:37.6959734Z Updating files:  87% (92548/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:37.8202624Z Updating files:  87% (93162/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:38.6966812Z Updating files:  88% (93612/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:38.8249039Z Updating files:  88% (94376/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:39.8828304Z Updating files:  89% (94676/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:39.9537806Z Updating files:  89% (95607/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:40.5191896Z Updating files:  90% (95740/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:40.7505414Z Updating files:  91% (96804/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:41.5497187Z Updating files:  91% (97403/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:41.7148133Z Updating files:  92% (97867/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:41.9562586Z Updating files:  92% (98173/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:42.7165231Z Updating files:  93% (98931/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:42.7454546Z Updating files:  93% (99864/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:43.0748850Z Updating files:  94% (99995/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:43.4713854Z Updating files:  95% (101059/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:44.0976017Z Updating files:  96% (102122/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:44.3772945Z Updating files:  96% (102452/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:44.7159505Z Updating files:  97% (103186/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:44.7235449Z Updating files:  98% (104250/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:45.6731722Z Updating files:  98% (104276/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:45.7252381Z Updating files:  99% (105314/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.0198846Z Updating files:  99% (105489/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.0199294Z Updating files: 100% (106377/106377)
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.0199651Z Updating files: 100% (106377/106377), done.
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.1668001Z Switched to a new branch 'codex/autobyteus-661-private-network'
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.1679242Z branch 'codex/autobyteus-661-private-network' set up to track 'origin/codex/autobyteus-661-private-network'.
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.3636337Z ##[endgroup]
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.3636896Z ##[group]Setting up auth for fetching submodules
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.3646905Z [command]"C:\Program Files\Git\bin\git.exe" config --global http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.3913785Z [command]"C:\Program Files\Git\bin\git.exe" config --global --unset-all url.https://github.com/.insteadOf
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.4174147Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add url.https://github.com/.insteadOf git@github.com:
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.4431069Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add url.https://github.com/.insteadOf org-132748500@github.com:
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.9324296Z ##[endgroup]
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.9324837Z ##[group]Fetching submodules
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:46.9331845Z [command]"C:\Program Files\Git\bin\git.exe" submodule sync --recursive
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:47.3889382Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:47.8367583Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local gc.auto 0"
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:48.2988896Z ##[endgroup]
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:48.2989420Z ##[group]Persisting credentials for submodules
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:48.2999916Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'url\.https\:\/\/github\.com\/\.insteadOf' && git config --local --unset-all 'url.https://github.com/.insteadOf' || :\""
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:48.7192584Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local 'http.https://github.com/.extraheader' 'AUTHORIZATION: basic ***' && git config --local --show-origin --name-only --get-regexp remote.origin.url\""
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:49.2179355Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --add 'url.https://github.com/.insteadOf' 'git@github.com:'"
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:49.6380661Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --add 'url.https://github.com/.insteadOf' 'org-132748500@github.com:'"
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:50.0632303Z ##[endgroup]
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:50.0903996Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+Caller hand-over over a named pipe	Checkout workspace + submodules	2026-11-27T09:44:50.1122138Z 420ed0898df049a08daaa763b7def7b67cc00439
+Caller hand-over over a named pipe	Setup pnpm	﻿2026-11-27T09:44:50.1442748Z ##[group]Run pnpm/action-setup@v4
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.1443050Z with:
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.1443213Z   version: 10.28.2
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.1443385Z   dest: ~/setup-pnpm
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.1443565Z   run_install: null
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.1443728Z   cache: false
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.1443902Z   cache_dependency_path: pnpm-lock.yaml
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.1444129Z   package_json_file: package.json
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.1444340Z   standalone: false
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.1444500Z ##[endgroup]
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.2789069Z ##[group]Running self-installer...
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.6296001Z (node:2872) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.6296847Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.7770797Z Progress: resolved 1, reused 0, downloaded 0, added 0
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.7869881Z Packages: +1
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:50.7870213Z +
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:55.3544192Z Progress: resolved 1, reused 0, downloaded 1, added 0
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:57.0201125Z Progress: resolved 1, reused 0, downloaded 1, added 1
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:57.0202244Z Progress: resolved 1, reused 0, downloaded 1, added 1, done
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:57.0735661Z 
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:57.0736130Z dependencies:
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:57.0736364Z + pnpm 10.28.2 (12.23.0 is available)
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:57.0736529Z 
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:57.0850821Z Done in 6.6s
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:57.1026383Z ##[endgroup]
+Caller hand-over over a named pipe	Setup pnpm	2026-11-27T09:44:57.1026677Z Installation Completed!
+Caller hand-over over a named pipe	Setup Node	﻿2026-11-27T09:44:57.1279184Z ##[group]Run actions/setup-node@v4
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.1279466Z with:
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.1279632Z   node-version: 22
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.1279811Z   cache: pnpm
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.1279973Z   always-auth: false
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.1280170Z   check-latest: false
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.1282216Z   token: ***
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.1282376Z env:
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.1282623Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.1282888Z ##[endgroup]
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.2743970Z Found in cache @ C:\hostedtoolcache\windows\node\22.23.5\x64
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.2749414Z (node:5408) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.2749911Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:44:57.2752091Z ##[group]Environment details
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:45:04.3471572Z node: v22.23.5
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:45:04.3471847Z npm: 10.9.9
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:45:04.3472003Z yarn: 1.22.22
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:45:04.3472942Z ##[endgroup]
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:45:04.4037601Z [command]C:\Windows\system32\cmd.exe /D /S /C "C:\Users\runneradmin\setup-pnpm\node_modules\.bin\pnpm.CMD store path --silent"
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:45:05.5134064Z D:\.pnpm-store\v10
+Caller hand-over over a named pipe	Setup Node	2026-11-27T09:45:05.9677986Z pnpm cache is not found
+Caller hand-over over a named pipe	Install workspace dependencies	﻿2026-11-27T09:45:05.9905542Z ##[group]Run pnpm install --frozen-lockfile
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:05.9905917Z [36;1mpnpm install --frozen-lockfile[0m
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:05.9976234Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:05.9976531Z env:
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:05.9976748Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:05.9977013Z ##[endgroup]
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:06.5504584Z Scope: all 13 workspace projects
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:06.6375889Z Lockfile is up to date, resolution step is skipped
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:06.7204603Z Progress: resolved 1, reused 0, downloaded 0, added 0
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:06.8963142Z Packages: +1664
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:06.8965426Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:07.7184943Z Progress: resolved 1664, reused 0, downloaded 13, added 0
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:08.7211998Z Progress: resolved 1664, reused 0, downloaded 74, added 17
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:09.7300569Z Progress: resolved 1664, reused 0, downloaded 125, added 38
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:10.7462202Z Progress: resolved 1664, reused 0, downloaded 192, added 67
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:11.7462604Z Progress: resolved 1664, reused 0, downloaded 278, added 103
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:12.7480499Z Progress: resolved 1664, reused 0, downloaded 380, added 136
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:13.7610419Z Progress: resolved 1664, reused 0, downloaded 413, added 144
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:14.7624092Z Progress: resolved 1664, reused 0, downloaded 455, added 160
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:15.7694810Z Progress: resolved 1664, reused 0, downloaded 538, added 197
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:16.7692606Z Progress: resolved 1664, reused 0, downloaded 583, added 213
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:17.7701840Z Progress: resolved 1664, reused 0, downloaded 625, added 229
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:18.7732252Z Progress: resolved 1664, reused 0, downloaded 735, added 268
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:19.7827536Z Progress: resolved 1664, reused 0, downloaded 836, added 319
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:20.7856452Z Progress: resolved 1664, reused 0, downloaded 1016, added 402
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:21.7835970Z Progress: resolved 1664, reused 0, downloaded 1146, added 451
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:22.7868442Z Progress: resolved 1664, reused 0, downloaded 1245, added 493
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:23.7950274Z Progress: resolved 1664, reused 0, downloaded 1405, added 566
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:24.7955683Z Progress: resolved 1664, reused 0, downloaded 1548, added 607
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:25.7986613Z Progress: resolved 1664, reused 0, downloaded 1588, added 624
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:26.8002195Z Progress: resolved 1664, reused 0, downloaded 1603, added 629
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:27.8013812Z Progress: resolved 1664, reused 0, downloaded 1660, added 719
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:28.8017152Z Progress: resolved 1664, reused 0, downloaded 1660, added 995
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:29.8030238Z Progress: resolved 1664, reused 0, downloaded 1660, added 1373
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:30.8057219Z Progress: resolved 1664, reused 0, downloaded 1660, added 1663
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:30.9852784Z Progress: resolved 1664, reused 0, downloaded 1660, added 1664, done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.3763624Z .../node_modules/@prisma/engines postinstall$ node scripts/postinstall.js
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.3780130Z .../node_modules/protobufjs postinstall$ node scripts/postinstall
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.3787802Z .../node-pty@1.1.0/node_modules/node-pty install$ node scripts/prebuild.js || node-gyp rebuild
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.3796679Z .../node_modules/@parcel/watcher install$ node scripts/build-from-source.js
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.3980969Z .../esbuild@0.27.3/node_modules/esbuild postinstall$ node install.js
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.4438471Z .../node-pty@1.1.0/node_modules/node-pty install: [32m> Checking prebuilds...[0m
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.4529839Z .../node-pty@1.1.0/node_modules/node-pty install: Done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.4537830Z .../node-pty@1.1.0/node_modules/node-pty postinstall$ node scripts/post-install.js
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.4539455Z .../node_modules/protobufjs postinstall: Done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.4621307Z .../node_modules/@parcel/watcher install: Done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.4877261Z .../node_modules/vue-demi postinstall$ node -e "try{require('./scripts/postinstall.js')}catch(e){}"
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.4945086Z .../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.5499250Z .../node-pty@1.1.0/node_modules/node-pty postinstall: [32m> Cleaning release folder...[0m
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.5514770Z .../node-pty@1.1.0/node_modules/node-pty postinstall: [32m> Moving conpty.dll...[0m
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.5563613Z .../node-pty@1.1.0/node_modules/node-pty postinstall:   Using os.arch(): x64
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.5573643Z .../node-pty@1.1.0/node_modules/node-pty postinstall:   Found version 1.23.251008001
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.5654150Z .../node-pty@1.1.0/node_modules/node-pty postinstall:   Copying D:\a\autobyteus-workspace\autobyteus-workspace\node_modules\.pnpm\node-pty@1.1.0\node_modules\node-pty\third_party\conpty\1.23.251008001\win10-x64\conpty.dll -> D:\a\autobyteus-workspace\autobyteus-workspace\node_modules\.pnpm\node-pty@1.1.0\node_modules\node-pty\build\Release\conpty\conpty.dll
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.5659289Z .../node-pty@1.1.0/node_modules/node-pty postinstall:   Copying D:\a\autobyteus-workspace\autobyteus-workspace\node_modules\.pnpm\node-pty@1.1.0\node_modules\node-pty\third_party\conpty\1.23.251008001\win10-x64\OpenConsole.exe -> D:\a\autobyteus-workspace\autobyteus-workspace\node_modules\.pnpm\node-pty@1.1.0\node_modules\node-pty\build\Release\conpty\OpenConsole.exe
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.6064592Z .../node-pty@1.1.0/node_modules/node-pty postinstall: Done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.6184615Z .../esbuild@0.27.3/node_modules/esbuild postinstall: Done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.6303144Z .../sharp@0.33.5/node_modules/sharp install$ node install/check
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.6428723Z .../node_modules/vue-demi postinstall: Done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.6864977Z .../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:32.7276808Z .../sharp@0.33.5/node_modules/sharp install: Done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:33.0660809Z .../node_modules/@prisma/engines postinstall: Done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:33.1474843Z .../prisma@5.22.0/node_modules/prisma preinstall$ node scripts/preinstall-entry.js
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:33.1947376Z .../prisma@5.22.0/node_modules/prisma preinstall: Done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:33.2417710Z .../node_modules/@prisma/client postinstall$ node scripts/postinstall.js
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:33.8246613Z .../node_modules/@prisma/client postinstall: prisma:warn We could not find your Prisma schema in the default locations (see: https://pris.ly/d/prisma-schema-location).
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:33.8248322Z .../node_modules/@prisma/client postinstall: If you have a Prisma schema file in a custom path, you will need to run
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:33.8249871Z .../node_modules/@prisma/client postinstall: `prisma generate --schema=./path/to/your/schema.prisma` to generate Prisma Client.
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:33.8250974Z .../node_modules/@prisma/client postinstall: If you do not have a Prisma schema file yet, you can ignore this message.
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:33.8417567Z .../node_modules/@prisma/client postinstall: Done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:33.9119600Z  WARN  Failed to create bin at D:\a\autobyteus-workspace\autobyteus-workspace\applications\brief-studio\node_modules\.bin\autobyteus-app. ENOENT: no such file or directory, stat 'D:\a\autobyteus-workspace\autobyteus-workspace\autobyteus-application-devkit\dist\cli.js.EXE'
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:33.9122876Z  WARN  Failed to create bin at D:\a\autobyteus-workspace\autobyteus-workspace\applications\socratic-math-teacher\node_modules\.bin\autobyteus-app. ENOENT: no such file or directory, stat 'D:\a\autobyteus-workspace\autobyteus-workspace\autobyteus-application-devkit\dist\cli.js.EXE'
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.0581944Z 
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.0696285Z autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.1152814Z autobyteus-ts postinstall: Done
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.1725743Z  WARN  Failed to create bin at D:\a\autobyteus-workspace\autobyteus-workspace\applications\brief-studio\node_modules\.bin\autobyteus-app. ENOENT: no such file or directory, stat 'D:\a\autobyteus-workspace\autobyteus-workspace\applications\brief-studio\node_modules\@autobyteus\application-devkit\dist\cli.js.EXE'
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.1734779Z  WARN  Failed to create bin at D:\a\autobyteus-workspace\autobyteus-workspace\applications\socratic-math-teacher\node_modules\.bin\autobyteus-app. ENOENT: no such file or directory, stat 'D:\a\autobyteus-workspace\autobyteus-workspace\applications\socratic-math-teacher\node_modules\@autobyteus\application-devkit\dist\cli.js.EXE'
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.1774867Z ╭ Warning ─────────────────────────────────────────────────────────────────────╮
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.1775339Z │                                                                              │
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.1775785Z │   Ignored build scripts: @google/genai@2.24.0.                               │
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.1776292Z │   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.1776980Z │   to run scripts.                                                            │
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.1777380Z │                                                                              │
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.1777771Z ╰──────────────────────────────────────────────────────────────────────────────╯
+Caller hand-over over a named pipe	Install workspace dependencies	2026-11-27T09:45:34.2075193Z Done in 27.9s using pnpm v10.28.2
+Caller hand-over over a named pipe	Prepare the server sources	﻿2026-11-27T09:45:34.5892948Z ##[group]Run pnpm -C autobyteus-server-ts prepare:source
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:34.5893369Z [36;1mpnpm -C autobyteus-server-ts prepare:source[0m
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:34.5924156Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:34.5924437Z env:
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:34.5924647Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:34.5924899Z ##[endgroup]
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:35.1154199Z 
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:35.1155063Z > autobyteus-server-ts@0.1.1 prepare:source D:\a\autobyteus-workspace\autobyteus-workspace\autobyteus-server-ts
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:35.1155736Z > pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:35.1155989Z 
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:35.4169191Z 
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:35.4170088Z > autobyteus-server-ts@0.1.1 prepare:shared D:\a\autobyteus-workspace\autobyteus-workspace\autobyteus-server-ts
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:35.4170922Z > pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:35.4171406Z 
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:35.7343652Z Scope: 3 of 13 workspace projects
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:35.7400319Z autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:35.7410595Z autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:37.1687630Z autobyteus-application-sdk-contracts build: Done
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:42.5581596Z autobyteus-ts build: [verify:runtime-deps] OK
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:42.5643360Z autobyteus-ts build: Done
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:42.5653056Z autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:43.3479761Z autobyteus-application-backend-sdk build: Done
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:43.9924006Z Prisma schema loaded from prisma\schema.prisma
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:45.3634552Z 
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:45.3636050Z ✔ Generated Prisma Client (v5.22.0) to .\..\node_modules\.pnpm\@prisma+client@5.22.0_prisma@5.22.0\node_modules\@prisma\client in 161ms
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:45.3636745Z 
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:45.3637150Z Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:45.3637569Z 
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:45.3638199Z Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+Caller hand-over over a named pipe	Prepare the server sources	2026-11-27T09:45:45.3638785Z 
+Caller hand-over over a named pipe	Run the hand-over tests	﻿2026-11-27T09:45:45.7271456Z ##[group]Run pnpm -C autobyteus-server-ts exec vitest run tests/unit/private-network/private-network-listener.test.ts --no-watch --reporter=verbose
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:45.7272397Z [36;1mpnpm -C autobyteus-server-ts exec vitest run tests/unit/private-network/private-network-listener.test.ts --no-watch --reporter=verbose[0m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:45.7303230Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:45.7303508Z env:
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:45.7303722Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:45.7303975Z ##[endgroup]
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:46.7572445Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:46.7574733Z [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/a/autobyteus-workspace/autobyteus-workspace/autobyteus-server-ts[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:46.7575127Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.2327385Z Prisma schema loaded from prisma\schema.prisma
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.2376016Z Datasource "db": SQLite database "autobyteus-server-test.db" at "file:D:/a/autobyteus-workspace/autobyteus-workspace/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.2679122Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.4228262Z Applying migration `20260203074245_init`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.4379083Z Applying migration `20260208094000_add_external_channel_tables`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.4497057Z Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.4532598Z Applying migration `20260209213000_remove_agent_conversation_tables`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.4565695Z Applying migration `20260210101500_add_agent_avatar`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.4591801Z Applying migration `20260210192000_add_agent_team_avatar`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.4620347Z Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.4767765Z Applying migration `20260212070000_remove_workflow_definition`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.4794436Z Applying migration `20260309103000_add_channel_binding_launch_preset`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.4871314Z Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.4905322Z Applying migration `20260331102000_remove_channel_bindings_table`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.4934748Z Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5050443Z Applying migration `20260517090000_add_app_data_migration_records`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5086030Z Applying migration `20260624090000_add_token_usage_ledger_events`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5152974Z Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5299660Z Applying migration `20260629120000_add_token_usage_display_fields`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5354630Z Applying migration `20260702093000_token_usage_execution_address`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5381531Z Applying migration `20260726090000_add_secret_vault`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5414919Z Applying migration `20260730090000_add_token_usage_provider_name`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5440720Z Applying migration `20260801090000_token_usage_member_display_name`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5475796Z Applying migration `20260814090000_team_run_execution_tree_v1`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5493247Z Applying migration `20260819090000_add_token_usage_run_records`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5542568Z Applying migration `20260820090000_redesign_app_data_migration_summary`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5588936Z Applying migration `20260822090000_add_token_usage_analytics`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5639499Z Applying migration `20260923130000_add_claude_sdk_usage_state`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5663093Z Applying migration `20260924120000_remove_external_channel_tables`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5689832Z Applying migration `20261009120000_token_meter_context_readings`
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5713526Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5718343Z Database reset successful
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5718640Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5718997Z The following migration(s) have been applied:
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5719356Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5719538Z migrations/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5720786Z   └─ 20260203074245_init/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5721166Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5726147Z   └─ 20260208094000_add_external_channel_tables/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5726599Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5727032Z   └─ 20260209174500_add_channel_message_receipt_turn_id/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5727489Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5728002Z   └─ 20260209213000_remove_agent_conversation_tables/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5728701Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5729388Z   └─ 20260210101500_add_agent_avatar/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5729740Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5730066Z   └─ 20260210192000_add_agent_team_avatar/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5730395Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5731018Z   └─ 20260211214500_add_sync_columns_and_tombstones/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5731621Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5732278Z   └─ 20260212070000_remove_workflow_definition/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5732844Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5733231Z   └─ 20260309103000_add_channel_binding_launch_preset/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5733627Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5734048Z   └─ 20260310153000_add_channel_binding_team_definition_id/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5734471Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5735104Z   └─ 20260331102000_remove_channel_bindings_table/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5735455Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5735924Z   └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5736388Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5736748Z   └─ 20260517090000_add_app_data_migration_records/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5737098Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5737405Z   └─ 20260624090000_add_token_usage_ledger_events/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5737743Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5738231Z   └─ 20260625193000_token_usage_component_pricing_explainability/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5738727Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5739096Z   └─ 20260629120000_add_token_usage_display_fields/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5739512Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5739895Z   └─ 20260702093000_token_usage_execution_address/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5740271Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5740603Z   └─ 20260726090000_add_secret_vault/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5740952Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5741308Z   └─ 20260730090000_add_token_usage_provider_name/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5741674Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5742053Z   └─ 20260801090000_token_usage_member_display_name/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5742445Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5742797Z   └─ 20260814090000_team_run_execution_tree_v1/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5743180Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5743511Z   └─ 20260819090000_add_token_usage_run_records/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5743868Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5744255Z   └─ 20260820090000_redesign_app_data_migration_summary/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5744678Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5745044Z   └─ 20260822090000_add_token_usage_analytics/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5745412Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5745770Z   └─ 20260923130000_add_claude_sdk_usage_state/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5746223Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5746589Z   └─ 20260924120000_remove_external_channel_tables/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5747002Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5747406Z   └─ 20261009120000_token_meter_context_readings/
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5747825Z     └─ migration.sql
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.5750398Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.6033208Z ┌─────────────────────────────────────────────────────────┐
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.6034198Z │  Update available 5.22.0 -> 8.0.0-rc.36                 │
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.6034868Z │                                                         │
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.6035541Z │  This is a major update - please follow the guide at    │
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.6036263Z │  https://pris.ly/d/major-version-upgrade                │
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.6036897Z │                                                         │
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.6037514Z │  Run the following to update                            │
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.6039019Z │    npm i --save-dev prisma@latest                       │
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.6039685Z │    npm i @prisma/client@latest                          │
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:47.6040374Z └─────────────────────────────────────────────────────────┘
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0191397Z  [32m✓[39m tests/unit/private-network/private-network-listener.test.ts[2m > [22mPrivateNetworkListener (Unix socket; named pipe on Windows)[2m > [22mREQ-003 AR-005: a handed-over connection is served by the node's HTTP server, with the caller its preamble names[32m 19[2mms[22m[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0193356Z  [32m✓[39m tests/unit/private-network/private-network-listener.test.ts[2m > [22mPrivateNetworkListener (Unix socket; named pipe on Windows)[2m > [22mREQ-003: the node's TCP port gives no caller, whatever the client writes (a forged preamble or header)[32m 5[2mms[22m[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0195150Z  [32m✓[39m tests/unit/private-network/private-network-listener.test.ts[2m > [22mPrivateNetworkListener (Unix socket; named pipe on Windows)[2m > [22ma connection without a valid preamble is closed before the HTTP server sees it[32m 4[2mms[22m[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0197062Z  [32m✓[39m tests/unit/private-network/private-network-listener.test.ts[2m > [22mPrivateNetworkListener (Unix socket; named pipe on Windows)[2m > [22ma preamble split across writes, and a request body right after it, are read intact[32m 27[2mms[22m[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0198807Z  [32m✓[39m tests/unit/private-network/private-network-listener.test.ts[2m > [22mPrivateNetworkListener (Unix socket; named pipe on Windows)[2m > [22ma data folder path too long for a Unix socket is reported, and the node starts without the socket[32m 1[2mms[22m[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0200142Z  [32m✓[39m tests/unit/private-network/private-network-listener.test.ts[2m > [22mcaller preamble and socket location[2m > [22mreads only a well-formed preamble[32m 0[2mms[22m[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0201397Z  [31m×[39m tests/unit/private-network/private-network-listener.test.ts[2m > [22mcaller preamble and socket location[2m > [22mAR-005: on Windows a named pipe, new at every start; elsewhere <data>/private-network/caller.sock[32m 7[2mms[22m[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0202405Z [31m   → expected { ok: true, …(1) } to deeply equal { ok: true, …(1) }[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0239966Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0240954Z [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0241268Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0245034Z [41m[1m FAIL [22m[49m tests/unit/private-network/private-network-listener.test.ts[2m > [22mcaller preamble and socket location[2m > [22mAR-005: on Windows a named pipe, new at every start; elsewhere <data>/private-network/caller.sock
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0251470Z [31m[1mAssertionError[22m: expected { ok: true, …(1) } to deeply equal { ok: true, …(1) }[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0251879Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0252034Z [32m- Expected[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0252327Z [31m+ Received[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0252451Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0252567Z [2m  {[22m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0252817Z [2m    "ok": true,[22m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0253278Z [32m-   "path": "/srv/data/private-network/caller.sock",[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0253856Z [31m+   "path": "D:\\srv\\data\\private-network\\caller.sock",[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0254230Z [2m  }[22m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0254344Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0254863Z [36m [2m❯[22m tests/unit/private-network/private-network-listener.test.ts:[2m124:56[22m[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0289422Z     [90m122|[39m     expect(first).toMatchObject({ ok: true, path: expect.stringMatchin…
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0290281Z     [90m123|[39m     [34mexpect[39m(first)[33m.[39mnot[33m.[39m[34mtoEqual[39m(second)[33m;[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0291064Z     [90m124|[39m     expect(callerSocketLocation("/srv/data", "linux")).toEqual({ ok: t…
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0291760Z     [90m   |[39m                                                        [31m^[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0292484Z     [90m125|[39m   })[33m;[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0292845Z     [90m126|[39m })[33m;[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0293053Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0293359Z [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0293600Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0294265Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0299212Z [2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0300089Z [2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (7)[39m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0300661Z [2m   Start at [22m 09:45:46
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0302250Z [2m   Duration [22m 1.21s[2m (transform 105ms, setup 111ms, import 43ms, tests 64ms, environment 0ms)[22m
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0305067Z 
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0917915Z undefined
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.0926617Z  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command "vitest" not found
+Caller hand-over over a named pipe	Run the hand-over tests	2026-11-27T09:45:48.4984308Z ##[error]Process completed with exit code 1.
+Caller hand-over over a named pipe	Post Setup pnpm	﻿2026-11-27T09:45:48.5193725Z Post job cleanup.
+Caller hand-over over a named pipe	Post Setup pnpm	2026-11-27T09:45:48.6937342Z Pruning is unnecessary.
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	﻿2026-11-27T09:45:48.7175199Z Post job cleanup.
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:48.8489580Z [command]"C:\Program Files\Git\bin\git.exe" version
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:48.8713703Z git version 2.56.1.windows.1
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:48.8758964Z Temporarily overriding HOME='D:\a\_temp\9089f458-7312-4035-8e65-7d3cdcad8508' before making global git config changes
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:48.8759600Z Adding repository directory to the temporary git global config as a safe directory
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:48.8768061Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\autobyteus-workspace\autobyteus-workspace
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:48.9010429Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:49.0166839Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:49.4601677Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:49.4810761Z http.https://github.com/.extraheader
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:49.4838996Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:49.5079857Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:49.9042970Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+Caller hand-over over a named pipe	Post Checkout workspace + submodules	2026-11-27T09:45:49.9286759Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+Caller hand-over over a named pipe	Complete job	﻿2026-11-27T09:45:50.3723687Z Cleaning up orphan processes
+Caller hand-over over a named pipe	Complete job	2026-11-27T09:45:50.4060706Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

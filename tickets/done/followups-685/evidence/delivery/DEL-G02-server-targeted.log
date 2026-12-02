@@ -1,0 +1,9 @@
+# DEL-G02: the targeted server run: the sandbox expiry, the liveness helper, the test-environment isolation spec, the registry-order test (BASE-E1's fix) and the architecture tests, --maxWorkers=2
+
+First attempt (r1, before the typechecks had generated the Prisma client in the fresh worktree): `Test Files 2 failed | 16 passed (18)`, `Tests 89 passed (89)`: the two failed FILES did not load (`Error: Cannot find module '.prisma/client/default'`), no test failed. Rerun after the typechecks (r2):
+
+### server-targeted: pnpm -C autobyteus-server-ts exec vitest run tests/unit/sandboxes/sandbox-manager.test.ts tests/unit/e2e-helpers/process-liveness.test.ts tests/unit/test-setup/test-environment-isolation.test.ts tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts tests/architecture --maxWorkers=2 --no-wa
+load at start: 7:19  up 13:43, 10 users, load averages: 33.99 40.23 37.49
+ Test Files  18 passed (18)
+      Tests  96 passed (96)
+exit 0

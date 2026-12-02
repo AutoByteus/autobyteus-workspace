@@ -32,7 +32,7 @@ import process from 'node:process';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, ownerHeaders, ownerSocketUrl, pairNodes, probeNodeEnvironment } from './fixtures/probe-node-access.mjs';
 
 import { historyEntriesOfFrames } from './history-entries.mjs';
@@ -80,19 +80,16 @@ const scrubbedEnv = () => Object.fromEntries(Object.entries(process.env).filter(
 
 const createNode = async (ownedRoot, name) => {
   const dataRoot = path.join(ownedRoot, name);
-  const databasePath = path.join(dataRoot, 'db', 'node.db');
   for (const folder of ['db', 'logs', 'memory', 'temp_workspace', 'home', 'workspace']) await fs.mkdir(path.join(dataRoot, folder), { recursive: true });
   const port = await choosePort();
   const url = `http://127.0.0.1:${port}`;
-  const databaseUrl = pathToFileURL(databasePath).href;
   const planFile = path.join(dataRoot, 'router-plan.json');
   const env = { ...scrubbedEnv(), HOME: path.join(dataRoot, 'home'), BROWSER: '', AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS: '', AUTOBYTEUS_SKILLS_PATHS: '',
-    APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: databaseUrl, AUTOBYTEUS_SERVER_HOST: url, AUTOBYTEUS_LOG_DIR: path.join(dataRoot, 'logs'),
-    AUTOBYTEUS_MEMORY_DIR: path.join(dataRoot, 'memory'), AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
+    APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: url,
+    AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     ANTIGRAVITY_CLI_COMMAND: agyCli, AGY_FAKE_CASE: 'linked_skills', AGY_FAKE_EXTRA_MODELS: ALT, AGY_FAKE_ROUTER_PLAN: planFile, AGY_FAKE_ROUTER_LOG: path.join(dataRoot, 'router-log.jsonl'),
     CODEX_APP_SERVER_COMMAND: path.join(ownedRoot, 'missing', 'codex'), GROK_BUILD_COMMAND: path.join(ownedRoot, 'missing', 'grok'), ...probeNodeEnvironment() };
-  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', 'DB_TYPE=sqlite', `DATABASE_URL=${databaseUrl}`, `AUTOBYTEUS_SERVER_HOST=${url}`].join('\n') + '\n');
-  await run('corepack', ['pnpm', '-C', serverDir, 'exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], root, { ...env, HOME: os.homedir() }, path.join(outputDir, `${name}-migrate.log`));
+  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${url}`].join('\n') + '\n');
   return { name, dataRoot, port, url, env, planFile, process: null, nodeId: null };
 };
 const startNode = async (node) => {
@@ -157,12 +154,11 @@ try {
   await fs.writeFile(beta.planFile, JSON.stringify({ mode: 'valid', runtime: AGY, model: ALT, taskKind: 'writing', reason: REASON.beta, readRuntimes: true }));
   await Promise.all([startNode(alpha), startNode(beta)]);
   for (const node of [alpha, beta]) {
-    await gql(node, 'mutation{setRemoteCollaborationEnabled(enabled:true){enabled}}');
     await gql(node, 'mutation($r:String!,$m:String!){setModelRouterLaunch(runtimeKind:$r, llmModelIdentifier:$m)}', { r: AGY, m: MODEL });
     evidence.observations[`${node.name}Status`] = (await gql(node, 'mutation{setModelRoutingEnabled(enabled:true)}')).setModelRoutingEnabled;
   }
   // The nodes pair by invite (autobyteus-437 DS-004).
-  await pairNodes({ inviter: (q, v) => gql(beta, q, v), accepter: (q, v) => gql(alpha, q, v), inviterName: LABEL.beta, accepterName: LABEL.alpha });
+  await pairNodes({ granter: { gql: (q, v) => gql(beta, q, v), address: beta.url }, asker: { gql: (q, v) => gql(alpha, q, v), address: alpha.url }, granterName: LABEL.beta, askerName: LABEL.alpha });
   const ids = {};
   ids.manager = await definition(alpha, 'Manager');
   ids.lead = await definition(alpha, 'Lead', { runtimeKind: AGY, llmModelIdentifier: MODEL, llmConfig: null });

@@ -1,0 +1,22 @@
+## web typecheck 16:07:58
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.9s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 35.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## web guards
+guard:web-boundary exit 0
+guard:localization-boundary exit 0
+audit:localization-literals exit 0
+## web specs 16:09:45
+web specs exit 0
+ Test Files  399 passed (399)
+      Tests  3118 passed (3118)
+## server typecheck 16:14:42
+[typecheck] server tests (tsconfig.tests.json): 972 errors, exit 2, 40.2s
+[typecheck] production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)
+[typecheck] PASS
+## server node-access 16:15:44
+server tests exit 1
+ Test Files  1 failed | 28 passed (29)
+      Tests  1 failed | 170 passed (171)
+## done 16:16:51

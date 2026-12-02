@@ -1,15 +1,14 @@
 import type { ApolloClient } from '@apollo/client/core'
 import type { DocumentNode } from 'graphql'
-import {
-  GetPeerNodeAvailability,
-  GetRemoteCollaborationCapability,
-  GetRemoteCollaborationSettings,
-} from '~/graphql/queries/remoteCollaborationQueries'
-import { ChangePeerAddress, CreatePeerInvite, RemovePeerNode, SetRemoteCollaborationEnabled } from '~/graphql/mutations/remoteCollaborationMutations'
+import { GetPeerNodeAvailability, GetRemoteCollaborationSettings } from '~/graphql/queries/remoteCollaborationQueries'
+import { GetPrivateNetworkMachines } from '~/graphql/queries/privateNetworkNodesQueries'
+import { privateNetworkMachinesOf, type PrivateNetworkMachines } from '~/utils/privateNetworkMachines'
+import { ChangePeerAddress, CreatePairingGrant, UnpairPeerNode } from '~/graphql/mutations/remoteCollaborationMutations'
 import type { PeerNode } from '~/stores/remoteCollaborationStore'
 import { directNodeApolloClient } from '~/services/nodeCollaboration/directNodeApolloClient'
 import { windowFailureReason, type NodeTransportReason } from '~/utils/nodeIdentityProbe'
 import { NodeSettingsError, throwSettingsErrors } from '~/utils/nodeSettingsError'
+import { isNetworkCredentialRefusal, NODE_CREDENTIAL_INVALID } from '~/utils/nodeCredentialRefusal'
 
 /** Whether the other node admits this node now ("it → this node"), or its refusal and reason. */
 export type NodeAvailability = { available: true } | { available: false; code: string; reason?: NodeTransportReason }
@@ -21,13 +20,21 @@ export type NodeAvailability = { available: true } | { available: false; code: s
  * deliver is a `NodeSettingsError` `PEER_UNREACHABLE` with the window's reason and the node's address.
  */
 export interface NodeCollaborationApi {
-  capability(): Promise<{ enabled: boolean }>
-  setEnabled(enabled: boolean): Promise<void>
   peers(): Promise<PeerNode[]>
-  /** autobyteus-437: an invite of that node for one other node to pair with it. */
-  createInvite(): Promise<{ inviteText: string; expiresAt: string }>
-  removePeer(nodeId: string): Promise<void>
-  changePeerAddress(nodeId: string, baseUrl: string): Promise<PeerNode>
+  /**
+   * autobyteus-661 contract §3: that node's one-time grant for one pair from one node this app controls (`own`,
+   * `forNodeId`), with that node's own addresses (where the asking node may reach it).
+   */
+  /** A grant for the node `forNodeId`; with `forMachine` (PC-F2) only for a request from that private-network machine. */
+  createGrant(input: { forNodeId: string; nameForAsker: string; forMachine?: string | null }): Promise<{ grant: string; expiresAt: string; addresses: string[] }>
+  /**
+   * PC-F2: that node's own machine and its network's machines, from its server now; `null` when it is not joined, has
+   * no Private Network, or is a node from before it (the pair then goes by plain address).
+   */
+  privateNetworkMachines(): Promise<PrivateNetworkMachines | null>
+  /** Unpair on that node: it tells this node when it can reach it, and removes the pair there. */
+  unpairPeer(nodeId: string): Promise<void>
+  changePeerAddress(nodeId: string, address: string): Promise<PeerNode>
   peerNodeAvailability(nodeId: string): Promise<NodeAvailability>
 }
 
@@ -42,6 +49,10 @@ export const createNodeCollaborationApi = (
     } catch (error) {
       const graphQLErrors = (error as { graphQLErrors?: ReadonlyArray<{ message: string; extensions?: any }> } | null)?.graphQLErrors
       if (graphQLErrors?.length) throwSettingsErrors(graphQLErrors)
+      // autobyteus-661 CR-T6-004: the node answered, refusing this desktop's credential: not a transport failure.
+      if (isNetworkCredentialRefusal((error as { networkError?: unknown } | null)?.networkError)) {
+        throw new NodeSettingsError({ code: NODE_CREDENTIAL_INVALID, message: `${baseUrl} does not accept this desktop's credential.` })
+      }
       throw new NodeSettingsError({ code: 'PEER_UNREACHABLE', message: `${baseUrl} could not be reached.`,
         reason: windowFailureReason((error as { networkError?: unknown })?.networkError ?? error, baseUrl), address: baseUrl })
     }
@@ -55,19 +66,20 @@ export const createNodeCollaborationApi = (
     deliver<T>(() => client.mutate<T>({ mutation: document, variables, errorPolicy: 'all' }) as never)
 
   return {
-    capability: async () => ({ enabled: (await query<{ remoteCollaborationCapability: { enabled: boolean } }>(GetRemoteCollaborationCapability)).remoteCollaborationCapability.enabled }),
-    setEnabled: async (enabled) => { await mutate(SetRemoteCollaborationEnabled, { enabled }) },
     peers: async () => (await query<{ peerNodes: PeerNode[] }>(GetRemoteCollaborationSettings)).peerNodes,
-    createInvite: async () => (await mutate<{ createPeerInvite: { inviteText: string; expiresAt: string } }>(CreatePeerInvite, {})).createPeerInvite,
-    removePeer: async (nodeId) => { await mutate(RemovePeerNode, { nodeId }) },
-    changePeerAddress: async (nodeId, address) => (await mutate<{ changePeerAddress: PeerNode }>(ChangePeerAddress, { nodeId, baseUrl: address })).changePeerAddress,
+    createGrant: async ({ forNodeId, nameForAsker, forMachine }) => (await mutate<{ createPairingGrant: { grant: string; expiresAt: string; addresses: string[] } }>(
+      CreatePairingGrant, { relation: 'own', forNodeId, forMachine: forMachine ?? null, nameForAsker })).createPairingGrant,
+    privateNetworkMachines: () => query(GetPrivateNetworkMachines).then(privateNetworkMachinesOf, () => null),
+    unpairPeer: async (nodeId) => { await mutate(UnpairPeerNode, { nodeId }) },
+    changePeerAddress: async (nodeId, address) => (await mutate<{ changePeerAddress: PeerNode }>(ChangePeerAddress, { nodeId, address })).changePeerAddress,
     peerNodeAvailability: async (nodeId) => {
       const answer = (await query<{ peerNodeAvailability: { available: boolean; refusalCode: string | null; unreachableReason: string | null } }>(
         GetPeerNodeAvailability, { nodeId })).peerNodeAvailability
       if (answer.available) return { available: true }
       const reason = answer.unreachableReason
       return { available: false, code: answer.refusalCode ?? 'PEER_UNREACHABLE',
-        ...(reason === 'refused' || reason === 'timeout' || reason === 'not_found' || reason === 'unreachable' ? { reason } : {}) }
+        ...(reason === 'refused' || reason === 'timeout' || reason === 'not_found' || reason === 'unreachable' || reason === 'possiblyBlocked' || reason === 'offline'
+          ? { reason } : {}) }
     },
   }
 }

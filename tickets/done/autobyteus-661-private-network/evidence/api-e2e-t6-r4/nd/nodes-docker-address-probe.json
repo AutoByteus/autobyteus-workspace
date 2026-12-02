@@ -1,0 +1,977 @@
+{
+  "startedAt": "2026-11-30T15:05:22.409Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "image": "autobyteus/autobyteus-server:beta",
+  "containerName": "one-nodes-api-docker-da55e7",
+  "servers": {
+    "desk": {
+      "port": 59118,
+      "baseUrl": "http://127.0.0.1:59118",
+      "nodeId": "srv_3UXj…"
+    },
+    "other": {
+      "port": 59119,
+      "baseUrl": "http://127.0.0.1:59119",
+      "nodeId": "srv_MPJ_…"
+    },
+    "docker": {
+      "port": 59120,
+      "baseUrl": "http://127.0.0.1:59120",
+      "nodeId": "srv_-tQf…",
+      "dockerenv": true
+    }
+  },
+  "imageDistDiff": {
+    "serverPackage": "/tmp/661-api/t6d/pkg"
+  },
+  "cases": {
+    "ND-01": {
+      "result": "Pass",
+      "ms": 5977,
+      "failedExpectations": [],
+      "dialogShown": 0,
+      "onDesk": {
+        "nodeId": "srv_-tQf…",
+        "name": "docker",
+        "address": "http://127.0.0.1:59120",
+        "paired": true
+      },
+      "onDocker": [
+        {
+          "nodeId": "srv_3UXj…",
+          "name": "Embedded Node",
+          "address": "http://host.docker.internal:59118",
+          "paired": true
+        }
+      ],
+      "directions": {
+        "out": "This node → docker Working via http://127.0.0.1:59120Change address",
+        "in": "docker → this node Working via http://host.docker.internal:59118"
+      },
+      "offers": {
+        "deskAsksDocker": {
+          "refusalCode": null,
+          "unreachableReason": null,
+          "entries": [
+            {
+              "name": "Daily Assistant"
+            },
+            {
+              "name": "Docker Helper"
+            }
+          ]
+        },
+        "dockerAsksDesk": {
+          "refusalCode": null,
+          "unreachableReason": null,
+          "entries": [
+            {
+              "name": "Daily Assistant"
+            },
+            {
+              "name": "Desk Helper"
+            }
+          ]
+        }
+      }
+    },
+    "ND-04": {
+      "result": "Pass",
+      "ms": 2626,
+      "failedExpectations": [],
+      "state": {
+        "line": "Not reachable. Nothing answers at that address and port.",
+        "tone": "info",
+        "hints": 0,
+        "dialog": 0,
+        "addPanelText": "Add a node Add node Paste the node’s access code to control it: autobyteus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one."
+      }
+    },
+    "ND-05": {
+      "result": "Pass",
+      "ms": 96,
+      "failedExpectations": [],
+      "thisNode": {
+        "url": "http://127.0.0.1:59120",
+        "pairedMark": 1
+      },
+      "deskRow": {
+        "name": "Embedded Node",
+        "url": "host.docker.internal:59118",
+        "line": null,
+        "dot": "Reachable now"
+      }
+    },
+    "ND-02": {
+      "result": "Pass",
+      "ms": 615,
+      "failedExpectations": [],
+      "hintText": "Embedded Node can't reach http://127.0.0.1:59118. Embedded Node runs in Docker, where 127.0.0.1 is the container itself. Try http://host.docker.internal:59118 Use this Docker Guide",
+      "peerBeforeUse": {
+        "nodeId": "srv_3UXj…",
+        "name": "Embedded Node",
+        "address": "http://host.docker.internal:59118",
+        "paired": true
+      },
+      "peerAfter": {
+        "nodeId": "srv_3UXj…",
+        "name": "Embedded Node",
+        "address": "http://host.docker.internal:59118",
+        "paired": true
+      },
+      "saves": [
+        {
+          "nodeId": "srv_3UXj…",
+          "address": "http://host.docker.internal:59118"
+        }
+      ],
+      "directions": {
+        "out": "This node → Embedded Node Working via http://host.docker.internal:59118Change address",
+        "in": "Embedded Node → this node Not reachable"
+      }
+    },
+    "ND-03": {
+      "result": "Pass",
+      "ms": 11038,
+      "failedExpectations": [],
+      "dns": {
+        "address": "http://no-such-node.invalid:8000",
+        "text": "no-such-node.invalid can't be found from here.",
+        "ms": 258
+      },
+      "blackHole": {
+        "address": "http://10.255.255.1:8000",
+        "text": "No answer within 20 seconds.",
+        "ms": 10400
+      },
+      "different": {
+        "address": "http://host.docker.internal:59119",
+        "text": "A different node answers there than the one registered.",
+        "ms": 248
+      },
+      "peerAfter": {
+        "nodeId": "srv_3UXj…",
+        "name": "Embedded Node",
+        "address": "http://host.docker.internal:59118",
+        "paired": true
+      }
+    }
+  },
+  "requests": [
+    {
+      "window": "desk",
+      "at": 1796051217682,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      }
+    },
+    {
+      "window": "desk",
+      "at": 1796051217702,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217702,
+      "to": "desk",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051217726,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217917,
+      "to": "desk",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051217918,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      }
+    },
+    {
+      "window": "desk",
+      "at": 1796051217918,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217918,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217918,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217925,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217925,
+      "to": "desk",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051217925,
+      "to": "desk",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051217925,
+      "to": "desk",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051217925,
+      "to": "desk",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051217925,
+      "to": "desk",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051217927,
+      "to": "desk",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051217928,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217930,
+      "to": "desk",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051217958,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217960,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "variables": {
+        "limitPerAgent": 6
+      }
+    },
+    {
+      "window": "desk",
+      "at": 1796051217965,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217965,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217967,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217968,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217968,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051217976,
+      "to": "desk",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051220048,
+      "to": "docker",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051220105,
+      "to": "docker",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051220131,
+      "to": "docker",
+      "path": "/rest/node-update",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051220132,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051220268,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051220268,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051220280,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "CreatePairingGrant",
+      "variables": {
+        "relation": "own",
+        "forNodeId": "srv_3UXj…",
+        "forMachine": null,
+        "nameForAsker": "Embedded Node"
+      }
+    },
+    {
+      "window": "desk",
+      "at": 1796051220297,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "PairWithNode",
+      "variables": {
+        "address": "http://127.0.0.1:59120",
+        "addresses": [
+          "http://localhost:59120",
+          "http://host.docker.internal:59120",
+          "http://172.17.0.8:59120"
+        ],
+        "grant": "…",
+        "nodeId": "srv_-tQf…",
+        "name": "docker",
+        "machine": null
+      }
+    },
+    {
+      "window": "desk",
+      "at": 1796051222986,
+      "to": "desk",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051222997,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "variables": {
+        "limitPerAgent": 6
+      }
+    },
+    {
+      "window": "desk",
+      "at": 1796051222997,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051225408,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "variables": {
+        "nodeId": "srv_-tQf…"
+      }
+    },
+    {
+      "window": "desk",
+      "at": 1796051225408,
+      "to": "docker",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051225431,
+      "to": "docker",
+      "path": "/rest/node-update",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051225432,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "variables": {}
+    },
+    {
+      "window": "desk",
+      "at": 1796051225486,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "variables": {
+        "nodeId": "srv_3UXj…"
+      }
+    },
+    {
+      "window": "desk",
+      "at": 1796051226020,
+      "to": "other:127.0.0.1:59121",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051226029,
+      "to": "other:127.0.0.1:59121",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051226049,
+      "to": "other:127.0.0.1:59121",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051226054,
+      "to": "other:127.0.0.1:59121",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051227985,
+      "to": "desk",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "desk",
+      "at": 1796051227991,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "variables": {
+        "limitPerAgent": 6
+      }
+    },
+    {
+      "window": "desk",
+      "at": 1796051227992,
+      "to": "desk",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246273,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      }
+    },
+    {
+      "window": "docker",
+      "at": 1796051246325,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246325,
+      "to": "docker",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051246373,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246539,
+      "to": "docker",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051246539,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      }
+    },
+    {
+      "window": "docker",
+      "at": 1796051246540,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246540,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246540,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246540,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246540,
+      "to": "docker",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051246540,
+      "to": "docker",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051246540,
+      "to": "docker",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051246540,
+      "to": "docker",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051246540,
+      "to": "docker",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051246541,
+      "to": "docker",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051246548,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246548,
+      "to": "docker",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051246571,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246601,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246609,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "variables": {
+        "limitPerAgent": 6
+      }
+    },
+    {
+      "window": "docker",
+      "at": 1796051246610,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246612,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246622,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246626,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "variables": {
+        "nodeId": "srv_3UXj…"
+      }
+    },
+    {
+      "window": "docker",
+      "at": 1796051246627,
+      "to": "other:host.docker.internal:59118",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051246630,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051246632,
+      "to": "docker",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051246643,
+      "to": "other:host.docker.internal:59118",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051248881,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "ChangePeerAddress",
+      "variables": {
+        "nodeId": "srv_3UXj…",
+        "address": "http://127.0.0.1:59118"
+      }
+    },
+    {
+      "window": "docker",
+      "at": 1796051249045,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "ChangePeerAddress",
+      "variables": {
+        "nodeId": "srv_3UXj…",
+        "address": "http://host.docker.internal:59118"
+      }
+    },
+    {
+      "window": "docker",
+      "at": 1796051249066,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "variables": {
+        "nodeId": "srv_3UXj…"
+      }
+    },
+    {
+      "window": "docker",
+      "at": 1796051249066,
+      "to": "other:host.docker.internal:59118",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051249071,
+      "to": "other:host.docker.internal:59118",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051249411,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "ChangePeerAddress",
+      "variables": {
+        "nodeId": "srv_3UXj…",
+        "address": "http://no-such-node.invalid:8000"
+      }
+    },
+    {
+      "window": "docker",
+      "at": 1796051249663,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "ChangePeerAddress",
+      "variables": {
+        "nodeId": "srv_3UXj…",
+        "address": "http://10.255.255.1:8000"
+      }
+    },
+    {
+      "window": "docker",
+      "at": 1796051251654,
+      "to": "docker",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051251669,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "variables": {
+        "limitPerAgent": 6
+      }
+    },
+    {
+      "window": "docker",
+      "at": 1796051251670,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051256653,
+      "to": "docker",
+      "path": "/rest/health",
+      "op": null,
+      "variables": null
+    },
+    {
+      "window": "docker",
+      "at": 1796051256660,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "variables": {
+        "limitPerAgent": 6
+      }
+    },
+    {
+      "window": "docker",
+      "at": 1796051256661,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "variables": {}
+    },
+    {
+      "window": "docker",
+      "at": 1796051260080,
+      "to": "docker",
+      "path": "/graphql",
+      "op": "ChangePeerAddress",
+      "variables": {
+        "nodeId": "srv_3UXj…",
+        "address": "http://host.docker.internal:59119"
+      }
+    }
+  ],
+  "browserErrors": [
+    "desk console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "desk console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "desk console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "desk console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "docker console: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+    "docker console: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+    "docker console: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+    "docker console: Failed to load resource: net::ERR_NAME_NOT_RESOLVED"
+  ],
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true,
+    "containerLeft": null
+  },
+  "error": null,
+  "unexpectedBrowserErrors": [],
+  "finishedAt": "2026-11-30T15:07:48.462Z"
+}

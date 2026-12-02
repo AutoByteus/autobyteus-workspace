@@ -1,0 +1,17 @@
+import fs from "node:fs";
+import { uiEntry } from "./ui.mjs";
+const start = JSON.parse(fs.readFileSync("expiry-start.json", "utf8"));
+const code = fs.readFileSync("expiry-code.txt", "utf8").trim();
+const setupCode = JSON.parse(Buffer.from(code.slice(5), "base64url").toString()).setupCode;
+const m = await uiEntry(53661);
+const exp = Date.parse(start.expiresAt);
+const wait = (t) => new Promise((r) => setTimeout(r, Math.max(0, t - Date.now())));
+await wait(exp - 60_000);
+const before = { at: new Date().toISOString(), state: await m.text("node-code-state"), again: await m.exists("node-code-again") };
+await wait(exp + 3_000);
+const after = { at: new Date().toISOString(), state: await m.text("node-code-state"), again: await m.exists("node-code-again"), copy: await m.exists("node-code-copy") };
+const r = await fetch("http://127.0.0.1:53662/rest/node-access/setup-exchanges", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ setupCode, desktopName: "API/E2E expiry" }) });
+await m.js(`(() => { const e = document.querySelector('[data-testid="node-code-text"]'); if (e && 'value' in e) e.value = 'abps_<masked>'; else if (e) e.textContent = 'abps_<masked>'; document.querySelector('[data-testid="node-code-panel"]')?.scrollIntoView({ block: 'center' }); })()`);
+await m.shot("shots/code-expired.png");
+fs.rmSync("expiry-code.txt");
+console.log(JSON.stringify({ expiresAt: start.expiresAt, before, after, exchangeAfterExpiry: { status: r.status, body: (await r.text()).slice(0, 160) } }, null, 1));

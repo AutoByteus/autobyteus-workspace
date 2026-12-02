@@ -1,0 +1,16 @@
+# IMP-E6-02 stop probe --cases SGD-05,SGD-06, three runs, each started below load 40 (no induced load; other sessions raised it during runs 1 and 3)
+run 1: start loadavg 34.2, exit 0, end loadavg 61.4: [stop-generation] SGD-05 … [stop-generation] SGD-05 Pass [stop-generation] SGD-06 … [stop-generation] SGD-06 Pass 
+run 2: start loadavg 39.4, exit 0, end loadavg 43.4: [stop-generation] SGD-05 … [stop-generation] SGD-05 Pass [stop-generation] SGD-06 … [stop-generation] SGD-06 Pass 
+run 3: start loadavg 39.6, exit 1, end loadavg 58.8: [stop-generation] SGD-05 … [stop-generation] SGD-05 Fail: (b) a new Stop stops the run [stop-generation] SGD-06 … [stop-generation] SGD-06 Pass 
+
+## (b) as judged from the press on (lostStopSequence): ms from the press
+run 1 SGD-05 Pass {"sequence":{"ok":true,"why":null,"stoppingAt":47,"offeredAt":1079},"dropAt":64,"button":[[47,"Stopping…",true,false],[1079,"Stop generation",false,true]]} 
+run 1 SGD-06 Pass {"sequence":{"ok":true,"why":null,"stoppingAt":50,"offeredAt":1091},"dropAt":67,"button":[[50,"Stopping…",true,false],[1091,"Stop generation",false,true]]} 
+run 2 SGD-05 Pass {"sequence":{"ok":true,"why":null,"stoppingAt":54,"offeredAt":1084},"dropAt":71,"button":[[54,"Stopping…",true,false],[1084,"Stop generation",false,true]]} 
+run 2 SGD-06 Pass {"sequence":{"ok":true,"why":null,"stoppingAt":53,"offeredAt":1088},"dropAt":70,"button":[[53,"Stopping…",true,false],[1088,"Stop generation",false,true]]} 
+run 3 SGD-05 Fail {"sequence":{"ok":true,"why":null,"stoppingAt":49,"offeredAt":1082},"dropAt":68,"button":[[49,"Stopping…",true,false],[1082,"Stop generation",false,true]]} — (b) a new Stop stops the run
+run 3 SGD-06 Pass {"sequence":{"ok":true,"why":null,"stoppingAt":38,"offeredAt":1069},"dropAt":54,"button":[[38,"Stopping…",true,false],[1069,"Stop generation",false,true]]} 
+
+## SGD-05 run 3: the follow-up Stop (b, 'again'), not the sequence
+{"stops":1,"acks":["failed:INTERRUPT_EXECUTION_FAILED"],"nodeAnswers":["failed:INTERRUPT_EXECUTION_FAILED"],"toasts":["Could not stop Stopper 37af. Please try again."],"button":[[40,"Stopping…",true,false],[2140,"Send message",false,false]]}
+node log: AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s. (E-2's named cause; see the handoff)

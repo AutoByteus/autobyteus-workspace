@@ -1,0 +1,8 @@
+# IMP-07
+# command: pnpm -C autobyteus-server-ts exec vitest run tests/integration/application-backend tests/integration/application-configuration --no-watch (after test:integration:prepare)
+# commit: cd18cbb897
+# environment: Linux aarch64, Node v22.23.5, root
+# date: 2026-12-01T20:54:28Z
+
+ Test Files  16 passed (16)
+      Tests  48 passed (48)

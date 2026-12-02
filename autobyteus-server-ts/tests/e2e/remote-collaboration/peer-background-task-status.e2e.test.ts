@@ -55,7 +55,7 @@ const startNode = async (name: string, root: string): Promise<Node> => {
   const url = `http://127.0.0.1:${port}`;
   await fs.writeFile(path.join(root, ".env"), `AUTOBYTEUS_SERVER_HOST=${url}\nAPP_ENV=test\n`);
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, AUTOBYTEUS_SERVER_HOST: url,
+  Object.assign(env, { HOME: path.join(root, "home"), AUTOBYTEUS_SERVER_HOST: url,
     ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills", ...builtServerLaunchEnvironment() });
   const child = spawn(process.execPath, [path.join(SERVER_DIR, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", String(port)],
     { cwd: SERVER_DIR, env, stdio: ["ignore", "pipe", "pipe"] });
@@ -100,8 +100,8 @@ describe.skipIf(!ENABLED)("A peer run's background task count on its delegator's
   it("PBS-01: the delegator's run-status feed shows the peer run idle with 1 running background task, then 0", async () => {
     root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "peer-bts-e2e-")));
     [alpha, beta] = await Promise.all([startNode("alpha", path.join(root, "alpha")), startNode("beta", path.join(root, "beta"))]);
-    for (const node of [alpha, beta]) await node.gql("mutation{setRemoteCollaborationEnabled(enabled:true){enabled}}");
-    const paired = await pairNodes({ inviter: (q, v) => beta!.gql(q, v), accepter: (q, v) => alpha!.gql(q, v), inviterName: "beta", accepterName: "alpha" });
+    const paired = await pairNodes({ granter: { gql: (q, v) => beta!.gql(q, v), address: beta.url }, asker: { gql: (q, v) => alpha!.gql(q, v), address: alpha.url },
+      granterName: "beta", askerName: "alpha" });
     expect(paired).toMatchObject({ name: "beta", paired: true });
     const workerName = `Worker ${randomUUID().slice(0, 6)}`;
     await beta.gql("mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}", { input: { name: workerName, role: "engineer",

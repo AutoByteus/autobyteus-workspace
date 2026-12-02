@@ -155,7 +155,7 @@ const spawnLogged = (cmd, args, cwd, env, name) => {
   return child;
 };
 const baseEnv = () => Object.fromEntries(['PATH', 'TMPDIR', 'LANG', 'SHELL'].filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
-const serverEnv = () => ({ APP_ENV: 'production', DB_TYPE: 'sqlite', DATABASE_URL: `file:${path.join(stack.dataDir, 'db', 'production.db')}`,
+const serverEnv = () => ({ APP_ENV: 'production',
   AUTOBYTEUS_SERVER_HOST: stack.backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl });
 const startBackend = async () => {
   stack.starts += 1;

@@ -13,9 +13,10 @@
           <RemoteCollaborationIcon v-if="plan.kind !== 'remove'" size-class="h-6 w-6 flex-shrink-0 text-emerald-600" />
           {{ t(k(TEXT[kind].title), { name: plan.target.name }) }}
         </h3>
-        <p class="mt-2 text-sm text-gray-600">{{ t(k(TEXT[kind].lead), { name: plan.target.name }) }}</p>
+        <p class="mt-2 text-sm text-gray-600">{{ t(k(TEXT[kind].lead), { name: plan.target.name }) }}<template v-if="plan.kind === 'remove' && removePaired">{{ ' ' }}{{ t(k('dialog.removePaired')) }}</template></p>
 
-        <div class="mt-4 space-y-4">
+        <!-- extensions-ui-516 (Solution Designer 2026-11-25): Remove says what it does in words; its steps show only when one fails -->
+        <div v-if="plan.kind !== 'remove' || plan.phase === 'failed'" class="mt-4 space-y-4">
           <section v-for="group in groups" :key="group.id" :data-testid="`node-change-group-${group.id}`">
             <h4 v-if="group.title" class="text-xs font-semibold text-slate-500">{{ group.title }}</h4>
             <ul :class="group.title ? 'mt-1.5 space-y-2' : 'space-y-2'">
@@ -51,7 +52,7 @@
         </div>
 
         <p v-if="plan.phase === 'failed'" class="mt-4 text-sm text-slate-700" role="status" data-testid="node-change-partial">
-          {{ removeLeftThere ? t(k('dialog.removeFailedThere'), { name: plan.target.name }) : t(k('dialog.partial')) }}
+          {{ partialText }}
         </p>
         <p v-else-if="plan.kind === 'disconnect'" class="mt-4 text-sm text-slate-600">{{ t(k('dialog.offNote'), { name: plan.target.name }) }}</p>
         <p v-else-if="plan.kind === 'remove'" class="mt-4 text-sm text-slate-600">{{ t(k('dialog.removeNote')) }}</p>
@@ -113,7 +114,7 @@ const confirmClass = computed(() => `inline-flex justify-center rounded-md borde
 interface Line { step: NodeChangeStep; status: NodeChangeStepStatus; error?: NodeChangeStep['error'] }
 
 const SIDE: Partial<Record<NodeChangeStep['id'], 'here' | 'there' | 'both'>> = {
-  turnOnHere: 'here', removeHere: 'here', turnOnThere: 'there', removeThere: 'there', pair: 'both',
+  removeHere: 'here', removeThere: 'there', revokeAccess: 'there', pair: 'both',
 }
 
 const lines = computed<Line[]>(() => (plan.value?.steps ?? []).map((step) => ({ step, status: step.status, error: step.error })))
@@ -132,12 +133,11 @@ const groups = computed(() => {
 const stepText = (step: NodeChangeStep): string => {
   const node = plan.value!.target.name
   switch (step.id) {
-    case 'turnOnHere': return t(k('step.turnOnHere'))
-    case 'turnOnThere': return t(k('step.turnOnThere'))
     case 'pair': return t(k('step.pair'), { node, name: step.name ?? '' })
     case 'removeHere': return t(k('step.unregisterHere'), { node })
     case 'removeThere': return t(k('step.unregisterThere'), { node })
     case 'removeFromList': return t(k('step.removeFromList'), { node })
+    case 'revokeAccess': return t(k('step.revokeAccess'), { node })
     default: return ''
   }
 }
@@ -152,8 +152,17 @@ const errorOf = (line: Line): string => {
   return failureText(t, line.error!, { node: p.target.name, name: line.step.name })
 }
 
-const removeLeftThere = computed(() => plan.value?.kind === 'remove'
-  && plan.value.steps.some((step) => step.id === 'removeThere' && step.status === 'failed'))
+/**
+ * The summary of a failed run. A removal left on the other node says why, by the failure's kind (autobyteus-685 E3-1):
+ * "could not be reached" only when that node gave no answer; a refusal with its reason.
+ */
+const partialText = computed(() => {
+  const p = plan.value!
+  const leftThere = p.kind === 'remove' ? p.steps.find((step) => step.id === 'removeThere' && step.status === 'failed') : undefined
+  if (!leftThere) return t(k('dialog.partial'))
+  if (!leftThere.error || leftThere.error.code === 'PEER_UNREACHABLE') return t(k('dialog.removeFailedThere'), { name: p.target.name })
+  return t(k('dialog.removeRefusedThere'), { name: p.target.name, reason: leftThere.error.message })
+})
 
 const inConfirm = computed(() => plan.value?.phase === 'confirm')
 const mark = (status: NodeChangeStepStatus): string => inConfirm.value && status !== 'failed' ? '•'
@@ -165,4 +174,6 @@ const statusLabel = (status: NodeChangeStepStatus): string => inConfirm.value &&
 
 const onEscape = (): void => dialog.cancel()
 const goGuide = (): void => { dialog.cancel(); emit('guide') }
+/** A paired node is unpaired first when it is removed (its peer records on both sides go). */
+const removePaired = computed(() => Boolean(plan.value?.steps.some((step) => step.id === 'removeHere' || step.id === 'removeThere')))
 </script>

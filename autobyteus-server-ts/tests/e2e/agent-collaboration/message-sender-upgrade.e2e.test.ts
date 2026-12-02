@@ -12,7 +12,6 @@ import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
-import { pairNodes } from "../helpers/pair-nodes.js";
 
 import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // The upgrade of real data (autobyteus-677 REQ-004, AC-004; API/E2E). A RELEASED build writes the runs: two paired nodes,
@@ -124,14 +123,14 @@ class Node {
   constructor(readonly label: string, public root: string, private readonly lm: FakeModel, public app: string) {}
   get memory() { return path.join(this.root, "memory"); }
   get url() { return `http://127.0.0.1:${this.port}`; }
-  get database() { return path.join(this.root, "db", "production.db"); }
+  get database() { return path.join(this.root, "db", "test.db"); }
   async start(): Promise<void> {
     await this.stop(); // a case that failed may have left this node running on its port
     if (!this.port) this.port = await freePort();
     await fs.mkdir(path.join(this.root, "home"), { recursive: true });
     await fs.writeFile(path.join(this.root, ".env"), `APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=${this.url}\n`);
     const env = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-    Object.assign(env, { HOME: path.join(this.root, "home"), DATABASE_URL: `file:${this.database}`, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: this.lm.origin });
+    Object.assign(env, { HOME: path.join(this.root, "home"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: this.lm.origin });
     this.logs = "";
     this.child = spawn(process.execPath, [this.app, "--data-dir", this.root, "--host", "127.0.0.1", "--port", String(this.port)],
       { cwd: path.dirname(path.dirname(this.app)), env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
@@ -311,9 +310,12 @@ describe.runIf(ENABLED)("an upgrade of runs a released build stored (autobyteus-
     orgStream.close();
 
     // A peer: alpha's agent delegates to an agent and a Team on beta; alpha's owner writes into both.
+    // The RELEASED build pairs as releases up to v1.5.15-beta.5 do: the collaboration switch on, an invite accepted
+    // (autobyteus-661 replaced both; this build's first start then marks such a pairing "Pair again").
     for (const node of [alpha, beta]) await node.gql("mutation { setRemoteCollaborationEnabled(enabled: true) { enabled } }");
-    const paired = await pairNodes({ inviter: (query, variables) => beta.gql(query, variables), accepter: (query, variables) => alpha.gql(query, variables),
-      inviterName: "beta", accepterName: "alpha" });
+    const invite = await beta.gql("mutation { createPeerInvite { inviteText } }");
+    const paired = (await alpha.gql("mutation($inviteText: String!, $name: String!, $nameOnInviter: String) { acceptPeerInvite(inviteText: $inviteText, name: $name, nameOnInviter: $nameOnInviter) { nodeId name baseUrl paired } }",
+      { inviteText: invite.createPeerInvite.inviteText, name: "beta", nameOnInviter: "alpha" })).acceptPeerInvite;
     await agentDefinition(beta, "Upg Analyst", []);
     const reviewLead = await agentDefinition(beta, "Upg Review Lead", []);
     await teamDefinition(beta, "Upg Review Crew", "lead", [["lead", reviewLead]]);

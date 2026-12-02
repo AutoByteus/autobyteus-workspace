@@ -127,7 +127,7 @@ suite("A running Team of real Codex and AutoByteus members follows its definitio
 
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? "", HOME: os.homedir(), USER: process.env.USER ?? "root", LOGNAME: process.env.LOGNAME ?? "root",
       TMPDIR: process.env.TMPDIR ?? os.tmpdir(), CODEX_HOME: codexHome, AUTOBYTEUS_TEST_VAULT: capturedTestVaultSetting()!,
-      DATABASE_URL: `file:${path.join(dataDir, "db", "production.db")}`, LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
+      LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
     child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", dataDir, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
     child.stdout!.on("data", (chunk) => { output += String(chunk); });

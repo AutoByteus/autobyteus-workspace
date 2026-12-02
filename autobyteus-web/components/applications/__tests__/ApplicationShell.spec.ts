@@ -186,7 +186,6 @@ describe('ApplicationShell', () => {
       name: 'Brief Studio',
       description: 'Business-first brief workflow',
       iconAssetPath: null,
-      entryHtmlAssetPath: '/application-bundles/brief-studio/assets/ui/index.html',
       executionResourceSlots: [
         {
           slotKey: 'draftingTeam',

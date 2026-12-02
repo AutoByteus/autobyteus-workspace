@@ -1,0 +1,11 @@
+PASS K-01 TS_AUTHKEY / TS_AUTH_KEY in the environment are ignored: still notJoined after 10 s; the network registered nobody :: {"state":"notJoined","registered":null}
+PASS K-02 not a key: AUTH_KEY_INVALID :: {"code":"AUTH_KEY_INVALID","message":"That is not an auth key."}
+PASS K-03a a key the network refuses: AUTH_KEY_REFUSED, answered within 15 s :: {"error":{"code":"AUTH_KEY_REFUSED","message":"The network did not take this key: it may be used, expired or for another network."},"wrongMs":1694}
+PASS K-03b a status asked while the key is tried is answered at once (requests at the same time) :: {"statusMs":195,"state":"notJoined"}
+PASS K-04a the key: ok, the reply is the status (joined or waitingApproval) :: {"id":"5","ok":true,"result":{"state":"joined","machine":{"name":"abx-e2e-key","ip":"100.64.0.1","id":"TESTCTRL00000001","account":"user-1@fake-control.example.net"},"message":"Connected to your private network."}}
+PASS K-04b joined with the machine :: {"name":"abx-e2e-key","ip":"100.64.0.1","id":"TESTCTRL00000001","account":"user-1@fake-control.example.net"}
+PASS K-05 useAuthKey while joined: ALREADY_JOINED :: {"code":"ALREADY_JOINED","message":"This machine is already on the private network."}
+PASS K-06 no key (valid or refused) anywhere in stdout or the --verbose stderr log :: {"leaks":[],"stderrBytes":51820}
+root /tmp/661-api/t2/k-kXjchW
+
+SUMMARY 8/8 pass

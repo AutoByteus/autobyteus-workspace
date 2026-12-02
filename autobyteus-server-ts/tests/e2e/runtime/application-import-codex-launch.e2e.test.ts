@@ -72,8 +72,10 @@ describe("Codex-default application imported while the server runs (real studio 
   };
   const encodedId = () => encodeURIComponent(applicationId);
   /** Brief Studio's own GraphQL, through the host's application backend route (as its UI calls it). */
-  const appGraphql = (query: string, variables: Record<string, unknown>) =>
-    rest("POST", `/applications/${encodedId()}/backend/graphql`, { requestContext: { applicationId }, request: { query, variables } });
+  const appGraphql = async (query: string, variables: Record<string, unknown>) => {
+    const { pagePath } = (await rest("GET", `/applications/${encodedId()}/page`)).body as { pagePath: string };
+    return rest("POST", `${pagePath}/backend/graphql`, { requestContext: { applicationId }, request: { query, variables } });
+  };
   const view = async () => {
     const response = await rest("GET", `/applications/${encodedId()}/execution-resource-configurations`);
     expect(response.status, JSON.stringify(response.body).slice(0, 2000)).toBe(200);

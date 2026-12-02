@@ -1,0 +1,4 @@
+start 13:47:00 { 22.40 32.87 34.96 }
+end 13:47:11 exit 0
+ Test Files  2 passed (2)
+      Tests  23 passed (23)

@@ -15,7 +15,7 @@ import {
 } from '../../../src/secret-management/secret-vault-runtime.js';
 import {
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
@@ -32,7 +32,7 @@ describe('local Gemini model metadata GraphQL E2E', () => {
   let schema: GraphQLSchema;
   let graphql: typeof graphqlFn;
   let tempDirectory: string;
-  let database: ReturnType<typeof resolveTestDatabaseLocation>;
+  let database: ReturnType<typeof testRuntimeDatabase>;
   let originalEnvironment: Record<string, string | undefined>;
 
   const execute = async <T>(source: string): Promise<T> => {
@@ -92,10 +92,9 @@ describe('local Gemini model metadata GraphQL E2E', () => {
     process.env.LMSTUDIO_HOSTS = ' ';
     const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     tempDirectory = path.join(testRuntimeRoot, `metadata-provenance-${suffix}`);
-    database = resolveTestDatabaseLocation(`file:./db/metadata-provenance-${suffix}.db`);
+    database = testRuntimeDatabase(tempDirectory);
     const migrationServer = await startBuiltTestServer({
       runtimeRoot: tempDirectory,
-      databaseUrlOverride: database.databaseUrl,
     });
     await migrationServer.stop();
     // The vault's repository uses the process Prisma client, which the e2e setup binds to the shared test
@@ -138,7 +137,7 @@ describe('local Gemini model metadata GraphQL E2E', () => {
     await resetSecretVaultRuntimeForTests();
     await shutdownPrisma();
     appConfigProvider.resetForTests();
-    await removeOwnedTestRuntime(tempDirectory, database);
+    await removeOwnedTestRuntime(tempDirectory);
     for (const [name, value] of Object.entries(originalEnvironment)) {
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;

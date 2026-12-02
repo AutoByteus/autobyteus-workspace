@@ -259,7 +259,7 @@ describe.runIf(ENABLED)("agent runtime switch, native runtime and stopped-run se
     const grokCommand = path.join(root, "fake-grok");
     await fs.writeFile(grokCommand, `#!/bin/sh\nexec "${process.execPath}" "${FAKE_GROK_SCRIPT}" "$@"\n`, { mode: 0o755 });
     serverEnv = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-    Object.assign(serverEnv, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
+    Object.assign(serverEnv, { HOME: path.join(root, "home"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
       LMSTUDIO_HOSTS: lm.origin, ANTIGRAVITY_CLI_COMMAND: FAKE_AGY, AGY_FAKE_CASE: "linked_skills", AGY_FAKE_EXTRA_MODELS: AGY_ALT,
       GROK_BUILD_COMMAND: grokCommand, FAKE_ACP_FIXTURE: GROK_FIXTURE, FAKE_ACP_REPORT_MCP_READY: "1" });
     await launchServer();

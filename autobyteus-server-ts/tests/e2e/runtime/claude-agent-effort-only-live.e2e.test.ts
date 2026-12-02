@@ -11,7 +11,7 @@ import {
   createSanitizedTestEnvironment,
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -54,12 +54,12 @@ type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 type Invocation = { at: number; argv: string[] };
 type StreamFrame = { type?: string; payload?: Record<string, unknown> };
 
-const owned: Array<{ runtimeRoot: string; database: ReturnType<typeof resolveTestDatabaseLocation>; server?: RunningServer }> = [];
+const owned: Array<{ runtimeRoot: string; database: ReturnType<typeof testRuntimeDatabase>; server?: RunningServer }> = [];
 
 afterEach(async () => {
   for (const target of owned.splice(0)) {
     if (target.server && target.server.child.exitCode === null) await target.server.stop().catch(() => target.server!.child.kill("SIGKILL"));
-    await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    await removeOwnedTestRuntime(target.runtimeRoot);
   }
 });
 
@@ -88,7 +88,7 @@ describeLive("Claude Agent SDK runtime: effort only reaches the Claude CLI (live
   it.each(cliCases)("%s: stored effort is passed, stale thinking settings and an unchosen effort are not", async (_label, candidate) => {
     const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const runtimeRoot = path.join(testRuntimeRoot, `claude-effort-only-${suffix}`);
-    const database = resolveTestDatabaseLocation(`file:./db/claude-effort-only-${suffix}.db`);
+    const database = testRuntimeDatabase(runtimeRoot);
     const target: (typeof owned)[number] = { runtimeRoot, database };
     owned.push(target);
     const privateHome = path.join(runtimeRoot, "home");
@@ -101,7 +101,6 @@ describeLive("Claude Agent SDK runtime: effort only reaches the Claude CLI (live
     const wrapper = writeLoggingWrapper(cliDirectory, candidate.executablePath, logFile);
     const server = await startBuiltTestServer({
       runtimeRoot,
-      databaseUrlOverride: database.databaseUrl,
       testVaultSetting: vault,
       environment: createSanitizedTestEnvironment({
         HOME: privateHome,

@@ -2,7 +2,7 @@
 
 ## Review Meta
 
-- Review Round: 1 (post-API/E2E proportional test-code review, after API-REV-005 Pass)
+- Review Round: 2 (round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
 - Trigger: `/api_e2e_engineer`, API/E2E round 4 (API-REV-005) Pass on `605a13ff9d`. The round is finished, and nothing of API/E2E's is running.
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (DEC-014…DEC-019)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as needed)
@@ -13,7 +13,7 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-006…IR-009)
 - Original Code Review Report: [code-review-report.md](code-review-report.md) (latest: round 8 Pass, CRR-008)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-009`
+- Current Code Review Revision ID: `CRR-010`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md). Round 4 is on `codex/conversation-order-688-api-e2e` (`4ae70313f6`), for the branch owner to cherry-pick.
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-002…API-REV-005)
@@ -66,12 +66,30 @@ None.
 
 - Follow-ups this review added: None. FU-003 and FU-004 are already recorded and sent as urgent.
 
+## Round 2 — The AGY proof (`aa866e1753`)
+
+- Trigger: `/api_e2e_engineer`. The AGY proof the Solution Designer asked for completes round 4's result, which still passes on `605a13ff9d`. Nothing of API/E2E's is running.
+- Changed durable test: `autobyteus-server-ts/tests/e2e/runtime/agy-background-task-live.e2e.test.ts` (Updated, +28/−1; DEC-017, autobyteus-706 context).
+
+| Check | Result | Evidence / Notes |
+| --- | --- | --- |
+| Assertions prove the requirement | Pass | What ran is read from the run's own record (`getAgentRunResumeConfig`: stored `runtimeKind`, `llmModelIdentifier`, `runtimeReference`), not from the test's input. It is asserted as `antigravity_cli` with the chosen model in SCN-001, SCN-002 and the Stop case. That catches a silent fallback to another runtime. |
+| Real trigger, no setup real use does not produce | Pass | The same live runs. The record is read through the public GraphQL read. |
+| Determinism and isolation | Pass | The `agy` process count (`pgrep` + `lsof` on the run's capsule cwd, filtered by run id) is recorded as evidence only, not asserted. It is macOS-specific, which is acceptable for evidence. Model choice comes from `AGY_E2E_MODEL`; `agy models` today offers `gemini-4-hydrogen-low` (`evidence/API-B4/AGY-models-offered.txt`). |
+| No stale or disabled tests | Pass | None added. |
+
+Findings: none.
+
 ## Latest Authoritative Result
 
-- Result: `Pass`
-- Changed durable test paths reviewed: the 11 API/E2E test commits above (`c335d858bb` … `3a0b399447`)
+- Result: `Pass` (round 2)
+- Changed durable test paths reviewed:
+  - round 1: the 11 API/E2E test commits (`c335d858bb` … `3a0b399447`);
+  - round 2: `agy-background-task-live.e2e.test.ts` (`aa866e1753`).
 - Unresolved finding IDs: none
 - Recommended Recipient: `delivery_engineer`
 - Notes:
-  - API/E2E's round 4 report and evidence (`4ae70313f6`, on `codex/conversation-order-688-api-e2e`) are still to be cherry-picked onto the ticket branch.
-  - DEC-019 holds the Part B merge until stable v1.5.15. The merge note `2065c5d758` says to take 701's version of the delegated background-task gates.
+  - Cherry-pick onto the ticket branch in order: `4ae70313f6` (round 4 report, evidence/API-B4), then `aa866e1753` (the AGY proof).
+  - DEC-019 holds the Part B merge until stable v1.5.15.
+  - Merge note `2065c5d758`.
+  - FU-003 and FU-004 are open outside the ticket.

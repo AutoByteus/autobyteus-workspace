@@ -29,7 +29,7 @@ export async function registerApplicationAgentCommunicationWebsocket(
 ): Promise<void> {
   registerGatedWebSocketRoute<FastifyRequest<{ Params: Params }>>(
     app,
-    "/ws/applications/:applicationId/agent-communication/*",
+    "/ws/application-pages/:applicationId/:pageToken/agent-communication/*",
     (webSocket, req) => {
       const socket = webSocket as unknown as ApplicationAgentCommunicationNetworkSocket;
       const pendingSocket = observePendingWebSocketState(socket);

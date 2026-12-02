@@ -1,0 +1,23 @@
+# IMP-10 base comparison: the unit-suite failures of IMP-06, run on the base commit
+# command: pnpm exec vitest run <files below> --no-watch (detached worktree of a337db18e7, node_modules symlinked)
+# commit: a337db18e7 (base origin/personal)
+# environment: Linux aarch64, Node v22.23.5, root user
+# date: 2026-12-01T20:49:19Z
+
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts [ tests/unit/agent-package-definitions/unreadable-package-root.test.ts ]
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts [ tests/unit/api/rest/user-file-routes.test.ts ]
+Error: Cannot find package 'axios' imported from /tmp/acf-base/autobyteus-ts/src/tools/multimedia/download-media-tool.ts
+ FAIL  tests/unit/application-backend/socratic-live-tutor-renderer.test.ts [ tests/unit/application-backend/socratic-live-tutor-renderer.test.ts ]
+ FAIL  tests/unit/application-backend/socratic-runtime-lifecycle.test.ts [ tests/unit/application-backend/socratic-runtime-lifecycle.test.ts ]
+Error: No such built-in module: node:
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+AssertionError: expected 'AUTOBYTEUS_SERVER_HOST=http://localho…' to contain 'AUTOBYTEUS_STREAM_PARSER=json'
+ Test Files  6 failed (6)
+      Tests  4 failed | 56 passed | 1 skipped (61)

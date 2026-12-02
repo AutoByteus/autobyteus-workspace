@@ -1,4 +1,5 @@
 import * as fs from 'fs'
+import os from 'os'
 import * as path from 'path'
 
 const safeRootBrand = Symbol('ResolvedSafeE2EDataRoot')
@@ -143,4 +144,43 @@ export function getResolvedSafeE2EDataRootPath(root: ResolvedSafeE2EDataRoot): s
     throw new Error('E2E data root was not authorized by the safe-root resolver')
   }
   return root.canonicalPath
+}
+
+/**
+ * autobyteus-623 (REQ-008): the account's home from the operating system's account record, which a scratch `HOME`
+ * cannot change; `HOME`'s folder when the OS has no record for this user.
+ */
+export function resolveAccountHome(): string {
+  try {
+    return os.userInfo().homedir
+  } catch {
+    return os.homedir()
+  }
+}
+
+/**
+ * The production data folders under `home` on `platform` that an isolated (e2e) data root must not overlap: the
+ * app's own data folder, and the desktop's per-platform application and log folders (REQ-007). `env` places the
+ * Linux config and Windows AppData folders when it sets them; without it they take their defaults under `home`.
+ */
+export function protectedProductionPaths(
+  home: string,
+  platform: NodeJS.Platform,
+  env: NodeJS.ProcessEnv = {},
+): string[] {
+  const roots = [path.join(home, '.autobyteus')]
+  if (platform === 'darwin') {
+    roots.push(
+      path.join(home, 'Library', 'Application Support', 'autobyteus'),
+      path.join(home, 'Library', 'Application Support', 'AutoByteus'),
+      path.join(home, 'Library', 'Logs', 'AutoByteus'),
+    )
+  } else if (platform === 'linux') {
+    const configHome = env.XDG_CONFIG_HOME || path.join(home, '.config')
+    roots.push(path.join(configHome, 'autobyteus'), path.join(configHome, 'AutoByteus'))
+  } else if (platform === 'win32') {
+    const appData = env.APPDATA || path.join(home, 'AppData', 'Roaming')
+    roots.push(path.join(appData, 'autobyteus'), path.join(appData, 'AutoByteus'))
+  }
+  return roots
 }

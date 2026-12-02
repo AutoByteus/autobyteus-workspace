@@ -1,0 +1,13 @@
+{"id":"456","ok":true,"result":{"credential":"<masked>","port":63654}}
+{"id":"457","ok":true,"result":{"state":"joined","machine":{"name":"abx-desk-a","ip":"100.64.0.2","id":"TESTCTRL00000002","account":"user-123@fake-control.example.net"},"message":"Connected to your private network."}}
+{"id":"458","ok":true,"result":[{"name":"abx-node-b","ip":"100.64.0.1","id":"TESTCTRL00000001","account":"user-123@fake-control.example.net","online":true}]}
+{"id":"459","ok":true,"result":{"credential":"<masked>","port":63654}}
+{"event":"ready","result":{"version":"dev"}}
+{"event":"status"}
+{"event":"status"}
+{"event":"machines"}
+{"event":"status"}
+{"id":"460","ok":false,"error":{"code":"ALREADY_JOINED","message":"This machine is already on the private network."}}
+{"id":"461","ok":true,"result":{"state":"joined","machine":{"name":"abx-desk-a","ip":"100.64.0.2","id":"TESTCTRL00000002","account":"user-123@fake-control.example.net"},"message":"Connected to your private network."}}
+{"id":"462","ok":true,"result":[{"name":"abx-node-b","ip":"100.64.0.1","id":"TESTCTRL00000001","account":"user-123@fake-control.example.net","online":true}]}
+{"id":"463","ok":true,"result":{"credential":"<masked>","port":63424}}

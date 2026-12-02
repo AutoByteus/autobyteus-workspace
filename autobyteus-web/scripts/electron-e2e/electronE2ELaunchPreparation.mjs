@@ -40,25 +40,6 @@ function loadCompiledLaunchBoundaries(webRoot) {
   return { safety: require(safetyPath) }
 }
 
-function defaultProtectedPaths(sourceEnv, platform) {
-  const home = sourceEnv.HOME || os.homedir()
-  const roots = [path.join(home, '.autobyteus')]
-  if (platform === 'darwin') {
-    roots.push(
-      path.join(home, 'Library', 'Application Support', 'autobyteus'),
-      path.join(home, 'Library', 'Application Support', 'AutoByteus'),
-      path.join(home, 'Library', 'Logs', 'AutoByteus'),
-    )
-  } else if (platform === 'linux') {
-    const configHome = sourceEnv.XDG_CONFIG_HOME || path.join(home, '.config')
-    roots.push(path.join(configHome, 'autobyteus'), path.join(configHome, 'AutoByteus'))
-  } else if (platform === 'win32') {
-    const appData = sourceEnv.APPDATA || path.join(home, 'AppData', 'Roaming')
-    roots.push(path.join(appData, 'autobyteus'), path.join(appData, 'AutoByteus'))
-  }
-  return roots
-}
-
 async function createOrResolveDataRoot({ safety, requestedRoot, protectedPaths }) {
   if (requestedRoot) {
     const safeRoot = safety.resolveExistingSafeE2EDataRoot({
@@ -116,7 +97,11 @@ export async function prepareElectronE2ELaunch(options = {}) {
   const { safety } = loadCompiledLaunchBoundaries(webRoot)
   const arch = options.arch ?? process.arch
   const sourceEnv = options.sourceEnv ?? process.env
-  const protectedPaths = options.protectedPaths ?? defaultProtectedPaths(sourceEnv, platform)
+  // The production folders under HOME and, since a scratch HOME hides them, under the account's real home (autobyteus-623).
+  const protectedPaths = options.protectedPaths ?? [
+    ...safety.protectedProductionPaths(sourceEnv.HOME || os.homedir(), platform, sourceEnv),
+    ...safety.protectedProductionPaths(options.accountHome ?? safety.resolveAccountHome(), platform),
+  ]
   const executablePath = options.executablePath
     ? await resolveExplicitExecutable(options.executablePath)
     : await discoverWorktreeExecutable({ webRoot, platform, arch })

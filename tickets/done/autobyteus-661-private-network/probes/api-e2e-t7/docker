@@ -1,0 +1,39 @@
+#!/bin/bash
+# API/E2E safety shim (autobyteus-661 T-7): the launcher runs against the REAL Docker daemon, which also runs the
+# founder's nodes. This shim passes every command through, except:
+# - `pull` of anything but this test's local images (abx661-*) is refused, and a test image is not pulled (it is local);
+# - commands that change a container or volume must name only this run's test nodes (T7_ALLOWED_NODES, a regex).
+REAL=/Applications/Docker.app/Contents/Resources/bin/docker
+LOG=${T7_SHIM_LOG:-/tmp/661-api/t7/docker-shim.log}
+ALLOWED=${T7_ALLOWED_NODES:?set T7_ALLOWED_NODES}
+echo "$(date +%T) docker $*" >> "$LOG"
+refuse() { echo "docker-shim: refused: $*" >&2; echo "$(date +%T) REFUSED $*" >> "$LOG"; exit 97; }
+names_ok() { # every non-option argument must be an allowed node (or its volume)
+  local a; for a in "$@"; do [[ "$a" == -* ]] && continue; [[ "$a" =~ ^($ALLOWED)(-[a-z-]+)?$ ]] || return 1; done; return 0; }
+case "${1:-}" in
+  pull)
+    image="${*: -1}"
+    if [[ "$image" == abx661-* ]]; then "$REAL" image inspect "$image" >/dev/null 2>&1 || refuse "test image $image is not built"; echo "docker-shim: $image is a local test image (not pulled)"; exit 0; fi
+    refuse "pull $image" ;;
+  rm|stop|kill|restart|start|rename|update|pause|unpause|exec|cp)
+    sub=$1; shift
+    if [[ "$sub" == exec || "$sub" == cp ]]; then
+      args=(); skip=0; for a in "$@"; do if [[ "$a" == -e || "$a" == -u || "$a" == -w || "$a" == --env || "$a" == --user || "$a" == --workdir ]]; then skip=1; continue; fi; [[ $skip == 1 ]] && { skip=0; continue; }; [[ "$a" == -* ]] && continue; args+=("$a"); break; done
+      target="${args[0]%%:*}"; [[ "$target" =~ ^($ALLOWED)$ ]] || refuse "$sub on $target"
+    else
+      names_ok "$@" || refuse "$sub $*"
+    fi
+    exec "$REAL" "$sub" "$@" ;;
+  run|create)
+    name=""; prev=""; for a in "$@"; do [[ "$prev" == --name ]] && name="$a"; [[ "$a" == --name=* ]] && name="${a#--name=}"; prev="$a"; done
+    [[ "$name" =~ ^($ALLOWED)$ ]] || refuse "$1 --name '$name'"
+    prev=""; for a in "$@"; do if [[ "$prev" == -v || "$prev" == --volume ]]; then src="${a%%:*}"; [[ "$src" == /* ]] || [[ "$src" =~ ^($ALLOWED)- ]] || refuse "$1 with volume $src"; fi; prev="$a"; done
+    exec "$REAL" "$@" ;;
+  volume)
+    if [[ "${2:-}" == rm || "${2:-}" == create || "${2:-}" == prune ]]; then vsub=$2; [[ "$vsub" != prune ]] || refuse "volume prune"; shift 2; names_ok "$@" || refuse "volume $vsub $*"; exec "$REAL" volume "$vsub" "$@"; fi
+    exec "$REAL" "$@" ;;
+  network|system|image|builder|buildx|tag|rmi|commit|login|push)
+    [[ "$1" == image && ( "${2:-}" == inspect || "${2:-}" == ls ) ]] && exec "$REAL" "$@"
+    refuse "$*" ;;
+  *) exec "$REAL" "$@" ;;
+esac

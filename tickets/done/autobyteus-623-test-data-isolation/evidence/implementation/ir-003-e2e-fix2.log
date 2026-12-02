@@ -1,0 +1,1439 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:57155) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/memory
+============================================================
+
+stdout | tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs)
+prisma:info Starting a sqlite pool with 21 connections.
+
+[2026-12-02T06:52:39.314Z] [INFO] [secret-management.vault] Secret vault: application database
+Initialized server settings service with 39 predefined settings
+stdout | tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs)
+AgentRunManager initialized.
+
+[2026-12-02T06:52:39.370Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+Node access: local control socket not opened. The node's local control socket path is 128 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/node-access/local-control.sock. Use a shorter data folder path.
+Private network: caller socket not opened. The private network's caller socket path is 125 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/private-network/caller.sock. Use a shorter data folder path.
+stdout | tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs)
+AgentRunManager initialized.
+
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Registered required tool unit: Project Task Tools
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+Registered required tool unit: Agent Runtime Tools
+Registered required tool unit: Browser Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1796194359549,"pid":57155,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:56384"}
+{"level":30,"time":1796194359577,"pid":57155,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:56386"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194362898,"pid":57155,"hostname":"MacBookPro","reqId":"req-1","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3310.1950419999994,"msg":"http request completed"}
+AAR-EVIDENCE AAR-01 cold-read {"ms":3323,"runtimes":["codex_app_server","claude_agent_sdk","antigravity_cli","grok_build","autobyteus"]}
+{"level":30,"time":1796194362909,"pid":57155,"hostname":"MacBookPro","reqId":"req-2","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":5.5434170000007725,"msg":"http request completed"}
+{"level":30,"time":1796194362915,"pid":57155,"hostname":"MacBookPro","reqId":"req-3","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3.1711249999989377,"msg":"http request completed"}
+{"level":30,"time":1796194362920,"pid":57155,"hostname":"MacBookPro","reqId":"req-4","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":2.79620900000009,"msg":"http request completed"}
+{"level":30,"time":1796194362928,"pid":57155,"hostname":"MacBookPro","reqId":"req-5","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":4.529040999999779,"msg":"http request completed"}
+{"level":30,"time":1796194362935,"pid":57155,"hostname":"MacBookPro","reqId":"req-6","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3.2273330000007263,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194366139,"pid":57155,"hostname":"MacBookPro","reqId":"req-7","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3201.778624999999,"msg":"http request completed"}
+AAR-EVIDENCE AAR-01 report {"checkedAt":"2026-12-02T06:52:42.938Z","agentRuntimes":[{"runtime":"codex_app_server","name":"Codex App Server","limits":[{"name":"Weekly","remainingPercent":0,"resetsAt":"2026-10-30T19:57:53.000Z"}],"models":[{"id":"gpt-5.6-luna","name":"GPT-5.6-LUNA (default reasoning: medium)","blocked":{"until":"2026-10-30T19:57:53.000Z","by":"Weekly"}}]},{"runtime":"claude_agent_sdk","name":"Claude Agent SDK","limits":[{"name":"5-hour","remainingPercent":13,"resetsAt":"2026-10-24T21:10:00.354Z"},{"name":"Weekly","remainingPercent":78,"resetsAt":"2026-10-31T16:00:00.354Z"},{"name":"Weekly · Fable","remainingPercent":100,"resetsAt":"2026-10-31T16:00:00.000Z"}],"models":[{"id":"claude-fake-sonnet","name":"Claude Fake Sonnet"}]},{"runtime":"antigravity_cli","name":"Antigravity CLI","limits":[{"name":"Gemini Models · weekly","remainingPercent":99,"resetsAt":"2026-10-31T04:59:08.000Z"},{"name":"Gemini Models · 5-hour","remainingPercent":98,"resetsAt":"2026-10-24T21:45:12.000Z"},{"name":"Claude and GPT models · weekly","remainingPercent":0,"resetsAt":"2026-10-26T10:22:39.000Z"},{"name":"Gemini 4 Argon · weekly","remainingPercent":40,"resetsAt":"2026-10-26T12:35:29.000Z"}],"models":[{"id":"claude-sonnet-5-5-medium","name":"Claude Sonnet 5.5 (Medium)","blocked":{"until":"2026-10-26T10:22:39.000Z","by":"Claude and GPT models · weekly"}},{"id":"gemini-3.8-flash-high","name":"Gemini 3.8 Flash (High)"}]},{"runtime":"grok_build","name":"Grok Build","limits":[{"name":"Billing period","remainingPercent":null,"resetsAt":"2026-10-29T00:00:00.000Z"}],"limitsNote":"Grok does not report how much of the period is used.","models":[{"id":"grok-4.7","name":"Grok 4.7","contextTokens":256000}]},{"runtime":"autobyteus","name":"AutoByteus","providers":[{"provider":"Anthropic","blocked":"credit balance too low","models":[{"id":"claude-fable-5","name":"claude-fable-5","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}},{"id":"claude-fable-5-1","name":"claude-fable-5-1","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}},{"id":"claude-haiku-5-5","name":"claude-haiku-5-5","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}},{"id":"claude-opus-5","name":"claude-opus-5","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}},{"id":"claude-opus-5-5","name":"claude-opus-5-5","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}},{"id":"claude-sonnet-5","name":"claude-sonnet-5","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}},{"id":"claude-sonnet-5-5","name":"claude-sonnet-5-5","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}}]},{"provider":"DeepSeek","balance":"0.14 USD","models":[{"id":"deepseek-v4-flash","name":"deepseek-v4-flash","contextTokens":1000000},{"id":"deepseek-v4-pro","name":"deepseek-v4-pro","contextTokens":1000000}]},{"provider":"Grok","models":[{"id":"grok-4.7","name":"grok-4.7","contextTokens":500000}]},{"provider":"Kimi","balance":"0 USD","blocked":"no balance left","models":[{"id":"kimi-k3","name":"kimi-k3","contextTokens":1000000,"blocked":{"until":null,"by":"no balance left"}}]},{"provider":"OpenAI","limits":"not reported","models":[{"id":"gpt-5.4","name":"gpt-5.4","contextTokens":1000000},{"id":"gpt-5.4-mini","name":"gpt-5.4-mini","contextTokens":400000},{"id":"gpt-5.5","name":"gpt-5.5","contextTokens":1050000},{"id":"gpt-5.6-luna","name":"gpt-5.6-luna","contextTokens":1050000},{"id":"gpt-5.6-sol","name":"gpt-5.6-sol","contextTokens":1050000},{"id":"gpt-5.6-terra","name":"gpt-5.6-terra","contextTokens":1050000},{"id":"gpt-6-astra","name":"gpt-6-astra","contextTokens":1050000},{"id":"gpt-6-luna","name":"gpt-6-luna","contextTokens":1050000},{"id":"gpt-6-sol","name":"gpt-6-sol","contextTokens":1050000},{"id":"gpt-6.1-terra","name":"gpt-6.1-terra","contextTokens":1050000}]}]}]}
+AAR-EVIDENCE AAR-01 elapsed-ms 3205
+AAR-EVIDENCE AAR-01 claude-stdin-frames ["control_request initialize","control_request get_usage"]
+AAR-EVIDENCE AAR-01 providers {"Anthropic":{"provider":"Anthropic","blocked":"credit balance too low","models":"7 models, 7 blocked"},"DeepSeek":{"provider":"DeepSeek","balance":"0.14 USD","models":"2 models, 0 blocked"},"Grok":{"provider":"Grok","models":"1 models, 0 blocked"},"Kimi":{"provider":"Kimi","balance":"0 USD","blocked":"no balance left","models":"1 models, 1 blocked"},"OpenAI":{"provider":"OpenAI","limits":"not reported","models":"10 models, 0 blocked"}}
+AAR-EVIDENCE AAR-01 provider-requests ["GET http://lmstudio.e2e.test:1234/api/v1/models","GET http://lmstudio.e2e.test:1234/api/v1/models","POST https://api.anthropic.com/v1/messages/count_tokens","GET https://api.deepseek.com/user/balance","GET https://api.x.ai/v1/api-key","GET https://api.moonshot.ai/v1/users/me/balance"]
+AAR-EVIDENCE AAR-01 refused-outside-urls []
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194366338,"pid":57155,"hostname":"MacBookPro","reqId":"req-8","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":192.42645900000207,"msg":"http request completed"}
+AAR-EVIDENCE AAR-02 signed-out-missing-unchecked [{"runtime":"codex_app_server","signIn":"not checked"},{"runtime":"antigravity_cli"},{"runtime":"autobyteus"}]
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194366536,"pid":57155,"hostname":"MacBookPro","reqId":"req-9","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":194.2913750000007,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194366750,"pid":57155,"hostname":"MacBookPro","reqId":"req-a","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":210.24049999999988,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+RUNTIME_PROBE_TIMED_OUT {
+  runtime: 'antigravity',
+  command: '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/bin/agy models',
+  boundMs: 5961
+}
+RUNTIME_PROBE_TIMED_OUT {
+  runtime: 'antigravity',
+  command: '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/bin/agy models',
+  boundMs: 7961
+}
+{"level":30,"time":1796194380807,"pid":57155,"hostname":"MacBookPro","reqId":"req-b","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":14052.487041000004,"msg":"http request completed"}
+AAR-EVIDENCE AAR-03 elapsed-ms 14056
+AAR-EVIDENCE AAR-03 report {"checkedAt":"2026-12-02T06:52:46.755Z","agentRuntimes":[{"runtime":"codex_app_server","name":"Codex App Server","limits":"unknown: Codex App Server usage limits timed out","models":[{"id":"gpt-5.6-luna","name":"GPT-5.6-LUNA (default reasoning: medium)"}]},{"runtime":"claude_agent_sdk","name":"Claude Agent SDK","limits":[{"name":"5-hour","remainingPercent":13,"resetsAt":"2026-10-24T21:10:00.354Z"},{"name":"Weekly","remainingPercent":78,"resetsAt":"2026-10-31T16:00:00.354Z"},{"name":"Weekly · Fable","remainingPercent":100,"resetsAt":"2026-10-31T16:00:00.000Z"}],"models":[{"id":"claude-fake-sonnet","name":"Claude Fake Sonnet"}]},{"runtime":"antigravity_cli","name":"Antigravity CLI","signIn":"not checked","limits":"unknown: Antigravity CLI usage limits timed out","models":"unknown: Antigravity CLI model list timed out"},{"runtime":"autobyteus","name":"AutoByteus","providers":[{"provider":"Anthropic","blocked":"credit balance too low","models":[{"id":"claude-fable-5","name":"claude-fable-5","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}},{"id":"claude-fable-5-1","name":"claude-fable-5-1","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}},{"id":"claude-haiku-5-5","name":"claude-haiku-5-5","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}},{"id":"claude-opus-5","name":"claude-opus-5","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}},{"id":"claude-opus-5-5","name":"claude-opus-5-5","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}},{"id":"claude-sonnet-5","name":"claude-sonnet-5","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}},{"id":"claude-sonnet-5-5","name":"claude-sonnet-5-5","contextTokens":1000000,"blocked":{"until":null,"by":"credit balance too low"}}]},{"provider":"DeepSeek","balance":"0.14 USD","models":[{"id":"deepseek-v4-flash","name":"deepseek-v4-flash","contextTokens":1000000},{"id":"deepseek-v4-pro","name":"deepseek-v4-pro","contextTokens":1000000}]},{"provider":"Grok","models":[{"id":"grok-4.7","name":"grok-4.7","contextTokens":500000}]},{"provider":"Kimi","balance":"0 USD","blocked":"no balance left","models":[{"id":"kimi-k3","name":"kimi-k3","contextTokens":1000000,"blocked":{"until":null,"by":"no balance left"}}]},{"provider":"OpenAI","limits":"not reported","models":[{"id":"gpt-5.4","name":"gpt-5.4","contextTokens":1000000},{"id":"gpt-5.4-mini","name":"gpt-5.4-mini","contextTokens":400000},{"id":"gpt-5.5","name":"gpt-5.5","contextTokens":1050000},{"id":"gpt-5.6-luna","name":"gpt-5.6-luna","contextTokens":1050000},{"id":"gpt-5.6-sol","name":"gpt-5.6-sol","contextTokens":1050000},{"id":"gpt-5.6-terra","name":"gpt-5.6-terra","contextTokens":1050000},{"id":"gpt-6-astra","name":"gpt-6-astra","contextTokens":1050000},{"id":"gpt-6-luna","name":"gpt-6-luna","contextTokens":1050000},{"id":"gpt-6-sol","name":"gpt-6-sol","contextTokens":1050000},{"id":"gpt-6.1-terra","name":"gpt-6.1-terra","contextTokens":1050000}]}]}]}
+AAR-EVIDENCE AAR-03 hung [{"runtime":"grok","step":"version","pid":63210},{"runtime":"codex","step":"rateLimits","pid":63215},{"runtime":"agy","step":"models","pid":63242},{"runtime":"agy","step":"usage","pid":64779},{"runtime":"agy","step":"models","pid":64780}]
+AAR-EVIDENCE AAR-03 cli-calls ["1796194366623 63092 agy --help","1796194366663 63149 agy models","1796194366703 63155 agy -p /usage --output-format json","1796194366703 63153 agy --help","1796194366741 63179 agy models","1796194366789 63210 grok --version","1796194366790 63209 agy --version","1796194366829 63212 agy --help","1796194366867 63242 agy models","1796194372833 64779 agy -p /usage --output-format json","1796194372833 64778 agy --help","1796194372871 64780 agy models"]
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194384070,"pid":57155,"hostname":"MacBookPro","reqId":"req-c","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3203.7351250000065,"msg":"http request completed"}
+Agent Definition created successfully with ID: router-agent
+{"level":30,"time":1796194384095,"pid":57155,"hostname":"MacBookPro","reqId":"req-d","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":21.24966599999607,"msg":"http request completed"}
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/workspace.
+Created and registered workspace ID: agent_ws_8c2cc416fee6ec65335e810d114ea33d283c4b41f28d6ada7387066ee560c9f2
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/workspace.
+Reusing registered workspace ID: agent_ws_8c2cc416fee6ec65335e810d114ea33d283c4b41f28d6ada7387066ee560c9f2
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/memory/agents/router_agent_f41dc020504046538b68754d3661ea29/raw_traces_manifest.json
+{"level":30,"time":1796194384192,"pid":57155,"hostname":"MacBookPro","reqId":"req-e","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":95.55070799999521,"msg":"http request completed"}
+AAR-EVIDENCE AAR-04 with-tool enabled_tools ["list_available_agent_runtimes","send_message_to","delegate_task","search_memory"]
+{"level":30,"time":1796194384196,"pid":57155,"hostname":"MacBookPro","reqId":"req-1","method":"POST","url":"/mcp/agent-tools/agtrun_Qhoyn8o5kb19RX0btBL-BY04EZoGVzjpYBvnGsxuV4Q","statusCode":200,"elapsedMs":1.0956660000010743,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194387413,"pid":57155,"hostname":"MacBookPro","reqId":"req-2","method":"POST","url":"/mcp/agent-tools/agtrun_Qhoyn8o5kb19RX0btBL-BY04EZoGVzjpYBvnGsxuV4Q","statusCode":200,"elapsedMs":3215.291250000002,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194390624,"pid":57155,"hostname":"MacBookPro","reqId":"req-f","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3209.2319579999967,"msg":"http request completed"}
+AAR-EVIDENCE AAR-04 mcp-report-runtimes ["codex_app_server","claude_agent_sdk","antigravity_cli","grok_build","autobyteus"]
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194393834,"pid":57155,"hostname":"MacBookPro","reqId":"req-3","method":"POST","url":"/mcp/agent-tools/agtrun_Qhoyn8o5kb19RX0btBL-BY04EZoGVzjpYBvnGsxuV4Q","statusCode":200,"elapsedMs":3201.9304579999953,"msg":"http request completed"}
+{"level":30,"time":1796194393834,"pid":57155,"hostname":"MacBookPro","reqId":"req-g","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3206.6687919999968,"msg":"http request completed"}
+{"level":30,"time":1796194393834,"pid":57155,"hostname":"MacBookPro","reqId":"req-h","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3203.5053750000006,"msg":"http request completed"}
+{"level":30,"time":1796194393834,"pid":57155,"hostname":"MacBookPro","reqId":"req-i","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3201.454958000002,"msg":"http request completed"}
+AAR-EVIDENCE AAR-04 parallel {"wallMs":3209,"appServersStarted":1,"calls":[{"ms":3209,"checkedAt":"2026-12-02T06:53:10.628Z","runtimes":["codex_app_server","claude_agent_sdk","antigravity_cli","grok_build","autobyteus"],"codex":{"limits":"read","models":"read"}},{"ms":3209,"checkedAt":"2026-12-02T06:53:10.628Z","runtimes":["codex_app_server","claude_agent_sdk","antigravity_cli","grok_build","autobyteus"],"codex":{"limits":"read","models":"read"}},{"ms":3209,"checkedAt":"2026-12-02T06:53:10.628Z","runtimes":["codex_app_server","claude_agent_sdk","antigravity_cli","grok_build","autobyteus"],"codex":{"limits":"read","models":"read"}},{"ms":3209,"checkedAt":"2026-12-02T06:53:10.628Z","runtimes":["codex_app_server","claude_agent_sdk","antigravity_cli","grok_build","autobyteus"],"codex":{"limits":"read","models":"read"}}]}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194397040,"pid":57155,"hostname":"MacBookPro","reqId":"req-j","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3203.0944579999996,"msg":"http request completed"}
+{"level":30,"time":1796194397040,"pid":57155,"hostname":"MacBookPro","reqId":"req-k","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3200.043000000005,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194400349,"pid":57155,"hostname":"MacBookPro","reqId":"req-l","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3205.222958999999,"msg":"http request completed"}
+{"level":30,"time":1796194400350,"pid":57155,"hostname":"MacBookPro","reqId":"req-m","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3202.9484999999986,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194403667,"pid":57155,"hostname":"MacBookPro","reqId":"req-n","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3212.226416999998,"msg":"http request completed"}
+{"level":30,"time":1796194403667,"pid":57155,"hostname":"MacBookPro","reqId":"req-o","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3209.5969170000026,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194406976,"pid":57155,"hostname":"MacBookPro","reqId":"req-p","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3205.868749999994,"msg":"http request completed"}
+{"level":30,"time":1796194406976,"pid":57155,"hostname":"MacBookPro","reqId":"req-q","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3202.5655419999966,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194410286,"pid":57155,"hostname":"MacBookPro","reqId":"req-r","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3205.803791999999,"msg":"http request completed"}
+{"level":30,"time":1796194410286,"pid":57155,"hostname":"MacBookPro","reqId":"req-s","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3203.5967079999973,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194413591,"pid":57155,"hostname":"MacBookPro","reqId":"req-t","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3202.3779589999976,"msg":"http request completed"}
+{"level":30,"time":1796194413592,"pid":57155,"hostname":"MacBookPro","reqId":"req-u","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3199.8204999999944,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194416897,"pid":57155,"hostname":"MacBookPro","reqId":"req-v","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3201.0747919999994,"msg":"http request completed"}
+{"level":30,"time":1796194416897,"pid":57155,"hostname":"MacBookPro","reqId":"req-w","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3198.166499999992,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194420210,"pid":57155,"hostname":"MacBookPro","reqId":"req-x","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3209.9867499999964,"msg":"http request completed"}
+{"level":30,"time":1796194420211,"pid":57155,"hostname":"MacBookPro","reqId":"req-y","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3207.756917000006,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194423528,"pid":57155,"hostname":"MacBookPro","reqId":"req-z","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3205.6341250000114,"msg":"http request completed"}
+{"level":30,"time":1796194423529,"pid":57155,"hostname":"MacBookPro","reqId":"req-10","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3202.6354579999897,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194426839,"pid":57155,"hostname":"MacBookPro","reqId":"req-11","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3204.5458750000107,"msg":"http request completed"}
+{"level":30,"time":1796194426839,"pid":57155,"hostname":"MacBookPro","reqId":"req-12","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3197.500666000007,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194430149,"pid":57155,"hostname":"MacBookPro","reqId":"req-13","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3206.2042079999956,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194433356,"pid":57155,"hostname":"MacBookPro","reqId":"req-14","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3204.3206669999927,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194436556,"pid":57155,"hostname":"MacBookPro","reqId":"req-15","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3198.2963750000054,"msg":"http request completed"}
+AAR-EVIDENCE AAR-04 two-reader-rounds {"rounds":[[{"limits":"read","models":"read"},{"limits":"read","models":"read"}],[{"limits":"read","models":"read"},{"limits":"read","models":"read"}],[{"limits":"read","models":"read"},{"limits":"read","models":"read"}],[{"limits":"read","models":"read"},{"limits":"read","models":"read"}],[{"limits":"read","models":"read"},{"limits":"read","models":"read"}],[{"limits":"read","models":"read"},{"limits":"read","models":"read"}],[{"limits":"read","models":"read"},{"limits":"read","models":"read"}],[{"limits":"read","models":"read"},{"limits":"read","models":"read"}],[{"limits":"read","models":"read"},{"limits":"read","models":"read"}],[{"limits":"read","models":"read"},{"limits":"read","models":"read"}]],"sequential":[{"limits":"read","models":"read"},{"limits":"read","models":"read"},{"limits":"read","models":"read"}]}
+{"level":30,"time":1796194436631,"pid":57155,"hostname":"MacBookPro","reqId":"req-16","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":71.39212500001304,"msg":"http request completed"}
+Agent Definition created successfully with ID: plain-agent
+{"level":30,"time":1796194436650,"pid":57155,"hostname":"MacBookPro","reqId":"req-17","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":16.61754099999962,"msg":"http request completed"}
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/workspace.
+Reusing registered workspace ID: agent_ws_8c2cc416fee6ec65335e810d114ea33d283c4b41f28d6ada7387066ee560c9f2
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/workspace.
+Reusing registered workspace ID: agent_ws_8c2cc416fee6ec65335e810d114ea33d283c4b41f28d6ada7387066ee560c9f2
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/available-agent-runtimes-e2e-y1TSJe/data/memory/agents/plain_agent_e6986a4d846146c397f63599c4ac82f8/raw_traces_manifest.json
+{"level":30,"time":1796194436731,"pid":57155,"hostname":"MacBookPro","reqId":"req-18","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":78.79387500000303,"msg":"http request completed"}
+AAR-EVIDENCE AAR-04 without-tool enabled_tools ["list_available_agents","send_message_to","delegate_task","search_memory"]
+{"level":30,"time":1796194436734,"pid":57155,"hostname":"MacBookPro","reqId":"req-4","method":"POST","url":"/mcp/agent-tools/agtrun_MDeh2kW1o7Ac21RgN46uRCVGBFW0O11PdmoUi_BH5RM","statusCode":200,"elapsedMs":0.2882079999981215,"msg":"http request completed"}
+{"level":30,"time":1796194436736,"pid":57155,"hostname":"MacBookPro","reqId":"req-5","method":"POST","url":"/mcp/agent-tools/agtrun_MDeh2kW1o7Ac21RgN46uRCVGBFW0O11PdmoUi_BH5RM","statusCode":200,"elapsedMs":0.21391700000094716,"msg":"http request completed"}
+AAR-EVIDENCE AAR-04 without-tool call {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Tool is not enabled for this session"}}
+{"level":30,"time":1796194436804,"pid":57155,"hostname":"MacBookPro","reqId":"req-19","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":67.50504200000432,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194440010,"pid":57155,"hostname":"MacBookPro","reqId":"req-1a","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3204.7892500000016,"msg":"http request completed"}
+AAR-EVIDENCE AAR-06 lmstudio-answering {"provider":"LM Studio","limits":"not reported","models":[{"id":"google/gemma-4-26b-a4b:lmstudio@lmstudio.e2e.test:1234","name":"google/gemma-4-26b-a4b","contextTokens":131072},{"id":"qwen/qwen3.6-35b-a3b:lmstudio@lmstudio.e2e.test:1234","name":"qwen/qwen3.6-35b-a3b","contextTokens":262144}]}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194443235,"pid":57155,"hostname":"MacBookPro","reqId":"req-1b","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3222.168292000002,"msg":"http request completed"}
+{"level":30,"time":1796194443260,"pid":57155,"hostname":"MacBookPro","reqId":"req-1c","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":22.35616600001231,"msg":"http request completed"}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194446469,"pid":57155,"hostname":"MacBookPro","reqId":"req-1d","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3206.4929159999883,"msg":"http request completed"}
+AAR-EVIDENCE AAR-06 custom-answering {"provider":"E2E Gateway","limits":"not reported","models":[{"id":"openai-compatible:provider_e2e_gateway:gateway-model-a","name":"gateway-model-a"},{"id":"openai-compatible:provider_e2e_gateway:gateway-model-b","name":"gateway-model-b"}]}
+Discovering LM Studio models from host: http://lmstudio.e2e.test:1234
+Discovering Ollama models from host: http://127.0.0.1:9
+Could not connect to LM Studio at http://lmstudio.e2e.test:1234. Ensure the server is running. LM Studio native model discovery failed with status 503
+Could not connect to Ollama server at http://127.0.0.1:9. Ensure it's running. fetch failed
+{"level":30,"time":1796194449671,"pid":57155,"hostname":"MacBookPro","reqId":"req-1e","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3198.793875000003,"msg":"http request completed"}
+AAR-EVIDENCE AAR-06 custom-not-answering {"provider":"E2E Gateway","limits":"not reported","models":"unknown: E2E Gateway model list could not be read: CUSTOM_PROVIDER_DISCOVERY_UNAVAILABLE"}
+AAR-EVIDENCE AAR-05 scanned {"responses":55,"outputChunks":269,"files":[".env","agents/autobyteus-daily-assistant/agent-config.json","agents/autobyteus-daily-assistant/agent.md","agents/autobyteus-model-router/agent-config.json","agents/autobyteus-model-router/agent.md","agents/plain-agent/agent-config.json","agents/plain-agent/agent.md","agents/router-agent/agent-config.json","agents/router-agent/agent.md","application-packages/platform/applications/.gitkeep","db/test.db","db/test.db.secret.key","llm/custom-llm-providers.json","logs/server.log","memory/agents/plain_agent_e6986a4d846146c397f63599c4ac82f8/raw_traces_active.jsonl","memory/agents/plain_agent_e6986a4d846146c397f63599c4ac82f8/run_metadata.json","memory/agents/plain_agent_e6986a4d846146c397f63599c4ac82f8/seen_skill_versions.json","memory/agents/plain_agent_e6986a4d846146c397f63599c4ac82f8/seen_tool_names.json","memory/agents/router_agent_f41dc020504046538b68754d3661ea29/raw_traces_active.jsonl","memory/agents/router_agent_f41dc020504046538b68754d3661ea29/run_metadata.json","memory/agents/router_agent_f41dc020504046538b68754d3661ea29/seen_skill_versions.json","memory/agents/router_agent_f41dc020504046538b68754d3661ea29/seen_tool_names.json","memory/episodic/index.md","memory/run_history_index.json","workspaces.json"],"secrets":11}
+prisma:info Starting a sqlite pool with 21 connections.
+ ✓ tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts (6 tests) 93554ms
+     ✓ AAR-01 lists the four runtimes and AutoByteus' keyed providers, each with models and live limits, read with 0 tokens (AC-001, AC-003…AC-007, AC-009)  6565ms
+     ✓ AAR-02 leaves out signed-out and missing runtimes and providers without a key; marks a sign-in it could not check (REQ-002, REQ-007)  609ms
+     ✓ AAR-03 slow steps end at their own deadlines: the answer arrives within 20 s, the hung processes are stopped and the next read works (AC-008, AC-011)  17319ms
+     ✓ AAR-04 over Agent Tools MCP: a Codex run whose definition lists the tool gets the same report; one whose definition does not, does not; several readers at once share one read and all get Codex (AC-002, AC-012, AC-013)  52733ms
+     ✓ AAR-06 discovered providers are asked on every read: LM Studio answering is listed, not answering is left out; a keyed custom endpoint not answering is listed with its models unknown (AC-007, REQ-002, REQ-007)  12867ms
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > opens a real PTY in the requested cwd and releases it on websocket close
+Created terminal session real-pty-cwd using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-terminal-e2e-NnFUnD/workspace with spaces
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > opens a real PTY in the requested cwd and releases it on websocket close
+Terminal WebSocket connected: real-pty-cwd
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > opens a real PTY in the requested cwd and releases it on websocket close
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-terminal-e2e-NnFUnD/workspace with spaces
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > opens a real PTY in server home when cwd and rootPath are omitted
+Closed PTY session real-pty-cwd
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > opens a real PTY in server home when cwd and rootPath are omitted
+Terminal WebSocket disconnected: real-pty-cwd
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > opens a real PTY in server home when cwd and rootPath are omitted
+Created terminal session real-pty-server-home-default using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.Jmzew9pQja
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > opens a real PTY in server home when cwd and rootPath are omitted
+Terminal WebSocket connected: real-pty-server-home-default
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > opens a real PTY in server home when cwd and rootPath are omitted
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.Jmzew9pQja
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > opens a real PTY in server home when cwd and rootPath are omitted
+Closed PTY session real-pty-server-home-default
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > opens a real PTY in server home when cwd and rootPath are omitted
+Terminal WebSocket disconnected: real-pty-server-home-default
+
+stderr | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > rejects unavailable cwd before creating a PTY session
+Terminal connection rejected: Error: ENOENT: no such file or directory, stat '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-terminal-e2e-SV9g37/missing'
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > rejects unavailable cwd before creating a PTY session
+Terminal WebSocket disconnected: invalid-cwd
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: early-close-0
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: early-close-1
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: early-close-2
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Closed PTY session early-close-0
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal session startup aborted: early-close-0
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: early-close-3
+Closed PTY session early-close-3
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal session startup aborted: early-close-3
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Closed PTY session early-close-1
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal session startup aborted: early-close-1
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: early-close-4
+Closed PTY session early-close-4
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal session startup aborted: early-close-4
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Closed PTY session early-close-2
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal session startup aborted: early-close-2
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: churn-0
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Closed PTY session churn-0
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal session startup aborted: churn-0
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: churn-1
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Closed PTY session churn-1
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal session startup aborted: churn-1
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: churn-2
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Closed PTY session churn-2
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal session startup aborted: churn-2
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: churn-3
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Closed PTY session churn-3
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal session startup aborted: churn-3
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: churn-4
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Closed PTY session churn-4
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal session startup aborted: churn-4
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: churn-5
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Closed PTY session churn-5
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal session startup aborted: churn-5
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: churn-6
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Closed PTY session churn-6
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal session startup aborted: churn-6
+
+stdout | tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > does not retain PTYs across close-before-connect and repeated open/close churn
+Terminal WebSocket disconnected: churn-7
+
+ ❯ tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts (4 tests | 1 failed) 861ms
+     ✓ opens a real PTY in the requested cwd and releases it on websocket close 172ms
+     × opens a real PTY in server home when cwd and rootPath are omitted 108ms
+     ✓ rejects unavailable cwd before creating a PTY session 4ms
+     ✓ does not retain PTYs across close-before-connect and repeated open/close churn  576ms
+stdout | tests/e2e/agent-definitions/general-agent-identity.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:75250) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/agent-definitions/general-agent-identity.e2e.test.ts > Daily Assistant bootstrap → GraphQL identity (AC-001–006) > publishes fresh exact authored content and preserved config through current GraphQL readers
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/general-agent-api-j597C8
+
+stdout | tests/e2e/agent-definitions/general-agent-identity.e2e.test.ts > Daily Assistant bootstrap → GraphQL identity (AC-001–006) > publishes fresh exact authored content and preserved config through current GraphQL readers
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/agent-definitions/general-agent-identity.e2e.test.ts > Daily Assistant bootstrap → GraphQL identity (AC-001–006) > publishes fresh exact authored content and preserved config through current GraphQL readers
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/agent-definitions/general-agent-identity.e2e.test.ts > Daily Assistant bootstrap → GraphQL identity (AC-001–006) > refreshes old same-ID content while historical snapshots remain byte-identical and readable
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/general-agent-api-dgTugG
+
+stdout | tests/e2e/agent-definitions/general-agent-identity.e2e.test.ts > Daily Assistant bootstrap → GraphQL identity (AC-001–006) > refreshes old same-ID content while historical snapshots remain byte-identical and readable
+Initialized server settings service with 39 predefined settings
+
+ ✓ tests/e2e/agent-definitions/general-agent-identity.e2e.test.ts (2 tests) 113ms
+stdout | tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:75253) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts > Private GitHub repositories through GraphQL (in process, faked GitHub)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-private-graphql-NAcY1x
+Config file path: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-private-graphql-NAcY1x/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-private-graphql-NAcY1x/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-private-graphql-NAcY1x/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-private-graphql-NAcY1x
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-private-graphql-NAcY1x/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-private-graphql-NAcY1x/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-private-graphql-NAcY1x/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-private-graphql-NAcY1x/memory
+============================================================
+
+stdout | tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts > Private GitHub repositories through GraphQL (in process, faked GitHub)
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts > Private GitHub repositories through GraphQL (in process, faked GitHub)
+[2026-12-02T06:54:18.032Z] [INFO] [secret-management.vault] Secret vault: application database
+
+stdout | tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts > Private GitHub repositories through GraphQL (in process, faked GitHub)
+prisma:info Starting a sqlite pool with 21 connections.
+
+ ✓ tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts (1 test) 248ms
+stdout | tests/unit/config/app-config.test.ts > AppConfig > throws if AUTOBYTEUS_SERVER_HOST is missing
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-lOcbEd
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-lOcbEd/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-lOcbEd/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-lOcbEd/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+
+stderr | tests/unit/config/app-config.test.ts > AppConfig > throws if AUTOBYTEUS_SERVER_HOST is missing
+CRITICAL: The 'AUTOBYTEUS_SERVER_HOST' environment variable is not set. This variable is mandatory and must be provided by the environment that launches the server (e.g., Docker Compose, Electron app, or a developer's .env file) to ensure correct URL generation for clients. The server cannot start without it.
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > initializes base URL and sqlite db path when sqlite DB config is selected
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AxbfnM
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AxbfnM/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AxbfnM/.env
+◇ injected env (3) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AxbfnM/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AxbfnM
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AxbfnM/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AxbfnM/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AxbfnM/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AxbfnM/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > ignores an inherited DATABASE_URL: the database is the data folder's own, and the process value is left alone
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-rVeWNV
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-rVeWNV/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-rVeWNV/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-rVeWNV/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-rVeWNV
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-rVeWNV/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-rVeWNV/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-rVeWNV/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-rVeWNV/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > retires DATABASE_URL, DB_TYPE and AUTOBYTEUS_LOG_DIR lines from the data folder's .env (file only; other bytes unchanged)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-mHe8ro
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-mHe8ro/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-mHe8ro/.env
+◇ injected env (6) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-mHe8ro/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-mHe8ro
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-mHe8ro/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-mHe8ro/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-mHe8ro/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-mHe8ro/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > names the database by APP_ENV=development: development.db
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-20zYe1
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-20zYe1/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-20zYe1/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-20zYe1/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-20zYe1
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-20zYe1/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-20zYe1/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-20zYe1/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-20zYe1/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > names the database by APP_ENV=test: test.db
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-RauaW1
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-RauaW1/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-RauaW1/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-RauaW1/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-RauaW1
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-RauaW1/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-RauaW1/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-RauaW1/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-RauaW1/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > names the database by APP_ENV=production: production.db
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-dyp1s5
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-dyp1s5/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-dyp1s5/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-dyp1s5/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-dyp1s5
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-dyp1s5/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-dyp1s5/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-dyp1s5/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-dyp1s5/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > names the database by APP_ENV=staging: production.db
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aLIZKn
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aLIZKn/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aLIZKn/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aLIZKn/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aLIZKn
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aLIZKn/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aLIZKn/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aLIZKn/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aLIZKn/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > publishes the data folder's memory location, replacing an inherited AUTOBYTEUS_MEMORY_DIR
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-PmUdqN
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-PmUdqN/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-PmUdqN/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-PmUdqN/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-PmUdqN
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-PmUdqN/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-PmUdqN/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-PmUdqN/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-PmUdqN/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > refuses to set the retired location setting DATABASE_URL
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-VJvEbg
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-VJvEbg/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-VJvEbg/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-VJvEbg/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-VJvEbg
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-VJvEbg/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-VJvEbg/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-VJvEbg/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-VJvEbg/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > refuses to set the retired location setting DB_TYPE
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-b5p5St
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-b5p5St/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-b5p5St/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-b5p5St/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-b5p5St
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-b5p5St/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-b5p5St/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-b5p5St/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-b5p5St/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > refuses to set the retired location setting AUTOBYTEUS_LOG_DIR
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AAp2Yl
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AAp2Yl/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AAp2Yl/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AAp2Yl/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AAp2Yl
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AAp2Yl/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AAp2Yl/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AAp2Yl/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AAp2Yl/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > throws if getBaseUrl is called before initialize
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > sets custom app data dir when valid
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-c6cnOJ
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-c6cnOJ/.env
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > accepts an initial app data dir in the constructor
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-rBdEGH
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > clears stale AUTOBYTEUS_MEMORY_DIR when switching to a custom app data dir
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-Lfb1cB
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-Lfb1cB/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-Lfb1cB/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-Lfb1cB/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-Lfb1cB
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-Lfb1cB/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-Lfb1cB/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-Lfb1cB/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-Lfb1cB/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > throws when setting custom app data dir after initialize
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-LZcpB6
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-LZcpB6/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-LZcpB6/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-LZcpB6/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-LZcpB6
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-LZcpB6/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-LZcpB6/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-LZcpB6/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-LZcpB6/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > throws when setting custom app data dir for non-existent path
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > returns additional skills dirs that exist
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+
+stderr | tests/unit/config/app-config.test.ts > AppConfig > returns additional skills dirs that exist
+Skill path does not exist or is not a directory: /nope
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > returns additional agent package roots that are absolute and exist
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+
+stderr | tests/unit/config/app-config.test.ts > AppConfig > returns additional agent package roots that are absolute and exist
+Agent package root path must be absolute and will be ignored: relative-source
+Agent package root path does not exist or is not a directory: /nope
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > returns every registered agent package root, including missing ones, absolute and deduplicated
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+
+stderr | tests/unit/config/app-config.test.ts > AppConfig > returns every registered agent package root, including missing ones, absolute and deduplicated
+Agent package root path must be absolute and will be ignored: relative-source
+Agent package root path must be absolute and will be ignored: relative-source
+Agent package root path does not exist or is not a directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-o0k0z5/moved-away
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > returns additional application package roots that are absolute, existing, and deduplicated
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+
+stderr | tests/unit/config/app-config.test.ts > AppConfig > returns additional application package roots that are absolute, existing, and deduplicated
+Application package root path must be absolute and will be ignored: relative-root
+Application package root path does not exist or is not a directory: /nope
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > exposes md-centric agent/team path helpers
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aNcqmE
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aNcqmE/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aNcqmE/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aNcqmE/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aNcqmE
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aNcqmE/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aNcqmE/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aNcqmE/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-aNcqmE/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > sets and gets config values and updates the env file
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-OUlz2R
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-OUlz2R/.env
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > discards the exact retired stream-parser key while preserving unrelated settings
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-SorqGO
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-SorqGO/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-SorqGO/.env
+◇ injected env (3) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-SorqGO/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-SorqGO
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-SorqGO/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-SorqGO/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-SorqGO/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-SorqGO/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > discards the removed Skill Improvement settings and leaves every other line byte-identical (F-7)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-sLNn7Z
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-sLNn7Z/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-sLNn7Z/.env
+◇ injected env (7) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-sLNn7Z/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-sLNn7Z
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-sLNn7Z/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-sLNn7Z/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-sLNn7Z/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-sLNn7Z/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > rejects the exact retired key through normal and durable writes
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-UiJcM8
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-QV1HwS
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-QV1HwS/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-QV1HwS/.env
+◇ injected env (3) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-QV1HwS/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Could not update config file /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-QV1HwS/.env: Error: EACCES: permission denied, open '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-QV1HwS/.env'. Changes will only be valid for the current session.
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-QV1HwS
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-QV1HwS/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-QV1HwS/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-QV1HwS/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-QV1HwS/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > durably replaces the env file before publishing runtime state
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-InRfgA
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-InRfgA/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-InRfgA/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-InRfgA/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-InRfgA
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-InRfgA/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-InRfgA/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-InRfgA/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-InRfgA/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > preserves the exact env file mode under a restrictive process umask
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-z7U8Df
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-z7U8Df/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-z7U8Df/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-z7U8Df/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-z7U8Df
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-z7U8Df/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-z7U8Df/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-z7U8Df/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-z7U8Df/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > keeps file and runtime state unchanged when durable replacement fails before commit
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AZO6o5
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AZO6o5/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AZO6o5/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AZO6o5/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AZO6o5
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AZO6o5/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AZO6o5/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AZO6o5/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-AZO6o5/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > requires initialization and retains the sensitive-setting guard for durable writes
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-cw4awO
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-cw4awO/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-cw4awO/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-cw4awO/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-cw4awO
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-cw4awO/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-cw4awO/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-cw4awO/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-cw4awO/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > creates temp workspace directory under the app data dir by default
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-5ocVv7
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-5ocVv7/.env
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > resolves AUTOBYTEUS_TEMP_WORKSPACE_DIR relative to app data dir
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-Q3zpRr
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-Q3zpRr/.env
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > loadEnvironment returns false when .env is missing
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-empty-yUnE5Q
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-empty-yUnE5Q/.env
+loadEnvironment() is deprecated. Use initialize() instead.
+
+stderr | tests/unit/config/app-config.test.ts > AppConfig > loadEnvironment returns false when .env is missing
+Failed to load environment: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-config-empty-yUnE5Q/.env
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > migrates gemini-3.1-flash-tts-preview before runtime and preserves unrelated bytes and mode
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-K6u7Gj
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-K6u7Gj/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-K6u7Gj/.env
+◇ injected env (3) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-K6u7Gj/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-K6u7Gj
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-K6u7Gj/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-K6u7Gj/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-K6u7Gj/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-K6u7Gj/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > migrates gemini-2.5-flash-tts before runtime and preserves unrelated bytes and mode
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-byCn7v
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-byCn7v/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-byCn7v/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-byCn7v/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-byCn7v
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-byCn7v/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-byCn7v/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-byCn7v/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-byCn7v/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > migrates gemini-2.5-pro-tts before runtime and preserves unrelated bytes and mode
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ucmHAR
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ucmHAR/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ucmHAR/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ucmHAR/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ucmHAR
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ucmHAR/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ucmHAR/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ucmHAR/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ucmHAR/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection undefined
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-IHRp36
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-IHRp36/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-IHRp36/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-IHRp36/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-IHRp36
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-IHRp36/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-IHRp36/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-IHRp36/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-IHRp36/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection 
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-GYjKxD
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-GYjKxD/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-GYjKxD/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-GYjKxD/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-GYjKxD
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-GYjKxD/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-GYjKxD/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-GYjKxD/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-GYjKxD/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection gemini-3.8-flash-lite-tts
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-CLMUa7
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-CLMUa7/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-CLMUa7/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-CLMUa7/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-CLMUa7
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-CLMUa7/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-CLMUa7/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-CLMUa7/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-CLMUa7/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection gpt-4o-mini-tts
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-WeYJXw
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-WeYJXw/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-WeYJXw/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-WeYJXw/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-WeYJXw
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-WeYJXw/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-WeYJXw/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-WeYJXw/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-WeYJXw/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection unknown-model
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ICwwvM
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ICwwvM/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ICwwvM/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ICwwvM/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ICwwvM
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ICwwvM/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ICwwvM/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ICwwvM/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-ICwwvM/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > migrates the file but preserves an inherited current override
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-XD0hlP
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-XD0hlP/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-XD0hlP/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-XD0hlP/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-XD0hlP
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-XD0hlP/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-XD0hlP/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-XD0hlP/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-XD0hlP/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > rejects an inherited retired override without rewriting the file
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-Bsk8Wb
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-Bsk8Wb/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-Bsk8Wb/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-Bsk8Wb/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+
+ ✓ tests/unit/config/app-config.test.ts (45 tests) 184ms
+stdout | tests/unit/config/prisma-import-lifecycle.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:75590) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/config/prisma-import-lifecycle.test.ts > Prisma import lifecycle > uses the explicitly initialized repository_prisma lifecycle for default token repositories and stores
+prisma:info Starting a sqlite pool with 21 connections.
+
+ ✓ tests/unit/config/prisma-import-lifecycle.test.ts (5 tests) 23ms
+ ✓ tests/unit/config/retired-speech-model-selection.test.ts (1 test) 24ms
+stdout | tests/unit/config/streaming-content-flush-interval-setting.test.ts > streaming content flush interval setting > falls back for invalid runtime input undefined
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/config/streaming-content-flush-interval-setting.test.ts (22 tests) 6ms
+stdout | tests/unit/config/received-file-size-limit-setting.test.ts > received file size limit setting > accepts 1 MiB
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/config/received-file-size-limit-setting.test.ts (12 tests) 6ms
+ ✓ tests/unit/setup/test-environment-isolation.test.ts (6 tests) 4ms
+ ✓ tests/unit/config/application-database-location.test.ts (11 tests | 1 skipped) 3ms
+ ✓ tests/unit/config/logging-config.test.ts (5 tests) 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts > Terminal websocket lifecycle e2e > opens a real PTY in server home when cwd and rootPath are omitted
+AssertionError: expected 'printf "__AB_TERMINAL_HOME_OK__:%s\n"…' to contain '__AB_TERMINAL_HOME_OK__:/var/folders/…'
+
+- Expected
++ Received
+
+- __AB_TERMINAL_HOME_OK__:/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.Jmzew9pQja
++ printf "__AB_TERMINAL_HOME_OK__:%s\n" "$PWD"
++ 
++ The default interactive shell is now zsh.
++ To update your account to use zsh, please run `chsh -s /bin/zsh`.
++ For more details, please visit https://support.apple.com/kb/HT208050.
++ [?1034h/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.Jmzew9pQja $ printf  "__AB_TERMINAL_HO
+
+ ❯ tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts:237:20
+    235|     const output = await outputPromise;
+    236|
+    237|     expect(output).toContain(`__AB_TERMINAL_HOME_OK__:${expectedCwd}`);
+       |                    ^
+    238|
+    239|     socket.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  1 failed | 118 passed | 1 skipped (120)
+   Start at  07:52:27
+   Duration  113.43s (transform 8.78s, setup 555ms, import 16.30s, tests 95.03s, environment 1ms)
+

@@ -37,7 +37,7 @@ import { randomUUID } from 'node:crypto';
 import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { attachToBrowserContext, attachToProbeProcess, ownerHeaders, ownerSocketUrl, redactCredentials, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { attachToBrowserContext, attachToProbeProcess, ownerHeaders, ownerSocketUrl, pairNodes, redactCredentials, withNodeCredential } from './fixtures/probe-node-access.mjs';
 import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
 import { waitRunSocketReady } from './fixtures/run-socket-ready.mjs';
 
@@ -149,9 +149,9 @@ const stopGroup = async (child) => {
 };
 const startBackend = async () => {
   const env = withNodeCredential({ PATH: process.env.PATH, HOME: stack.home, TMPDIR: process.env.TMPDIR ?? os.tmpdir(), APP_ENV: 'production',
-    DB_TYPE: 'sqlite', DATABASE_URL: `file:${path.join(stack.dataDir, 'db', 'production.db')}`, AUTOBYTEUS_SERVER_HOST: stack.baseUrl,
+    AUTOBYTEUS_SERVER_HOST: stack.baseUrl,
     AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl, LMSTUDIO_HOSTS: lm.origin, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '' });
-  const fileEnv = ['APP_ENV', 'DB_TYPE', 'DATABASE_URL', 'AUTOBYTEUS_SERVER_HOST', 'AUTOBYTEUS_ALLOWED_ORIGINS'].map((k) => `${k}=${env[k]}`).join('\n');
+  const fileEnv = ['APP_ENV', 'AUTOBYTEUS_SERVER_HOST', 'AUTOBYTEUS_ALLOWED_ORIGINS'].map((k) => `${k}=${env[k]}`).join('\n');
   await fsp.writeFile(path.join(stack.dataDir, '.env'), `${fileEnv}\n`, { mode: 0o600 });
   stack.backend = spawnLogged(process.execPath, [appEntry, '--host', '127.0.0.1', '--port', String(stack.port), '--data-dir', stack.dataDir], serverDir, env, 'backend');
   await waitFor('backend health', async () => { if (exited(stack.backend)) throw new Error('backend exited'); return (await fetch(`${stack.baseUrl}/rest/health`)).ok; }, 300_000);
@@ -301,9 +301,9 @@ const live = {}; // sockets the later cases reuse (alpha's peer-run link)
 const alpha = { backend: null, port: 0, baseUrl: '', dataDir: '', home: '' };
 const startAlpha = async () => {
   const env = withNodeCredential({ PATH: process.env.PATH, HOME: alpha.home, TMPDIR: process.env.TMPDIR ?? os.tmpdir(), APP_ENV: 'production',
-    DB_TYPE: 'sqlite', DATABASE_URL: `file:${path.join(alpha.dataDir, 'db', 'production.db')}`, AUTOBYTEUS_SERVER_HOST: alpha.baseUrl,
+    AUTOBYTEUS_SERVER_HOST: alpha.baseUrl,
     LMSTUDIO_HOSTS: lm.origin, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '' });
-  await fsp.writeFile(path.join(alpha.dataDir, '.env'), ['APP_ENV', 'DB_TYPE', 'DATABASE_URL', 'AUTOBYTEUS_SERVER_HOST'].map((k) => `${k}=${env[k]}`).join('\n') + '\n', { mode: 0o600 });
+  await fsp.writeFile(path.join(alpha.dataDir, '.env'), ['APP_ENV', 'AUTOBYTEUS_SERVER_HOST'].map((k) => `${k}=${env[k]}`).join('\n') + '\n', { mode: 0o600 });
   alpha.backend = spawnLogged(process.execPath, [appEntry, '--host', '127.0.0.1', '--port', String(alpha.port), '--data-dir', alpha.dataDir], serverDir, env, 'alpha');
   await waitFor('alpha health', async () => { if (exited(alpha.backend)) throw new Error('alpha exited'); return (await fetch(`${alpha.baseUrl}/rest/health`)).ok; }, 300_000);
 };
@@ -426,10 +426,9 @@ const main = async () => {
   const crew = await channel(`agent-team/${ids.crewRun}`); await crew.send(ids.coordinatorRun, PERSON_OWN); crew.close();
 
   // Alpha: paired; its agent delegates to beta's analyst; alpha's owner writes into that peer run.
-  for (const baseUrl of [stack.baseUrl, alpha.baseUrl]) await gqlAt(baseUrl, 'mutation{setRemoteCollaborationEnabled(enabled:true){enabled}}');
-  const invite = await gql('mutation{createPeerInvite{inviteText}}');
-  const paired = (await gqlAt(alpha.baseUrl, 'mutation($t:String!,$n:String!,$m:String){acceptPeerInvite(inviteText:$t,name:$n,nameOnInviter:$m){nodeId}}',
-    { t: invite.createPeerInvite.inviteText, n: 'beta', m: 'alpha' })).acceptPeerInvite;
+  // autobyteus-661: own nodes pair with one grant (beta grants, alpha pairs); no collaboration switch, no invite.
+  const paired = await pairNodes({ granter: { gql: (query, variables) => gqlAt(stack.baseUrl, query, variables), address: stack.baseUrl },
+    asker: { gql: (query, variables) => gqlAt(alpha.baseUrl, query, variables), address: alpha.baseUrl }, granterName: 'beta', askerName: 'alpha' });
   ids.analyst = await agentAt(stack.baseUrl, 'Beta Analyst', []);
   const alphaLeadDefinition = await agentAt(alpha.baseUrl, 'Alpha Lead', ['delegate_task']);
   const alphaLead = (await gqlAt(alpha.baseUrl, 'mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}', { input: { agentDefinitionId: alphaLeadDefinition,

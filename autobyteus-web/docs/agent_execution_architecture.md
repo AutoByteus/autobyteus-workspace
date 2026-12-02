@@ -1101,7 +1101,11 @@ folds the page into a fresh view of the run by the same handlers as a snapshot,
 then puts its rows and Activity before the view's. A first row with no turn is
 named by the next turn, so a page may repeat it: the view drops a row it already
 shows, by its identity. A run on a peer node keeps its trace there and has no
-earlier pages here.
+earlier pages here. A stored platform notice (a delegation's "New task", a
+background-task notice) reaches an earlier page as its history frame, so it shows
+as the same notice row as the latest feed, labelled by the same sender rule: a
+delegated run whose first turn is on an earlier page still shows its "New task"
+there (autobyteus-685 D1).
 
 While earlier pages are loaded the view does not trim (rows or Activity). It keeps
 them until it returns to its latest edge with the arrow, is reopened, or gets an

@@ -50,11 +50,15 @@ vi.mock("../../../src/application-backend-api-gateway/notifications/application-
   };
 });
 
-import { registerApplicationBackendRoutes } from "../../../src/api/rest/application-backends.js";
+import { registerApplicationPageRestRoutes } from "../../../src/api/rest/application-pages.js";
 import { registerApplicationAvailabilityRoutes } from "../../../src/api/rest/application-availability.js";
-import { registerApplicationBackendNotificationWebsocket } from "../../../src/api/websocket/application-backend-notifications.js";
+import { registerApplicationPageWebsocketRoutes } from "../../../src/api/websocket/application-pages.js";
+import { ApplicationPageTokens } from "../../../src/application-platform/page-access/application-page-tokens.js";
 
 const APPLICATION_ID = "app-1";
+const pageTokens = new ApplicationPageTokens();
+/** The application's page path: its backend routes and WebSockets live under it. */
+const PAGE_PATH = `/application-pages/${APPLICATION_ID}/${pageTokens.tokenFor(APPLICATION_ID)}`;
 
 const createBundle = (applicationRootPath: string): ApplicationBundle => ({
   id: APPLICATION_ID,
@@ -63,7 +67,6 @@ const createBundle = (applicationRootPath: string): ApplicationBundle => ({
   name: "Sample App",
   description: "Sample application backend validation fixture",
   iconAssetPath: null,
-  entryHtmlAssetPath: "/application-bundles/sample-app/assets/ui/index.html",
   runtimeTarget: {
     kind: "AGENT",
     localId: "sample-agent",
@@ -354,13 +357,20 @@ export default {
         availabilityService: { reloadAndReenter: vi.fn() } as never,
         lifecycle,
       });
-      await registerApplicationBackendRoutes(restApp, {
+      await registerApplicationPageRestRoutes(restApp, {
+        pageTokens,
+        assets: {} as never,
         gateway: applicationBackendState.apiGatewayService!,
         lifecycle,
       });
     }, { prefix: "/rest" });
-    await registerApplicationBackendNotificationWebsocket(app, {
-      notificationHub: applicationBackendState.notificationHub!,
+    await registerApplicationPageWebsocketRoutes(app, {
+      pageTokens,
+      application: {
+        notifications: applicationBackendState.notificationHub!,
+        backend: applicationBackendState.apiGatewayService!,
+        agentCommunication: {} as never,
+      },
       lifecycle: { awaitReady: async () => undefined } as never,
     });
     await app.listen({ host: "127.0.0.1", port: 0 });
@@ -383,7 +393,7 @@ export default {
 
   it("starts the app worker through the REST boundary and streams backend notifications over websocket", async () => {
     notificationSocket = new WebSocket(
-      `${baseUrl.replace("http://", "ws://")}/ws/applications/${APPLICATION_ID}/backend/notifications`,
+      `${baseUrl.replace("http://", "ws://")}/ws${PAGE_PATH}/backend/notifications`,
     );
     notificationSocket.on("message", (raw) => {
       notificationMessages.push(JSON.parse(String(raw)) as ApplicationBackendNotificationStreamMessage);
@@ -413,7 +423,7 @@ export default {
     });
 
     const queryResponse = await fetch(
-      `${baseUrl}/rest/applications/${APPLICATION_ID}/backend/queries/tickets.get`,
+      `${baseUrl}/rest${PAGE_PATH}/backend/queries/tickets.get`,
       {
         method: "POST",
         headers: {
@@ -466,7 +476,7 @@ export default {
     });
 
     const commandResponse = await fetch(
-      `${baseUrl}/rest/applications/${APPLICATION_ID}/backend/commands/tickets.create`,
+      `${baseUrl}/rest${PAGE_PATH}/backend/commands/tickets.create`,
       {
         method: "POST",
         headers: {
@@ -504,7 +514,7 @@ export default {
     );
 
     const routeResponse = await fetch(
-      `${baseUrl}/rest/applications/${APPLICATION_ID}/backend/routes/tickets/t-9?draft=true`,
+      `${baseUrl}/rest${PAGE_PATH}/backend/routes/tickets/t-9?draft=true`,
     );
     expect(routeResponse.status).toBe(200);
     expect(routeResponse.headers.get("x-ticket-id")).toBe("t-9");
@@ -530,7 +540,7 @@ export default {
     );
 
     const graphqlResponse = await fetch(
-      `${baseUrl}/rest/applications/${APPLICATION_ID}/backend/graphql`,
+      `${baseUrl}/rest${PAGE_PATH}/backend/graphql`,
       {
         method: "POST",
         headers: {
@@ -606,7 +616,7 @@ export default {
 
   it("keeps the REST boundary app-scoped by taking application identity from the route, not the body", async () => {
     const response = await fetch(
-      `${baseUrl}/rest/applications/${APPLICATION_ID}/backend/commands/tickets.create`,
+      `${baseUrl}/rest${PAGE_PATH}/backend/commands/tickets.create`,
       {
         method: "POST",
         headers: {

@@ -280,6 +280,8 @@ export const buildApplicationPlatformRuntime = (
         assets: Object.freeze({
           resolveUiAsset: (applicationId: string, relativePath: string) =>
             input.bundleService.resolveUiAsset(applicationId, relativePath),
+          getEntryHtmlRelativePath: async (applicationId: string) =>
+            (await input.bundleService.getApplicationById(applicationId))?.entryHtmlRelativePath ?? null,
         }),
         backend: Object.freeze({
           getApplicationEngineStatus: (applicationId: string) =>

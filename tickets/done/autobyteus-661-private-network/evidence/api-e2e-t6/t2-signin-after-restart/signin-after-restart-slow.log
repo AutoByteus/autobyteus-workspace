@@ -1,0 +1,7 @@
+PASS R-0 joined, A reaches B through its relay
+old program still running when the new one started: true
+FAIL R-1 signIn right after the restart of a joined machine: ALREADY_JOINED expected :: {"reply":{"loginUrl":"…"},"stateRightAfter":"signedOut"}
+FAIL R-2 then the machine reaches B (it reports joined) :: {"state":"signedOut","relayToB":0}
+after completing the second link: relay to B 200
+
+SUMMARY 1/3 pass

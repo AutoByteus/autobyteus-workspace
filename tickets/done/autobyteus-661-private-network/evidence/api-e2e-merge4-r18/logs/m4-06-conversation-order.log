@@ -1,0 +1,449 @@
+
+> autobyteus-workspace@ test:conversation-order /private/tmp/661-api/r18/clone
+> pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web test:nuxt --config ../test-support/conversation-order/vitest.config.mts --run
+
+
+> autobyteus@1.5.15-beta.6 guard:web-boundary /private/tmp/661-api/r18/clone/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+> autobyteus@1.5.15-beta.6 test:nuxt /private/tmp/661-api/r18/clone/autobyteus-web
+> cross-env NUXT_TEST=true vitest --config ../test-support/conversation-order/vitest.config.mts --run
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/private/tmp/661-api/r18/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/661-api/r18/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/661-api/r18/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/661-api/r18/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/661-api/r18/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/661-api/r18/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /private/tmp/661-api/r18/clone/autobyteus-web
+
+Duplicated imports "getters", the one from "/private/tmp/661-api/r18/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/661-api/r18/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/661-api/r18/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/661-api/r18/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/661-api/r18/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/661-api/r18/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | ../test-support/conversation-order/conversation-order.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | ../test-support/conversation-order/conversation-order.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-F6sDHK/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-F6sDHK/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-F6sDHK/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-F6sDHK/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-F6sDHK/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-K9xBeC/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-K9xBeC/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-YkcADr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-YkcADr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-YkcADr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-YkcADr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-YkcADr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-Iic2Sk/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-Iic2Sk/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-tSqrn7/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-tSqrn7/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-tSqrn7/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-tSqrn7/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-tSqrn7/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-PRf5Tt/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-PRf5Tt/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-z2ceFW/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-z2ceFW/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-z2ceFW/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-z2ceFW/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-z2ceFW/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-HfxH1k/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-HfxH1k/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-CeZst6/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-CeZst6/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-CeZst6/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-CeZst6/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-CeZst6/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-jRE9cn/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-jRE9cn/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-3FdohG/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-3FdohG/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-3FdohG/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-3FdohG/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-3FdohG/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-5ndx5o/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-5ndx5o/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-d90Ycr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-d90Ycr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-d90Ycr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-d90Ycr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-d90Ycr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-EN0yLB/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-EN0yLB/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E6 browsing the earlier pages, newest page first, shows the run's whole history in order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-yUUdbr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E6 browsing the earlier pages, newest page first, shows the run's whole history in order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-yUUdbr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E6 browsing the earlier pages, newest page first, shows the run's whole history in order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-yUUdbr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E6 browsing the earlier pages, newest page first, shows the run's whole history in order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-yUUdbr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E6 browsing the earlier pages, newest page first, shows the run's whole history in order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-yUUdbr/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-gkHQWz/run-handover/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-gkHQWz/run-handover/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-76sKML/run-handover/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-jaVFzJ/run-handover/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-1tcg2u/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-1tcg2u/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-1tcg2u/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-6P9olM/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-6P9olM/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-ci7R0O/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-ci7R0O/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-ci7R0O/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-fVPd1x/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-fVPd1x/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-hTtby9/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-hTtby9/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-hTtby9/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-HotMK7/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-HotMK7/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-aqQige/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-aqQige/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-aqQige/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-YNHB4y/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-YNHB4y/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-PEzXSp/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-PEzXSp/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-PEzXSp/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-f0eunv/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-f0eunv/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-am4Rut/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-am4Rut/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-am4Rut/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-ikSL1M/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-ikSL1M/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-e9DR3H/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-e9DR3H/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-e9DR3H/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-cyarAQ/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-cyarAQ/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E6 browsing the earlier pages, newest page first, shows the run's whole history in order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-7E4dYK/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E6 browsing the earlier pages, newest page first, shows the run's whole history in order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-7E4dYK/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E6 browsing the earlier pages, newest page first, shows the run's whole history in order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-7E4dYK/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-pUKnR9/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-pUKnR9/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-pUKnR9/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-3hk9fD/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-3hk9fD/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-BbkjDy/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-BbkjDy/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-BbkjDy/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-JdIdyJ/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-JdIdyJ/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened mid-turn shows the stopped run's rows, in its order [fails today: F-4, fixed by B steps 1 and 2 (every input entering a turn is one event with its turn; the snapshot sends frames): a stored inter-agent message carries no turn (historical-replay-events-to-conversation.ts), so a snapshot taken in its turn keeps it from storage while the rest of the turn comes from frames, which then open a second block]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-vck3ly/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened mid-turn shows the stopped run's rows, in its order [fails today: F-4, fixed by B steps 1 and 2 (every input entering a turn is one event with its turn; the snapshot sends frames): a stored inter-agent message carries no turn (historical-replay-events-to-conversation.ts), so a snapshot taken in its turn keeps it from storage while the rest of the turn comes from frames, which then open a second block]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-vck3ly/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened mid-turn shows the stopped run's rows, in its order [fails today: F-4, fixed by B steps 1 and 2 (every input entering a turn is one event with its turn; the snapshot sends frames): a stored inter-agent message carries no turn (historical-replay-events-to-conversation.ts), so a snapshot taken in its turn keeps it from storage while the rest of the turn comes from frames, which then open a second block]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-vck3ly/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened mid-turn shows the stopped run's rows, in its order [fails today: F-4, fixed by B steps 1 and 2 (every input entering a turn is one event with its turn; the snapshot sends frames): a stored inter-agent message carries no turn (historical-replay-events-to-conversation.ts), so a snapshot taken in its turn keeps it from storage while the rest of the turn comes from frames, which then open a second block]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-3GAOH1/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened mid-turn shows the stopped run's rows, in its order [fails today: F-4, fixed by B steps 1 and 2 (every input entering a turn is one event with its turn; the snapshot sends frames): a stored inter-agent message carries no turn (historical-replay-events-to-conversation.ts), so a snapshot taken in its turn keeps it from storage while the rest of the turn comes from frames, which then open a second block]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-3GAOH1/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-phHgM5/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-phHgM5/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-phHgM5/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-GJhcFv/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-GJhcFv/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order [fails today: F-2, fixed by B step 3 (members on their own stream): the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, so the text streaming when the member is opened is lost]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-7PdGmn/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order [fails today: F-2, fixed by B step 3 (members on their own stream): the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, so the text streaming when the member is opened is lost]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-7PdGmn/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order [fails today: F-2, fixed by B step 3 (members on their own stream): the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, so the text streaming when the member is opened is lost]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-7PdGmn/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order [fails today: F-2, fixed by B step 3 (members on their own stream): the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, so the text streaming when the member is opened is lost]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-qCYXf8/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order [fails today: F-2, fixed by B step 3 (members on their own stream): the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, so the text streaming when the member is opened is lost]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-qCYXf8/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order [fails today: F-2, fixed by B step 3 (members on their own stream): the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, so the text streaming when the member is opened is lost]
+Segment not found for end event: turn-3-segment-4
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-qXrJFf/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-qXrJFf/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-qXrJFf/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-jyO2w0/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-jyO2w0/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order [fails today: F-2, fixed by B step 3 (members on their own stream): the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, so the text streaming when the member is opened is lost]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-5eh1fY/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order [fails today: F-2, fixed by B step 3 (members on their own stream): the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, so the text streaming when the member is opened is lost]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-5eh1fY/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order [fails today: F-2, fixed by B step 3 (members on their own stream): the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, so the text streaming when the member is opened is lost]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-5eh1fY/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order [fails today: F-2, fixed by B step 3 (members on their own stream): the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, so the text streaming when the member is opened is lost]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-XsabD6/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order [fails today: F-2, fixed by B step 3 (members on their own stream): the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, so the text streaming when the member is opened is lost]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-XsabD6/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order [fails today: F-2, fixed by B step 3 (members on their own stream): the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, so the text streaming when the member is opened is lost]
+Segment not found for end event: turn-3-segment-4
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E6 browsing the earlier pages, newest page first, shows the run's whole history in order [fails today: F-3, fixed by B step 4 (earlier history): the earlier pages have no notice visual, so the preface and standalone notices are not shown when browsing]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-3jnmUm/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E6 browsing the earlier pages, newest page first, shows the run's whole history in order [fails today: F-3, fixed by B step 4 (earlier history): the earlier pages have no notice visual, so the preface and standalone notices are not shown when browsing]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-3jnmUm/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E6 browsing the earlier pages, newest page first, shows the run's whole history in order [fails today: F-3, fixed by B step 4 (earlier history): the earlier pages have no notice visual, so the preface and standalone notices are not shown when browsing]
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/conversation-order-3jnmUm/run-mixed/raw_traces_manifest.json
+
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (33 tests) 4694ms
+
+ Test Files  1 passed (1)
+      Tests  33 passed (33)
+   Start at  21:06:07
+   Duration  16.50s (transform 6.37s, setup 7.80s, collect 3.20s, tests 4.69s, environment 310ms, prepare 207ms)
+

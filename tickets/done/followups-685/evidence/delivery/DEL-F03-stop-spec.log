@@ -1,0 +1,8 @@
+# DEL-F03: the stop probe's wire-log and sequence-judge spec (Round E's E-6), --maxWorkers=2
+
+### web-stop-spec: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run tests/e2e/__tests__/stop-generation-wire.spec.ts --maxWorkers=2
+load at start: 6:29  up 12:53, 10 users, load averages: 16.81 27.78 29.27
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Duration  9.23s (transform 4.53s, setup 8.61s, collect 18ms, tests 6ms, environment 230ms, prepare 192ms)
+exit 0

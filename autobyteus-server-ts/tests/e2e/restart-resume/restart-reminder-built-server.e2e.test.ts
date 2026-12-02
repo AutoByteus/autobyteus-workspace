@@ -176,7 +176,7 @@ class TestNode {
 
   async start(serverDir = SERVER_DIR): Promise<Session> {
     const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-    Object.assign(env, { HOME: path.join(this.root, "home"), DATABASE_URL: `file:${path.join(this.root, "db", "production.db")}`, ...this.env, ...builtServerLaunchEnvironment() });
+    Object.assign(env, { HOME: path.join(this.root, "home"), ...this.env, ...builtServerLaunchEnvironment() });
     const child = spawn(NODE, [path.join(serverDir, "dist", "app.js"), "--data-dir", this.root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env, stdio: ["ignore", "pipe", "pipe"] });
     children.push(child);

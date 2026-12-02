@@ -152,22 +152,18 @@ const voiceWorkers = async (ownedFolder) => {
 
 const createNode = async (ownedRoot, catalog) => {
   const dataRoot = path.join(ownedRoot, 'node');
-  const databasePath = path.join(dataRoot, 'db', 'node.db');
-  await fs.mkdir(path.dirname(databasePath), { recursive: true });
   for (const folder of ['logs', 'memory', 'temp_workspace', 'home']) await fs.mkdir(path.join(dataRoot, folder), { recursive: true });
   const port = await choosePort();
   const url = `http://127.0.0.1:${port}`;
-  const databaseUrl = pathToFileURL(databasePath).href;
   const env = {
     ...scrubbedEnv(), HOME: path.join(dataRoot, 'home'), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS: '', AUTOBYTEUS_SKILLS_PATHS: '',
-    APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: databaseUrl, AUTOBYTEUS_SERVER_HOST: url, AUTOBYTEUS_LOG_DIR: path.join(dataRoot, 'logs'),
-    AUTOBYTEUS_MEMORY_DIR: path.join(dataRoot, 'memory'), AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
+    APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: url,
+    AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     // The desktop's own node, so Voice Input (offered on desktop-node) is listed; the probe's development catalog.
     AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1',
     AUTOBYTEUS_EXTENSIONS_CATALOG_URL: catalog.url, AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY: catalog.publicKeyPem,
   };
-  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', 'DB_TYPE=sqlite', `DATABASE_URL=${databaseUrl}`, `AUTOBYTEUS_SERVER_HOST=${url}`].join('\n') + '\n');
-  await run('corepack', ['pnpm', '-C', serverDir, 'exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], root, env, path.join(outputDir, 'migrate.log'));
+  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${url}`].join('\n') + '\n');
   return { dataRoot, port, url, env, process: null };
 };
 

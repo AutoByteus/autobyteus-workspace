@@ -29,9 +29,14 @@ vi.mock("../../../src/application-backend-api-gateway/services/application-backe
   };
 });
 
-import { registerApplicationBackendRoutes } from "../../../src/api/rest/application-backends.js";
+import { registerApplicationPageRestRoutes } from "../../../src/api/rest/application-pages.js";
+import { ApplicationPageTokens } from "../../../src/application-platform/page-access/application-page-tokens.js";
 
 const APPLICATION_ID = "route-echo-app";
+const pageTokens = new ApplicationPageTokens();
+/** An application's page path: its backend routes and WebSockets live under it. */
+const pagePathOf = (applicationId: string): string =>
+  `/application-pages/${encodeURIComponent(applicationId)}/${pageTokens.tokenFor(applicationId)}`;
 
 const createBundle = (applicationRootPath: string): ApplicationBundle => ({
   id: APPLICATION_ID,
@@ -40,7 +45,6 @@ const createBundle = (applicationRootPath: string): ApplicationBundle => ({
   name: "Route Echo App",
   description: "Application backend route echo fixture",
   iconAssetPath: null,
-  entryHtmlAssetPath: "/application-bundles/route-echo-app/assets/ui/index.html",
   runtimeTarget: {
     kind: "AGENT",
     localId: "sample-agent",
@@ -170,7 +174,9 @@ describe("Application backend mount route transport integration", () => {
 
     app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
     await app.register(async (restApp) => {
-      await registerApplicationBackendRoutes(restApp, {
+      await registerApplicationPageRestRoutes(restApp, {
+        pageTokens,
+        assets: {} as never,
         gateway: applicationBackendState.apiGatewayService!,
         lifecycle: { awaitReady: async () => undefined } as never,
       });
@@ -189,7 +195,7 @@ describe("Application backend mount route transport integration", () => {
 
   it("round-trips structured JSON route bodies through /backend/routes/*", async () => {
     const transport = createApplicationBackendMountTransport({
-      backendBaseUrl: `${baseUrl}/rest/applications/${APPLICATION_ID}/backend`,
+      backendBaseUrl: `${baseUrl}/rest${pagePathOf(APPLICATION_ID)}/backend`,
     });
 
     const response = await transport.invokeRoute({

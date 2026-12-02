@@ -1,0 +1,18 @@
+# DEL-F01: install and both typechecks on the Round E delivery tree (no new base content: origin/personal fb5ee68322 is already contained; no wait loops, uptime looked at first)
+
+### install: pnpm install --frozen-lockfile --offline
+load at start: 6:25  up 12:50, 10 users, load averages: 34.57 30.63 29.96
+Done in 9.4s using pnpm v10.28.2
+exit 0
+
+### server-typecheck: pnpm -C autobyteus-server-ts typecheck
+load at start: 6:26  up 12:50, 10 users, load averages: 37.56 31.39 30.24
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+exit 0
+
+### web-typecheck: pnpm -C autobyteus-web typecheck
+load at start: 6:27  up 12:51, 10 users, load averages: 41.80 33.56 31.11
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0

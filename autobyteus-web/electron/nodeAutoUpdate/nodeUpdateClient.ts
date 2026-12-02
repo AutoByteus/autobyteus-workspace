@@ -35,12 +35,15 @@ const urlOf = (baseUrl: string): string => `${baseUrl.trim().replace(/\/+$/, '')
  * fetch is not a window request, so the attacher does not add it).
  */
 export function createNodeUpdateClient(options: Readonly<{
-  fetch?: NodeUpdateFetch;
+  /** The main process's node requests (`nodeRequestFetch`): the private-network route, like the windows (CR-T6-002). */
+  fetch: NodeUpdateFetch;
   timeoutMs?: number;
   /** This desktop's owner credential for a node base URL; null when it holds none. */
   credentialFor(baseUrl: string): string | null;
+  /** The node answered 401 `NODE_CREDENTIAL_INVALID` to the credential: node access checks it (CR-T6-004). */
+  onCredentialRefused?(baseUrl: string): void;
 }>): NodeUpdateClient {
-  const fetchImpl: NodeUpdateFetch = options.fetch ?? ((url, init) => fetch(url, init));
+  const fetchImpl = options.fetch;
   const timeoutMs = options.timeoutMs ?? NODE_UPDATE_REQUEST_TIMEOUT_MS;
   const credentialHeaders = (baseUrl: string): Record<string, string> => {
     const credential = options.credentialFor(baseUrl);
@@ -51,7 +54,8 @@ export function createNodeUpdateClient(options: Readonly<{
       try {
         const response = await fetchImpl(`${urlOf(baseUrl)}?target=${encodeURIComponent(targetVersion)}`,
           { headers: credentialHeaders(baseUrl), signal: AbortSignal.timeout(timeoutMs) });
-        const answer = await response.json();
+        const answer = await response.json().catch(() => null) as { code?: unknown } | null;
+        if (response.status === 401 && answer?.code === 'NODE_CREDENTIAL_INVALID') options.onCredentialRefused?.(baseUrl);
         return isNodeServerStatus(answer) ? answer : null;
       } catch {
         return null;

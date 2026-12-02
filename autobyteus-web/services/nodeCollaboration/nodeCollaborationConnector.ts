@@ -1,4 +1,5 @@
 import type { PeerNode } from '~/stores/remoteCollaborationStore'
+import type { NodeCredentialRevocation } from '~/types/node'
 import type { NodeCollaborationApi } from '~/services/nodeCollaboration/nodeCollaborationApi'
 import {
   STOP_ON_FAILURE,
@@ -9,27 +10,36 @@ import {
   type NodeChangeTarget,
 } from '~/services/nodeCollaboration/nodeChangePlan'
 import { asSettingsFailure, NodeSettingsError } from '~/utils/nodeSettingsError'
+import { privateNetworkPairRoute, type PrivateNetworkMachines } from '~/utils/privateNetworkMachines'
 
 /**
  * What the connector reads and writes. This node goes through its own stores (one-nodes-tab AR-005: its peers through
- * `remoteCollaborationStore`, its switch through the capability store), the desktop's list through `nodeStore`, and
- * the other node only through its `nodeCollaborationApi`.
+ * `remoteCollaborationStore`), the desktop's list through `nodeStore`, and the other node only through its
+ * `nodeCollaborationApi`.
  */
 export interface NodeCollaborationConnectorDependencies {
   here: {
-    switchOn(): boolean
-    setSwitch(on: boolean): Promise<void>
     /** This node's peers, read again so a plan uses fresh facts. */
     loadPeers(): Promise<PeerNode[]>
-    /** autobyteus-437: this node accepts the other node's invite (it finds the other node's address itself). */
-    acceptInvite(inviteText: string, name: string, nameOnInviter: string): Promise<unknown>
+    /**
+     * autobyteus-661: this node pairs with that node using its grant (one click: both are this app's), at the first of
+     * `address` (where this window reaches it) and `addresses` (its own list) that answers as it; with `machine` (PC-F2)
+     * over the private network, at that machine.
+     */
+    pairWith(input: { address: string; addresses: string[]; grant: string; nodeId: string; name: string; machine?: string | null }): Promise<unknown>
+    /** PC-F2: this node's machine and its network's machines, from this node's server now; `null` when not joined. */
+    privateNetworkMachines(): Promise<PrivateNetworkMachines | null>
     renamePeer(nodeId: string, name: string): Promise<unknown>
-    removePeer(nodeId: string): Promise<void>
-    changePeerAddress(nodeId: string, baseUrl: string): Promise<unknown>
+    /** Unpair here (the other node is told when this node can reach it). */
+    unpairPeer(nodeId: string): Promise<void>
+    changePeerAddress(nodeId: string, address: string): Promise<unknown>
   }
   list: {
     rename(entryId: string, name: string): Promise<void>
-    remove(entryId: string): Promise<void>
+    /** Removes the entry; in the desktop app the answer is how this app's credential on that node was revoked. */
+    remove(entryId: string): Promise<NodeCredentialRevocation | null | void>
+    /** Whether removing an entry revokes this app's credential on the node (the desktop app keeps one; a browser not). */
+    revokesAccess?(): boolean
   }
   there(windowAddress: string): NodeCollaborationApi
 }
@@ -56,6 +66,26 @@ export const registrationName = (wanted: string, taken: readonly string[]): stri
 }
 
 const step = (id: NodeChangeStepId, fields: Partial<NodeChangeStep> = {}): NodeChangeStep => ({ id, status: 'todo', ...fields })
+
+/**
+ * A removal step's goal is "the record is absent" (autobyteus-685 E3-1): a node that answers it has no such peer
+ * (`PEER_NOT_FOUND`) has it already, for example when this node's unpair told it first. No other refusal is softened.
+ */
+const absentAlready = async (remove: () => Promise<void>): Promise<void> => {
+  try { await remove() } catch (error) {
+    if (asSettingsFailure(error).code !== 'PEER_NOT_FOUND') throw error
+  }
+}
+
+/** A revocation that did not happen, as the failure its step shows (refused with the node's words, or unreachable). */
+const revocationFailure = (revocation: NodeCredentialRevocation, address: string | null): NodeSettingsError | null => {
+  if (revocation.outcome === 'refused') return new NodeSettingsError({ code: revocation.code, message: revocation.message })
+  if (revocation.outcome === 'unreachable') {
+    return new NodeSettingsError({ code: 'PEER_UNREACHABLE', message: revocation.message, ...(revocation.reason ? { reason: revocation.reason } : {}),
+      ...(address ? { address } : {}) })
+  }
+  return null
+}
 const requireId = (nodeId: string | null, what: string): string => {
   if (!nodeId) throw new NodeSettingsError({ code: 'PEER_UNREACHABLE', message: `${what} has not been reached yet.` })
   return nodeId
@@ -64,32 +94,27 @@ const requireId = (nodeId: string | null, what: string): string => {
 /**
  * Collaboration between this node and another one, as one confirmed plan carried out on both nodes (one-nodes-tab
  * DS-003): `plan` gathers the facts and lists only the needed steps; `run` carries the steps out in order, by the plan
- * kind's run rule (design § Run Rules), and reports each step. Two nodes collaborate once paired (autobyteus-437,
- * node access model NA-9): the other node creates an invite and this node accepts it, so one step registers both and
- * gives them their shared secret; each node finds the other's address itself. Stateless between calls: the plan holds
- * everything.
+ * kind's run rule (design § Run Rules), and reports each step. Two nodes collaborate exactly when paired (autobyteus-661
+ * D-2, D-4): this app controls both, so the other node makes a grant and this node pairs with it at the address this
+ * window reaches it at; one step stores both records, each with the other's node key. Stateless between calls: the
+ * plan holds everything.
  */
 export const createNodeCollaborationConnector = (deps: NodeCollaborationConnectorDependencies) => {
   const api = (plan: NodeChangePlan): NodeCollaborationApi =>
     deps.there(requireId(plan.target.windowAddress, plan.target.name))
 
   /**
-   * Connect and finish: every step still missing on both nodes, in order. A pair that is paired on one side only (the
-   * other side removed it) is removed there first, since a node pairs again with a peer only after it was removed.
+   * Connect and finish: the pair when it is missing or not complete on either side (Pair again also replaces a pair
+   * made before node keys). A pair left on one side only is removed there first.
    */
   const planConnect = async (kind: 'connect' | 'finish', target: NodeChangeTarget, here: NodeChangeHere): Promise<NodeChangePlan> => {
     const nodeId = requireId(target.nodeId, target.name)
     const hereId = requireId(here.nodeId, here.name)
     const other = deps.there(requireId(target.windowAddress, target.name))
-    const [herePeers, thereOn, therePeers] = await Promise.all([
-      deps.here.loadPeers(), other.capability().then((state) => state.enabled), other.peers(),
-    ])
-    const hereOn = deps.here.switchOn()
+    const [herePeers, therePeers] = await Promise.all([deps.here.loadPeers(), other.peers()])
     const herePeer = herePeers.find((peer) => peer.nodeId === nodeId)
     const therePeer = therePeers.find((peer) => peer.nodeId === hereId)
     const steps: NodeChangeStep[] = []
-    if (!hereOn) steps.push(step('turnOnHere'))
-    if (!thereOn) steps.push(step('turnOnThere'))
     if (!herePeer?.paired || !therePeer?.paired) {
       if (herePeer?.paired) steps.push(step('removeHere'))
       if (therePeer?.paired) steps.push(step('removeThere'))
@@ -114,7 +139,10 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
     const steps: NodeChangeStep[] = []
     if (registeredHere) steps.push(step('removeHere'))
     if (registeredThere) steps.push(step('removeThere'))
-    if (kind === 'remove' && target.entryIds.length) steps.push(step('removeFromList'))
+    if (kind === 'remove' && target.entryIds.length) {
+      steps.push(step('removeFromList'))
+      if (deps.list.revokesAccess?.()) steps.push(step('revokeAccess'))
+    }
     return { kind, target, here, steps, phase: 'confirm' }
   }
 
@@ -139,21 +167,42 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
     }
   }
 
+  /** The revocations the last list removal of a plan answered, for its `revokeAccess` step. */
+  const revocations = new WeakMap<NodeChangePlan, NodeCredentialRevocation[]>()
+
   const perform = async (plan: NodeChangePlan, current: NodeChangeStep): Promise<void> => {
     const nodeId = plan.target.nodeId
     switch (current.id) {
-      case 'turnOnHere': return deps.here.setSwitch(true)
-      case 'turnOnThere': return api(plan).setEnabled(true)
       case 'pair': {
-        const invite = await api(plan).createInvite()
-        await deps.here.acceptInvite(invite.inviteText, current.name!, current.nameThere!)
+        // Contract §3 case 1 (PC-F2): both nodes joined to the same private network pair over it: the grant names this
+        // node's machine, and this node asks at the other's machine through its relay. Each machine from its own server.
+        const there = api(plan)
+        const [hereMachines, thereMachines] = await Promise.all([deps.here.privateNetworkMachines().catch(() => null), there.privateNetworkMachines()])
+        const route = privateNetworkPairRoute(hereMachines, thereMachines)
+        const { grant, addresses } = await there.createGrant({ forNodeId: requireId(plan.here.nodeId, plan.here.name), nameForAsker: current.nameThere!,
+          forMachine: route?.forMachine ?? null })
+        await deps.here.pairWith({ address: requireId(plan.target.windowAddress, plan.target.name), addresses, grant,
+          nodeId: requireId(nodeId, plan.target.name), name: current.name!, machine: route?.machine ?? null })
         return
       }
-      case 'removeHere': return deps.here.removePeer(requireId(nodeId, plan.target.name))
-      case 'removeThere': return api(plan).removePeer(requireId(plan.here.nodeId, plan.here.name))
-      case 'removeFromList':
-        for (const entryId of plan.target.entryIds) await deps.list.remove(entryId)
+      case 'removeHere': return absentAlready(() => deps.here.unpairPeer(requireId(nodeId, plan.target.name)))
+      case 'removeThere': return absentAlready(() => api(plan).unpairPeer(requireId(plan.here.nodeId, plan.here.name)))
+      case 'removeFromList': {
+        const answered: NodeCredentialRevocation[] = []
+        for (const entryId of plan.target.entryIds) {
+          const revocation = await deps.list.remove(entryId)
+          if (revocation) answered.push(revocation)
+        }
+        revocations.set(plan, answered)
         return
+      }
+      case 'revokeAccess': {
+        const answered = revocations.get(plan)
+        if (!answered) throw new NodeSettingsError({ code: 'REMOTE_COLLABORATION_SETTINGS_FAILED', message: 'The node is still in the list, so its access was not revoked.' })
+        const failed = answered.map((revocation) => revocationFailure(revocation, plan.target.windowAddress)).find(Boolean)
+        if (failed) throw failed
+        return
+      }
       case 'renameHere':
         await deps.here.renamePeer(requireId(nodeId, plan.target.name), current.name!)
         return

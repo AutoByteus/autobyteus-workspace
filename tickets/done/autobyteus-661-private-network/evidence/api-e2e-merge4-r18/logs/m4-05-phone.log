@@ -1,0 +1,23 @@
+[mobile-shell] MSP-105 …
+[mobile-shell] MSP-105 Pass
+[mobile-shell] MSP-688-1 …
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-124 …
+[mobile-shell] MSP-124 Fail: locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-run-tree"]') to be visible
+    120 × locator resolved to hidden <ul role="tree" aria-label="Your runs" data-testid="mobile-run-tree">…</ul>
+
+[mobile-shell] MSP-685-2 …
+[mobile-shell] MSP-685-2 Fail: locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-run-tree"]') to be visible
+    120 × locator resolved to hidden <ul role="tree" aria-label="Your runs" data-testid="mobile-run-tree">…</ul>
+
+[mobile-shell] MSP-685-3 …
+[mobile-shell] MSP-685-3 Fail: locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-run-tree"]') to be visible
+    120 × locator resolved to hidden <ul role="tree" aria-label="Your runs" data-testid="mobile-run-tree">…</ul>
+
+mobile-shell probe: Fail

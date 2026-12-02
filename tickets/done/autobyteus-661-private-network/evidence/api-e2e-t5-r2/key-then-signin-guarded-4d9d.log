@@ -1,0 +1,6 @@
+PASS guard: the first link is testcontrol's :: http://127.0.0.1:58180/auth/…
+PASS after a refused key, signIn gives testcontrol's link :: {"keyReply":{"code":"AUTH_KEY_REFUSED","message":"The network did not take this key: it may be used, expired or for another network."},"signIn":"link","ms":494,"state":"notJoined"}
+PASS completing that link joins :: joined
+PASS guard: no attempt to reach Tailscale's service :: []
+
+SUMMARY 4/4 pass

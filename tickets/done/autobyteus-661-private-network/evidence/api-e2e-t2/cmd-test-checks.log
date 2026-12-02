@@ -1,0 +1,19 @@
+== native
+--- PASS: TestFlagsAndExitCodes (1.51s)
+--- PASS: TestReleaseBuildHasNoLogUpload (0.10s)
+--- PASS: TestTheProcessAgainstTheTestNetwork (11.37s)
+ok  	github.com/AutoByteus/autobyteus-network/cmd/autobyteus-network	13.449s
+== GOARCH=amd64 (Rosetta)
+--- PASS: TestReleaseBuildHasNoLogUpload (2.70s)
+ok  	github.com/AutoByteus/autobyteus-network/cmd/autobyteus-network	4.848s
+== windows/linux vet
+cross-vet-OK
+== mutation: release build without the tag
+--- FAIL: TestReleaseBuildHasNoLogUpload (1.04s)
+    main_test.go:130: the release build is made with -tags ts_omit_logtail: [{-buildmode exe} {-compiler gc} {-trimpath true} {CGO_ENABLED 0} {GOARCH arm64} {GOOS darwin} {GOARM64 v8.0} {vcs git} {vcs.revision 290a655450fe66d862218d6c24bd774b0436b01d} {vcs.time 2026-11-27T14:03:21Z} {vcs.modified true}]
+FAIL
+== mutation: tag kept but uploader check bypassed is not possible; mutation 3: uploader in a tagged build (none in this tree)
+1
+--- FAIL: TestReleaseBuildHasNoLogUpload (1.11s)
+    main_test.go:142: the release build links Tailscale's log uploader: 1004b3630 T tailscale.com/logtail.(*Logger).upload
+FAIL

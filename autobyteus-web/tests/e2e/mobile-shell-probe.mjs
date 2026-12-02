@@ -212,7 +212,13 @@
 //                  `.pdf` and a 3 MiB `.mp4` are copied too: `mobile-task-context-tool-cases.mjs`.
 //   MSP-124 autobyteus-674 REQ-004, AC-003  alpha and beta each hold their own person picture; on alpha's phone the Project
 //                  Task Manager's own run shows alpha's, and the peer run (beta's Publisher), after the phone's message into
-//                  it, shows the default icon on its "You" rows; beta's picture is never requested: `mobile-person-avatar-cases.mjs`.
+//                  it, shows "You" with alpha's picture on the rows alpha's owner wrote (685 D2); beta's picture is never
+//                  requested: `mobile-person-avatar-cases.mjs`.
+//   MSP-685-2 autobyteus-685 REQ-D2  The same peer run with beta's owner also writing into it: alpha's view, phone and
+//                  desktop, live and after a reload: alpha's owner's messages "You" with alpha's picture, beta's owner's
+//                  "Owner of node beta-node" with the default icon: `mobile-person-avatar-cases.mjs`.
+//   MSP-685-3 autobyteus-685 REQ-D2  D2-2's remaining steps on the phone: a peer Team member run (beta's Studio Team), and
+//                  queued messages while beta's run is held (live; OBS-D2-1 after a reload): each keeps its writer: `mobile-person-avatar-cases.mjs`.
 //   MSP-688-1 autobyteus-688 REQ-A1, DEC-007, DEC-010  A Team member's reading turn (four tool calls) pushed out of its stored window by later
 //                  turns while the phone has the Team open; the member then opened while its Team runs ends with its newest
 //                  text, never a tool card of the earlier reading turn: `mobile-conversation-order-688-cases.mjs`.
@@ -262,6 +268,7 @@ import { runLiveFileRefreshCases } from './mobile-live-file-refresh-cases.mjs';
 import { runBackgroundTaskCases } from './mobile-background-tasks-cases.mjs';
 import { runActivityDetailsCases } from './mobile-activity-details-cases.mjs';
 import { runStoppedCallTraceCases } from './desktop-stopped-call-trace-cases.mjs';
+import { runEarlierPageNoticeCases } from './earlier-page-notice-cases.mjs';
 import { runConversationOrderCases } from './mobile-conversation-order-cases.mjs';
 import { runConversationOrder688Cases } from './mobile-conversation-order-688-cases.mjs';
 import { runConversationOrderLiveCases } from './mobile-conversation-order-live-cases.mjs';
@@ -440,8 +447,7 @@ const setUp = async () => {
   const team = async (node, name, coordinatorMemberName, nodes, launch) => (await node.gql('mutation($i:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$i){id}}',
     { i: { name, description: `${name} (phone probe)`, instructions: 'Work together.', coordinatorMemberName, nodes, ...(launch ? { defaultLaunchConfig: launch } : {}) } })).createAgentTeamDefinition.id;
 
-  for (const node of [alpha, beta]) await node.gql('mutation{setRemoteCollaborationEnabled(enabled:true){enabled}}');
-  await pairNodes({ inviter: beta.gql, accepter: alpha.gql, inviterName: PEER, accepterName: 'alpha-node' }); // by invite (autobyteus-437)
+  await pairNodes({ granter: { gql: beta.gql, address: beta.baseUrl }, asker: { gql: alpha.gql, address: alpha.baseUrl }, granterName: PEER, askerName: 'alpha-node' }); // one click (autobyteus-661)
 
   // Beta: what the PTM delegates to on another node.
   const publisher = await def(beta, 'Publisher', { launch: agy });
@@ -729,6 +735,15 @@ const toList = async (page) => {
     await sleep(400);
   }
   await page.locator(`${sel('mobile-run-tree')}:visible`).waitFor({ timeout: 20_000 });
+};
+/**
+ * A case's start (autobyteus-685 E2-3, 661 FU-15): the phone freshly loaded on its run list (`/mobile`, no run open),
+ * whatever the case before left open, so a case passes in any selection and order. A reload would keep the open run in
+ * the address, with the list hidden under it. The fresh load also reads the person's profile again.
+ */
+const startFromRunList = async (page) => {
+  await page.goto(`${phoneOrigin()}/mobile`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+  await page.locator(`${sel('mobile-run-tree')}:visible`).waitFor({ timeout: 60_000 });
 };
 const runScreen = page => page.evaluate(() => {
   const screen = document.querySelector('[data-testid="mobile-run-screen"]');
@@ -1887,6 +1902,8 @@ const runCases = async () => {
   await runActivityDetailsCases({ runCase, page, stack, alpha, sel, toList, openRow, menuOpen, shot, waitFor, sleep, assert, serverAt, freePort, chromium, executablePath, selected, root });
   // autobyteus-609: a stopped call and the earlier-trace cards on the desktop and the phone (`desktop-stopped-call-trace-cases.mjs`).
   await runStoppedCallTraceCases({ runCase, page, stack, alpha, browser, toList, openRow, menuOpen, shot, waitFor, sleep, assert, desktopRunsView, outputDir, selected, sendOver, openPhone, paired });
+  // autobyteus-685 D1: a notice on an earlier trace page, desktop and phone (`earlier-page-notice-cases.mjs`).
+  await runEarlierPageNoticeCases({ runCase, page, stack, alpha, browser, toList, openRow, ensureUnfolded, shot, waitFor, sleep, assert, selected });
   // autobyteus-628: the conversation keeps its order whatever the phone's clock (`mobile-conversation-order-cases.mjs`).
   await runConversationOrderCases({ runCase, page, stack, alpha, openPhone, paired, shot, waitFor, sleep, assert, selected, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
   await runConversationOrder688Cases({ runCase, page, stack, alpha, browser, desktopRunsView, shot, waitFor, sleep, assert, selected, sendOver, toList, ensureUnfolded, openRow, rowsOf, childRow });
@@ -2686,8 +2703,9 @@ const runCases = async () => {
   await runDefinitionAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, shot, waitFor, sleep, assert, selected, browser, desktopRunsView, outputDir });
   // autobyteus-673: the Project Task tools' local context copies have no size limit and no setting (`mobile-task-context-tool-cases.mjs`), before MSP-13.
   await runTaskContextToolCases({ runCase, stack, alpha, root, waitFor, assert, selected });
-  // autobyteus-674: a peer node's run shows the person's default icon on its "You" rows (`mobile-person-avatar-cases.mjs`), before MSP-13.
-  await runPersonAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected });
+  // autobyteus-674, 685 D2: who wrote each person message in a peer node's run, phone and desktop (`mobile-person-avatar-cases.mjs`), before MSP-13.
+  await runPersonAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, startFromRunList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected,
+    browser, desktopRunsView, sendOver, PEER });
 
   await runCase('MSP-13', async () => {
     // A credential the node does not know (401, REMOTE_ACCESS_AUTH_INVALID: the node's pairing data was reset): the next

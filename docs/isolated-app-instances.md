@@ -432,6 +432,27 @@ exit it.** The launcher returns once ready; that wrapper would stop Xvfb while t
 detached app still needs its display. Keep manual start/control/stop in one
 long-lived Xvfb session, or wrap the entire owning probe as above.
 
+**Without Xvfb: an owned `Xvnc` display.** Where `Xvfb` is not installed but
+TigerVNC's `Xvnc` is, start your own X server as the same unprivileged identity
+as the automation, on a display number and a VNC port nothing else uses, and keep
+it alive for the whole session (start → automation → stop), exactly as Xvfb
+above. Never use a display another user or agent owns.
+
+~~~bash
+Xvnc :<n> -geometry 1600x1100 -depth 24 -SecurityTypes None \
+  -interface 127.0.0.1 -rfbport <free port> -nolisten tcp &
+XVNC_PID=$!
+# wait until /tmp/.X11-unix/X<n> exists, then run the whole owning probe under it
+DISPLAY=:<n> node <ticket-owned-probe.mjs> <probe-specific-arguments>
+# when the probe has finished (success or failure), stop only the server you started
+kill "$XVNC_PID"
+~~~
+
+`-interface 127.0.0.1` and `-nolisten tcp` keep both the VNC port and the X
+socket off the network. The autobyteus-39 application-page isolation run used
+this setup, with the probe started under `setpriv` as the test UID, in the same
+Ubuntu 24.04 ARM64 container as the Xvfb recipe.
+
 ### Root-only containers
 
 Do not launch Electron as uid 0, and do not add sandbox-disabling flags.

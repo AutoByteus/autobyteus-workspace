@@ -1,0 +1,12 @@
+# IMP-E2-1-01 sandbox-manager expiry waits on the removal's final state (autobyteus-685 E2-1, 661 FU-04); no fixed tick count
+## the expiry case alone, 5 runs (load averages: 27.92 27.29 20.55)
+run 1: Tests  1 passed | 9 skipped (10)
+run 2: Tests  1 passed | 9 skipped (10)
+run 3: Tests  1 passed | 9 skipped (10)
+run 4: Tests  1 passed | 9 skipped (10)
+run 5: Tests  1 passed | 9 skipped (10)
+## the whole file
+Test Files  1 passed (1)
+Tests  10 passed (10)
+## no fixed tick count left
+setImmediate uses in the file: 0

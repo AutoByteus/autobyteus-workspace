@@ -360,6 +360,25 @@ describe("run history read GraphQL e2e (autobyteus-688 C-4, C-5)", () => {
     ]);
   });
 
+  // autobyteus-685 D1 (677 FU-001), carried by autobyteus-688 DEC-014: a stored platform notice reaches every view, an
+  // earlier page too, as its own history frame, before the agent's answer.
+  it("reads a stored system notice as its own row, before the agent's answer (autobyteus-685 D1)", async () => {
+    const runId = "notice-page-standalone";
+    const runDir = path.join(memoryDir, "agents", runId);
+    await writeStandaloneMetadata(runId, runDir);
+    await writeJsonl(path.join(runDir, RAW_TRACES_ACTIVE_MEMORY_FILE_NAME), [
+      { id: "notice-1", trace_type: "system_task_notification", sender_id: "system.task_delegation", message_id: "msg-notice-1",
+        content: "Synthetic work packet: draft the release notes.", turn_id: "turn-1", seq: 1, ts: 1_800_000_001, source_event: "api-e2e" },
+      assistantTrace("notice-answer", 2, "Drafting now."),
+    ]);
+    const history = await readHistory(runId);
+    expect(historyEntriesOfFrames(history.frames)).toEqual([
+      expect.objectContaining({ kind: "system_task_notification", senderId: "system.task_delegation",
+        content: "Synthetic work packet: draft the release notes.", messageId: "msg-notice-1" }),
+      expect.objectContaining({ kind: "message", role: "assistant", content: "Drafting now." }),
+    ]);
+  });
+
   it("reads a run's system instructions with their raw ID, for standalone runs and Team members, without changing the rows", async () => {
     const instructionId = "rt-system-shared-parity";
     const instructionContent = "System preface\n\n  preserve indentation\nfinal line";

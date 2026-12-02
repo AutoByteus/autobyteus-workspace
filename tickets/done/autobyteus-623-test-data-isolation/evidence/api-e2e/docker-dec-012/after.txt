@@ -1,0 +1,47 @@
+## 2026-12-02 11:32:38 CET
+### docker ps -a
+autobyteus-server-2	autobyteus/autobyteus-server:beta	Up 26 minutes
+autobyteus-server-1	autobyteus/autobyteus-server:beta	Up 26 minutes
+autobyteus-server-0	autobyteus/autobyteus-server:beta	Up 26 minutes
+docker-nginx-1	nginx:latest	Up 18 hours
+docker-worker-1	langgenius/dify-api:1.20.0	Up 18 hours
+docker-api-1	langgenius/dify-api:1.20.0	Up 18 hours (healthy)
+docker-agent_backend-1	langgenius/dify-agent-backend:1.20.0	Up 18 hours
+docker-sandbox-1	langgenius/dify-sandbox:0.2.15	Up 18 hours (healthy)
+docker-api_websocket-1	langgenius/dify-api:1.20.0	Up 18 hours
+docker-plugin_daemon-1	langgenius/dify-plugin-daemon:0.6.15-local	Up 18 hours
+docker-worker_beat-1	langgenius/dify-api:1.20.0	Up 18 hours
+docker-web-1	langgenius/dify-web:1.20.0	Up 18 hours
+docker-db_postgres-1	postgres:15-alpine	Up 18 hours (healthy)
+docker-redis-1	redis:6-alpine	Up 18 hours (healthy)
+docker-init_permissions-1	busybox:latest	Exited (0) 21 hours ago
+docker-local_sandbox-1	langgenius/dify-agent-local-sandbox:1.20.0	Up 18 hours (healthy)
+docker-weaviate-1	cr.weaviate.io/semitechnologies/weaviate:1.39.13	Up 18 hours
+docker-ssrf_proxy-1	ubuntu/squid:latest	Up 18 hours
+docker-agent_ssrf_proxy-1	ubuntu/squid:latest	Up 18 hours
+buildx_buildkit_multi-platform-builder0	de10faf919fc	Up 18 hours
+### docker volume ls
+3110b73844d19d01061ae0c82f1c82ec8fe4f72d9ffad96f9788c3b7e0bd1f4a
+38033c23c2c54ddafc7e1035d98c4acc5b4c13a9629d0144164706dbfcac7bc0
+autobyteus-server-0-chromium-profile
+autobyteus-server-0-data
+autobyteus-server-0-root-home
+autobyteus-server-0-server-packages
+autobyteus-server-0-workspace
+autobyteus-server-1-chromium-profile
+autobyteus-server-1-data
+autobyteus-server-1-root-home
+autobyteus-server-1-server-packages
+autobyteus-server-1-workspace
+autobyteus-server-2-chromium-profile
+autobyteus-server-2-data
+autobyteus-server-2-root-home
+autobyteus-server-2-server-packages
+autobyteus-server-2-workspace
+b8ae275f8025f4e28afb5606d523c14913126813e638fb07a0c3375531bb95ac
+buildx_buildkit_multi-platform-builder0_state
+docker_dify_agent_local_sandbox_home
+docker_dify_agent_local_sandbox_workspace
+fde533d4b0cbe7ec35f06f06a5f8d0dc303a6da7738f3d313ca97a192227aaa4
+### docker images (api623 / 623 only)
+(none)

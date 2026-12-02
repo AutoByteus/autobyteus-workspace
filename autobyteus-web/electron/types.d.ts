@@ -9,6 +9,7 @@ import type { NodeAutoUpdateEntries } from '../shared/nodeAutoUpdateTypes';
 import type { NodeAccessActionResult, NodeAccessStates } from '../shared/nodeAccessTypes';
 import type {
   NodeRegistryChange,
+  NodeRegistryChangeResult,
   NodeRegistrySnapshot,
   WindowNodeContext,
 } from './nodeRegistryTypes';
@@ -38,7 +39,7 @@ interface Window {
     focusNodeWindow: (entryId: string) => Promise<{ focused: boolean; reason?: string }>;
     listNodeWindows: () => Promise<Array<{ windowId: number; entryId: string }>>;
     getWindowContext: () => Promise<WindowNodeContext>;
-    upsertNodeRegistry: (change: NodeRegistryChange) => Promise<NodeRegistrySnapshot>;
+    upsertNodeRegistry: (change: NodeRegistryChange) => Promise<NodeRegistryChangeResult>;
     getNodeRegistrySnapshot: () => Promise<NodeRegistrySnapshot>;
     onNodeRegistryUpdated: (callback: (snapshot: NodeRegistrySnapshot) => void) => Cleanup;
     getBrowserShellSnapshot: () => Promise<BrowserShellSnapshot>;
@@ -75,6 +76,7 @@ interface Window {
     getLogFilePath: () => Promise<string>;
     openLogFile: (filePath: string) => Promise<{ success: boolean; error?: string }>;
     openExternalLink: (url: string) => Promise<{ success: boolean; error?: string }>;
+    openExtensionPageUrl: (extensionId: string, url: string) => Promise<{ opened: boolean }>;
     readLogFile: (
       filePath: string,
     ) => Promise<{ success: boolean; error?: string; content?: string; filePath?: string }>;

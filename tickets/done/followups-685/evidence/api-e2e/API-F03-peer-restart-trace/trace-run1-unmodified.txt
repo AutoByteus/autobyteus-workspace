@@ -1,0 +1,13 @@
+node v22.23.1, loadavg 30.8 29.1 22.3
+graceful                 #1  fetch: ok (new pid: true)   http: ok (reused socket: false)   next: fetch ok, http ok
+graceful                 #2  fetch: ok (new pid: true)   http: ok (reused socket: false)   next: fetch ok, http ok
+graceful                 #3  fetch: ok (new pid: true)   http: ok (reused socket: false)   next: fetch ok, http ok
+kill                     #1  fetch: ok (new pid: true)   http: ok (reused socket: false)   next: fetch ok, http ok
+kill                     #2  fetch: ok (new pid: true)   http: ok (reused socket: false)   next: fetch ok, http ok
+kill                     #3  fetch: ok (new pid: true)   http: ok (reused socket: false)   next: fetch ok, http ok
+graceful, client blocked #1  fetch: ok (new pid: true)   http: FAIL socket hang up (reused socket: true)   next: fetch ok, http ok
+graceful, client blocked #2  fetch: ok (new pid: true)   http: FAIL socket hang up (reused socket: true)   next: fetch ok, http ok
+graceful, client blocked #3  fetch: ok (new pid: true)   http: FAIL socket hang up (reused socket: true)   next: fetch ok, http ok
+kill, client blocked     #1  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET (reused socket: true)   next: fetch ok, http ok
+kill, client blocked     #2  fetch: ok (new pid: true)   http: FAIL socket hang up (reused socket: true)   next: fetch ok, http ok
+kill, client blocked     #3  fetch: ok (new pid: true)   http: FAIL socket hang up (reused socket: true)   next: fetch ok, http ok

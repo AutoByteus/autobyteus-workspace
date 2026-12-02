@@ -1,0 +1,9 @@
+at 770cc00f6f
+start 06:44:10 { 8.76 21.08 26.17 } gate=1 vault=/tmp/api685/vault-nokey 
+end 06:44:22 exit 0
+ ✓ tests/integration/agent-execution/claude-session-manager.integration.test.ts (9 tests | 8 skipped) 424ms
+ ✓ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts (8 tests | 8 skipped) 53ms
+ ✓ tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts (5 tests | 5 skipped) 10ms
+ Test Files  3 passed (3)
+      Tests  1 passed | 21 skipped (22)
+  21 missing capability provider.anthropic.api-key (test vault /tmp/api685/vault-nokey)

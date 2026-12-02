@@ -1,0 +1,72 @@
+# value-free receipt (APP_PAGE_E2E_EVIDENCE_DIR), page tokens redacted; commit 578523e59c + the new test file; case API-10
+
+{
+  "at": "2026-12-01T22:52:38.246Z",
+  "API-10a": {
+    "pagePathShape": "/application-pages/<app>/<token>",
+    "tokenLength": 43,
+    "assetCsp": "sandbox allow-scripts allow-forms allow-modals"
+  },
+  "API-10b": {
+    "preflight": {
+      "status": 204,
+      "allowOrigin": "null"
+    },
+    "query": {
+      "status": 200,
+      "allowOrigin": "null"
+    },
+    "sockets": {
+      "notifications": true,
+      "backendRoute": true,
+      "agentCommunication": true
+    }
+  },
+  "API-10c": {
+    "graphql": 403,
+    "studio-rest-read": 403,
+    "studio-rest-write": 403,
+    "owner-action": 403,
+    "old-backend-route": 403,
+    "page-prefix-without-route": 403,
+    "page-prefix-too-short": 403,
+    "graphql-preflight": {
+      "status": 403,
+      "grant": null
+    },
+    "sockets": {
+      "/ws/projects": 403,
+      "/ws/agent-package-definitions": 403,
+      "/ws/applications/<app>/backend/notifications": 403
+    }
+  },
+  "API-10d": {
+    "crossed": "404 on the REST families, the assets and the three WebSockets",
+    "guessed": "404 on the REST families, the assets and the three WebSockets"
+  },
+  "API-10e": {
+    "oldRestStatus": 404,
+    "oldGraphqlField": "refused",
+    "oldSocketOpened": false
+  },
+  "API-10f": {
+    "tokensSearched": 3,
+    "occurrencesInServerOutput": 0,
+    "redactedRefusalLines": 38,
+    "sample": [
+      "Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/application-pages/<app>",
+      "{\"level\":40,\"time\":1796165553116,\"pid\":8921,\"hostname\":\"1854bd0dec80\",\"reqId\":\"req-q\",\"method\":\"GET\",\"url\":\"/rest/application-pages/<app>"
+    ]
+  },
+  "API-10g": {
+    "staleStatus": 404,
+    "newTokenDiffers": true,
+    "queryAfterReentry": 200
+  },
+  "API-10h": {
+    "descriptorStatus": 404,
+    "removedQueryStatus": 503,
+    "removedAssetStatus": 404,
+    "otherApplicationStatus": 200
+  }
+}

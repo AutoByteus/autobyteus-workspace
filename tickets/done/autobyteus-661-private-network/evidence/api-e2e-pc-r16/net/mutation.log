@@ -1,0 +1,9 @@
+=== RUN   TestTheProcessAgainstTheTestNetwork
+    main_test.go:289: DERP httpsrv listener: 127.0.0.1:53355
+2026/12/01 10:32:03 Created user userid:1 for node nodekey:ac9cea2afd3c0877d4319a4b414f75d7f61499e2387fc9a5a5c6216adf929e23
+    main_test.go:327: joined, the program listens on 0.0.0.0:58436, beyond loopback (all its listeners: [127.0.0.1:53360 0.0.0.0:58436])
+    stuntest.go:65: STUN server shutdown
+--- FAIL: TestTheProcessAgainstTheTestNetwork (11.31s)
+FAIL
+FAIL	github.com/AutoByteus/autobyteus-network/cmd/autobyteus-network	11.804s
+FAIL

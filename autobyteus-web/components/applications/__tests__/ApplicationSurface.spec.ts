@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import type {
   ApplicationHostBootstrapEnvelope,
   ApplicationIframeReadySignal,
@@ -15,6 +15,16 @@ const hostHarness = vi.hoisted(() => ({
     bootstrapEnvelope: null as ApplicationHostBootstrapEnvelope | null,
   },
   bindingRevision: 0,
+  fetchPage: vi.fn(),
+}))
+
+const APPLICATION_ID = 'bundle-app__pkg__sample-app'
+const PAGE_TOKEN = 'Xc1dummyPageToken0123456789abcdefghijklmnop'
+const PAGE_PATH = `/application-pages/${APPLICATION_ID}/${PAGE_TOKEN}`
+const PAGE_DESCRIPTOR = { pagePath: PAGE_PATH, entryAssetPath: `${PAGE_PATH}/assets/ui/index.html` }
+
+vi.mock('~/utils/application/applicationRestClient', () => ({
+  fetchApplicationJson: (restBaseUrl: string, path: string) => hostHarness.fetchPage(restBaseUrl, path),
 }))
 
 vi.mock('~/composables/useLocalization', () => ({
@@ -76,7 +86,6 @@ const buildApplication = (): ApplicationDetailRecord => ({
   name: 'Sample App',
   description: 'Sample description',
   iconAssetPath: null,
-  entryHtmlAssetPath: '/application-bundles/sample-app/assets/ui/index.html',
   executionResourceSlots: [],
   technicalDetails: {
     localApplicationId: 'sample-app',
@@ -86,7 +95,13 @@ const buildApplication = (): ApplicationDetailRecord => ({
   },
 })
 
-const mountSurface = (): VueWrapper => mount(ApplicationSurface, {
+const mountSurface = async (): Promise<VueWrapper> => {
+  const wrapper = mountSurfaceNow()
+  await flushPromises()
+  return wrapper
+}
+
+const mountSurfaceNow = (): VueWrapper => mount(ApplicationSurface, {
   props: {
     application: buildApplication(),
     iframeLaunchId: 'bundle-app__pkg__sample-app::iframe-launch-1',
@@ -105,6 +120,7 @@ describe('ApplicationSurface', () => {
     hostHarness.bindingRevision = 0
     window.history.pushState({}, '', '/')
     vi.clearAllMocks()
+    hostHarness.fetchPage.mockResolvedValue(PAGE_DESCRIPTOR)
   })
 
   afterEach(() => {
@@ -112,7 +128,11 @@ describe('ApplicationSurface', () => {
   })
 
   it('keeps the iframe canvas hidden behind an opaque host reveal gate until bootstrap delivery succeeds', async () => {
-    const wrapper = mountSurface()
+    const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
+    const wrapper = await mountSurface()
+
+    expect(hostHarness.fetchPage).toHaveBeenCalledWith('http://127.0.0.1:43123/rest', `/applications/${APPLICATION_ID}/page`)
+    expect(hostHarness.props.descriptor?.entryHtmlUrl).toBe(`http://127.0.0.1:43123/rest${PAGE_PATH}/assets/ui/index.html`)
 
     expect(hostHarness.props.descriptor?.applicationId).toBe('bundle-app__pkg__sample-app')
     expect(hostHarness.props.descriptor?.iframeLaunchId).toBe('bundle-app__pkg__sample-app::iframe-launch-1')
@@ -129,7 +149,7 @@ describe('ApplicationSurface', () => {
     await wrapper.getComponent(ApplicationIframeHostStub).vm.$emit('ready', {
       applicationId: descriptor.applicationId,
       iframeLaunchId: descriptor.iframeLaunchId,
-      iframeOrigin: descriptor.expectedIframeOrigin,
+      iframeOrigin: 'null',
     } satisfies ApplicationIframeReadySignal)
     await nextTick()
 
@@ -153,10 +173,10 @@ describe('ApplicationSurface', () => {
       'agentCommunicationWebSocketBaseUrl',
     ])
     expect(transport).toEqual({
-      backendBaseUrl: `http://127.0.0.1:43123/rest/applications/${descriptor.applicationId}/backend`,
-      backendNotificationsUrl: `ws://127.0.0.1:43123/ws/applications/${descriptor.applicationId}/backend/notifications`,
-      backendWebSocketBaseUrl: `ws://127.0.0.1:43123/ws/applications/${descriptor.applicationId}/backend/routes`,
-      agentCommunicationWebSocketBaseUrl: `ws://127.0.0.1:43123/ws/applications/${descriptor.applicationId}/agent-communication`,
+      backendBaseUrl: `http://127.0.0.1:43123/rest${PAGE_PATH}/backend`,
+      backendNotificationsUrl: `ws://127.0.0.1:43123/ws${PAGE_PATH}/backend/notifications`,
+      backendWebSocketBaseUrl: `ws://127.0.0.1:43123/ws${PAGE_PATH}/backend/routes`,
+      agentCommunicationWebSocketBaseUrl: `ws://127.0.0.1:43123/ws${PAGE_PATH}/agent-communication`,
     })
 
     await wrapper.getComponent(ApplicationIframeHostStub).vm.$emit('bootstrap-delivered', {
@@ -170,13 +190,25 @@ describe('ApplicationSurface', () => {
     expect(wrapper.get('[data-testid="application-surface-canvas"]').classes()).toContain('opacity-100')
     expect(wrapper.get('[data-testid="application-surface-canvas"]').attributes('aria-hidden')).toBe('false')
 
+    // Once bootstrapped, a later ready (for example from a document the page navigated to) gets no bootstrap.
+    await wrapper.getComponent(ApplicationIframeHostStub).vm.$emit('ready', {
+      applicationId: descriptor.applicationId,
+      iframeLaunchId: descriptor.iframeLaunchId,
+      iframeOrigin: 'null',
+    } satisfies ApplicationIframeReadySignal)
+    await nextTick()
+    expect(hostHarness.props.bootstrapEnvelope).toBeNull()
+
+    // The entry URL and the transport hold the page token: never logged.
+    expect(info.mock.calls.flat().join(' ')).not.toContain(PAGE_TOKEN)
+
     wrapper.unmount()
   })
 
-  it('renders an unsupported state instead of mounting application iframes in mobile runtime', () => {
+  it('renders an unsupported state instead of mounting application iframes in mobile runtime', async () => {
     window.history.pushState({}, '', '/mobile/applications/bundle-app__pkg__sample-app')
 
-    const wrapper = mountSurface()
+    const wrapper = await mountSurface()
 
     expect(wrapper.find('[data-testid="mobile-unsupported-application-iframe"]').exists()).toBe(true)
     expect(wrapper.findComponent(ApplicationIframeHostStub).exists()).toBe(false)
@@ -185,12 +217,12 @@ describe('ApplicationSurface', () => {
   })
 
   it('ignores stale ready signals that do not match the active launch descriptor', async () => {
-    const wrapper = mountSurface()
+    const wrapper = await mountSurface()
 
     await wrapper.getComponent(ApplicationIframeHostStub).vm.$emit('ready', {
       applicationId: 'bundle-app__pkg__sample-app',
       iframeLaunchId: 'stale-iframe-launch',
-      iframeOrigin: hostHarness.props.descriptor!.expectedIframeOrigin,
+      iframeOrigin: 'null',
     } satisfies ApplicationIframeReadySignal)
     await nextTick()
 
@@ -201,7 +233,7 @@ describe('ApplicationSurface', () => {
   })
 
   it('keeps bootstrap failures inside the transition state and allows retry without revealing the canvas', async () => {
-    const wrapper = mountSurface()
+    const wrapper = await mountSurface()
 
     await wrapper.getComponent(ApplicationIframeHostStub).vm.$emit('bridge-error', 'Bootstrap bridge failed')
     await nextTick()
@@ -212,11 +244,44 @@ describe('ApplicationSurface', () => {
     expect(wrapper.get('[data-testid="application-surface-canvas"]').classes()).toContain('opacity-0')
 
     await wrapper.get('button').trigger('click')
-    await nextTick()
+    await flushPromises()
 
     expect(wrapper.find('[data-testid="application-surface-failure-overlay"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="application-surface-loading-overlay"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="application-surface-canvas"]').classes()).toContain('opacity-0')
+
+    wrapper.unmount()
+  })
+
+  it('shows the failure state when the node has no page for the application, and fetches again on retry', async () => {
+    hostHarness.fetchPage.mockRejectedValueOnce(new Error("Application 'bundle-app__pkg__sample-app' was not found."))
+    const wrapper = await mountSurface()
+
+    expect(hostHarness.props.descriptor).toBeNull()
+    expect(wrapper.get('[data-testid="application-surface-failure-overlay"]').text()).toContain('was not found')
+
+    await wrapper.get('button').trigger('click')
+    await flushPromises()
+
+    expect(hostHarness.fetchPage).toHaveBeenCalledTimes(2)
+    expect(hostHarness.props.descriptor?.pagePath).toBe(PAGE_PATH)
+    expect(wrapper.find('[data-testid="application-surface-failure-overlay"]').exists()).toBe(false)
+
+    wrapper.unmount()
+  })
+
+  it('shows the loading state while the page descriptor is fetched', async () => {
+    let resolvePage!: (value: typeof PAGE_DESCRIPTOR) => void
+    hostHarness.fetchPage.mockReturnValueOnce(new Promise((resolve) => { resolvePage = resolve }))
+    const wrapper = mountSurfaceNow()
+    await nextTick()
+
+    expect(wrapper.text()).toContain('Initializing application')
+    expect(hostHarness.props.descriptor).toBeNull()
+
+    resolvePage(PAGE_DESCRIPTOR)
+    await flushPromises()
+    expect(hostHarness.props.descriptor?.pagePath).toBe(PAGE_PATH)
 
     wrapper.unmount()
   })

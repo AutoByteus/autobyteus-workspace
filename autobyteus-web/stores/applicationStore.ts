@@ -24,7 +24,6 @@ export interface ApplicationCatalogEntry {
   name: string
   description?: string | null
   iconAssetPath?: string | null
-  entryHtmlAssetPath: string
   executionResourceSlots: ApplicationExecutionResourceSlotSummary[]
 }
 
@@ -64,7 +63,6 @@ const toCatalogEntry = (
   name: application.name,
   description: application.description ?? null,
   iconAssetPath: application.iconAssetPath ?? null,
-  entryHtmlAssetPath: application.entryHtmlAssetPath,
   executionResourceSlots: [...(application.executionResourceSlots ?? [])].map((slot) => ({
     slotKey: slot.slotKey,
     required: slot.required,

@@ -49,7 +49,7 @@ export const startBuiltStudio = async (root: string, testEnv: Record<string, str
   const serverDir = path.resolve(__dirname, "../../..");
   await fs.access(path.join(serverDir, "dist", "app.js"));
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, ...testEnv, ...builtServerLaunchEnvironment() });
+  Object.assign(env, { HOME: path.join(root, "home"), ...testEnv, ...builtServerLaunchEnvironment() });
   const child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"],
     { cwd: serverDir, env, stdio: ["ignore", "pipe", "pipe"] });
   children.push(child);

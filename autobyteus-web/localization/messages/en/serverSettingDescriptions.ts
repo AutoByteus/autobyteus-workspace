@@ -15,7 +15,6 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE": "Optional effective context ceiling override in tokens for compaction budgeting",
   "settings.server.description.AUTOBYTEUS_COMPACTION_DEBUG_LOGS": "Enable detailed compaction and token-budget diagnostic logs",
   "settings.server.description.ENABLE_APPLICATIONS": "Controls whether the Applications module is available for this node at runtime.",
-  "settings.server.description.ENABLE_REMOTE_COLLABORATION": "Controls whether this node collaborates with registered peer nodes (trusted private network only). Defaults to disabled.",
   "settings.server.description.ENABLE_UPDATE_CHECKS": "Controls whether this node checks its imported GitHub agent packages and skill sources (and, on the desktop's own node, its agent runtimes) for updates in the background, and applies automatic updates. Defaults to enabled.",
   "settings.server.description.UPDATE_CHECK_INTERVAL_AGENT_PACKAGES_MINUTES": "How often this node checks agent package updates, in minutes (15 to 1440). Set in Server Settings → Basics → Update checks.",
   "settings.server.description.UPDATE_CHECK_INTERVAL_SKILL_SOURCES_MINUTES": "How often this node checks skill source updates, in minutes (15 to 1440). Set in Server Settings → Basics → Update checks.",
@@ -44,6 +43,9 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES": "On a relayed node: the runtimes that run on the relay node's login token (claude_agent_sdk, grok_build). Restart to apply.",
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS": "On a relay node: true lets relayed calls use this node's login tokens (Claude, Grok) instead of API keys. Off by default.",
   "settings.server.description.AUTOBYTEUS_SANDBOX_IMAGE": "The server image sandboxes start from; default: this node's own release (autobyteus/autobyteus-server:<version>).",
+  // autobyteus-661: the two visibility switches of Manage Nodes → This node.
+  "settings.server.description.PRIVATE_NETWORK_VISIBLE": "Visible on my private network: other AutoByteus nodes there may find this node's name and ask to pair. Defaults to off.",
+  "settings.server.description.LOCAL_NETWORK_VISIBLE": "Visible on my local network: this node announces its name and address on its local network. Needs local-network connections allowed. Defaults to off.",
 } satisfies TranslationCatalog;
 
 export default serverSettingDescriptionMessages;

@@ -1,0 +1,5640 @@
+{
+  "startedAt": "2026-12-01T11:48:31.028Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "servers": {
+    "erin": {
+      "port": 63914,
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    "gamma": {
+      "port": 63911,
+      "nodeId": "srv_gq6WoD_XbmjQiYAruK8AxIJ5MGddvn5Z"
+    },
+    "beta": {
+      "port": 63910,
+      "nodeId": "srv_7U9JfADvVo2OneNs7yGoFJHIBs-_4bhK"
+    },
+    "dave": {
+      "port": 63913,
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    "alpha": {
+      "port": 63909,
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    "carol": {
+      "port": 63912,
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    }
+  },
+  "cases": {
+    "MN-01": {
+      "result": "Pass",
+      "ms": 3323,
+      "failedExpectations": [],
+      "sections": [
+        "this-node-card",
+        "private-network-requests",
+        "node-list-card",
+        "paired-list-card",
+        "local-network-found-card"
+      ],
+      "controlled": [
+        "srv_7U9JfADvVo2OneNs7yGoFJHIBs-_4bhK",
+        "srv_gq6WoD_XbmjQiYAruK8AxIJ5MGddvn5Z"
+      ],
+      "paired": [
+        "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+      ]
+    },
+    "MN-02": {
+      "result": "Pass",
+      "ms": 10336,
+      "failedExpectations": [],
+      "dialogShown": 0
+    },
+    "MN-03": {
+      "result": "Pass",
+      "ms": 314,
+      "failedExpectations": [],
+      "confirmText": "Unpair beta? Agents here stop working with it. It stays in your Nodes list, and you can pair it again. Unpair Cancel"
+    },
+    "MN-04": {
+      "result": "Pass",
+      "ms": 225,
+      "failedExpectations": []
+    },
+    "MN-05": {
+      "result": "Pass",
+      "ms": 8222,
+      "failedExpectations": [],
+      "waiting": "127.0.0.1:63914 Waiting for its owner to accept Cancel"
+    },
+    "MN-06": {
+      "result": "Pass",
+      "ms": 280,
+      "failedExpectations": [],
+      "dialogText": "Remove gamma from this AutoByteus? This AutoByteus gives up control of it (its access is revoked on the node). To control it again, paste a new access code. It is unpaired first. The node and its data are not touched. Cancel Remove",
+      "after": {
+        "alphaHasGamma": false,
+        "gammaHasAlpha": false,
+        "entry": false
+      }
+    },
+    "MN-07": {
+      "result": "Pass",
+      "ms": 1448,
+      "failedExpectations": [],
+      "steps": [
+        "new-container prints an access code at the end (or run autobyteus-docker access-code <node-name> for a new one).",
+        "In AutoByteus: Manage Nodes → Add node → paste it in Access code (it fills in the address) → Add node. This AutoByteus controls the node.",
+        "To put it on your private network: open the node’s window → Settings → Extensions → Private Network."
+      ]
+    },
+    "MN-08": {
+      "result": "Pass",
+      "ms": 0,
+      "failedExpectations": [],
+      "offerHosts": [
+        "alpha"
+      ],
+      "totalRequests": 132
+    },
+    "MN-P": {
+      "result": "Pass",
+      "ms": 49921,
+      "failedExpectations": [],
+      "facts": [
+        {
+          "widthName": "smallest",
+          "size": "default",
+          "locale": "en",
+          "cardRem": 26.8125,
+          "areas": [
+            "\"name actions\" \"paired paired\" \"server server\" \"offer offer\" \"collab collab\""
+          ],
+          "rows": 4,
+          "sideways": false,
+          "pairsPerUnpairedRow": [
+            1
+          ],
+          "squeezed": [],
+          "wide": false,
+          "ok": true
+        },
+        {
+          "widthName": "smallest",
+          "size": "default",
+          "locale": "zh-CN",
+          "cardRem": 26.8125,
+          "areas": [
+            "\"name actions\" \"paired paired\" \"server server\" \"offer offer\" \"collab collab\""
+          ],
+          "rows": 4,
+          "sideways": false,
+          "pairsPerUnpairedRow": [
+            1
+          ],
+          "squeezed": [],
+          "wide": false,
+          "ok": true
+        },
+        {
+          "widthName": "smallest",
+          "size": "large",
+          "locale": "en",
+          "cardRem": 23.5,
+          "areas": [
+            "\"name actions\" \"paired paired\" \"server server\" \"offer offer\" \"collab collab\""
+          ],
+          "rows": 4,
+          "sideways": false,
+          "pairsPerUnpairedRow": [
+            1
+          ],
+          "squeezed": [],
+          "wide": false,
+          "ok": true
+        },
+        {
+          "widthName": "smallest",
+          "size": "large",
+          "locale": "zh-CN",
+          "cardRem": 23.5,
+          "areas": [
+            "\"name actions\" \"paired paired\" \"server server\" \"offer offer\" \"collab collab\""
+          ],
+          "rows": 4,
+          "sideways": false,
+          "pairsPerUnpairedRow": [
+            1
+          ],
+          "squeezed": [],
+          "wide": false,
+          "ok": true
+        },
+        {
+          "widthName": "smallest",
+          "size": "extra-large",
+          "locale": "en",
+          "cardRem": 20.85,
+          "areas": [
+            "\"name actions\" \"paired paired\" \"server server\" \"offer offer\" \"collab collab\""
+          ],
+          "rows": 4,
+          "sideways": false,
+          "pairsPerUnpairedRow": [
+            1
+          ],
+          "squeezed": [],
+          "wide": false,
+          "ok": true
+        },
+        {
+          "widthName": "smallest",
+          "size": "extra-large",
+          "locale": "zh-CN",
+          "cardRem": 20.85,
+          "areas": [
+            "\"name actions\" \"paired paired\" \"server server\" \"offer offer\" \"collab collab\""
+          ],
+          "rows": 4,
+          "sideways": false,
+          "pairsPerUnpairedRow": [
+            1
+          ],
+          "squeezed": [],
+          "wide": false,
+          "ok": true
+        },
+        {
+          "widthName": "very-wide",
+          "size": "default",
+          "locale": "en",
+          "cardRem": 80,
+          "areas": [
+            "\"name name collab actions\" \"paired paired paired paired\" \"server offer offer offer\""
+          ],
+          "rows": 4,
+          "sideways": false,
+          "pairsPerUnpairedRow": [
+            1
+          ],
+          "squeezed": [],
+          "wide": true,
+          "ok": true
+        },
+        {
+          "widthName": "very-wide",
+          "size": "default",
+          "locale": "zh-CN",
+          "cardRem": 80,
+          "areas": [
+            "\"name name collab actions\" \"paired paired paired paired\" \"server offer offer offer\""
+          ],
+          "rows": 4,
+          "sideways": false,
+          "pairsPerUnpairedRow": [
+            1
+          ],
+          "squeezed": [],
+          "wide": true,
+          "ok": true
+        },
+        {
+          "widthName": "very-wide",
+          "size": "large",
+          "locale": "en",
+          "cardRem": 80,
+          "areas": [
+            "\"name name collab actions\" \"paired paired paired paired\" \"server offer offer offer\""
+          ],
+          "rows": 4,
+          "sideways": false,
+          "pairsPerUnpairedRow": [
+            1
+          ],
+          "squeezed": [],
+          "wide": true,
+          "ok": true
+        },
+        {
+          "widthName": "very-wide",
+          "size": "large",
+          "locale": "zh-CN",
+          "cardRem": 80,
+          "areas": [
+            "\"name name collab actions\" \"paired paired paired paired\" \"server offer offer offer\""
+          ],
+          "rows": 4,
+          "sideways": false,
+          "pairsPerUnpairedRow": [
+            1
+          ],
+          "squeezed": [],
+          "wide": true,
+          "ok": true
+        },
+        {
+          "widthName": "very-wide",
+          "size": "extra-large",
+          "locale": "en",
+          "cardRem": 80,
+          "areas": [
+            "\"name name collab actions\" \"paired paired paired paired\" \"server offer offer offer\""
+          ],
+          "rows": 4,
+          "sideways": false,
+          "pairsPerUnpairedRow": [
+            1
+          ],
+          "squeezed": [],
+          "wide": true,
+          "ok": true
+        },
+        {
+          "widthName": "very-wide",
+          "size": "extra-large",
+          "locale": "zh-CN",
+          "cardRem": 80,
+          "areas": [
+            "\"name name collab actions\" \"paired paired paired paired\" \"server offer offer offer\""
+          ],
+          "rows": 4,
+          "sideways": false,
+          "pairsPerUnpairedRow": [
+            1
+          ],
+          "squeezed": [],
+          "wide": true,
+          "ok": true
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "at": 1796125754261,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754315,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754326,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754374,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754492,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754493,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754493,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754493,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754494,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754494,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754494,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754494,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754494,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754494,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754494,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754494,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754496,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754498,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754499,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754514,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754515,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754515,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754515,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754519,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754519,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754520,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_7U9JfADvVo2OneNs7yGoFJHIBs-_4bhK"
+    },
+    {
+      "at": 1796125754521,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754521,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754521,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125754521,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754528,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754549,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754549,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754549,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125754552,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754552,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125754567,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125754569,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125756653,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125756654,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125756701,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkMachines",
+      "nodeId": null
+    },
+    {
+      "at": 1796125756702,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkMachines",
+      "nodeId": null
+    },
+    {
+      "at": 1796125756713,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/graphql",
+      "op": "CreatePairingGrant",
+      "nodeId": null
+    },
+    {
+      "at": 1796125756722,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "PairWithNode",
+      "nodeId": "srv_gq6WoD_XbmjQiYAruK8AxIJ5MGddvn5Z"
+    },
+    {
+      "at": 1796125759552,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125759556,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125759557,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125764553,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125764558,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125764561,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125766781,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_gq6WoD_XbmjQiYAruK8AxIJ5MGddvn5Z"
+    },
+    {
+      "at": 1796125766781,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125766786,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125766786,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125766793,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125767081,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125767096,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125767101,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "UnpairPeerNode",
+      "nodeId": "srv_7U9JfADvVo2OneNs7yGoFJHIBs-_4bhK"
+    },
+    {
+      "at": 1796125767130,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "UnpairPeerNode",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125767136,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125767139,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125767140,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125767299,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "AcceptPairRequest",
+      "nodeId": null
+    },
+    {
+      "at": 1796125767363,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125767371,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125767372,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_gq6WoD_XbmjQiYAruK8AxIJ5MGddvn5Z"
+    },
+    {
+      "at": 1796125767372,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125767372,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125767372,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125767375,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125767375,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125767382,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125767383,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125767384,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125767384,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125767384,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125767385,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125767394,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125767395,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125767395,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125767553,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "PairWithNode",
+      "nodeId": null
+    },
+    {
+      "at": 1796125769554,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125769557,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125769557,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125774558,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125774562,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125774563,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125775597,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125775598,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125775604,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125775604,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_gq6WoD_XbmjQiYAruK8AxIJ5MGddvn5Z"
+    },
+    {
+      "at": 1796125775605,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125775605,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125775605,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125775605,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125775606,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125775606,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125775606,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125775606,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125775613,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125775613,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125775616,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125775617,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125775618,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125775619,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125775621,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125775629,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125775629,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125775630,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125775631,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125775753,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125775768,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125775887,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "UnpairPeerNode",
+      "nodeId": "srv_gq6WoD_XbmjQiYAruK8AxIJ5MGddvn5Z"
+    },
+    {
+      "at": 1796125775930,
+      "to": "gamma",
+      "via": "127.0.0.1:63911",
+      "path": "/graphql",
+      "op": "UnpairPeerNode",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125776635,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125776653,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125776655,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125776667,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125776744,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125776745,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125776745,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125776745,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125776745,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125776745,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125776756,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125776758,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125776759,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125776759,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125776759,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125776759,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125776760,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125776770,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778252,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778302,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778303,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778323,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778583,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778583,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778583,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778583,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778584,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778585,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778585,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778586,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778586,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778586,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778586,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778588,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778595,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778597,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778600,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778602,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778606,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778606,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778606,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778609,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778609,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778620,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778621,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125778621,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778621,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125778621,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778621,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125778621,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778629,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778639,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125778639,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778639,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778639,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778640,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125778675,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125778677,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125778677,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125782554,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782569,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782571,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782598,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782851,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782851,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782851,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782851,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782853,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782853,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782854,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782854,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782854,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782854,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782855,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782855,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782855,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782856,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782863,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782875,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782877,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782877,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782877,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782877,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782878,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782878,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782879,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125782879,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782879,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125782879,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782879,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125782879,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782894,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782896,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125782896,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782896,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782896,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782897,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125782904,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125782910,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125782910,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125786550,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786587,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786587,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786602,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786767,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786768,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786768,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786768,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786772,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786772,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786773,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786774,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786774,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786774,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786774,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786776,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786776,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786776,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786783,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786788,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786789,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786789,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786789,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786790,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786791,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786795,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786798,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125786798,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786798,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125786798,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786800,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125786801,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786801,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786807,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125786808,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786815,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786816,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786816,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125786825,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125786828,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125786829,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125790254,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790272,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790272,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790294,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790437,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790437,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790437,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790438,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790438,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790438,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790438,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790438,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790438,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790439,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790439,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790439,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790440,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790440,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790449,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790454,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790454,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790457,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790458,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790459,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790459,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790460,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790461,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125790461,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125790461,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125790462,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790462,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790462,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790468,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790474,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125790477,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790478,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790478,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790478,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125790488,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125790488,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125790489,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125794198,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794209,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794209,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794220,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794371,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794372,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794373,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794373,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794373,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794374,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794374,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794374,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794374,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794374,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794374,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794374,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794374,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794375,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794378,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794389,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794392,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794393,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794394,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794394,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794394,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794398,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794398,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125794398,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794398,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125794399,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794399,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125794400,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794403,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794410,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125794411,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794414,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794414,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794415,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125794436,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125794436,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125794436,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125798184,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798205,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798209,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798227,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798457,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798458,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798459,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798462,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798462,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798462,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798462,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798462,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798463,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798463,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798463,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798463,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798463,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798465,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798465,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798480,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798481,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798481,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798481,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798481,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798481,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798484,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798486,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125798487,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798487,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125798487,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798487,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125798487,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798497,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798498,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125798498,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798501,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798501,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798503,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125798508,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125798509,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125798510,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125802220,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802239,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802240,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802258,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802420,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802420,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802420,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802422,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802423,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802424,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802424,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802424,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802424,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802424,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802424,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802426,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802426,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802428,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802467,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802468,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802468,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802468,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802468,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802469,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802469,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802469,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802471,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125802475,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802475,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125802475,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802476,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125802477,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802483,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125802487,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802490,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802491,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802492,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125802503,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125802505,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125802506,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125805839,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125805860,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125805860,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125805879,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125805977,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125805978,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125805978,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125805978,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125805978,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125805978,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125805978,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125805978,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125805978,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125805978,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125805979,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125805979,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125805980,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125805982,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125805988,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125805998,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125805999,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125805999,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125806000,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125806001,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125806001,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125806006,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125806007,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125806008,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125806008,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125806008,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125806008,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125806009,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125806028,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125806035,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125806035,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125806036,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125806038,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125806039,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125806055,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125806056,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125806056,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125809336,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809353,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809355,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809374,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809458,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809459,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809459,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809459,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809459,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809459,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809460,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809460,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809460,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809460,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809460,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809460,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809460,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809461,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809467,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809470,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809471,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809473,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809474,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809475,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809475,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809478,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809479,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125809479,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809480,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125809481,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809482,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125809482,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809485,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809489,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125809490,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809491,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809492,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809492,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125809498,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125809500,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125809501,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125812852,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125812872,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125812873,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125812885,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125812986,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125812986,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125812986,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125812986,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125812986,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125812986,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125812987,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125812988,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125812989,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125812989,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125812989,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125812989,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125812991,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125812992,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125813000,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125813005,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125813010,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125813010,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125813011,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125813011,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125813011,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125813015,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125813016,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125813016,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125813016,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125813016,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125813016,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125813016,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125813025,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125813029,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125813029,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125813030,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125813030,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125813031,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125813036,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125813037,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125813037,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125816482,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816502,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816502,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816515,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816585,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816585,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816586,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816586,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816586,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816586,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816587,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816587,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816587,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816587,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816587,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816588,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816588,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816588,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816591,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816600,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816601,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816602,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816603,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816604,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816605,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816610,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816612,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125816612,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816612,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125816612,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816613,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125816613,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816616,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816622,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125816624,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816626,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816626,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816626,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125816637,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125816637,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125816637,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125822195,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822216,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822217,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822240,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822345,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822345,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822345,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822345,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822345,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822345,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822345,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822346,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822346,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822349,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822349,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822349,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822351,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822351,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822361,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822362,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822364,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822365,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822368,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822368,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822368,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822375,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822375,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125822375,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822375,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125822375,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822375,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125822375,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822382,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822393,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125822394,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822394,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822394,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822394,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125822403,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125822404,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125822406,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125825849,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125825867,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateNotifications",
+      "nodeId": null
+    },
+    {
+      "at": 1796125825868,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125825882,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetUpdateAutomationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826057,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826057,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetExtensions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826057,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPrivateNetworkOverview",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826058,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetNodeVisibility",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826058,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetFoundNodes",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826059,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPairRequests",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826059,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826059,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826059,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826059,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826060,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826060,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/network",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826064,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826064,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826072,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetApplicationsCapability",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826074,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListWorkspaceRunHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826074,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "ListCollaborationRootHistory",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826076,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAllWorkspaces",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826077,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826078,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentTeamDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826078,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetAgentOrgDefinitions",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826083,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826083,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_E91NyMK9TOXqkg_qrFRSuvqRXh5gfvuW"
+    },
+    {
+      "at": 1796125826083,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826083,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_YhN3Vz6hpy86bQ2i4Ak8wmhJeOLS3keq"
+    },
+    {
+      "at": 1796125826083,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826084,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/graphql",
+      "op": "GetPeerNodeOffer",
+      "nodeId": "srv_8jvCgtg3R1xv2_-kI5qWz3j-LVx9e8wO"
+    },
+    {
+      "at": 1796125826084,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/rest/remote-access/status",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826084,
+      "to": "alpha",
+      "via": "127.0.0.1:63909",
+      "path": "/rest/health",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826088,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/rest/node-update",
+      "op": null,
+      "nodeId": null
+    },
+    {
+      "at": 1796125826092,
+      "to": "beta",
+      "via": "127.0.0.1:63910",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826093,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826095,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826095,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetRemoteCollaborationSettings",
+      "nodeId": null
+    },
+    {
+      "at": 1796125826106,
+      "to": "dave",
+      "via": "127.0.0.1:63913",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125826106,
+      "to": "carol",
+      "via": "127.0.0.1:63912",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    },
+    {
+      "at": 1796125826106,
+      "to": "erin",
+      "via": "127.0.0.1:63914",
+      "path": "/graphql",
+      "op": "GetPeerNodeAvailability",
+      "nodeId": "srv_IvNFZAv_SMs5B_H1lTfr0Lysst_3Joli"
+    }
+  ],
+  "browserErrors": [],
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "unexpectedBrowserErrors": [],
+  "finishedAt": "2026-12-01T11:50:29.437Z"
+}

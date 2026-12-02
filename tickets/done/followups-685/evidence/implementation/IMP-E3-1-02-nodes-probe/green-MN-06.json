@@ -1,0 +1,14 @@
+{
+  "result": "Pass",
+  "ms": 1073,
+  "failedExpectations": [],
+  "dialogText": "Remove gamma from this AutoByteus? This AutoByteus gives up control of it (its access is revoked on the node). To control it again, paste a new access code. It is unpaired first. The node and its data are not touched. Cancel Remove",
+  "after": {
+    "alphaHasGamma": false,
+    "gammaHasAlpha": false,
+    "alphaRecordOfGamma": false,
+    "gammaRecordOfAlpha": false,
+    "entry": false,
+    "failedSummary": null
+  }
+}

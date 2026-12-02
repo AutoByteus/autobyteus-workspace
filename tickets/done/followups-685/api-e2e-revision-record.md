@@ -1,0 +1,163 @@
+# API/E2E Revision Record
+
+## Revision Index
+
+| Revision ID | Triggering Role / Report / Round | Related Upstream Revision IDs | Prior Result / Confidence | Current Result / Confidence |
+| --- | --- | --- | --- | --- |
+| API-REV-A1 | Implementation Engineer, `implementation-handoff.md` IR-A1 (direct), Round A round 1 | SR-001, SR-002, IR-A1 | N/A | Pass / 95% |
+| API-REV-B1 | Implementation Engineer, `implementation-handoff.md` IR-B1 (direct), Round B round 1 | SR-002, SR-005, IR-B1 | N/A (new round) | Pass / 95% |
+| API-REV-C1 | Implementation Engineer, `implementation-handoff.md` IR-C1 (direct), Round C round 1 | SR-003, SR-006, SR-008, DEC-C2, IR-C1 | N/A (new round) | Pass / 95% |
+| API-REV-D1 | Implementation Engineer, `implementation-handoff.md` IR-D1 (direct), Round D1 round 1 | SR-004, IR-D1 | N/A (new round) | Pass / 95% |
+| API-REV-D2 | Implementation Engineer, `implementation-handoff.md` IR-D2 (direct), Round D2 round 1 | SR-010, IR-D2 | N/A (new round) | Pass / 95% |
+| API-REV-E1 | Implementation Engineer, IR-E1 + E-7/E-8 + IR-E3 (E-9), Round E | SR-011, SR-012, SR-014, IR-E1, IR-E3 | N/A (new round) | Pass / 94% |
+| API-REV-E2 | Implementation Engineer, IR-E2-1 and its additions (E2-5, E2-6), Round E2 | SR-013, SR-015, SR-016, SR-017 | N/A (new round) | Pass / 95% |
+| API-REV-E3 | Implementation Engineer, IR-E3-1, Round E3 | SR-018 | N/A (new round) | Pass / 95% |
+
+## Revision Entries
+
+### API-REV-A1 — Round A: each item re-run independently
+
+- Triggering role, report path and round: Implementation Engineer, `implementation-handoff.md` (IR-A1), Round A, head
+  `5b0a723b0d`.
+- Triggering finding or case IDs: none (baseline).
+- Related revision IDs: SR-001, SR-002, IR-A1.
+- Coverage decisions or durable test paths changed: none.
+- Cases: API-001…004.
+- Commands, environment, fixture or broader-validation delta:
+  - 677's 600 ms CLI delay as a temporary untracked copy beside the fixture (removed after each run);
+  - the base's PRS test file run in place as a temporary copy (removed).
+
+#### Prior Failure Resolution
+
+None.
+
+- Canonical artifacts and sections updated: execution report (with the Round A coverage investigation), progress log,
+  `evidence/api-e2e/`.
+- Prior result and confidence: N/A.
+- Current result and confidence: `Pass`, 95%.
+- New or remaining failure IDs: none; FU-A1…FU-A4 (the implementation's) unchanged.
+- Recommended owner: `/delivery_engineer`.
+- Remaining risks: heavy-load behavior rests on the implementation's runs.
+
+### API-REV-B1 — Round B: Org-root journeys, the Org delete fix, §5.3 off the old model, live Claude suites on the vault
+
+- Triggering role, report path and round: Implementation Engineer, `implementation-handoff.md` (IR-B1), Round B, head
+  `5ea653f641` (code `e470f42603`).
+- Triggering finding or case IDs: none (baseline of Round B).
+- Related revision IDs: SR-002, SR-005, IR-B1.
+- Coverage decisions or durable test paths changed:
+  - `autobyteus-server-ts/tests/e2e/projects/collaboration-contract-stories.e2e.test.ts`, §5.3 `sees(ctx, receiver,
+    header)`: it reads the named receiver's conversation.
+  - Why: O1 and O2, and O6 and O7, send identical headers, so O2's and O7's checks passed on the earlier step's message.
+  - Proof: NC-2 passes on the old check with O2 sending nothing, and fails on the new one.
+- Cases: API-B01…B06.
+- Commands, environment, fixture or broader-validation delta:
+  - my own clone;
+  - the fix reverted temporarily for red;
+  - two synthetic control vaults (`/tmp/api685/vault-badkey`, `/tmp/api685/vault-nokey`);
+  - the whole server unit suite and the typecheck.
+
+#### Prior Failure Resolution
+
+None.
+
+- Canonical artifacts and sections updated: the coverage investigation (Round B), the execution report (Round B), the
+  progress log, `evidence/api-e2e/API-B0*`.
+- Prior result and confidence: N/A. Current: `Pass`, 95%.
+- New or remaining failure IDs: none. OBS-B1, a follow-up candidate: the live Claude suites fail instead of skipping when
+  the vault lacks the Anthropic key.
+- Recommended owner: `/delivery_engineer`.
+- Remaining risks: B-3's Team-unit case is proven at unit level only; the live suites ran once.
+
+### API-REV-C1 — Round C: the Team open race, the add-node form, the Refresh error, root events in the wire log
+
+- Trigger: IR-C1, head `700ed967d8`. Related: SR-003, SR-006, SR-008, DEC-C2.
+- Durable test paths changed: none.
+- Temporary edits, all reverted: the product files at `1e65bd1989^` for red; a one-line wire-log dump in
+  `mobile-shell-probe.mjs` for AC-C4.
+- Cases: API-C01…C06, every heavy run at load ≤ 40, `--maxWorkers=2`, one at a time.
+
+#### Prior Failure Resolution
+
+None.
+
+- Current: `Pass`, 95%.
+- AC-C1's "about 100" clause is recorded as not run (DEC-C2).
+- Follow-up candidate OBS-C1: the stop probe's SGD-05/06 (b) samples at a fixed 300 ms. Its one failure here was that
+  race, 3/3 alone and 8/8 on the next full run.
+- Recommended owner: `/delivery_engineer`.
+
+### API-REV-D1 — Round D1: notices on earlier trace pages
+
+- Trigger: IR-D1, head `3fabaf9827`. Related: SR-004.
+- Durable test paths changed: `autobyteus-web/components/workspace/agent/__tests__/AgentConversationFeed.spec.ts`. One case
+  renders a browse page's background-task and "New task" notices through the real notice component (AC-D1's background
+  clause). Red/green proven.
+- Broader validation: the fresh-start build (`generated/graphql.ts`). It also covers Round B's `typecheck-baseline.json`,
+  which my Round B check missed.
+
+#### Prior Failure Resolution
+
+None.
+
+- Current: `Pass`, 95%. Recommended owner: `/delivery_engineer`.
+
+### API-REV-D2 — Round D2: who wrote a person message in a peer run
+
+- Trigger: IR-D2, head `863bc94abd`. Related: SR-010.
+- Durable test paths changed: `autobyteus-web/tests/e2e/mobile-person-avatar-cases.mjs` (new case MSP-685-3) and its line in
+  `mobile-shell-probe.mjs`. It covers a peer Team member run and the queued step; it is red with D2 undone and green with it.
+- New observation: OBS-D2-1, a follow-up candidate. A peer run's `/ws/peer-run` snapshot carries no `input_state`, so its
+  queued messages vanish from a reopened or reloaded window.
+
+#### Prior Failure Resolution
+
+None.
+
+- Current: `Pass`, 95%. Recommended owner: `/delivery_engineer`.
+
+### API-REV-E1 — Round E: load-sensitive tests without races, the named `ps` cause, peer requests without keep-alive
+
+- Trigger: IR-E1 (`71851cea6e`), E-7/E-8 (`960a28f887`), E-9 (`c4fbff6be3`). Related: SR-011, SR-012, SR-014.
+- Durable test paths changed by me: none.
+- Finding during the round: API-F03 reproduced FU-A4 in alpha's own client, 3 of 18 blocked trials. That led to SR-014
+  (E-9), which API-F07 proves: 0 of 24.
+- New items:
+  - BASE-E1, a base failure (the registry-order test's synthetic dates), sent to the Solution Designer and placed in E2
+    (SR-015);
+  - OBS-E1, strict mode stripped from the integration live suites.
+
+#### Prior Failure Resolution
+
+None.
+
+- Current: `Pass`, 94%. Recommended owner: `/delivery_engineer`.
+
+### API-REV-E2 — Round E2: tests and one docs item from autobyteus-661; the stale registry test; strict live mode
+
+- Trigger: IR-E2-1 (`a6ce3141e1`), E2-5 (`1d7b13c589`), complete at `770cc00f6f`. Related: SR-013, SR-015, SR-016, SR-017.
+- Durable test paths changed by me: none.
+- Reused checks under the skill's rule: IMP-E2-2-02 (the RC file under the minimal PATH) and IMP-E2-3-01's each-alone runs.
+  The code each exercises is unchanged since it ran.
+
+#### Prior Failure Resolution
+
+- **BASE-E1** (Round E: the registry-order test failed on the base). Resolved by E2-5. The whole server unit suite passes,
+  9530 tests (API-G07).
+- **OBS-E1** (Round E: strict mode stripped). Resolved by E2-6. Strict now fails with the named capability (API-G06).
+- Current: `Pass`, 95%. Recommended owner: `/delivery_engineer`.
+
+### API-REV-E3 — Round E3: Remove/Unpair reports what happened; a desktop node's server version
+
+- Trigger: IR-E3-1, `8754accb99`. Related: SR-018.
+- Durable test paths changed by me: none.
+- Broader validation: the packaged desktop app as an isolated instance with a second node (API-H03). It proves the
+  revocation the browser probe cannot reach: B's owner-credential rows went from 1 to 0. It also showed the failed-revocation
+  display.
+- New: OBS-E3-1, for the Solution Designer. A successful Remove closes without listing its steps (661's design).
+
+#### Prior Failure Resolution
+
+None.
+
+- Current: `Pass`, 95%. Recommended owner: `/delivery_engineer`.

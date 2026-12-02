@@ -1,0 +1,4 @@
+# IMP-E2-2-02 the whole two-server RC file under env -i with a minimal PATH (<node dir>:/usr/bin:/bin; no /usr/sbin, where macOS keeps lsof): start load averages: 11.39 18.71 25.69, exit 0, end load averages: 26.44 25.62 26.42
+ Test Files  1 passed (1)
+      Tests  61 passed (61)
+   Duration  808.32s (transform 241ms, setup 56ms, import 291ms, tests 807.46s, environment 0ms)

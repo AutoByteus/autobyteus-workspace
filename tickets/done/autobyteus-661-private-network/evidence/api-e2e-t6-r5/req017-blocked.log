@@ -1,0 +1,18 @@
+{
+ "step": "blocked",
+ "bExtensionOff": {
+  "id": "pn-real",
+  "enabled": false
+ },
+ "availability": {
+  "available": false,
+  "refusalCode": "PEER_UNREACHABLE",
+  "unreachableReason": "possiblyBlocked"
+ },
+ "possiblyBlocked": [
+  {
+   "nodeId": "B",
+   "name": "normy-s MacBook Pro"
+  }
+ ]
+}

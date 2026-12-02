@@ -1,0 +1,58 @@
+{
+  "startedAt": "2026-12-02T09:47:46.376Z",
+  "completedAt": "2026-12-02T09:47:46.997Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "webRoot": "/private/tmp/623-api/clone/autobyteus-web",
+  "skipBuild": true,
+  "artifact": null,
+  "ordinaryApplication": {
+    "before": {
+      "label": "before packaged validation",
+      "listenerPids": [
+        91210
+      ],
+      "health": {
+        "ok": true,
+        "status": 200
+      },
+      "identities": [
+        {
+          "pid": 91210,
+          "fingerprint": "6bf8b1062a93f0ad387d8ea62db2d41f51180786599004538121d08e89a6767e",
+          "commandIsAutoByteus": true
+        }
+      ]
+    }
+  },
+  "scenarios": {
+    "E2E-PKG-001": {
+      "id": "E2E-PKG-001",
+      "title": "Direct same-artifact coexistence, isolated paths, and caller-root retention",
+      "startedAt": "2026-12-02T09:47:46.980Z",
+      "completedAt": "2026-12-02T09:47:46.995Z",
+      "result": "fail",
+      "details": {
+        "message": "Prepared environment kept caller values outside the isolated baseline: OPENAI_API_KEY, GOOGLE_API_KEY, SERPER_API_KEY, AUTOBYTEUS_E2E_CALLER_SENTINEL, AUTOBYTEUS_MEMORY_DIR, AUTOBYTEUS_AGENT_PACKAGE_ROOTS, AUTOBYTEUS_SKILLS_PATHS, AUTOBYTEUS_FEATURED_CATALOG_ITEMS, DB_NAME, APP_ENV",
+        "stack": "Error: Prepared environment kept caller values outside the isolated baseline: OPENAI_API_KEY, GOOGLE_API_KEY, SERPER_API_KEY, AUTOBYTEUS_E2E_CALLER_SENTINEL, AUTOBYTEUS_MEMORY_DIR, AUTOBYTEUS_AGENT_PACKAGE_ROOTS, AUTOBYTEUS_SKILLS_PATHS, AUTOBYTEUS_FEATURED_CATALOG_ITEMS, DB_NAME, APP_ENV\n    at assert (file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:54:17)\n    at assertPreparedEnvironment (file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:396:3)\n    at file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:825:39\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runScenario (file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:138:22)\n    at async execute (file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:812:3)\n    at async main (file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:1130:5)\n    at async file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:1164:1"
+      }
+    }
+  },
+  "failures": [
+    {
+      "id": "E2E-PKG-001",
+      "message": "Prepared environment kept caller values outside the isolated baseline: OPENAI_API_KEY, GOOGLE_API_KEY, SERPER_API_KEY, AUTOBYTEUS_E2E_CALLER_SENTINEL, AUTOBYTEUS_MEMORY_DIR, AUTOBYTEUS_AGENT_PACKAGE_ROOTS, AUTOBYTEUS_SKILLS_PATHS, AUTOBYTEUS_FEATURED_CATALOG_ITEMS, DB_NAME, APP_ENV",
+      "stack": "Error: Prepared environment kept caller values outside the isolated baseline: OPENAI_API_KEY, GOOGLE_API_KEY, SERPER_API_KEY, AUTOBYTEUS_E2E_CALLER_SENTINEL, AUTOBYTEUS_MEMORY_DIR, AUTOBYTEUS_AGENT_PACKAGE_ROOTS, AUTOBYTEUS_SKILLS_PATHS, AUTOBYTEUS_FEATURED_CATALOG_ITEMS, DB_NAME, APP_ENV\n    at assert (file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:54:17)\n    at assertPreparedEnvironment (file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:396:3)\n    at file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:825:39\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runScenario (file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:138:22)\n    at async execute (file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:812:3)\n    at async main (file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:1130:5)\n    at async file:///private/tmp/623-api/clone/autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:1164:1"
+    }
+  ],
+  "cleanup": [
+    {
+      "label": "controlled caller root",
+      "result": "pass"
+    },
+    {
+      "label": "probe temporary root",
+      "result": "pass"
+    }
+  ]
+}

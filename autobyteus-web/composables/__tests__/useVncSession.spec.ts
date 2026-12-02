@@ -79,6 +79,10 @@ vi.mock('~/stores/windowNodeContextStore', () => ({
   }),
 }));
 
+const reportWindowNodeRefused = vi.fn(async () => undefined);
+const desktopOwnerWindow = { value: false };
+vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ reportWindowNodeRefused, windowUsesOwnerCredential: () => desktopOwnerWindow.value }) }));
+
 vi.mock('~/utils/remoteAccess/authorizedTransport', () => ({
   getActiveRemoteAccessCredential: () => credential.value,
 }));
@@ -221,6 +225,35 @@ describe('useVncSession', () => {
 
       expect(session.connectionStatus.value).toBe('disconnected');
       expect(session.streamEnd.value).toEqual({ state, messageKey });
+    });
+
+    it('autobyteus-661 CR-T6-004: a revoked credential is reported (the main process checks and forgets it); other closes are not', () => {
+      reportWindowNodeRefused.mockClear();
+      for (const [code, reason] of [[4403, 'REMOTE_ACCESS_DEVICE_REVOKED'], [4404, 'NODE_DESKTOP_UNAVAILABLE'], [1006, '']] as const) {
+        const { rfb } = connectedSession();
+        rfb.socket.fireClose(code, reason);
+        rfb.emit('disconnect');
+      }
+      expect(reportWindowNodeRefused).not.toHaveBeenCalled();
+      const { session, rfb } = connectedSession();
+      rfb.socket.fireClose(4403, 'NODE_CREDENTIAL_REVOKED');
+      rfb.emit('disconnect');
+      expect(session.streamEnd.value).toEqual({ state: 'not-allowed', messageKey: `${tile}.needs_connecting` });
+      expect(reportWindowNodeRefused).toHaveBeenCalledTimes(1);
+    });
+
+    it('autobyteus-661 CR-T6-005: a desktop window on a remote node reads 4401 REQUIRED as needing connecting, without a report', () => {
+      reportWindowNodeRefused.mockClear();
+      desktopOwnerWindow.value = true;
+      try {
+        const { session, rfb } = connectedSession();
+        rfb.socket.fireClose(4401, 'NODE_CREDENTIAL_REQUIRED');
+        rfb.emit('disconnect');
+        expect(session.streamEnd.value).toEqual({ state: 'not-allowed', messageKey: `${tile}.needs_connecting` });
+        expect(reportWindowNodeRefused).not.toHaveBeenCalled();
+      } finally {
+        desktopOwnerWindow.value = false;
+      }
     });
 
     it('maps a refusal while connecting the same way', () => {

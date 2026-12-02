@@ -1,0 +1,16 @@
+--- RELEASE.base-9c8ed28.md	2026-12-02 06:52:18
++++ RELEASE.proposed.md	2026-12-02 06:53:35
+@@ -103,9 +103,10 @@
+   suites, clean clones or builds that implementation and API/E2E already ran.
+   It reruns something only when:
+   - the evidence has a gap (send it back to API/E2E, which closes it);
+-  - new base commits came in when the branch was brought current (one
+-    relevant check on the merged state, and both typechecks, web and
+-    server, as TESTING.md's "Rerun by impact" step 5 says);
++  - new base commits came in when the branch was brought current (the
++    merge's rerun plan, as TESTING.md's "Rerun by impact" says for a base
++    refresh: the cheap gates and the cases where the two changes meet,
++    recorded in the delivery report);
+   - the ticket or this guide asks delivery for it by name.
+   The checks this guide lists before tagging are the release's own and always
+   run.

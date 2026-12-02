@@ -13,6 +13,7 @@
 | CRR-007 | [code-review-report.md](code-review-report.md) (§ Round 7) | Failure-origin review of API-REV-004 from `/api_e2e_engineer` | Pass | Fail (2 Local Fix) | F-API-8, F-API-9 |
 | CRR-008 | [code-review-report.md](code-review-report.md) (§ Round 8) | Recheck of IR-009 (`605a13ff9d`) from `/implementation_engineer` | Fail | Pass (9.5/10) | F-API-8, F-API-9 resolved |
 | CRR-009 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review after API-REV-005 Pass from `/api_e2e_engineer` | Pass (source) | Pass (tests) | none |
+| CRR-010 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 2) | Test review of the AGY proof (`aa866e1753`) from `/api_e2e_engineer` | Pass (tests) | Pass (tests) | none |
 
 ## Revision Entries
 
@@ -305,3 +306,24 @@ None (first test review)
 - Remaining risks or uncertainty:
   - FU-003 (SDV-06) and FU-004 (the delegated background-task gate) are open outside the ticket and fail on the base too.
   - DEC-019 holds the merge.
+
+### CRR-010 — Test review of the AGY proof (`aa866e1753`)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 2)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 2
+- Review scope: `agy-background-task-live.e2e.test.ts` (+28/−1)
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, the execution report's "AGY Proof" section; SCN-001, SCN-002, Stop
+- Relevant solution revision IDs: DEC-017
+- Relevant API/E2E revision IDs: API-REV-005
+- Prior authoritative result: Pass (CRR-009)
+- Current authoritative result: Pass
+- What changed in the review result and why: the live AGY suite now asserts the runtime and model from the run's own stored record. The `agy` process count is recorded as evidence only.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: none new

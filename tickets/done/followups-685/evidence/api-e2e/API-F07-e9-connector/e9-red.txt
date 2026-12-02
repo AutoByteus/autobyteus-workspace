@@ -1,0 +1,12 @@
+start 05:44:39 { 34.96 33.20 31.54 }
+end 05:44:41 exit 1
+     ✓ reaches a private-network peer only through the network relay: CONNECT to its private address with the relay credential; request, pairing message and run-view upgrade arrive signed and unchanged 85ms
+     ✓ one dispatcher per relay start; a stale credential is refused by the relay and the request fails; a peer paired by plain address goes directly 3ms
+     ✓ without the relay a private-network peer is unavailable with the reason, never reached directly 0ms
+     × a direct target's fetch options carry one no-keep-alive dispatcher, the same for every direct target, never a relay's 2ms
+     × each direct request opens its own connection; Node's shared dispatcher reuses one (the control) 10ms
+     × a peer WebSocket still opens directly through it 4ms
+     × closes with the connector 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 passed (7)

@@ -103,9 +103,10 @@ authorized merely because an installation or preflight failed.
   suites, clean clones or builds that implementation and API/E2E already ran.
   It reruns something only when:
   - the evidence has a gap (send it back to API/E2E, which closes it);
-  - new base commits came in when the branch was brought current (one
-    relevant check on the merged state, and both typechecks, web and
-    server, as TESTING.md's "Rerun by impact" step 5 says);
+  - new base commits came in when the branch was brought current (the
+    merge's rerun plan, as TESTING.md's "Rerun by impact" says for a base
+    refresh: the cheap gates and the cases where the two changes meet,
+    recorded in the delivery report);
   - the ticket or this guide asks delivery for it by name.
   The checks this guide lists before tagging are the release's own and always
   run.
@@ -691,6 +692,32 @@ released without the founder's word.
   key, a coordinated change, never a fix for a failed run.
 - The extension contract and the node's side are documented in
   `autobyteus-server-ts/docs/modules/extensions.md`.
+
+### AutoByteus Network program
+
+The program the Private Network extension runs (a Tailscale `tsnet` build that
+joins the owner's private network in userspace) is maintained in the
+independent `AutoByteus/autobyteus-network` repository, with its own workflows
+(`ci.yml` on every push; `release.yml`, run by hand, builds the five platforms
+from one commit and publishes only with `publish`) and its own versions. The
+app does not ship it: the extension downloads the release its package pins.
+Nothing in that repository is released without the founder's word.
+
+- **Order, each step on the founder's word:** release the program
+  (`v<version>`) → fill each platform's archive SHA-256 (`PROGRAM_SHA256`, from
+  that release's `SHA256SUMS`) into the extension package → release the package
+  (`private-network-v<version>`) → its catalog entry and the catalog → the
+  AutoByteus app that uses it. A package whose `PROGRAM_SHA256` still holds
+  placeholders is never released, and until the catalog lists
+  `private-network` the app's Private Network card has nothing to install.
+- **Before the program release:** its CI is green on the release commit on all
+  three operating systems; the binary is built with
+  `-tags ts_omit_logtail,ts_omit_peerapiserver` (`go version -m` shows both)
+  and refuses to start without them, so it uploads no logs and opens no port on
+  the computer's interfaces; every archive holds `THIRD_PARTY_NOTICES.txt`.
+- **No licence file.** The founder keeps the repository's rights reserved for
+  now: add no `LICENSE`. `scripts/check_licensing.py` covers this repository
+  only.
 
 ### AutoByteus NFS assets
 

@@ -27,6 +27,7 @@ POWERSHELL_MODULE_DIR = REPO_ROOT / "scripts/public/docker/autobyteus-docker.d/p
 BASH_LAUNCHER_SOURCES = [
     BASH_LAUNCHER,
     BASH_MODULE_DIR / "core.sh",
+    BASH_MODULE_DIR / "state-ownership.sh",
     BASH_MODULE_DIR / "container-config.sh",
     BASH_MODULE_DIR / "docker-runtime.sh",
     BASH_MODULE_DIR / "node-update.sh",
@@ -35,6 +36,7 @@ BASH_LAUNCHER_SOURCES = [
 POWERSHELL_LAUNCHER_SOURCES = [
     POWERSHELL_LAUNCHER,
     POWERSHELL_MODULE_DIR / "Core.ps1",
+    POWERSHELL_MODULE_DIR / "StateOwnership.ps1",
     POWERSHELL_MODULE_DIR / "ContainerConfig.ps1",
     POWERSHELL_MODULE_DIR / "DockerRuntime.ps1",
     POWERSHELL_MODULE_DIR / "NodeUpdate.ps1",
@@ -277,7 +279,7 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
         with fake_docker_environment(controlled_busy_ports=()) as env:
             result = run_launcher(env, "new-container", "--allow-local-network", "--image", "autobyteus/test", "--tag", "v1")
             self.assertEqual(["8001:8000"], published_ports(read_last_run_args(env)))
-            self.assertIn("Setup code for autobyteus-server-0: fake-setup-code-autobyteus-server-0", result.stdout)
+            self.assertIn("Access code for autobyteus-server-0: abps_fake-autobyteus-server-0", result.stdout)
             state = state_path(env, "autobyteus-server-0").read_text(encoding="utf-8")
             self.assertEqual("1", read_state_value(state, "ALLOW_LOCAL_NETWORK"))
             refused = run_launcher_unchecked(env, "upgrade", "--all", "--allow-local-network")
@@ -300,23 +302,23 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
             state = state_path(env, "autobyteus-server-0").read_text(encoding="utf-8")
             self.assertEqual("1", read_state_value(state, "ALLOW_LOCAL_NETWORK"))
 
-    def test_nas_03_nas_32_setup_code_prints_a_code_from_the_node_and_writes_it_nowhere(self) -> None:
+    def test_nas_03_nas_32_access_code_prints_a_code_from_the_node_and_writes_it_nowhere(self) -> None:
         with fake_docker_environment(controlled_busy_ports=()) as env:
             created = run_launcher(env, "new-container", "--image", "autobyteus/test", "--tag", "v1")
-            self.assertIn("Setup code for autobyteus-server-0: fake-setup-code-autobyteus-server-0", created.stdout)
+            self.assertIn("Access code for autobyteus-server-0: abps_fake-autobyteus-server-0", created.stdout)
             self.assertIn("Valid once, until 2026-11-08T10:30:00.000Z", created.stdout)
-            again = run_launcher(env, "setup-code", "--name", "autobyteus-server-0")
-            self.assertIn("Setup code for autobyteus-server-0: fake-setup-code-autobyteus-server-0", again.stdout)
+            again = run_launcher(env, "access-code", "--name", "autobyteus-server-0")
+            self.assertIn("Access code for autobyteus-server-0: abps_fake-autobyteus-server-0", again.stdout)
             self.assertEqual(1, len(read_run_arg_records(env)))  # nothing changed: no recreate
             for path in Path(env["AUTOBYTEUS_DOCKER_STATE_DIR"]).rglob("*"):
                 if path.is_file():
-                    self.assertNotIn("fake-setup-code", path.read_text(encoding="utf-8", errors="ignore"))
+                    self.assertNotIn("abps_fake", path.read_text(encoding="utf-8", errors="ignore"))
 
-    def test_nas_34_setup_code_first_recreates_a_node_published_by_an_older_launcher(self) -> None:
+    def test_nas_34_access_code_first_recreates_a_node_published_by_an_older_launcher(self) -> None:
         with fake_docker_environment(controlled_busy_ports=()) as env:
             write_v8_node(env, "autobyteus-server-0", backend_port=8001)
-            result = run_launcher(env, "setup-code", "--name", "autobyteus-server-0")
-            self.assertIn("Setup code for autobyteus-server-0", result.stdout)
+            result = run_launcher(env, "access-code", "--name", "autobyteus-server-0")
+            self.assertIn("Access code for autobyteus-server-0", result.stdout)
             records = read_run_arg_records(env)
             self.assertEqual(1, len(records))
             self.assertEqual(["127.0.0.1:8001:8000"], published_ports(records[0]))
@@ -804,7 +806,9 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
         powershell_text = read_combined_text(POWERSHELL_LAUNCHER_SOURCES)
 
         for text in (bash_text, powershell_text):
-            self.assertIn("v10", text)
+            self.assertIn("v11", text)
+            self.assertNotIn('"v10"', text)
+            self.assertNotIn("'v10'", text)
             self.assertNotIn('"v9"', text)
             self.assertNotIn("v8", text)
             self.assertIn(":8000", text)
@@ -888,8 +892,12 @@ def read_state_value(state_text: str, key: str) -> str:
     raise AssertionError(f"state key not found: {key}")
 
 
+def launcher_state_root(env: dict[str, str]) -> Path:
+    return Path(env.get("AUTOBYTEUS_DOCKER_STATE_DIR") or Path(env["HOME"]) / ".autobyteus" / "docker-server")
+
+
 def state_path(env: dict[str, str], node_name: str) -> Path:
-    return Path(env["AUTOBYTEUS_DOCKER_STATE_DIR"]) / "nodes" / f"{node_name}.env"
+    return launcher_state_root(env) / "nodes" / f"{node_name}.env"
 
 
 def write_node_state(
@@ -922,21 +930,31 @@ def write_fake_container(
     node_name: str,
     launcher_label: str = "server-docker",
     config_hash: str = "fake-config-hash",
+    state_label: Optional[str] = None,
 ) -> None:
+    """A container on the fake daemon; without state_label it is a node from before the state label (autobyteus-623)."""
     path = Path(env["FAKE_DOCKER_ROOT"]) / "containers" / container_name
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        "\n".join(
-            (
-                f"node_name={node_name}",
-                f"launcher_label={launcher_label}",
-                "image_id=sha256:fake-image",
-                f"config_hash={config_hash}",
-            )
-        )
-        + "\n",
-        encoding="utf-8",
-    )
+    lines = [f"node_name={node_name}", f"launcher_label={launcher_label}", "image_id=sha256:fake-image", f"config_hash={config_hash}"]
+    if state_label is not None:
+        lines.append(f"state_label={state_label}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def write_fake_volume(env: dict[str, str], volume_name: str) -> None:
+    path = Path(env["FAKE_DOCKER_ROOT"]) / "volumes" / volume_name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("", encoding="utf-8")
+
+
+def fake_volume_names(env: dict[str, str]) -> set[str]:
+    folder = Path(env["FAKE_DOCKER_ROOT"]) / "volumes"
+    return {path.name for path in folder.iterdir()} if folder.exists() else set()
+
+
+def read_fake_container(env: dict[str, str], container_name: str) -> dict[str, str]:
+    path = Path(env["FAKE_DOCKER_ROOT"]) / "containers" / container_name
+    return dict(line.split("=", 1) for line in path.read_text(encoding="utf-8").splitlines() if "=" in line)
 
 
 def create_mixed_image_nodes(env: dict[str, str]) -> None:
@@ -1116,40 +1134,78 @@ def assert_port_probe_receipts(test: unittest.TestCase, env: dict[str, str]) -> 
     return queries
 
 
+TEST_ACCOUNT_WITHOUT_RECORD = "autobyteus-launcher-test-no-account"
+
+
 class fake_docker_environment:
-    def __init__(self, controlled_busy_ports: Optional[tuple[int, ...]] = None) -> None:
+    """A launcher run that cannot reach a real Docker daemon (autobyteus-623 REQ-013): the fake `docker` first on PATH,
+    DOCKER_HOST an unreachable socket in the test folder, no DOCKER_CONTEXT, DOCKER_CONFIG in the test folder.
+
+    state (REQ-014):
+      "default"      the launcher's default state directory. A fake `id` names an account without an OS record, so the
+                     launcher takes the account home from HOME (the scratch home) and its default root is
+                     <scratch home>/.autobyteus/docker-server, never the real one. AUTOBYTEUS_DOCKER_STATE_DIR names it.
+      "temporary"    a state directory of its own (AUTOBYTEUS_DOCKER_STATE_DIR), with the same fake `id`.
+      "scratch-home" the real `id` and a scratch HOME, no AUTOBYTEUS_DOCKER_STATE_DIR: the state root is
+                     <scratch home>/.autobyteus/docker-server, which is not the account's default root.
+    """
+
+    def __init__(self, controlled_busy_ports: Optional[tuple[int, ...]] = None, state: str = "default") -> None:
+        if state not in ("default", "temporary", "scratch-home"):
+            raise ValueError(f"unknown launcher state: {state}")
         self.controlled_busy_ports = controlled_busy_ports
+        self.state = state
 
     def __enter__(self) -> dict[str, str]:
         self._tmp = tempfile.TemporaryDirectory(prefix="autobyteus-launcher-test-")
-        root = Path(self._tmp.name)
+        root = Path(self._tmp.name).resolve()
         self.fake_root = root / "fake-docker"
         fake_bin = root / "bin"
         home = root / "home"
-        state_root = root / "state"
         shared_root = root / "shared workspace"
+        docker_config = root / "docker-config"
         self.fake_root.mkdir()
         fake_bin.mkdir()
         home.mkdir()
+        docker_config.mkdir()
         write_fake_docker(fake_bin / "docker")
         write_fake_tailscale(fake_bin / "tailscale")
+        if self.state != "scratch-home":
+            write_fake_id(fake_bin / "id")
         if self.controlled_busy_ports is not None:
             write_port_probe_double(fake_bin / "python3", root / "port-probe.jsonl", self.controlled_busy_ports)
         env = os.environ.copy()
+        env.pop("DOCKER_CONTEXT", None)
+        env.pop("AUTOBYTEUS_DOCKER_STATE_DIR", None)
         env.update(
             {
                 "PATH": f"{fake_bin}{os.pathsep}{env.get('PATH', '')}",
                 "FAKE_DOCKER_ROOT": str(self.fake_root),
+                "DOCKER_HOST": f"unix://{root / 'no-docker.sock'}",
+                "DOCKER_CONFIG": str(docker_config),
                 "HOME": str(home),
                 "SHELL": "/bin/bash",
-                "AUTOBYTEUS_DOCKER_STATE_DIR": str(state_root),
                 "AUTOBYTEUS_DOCKER_SHARED_WORKSPACE_DIR": str(shared_root),
             }
         )
+        if self.state == "default":
+            env["AUTOBYTEUS_DOCKER_STATE_DIR"] = str(home / ".autobyteus" / "docker-server")
+        elif self.state == "temporary":
+            env["AUTOBYTEUS_DOCKER_STATE_DIR"] = str(root / "state")
         return env
 
     def __exit__(self, exc_type, exc, tb) -> None:
         self._tmp.cleanup()
+
+
+def write_fake_id(path: Path) -> None:
+    """An `id` double: `id -un` names an account without an OS record; anything else runs the real `id`."""
+    real_id = shutil.which("id") or "/usr/bin/id"
+    path.write_text(
+        f'#!/bin/sh\nif [ "$1" = "-un" ]; then echo {TEST_ACCOUNT_WITHOUT_RECORD}; exit 0; fi\nexec {shlex.quote(real_id)} "$@"\n',
+        encoding="utf-8",
+    )
+    path.chmod(0o755)
 
 
 def write_fake_tailscale(path: Path) -> None:
@@ -1223,6 +1279,10 @@ case "${1:-}" in
             expected="${filter#label=com.autobyteus.nodeName=}"
             [[ "${node_name:-$name}" == "$expected" ]] || include=0
             ;;
+          label=com.autobyteus.launcher.state=*)
+            expected="${filter#label=com.autobyteus.launcher.state=}"
+            [[ "${state_label:-}" == "$expected" ]] || include=0
+            ;;
           label=*) ;;
         esac
       done
@@ -1247,6 +1307,7 @@ case "${1:-}" in
       *'.State.Status'*) printf 'running\n' ;;
       *'.State.ExitCode'*) printf '0\n' ;;
       *'.State.Error'*) printf '\n' ;;
+      *'.Config.Labels'*'com.autobyteus.launcher.state'*) printf '%s\n' "${state_label:-<no value>}" ;;
       *'.Config.Labels'*'com.autobyteus.launcher'*) printf '%s\n' "${launcher_label-server-docker}" ;;
       *'.Config.Labels'*'com.autobyteus.nodeName'*) printf '%s\n' "${node_name:-$name}" ;;
       *'.Config.Labels'*'com.autobyteus.configHash'*) printf '%s\n' "${config_hash:-}" ;;
@@ -1266,13 +1327,17 @@ case "${1:-}" in
     name=""
     node_name=""
     launcher_label="server-docker"
+    state_label=""
     config_hash=""
     prev=""
+    mkdir -p "$root/volumes"
     for arg in "$@"; do
       if [[ "$prev" == "--name" ]]; then name="$arg"; prev=""; continue; fi
+      if [[ "$prev" == "-v" ]]; then touch "$root/volumes/${arg%%:*}"; prev=""; continue; fi
       if [[ "$prev" == "--label" ]]; then
         case "$arg" in
           com.autobyteus.launcher=*) launcher_label="${arg#*=}" ;;
+          com.autobyteus.launcher.state=*) state_label="${arg#*=}" ;;
           com.autobyteus.nodeName=*) node_name="${arg#*=}" ;;
           com.autobyteus.configHash=*) config_hash="${arg#*=}" ;;
         esac
@@ -1280,18 +1345,26 @@ case "${1:-}" in
         continue
       fi
       case "$arg" in
-        --name|--label) prev="$arg" ;;
+        --name|--label|-v) prev="$arg" ;;
       esac
     done
     [[ -n "$name" ]] || name="unnamed"
     {
       printf 'node_name=%q\n' "${node_name:-$name}"
       printf 'launcher_label=%q\n' "$launcher_label"
+      [[ -z "$state_label" ]] || printf 'state_label=%q\n' "$state_label"
       printf 'image_id=%q\n' 'sha256:fake-image'
       printf 'config_hash=%q\n' "$config_hash"
     } > "$(container_file "$name")"
     printf 'fake-container-id\n'
     exit 0
+    ;;
+  volume)
+    # `volume inspect <name>`: a volume exists once a `run -v <name>:…` created it, or a test wrote it (write_fake_volume).
+    if [[ "${2:-}" == "inspect" ]]; then
+      [[ -f "$root/volumes/${3:-}" ]]
+      exit $?
+    fi
     ;;
   rm)
     shift
@@ -1314,15 +1387,16 @@ case "${1:-}" in
     exit 0
     ;;
   exec)
-    # `exec <container> node -e <client> <socket>`: the node's local control socket answering `setup-code`
-    # (autobyteus-437); FAKE_SETUP_CODE_FAIL makes the node not answer.
+    # `exec <container> node -e <client> <socket> <published address>`: the node's local control socket answering
+    # `access-code` (autobyteus-437, autobyteus-661), printed as the launcher's client prints it ("<code> <expiresAt>
+    # <address>", the address the launcher passed); FAKE_ACCESS_CODE_FAIL makes the node not answer.
     if [[ "$3" == "node" && "$4" == "-e" ]]; then
       name="$2"
       read_meta "$name" || exit 1
       [[ "$6" == "/home/autobyteus/data/node-access/local-control.sock" ]] || exit 1
-      [[ -z "${FAKE_SETUP_CODE_FAIL:-}" ]] || exit 1
-      printf '%s\n' "$name" >> "$root/setup-code-requests"
-      printf 'fake-setup-code-%s 2026-11-08T10:30:00.000Z\n' "$name"
+      [[ -z "${FAKE_ACCESS_CODE_FAIL:-}" ]] || exit 1
+      printf '%s\n' "$name" >> "$root/access-code-requests"
+      printf 'abps_fake-%s 2026-11-08T10:30:00.000Z %s\n' "$name" "$7"
       exit 0
     fi
     # `exec <container> sh -c <script> <arg0> <starter cli> <args...>`: runs the launcher's own

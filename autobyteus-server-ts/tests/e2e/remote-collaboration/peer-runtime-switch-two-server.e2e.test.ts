@@ -3,8 +3,8 @@
  * AC-004; TESTING.md Rule 10, there and back with a restart between the Save and the message of the return).
  *
  * Two built servers (`dist/app.js`), "alpha" (the delegating node) and "beta" (the node that runs the delegated run), each
- * with its own data root, database, HOME and port, turn remote collaboration on and pair with one invite as the owner does
- * on the Nodes page. Only models are scripted: Antigravity is the scripted AGY CLI (tests/fixtures/agy-failure-cli.mjs,
+ * with its own data root, database, HOME and port, pair with one grant as the owner does on the Nodes page (one click for
+ * own nodes, autobyteus-661). Only models are scripted: Antigravity is the scripted AGY CLI (tests/fixtures/agy-failure-cli.mjs,
  * `linked_skills`: `CALL_TOOL:{…}` makes the agent call the real agent tool and reply `CALLED:<result>`), and beta's native
  * runtime talks to a test-owned LM Studio stand-in (`LMSTUDIO_HOSTS`) offering a 32k and an 8k model. Every action enters
  * through a real surface: GraphQL Settings on beta (stop, model options, Save), the composer WebSocket of a run, and the
@@ -131,7 +131,7 @@ class NodeServer {
     // The node keeps its settings (Remote Collaboration on) in this file: write it on the first start only.
     if (!existsSync(path.join(this.root, ".env"))) await fs.writeFile(path.join(this.root, ".env"), `AUTOBYTEUS_SERVER_HOST=${this.url}\nAPP_ENV=test\n`);
     const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-    Object.assign(env, { HOME: path.join(this.root, "home"), DATABASE_URL: `file:${path.join(this.root, "db", "production.db")}`, AUTOBYTEUS_SERVER_HOST: this.url,
+    Object.assign(env, { HOME: path.join(this.root, "home"), AUTOBYTEUS_SERVER_HOST: this.url,
       AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills",
       AGY_FAKE_ARGV_LOG: path.join(this.root, "agy-launches.jsonl"), ...this.extraEnv, ...builtServerLaunchEnvironment() });
     const child = spawn(process.execPath, [path.join(SERVER_DIR, "dist", "app.js"), "--data-dir", this.root, "--host", "127.0.0.1", "--port", String(this.port)],
@@ -255,8 +255,9 @@ describe.runIf(ENABLED)("a run a peer node delegated here switches its agent run
     alpha = new NodeServer("alpha", path.join(root, "alpha"), await freePort(), {});
     beta = new NodeServer("beta", path.join(root, "beta"), await freePort(), { LMSTUDIO_HOSTS: lm.origin });
     await Promise.all([alpha.start(), beta.start()]);
-    for (const node of [alpha, beta]) await node.gql("mutation{setRemoteCollaborationEnabled(enabled:true){enabled}}");
-    const paired = await pairNodes({ inviter: (q, v) => beta.gql(q, v), accepter: (q, v) => alpha.gql(q, v), inviterName: "beta", accepterName: "alpha" });
+    // autobyteus-661: own nodes pair with one grant (no collaboration switch, no invite): beta grants, alpha pairs.
+    const paired = await pairNodes({ granter: { gql: (q, v) => beta.gql(q, v), address: beta.url }, asker: { gql: (q, v) => alpha.gql(q, v), address: alpha.url },
+      granterName: "beta", askerName: "alpha" });
     expect(paired).toMatchObject({ name: "beta", paired: true });
     ids.alphaNodeId = (await (await fetch(`${alpha.url}/rest/remote-access/status`)).json() as Json).nodeId;
     const models = await reloadNativeModels();

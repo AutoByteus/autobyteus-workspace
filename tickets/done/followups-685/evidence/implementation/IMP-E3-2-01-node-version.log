@@ -1,0 +1,17 @@
+# IMP-E3-2-01 a desktop app's node answers its server version (autobyteus-685 E3-2, SR-018)
+## red: HEAD's route (load averages: 8.37 20.39 25.84)
+× an embedded server answers its version, still unavailable for an in-place update 7ms
+× reads the embedded version from AUTOBYTEUS_RELEASE_VERSION, which the desktop app sets; absent or blank is null 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Tests  2 failed | 11 passed (13)
+## green
+✓ tests/unit/node-update/node-update-routes.test.ts > GET /rest/node-update (C1) > an embedded server answers its version, still unavailable for an in-place update 3ms
+✓ tests/unit/node-update/node-update-routes.test.ts > GET /rest/node-update (C1) > under a starter, the starter's version is answered, not the embedded one 3ms
+✓ tests/unit/node-update/node-update-routes.test.ts > GET /rest/node-update (C1) > reads the embedded version from AUTOBYTEUS_RELEASE_VERSION, which the desktop app sets; absent or blank is null 0ms
+Tests  13 passed (13)
+## web: NodeServerUpdate.spec.ts (a desktop app's node: "Server <version>", no button)
+Test Files  1 passed (1)
+Tests  14 passed (14)
+## desktop: electron/server/__tests__/platformServerEnvironment.spec.ts (electron config; the server environment carries AUTOBYTEUS_RELEASE_VERSION)
+Test Files  1 passed (1)
+Tests  4 passed (4)

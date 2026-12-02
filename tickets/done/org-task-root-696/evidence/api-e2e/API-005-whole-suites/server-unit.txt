@@ -1,0 +1,6 @@
+at e17fe407b7: server test:unit paths
+start 15:43:23 { 41.48 35.43 35.40 }
+end 15:56:23 exit 0
+ Test Files  1144 passed | 5 skipped (1149)
+      Tests  9537 passed | 9 skipped (9546)
+   Duration  778.18s (transform 19.22s, setup 24.20s, import 332.71s, tests 323.09s, environment 1.35s)

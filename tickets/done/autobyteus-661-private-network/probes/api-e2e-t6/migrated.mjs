@@ -1,0 +1,13 @@
+import { uiEntry } from "./ui.mjs";
+const [port, base] = [Number(process.argv[2]), process.argv[3]];
+const main = await uiEntry(port);
+const snap = await main.js(`window.electronAPI.getNodeRegistrySnapshot()`);
+const id = (snap.nodes ?? snap).find((n) => (n.baseUrl ?? "").replace(/\/$/, "") === base).id;
+await main.js(`window.electronAPI.openNodeWindow(${JSON.stringify(id)})`);
+await new Promise((r) => setTimeout(r, 4000));
+const w = await uiEntry(port, id);
+await w.nav("#/nodes"); await new Promise((r) => setTimeout(r, 4000));
+const rows = await w.js(`[...document.querySelectorAll('[data-testid^="node-row-"]')].map((e) => ({ key: e.dataset.testid.slice(9), inPaired: !!e.closest('[data-testid="paired-list"]'), text: e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 200), legacy: [...e.querySelectorAll('[data-testid^="node-legacy"],[data-testid^="node-pair-again"]')].map((x) => x.dataset.testid.replace(/-srv_.*/, '')) }))`);
+await w.js(`document.querySelector('[data-testid^="node-legacy"]')?.scrollIntoView({ block: 'center' })`);
+await w.shot("shots/migrated-paired-before-update.png");
+console.log(JSON.stringify({ entryId: id, rows }, null, 1));

@@ -1,0 +1,8 @@
+# IMP-08
+# command: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts tests/e2e/applications/application-configuration.e2e.test.ts tests/e2e/runtime/application-reload-repair.e2e.test.ts tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts tests/e2e/runtime/application-import-codex-launch.e2e.test.ts --no-watch
+# commit: cd18cbb897
+# environment: Linux aarch64, Node v22.23.5, root
+# date: 2026-12-01T20:54:28Z
+
+ Test Files  5 passed (5)
+      Tests  35 passed (35)

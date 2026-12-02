@@ -22,7 +22,8 @@
  *   (`SANDBOX_NOT_YOURS`); then the creator destroys it: no container, no anonymous volume, no peer, no record;
  *   the folders stay, with the runs' transcripts.
  * - SBX-05 (AC-003, SCN-A2): the host removes a running sandbox's peer; the sandbox's next native turn fails with
- *   `RELAY_PEER_NOT_ACCEPTED` and no C5 line is written (nothing reached a provider); destroy still cleans up.
+ *   `RELAY_PEER_UNAVAILABLE` "not a paired peer" (the host's Unpair tells the sandbox, autobyteus-661 T-3, so the sandbox
+ *   refuses before it sends) and no C5 line is written (nothing reached a provider); destroy still cleans up.
  * - SBX-06 (AC-013 expiry): a 1-minute sandbox is removed at its expiry, folders kept.
  * - SBX-07 (AC-013 restart, R-A): two sandboxes alive, the host is killed, one sandbox's record is lost while it is
  *   down; at the next start both containers and both sandbox peers are removed, folders kept.
@@ -79,7 +80,6 @@ const READY = GATE && Boolean(IMAGE) && Boolean(VAULT) && process.platform === "
 const FIXTURE = path.resolve(import.meta.dirname, "../../fixtures/agy-failure-cli.mjs");
 const SUFFIX = randomUUID().slice(0, 8);
 const RUNTIME_ROOT = path.join(testRuntimeRoot, `sandbox-live-${SUFFIX}`);
-const DATABASE_URL = `file:./db/sandbox-live-${SUFFIX}.db`;
 const CASE_TIMEOUT = 900_000;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -172,7 +172,6 @@ let hostUrl = "";
 let hostNodeId = "";
 const hostEnvironment = () => ({
   HOME: home,
-  ENABLE_REMOTE_COLLABORATION: "true",
   AUTOBYTEUS_SANDBOX_IMAGE: IMAGE,
   ANTIGRAVITY_CLI_COMMAND: FIXTURE,
   AGY_FAKE_CASE: "linked_skills",
@@ -182,7 +181,7 @@ const hostEnvironment = () => ({
 });
 const startHost = async () => {
   host = await startBuiltTestServer({
-    runtimeRoot: RUNTIME_ROOT, databaseUrlOverride: DATABASE_URL, testVaultSetting: VAULT, environment: hostEnvironment(),
+    runtimeRoot: RUNTIME_ROOT, testVaultSetting: VAULT, environment: hostEnvironment(),
   });
   hostUrl = `http://127.0.0.1:${host.port}`;
 };
@@ -275,11 +274,11 @@ const activity = (): Json[] => {
   const file = path.join(RUNTIME_ROOT, "provider-relays", "activity.jsonl");
   return fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
 };
-const hostPeers = async (): Promise<Json[]> => (await gql(hostUrl, "{ peerNodes { nodeId name paired role } }")).peerNodes;
+const hostPeers = async (): Promise<Json[]> => (await gql(hostUrl, "{ peerNodes { nodeId name paired relation sandbox } }")).peerNodes;
 const containersOf = async (filter: string) => (await docker("ps", "-a", "--filter", filter, "--format", "{{.Names}}")).stdout.trim().split("\n").filter(Boolean);
 
 /** The sandbox node's own owner credential, from its setup code over `docker exec` (memory only). */
-const SETUP = 'const s=require("net").createConnection(process.argv[1],()=>s.write("setup-code\\n"));s.setTimeout(5000,()=>process.exit(1));let d="";s.setEncoding("utf8");s.on("data",(c)=>{d+=c});s.on("end",()=>{let r={};try{r=JSON.parse(d)}catch{}if(!r.setupCode)process.exit(1);process.stdout.write(r.setupCode)});s.on("error",()=>process.exit(1))';
+const SETUP = 'const s=require("net").createConnection(process.argv[1],()=>s.write("access-code\\n"));s.setTimeout(5000,()=>process.exit(1));let d="";s.setEncoding("utf8");s.on("data",(c)=>{d+=c});s.on("end",()=>{let r={};try{r=JSON.parse(d)}catch{}if(!r.setupCode)process.exit(1);process.stdout.write(r.setupCode)});s.on("error",()=>process.exit(1))';
 const sandboxCredential = async (sandboxId: string, hostPort: number): Promise<string> => {
   const code = (await docker("exec", `autobyteus-${sandboxId}`, "node", "-e", SETUP, "/home/autobyteus/data/node-access/local-control.sock")).stdout.trim();
   const issued = await (await fetch(`http://127.0.0.1:${hostPort}/rest/node-access/setup-exchanges`, {
@@ -341,7 +340,7 @@ describe.skipIf(!READY)("sandbox nodes end to end (autobyteus-581)", () => {
   afterAll(async () => {
     // Failsafe: only this host's sandboxes (by its label), whatever a failed case left.
     if (hostNodeId) for (const name of await containersOf(`label=autobyteus.sandbox.host=${hostNodeId}`)) await docker("rm", "-f", "-v", name);
-    if (host) { await host.stop().catch(() => undefined); await removeOwnedTestRuntime(host.runtimeRoot, host.database).catch(() => undefined); }
+    if (host) { await host.stop().catch(() => undefined); await removeOwnedTestRuntime(host.runtimeRoot).catch(() => undefined); }
     for (const dir of [home, fixtures]) fs.rmSync(dir, { recursive: true, force: true });
     for (const n of needles) n.bytes.fill(0);
   }, 300_000);
@@ -373,7 +372,7 @@ describe.skipIf(!READY)("sandbox nodes end to end (autobyteus-581)", () => {
     expect(limits).toBe(`${6 * 1024 ** 3} ${4 * 1e9} bridge`);
 
     const peers = await hostPeers();
-    expect(peers.filter((p) => p.role === "sandbox")).toEqual([expect.objectContaining({ name: record!.sandboxId, paired: true, nodeId: sandbox!.nodeId })]);
+    expect(peers.filter((p) => p.sandbox === true)).toEqual([expect.objectContaining({ name: record!.sandboxId, paired: true, nodeId: sandbox!.nodeId })]);
 
     credential = await sandboxCredential(record!.sandboxId, record!.hostPort);
     const internet = await callTool(evaluator, "run_in_sandbox", { sandboxId: record!.sandboxId, timeoutSeconds: 60,
@@ -381,8 +380,8 @@ describe.skipIf(!READY)("sandbox nodes end to end (autobyteus-581)", () => {
     expect(internet.ok, internet.text.slice(0, 400)).toBe(true);
     expect(internet.result).toMatchObject({ exitCode: 0 });
     expect(String(internet.result!.stdout)).toMatch(/internet 200 host \d{3}/);
-    const sandboxPeers = (await gql(`http://127.0.0.1:${record!.hostPort}`, "{ peerNodes { nodeId name paired role } }", {}, credential)).peerNodes as Json[];
-    expect(sandboxPeers).toEqual([expect.objectContaining({ name: "host", paired: true, role: null })]);
+    const sandboxPeers = (await gql(`http://127.0.0.1:${record!.hostPort}`, "{ peerNodes { nodeId name paired relation sandbox } }", {}, credential)).peerNodes as Json[];
+    expect(sandboxPeers).toEqual([expect.objectContaining({ name: "host", paired: true, relation: "own", sandbox: false })]);
     const availability = (await gql(`http://127.0.0.1:${record!.hostPort}`, "query($n: String!) { peerNodeAvailability(nodeId: $n) { available refusalCode } }",
       { n: sandboxPeers[0]!.nodeId }, credential)).peerNodeAvailability;
     expect(availability).toEqual({ available: true, refusalCode: null });
@@ -437,7 +436,7 @@ describe.skipIf(!READY)("sandbox nodes end to end (autobyteus-581)", () => {
     const duringDirect = activity().slice(beforeDirect);
     expect(duringDirect.every((line) => line.peerNodeId === sandbox!.nodeId)).toBe(true);
     evidence("SBX-01", { readyMs, resultKeys: Object.keys(sandbox!).sort(), agents: sandbox!.agents, sharedFolders: sandbox!.sharedFolders,
-      limits, hostPeers: peers.map((p) => ({ name: p.name, paired: p.paired, role: p.role })), network: internet.result!.stdout.trim(),
+      limits, hostPeers: peers.map((p) => ({ name: p.name, paired: p.paired, relation: p.relation, sandbox: p.sandbox })), network: internet.result!.stdout.trim(),
       sandboxPeers: sandboxPeers.map((p) => ({ name: p.name, paired: p.paired })), availability, runtimeStates: stateOf, turns,
       relayedLines: byRelay, relayedPaths: relayed.map((l) => `${l.relayId}/${l.relayCredentialKind} ${l.method} ${l.path} -> ${l.status ?? l.error}`),
       directTurns: direct, c5LinesDuringDirectTurns: duringDirect.map((l) => ({ fromSandbox: l.peerNodeId === sandbox!.nodeId, relay: l.relayId, path: l.path, status: l.status })) });
@@ -569,7 +568,7 @@ describe.skipIf(!READY)("sandbox nodes end to end (autobyteus-581)", () => {
     const volumesLeft: string[] = [];
     for (const volume of volumes) if ((await docker("volume", "inspect", volume)).code === 0) volumesLeft.push(volume);
     const after = { containers: await containersOf(`label=autobyteus.sandbox=${record!.sandboxId}`), volumesLeft,
-      sandboxPeers: (await hostPeers()).filter((p) => p.role === "sandbox" || p.nodeId === sandbox!.nodeId).length,
+      sandboxPeers: (await hostPeers()).filter((p) => p.sandbox === true || p.nodeId === sandbox!.nodeId).length,
       records: records().length, workspaceKept: fs.existsSync(record!.workspaceFolder), runMemoryKept: fs.existsSync(record!.runMemoryFolder),
       // The runs' transcripts outlive the sandbox (they are on the host, not in its removed volumes).
       transcriptsKept: fs.existsSync(path.join(record!.runMemoryFolder, "agents"))
@@ -589,16 +588,19 @@ describe.skipIf(!READY)("sandbox nodes end to end (autobyteus-581)", () => {
       await nativeModel(sandboxUrl, cred), "/home/autobyteus/workspace", cred);
     const first = await turn(sandboxUrl, runId, "Reply with one short word.", cred, 120_000);
     expect(first.completed).toBe(true);
-    await gql(hostUrl, "mutation($n: String!) { removePeerNode(nodeId: $n) }", { n: own.nodeId });
+    await gql(hostUrl, "mutation($n: String!) { unpairPeerNode(nodeId: $n) }", { n: own.nodeId });
     const before = activity().length;
     const refused = await turn(sandboxUrl, runId, "Reply with one short word.", cred, 120_000);
     const text = JSON.stringify(refused.frames);
     const destroyed = await callTool(evaluator, "destroy_sandbox", { sandboxId: own.sandboxId });
     evidence("SBX-05", { firstTurn: first.completed, afterUnpair: { completed: refused.completed, errors: refused.errors.map((e) => e.slice(0, 200)),
-      mentionsRelayPeerNotAccepted: text.includes("RELAY_PEER_NOT_ACCEPTED") }, c5LinesAfterUnpair: activity().length - before,
+      refusedAsNotPaired: text.includes("RELAY_PEER_UNAVAILABLE") }, c5LinesAfterUnpair: activity().length - before,
       destroy: destroyed.result, containersLeft: (await containersOf(`label=autobyteus.sandbox=${own.sandboxId}`)).length });
     // The run shows the refusal: an ERROR frame with the relay's code (the native turn then ends normally).
-    expect(refused.errors.some((e) => e.includes("RELAY_PEER_NOT_ACCEPTED"))).toBe(true);
+    // autobyteus-661 T-3: the host's Unpair is told to the sandbox (signed `unpaired`), so the sandbox no longer holds the
+    // host as a peer and refuses the call itself, before sending it.
+    expect(refused.errors.some((e) => e.includes("RELAY_PEER_UNAVAILABLE") && e.includes("is not a paired peer of this node")),
+      refused.errors.join(" | ").slice(0, 400)).toBe(true);
     expect(activity().length).toBe(before);
     expect(destroyed.result).toEqual({ removed: true, foldersKept: true });
     expect(await containersOf(`label=autobyteus.sandbox=${own.sandboxId}`)).toEqual([]);
@@ -636,7 +638,7 @@ describe.skipIf(!READY)("sandbox nodes end to end (autobyteus-581)", () => {
     const aliveWhileDown = (await containersOf(`label=autobyteus.sandbox.host=${hostNodeId}`)).length;
     await startHost();
     await until(async () => (await containersOf(`label=autobyteus.sandbox.host=${hostNodeId}`)).length === 0
-      && (await hostPeers()).filter((p) => p.role === "sandbox").length === 0 && records().length === 0, "start sweep", 120_000);
+      && (await hostPeers()).filter((p) => p.sandbox === true).length === 0 && records().length === 0, "start sweep", 120_000);
     const peers = await hostPeers();
     evidence("SBX-07", { aliveWhileDown, recordsBeforeRestart: 1, afterStart: { containers: 0, sandboxPeers: 0, records: records().length,
       peersOfThoseNodes: peers.filter((p) => nodeIds.includes(p.nodeId)).length,
@@ -647,7 +649,7 @@ describe.skipIf(!READY)("sandbox nodes end to end (autobyteus-581)", () => {
     evaluator = await evaluatorRun();
   }, CASE_TIMEOUT);
 
-  it("SBX-08 (AC-014, R-B): five at once give four sandboxes and one limit refusal; collaboration off and a home folder are refused", async () => {
+  it("SBX-08 (AC-014, R-B): five at once give four sandboxes and one limit refusal; a home folder is refused", async () => {
     expect(hostNodeId, "SBX-01 read the host node ID").not.toBe("");
     const runs = await Promise.all(Array.from({ length: 5 }, () => evaluatorRun()));
     // Five evaluator runs each call create_sandbox at the same moment; each call's own result is in the tool log.
@@ -663,15 +665,11 @@ describe.skipIf(!READY)("sandbox nodes end to end (autobyteus-581)", () => {
     for (const entry of records()) {
       expect((await callTool(entry.createdByRunId, "destroy_sandbox", { sandboxId: entry.sandboxId })).ok).toBe(true);
     }
-    await gql(hostUrl, "mutation { setRemoteCollaborationEnabled(enabled: false) { enabled } }");
-    const off = await callTool(evaluator, "create_sandbox", { agentPackages: [packageDir] });
-    await gql(hostUrl, "mutation { setRemoteCollaborationEnabled(enabled: true) { enabled } }");
     const homeShared = await callTool(evaluator, "create_sandbox", { agentPackages: [packageDir], sharedFolders: [{ path: os.homedir(), name: "home" }] });
     const left = { containers: (await containersOf(`label=autobyteus.sandbox.host=${hostNodeId}`)).length, records: records().length,
-      sandboxPeers: (await hostPeers()).filter((p) => p.role === "sandbox").length };
-    evidence("SBX-08", { atLimit, remoteCollaborationOff: off.code, homeFolderShared: homeShared.code, left });
+      sandboxPeers: (await hostPeers()).filter((p) => p.sandbox === true).length };
+    evidence("SBX-08", { atLimit, homeFolderShared: homeShared.code, left });
     expect(atLimit).toEqual({ calls: 5, ready: 4, refusals: ["SANDBOX_LIMIT_REACHED"], containers: 4, records: 4, creators: 4 });
-    expect(off.code).toBe("SANDBOX_REMOTE_COLLABORATION_OFF");
     expect(homeShared.code).toBe("SANDBOX_SHARED_FOLDER_INVALID");
     expect(left).toEqual({ containers: 0, records: 0, sandboxPeers: 0 });
   }, CASE_TIMEOUT);

@@ -9,13 +9,18 @@ import type { CreatedSetupCode } from "./setup-code-service.js";
  * user (Unix socket with mode 0600 in a 0700 folder; on Windows a named pipe), or by `docker exec` into its
  * container. Protocol: one line in, one JSON line out, then the socket closes.
  *
- *   → `setup-code\n`
- *   ← `{"setupCode":"…","expiresAt":"…"}\n` (a fresh code, valid 30 minutes, single use)
- *   ← `{"error":"UNKNOWN_REQUEST"}\n` for anything else
+ *   → `access-code\n`
+ *   ← `{"nodeId":"srv_…","address":"host:port"|null,"setupCode":"…","expiresAt":"…"}\n` (the parts of an access code,
+ *     autobyteus-661 pairing-contract §6: a fresh setup code, valid 30 minutes, single use; the client adds the address
+ *     when the node has none, e.g. the Docker launcher, which knows where it published the node)
+ *   ← `{"error":"UNKNOWN_REQUEST"}\n` for anything else (an older launcher's `setup-code` included: update it)
  *
  * The code is written only to the client that asked; never to a file or a log.
  */
-export const SETUP_CODE_REQUEST = "setup-code";
+export const ACCESS_CODE_REQUEST = "access-code";
+
+/** The parts of an access code the socket answers with. */
+export type AccessCodeParts = Readonly<{ nodeId: string; address: string | null } & CreatedSetupCode>;
 
 /** The longest Unix socket path the platforms accept (macOS: 104 bytes including the terminator; Linux: 108). */
 const MAX_UNIX_SOCKET_PATH_BYTES = 103;
@@ -48,7 +53,7 @@ export class LocalControlSocket {
 
   constructor(
     private readonly dataDir: string,
-    private readonly setupCodes: Readonly<{ create(): CreatedSetupCode }>,
+    private readonly accessCodes: Readonly<{ parts(): Promise<AccessCodeParts> }>,
   ) {}
 
   /** Opens the socket. A path the platform cannot use is reported and the node starts without the socket. */
@@ -95,30 +100,36 @@ export class LocalControlSocket {
       if (newline < 0 && received.length < MAX_REQUEST_BYTES) return;
       socket.removeAllListeners("data");
       const request = (newline < 0 ? received : received.slice(0, newline)).trim();
-      const reply = request === SETUP_CODE_REQUEST ? this.setupCodes.create() : { error: "UNKNOWN_REQUEST" };
-      socket.end(`${JSON.stringify(reply)}\n`);
+      void this.reply(request).then((reply) => socket.end(`${JSON.stringify(reply)}\n`), () => socket.end(`${JSON.stringify({ error: "FAILED" })}\n`));
     });
+  }
+
+  private async reply(request: string): Promise<unknown> {
+    if (request === ACCESS_CODE_REQUEST) return this.accessCodes.parts();
+    return { error: "UNKNOWN_REQUEST" };
   }
 }
 
-/** The client side: asks the node with this data folder for a setup code. Used by the node-access CLI. */
-export const requestSetupCode = async (dataDir: string): Promise<CreatedSetupCode> => {
+/** The client side: asks the node with this data folder for the parts of an access code. Used by the node-access CLI. */
+export const requestAccessCodeParts = async (dataDir: string): Promise<AccessCodeParts> => {
   const location = localControlSocketPath(dataDir);
   if (!location.ok) throw new Error(location.message);
-  return new Promise<CreatedSetupCode>((resolve, reject) => {
+  return new Promise<AccessCodeParts>((resolve, reject) => {
     let received = "";
-    const socket = net.createConnection(location.path, () => socket.write(`${SETUP_CODE_REQUEST}\n`));
+    const socket = net.createConnection(location.path, () => socket.write(`${ACCESS_CODE_REQUEST}\n`));
     socket.setEncoding("utf8");
     socket.setTimeout(5_000, () => socket.destroy(new Error("The node did not answer in time.")));
     socket.on("data", (chunk: string) => { received += chunk; });
     socket.on("error", (error) => reject(new Error(`The node is not reachable at ${location.path}: ${error.message}`)));
     socket.on("end", () => {
       try {
-        const reply = JSON.parse(received) as Partial<CreatedSetupCode> & { error?: string };
-        if (typeof reply.setupCode === "string" && typeof reply.expiresAt === "string") {
-          resolve({ setupCode: reply.setupCode, expiresAt: reply.expiresAt });
+        const reply = JSON.parse(received) as Partial<AccessCodeParts> & { error?: string };
+        if (typeof reply.nodeId === "string" && typeof reply.setupCode === "string" && typeof reply.expiresAt === "string") {
+          resolve({ nodeId: reply.nodeId, address: typeof reply.address === "string" ? reply.address : null, setupCode: reply.setupCode, expiresAt: reply.expiresAt });
         } else {
-          reject(new Error(`The node refused the request: ${reply.error ?? "no setup code"}`));
+          reject(new Error(reply.error === "UNKNOWN_REQUEST"
+            ? "This node did not answer access-code: update it, then try again."
+            : `The node refused the request: ${reply.error ?? "no access code"}`));
         }
       } catch {
         reject(new Error("The node's answer could not be read."));
@@ -126,3 +137,4 @@ export const requestSetupCode = async (dataDir: string): Promise<CreatedSetupCod
     });
   });
 };
+

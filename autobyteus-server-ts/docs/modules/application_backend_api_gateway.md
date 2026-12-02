@@ -38,10 +38,14 @@ Owns the platform-facing transport boundary for application backends: engine sta
   - ensures storage + worker startup and returns the resulting engine status.
 - `POST /rest/applications/:applicationId/backend/reload`
   - asks the application-availability owner to reload and re-enter one repaired application. During the `REENTERING` window, concurrent backend admission stays blocked with retryable availability detail; a successful reload returns the app to `ACTIVE` with the worker still stopped (a crashed worker is reset to `stopped`), and the next `ensure-ready`, application tool call or pending event boots a fresh worker (see [Application Orchestration](application_orchestration.md)).
-- `POST /rest/applications/:applicationId/backend/queries/:queryName`
-- `POST /rest/applications/:applicationId/backend/commands/:commandName`
-- `POST /rest/applications/:applicationId/backend/graphql`
-- `GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS /rest/applications/:applicationId/backend/routes/*`
+The application page's backend routes live under its application page path (autobyteus-39; see [Node Access Model, Application pages](../design/node_access_model.md#application-pages)). The page token in the path is checked before any of them runs (404 `APPLICATION_PAGE_NOT_FOUND`), and these are the only routes that admit the page's `Origin: null`:
+
+- `POST /rest/application-pages/:applicationId/:pageToken/backend/queries/:queryName`
+- `POST /rest/application-pages/:applicationId/:pageToken/backend/commands/:commandName`
+- `POST /rest/application-pages/:applicationId/:pageToken/backend/graphql`
+- `GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS /rest/application-pages/:applicationId/:pageToken/backend/routes/*` (the response always carries the application page sandbox policy, `Content-Security-Policy: sandbox allow-scripts allow-forms allow-modals`, over any policy the application route sets)
+
+Studio gets the page path from `GET /rest/applications/:applicationId/page` (`{ pagePath, entryAssetPath }`, 404 for an unknown application); the page's own files are under `…/assets/*` of the same path.
 
 Queries, commands, and GraphQL accept `{ applicationId }` request context in the POST body. Custom routes derive backend request context from the authoritative route application id while still forwarding normalized headers, query params, method, path, and body into the worker-owned route handler.
 
@@ -74,13 +78,13 @@ and is not registered by standalone.
 
 ### WebSocket notifications
 
-- `GET /ws/applications/:applicationId/backend/notifications`
+- `GET /ws/application-pages/:applicationId/:pageToken/backend/notifications`
 
 The gateway bridges worker-published notifications into a per-application websocket stream. Notification payloads stay app-defined; transport ownership stays platform-owned.
 
 ### Optional custom backend WebSockets
 
-- `GET /ws/applications/:applicationId/backend/routes/*`
+- `GET /ws/application-pages/:applicationId/:pageToken/backend/routes/*`
 
 The gateway validates active application/exposure state, forwards only normalized path, decoded business query/params, sanitized headers, and trusted application scope, and coordinates the network session through the engine launcher and controller. The worker-owned `ApplicationBackendHost` selects one exact `webSocketRoutes` declaration and owns application handler execution. Framework readiness precedes application frames, text/binary delivery is bounded and ordered, and two-sided cleanup is exactly once.
 

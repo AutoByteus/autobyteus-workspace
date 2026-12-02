@@ -1,0 +1,60 @@
+# DEL-J07 the web's Projects panel and Task-root unit specs (AC-004's first clause; the ticket changes no web file, the base changed other web files)
+tree: 1b1d6aed5e
+load at start: 16:23  up 22:47, 10 users, load averages: 41.52 47.30 42.85
+command: NUXT_TEST=true pnpm -C autobyteus-web exec vitest run components/projects composables/projects utils/projects stores/__tests__/projectTaskStore.spec.ts stores/__tests__/projectStore.spec.ts stores/__tests__/projectLiveChanges.spec.ts stores/__tests__/projectsPanelStore.spec.ts stores/__tests__/projectRunsStore.spec.ts stores/__tests__/projectRunsProjection.spec.ts components/workspace/history/__tests__/ProjectsRunsTree.spec.ts --maxWorkers=2
+
+isElectronBuild false
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/org-task-root-696-delivery/autobyteus-web
+stderr | components/projects/__tests__/TaskParts.spec.ts > TaskPartOfPicker (UXJ-004; VIS-011a–e, QR-004) > removes the parent with its labelled ×, returning focus to the search (TR-007)
+ ✓ components/projects/__tests__/TaskParts.spec.ts (15 tests) 220ms
+ ✓ stores/__tests__/projectTaskStore.spec.ts (20 tests) 339ms
+stderr | components/projects/__tests__/TaskKeysAndDependencies.spec.ts > TaskDependencyPicker (UXJ-003, VIS-007–009, QR-004) > removes a chosen Task with its labelled ×, returning focus to the search
+ ✓ components/projects/__tests__/TaskKeysAndDependencies.spec.ts (16 tests) 107ms
+ ✓ components/projects/__tests__/ProjectTaskBoard.spec.ts (16 tests) 5251ms
+   ✓ ProjectTaskBoard > searches across columns, updates counts and recovers from no matches  615ms
+   ✓ ProjectTaskBoard > invites a sentence, debounces typing into one request, and lists matches best-first in their lanes  308ms
+   ✓ ProjectTaskBoard > shows exact matches while meaning search prepares, says how far it is, and updates without retyping  2413ms
+   ✓ ProjectTaskBoard > explains an unavailable model with Retry, and Retry asks the server to try again before searching again  306ms
+   ✓ ProjectTaskBoard > shows a failed search request with Retry, keeping the board  308ms
+   ✓ ProjectTaskBoard > keeps only the latest request: a slow answer for an earlier query never replaces a newer one  611ms
+   ✓ ProjectTaskBoard > omits the Cancelled toggle with no Cancelled Task, and searches only what is shown (AC-008)  310ms
+   ✓ ProjectTaskBoard > shows the results for 150 Tasks within half a second after typing stops (QR-001)  326ms
+ ✓ stores/__tests__/projectRunsStore.spec.ts (11 tests) 55ms
+ ✓ composables/projects/__tests__/useTaskRootNavigationTopRun.spec.ts (10 tests) 12ms
+ ✓ components/projects/panel/__tests__/ProjectsPanelTaskLocate.spec.ts (7 tests) 3977ms
+   ✓ Projects tab: locating a Task (delegated-copy-task-locator DS-002) > clears a search that hides the Task and keeps one that still shows it (AC-009)  510ms
+   ✓ Projects tab: locating a Task (delegated-copy-task-locator DS-002) > locates while meaning search is preparing: the readiness polls never hold the locator back (CR-001)  2670ms
+ ✓ composables/projects/__tests__/useProjectTaskDraft.spec.ts (14 tests) 38ms
+ ✓ stores/__tests__/projectLiveChanges.spec.ts (9 tests) 130ms
+ ✓ components/projects/__tests__/ProjectDetail.spec.ts (13 tests) 103ms
+ ✓ components/projects/__tests__/ProjectEditor.spec.ts (14 tests) 105ms
+ ✓ components/projects/panel/__tests__/ProjectsPanel.spec.ts (5 tests) 381ms
+   ✓ ProjectsPanel (projects-always-on SR-003) > opens a card inside the tab, returns to the board with its search kept, and links to the full Task page  324ms
+ ✓ components/workspace/history/__tests__/ProjectsRunsTree.spec.ts (6 tests) 67ms
+ ✓ components/projects/__tests__/TempTasks.spec.ts (7 tests) 70ms
+ ✓ components/projects/__tests__/ProjectTaskDraftEditor.spec.ts (11 tests) 86ms
+ ✓ stores/__tests__/projectStore.spec.ts (13 tests) 124ms
+ ✓ components/projects/__tests__/TaskCommentsSection.spec.ts (6 tests) 57ms
+ ✓ stores/__tests__/projectRunsProjection.spec.ts (5 tests) 5ms
+ ✓ components/projects/__tests__/ProjectTaskWorkers.spec.ts (8 tests) 35ms
+ ✓ utils/projects/__tests__/taskText.spec.ts (13 tests) 5ms
+ ✓ composables/projects/__tests__/useTaskWorkerTasks.spec.ts (4 tests) 9ms
+ ✓ components/projects/__tests__/ProjectTaskRow.spec.ts (6 tests) 18ms
+ ✓ components/projects/__tests__/ProjectTaskDetail.parts.spec.ts (2 tests) 53ms
+ ✓ utils/projects/__tests__/taskRootPresentation.spec.ts (15 tests) 4ms
+ ✓ stores/__tests__/projectsPanelStore.spec.ts (6 tests) 18ms
+ ✓ components/projects/__tests__/ProjectTaskDetail.taskReference.spec.ts (1 test) 25ms
+ ✓ components/projects/__tests__/ProjectsList.spec.ts (6 tests) 53ms
+ ✓ utils/projects/__tests__/taskDependencies.spec.ts (5 tests) 3ms
+ ✓ composables/projects/__tests__/useTaskRootNavigationDisclosure.spec.ts (1 test) 4ms
+ ✓ components/projects/__tests__/TaskDescriptionComposer.spec.ts (2 tests) 20ms
+ ✓ composables/projects/__tests__/useProjectTaskPage.spec.ts (5 tests) 10ms
+ ✓ utils/projects/__tests__/taskParts.spec.ts (4 tests) 2ms
+ ✓ utils/projects/__tests__/taskStatusPresentation.spec.ts (4 tests) 3ms
+ ✓ utils/projects/__tests__/pathBreakSegments.spec.ts (2 tests) 2ms
+ ✓ composables/projects/__tests__/useProjectNotice.spec.ts (2 tests) 8ms
+ Test Files  35 passed (35)
+      Tests  284 passed (284)
+   Start at  16:23:13
+   Duration  42.33s (transform 5.43s, setup 57.05s, collect 4.25s, tests 11.40s, environment 4.70s, prepare 2.89s)
+exit 0

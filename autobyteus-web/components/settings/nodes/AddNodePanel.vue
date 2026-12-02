@@ -1,6 +1,9 @@
 <template>
-  <form class="anp-form border-y border-slate-200 bg-slate-50 px-5 py-3.5" data-testid="add-node-panel" @submit.prevent="submit">
-    <div class="anp-grid" data-testid="add-node-grid">
+  <!-- extensions-ui-516 (founder 2026-11-25), autobyteus-661 REQ-021: one form; the access code is a field of it, not a second
+       mode. Pasting a code fills in the address; without a code the node is listed and asks for one ("Needs connecting"). -->
+  <form class="border-y border-slate-200 bg-slate-50 px-5 pb-4 pt-3.5" data-testid="add-node-panel" @submit.prevent="submit">
+    <h4 class="mb-2.5 text-sm font-semibold text-slate-900">{{ network.joined ? t('nodes.sections.addTitle') : t('nodes.sections.addTitlePlain') }}</h4>
+    <div class="anp-grid gap-3" data-testid="add-node-grid">
       <div class="anp-address">
         <input
           v-model="draft.address"
@@ -10,37 +13,47 @@
           :placeholder="t(k('add.addressPlaceholder'))"
           :aria-label="t(k('add.address'))"
           :aria-invalid="Boolean(errors.address)"
+          :disabled="busy"
           data-testid="add-node-address"
         >
         <p v-if="errors.address" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="add-node-address-error">{{ errors.address }}</p>
       </div>
-      <div class="anp-name">
+      <div>
         <input
           v-model="draft.name"
           type="text"
           class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           :class="errors.name ? 'border-red-300' : ''"
-          :placeholder="t(k('add.namePlaceholder'))"
+          :placeholder="codeRead ? t('nodes.nodeCode.namePlaceholderWithCode') : t(k('add.namePlaceholder'))"
           :aria-label="t(k('add.name'))"
           :aria-invalid="Boolean(errors.name)"
+          :disabled="busy"
           data-testid="add-node-name"
         >
         <p v-if="errors.name" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="add-node-name-error">{{ errors.name }}</p>
       </div>
-      <NodeCollaborationSwitch
-        class="anp-collab"
-        tall
-        :model-value="draft.collaborate"
-        :label="t(k('add.collaborate'))"
-        :hint="t(k('add.collaborate'))"
-        :title="`${t(k('add.collaborate'))}. ${t(k('add.collaborateHint'))}`"
-        test-id="add-node-collaborate"
-        @toggle="draft.collaborate = !draft.collaborate"
-      />
+      <div>
+        <input
+          v-model="draft.code"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 shadow-sm transition placeholder:font-sans placeholder:text-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          :class="codeError ? 'border-red-300' : ''"
+          :placeholder="t('nodes.nodeCode.fieldPlaceholder')"
+          :aria-label="t('nodes.nodeCode.label')"
+          :aria-invalid="Boolean(codeError)"
+          :disabled="busy"
+          data-testid="add-node-code"
+          @input="onCode"
+        >
+        <p v-if="codeError" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="add-node-code-error">{{ codeError }}</p>
+        <p v-else-if="codeRead && !codeStep && !needsJoin" class="mt-1.5 text-xs text-emerald-700" data-testid="add-node-code-read">{{ t('nodes.nodeCode.readOk', { address: codeRead.address }) }}</p>
+      </div>
       <button
         type="submit"
-        class="anp-submit inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:opacity-50"
-        :disabled="busy"
+        class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:opacity-50"
+        :disabled="busy || needsJoin"
         data-testid="add-node-submit"
       >
         <svg v-if="!busy" class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11" stroke-linecap="round" /></svg>
@@ -49,64 +62,100 @@
       </button>
     </div>
 
-    <p v-if="duplicate" class="mt-3 flex items-center gap-2 text-sm text-blue-700" role="status" data-testid="add-node-duplicate"><NodeNoticeIcon tone="info" />{{ t(k('add.duplicate'), { name: duplicate }) }}</p>
+    <!-- private-network-661 (REQ-010): this computer reaches a private address only through its own node's Private Network -->
+    <NodeJoinFirstNotice v-if="needsJoin && !codeError && codeRead" class="mt-3" :address="codeRead.address" />
+    <p v-else-if="codeStep" class="mt-2 flex items-center gap-2 text-sm text-slate-600" role="status" data-testid="add-node-code-step">
+      <span class="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ codeStep }}
+    </p>
+    <p v-else-if="duplicate" class="mt-3 flex items-center gap-2 text-sm text-blue-700" role="status" data-testid="add-node-duplicate"><NodeNoticeIcon tone="info" />{{ t(k('add.duplicate'), { name: duplicate }) }}</p>
+    <p v-else class="mt-2 text-xs leading-5 text-slate-500" data-testid="add-node-hint">{{ t('nodes.nodeCode.formHint') }}</p>
   </form>
 </template>
 
-<style scoped>
-/* The form wraps by its own width, not the window's (autobyteus-685 C-2, 654 FU-005), as the node rows do by the Nodes
-   card's: below 48rem the address and the name each take the whole width, then the switch and Add node share a line;
-   from 48rem one line (address 2 : name 1, then the switch and the button). 48rem keeps both inputs readable with the
-   widest labels, Chinese at Extra Large (the measured widths are in the ticket's evidence, NP-C2). */
-.anp-form { container-type: inline-size; }
-.anp-grid { display: grid; gap: 0.75rem; align-items: center;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'address address' 'name name' 'collab submit'; }
-.anp-address { grid-area: address; }
-.anp-name { grid-area: name; }
-.anp-collab { grid-area: collab; justify-self: start; }
-.anp-submit { grid-area: submit; justify-self: end; }
-@container (min-width: 48rem) {
-  .anp-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto; grid-template-areas: 'address name collab submit'; align-items: start; }
-  .anp-collab, .anp-submit { justify-self: stretch; }
-}
-</style>
-
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import NodeCollaborationSwitch from '~/components/settings/nodes/NodeCollaborationSwitch.vue'
+import { computed, reactive, ref } from 'vue'
 import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { useNodeChangeDialogStore } from '~/stores/nodeChangeDialogStore'
-import { useNodeListStore } from '~/stores/nodeListStore'
+import { isValidNodeName, useNodeListStore } from '~/stores/nodeListStore'
 import { NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
+import NodeJoinFirstNotice from '~/components/settings/nodes/NodeJoinFirstNotice.vue'
+import { useAddWithAccessCode } from '~/composables/useAddWithAccessCode'
+import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
+import { looksLikeAccessCode, readAccessCode } from '~/utils/accessCode'
 
-/** The always-open add form (UIS-003): Address, Name, the collaboration switch (on by default), Add node. */
+/**
+ * The always-open add form (UIS-003; extensions-ui-516, founder 2026-11-25): Address, Name, Access code, Add node in one form
+ * (no "Pair with it": the row's Pair is the only pairing control, DEC-015). An access code (pairing-contract §6) fills in
+ * the address; its setup code is exchanged for this app's owner credential, so the node is added under this AutoByteus's
+ * control (`useAddWithAccessCode`). Without a code the node is listed and its row asks for one ("Needs connecting").
+ */
 const { t } = useLocalization()
 const k = (key: string): string => `${NODES_PAGE_KEY}${key}`
 const store = useNodeListStore()
-const dialog = useNodeChangeDialogStore()
+/** "Add a node that isn't found" while a private network finds nodes; plain "Add a node" without one. */
+const network = usePrivateNetworkNodesStore()
 
-const draft = reactive({ address: '', name: '', collaborate: true })
+const draft = reactive({ address: '', name: '', code: '' })
 const errors = reactive({ address: '', name: '' })
 const duplicate = ref('')
 const busy = ref(false)
+const codeError = ref('')
+const codeStep = ref('')
+const codeRead = computed(() => {
+  const reading = draft.code.trim() ? readAccessCode(draft.code) : null
+  return reading?.ok ? reading.fields : null
+})
+/** The code carries a private-network address, and this computer's node is not on the private network (REQ-010, G1). */
+const needsJoin = computed(() => network.needsJoinFor(codeRead.value?.address))
+
+/** Pasting a code fills in the address it names; a text that is not a code says so at once. */
+const onCode = (): void => {
+  codeError.value = ''
+  if (!draft.code.trim()) return
+  const code = codeRead.value
+  if (!code || !looksLikeAccessCode(draft.code)) { codeError.value = t('nodes.nodeCode.errorNotCode'); return }
+  draft.address = code.address
+}
+
+const reset = (): void => { draft.address = ''; draft.name = ''; draft.code = '' }
+
+const adder = useAddWithAccessCode()
+const addWithCode = async (): Promise<void> => {
+  busy.value = true
+  try {
+    const result = await adder.add(draft.code, { name: draft.name, typedAddress: draft.address, onStep: (step) => { codeStep.value = step } })
+    if (!result.ok) {
+      if (result.field === 'duplicate') duplicate.value = result.existing
+      else if (result.field === 'address') errors.address = result.message
+      else codeError.value = result.message
+      return
+    }
+    // The node is listed under control, not paired: its row's Pair is the only pairing control (DEC-015).
+    reset()
+  } catch (cause) {
+    codeError.value = cause instanceof Error ? cause.message : String(cause)
+  } finally {
+    codeStep.value = ''
+    busy.value = false
+  }
+}
 
 const submit = async (): Promise<void> => {
   if (busy.value) return
   errors.address = ''
   errors.name = ''
+  codeError.value = ''
   duplicate.value = ''
+  if (draft.code.trim()) {
+    if (draft.name.trim() && !isValidNodeName(draft.name)) { errors.name = t(k('add.errorName')); return }
+    await addWithCode(); return
+  }
   busy.value = true
   try {
-    const result = await store.addNode({ address: draft.address, name: draft.name, collaborate: draft.collaborate })
+    const result = await store.addNode({ address: draft.address, name: draft.name, collaborate: false })
     if (result.ok) {
       // Success is silent: the row appears and is highlighted; the form is ready for the next node.
-      draft.address = ''
-      draft.name = ''
-      draft.collaborate = true
-      // Reachable with the switch on: the one confirmation opens; nothing changes on any node before it (REQ-704).
-      if (result.confirm) void dialog.request('connect', result.key)
+      reset()
     } else if (result.error === 'invalid') {
       if (result.address) errors.address = t(k('add.errorAddress'))
       if (result.name) errors.name = t(k('add.errorName'))
@@ -118,3 +167,19 @@ const submit = async (): Promise<void> => {
   }
 }
 </script>
+
+<style scoped>
+/* autobyteus-661 F-PC-01: the add band follows the Controlled nodes card's width, not the window's (autobyteus-685 C-2):
+   one column below 36rem of the card; from 36rem the address takes the whole line (its example address needs it), the
+   name and the access code share the next; from 56rem one line, the address the widest. Each input shows its whole
+   placeholder wherever the band has more than one column (remote-nodes-page probe MN-C2). */
+.anp-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 36rem) {
+  .anp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .anp-address { grid-column: span 2 / span 2; }
+}
+@container (min-width: 56rem) {
+  .anp-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: start; }
+  .anp-address { grid-column: span 1 / span 1; }
+}
+</style>

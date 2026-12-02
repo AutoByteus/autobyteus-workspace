@@ -1,0 +1,15 @@
+# cd autobyteus-server-ts && vitest run tests/unit/api/rest/application-pages.test.ts tests/unit/api/security tests/unit/remote-access/redact-sensitive-url.test.ts tests/unit/api/rest/application-backends-prefix.test.ts tests/architecture --testTimeout=60000 --no-watch
+# commit: 578523e59c (product code 8bc8a19c1f) + the new durable tests; Linux aarch64 container, Node v22.23.5, root; 2026-12-01T23:05:33Z; case API-02
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+Database reset successful
+The following migration(s) have been applied:
+migrations/
+(node:9639) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ Test Files  18 passed (18)
+      Tests  92 passed (92)
+   Start at  22:53:57
+   Duration  65.05s (transform 7.19s, setup 600ms, import 11.44s, tests 49.64s, environment 1ms)

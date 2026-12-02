@@ -1,0 +1,12 @@
+G-01 untagged --version:
+exit=1 stdout=[] stderr=[autobyteus-network: 2026/11/30 06:33:43 this build could upload logs to Tailscale; build with -tags ts_omit_logtail]
+G-02 untagged, no flags:
+exit=1 stdout=[] stderr=[autobyteus-network: 2026/11/30 06:33:43 this build could upload logs to Tailscale; build with -tags ts_omit_logtail]
+G-03 untagged, every flag (a control that would answer):
+exit=1 stdout=[] stderr=[autobyteus-network: 2026/11/30 06:33:43 this build could upload logs to Tailscale; build with -tags ts_omit_logtail]
+G-03b the state folder was not made: absent
+G-04 tagged --version:
+exit=0 stdout=[dev] stderr=[]
+G-05 tagged, no flags (exit 2 as before):
+exit=2 stdout=[] stderr=[autobyteus-network: 2026/11/30 06:33:44 --state-dir, --hostname and --caller-socket are needed]
+G-06 go version -m tags: tagged=1 plain=0

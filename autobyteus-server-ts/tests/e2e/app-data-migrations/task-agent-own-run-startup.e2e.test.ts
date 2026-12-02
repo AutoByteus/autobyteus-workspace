@@ -79,8 +79,7 @@ const until = async (check: () => Promise<boolean> | boolean, label: string, tim
 const studio = async (root: string) => {
   await fs.access(path.resolve("dist/app.js"));
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`,
-    ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills", AGY_FAKE_EXTRA_MODELS: ALT });
+  Object.assign(env, { HOME: path.join(root, "home"),     ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills", AGY_FAKE_EXTRA_MODELS: ALT });
   const child = spawn(process.execPath, [path.resolve("dist/app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"], { env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
   children.push(child);
   const index = logs.push("") - 1;
@@ -134,7 +133,7 @@ const faithfulRoot = async () => {
   // Ours and every migration registered after it never ran there (TESTING.md, autobyteus-619). The hand-kept list this
   // replaced had missed seven of them, which then counted as done on data that predates them (autobyteus-546 A10).
   await faithfulUpgradeLedger({
-    databaseFile: path.join(root, "db", "production.db"),
+    databaseFile: path.join(root, "db", "test.db"),
     firstStart: async () => {
       const fresh = await studio(root);
       startTimes.fresh = Date.now() - freshStart;

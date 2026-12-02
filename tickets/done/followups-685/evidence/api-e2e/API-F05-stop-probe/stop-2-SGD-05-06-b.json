@@ -1,0 +1,56 @@
+{
+ "SGD-05": {
+  "result": "Pass",
+  "b": {
+   "sequence": {
+    "ok": true,
+    "why": null,
+    "stoppingAt": 43,
+    "offeredAt": 1077
+   },
+   "dropAt": 57,
+   "button": [
+    [
+     43,
+     "Stopping\u2026",
+     true,
+     false
+    ],
+    [
+     1077,
+     "Stop generation",
+     false,
+     true
+    ]
+   ],
+   "stillRunning": true
+  }
+ },
+ "SGD-06": {
+  "result": "Pass",
+  "b": {
+   "sequence": {
+    "ok": true,
+    "why": null,
+    "stoppingAt": 44,
+    "offeredAt": 755
+   },
+   "dropAt": 74,
+   "button": [
+    [
+     44,
+     "Stopping\u2026",
+     true,
+     false
+    ],
+    [
+     755,
+     "Stop generation",
+     false,
+     true
+    ]
+   ],
+   "stillRunning": true
+  }
+ }
+}

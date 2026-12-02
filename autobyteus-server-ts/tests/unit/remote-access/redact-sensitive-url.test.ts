@@ -31,4 +31,15 @@ describe("redactSensitiveUrl", () => {
       "/rest/remote-access/settings?credential=%5BREDACTED%5D&status=check",
     );
   });
+
+  it("redacts the page token of an application page path, with or without a query", () => {
+    const token = "Xc1dummyPageToken0123456789abcdefghijklmnop";
+    expect(redactSensitiveUrl(`/rest/application-pages/pkg%3Aapp/${token}/backend/graphql`)).toBe(
+      "/rest/application-pages/pkg%3Aapp/[REDACTED]/backend/graphql",
+    );
+    expect(redactSensitiveUrl(`/ws/application-pages/app/${token}/backend/notifications?access_token=secret`)).toBe(
+      "/ws/application-pages/app/[REDACTED]/backend/notifications?access_token=%5BREDACTED%5D",
+    );
+    expect(redactSensitiveUrl(`http://127.0.0.1:8000/rest/application-pages/app/${token}/assets/ui/index.html?x=1`)).not.toContain(token);
+  });
 });

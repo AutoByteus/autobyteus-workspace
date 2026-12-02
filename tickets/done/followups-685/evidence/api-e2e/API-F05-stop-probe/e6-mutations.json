@@ -1,0 +1,101 @@
+[
+ {
+  "run": 1,
+  "id": "SGD-05",
+  "real": true,
+  "offeredEarly": false,
+  "sendBetween": false,
+  "neverStopping": false,
+  "noDrop": false,
+  "why": {
+   "offeredEarly": "Stop was offered again at 1104 ms, before the drop at 1105 ms",
+   "sendBetween": "between \"Stopping…\" and Stop offered again the button showed [55,\"Send message\",false,true]",
+   "neverStopping": "never \"Stopping…\" (busy, disabled) after the press",
+   "noDrop": "the connection never dropped"
+  }
+ },
+ {
+  "run": 1,
+  "id": "SGD-06",
+  "real": true,
+  "offeredEarly": false,
+  "sendBetween": false,
+  "neverStopping": false,
+  "noDrop": false,
+  "why": {
+   "offeredEarly": "Stop was offered again at 1091 ms, before the drop at 1092 ms",
+   "sendBetween": "between \"Stopping…\" and Stop offered again the button showed [57,\"Send message\",false,true]",
+   "neverStopping": "never \"Stopping…\" (busy, disabled) after the press",
+   "noDrop": "the connection never dropped"
+  }
+ },
+ {
+  "run": 2,
+  "id": "SGD-05",
+  "real": true,
+  "offeredEarly": false,
+  "sendBetween": false,
+  "neverStopping": false,
+  "noDrop": false,
+  "why": {
+   "offeredEarly": "Stop was offered again at 1077 ms, before the drop at 1078 ms",
+   "sendBetween": "between \"Stopping…\" and Stop offered again the button showed [48,\"Send message\",false,true]",
+   "neverStopping": "never \"Stopping…\" (busy, disabled) after the press",
+   "noDrop": "the connection never dropped"
+  }
+ },
+ {
+  "run": 2,
+  "id": "SGD-06",
+  "real": true,
+  "offeredEarly": false,
+  "sendBetween": false,
+  "neverStopping": false,
+  "noDrop": false,
+  "why": {
+   "offeredEarly": "Stop was offered again at 755 ms, before the drop at 756 ms",
+   "sendBetween": "between \"Stopping…\" and Stop offered again the button showed [49,\"Send message\",false,true]",
+   "neverStopping": "never \"Stopping…\" (busy, disabled) after the press",
+   "noDrop": "the connection never dropped"
+  }
+ },
+ {
+  "run": 3,
+  "id": "SGD-05",
+  "real": true,
+  "offeredEarly": false,
+  "sendBetween": false,
+  "neverStopping": false,
+  "noDrop": false,
+  "why": {
+   "offeredEarly": "Stop was offered again at 1081 ms, before the drop at 1082 ms",
+   "sendBetween": "between \"Stopping…\" and Stop offered again the button showed [45,\"Send message\",false,true]",
+   "neverStopping": "never \"Stopping…\" (busy, disabled) after the press",
+   "noDrop": "the connection never dropped"
+  }
+ },
+ {
+  "run": 3,
+  "id": "SGD-06",
+  "real": true,
+  "offeredEarly": false,
+  "sendBetween": false,
+  "neverStopping": false,
+  "noDrop": false,
+  "why": {
+   "offeredEarly": "Stop was offered again at 1073 ms, before the drop at 1074 ms",
+   "sendBetween": "between \"Stopping…\" and Stop offered again the button showed [46,\"Send message\",false,true]",
+   "neverStopping": "never \"Stopping…\" (busy, disabled) after the press",
+   "noDrop": "the connection never dropped"
+  }
+ },
+ {
+  "roundC_sgd06_b": {
+   "ok": true,
+   "why": null,
+   "stoppingAt": 45,
+   "offeredAt": 263
+  },
+  "note": "dropAt 31 ms taken from the same run's (a) drop; (b) did not record its own"
+ }
+]

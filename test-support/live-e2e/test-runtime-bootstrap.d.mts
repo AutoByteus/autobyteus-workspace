@@ -17,32 +17,35 @@ export type MaterializedTestRuntime = Readonly<{
 export const workspaceRoot: string;
 export const serverRoot: string;
 export const trackedTestEnvironmentPath: string;
-export const testDatabaseRoot: string;
 export const testRuntimeRoot: string;
 export const persistentTestRuntimeRoot: string;
 export const builtServerEntry: string;
 export const testVaultSettingName: 'AUTOBYTEUS_TEST_VAULT';
 export function parseTrackedTestEnvironmentSource(
   source: string,
-): Readonly<Record<'APP_ENV' | 'DB_TYPE' | 'DATABASE_URL' | 'AUTOBYTEUS_SERVER_HOST', string>>;
-export function resolveTestDatabaseLocation(databaseUrl: string): TestDatabaseLocation;
+): Readonly<Record<'APP_ENV' | 'AUTOBYTEUS_SERVER_HOST', string>>;
+/** A test runtime's database: always `<runtimeRoot>/db/test.db`, its data folder's own (autobyteus-623). */
+export function testRuntimeDatabase(runtimeRoot: string): TestDatabaseLocation;
 export function readTrackedTestEnvironment(): Readonly<{
   bytes: Buffer;
-  values: Readonly<Record<'APP_ENV' | 'DB_TYPE' | 'DATABASE_URL' | 'AUTOBYTEUS_SERVER_HOST', string>>;
-  database: TestDatabaseLocation;
+  values: Readonly<Record<'APP_ENV' | 'AUTOBYTEUS_SERVER_HOST', string>>;
 }>;
 export function materializeTestRuntime(options?: {
   runtimeRoot?: string;
-  databaseUrlOverride?: string;
   serverUrlOverride?: string;
 }): MaterializedTestRuntime;
 export function createSanitizedTestEnvironment(
   extra?: Record<string, string | undefined>,
 ): NodeJS.ProcessEnv;
 export function reserveLoopbackPort(): Promise<number>;
+/** The account's home from the OS account record (not `HOME`); `HOME`'s folder when the OS has no record. */
+export function resolveAccountHome(): string;
+/** Throws `TEST_SERVER_LIVE_DATA_REFUSED` when a path is inside `<account home>/.autobyteus`. */
+export function assertOutsideAccountDataFolder(paths: ReadonlyArray<string | undefined>, options?: { accountHome?: string }): void;
 export function startBuiltTestServer(options?: {
   runtimeRoot?: string;
-  databaseUrlOverride?: string;
+  /** Tests of the refusal only: the account home to protect (default: the OS account record's). */
+  accountHome?: string;
   port?: number;
   timeoutMs?: number;
   environment?: Record<string, string | undefined>;
@@ -62,7 +65,5 @@ export function executeGraphql<T>(
   query: string,
   variables?: Record<string, unknown>,
 ): Promise<T>;
-export function removeOwnedTestRuntime(
-  runtimeRoot: string,
-  database: TestDatabaseLocation,
-): Promise<void>;
+/** Removes a test runtime and its database with it. */
+export function removeOwnedTestRuntime(runtimeRoot: string): Promise<void>;

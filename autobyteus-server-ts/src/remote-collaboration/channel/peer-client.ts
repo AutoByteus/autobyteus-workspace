@@ -56,13 +56,9 @@ import {
 import { availableCollaboratorEntry, type AvailableCollaboratorEntry } from "../../agent-collaboration/collaborators/available-collaborator-entry.js";
 import type { PeerIdentityProbe } from "../settings/peer-directory.js";
 import { transportFailureReason, type TransportFailureReason } from "./transport-failure-reason.js";
-import { peerRequestTarget, signPeerRequest } from "./peer-request-signature.js";
-import type {
-  PeerPairingExchangeAnswer,
-  PeerPairingExchangeRequest,
-  PeerPairingExchangeTransport,
-} from "../settings/peer-pairing-service.js";
-import { REMOTE_PEER_PAIRING_EXCHANGES_PATH } from "../domain/remote-requests.js";
+import type { PeerUnreachableReason, PrivateNetworkReachability } from "./private-network-reachability.js";
+import { fetchOptionsOf, type PeerConnector } from "./peer-connector.js";
+import type { PeerRequestSigner } from "./peer-request-signer.js";
 
 /** QR-102: a call to a peer answers or is refused within this bound, under the runtimes' tool-call timeouts (A-11). */
 export const PEER_REQUEST_TIMEOUT_MS = 20_000;
@@ -155,29 +151,30 @@ const PROBE_FAILURE_TEXT: Readonly<Record<TransportFailureReason, string>> = Obj
 });
 
 /**
- * Outbound transport to peer nodes (design § Contract Between Nodes). It applies this node's switch and the
- * peer registration, sends the envelope `{fromNodeId, toNodeId}` with a bounded timeout, refuses an answer
- * whose `nodeId` is not the pinned one (a different server behind the URL), and maps every failure to a
- * refusal the agent reads. It knows nothing about runs and never retries (QR-101). Every request to a peer is signed
- * with the pair's peer secret (node access model NA-9); the secret itself is never sent.
+ * Outbound transport to peer nodes (design § Contract Between Nodes). It applies the pairing (a node collaborates
+ * exactly with its peers, autobyteus-661 D-4), sends the envelope `{fromNodeId, toNodeId}` with a bounded timeout,
+ * refuses an answer whose `nodeId` is not the pinned one (a different server behind the address), and maps every
+ * failure to a refusal the agent reads. It knows nothing about runs and never retries (QR-101). Every request is
+ * signed with this node's key (`PeerRequestSigner`, contract §5) and reaches the peer by `PeerConnector`.
  */
-export class PeerClient implements RemoteRunChannel, PeerIdentityProbe, PeerPairingExchangeTransport {
+export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
   constructor(private readonly dependencies: Readonly<{
     peers: Readonly<{
       findByName(name: string): Promise<PeerNode | null>;
       findByNodeId(nodeId: string): Promise<PeerNode | null>;
-      peerSecret(nodeId: string): Promise<string | null>;
     }>;
-    capability: Readonly<{ isEnabled(): boolean }>;
+    signer: Pick<PeerRequestSigner, "headers">;
+    connector: Pick<PeerConnector, "target">;
     ownNodeId(): Promise<string>;
     timeoutMs?: number;
     fetch?: FetchLike;
     /** The WebSocket client of observation streams (the runtime's `WebSocket` by default). */
     openWebSocket?: OpenWebSocket;
+    /** autobyteus-661 REQ-017: tells a private-network peer that does not answer apart (possibly blocked, offline). */
+    reachability?: PrivateNetworkReachability;
   }>) {}
 
   async findPeer(name: string): Promise<PeerNodeRef | PeerRefusal> {
-    if (!this.dependencies.capability.isEnabled()) return refusal(REMOTE_REFUSAL.OFF, localRefusalText.off());
     const peer = await this.dependencies.peers.findByName(name);
     return peer
       ? Object.freeze({ nodeId: peer.nodeId, name: peer.name })
@@ -317,8 +314,9 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe, PeerPair
    */
   observeRun(nodeId: string, targetRoot: RemoteTargetRoot, observer: RemoteRunObserver): RemoteRunObservationStream {
     return openPeerRunObservation({
-      resolvePeer: async () => this.dependencies.capability.isEnabled() ? this.dependencies.peers.findByNodeId(nodeId) : null,
-      peerSecret: (peerNodeId) => this.dependencies.peers.peerSecret(peerNodeId),
+      resolvePeer: () => this.dependencies.peers.findByNodeId(nodeId),
+      signer: this.dependencies.signer,
+      connector: this.dependencies.connector,
       ownNodeId: this.dependencies.ownNodeId,
       path: REMOTE_RUN_OBSERVATIONS_PATH,
       targetRoot,
@@ -343,8 +341,9 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe, PeerPair
   /** autobyteus-461 SR-088: one agent's own numbered frames, on the observation route opened for the agent. */
   observeAgentStream(nodeId: string, targetRoot: RemoteTargetRoot, agentRunId: string, observer: RemoteAgentStreamObserver): RemoteRunObservationStream {
     return openPeerRunObservation({
-      resolvePeer: async () => this.dependencies.capability.isEnabled() ? this.dependencies.peers.findByNodeId(nodeId) : null,
-      peerSecret: (peerNodeId) => this.dependencies.peers.peerSecret(peerNodeId),
+      resolvePeer: () => this.dependencies.peers.findByNodeId(nodeId),
+      signer: this.dependencies.signer,
+      connector: this.dependencies.connector,
       ownNodeId: this.dependencies.ownNodeId,
       path: REMOTE_RUN_OBSERVATIONS_PATH,
       targetRoot,
@@ -359,27 +358,30 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe, PeerPair
    * `PeerIdentityProbe`: the node ID behind a URL, read from its public status route (DS-004). Only a
    * transport failure or a timeout is `PEER_UNREACHABLE`, with its classified `reason` (one-nodes-tab REQ-707); a
    * server that answered with anything but its identity (another status, a page that is not JSON, JSON without
-   * `nodeId`) is not an AutoByteus node (CR-002).
+   * `nodeId`) is not an AutoByteus node (CR-002). With `machine`, the address is on the private network and is asked
+   * through this node's network relay (`PeerConnector`), never directly.
    */
-  async fetchNodeId(baseUrl: string): Promise<string> {
+  async fetchNodeId(address: string, timeoutMs?: number, machine: string | null = null): Promise<string> {
     const unreachable = (error: unknown) => {
       const reason = transportFailureReason(error);
-      return new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `${baseUrl} could not be reached: ${PROBE_FAILURE_TEXT[reason]}.`,
-        { reason, address: baseUrl });
+      return new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `${address} could not be reached: ${PROBE_FAILURE_TEXT[reason]}.`,
+        { reason, address: address });
     };
-    const notAutobyteus = () => new RemoteCollaborationSettingsError("PEER_NOT_AUTOBYTEUS", `${baseUrl} is not an AutoByteus node.`);
-    const response = await this.fetchJson(`${baseUrl}/rest/remote-access/status`, { method: "GET" })
+    const notAutobyteus = () => new RemoteCollaborationSettingsError("PEER_NOT_AUTOBYTEUS", `${address} is not an AutoByteus node.`);
+    const target = await this.dependencies.connector.target({ address, machine }, "/rest/remote-access/status");
+    if (target.kind === "unavailable") throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `${address} could not be reached: ${target.detail}.`, { address });
+    const response = await this.fetchJson(target.url.toString(), { ...fetchOptionsOf(target), method: "GET" }, timeoutMs)
       .catch((error: unknown) => { throw unreachable(error); });
     if (await isNodeIdentityPendingAnswer(response)) {
-      throw new RemoteCollaborationSettingsError("NODE_IDENTITY_NOT_MIGRATED", `${baseUrl}: ${NODE_IDENTITY_NOT_MIGRATED_TEXT}`, { address: baseUrl });
+      throw new RemoteCollaborationSettingsError("NODE_IDENTITY_NOT_MIGRATED", `${address}: ${NODE_IDENTITY_NOT_MIGRATED_TEXT}`, { address: address });
     }
     if (response.status === 403) {
       // A node's Host gate refuses a name it does not serve (autobyteus-426 REQ-020); any other 403 is not a node's status.
       const refused = await response.json().catch(() => null) as { code?: unknown } | null;
       if (refused?.code === "REMOTE_ACCESS_HOST_REFUSED") {
-        const host = new URL(baseUrl).hostname;
+        const host = new URL(address).hostname;
         throw new RemoteCollaborationSettingsError("PEER_HOST_REFUSED",
-          `${baseUrl} refuses the name ${host}; add it to AUTOBYTEUS_ALLOWED_HOSTS on that node.`, { address: baseUrl, host });
+          `${address} refuses the name ${host}; add it to AUTOBYTEUS_ALLOWED_HOSTS on that node.`, { address: address, host });
       }
       throw notAutobyteus();
     }
@@ -397,28 +399,25 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe, PeerPair
   }
 
   /**
-   * `PeerPairingExchangeTransport`: calls the inviting node's pairing exchange at `baseUrl` (unsigned: the two nodes
-   * share no secret yet). A refusal becomes the settings error the Nodes page words.
+   * Who answers at a private address (contract §4): `POST /rest/remote/info` through this node's network relay. A node
+   * visible on the private network answers `{nodeId, name}`; anything else (not visible, not AutoByteus, nothing there,
+   * no answer within the bound) is `null`.
    */
-  async exchangePeerInvite(baseUrl: string, request: PeerPairingExchangeRequest): Promise<PeerPairingExchangeAnswer> {
-    let response: Awaited<ReturnType<PeerClient["fetchJson"]>>;
+  async fetchNodeInfo(address: string, machine: string, timeoutMs: number): Promise<Readonly<{ nodeId: string; name: string }> | null> {
+    const target = await this.dependencies.connector.target({ address, machine }, "/rest/remote/info");
+    if (target.kind === "unavailable") return null;
     try {
-      response = await this.fetchJson(`${baseUrl}${REMOTE_PEER_PAIRING_EXCHANGES_PATH}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(request),
-      }, PEER_START_REQUEST_TIMEOUT_MS);
-    } catch (error) {
-      const reason = transportFailureReason(error);
-      throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `${baseUrl} could not be reached: ${PROBE_FAILURE_TEXT[reason]}.`,
-        { reason, address: baseUrl });
+      const response = await this.fetchJson(target.url.toString(), {
+        ...fetchOptionsOf(target), method: "POST", headers: { "content-type": "application/json" }, body: "{}",
+      }, timeoutMs);
+      if (response.status !== 200) return null;
+      const answer = await response.json() as { nodeId?: unknown; name?: unknown } | null;
+      return typeof answer?.nodeId === "string" && /^srv_[A-Za-z0-9_-]{32,}$/.test(answer.nodeId)
+        && typeof answer.name === "string" && answer.name.trim() && answer.name.length <= 128
+        ? Object.freeze({ nodeId: answer.nodeId, name: answer.name.trim() }) : null;
+    } catch {
+      return null;
     }
-    const answer = await response.json().catch(() => null) as { nodeId?: unknown; peerSecret?: unknown; code?: unknown; message?: unknown } | null;
-    if (response.ok && typeof answer?.nodeId === "string" && typeof answer.peerSecret === "string" && answer.peerSecret) {
-      return Object.freeze({ nodeId: answer.nodeId, peerSecret: answer.peerSecret });
-    }
-    const message = typeof answer?.message === "string" ? answer.message : `The node at ${baseUrl} refused the pairing (HTTP ${response.status}).`;
-    throw new RemoteCollaborationSettingsError(answer?.code === "PEER_INVITE_INVALID" ? "PEER_INVITE_INVALID" : "PEER_PAIRING_REFUSED", message, { address: baseUrl });
   }
 
   private async call<TResult>(
@@ -429,12 +428,11 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe, PeerPair
     accepted: (answer: PeerAnswer, peer: PeerNode) => TResult | PeerRefusal,
     timeoutMs: number = this.dependencies.timeoutMs ?? PEER_REQUEST_TIMEOUT_MS,
   ): Promise<TResult | PeerRefusal> {
-    if (!this.dependencies.capability.isEnabled()) return refusal(REMOTE_REFUSAL.OFF, localRefusalText.off());
     const peer = await this.dependencies.peers.findByNodeId(nodeId);
     if (!peer) {
       return refusal(REMOTE_REFUSAL.PEER_NOT_REGISTERED, `The node of that run (${nodeId}) is no longer a registered peer of this node, so nothing was sent.`);
     }
-    const unreachable = (detail: string, reason?: TransportFailureReason) =>
+    const unreachable = (detail: string, reason?: PeerUnreachableReason) =>
       refusal(REMOTE_REFUSAL.PEER_UNREACHABLE, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_UNREACHABLE, detail), reason);
     let fromNodeId: string;
     try {
@@ -445,22 +443,23 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe, PeerPair
       }
       throw error;
     }
-    const secret = await this.dependencies.peers.peerSecret(peer.nodeId);
     const notPaired = () => refusal(REMOTE_REFUSAL.PEER_NOT_PAIRED, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_NOT_PAIRED, ""));
     const identityMismatch = () => refusal(REMOTE_REFUSAL.PEER_IDENTITY_MISMATCH, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_IDENTITY_MISMATCH, ""));
-    if (!secret) return notPaired();
+    if (!peer.paired) return notPaired();
     let answer: PeerAnswer;
     try {
       const envelope = { fromNodeId, toNodeId: peer.nodeId };
       const built = body(envelope);
       const requestBody = built instanceof RawPeerBody ? new Uint8Array(built.bytes) : JSON.stringify(built);
       const method = built instanceof RawPeerBody ? "PUT" : "POST";
-      const { url, pathWithQuery } = peerRequestTarget(peer.baseUrl, typeof path === "string" ? path : path(envelope));
-      const response = await this.fetchJson(url.toString(), {
+      const target = await this.dependencies.connector.target(peer, typeof path === "string" ? path : path(envelope));
+      if (target.kind === "unavailable") return unreachable(target.detail);
+      const response = await this.fetchJson(target.url.toString(), {
+        ...fetchOptionsOf(target),
         method,
         headers: {
           "content-type": built instanceof RawPeerBody ? "application/octet-stream" : "application/json",
-          ...signPeerRequest({ secret, method, pathWithQuery, fromNodeId, toNodeId: peer.nodeId,
+          ...await this.dependencies.signer.headers({ method, pathWithQuery: target.pathWithQuery, fromNodeId, toNodeId: peer.nodeId,
             body: built instanceof RawPeerBody ? built.bytes : requestBody as string }),
         },
         body: requestBody,
@@ -468,15 +467,17 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe, PeerPair
       if (await isNodeIdentityPendingAnswer(response)) {
         return refusal(REMOTE_REFUSAL.NODE_IDENTITY_NOT_MIGRATED, peerRefusalText(peer.name, REMOTE_REFUSAL.NODE_IDENTITY_NOT_MIGRATED, ""));
       }
-      // The gate there does not accept this node's signature: either the peer has no secret for this node (unpaired
+      // The gate there does not accept this node's signature: either the peer holds no key of this node (unpaired
       // there), or the address now reaches another node, whose gate refuses a request signed for the peer (NA-9).
       if (response.status === 401) return await this.answersAs(peer) ? notPaired() : identityMismatch();
       if (!response.ok) return unreachable(`it answered HTTP ${response.status}`);
       answer = await response.json() as PeerAnswer;
     } catch (error) {
-      const reason = transportFailureReason(error);
-      return unreachable(reason === "timeout" ? `it ${timeoutText}` : messageOf(error), reason);
+      const transport = transportFailureReason(error);
+      const explained = await this.dependencies.reachability?.explain(peer, transport);
+      return unreachable(explained?.detail ?? (transport === "timeout" ? `it ${timeoutText}` : messageOf(error)), explained?.reason ?? transport);
     }
+    this.dependencies.reachability?.reached(peer.nodeId);
     if (!answer || typeof answer !== "object" || answer.nodeId !== peer.nodeId) return identityMismatch();
     if (answer.accepted !== true) {
       const code = typeof answer.code === "string" ? answer.code : REMOTE_REFUSAL.BAD_REQUEST;
@@ -486,9 +487,13 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe, PeerPair
     return accepted(answer, peer);
   }
 
-  /** Whether the peer's address still answers with the peer's node ID (its exempt status route). */
+  /**
+   * Whether the peer's address still answers with the peer's node ID (its exempt status route). A peer on the private
+   * network is reached by its machine, so it is taken as itself.
+   */
   private async answersAs(peer: PeerNode): Promise<boolean> {
-    return this.fetchNodeId(peer.baseUrl).then((nodeId) => nodeId === peer.nodeId, () => true);
+    if (peer.machine !== null) return true;
+    return this.fetchNodeId(peer.address).then((nodeId) => nodeId === peer.nodeId, () => true);
   }
 
   private fetchJson(url: string, init: RequestInit, timeoutMs: number = this.dependencies.timeoutMs ?? PEER_REQUEST_TIMEOUT_MS) {
@@ -516,5 +521,5 @@ const refusalRoutingOf = (answer: PeerAnswer): PeerRefusalRouting => {
   return { ...(modelRouting ? { modelRouting } : {}), ...(nonEmpty(answer.agentName) ? { agentName: answer.agentName } : {}) };
 };
 
-const refusal = (code: string, message: string, reason?: TransportFailureReason): PeerRefusal =>
+const refusal = (code: string, message: string, reason?: PeerUnreachableReason): PeerRefusal =>
   Object.freeze({ accepted: false as const, code, message, ...(reason ? { reason } : {}) });

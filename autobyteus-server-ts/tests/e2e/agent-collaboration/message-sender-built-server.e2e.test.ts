@@ -134,13 +134,13 @@ class Node {
   constructor(readonly label: string, base: string, private readonly lm: FakeModel) { this.root = path.join(base, label); }
   get memory() { return path.join(this.root, "memory"); }
   get url() { return `http://127.0.0.1:${this.port}`; }
-  get database() { return path.join(this.root, "db", "production.db"); }
+  get database() { return path.join(this.root, "db", "test.db"); }
   async start(): Promise<void> {
     if (!this.port) this.port = await freePort();
     await fs.mkdir(path.join(this.root, "home"), { recursive: true });
     await fs.writeFile(path.join(this.root, ".env"), `APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=${this.url}\n`);
     const env = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-    Object.assign(env, { HOME: path.join(this.root, "home"), DATABASE_URL: `file:${this.database}`, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: this.lm.origin,
+    Object.assign(env, { HOME: path.join(this.root, "home"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: this.lm.origin,
       ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills" });
     this.logs = "";
     this.child = spawn(process.execPath, [path.resolve("dist/app.js"), "--data-dir", this.root, "--host", "127.0.0.1", "--port", String(this.port)],
@@ -300,9 +300,9 @@ describe.runIf(ENABLED)("who wrote each message, on built nodes (autobyteus-677)
 
   it("MS-E2E-003: alpha delegates to an agent and a Team on beta (their packets: New task notices); alpha's owner's message into each names alpha on beta, live and read back; the model still reads the heading", async () => {
     await beta.start();
-    for (const node of [alpha, beta]) await node.gql("mutation { setRemoteCollaborationEnabled(enabled: true) { enabled } }");
-    const paired = await pairNodes({ inviter: (query, variables) => beta.gql(query, variables), accepter: (query, variables) => alpha.gql(query, variables),
-      inviterName: "beta", accepterName: "alpha" });
+    // autobyteus-661: own nodes pair with one grant (beta grants, alpha pairs); no collaboration switch, no invite.
+    const paired = await pairNodes({ granter: { gql: (query, variables) => beta.gql(query, variables), address: beta.url },
+      asker: { gql: (query, variables) => alpha.gql(query, variables), address: alpha.url }, granterName: "beta", askerName: "alpha" });
     const betaNodeId = paired.nodeId as string;
     const suffix = randomUUID().slice(0, 6);
     const agentName = `MS Beta Agent ${suffix}`;

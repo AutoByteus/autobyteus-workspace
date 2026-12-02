@@ -1,0 +1,21 @@
+installed package has the Off wording: 1 file(s)
+== Off (plain):
+     "id": "private-network",
+     "enabled": false,
+     "ready": false,
+     "message": "Private Network is installed but turned off on this node."
+    }
+== after a stop during start: programs running: 0
+     "id": "private-network",
+     "state": "installed",
+     "enabled": false,
+     "ready": false,
+     "message": "Private Network is installed but turned off on this node."
+    }
+== log:
+2026-11-30T14:09:23.584Z turned on
+2026-11-30T14:09:23.584Z start: starting
+2026-11-30T14:09:26.612Z program dev started
+2026-11-30T14:09:26.612Z start: started
+2026-11-30T14:09:26.970Z turned off
+2026-11-30T14:09:26.970Z program stopped

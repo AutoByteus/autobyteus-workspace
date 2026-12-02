@@ -1,4 +1,5 @@
 import { createCredentialProxyHost, type CredentialProxyHost } from "../credential-proxy/credential-proxy-host.js";
+import type { ListenAddress } from "../server-addressing/listen-address.js";
 import { composeRemoteFiles } from "./remote-files-composition.js";
 import type { ReceivedFilesPlacement } from "../agent-collaboration/execution/remote/transferred-files.js";
 import type { StoredModelOfferCheck } from "../llm-management/services/run-model-selection-service.js";
@@ -95,11 +96,10 @@ import { composeUpdateNotifications, type UpdateNotifications } from "./update-n
 import { composeAgentRuntimeStatus, type AgentRuntimeStatusHandle } from "./agent-runtime-status-composition.js";
 import { composeModelRouting } from "./model-routing-composition.js";
 import { composeRunEvents } from "./run-events-composition.js";
-import { composeExtensions } from "./extensions-composition.js";
+import { composeNodeExtensions } from "./extensions-composition.js";
+import { composePrivateNetwork, type PrivateNetwork } from "./private-network-composition.js";
 import type { ExtensionManager } from "../extensions/services/extension-manager.js";
-import { readExtensionCatalogSource } from "../extensions/catalog/extension-catalog-source.js";
-import { thisPlatform } from "../extensions/domain/extension-description.js";
-import { isDesktopEmbeddedNode } from "../config/desktop-embedded-node.js";
+import { ApplicationPageTokens } from "../application-platform/page-access/application-page-tokens.js";
 
 export type StudioServer = Readonly<{
   fastify: FastifyInstance;
@@ -167,6 +167,7 @@ const createStudioApplicationServices = (input: {
 export const buildStudioServer = async (input: {
   appConfig: AppConfig;
   loggingConfig: LoggingConfig;
+  listen?: ListenAddress; // autobyteus-661: `--host`/`--port`; access codes offer only an address listened on
   onCleanupOwnershipTransferred?: (close: () => Promise<void>) => void;
 }): Promise<StudioServer> => {
   const nativeShutdown = new NativeCommandShutdown();
@@ -208,11 +209,13 @@ export const buildStudioServer = async (input: {
   let releaseRunEvents: (() => void) | null = null;
   let episodicCatalog: EpisodicCatalog | null = null;
   let extensions: ExtensionManager | null = null;
+  let privateNetwork: PrivateNetwork | null = null;
   let processResourcesClosed = false;
   const closeProcessResources = async (): Promise<void> => {
     if (processResourcesClosed) return;
     processResourcesClosed = true;
     await extensions?.stopAll();
+    await privateNetwork?.close();
     await episodicCatalog?.stop();
     if (episodicCatalog) releaseProcessEpisodicCatalog(episodicCatalog);
     await nodeAccess?.close();
@@ -360,7 +363,7 @@ export const buildStudioServer = async (input: {
       console.warn(`Received files were not swept at startup: ${error instanceof Error ? error.message : String(error)}`));
     currentEpisodicCatalog.start({ taskTitles: currentCollaboration.tasks });
     // autobyteus-437: the node access gate (every request needs a credential) and its credential services.
-    const currentNodeAccess = nodeAccess = await startNodeAccess({ appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services });
+    const currentNodeAccess = nodeAccess = await startNodeAccess({ appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen });
     const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
       orgHistory: generalProcessRunSupervisor.agentOrgRunHistoryCatalogService, reminders: restartReminders,
       running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()) });
@@ -420,10 +423,7 @@ export const buildStudioServer = async (input: {
       agentDefinitions: hostDefinitionServices.agentDefinitionService });
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
     updateNotifications = composeUpdateNotifications({ runtimes: agentRuntimeStatus.service });
-    const nodeExtensions = extensions = composeExtensions({
-      dataDir: input.appConfig.getAppDataDir(), platform: thisPlatform(), isDesktopNode: isDesktopEmbeddedNode(),
-      catalogSource: readExtensionCatalogSource(), fetch: globalThis.fetch,
-    });
+    const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir());
 
     const app = fastify({
       logger: getFastifyLoggerOptions(input.loggingConfig),
@@ -431,6 +431,8 @@ export const buildStudioServer = async (input: {
       routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH },
     });
     nativeShutdown.install(app);
+    privateNetwork = await composePrivateNetwork({ dataDir: input.appConfig.getAppDataDir(), httpServer: () => app.server, extensions: nodeExtensions,
+      remoteCollaboration: remoteCollaboration.services });
     app.addHook("onClose", async () => nativeShutdown.close(async () => {
       try {
         await currentApplicationRuntime.lifecycle.stop();
@@ -455,24 +457,23 @@ export const buildStudioServer = async (input: {
       await app.register(multipart);
       await registerNodeAccessPlugin(app, currentNodeAccess.gate);
       await registerMobileWebStaticRoutes(app);
+      const pageTokens = new ApplicationPageTokens(); // one per process: a restart makes new application page tokens
       await app.register(
         async (restApp) => registerRestRoutes(restApp, {
           lifecycleReadiness: currentApplicationRuntime.lifecycle,
           application: currentApplicationRuntime.rest,
           nodeAccess: currentNodeAccess, remoteCollaboration: remoteCollaboration.services,
           providerRelayPeerHandler: currentCredentialProxyHost.providerRelayPeerHandler,
-          extensions: nodeExtensions,
+          extensions: nodeExtensions, privateNetwork: privateNetwork ?? undefined, pageTokens,
         }),
         { prefix: "/rest" },
       );
       await registerWebsocketRoutes(app, {
-        lifecycleReadiness: currentApplicationRuntime.lifecycle,
-        application: currentApplicationRuntime.realtime,
+        lifecycleReadiness: currentApplicationRuntime.lifecycle, application: currentApplicationRuntime.realtime,
         agentOrgRunService: generalProcessRunSupervisor.agentOrgRunService,
         teamRunService: generalProcessRunSupervisor.teamRunService, standaloneRoots: generalProcessRunSupervisor.standaloneRootManager,
         agentPackageDefinitionChangeHub: agentPackageDefinitionFeed.hub,
-        views: currentCollaboration.views,
-        runStatus: currentCollaboration.runStatus,
+        views: currentCollaboration.views, runStatus: currentCollaboration.runStatus, pageTokens,
         remoteChannel: remoteCollaboration.services.client,
         agentStreamHandler: createAgentStreamHandler(generalProcessRunSupervisor.agentRunCommandCoordinator),
       });

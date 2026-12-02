@@ -1,0 +1,660 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/private/tmp/661-api/t6d/clone/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/architecture/agent-provider-composition-boundaries.test.ts (13 tests) 7493ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  421ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  2503ms
+     ✓ selects one host validator and propagates it to the two exact lifecycle roots  1934ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  1965ms
+ ✓ tests/unit/remote-collaboration/peer-pairing.test.ts (20 tests) 391ms
+ ✓ tests/unit/remote-collaboration/peer-client.test.ts (21 tests) 65ms
+ ✓ tests/unit/remote-collaboration/remote-delegation-receiver.test.ts (10 tests) 16ms
+ ✓ tests/unit/remote-collaboration/run-agent-access.test.ts (7 tests) 19ms
+ ✓ tests/architecture/server-package-contents.test.ts (5 tests) 6865ms
+stdout | tests/architecture/web-generated-graphql-current.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:35291) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/architecture/web-generated-graphql-current.test.ts (1 test) 4386ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  4257ms
+ ✓ tests/architecture/application-framework-boundaries.test.ts (20 tests) 4667ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  727ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  1930ms
+     ✓ accepts complete construction shapes and rejects every omission, null, undefined, and opaque spread  301ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  1066ms
+     ✓ guards the revised root-neutral Agent and flat-Team execution boundary  302ms
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:42141) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > refuses a file outside the workspace on a follow-up and messages from a run that is not linked (AC-107, AR-003); a saved Task goes to the remote run with node, its own context file with it (DEC-009, SR-011)
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-001: closing the Task on A stops the run on B and records it there; the closed Task still fences it on A
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stderr | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-004: B unreachable at the close: the notice stays owed; once B is back, the next send stops the run
+TASK_PEER_NOTICE_OWED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: false,
+  code: 'PEER_UNREACHABLE',
+  reason: 'Node "docker" could not be reached (fetch failed).'
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-004: B unreachable at the close: the notice stays owed; once B is back, the next send stops the run
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stderr | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-004's alternate: given a Task again before B is reachable, the owed notice is sent as open; B never stops the run
+TASK_PEER_NOTICE_OWED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: false,
+  code: 'PEER_UNREACHABLE',
+  reason: 'Node "docker" could not be reached (fetch failed).'
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-004's alternate: given a Task again before B is reachable, the owed notice is sent as open; B never stops the run
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped run: B lists it again, and it wakes with the work over the link
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped run: B lists it again, and it wakes with the work over the link
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > a reopen alone changes nothing on B; a message to the run is refused on A, as locally (AC-007)
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > AC-007: after the reopen, the assigner's run-ID message with node reopens A's entry, tells B open, then is delivered; the run wakes. Without node (autobyteus-587 RF-14) it is refused with the node to pass, before anything is reopened or sent
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > AC-007: after the reopen, the assigner's run-ID message with node reopens A's entry, tells B open, then is delivered; the run wakes. Without node (autobyteus-587 RF-14) it is refused with the node to pass, before anything is reopened or sent
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > another sender's message is refused CLOSED before anything is sent; the Task still DONE refuses the assigner too
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stderr | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > an owed "closed" (B unreachable at the close) never stops the run once the assigner continued it: open is sent instead
+TASK_PEER_NOTICE_OWED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: false,
+  code: 'PEER_UNREACHABLE',
+  reason: 'Node "docker" could not be reached (fetch failed).'
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > an owed "closed" (B unreachable at the close) never stops the run once the assigner continued it: open is sent instead
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > autobyteus-587 x 591 (SR-010 R1): the assigner continues a closed remote run with a file: the file first, then reopened and B told open, then delivered; a refusal after the upload delivers nothing (the bytes wait for the cleanup)
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > autobyteus-587 x 591 (SR-010 R1): the assigner continues a closed remote run with a file: the file first, then reopened and B told open, then delivered; a refusal after the upload delivers nothing (the bytes wait for the cleanup)
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > autobyteus-587 SR-010 R1 (CR-587-01): the assigner continues a closed remote run with a file it may not send: refused before anything changes; the Task's entry stays closed and B is told nothing
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > the same continuation with node: reopened, open confirmed, then sent to that node
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > the same continuation with node: reopened, open confirmed, then sent to that node
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node…',
+  open: true
+}
+
+ ✓ tests/unit/remote-collaboration/standalone-remote-delegation.test.ts (24 tests) 1103ms
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:43921) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-301: B creates the Team run with the back-link; A records the Team link; the work packet starts only the coordinator
+Platform detection: Windows=false
+App root directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+App data directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-301: B creates the Team run with the back-link; A records the Team link; the work packet starts only the coordinator
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-KaKG7h/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-KaKG7h/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-301: B creates the Team run with the back-link; A records the Team link; the work packet starts only the coordinator
+Created and registered workspace ID: agent_ws_90e464880afcf71ffe3c67f8fc896b61729d3ab20f9e20c843006577b2c55247
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-7nIXvC/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-7nIXvC/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator
+Created and registered workspace ID: agent_ws_1830caff0313f4a072e4242c8dd1333f03cf4fcb1add4b73b74f174d899a091c
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-7nIXvC/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-7nIXvC/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator
+Reusing registered workspace ID: agent_ws_1830caff0313f4a072e4242c8dd1333f03cf4fcb1add4b73b74f174d899a091c
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-012 (DEC-009): a saved Task with a context file to a new Team copy on B (task_id + node) lands with the coordinator; another saved Task with a file to the existing copy (node, SR-011) too
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-aqr9BD/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-aqr9BD/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-012 (DEC-009): a saved Task with a context file to a new Team copy on B (task_id + node) lands with the coordinator; another saved Task with a file to the existing copy (node, SR-011) too
+Created and registered workspace ID: agent_ws_a0cfab00b3f7c1bac06c3125d4e47acd493eaa69b993fa2026414f4feb37428d
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-012 (DEC-009): a saved Task with a context file to a new Team copy on B (task_id + node) lands with the coordinator; another saved Task with a file to the existing copy (node, SR-011) too
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node…',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-Qj2m2R/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-Qj2m2R/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused
+Created and registered workspace ID: agent_ws_aee7445741faca153ab9134852a0663b5b3b467645d34071d2cf3284799fa86a
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-Qj2m2R/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-Qj2m2R/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused
+Reusing registered workspace ID: agent_ws_aee7445741faca153ab9134852a0663b5b3b467645d34071d2cf3284799fa86a
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-305: closing the Task on A refuses messages to and from the remote Team at once, both ways
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-8XIS3R/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-8XIS3R/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-305: closing the Task on A refuses messages to and from the remote Team at once, both ways
+Created and registered workspace ID: agent_ws_4bf8f3b346162075efd95e523f8d7cf9b0d08e439db14c0d703ef8a86bebd53e
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-jLzEjE/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-jLzEjE/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator
+Created and registered workspace ID: agent_ws_9c2b4886f718166cf99a75bd0128e438eebdb9662992ae72ba1bae6b8219f2c5
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-jLzEjE/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-jLzEjE/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator
+Reusing registered workspace ID: agent_ws_9c2b4886f718166cf99a75bd0128e438eebdb9662992ae72ba1bae6b8219f2c5
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > N-303: an inactive Team root is checked against its stored links before a restore; an unlinked sender restores nothing
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-wK6PtZ/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-wK6PtZ/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > N-303: an inactive Team root is checked against its stored links before a restore; an unlinked sender restores nothing
+Created and registered workspace ID: agent_ws_a718fbde9d30a8986a4712ee9aee5682a1f5267452228c3eafab40e828156b00
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-IGKCCI/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-IGKCCI/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+Created and registered workspace ID: agent_ws_83c9a2593f648cbb0f0a3d5cb7d78e39f041e6228a856609446ac596f1aa2594
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-IGKCCI/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-IGKCCI/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+Reusing registered workspace ID: agent_ws_83c9a2593f648cbb0f0a3d5cb7d78e39f041e6228a856609446ac596f1aa2594
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-HeXhFH/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-HeXhFH/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+Created and registered workspace ID: agent_ws_f7c3a80d58971526682cf0b753d4955418dbeed697d5d85f9de0e5a3259f419e
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node…',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-HeXhFH/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-HeXhFH/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+Reusing registered workspace ID: agent_ws_f7c3a80d58971526682cf0b753d4955418dbeed697d5d85f9de0e5a3259f419e
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-tJMoLA/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-tJMoLA/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+Created and registered workspace ID: agent_ws_f58e44f9c59d0062ece2a1a4b78a332dc4b783b567ea85f97488079d3599732b
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node…',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-tJMoLA/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-tJMoLA/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+Reusing registered workspace ID: agent_ws_f58e44f9c59d0062ece2a1a4b78a332dc4b783b567ea85f97488079d3599732b
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > a follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-J4xleQ/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-J4xleQ/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > a follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+Created and registered workspace ID: agent_ws_1f0672ec0a01c3034f1be74f2b6ff3fce2e1960f2b712a4695447462490043c8
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > a follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node…',
+  open: false
+}
+
+stderr | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > a follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+TASK_PEER_NOTICE_OWED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node…',
+  open: true,
+  code: 'PEER_UNREACHABLE',
+  reason: 'Node "docker" could not be reached (fetch failed).'
+}
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > a follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node…',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > discovery, then delegation, in process (autobyteus-261 AC-402, AC-408) > A lists its peers, lists B's offer and delegates to the listed Team without being told its address
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-myKzEe/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-myKzEe/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > discovery, then delegation, in process (autobyteus-261 AC-402, AC-408) > A lists its peers, lists B's offer and delegates to the listed Team without being told its address
+Created and registered workspace ID: agent_ws_8396b4c66efc0d256d95ee06a58e17e57b04d6915c62a9da4a161dfceb95a549
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > all members quiet for the grace period: the root ends, keeping its package (no member interrupted)
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-KJfs3u/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-KJfs3u/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > all members quiet for the grace period: the root ends, keeping its package (no member interrupted)
+Created and registered workspace ID: agent_ws_dd0aaf2f7bcd0662a4b95dd24ac58c30ebb1cd5693112eb4241d955d192fda14
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > a member that is not quiet (waiting for tool approval, or a running background task) keeps the whole Team; its end re-arms
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-TraKeC/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-TraKeC/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > a member that is not quiet (waiting for tool approval, or a running background task) keeps the whole Team; its end re-arms
+Created and registered workspace ID: agent_ws_16047b8ae176c9045992810c7f8a029d958e991fa15099da99fd3e3e5195d164
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > a message during the grace period cancels it: the member runs, and the grace starts again when it is idle
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-NB6iPP/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-NB6iPP/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > a message during the grace period cancels it: the member runs, and the grace starts again when it is idle
+Created and registered workspace ID: agent_ws_8fd2c99299871c68778f4bb5829346cc0da802eca8e443f471247cb0e8fa1e9a
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > CR-461-061 (F-43, DTL-005): a member in error (the run's open work) does not keep the Team, as base's task Team; a local Team run (no back-link) has no idle shutdown at all
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-pm4Tf6/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-pm4Tf6/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > CR-461-061 (F-43, DTL-005): a member in error (the run's open work) does not keep the Team, as base's task Team; a local Team run (no back-link) has no idle shutdown at all
+Created and registered workspace ID: agent_ws_6960a922b5913d03e59bb718be6caaa532e732e4b5c0b6abcf463baae0a47347
+
+ ✓ tests/unit/remote-collaboration/team-remote-delegation.test.ts (16 tests) 1431ms
+ ✓ tests/architecture/tracked-imports.test.ts (2 tests) 3213ms
+     ✓ finds no tracked code importing an untracked file in this repository  2953ms
+(node:47097) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/node-access/node-access-model.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests) 2171ms
+     ✓ NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route  1516ms
+stdout | tests/unit/remote-collaboration/running-agents-messaging.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:51048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/running-agents-messaging.test.ts (8 tests) 389ms
+ ✓ tests/unit/remote-collaboration/peer-gateway.test.ts (15 tests) 17ms
+ ✓ tests/unit/remote-collaboration/remote-message-receiver.test.ts (16 tests) 19ms
+stdout | tests/unit/remote-collaboration/remote-messaging-owners.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:51833) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/remote-messaging-owners.test.ts (10 tests) 12ms
+ ✓ tests/unit/remote-collaboration/received-files.test.ts (12 tests) 623ms
+stdout | tests/unit/remote-collaboration/remote-run-view-provider.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:53434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/remote-run-view-provider.test.ts (5 tests) 12ms
+stdout | tests/unit/remote-collaboration/remote-team-run-starter.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:53694) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/remote-team-run-starter.test.ts (5 tests) 16ms
+stdout | tests/unit/remote-collaboration/peer-run-members.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:54267) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/peer-run-members.test.ts (4 tests) 110ms
+ ✓ tests/unit/remote-collaboration/peer-directory.test.ts (8 tests) 156ms
+ ✓ tests/unit/remote-collaboration/peer-connector.test.ts (3 tests) 92ms
+stdout | tests/unit/remote-collaboration/peer-run-views-client.test.ts > PeerClient run views (autobyteus-278) > N-401: an observation accepts frames only after the first frame names the pinned node; close() ends it silently
+An observation frame from node 'docker' was not readable; it was dropped.
+
+ ✓ tests/unit/remote-collaboration/peer-run-views-client.test.ts (5 tests) 105ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts (3 tests) 927ms
+     ✓ allows no import between production code and migration code, nor between migration folders  515ms
+     ✓ reaches every frozen file from a migration folder  404ms
+ ✓ tests/unit/remote-collaboration/remote-message-view-sequence.test.ts (2 tests) 20ms
+ ✓ tests/unit/remote-collaboration/closed-delegations.test.ts (9 tests) 311ms
+ ✓ tests/unit/remote-collaboration/peer-node-discovery.test.ts (8 tests) 166ms
+ ✓ tests/architecture/runtime-labels-source-check.test.ts (1 test) 808ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  807ms
+ ✓ tests/architecture/node-access-boundaries.test.ts (4 tests) 448ms
+     ✓ names every scenario of the contract's table (NAS-01…) in at least one test  315ms
+ ✓ tests/unit/node-access/owner-credential-service.test.ts (6 tests) 138ms
+ ✓ tests/unit/node-access/access-code.test.ts (6 tests) 72ms
+stdout | tests/unit/private-network/found-nodes.test.ts > FoundNodes over a network > AC-003 finds the other node through the relay and its caller socket while it is visible, and not after it turns Visible off
+Platform detection: Windows=false
+App root directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+App data directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+
+ ✓ tests/unit/private-network/found-nodes.test.ts (4 tests) 77ms
+stdout | tests/unit/private-network/node-info.test.ts > POST /rest/remote/info > is exempt (no credential: an asking node is no peer yet), and answers over each network by its own switch
+Platform detection: Windows=false
+App root directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+App data directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+
+stderr | tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > NAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/relay from 127.0.0.1
+
+stderr | tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > NAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/private-network/relay from 127.0.0.1
+
+ ✓ tests/unit/private-network/node-info.test.ts (6 tests) 72ms
+ ✓ tests/unit/remote-collaboration/peer-runs.test.ts (7 tests) 7ms
+stdout | tests/unit/remote-collaboration/node-identity-hold-back.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:57505) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/remote-collaboration/node-identity-hold-back.test.ts > this node's identity held back > the status route answers 503 with NODE_IDENTITY_NOT_MIGRATED and writes no identity
+Platform detection: Windows=false
+App root directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+App data directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+
+ ✓ tests/unit/remote-collaboration/node-identity-hold-back.test.ts (6 tests) 55ms
+ ✓ tests/architecture/user-file-replies.test.ts (3 tests) 73ms
+stdout | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Platform detection: Windows=false
+App root directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+App data directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > REQ-003 the private network's admission is its own: the TCP port from this computer is refused here, a handed-over connection is not
+Node request refused NODE_NETWORK_REFUSED /rest/remote/availability from 127.0.0.1
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > credentials still apply on the private network: an unsigned request to a peer route is refused
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/remote/availability from unknown
+
+ ✓ tests/unit/private-network/private-network-gate.test.ts (3 tests) 71ms
+ ✓ tests/unit/private-network/local-network.test.ts (6 tests) 63ms
+ ✓ tests/unit/remote-collaboration/private-network-reachability.test.ts (5 tests) 13ms
+ ✓ tests/architecture/projects-boundaries.test.ts (4 tests) 49ms
+ ✓ tests/architecture/e2e-node-credential-paths.test.ts (4 tests) 55ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts (7 tests) 49ms
+ ✓ tests/unit/remote-collaboration/remote-catalog-lister.test.ts (3 tests) 6ms
+stdout | tests/unit/remote-collaboration/peer-agent-stream.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/remote-collaboration/peer-agent-stream.test.ts (2 tests) 6ms
+ ✓ tests/architecture/agent-tool-result-boundaries.test.ts (5 tests) 30ms
+stdout | tests/unit/private-network/private-network-resolver.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:58420) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on
+Initialized server settings service with 40 predefined settings
+
+ ✓ tests/unit/private-network/private-network-resolver.test.ts (4 tests) 18ms
+ ✓ tests/architecture/application-agent-addressing-boundaries.test.ts (6 tests) 18ms
+stdout | tests/unit/remote-collaboration/pairing-settings-resolver.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:59427) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/pairing-settings-resolver.test.ts (3 tests) 7ms
+ ✓ tests/unit/node-access/local-control-socket.test.ts (4 tests) 31ms
+ ✓ tests/unit/node-access/node-key-peer-verifier.test.ts (9 tests) 13ms
+ ✓ tests/unit/node-access/network-admission.test.ts (8 tests) 8ms
+stdout | tests/unit/remote-collaboration/peer-node-offer-resolver.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:60470) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/peer-node-offer-resolver.test.ts (5 tests) 6ms
+ ✓ tests/unit/remote-collaboration/peer-started-run-launches.test.ts (2 tests) 71ms
+ ✓ tests/unit/private-network/private-network-role.test.ts (4 tests) 5ms
+ ✓ tests/unit/remote-collaboration/delegated-run-metadata-across-migrations.test.ts (1 test) 34ms
+ ✓ tests/unit/node-access/node-credential-resolver.test.ts (4 tests) 5ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts (6 tests) 4ms
+ ✓ tests/unit/remote-collaboration/peer-store.test.ts (3 tests) 26ms
+ ✓ tests/unit/remote-collaboration/transport-failure-reason.test.ts (2 tests) 2ms
+ ✓ tests/unit/remote-collaboration/remote-child-output-projection.test.ts (1 test) 5ms
+ ✓ tests/unit/node-access/launch-credential-intake.test.ts (1 test) 3ms
+
+ Test Files  61 passed (61)
+      Tests  420 passed (420)
+   Start at  17:16:39
+   Duration  79.49s (transform 11.34s, setup 1.70s, import 34.08s, tests 37.14s, environment 3ms)
+

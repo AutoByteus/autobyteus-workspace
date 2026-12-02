@@ -45,7 +45,7 @@ import {
   createSanitizedTestEnvironment,
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -56,7 +56,7 @@ import {
 } from "../../fixtures/application-configuration/build-package.mjs";
 
 type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
-type Database = ReturnType<typeof resolveTestDatabaseLocation>;
+type Database = ReturnType<typeof testRuntimeDatabase>;
 type Json = Record<string, any>;
 
 const MARK = "<redacted-secret>";
@@ -119,7 +119,7 @@ const makeRuntime = (label: string) => {
   const suffix = `${label}-${process.pid}-${Date.now()}-${randomBytes(3).toString("hex")}`;
   const target = {
     runtimeRoot: path.join(testRuntimeRoot, `app-config-${suffix}`),
-    database: resolveTestDatabaseLocation(`file:./db/app-config-${suffix}.db`),
+    database: testRuntimeDatabase(path.join(testRuntimeRoot, `app-config-${suffix}`)),
   };
   owned.push(target);
   return target;
@@ -185,8 +185,16 @@ class Studio {
 
   configuration(applicationId: string) { return this.rest("GET", `/applications/${encodeURIComponent(applicationId)}/configuration`); }
   save(applicationId: string, changes: unknown[]) { return this.rest("PUT", `/applications/${encodeURIComponent(applicationId)}/configuration`, { changes }); }
-  query(applicationId: string, name: string, input: unknown = {}) {
-    return this.rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/queries/${name}`, { input });
+  /** The application's page path, as Studio gets it before it loads the page (it changes when the node restarts). */
+  async pagePath(applicationId: string): Promise<string> {
+    const page = await this.rest("GET", `/applications/${encodeURIComponent(applicationId)}/page`);
+    if (page.status !== 200) throw new Error(`No application page for ${applicationId}: ${page.status}`);
+    return page.body.pagePath as string;
+  }
+
+  /** A backend query, as the application page sends it: under its page path. */
+  async query(applicationId: string, name: string, input: unknown = {}) {
+    return this.rest("POST", `${await this.pagePath(applicationId)}/backend/queries/${name}`, { input });
   }
 
   /** Opens an application WebSocket (owner credential as a bearer header) and collects its frames. */
@@ -223,7 +231,6 @@ const startStudio = async (runtime: { runtimeRoot: string; database: Database },
   const port = options.port ?? await reserveLoopbackPort();
   const server = await startBuiltTestServer({
     runtimeRoot: runtime.runtimeRoot,
-    databaseUrlOverride: runtime.database.databaseUrl,
     port,
     timeoutMs: 240_000, // the host is shared: a start under load takes minutes, not seconds
     testVaultSetting: options.testVaultSetting,
@@ -245,7 +252,7 @@ afterAll(async () => {
   writeReceipt();
   for (const server of servers) if (server.child.exitCode === null) server.child.kill("SIGKILL");
   for (const service of fakeServices) await new Promise<void>((resolve) => service.close(() => resolve()));
-  for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+  for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot);
   for (const folder of tempFolders) fs.rmSync(folder, { recursive: true, force: true });
 }, 60_000);
 
@@ -432,9 +439,10 @@ describe("application configuration through the built Studio server", () => {
   }, 480_000);
 
   it("API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001)", async () => {
-    const notificationSocket = studio.openSocket(`/ws/applications/${encodeURIComponent(applicationId)}/backend/notifications`);
+    const pagePath = await studio.pagePath(applicationId);
+    const notificationSocket = studio.openSocket(`/ws${pagePath}/backend/notifications`);
     await notificationSocket.opened;
-    const routeSocket = studio.openSocket(`/ws/applications/${encodeURIComponent(applicationId)}/backend/routes/probe`);
+    const routeSocket = studio.openSocket(`/ws${pagePath}/backend/routes/probe`);
     await routeSocket.opened.catch(() => undefined);
 
     const leaked = await studio.query(applicationId, "leakEverywhere");

@@ -1,0 +1,12 @@
+# IMP-02 web typecheck
+# command: pnpm -C autobyteus-web typecheck
+# commit: ec280a20fb
+# environment: Linux aarch64, Node v22.23.5, root
+# date: 2026-12-01T20:59:18Z
+
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 83.4s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.7s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 51.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

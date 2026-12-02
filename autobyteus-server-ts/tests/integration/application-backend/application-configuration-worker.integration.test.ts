@@ -61,7 +61,6 @@ const bundleOf = (id: string, applicationRootPath: string): ApplicationBundle =>
   name: "Configuration Probe",
   description: "Application configuration fixture",
   iconAssetPath: null,
-  entryHtmlAssetPath: "/application-bundles/probe/assets/ui/index.html",
   bundleResources: [],
   executionResourceSlots: [],
   writable: true,

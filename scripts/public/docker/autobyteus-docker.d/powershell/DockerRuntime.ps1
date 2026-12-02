@@ -58,8 +58,7 @@ function Get-ManagedNodeNames {
     }
   }
 
-  $containers = & docker ps -a --filter "label=$Script:LauncherLabelKey=$Script:LauncherLabelValue" --format '{{.Names}}' 2>$null
-  foreach ($container in @($containers)) {
+  foreach ($container in @(Get-OwnedLauncherContainers)) {
     if (-not $container) { continue }
     $nodeName = & docker inspect --format "{{ index .Config.Labels `"$Script:NodeLabelKey`" }}" $container 2>$null
     if ($LASTEXITCODE -ne 0 -or -not $nodeName -or $nodeName -eq '<no value>') { $nodeName = $container }
@@ -83,8 +82,7 @@ function Get-ManagedContainerNames {
     }
   }
 
-  $containers = & docker ps -a --filter "label=$Script:LauncherLabelKey=$Script:LauncherLabelValue" --format '{{.Names}}' 2>$null
-  foreach ($container in @($containers)) { Add-UniqueString $names $seen ([string]$container) }
+  foreach ($container in @(Get-OwnedLauncherContainers)) { Add-UniqueString $names $seen ([string]$container) }
 
   $names.ToArray()
 }
@@ -165,7 +163,7 @@ function Test-NodeNameAvailable([string]$NodeName) {
 function Get-NextNodeName {
   $index = 0
   while ($true) {
-    $candidate = "$Script:NodeNamePrefix-$index"
+    $candidate = "$(Get-NodeNamePrefix)-$index"
     if (Test-NodeNameAvailable $candidate) { return $candidate }
     $index += 1
   }
@@ -181,8 +179,7 @@ Backend: http://localhost:$($State.backendPort)
 GraphQL: http://localhost:$($State.backendPort)/graphql
 Workspace: $Script:WorkspaceContainerPath -> $(Get-NodeWorkspaceHostPath $nodeName)
 Shared folder: $Script:SharedContainerPath -> $(Get-SharedWorkspaceHostPath)
-Private app data: /home/autobyteus/data -> $(Normalize-NodeName $nodeName)-data (Docker named volume)
-Next step: paste Backend into Add Remote Node in AutoByteus and connect it with a setup code (autobyteus-docker setup-code).
+Private app data: /home/autobyteus/data -> $(Get-VolumePrefix $nodeName)-data (Docker named volume)
 "@ | Write-Host
 }
 
@@ -256,6 +253,8 @@ function Start-Node([string]$NodeName, [string]$ImageRef, [bool]$PreferDefaults,
   if ((Test-ContainerExists $containerName) -and -not (Test-ManagedContainer $containerName)) {
     Fail-Launcher "Container $containerName already exists and is not managed by this launcher. Use --name with another friendly name."
   }
+  Assert-ContainerOwned $containerName
+  Assert-VolumesOwned $NodeName $containerName
 
   Write-LauncherInfo "Checking image $ImageRef"
   & docker pull $ImageRef | Out-Host
@@ -407,7 +406,8 @@ function Resolve-DestroyTarget([string]$NodeName) {
     if (-not $state -or [string]$state.nodeName -cne $NodeName -or [string]::IsNullOrWhiteSpace([string]$state.containerName)) { Fail-Launcher "Cannot destroy ${NodeName}: launcher state does not identify that node and its container." }
   }
 
-  $candidates = @(Get-ExactManagedContainerNames $NodeName)
+  $labelled = @(Get-ExactManagedContainerNames $NodeName)
+  $candidates = @($labelled | Where-Object { Test-ContainerOwned $_ })
   if ($candidates.Count -gt 1) { Fail-Launcher "Cannot destroy ${NodeName}: multiple managed containers carry the exact launcher and node labels. Resolve the ambiguity manually; no changes were made." }
   if ($statePresent) {
     if ($candidates.Count -eq 1) {
@@ -415,6 +415,8 @@ function Resolve-DestroyTarget([string]$NodeName) {
     } elseif (Test-ContainerExists $state.containerName) { Fail-Launcher "Cannot destroy ${NodeName}: container $($state.containerName) exists but is not proven to be launcher-managed; no changes were made." } else { $target = '' }
   } elseif ($candidates.Count -eq 1) {
     $target = [string]$candidates[0]
+  } elseif ($labelled.Count -gt 0) {
+    Fail-Launcher "Cannot destroy ${NodeName}: its container belongs to another launcher state directory than $(Get-StateRoot); no changes were made."
   } else {
     Fail-Launcher "No uniquely identified AutoByteus-managed Docker node was found for ${NodeName}; only managed server nodes can be destroyed."
   }
@@ -471,10 +473,11 @@ function New-Container([string]$ImageRef) {
   $nodeName = Get-NextNodeName
   $preferDefaults = $nodeName -eq $Script:DefaultNodeName
   Start-Node $nodeName $ImageRef $preferDefaults
-  Show-SetupCodeOfRunningNode $nodeName
+  Show-AccessCodeOfRunningNode $nodeName
 }
 
 function Reset-Nodes([string]$ImageRef) {
   Destroy-AllNodes
-  Start-Node $Script:DefaultNodeName $ImageRef $true
+  $nodeName = Get-DefaultNodeName
+  Start-Node $nodeName $ImageRef ($nodeName -eq $Script:DefaultNodeName)
 }

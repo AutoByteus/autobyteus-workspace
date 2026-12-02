@@ -7,7 +7,6 @@ export const ApplicationCatalogFields = gql`
     name
     description
     iconAssetPath
-    entryHtmlAssetPath
     executionResourceSlots {
       slotKey
       required

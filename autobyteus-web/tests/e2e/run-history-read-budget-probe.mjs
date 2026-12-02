@@ -110,7 +110,7 @@ const stopGroup = async (child) => {
 };
 const startBackend = async () => {
   stack.starts += 1;
-  const serverEnv = { APP_ENV: 'production', DB_TYPE: 'sqlite', DATABASE_URL: `file:${path.join(stack.dataDir, 'db', 'production.db')}`, AUTOBYTEUS_SERVER_HOST: stack.backendUrl };
+  const serverEnv = { APP_ENV: 'production', AUTOBYTEUS_SERVER_HOST: stack.backendUrl };
   await fsp.writeFile(path.join(stack.dataDir, '.env'), `${Object.entries(serverEnv).map(([k, v]) => `${k}=${v}`).join('\n')}\n`, { mode: 0o600 });
   const env = { ...Object.fromEntries(['PATH', 'TMPDIR', 'LANG', 'SHELL'].filter((k) => process.env[k]).map((k) => [k, process.env[k]])), ...serverEnv,
     HOME: stack.privateHome, ANTIGRAVITY_CLI_COMMAND: fixtureCli, AGY_FAKE_CASE: 'linked_skills', DISABLE_HTTP_REQUEST_LOGS: 'true' };

@@ -3,6 +3,9 @@ import { mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick } from 'vue';
 import { Icon } from '@iconify/vue';
 import AgentConversationFeed from '../AgentConversationFeed.vue';
+import { createPinia, setActivePinia } from 'pinia';
+import { applyEarlierHistoryPage } from '~/services/agentStreaming/earlierHistory';
+import { foldHistory, historyFrame } from '~/test-support/historyFrames';
 
 const emptyConversation = (id: string) => ({
   id,
@@ -454,6 +457,32 @@ describe('AgentConversationFeed', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect((feed.element as HTMLElement).scrollTop).toBe(1000);
     expect(wrapper.find('[data-testid="event-monitor-jump-to-latest"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  // autobyteus-685 D1 (677 FU-001) carried by autobyteus-688: an earlier page is history frames folded into the one
+  // conversation (C-4), so a stored notice reaches the feed as its own row, through the latest feed's notice component.
+  it('shows an earlier page\'s stored notices each as its own row, labelled as the latest feed labels them (autobyteus-685 D1)', () => {
+    setActivePinia(createPinia());
+    const view = foldHistory('run-earlier-notices', [historyFrame.turnStarted('t-latest', 9),
+      historyFrame.user({ turnId: 't-latest', messageId: 'm-latest', content: 'latest', ts: 9 })]);
+    applyEarlierHistoryPage(view, { earlier: null, frames: [
+      historyFrame.turnStarted('t-1', 1),
+      historyFrame.notice({ turnId: 't-1', messageId: 'n-delegation', senderId: 'system.task_delegation', content: 'Synthetic work packet.', ts: 1 }),
+      ...historyFrame.segment({ turnId: 't-1', id: 's-1', content: 'On it.', ts: 2 }),
+      historyFrame.notice({ turnId: 't-1', messageId: 'n-background', senderId: 'system.background_task_notifier',
+        content: 'Background task synthetic-1 finished.', ts: 3 }),
+      historyFrame.turnCompleted('t-1', 3),
+    ] });
+    const wrapper = mount(AgentConversationFeed, {
+      props: { conversation: view.state.conversation },
+      global: { stubs: { Icon: iconStub }, mocks: { $t: (key: string) => key } },
+    });
+    const rows = wrapper.findAll('.conv-row');
+    expect(rows.map((row) => row.attributes('data-speaker'))).toEqual(['system', 'agent', 'system', 'user']);
+    const labels = wrapper.findAll('[data-testid="system-task-notification-label"]').map((label) => label.text());
+    expect(labels).toEqual(['New task', 'Background tasks finished']);
+    expect(rows[2]!.get('[data-testid="system-task-notification-body"]').text()).toContain('Background task synthetic-1 finished.');
     wrapper.unmount();
   });
 

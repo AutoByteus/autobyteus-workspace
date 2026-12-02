@@ -102,22 +102,20 @@ try {
   assert(existsSync(path.join(serverDir, 'dist/app.js')), 'Build the worktree server with pnpm -C autobyteus-server-ts build first');
   ownedRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'autobyteus-app-config-probe-'));
   const dataRoot = path.join(ownedRoot, 'server-data');
-  const databasePath = path.join(dataRoot, 'db', 'app-config-probe.db');
-  await fs.mkdir(path.dirname(databasePath), { recursive: true });
+  const databasePath = path.join(dataRoot, 'db', 'development.db');
   const [backendPort, frontendPort] = await Promise.all([choosePort(), choosePort()]);
   const backendUrl = `http://127.0.0.1:${backendPort}`;
   const frontendUrl = `http://127.0.0.1:${frontendPort}`;
-  const databaseUrl = pathToFileURL(databasePath).href;
   const backendEnv = {
-    ...process.env, APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: databaseUrl,
-    AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_LOG_DIR: path.join(dataRoot, 'logs'),
-    AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, AUTOBYTEUS_MEMORY_DIR: path.join(dataRoot, 'memory'),
+    ...process.env, APP_ENV: 'development',
+    AUTOBYTEUS_SERVER_HOST: backendUrl,
+    AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'), DISABLE_HTTP_REQUEST_LOGS: 'false',
   };
   // This probe saves a secret: its node always uses its own database vault, never a selected test vault.
   delete backendEnv.AUTOBYTEUS_TEST_VAULT;
   for (const folder of ['logs', 'memory', 'temp_workspace']) await fs.mkdir(path.join(dataRoot, folder), { recursive: true });
-  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', 'DB_TYPE=sqlite', `DATABASE_URL=${databaseUrl}`, `AUTOBYTEUS_SERVER_HOST=${backendUrl}`].join('\n') + '\n');
+  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${backendUrl}`].join('\n') + '\n');
   evidence.isolation = { tempRoot: ownedRoot, backendPort, frontendPort };
 
   // The application: the fixture with a required text and a required secret in front of its own fields.
@@ -137,8 +135,6 @@ try {
   await new Promise(resolve => fakeService.listen(0, '127.0.0.1', resolve));
   const fakeUrl = `http://127.0.0.1:${fakeService.address().port}/search`;
 
-  await run('corepack', ['pnpm', '-C', serverDir, 'exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'],
-    root, backendEnv, path.join(outputDir, 'database-migrate.log'));
   backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot],
     serverDir, withNodeCredential(backendEnv), path.join(outputDir, 'backend.log'));
   await waitFor('backend health', async () => {
@@ -157,6 +153,13 @@ try {
     .find(app => app.localApplicationId === 'configuration-probe').id;
   const restGet = async route => (await fetch(`${backendUrl}/rest${route}`, { headers: ownerHeaders() })).json();
   const configurationView = () => restGet(`/applications/${encodeURIComponent(applicationId)}/configuration`);
+  /** A backend query as the application page sends it: under its page path, from Studio's page descriptor. */
+  const backendQuery = async (name, input) => {
+    const { pagePath } = await restGet(`/applications/${encodeURIComponent(applicationId)}/page`);
+    return fetch(`${backendUrl}/rest${pagePath}/backend/queries/${name}`, {
+      method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ input }),
+    });
+  };
 
   frontend = start('corepack', ['pnpm', 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir,
     { ...process.env, NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl }, path.join(outputDir, 'frontend.log'));
@@ -254,9 +257,7 @@ try {
   evidence.cases['API-30c'] = { result: 'Pass', unsavedReason, secretReason, secretState: 'Set', enterEnabled: true, passwordFieldType: 'password' };
 
   // the node's backend uses what the page saved: the fake service receives the exact value
-  const used = await (await fetch(`${backendUrl}/rest/applications/${encodeURIComponent(applicationId)}/backend/queries/useWithFakeService`, {
-    method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ input: { url: fakeUrl } }),
-  })).json();
+  const used = await (await backendQuery('useWithFakeService', { url: fakeUrl })).json();
   assert(used.result?.status === 200 && fakeService.received.at(-1) === `Bearer ${SECRET}`, 'the backend resolved the value the page saved');
   evidence.cases['API-30d'] = { result: 'Pass', fakeServiceReceivedExactValue: true };
 
@@ -280,9 +281,7 @@ try {
   await page.locator(test('application-configuration-save')).click();
   await waitFor('secret Set after replace', async () => (await secretState()).trim() === 'Set' && await page.locator('input[type="password"]').count() === 0);
   await page.locator('iframe').first().waitFor({ state: 'attached', timeout: timeoutMs }).catch(() => undefined);
-  await fetch(`${backendUrl}/rest/applications/${encodeURIComponent(applicationId)}/backend/queries/useWithFakeService`, {
-    method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ input: { url: fakeUrl } }),
-  });
+  await backendQuery('useWithFakeService', { url: fakeUrl });
   assert(fakeService.received.at(-1) === `Bearer ${SECRET_2}`, 'the next backend call uses the replaced value');
   await page.click(test('application-configuration-secret-remove-apiKey'));
   await page.locator(test('application-configuration-save')).click();

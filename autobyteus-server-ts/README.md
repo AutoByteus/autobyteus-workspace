@@ -53,7 +53,6 @@ Minimal example:
 ```env
 APP_ENV=production
 AUTOBYTEUS_SERVER_HOST=http://localhost:8000
-DB_TYPE=sqlite
 LOG_LEVEL=INFO
 PRISMA_LOG_QUERIES=0
 DISABLE_HTTP_REQUEST_LOGS=true
@@ -62,14 +61,13 @@ DISABLE_HTTP_REQUEST_LOGS=true
 Notes:
 - `AUTOBYTEUS_SERVER_HOST` is required (used for URL generation).
 - Provider and search credentials must be saved through the applicable product Settings surface (**API Key Management** for model/media providers and **Web Search** configuration for search providers). Plaintext `.env` entries and ambient aliases are not runtime credential providers. For a one-time transition from an owner-private assignment file, use the sole importer command `pnpm secrets:import -- --source /absolute/path --database-url file:/absolute/path/to/application.db --dry-run` from the workspace root, review the value-free target and plan, and rerun without `--dry-run`. `--database-url` is required and is the importer's only target authority; it is never inferred from `.env`, `.env.test`, the source file, the working directory, or parent `DATABASE_URL`. See the Secret Management doc for URL validation, confirmation, preview, and overwrite rules.
-- Encrypted secret tables live in the same SQLite application database selected by canonical `DATABASE_URL`; the 32-byte root key is the database sibling `<database-path>.secret.key`. Treat the database and key as one backup/restore/reset pair. There is no second Store database or backend configuration hook. See `docs/modules/secret_management.md`.
+- Encrypted secret tables live in the same SQLite application database, the data folder's own; the 32-byte root key is the database sibling `<database-path>.secret.key`. Treat the database and key as one backup/restore/reset pair. There is no second Store database or backend configuration hook. See `docs/modules/secret_management.md`.
 - Claude Agent SDK authentication keeps the existing `CLAUDE_AGENT_SDK_AUTH_MODE=auto|cli|api-key` selector and defaults to `cli`. Only explicit `api-key` resolves the Anthropic vault credential and replaces `ANTHROPIC_API_KEY` immediately before launch; `auto`/`cli`, external Codex, and inherited child environments retain their established continuity behavior and are not process-isolation evidence.
 - Optional `AUTOBYTEUS_MCP_GATEWAY_TOKEN` protects the general `/mcp/gateway` Streamable HTTP MCP endpoint. When unset, that endpoint is restricted to local loopback requests only.
 - Every request (HTTP and WebSocket upgrades) must be addressed to one of the node's names (DNS rebinding defence): an IP address, `localhost`/`*.localhost`, a dotless, `.local`, `.lan`, `.home.arpa`, `.internal` or `*.ts.net` name, the host of `AUTOBYTEUS_SERVER_HOST` or of an `AUTOBYTEUS_ALLOWED_ORIGINS` entry, a paired phone's host, or a name in the optional `AUTOBYTEUS_ALLOWED_HOSTS` (comma-separated, read at start; `.example.com` also covers every name under it). Others get 403 `REMOTE_ACCESS_HOST_REFUSED`, and the log names the host and the setting. A node reached through a public DNS name (a reverse proxy with a domain, a peer or desktop entry by DNS name, a Docker service name) needs that name in `AUTOBYTEUS_ALLOWED_HOSTS`. See `docs/features/remote_access.md` (Allowed Hosts).
 - Browser requests are then accepted only from allowed origins: no `Origin`, the node's own origin, `file://` (the desktop app), or one listed in the optional `AUTOBYTEUS_ALLOWED_ORIGINS` (comma-separated exact origins, read at start). A page served from another localhost port is refused unless its exact origin is listed: a developer's own tool needs one line, for example `AUTOBYTEUS_ALLOWED_ORIGINS=http://localhost:5173`. Others get 403 `REMOTE_ACCESS_ORIGIN_REFUSED`. `/mcp/gateway` and the internal agent-tools and credential-proxy listeners accept no `Origin` or a listed one. See `docs/features/remote_access.md` (Allowed Origins).
 - Every route that returns a user file's content answers with `Content-Security-Policy: sandbox allow-scripts` and `X-Content-Type-Options: nosniff`: the file displays, and an HTML or SVG file's scripts run walled off from the node.
-- SQLite DB defaults to `db/production.db` (or `db/test.db` when `APP_ENV=test`).
-- `DATABASE_URL` is optional for SQLite; when missing, it is derived from the runtime SQLite DB path.
+- The data folder (`--data-dir`, or the server folder when none is given) is the one source of the server's state locations (autobyteus-623): the SQLite database is `<data folder>/db/production.db` (`development.db` when `APP_ENV=development`, `test.db` when `APP_ENV=test`), memory is `<data folder>/memory` and logs are `<data folder>/logs`. `DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_MEMORY_DIR` and `AUTOBYTEUS_LOG_DIR` are not read; old `DATABASE_URL`, `DB_TYPE` and `AUTOBYTEUS_LOG_DIR` lines are removed from the data folder's `.env` at startup. The server publishes the memory location to the agents it hosts as `AUTOBYTEUS_MEMORY_DIR`.
 - Persistence is subsystem-owned. Token usage is stored in SQL, while file-backed subsystems such as agent definitions, team definitions, and MCP config keep using their native file storage.
 - Fastify request/response access logs are disabled by default to reduce noise. Set `DISABLE_HTTP_REQUEST_LOGS=false` to enable them again.
 - Prisma SQL query logs are disabled by default to reduce noise. Set `PRISMA_LOG_QUERIES=1` only when you explicitly need raw SQL visibility for troubleshooting.
@@ -106,12 +104,17 @@ node autobyteus-server-ts/dist/app.js --data-dir /path/to/data --host 0.0.0.0 --
 ```
 
 Every request to a node needs a credential ([Node Access Model](docs/design/node_access_model.md)). To connect the
-desktop app to a server you started yourself, get a one-time setup code on the server's computer and enter it on the
-desktop's **Nodes** page:
+desktop app to a server you started yourself, get a one-time access code on the server's computer and paste it on the
+desktop under **Manage Nodes → Add node → Access code**:
 
 ```bash
-node autobyteus-server-ts/dist/node-access-cli.js setup-code --data-dir /path/to/data
+node autobyteus-server-ts/dist/node-access-cli.js access-code --data-dir /path/to/data
 ```
+
+The code carries the node's ID and the address the desktop connects to: the node's private-network address when it
+has joined one, else an address it listens on that another computer reaches (its Tailscale address, or its
+local-network address when that network is allowed). A server listening on `127.0.0.1` only has none: pass one with
+`--address <host>:<port>`. The code works once, for 30 minutes.
 
 The node accepts connections from this computer, its Tailscale address and local networks its owner allowed; list
 other networks (a company VPN) in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` (comma-separated CIDR, e.g.
@@ -373,9 +376,8 @@ autobyteus-docker new-container
 
 Repeated `new-container` calls create `autobyteus-server-0`, then `autobyteus-server-1`, then `autobyteus-server-2`, and so on.
 
-Use the printed Backend URL in **Nodes -> Manage Nodes -> Add Remote Node** and
-connect it with the setup code `new-container` printed (`autobyteus-docker
-setup-code` prints another). The node is published on this computer and its
+Paste the access code `new-container` printed in **Manage Nodes → Add node → Access code**
+(`autobyteus-docker access-code` prints another). The node is published on this computer and its
 Tailscale address (`--allow-local-network` for every address); do not expose
 the backend directly to the public internet. Paired phones receive separate
 `mra_...` phone credentials, which do not open owner actions. Current server

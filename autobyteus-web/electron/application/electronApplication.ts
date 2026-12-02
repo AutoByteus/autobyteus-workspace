@@ -12,13 +12,15 @@ import {
 } from '../../shared/embeddedServerClientEndpoint'
 import type { ElectronLaunchProfile } from '../launch-profile/electronLaunchProfile'
 import type {
+  NodeCredentialRevocation,
   NodeRegistryChange,
+  NodeRegistryChangeResult,
   NodeRegistrySnapshot,
   WindowNodeContext,
 } from '../nodeRegistryTypes'
 import { EMBEDDED_ENTRY_ID, isNodeId } from '../nodeRegistryTypes'
 import { logger } from '../logger'
-import { attachRendererConsoleDiagnostics } from '../rendererConsoleDiagnostics'
+import { attachRendererConsoleDiagnostics, attachRendererLoadFailureDiagnostics } from '../rendererConsoleDiagnostics'
 import {
   ensureEmbeddedNode,
   getEntryById,
@@ -47,8 +49,12 @@ import { NodeAutoUpdater } from '../nodeAutoUpdate/nodeAutoUpdater'
 import { NodeAutoUpdateRecord } from '../nodeAutoUpdate/nodeAutoUpdateRecord'
 import { createNodeUpdateClient } from '../nodeAutoUpdate/nodeUpdateClient'
 import { registerNodeAutoUpdateIpc } from '../nodeAutoUpdate/nodeAutoUpdateIpc'
+import { registerExternalLinkIpc } from '../extensions/externalLinkIpc'
 import { startDesktopNodeAccess } from '../nodeAccess/desktopNodeAccess'
 import type { NodeConnectService } from '../nodeAccess/nodeConnectService'
+import { startDesktopPrivateNetwork } from '../privateNetwork/desktopPrivateNetwork'
+import type { NodeRequestFetch } from '../privateNetwork/nodeRequestFetch'
+import type { PrivateNetworkProxy } from '../privateNetwork/privateNetworkProxy'
 import { NODE_AUTO_UPDATE_CHANGED_CHANNEL, type NodeAutoUpdateEntries } from '../../shared/nodeAutoUpdateTypes'
 
 type ElectronApplicationOptions = {
@@ -69,6 +75,7 @@ export class ElectronApplication {
   private nodeRegistrySnapshot: NodeRegistrySnapshot = { version: 0, nodes: [] }
   private nodeAutoUpdater: NodeAutoUpdater | null = null
   private nodeAccess: NodeConnectService | null = null
+  private privateNetworkProxy: PrivateNetworkProxy | null = null
 
   constructor({ profile }: ElectronApplicationOptions) {
     this.profile = profile
@@ -135,15 +142,28 @@ export class ElectronApplication {
     this.shellWindowRegistry.broadcast('node-registry-updated', this.nodeRegistrySnapshot)
   }
 
-  private commitNodeRegistrySnapshot(snapshot: NodeRegistrySnapshot): void {
+  /** Commits a new list; answers the entries it removed, whose credentials the caller then revokes. */
+  private commitNodeRegistrySnapshot(snapshot: NodeRegistrySnapshot): NodeRegistrySnapshot['nodes'] {
     const removed = this.nodeRegistrySnapshot.nodes.filter((node) => !snapshot.nodes.some((next) => next.id === node.id))
     this.nodeRegistrySnapshot = snapshot
-    // A removed node's credential is revoked on the node and forgotten here (autobyteus-437 REQ-011).
-    for (const node of removed) void this.nodeAccess?.nodeRemoved(node.id, node.baseUrl)
     this.nodeAccess?.refresh()
     saveNodeRegistrySnapshot(app.getPath('userData'), snapshot)
     this.broadcastNodeRegistrySnapshot()
     this.nodeAutoUpdater?.nodesChanged()
+    return removed
+  }
+
+  /**
+   * A removed node's credential is revoked on the node and forgotten here (autobyteus-437 REQ-011). The window that
+   * removed it waits for the outcome and shows it as a step (autobyteus-685 E3-1); the list change is already made.
+   */
+  private async revokeRemoved(removed: NodeRegistrySnapshot['nodes']): Promise<NodeCredentialRevocation | undefined> {
+    let revocation: NodeCredentialRevocation | undefined
+    for (const node of removed) {
+      const outcome = this.nodeAccess ? await this.nodeAccess.nodeRemoved(node.id, node.baseUrl) : { outcome: 'noCredential' as const }
+      if (!revocation || revocation.outcome === 'revoked' || revocation.outcome === 'noCredential') revocation = outcome
+    }
+    return revocation
   }
 
   private getWindowContextByWebContentsId(webContentsId: number): WindowNodeContext {
@@ -169,18 +189,7 @@ export class ElectronApplication {
       window.send('server-status', this.serverStatusManager.getStatus())
       window.send('node-registry-updated', this.nodeRegistrySnapshot)
     })
-    window.browserWindow.webContents.on(
-      'did-fail-load',
-      (_event, errorCode, errorDescription, validatedURL) => {
-        logger.error('Page failed to load:', {
-          entryId,
-          errorCode,
-          errorDescription,
-          validatedURL,
-          startUrl,
-        })
-      },
-    )
+    attachRendererLoadFailureDiagnostics(window.browserWindow.webContents, { logger, entryId, startUrl })
     window.browserWindow.on('closed', () => {
       this.browserRuntime?.unregisterShell(window.shellId)
       this.shellWindowRegistry.unregister(window.shellId)
@@ -292,11 +301,14 @@ export class ElectronApplication {
     ipcMain.handle('list-node-windows', async () => this.shellWindowRegistry.list())
     ipcMain.handle('get-window-context', async (event) =>
       this.getWindowContextByWebContentsId(event.sender.id))
-    ipcMain.handle('upsert-node-registry', async (_event, change: NodeRegistryChange) => {
+    ipcMain.handle('upsert-node-registry', async (_event, change: NodeRegistryChange): Promise<NodeRegistryChangeResult> => {
       const next = this.applyNodeRegistryChange(change)
       // An `identify` with the ID already stored changes nothing, so nothing is written.
-      if (next !== this.nodeRegistrySnapshot) this.commitNodeRegistrySnapshot(next)
-      return this.nodeRegistrySnapshot
+      if (next === this.nodeRegistrySnapshot) return { snapshot: this.nodeRegistrySnapshot }
+      const removed = this.commitNodeRegistrySnapshot(next)
+      const snapshot = this.nodeRegistrySnapshot
+      const revocation = await this.revokeRemoved(removed)
+      return revocation ? { snapshot, revocation } : { snapshot }
     })
     ipcMain.handle('get-node-registry-snapshot', async () => this.nodeRegistrySnapshot)
     registerBrowserShellIpcHandlers(ipcMain, () => this.browserRuntime)
@@ -325,14 +337,7 @@ export class ElectronApplication {
         return { success: false, error: error instanceof Error ? error.message : String(error) }
       }
     })
-    ipcMain.handle('open-external-link', async (_event, url: string) => {
-      try {
-        await shell.openExternal(url)
-        return { success: true }
-      } catch (error) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) }
-      }
-    })
+    registerExternalLinkIpc(ipcMain, (url) => shell.openExternal(url), (line) => logger.info(line))
     ipcMain.handle('read-log-file', async (_event, filePath: string) => {
       try {
         if (!fsSync.existsSync(filePath)) return { success: false, error: 'Log file does not exist' }
@@ -406,6 +411,8 @@ export class ElectronApplication {
         error,
       ),
     })
+    // autobyteus-661 DS-7: the route to private addresses first; the main process's node requests take it too (CR-T6-002).
+    const nodeRequestFetch = this.startPrivateNetwork()
     // Before any window loads: the app windows' requests to nodes carry their credentials (autobyteus-437).
     this.nodeAccess = startDesktopNodeAccess({
       userDataPath: app.getPath('userData'),
@@ -413,9 +420,10 @@ export class ElectronApplication {
       embedded: () => ({ baseUrl: this.activeEmbeddedBaseUrl, credential: this.serverManager.getLaunchOwnerCredential() }),
       onLaunchCredentialChanged: (listener) => { this.serverManager.on('launch-credential-changed', listener) },
       broadcast: (channel, states) => this.shellWindowRegistry.broadcast(channel, states),
+      fetch: nodeRequestFetch,
     })
     this.installIpcHandlers()
-    this.startNodeAutoUpdates()
+    this.startNodeAutoUpdates(nodeRequestFetch)
     this.serverStatusManager.on('status-change', (status) => {
       this.shellWindowRegistry.broadcast('server-status', status)
     })
@@ -465,19 +473,31 @@ export class ElectronApplication {
     app.exit(0)
   }
   /** Automatic node updates run in the main process, with or without a window (autobyteus-356, DS-003). */
-  private startNodeAutoUpdates(): void {
+  private startNodeAutoUpdates(fetch: NodeRequestFetch): void {
     const record = new NodeAutoUpdateRecord(app.getPath('userData'))
     const broadcast = (entries: NodeAutoUpdateEntries) => this.shellWindowRegistry.broadcast(NODE_AUTO_UPDATE_CHANGED_CHANNEL, entries)
-    const updater = new NodeAutoUpdater({ getNodes: () => this.nodeRegistrySnapshot.nodes, appVersion: app.getVersion(),
-      isPackaged: app.isPackaged, record,
-      client: createNodeUpdateClient({ credentialFor: (baseUrl) => this.nodeAccess?.credentialFor(baseUrl) ?? null }), onChange: broadcast })
+    const updater = new NodeAutoUpdater({ getNodes: () => this.nodeRegistrySnapshot.nodes, appVersion: app.getVersion(), isPackaged: app.isPackaged, record,
+      client: createNodeUpdateClient({ fetch, credentialFor: (baseUrl) => this.nodeAccess?.credentialFor(baseUrl) ?? null,
+        onCredentialRefused: (baseUrl) => void this.nodeAccess?.checkCredentialAt(baseUrl) }), onChange: broadcast })
     this.nodeAutoUpdater = updater
     registerNodeAutoUpdateIpc(ipcMain, record, broadcast, (entryId) => void updater.recheckFailure(entryId))
     updater.nodesChanged()
     updater.start()
   }
+  /** autobyteus-661 DS-7: the windows and the main process reach private addresses through the embedded node's relay while it is joined. */
+  private startPrivateNetwork(): NodeRequestFetch {
+    const { proxy, nodeRequestFetch } = startDesktopPrivateNetwork({
+      log: (message) => logger.info(message),
+      embedded: () => ({ baseUrl: this.activeEmbeddedBaseUrl, credential: this.serverManager.getLaunchOwnerCredential() }),
+      onNodeRestarted: (listener) => { this.serverManager.on('launch-credential-changed', listener) },
+    })
+    this.privateNetworkProxy = proxy
+    return nodeRequestFetch
+  }
+
   private async stopResources(): Promise<void> {
     this.nodeAutoUpdater?.stop()
+    try { await this.privateNetworkProxy?.stop() } catch (error) { logger.error('Private network proxy shutdown incomplete', error) }
     const errors: unknown[] = []
     try { await this.serverManager.stopServer() } catch (error) { errors.push(error); logger.error('Backend shutdown incomplete', error) }
     try { await this.browserRuntime?.stop() } catch (error) { errors.push(error); logger.error('Browser shutdown incomplete', error) }

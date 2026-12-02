@@ -35,7 +35,7 @@ vi.mock('../../shell/workspace-shell-window', () => ({ WorkspaceShellWindow: cla
 vi.mock('../../shell/workspace-shell-window-registry', () => ({ WorkspaceShellWindowRegistry: class { broadcast() {} } }))
 vi.mock('../../local-file-protocol/local-file-protocol', () => ({ installLocalFileProtocol: vi.fn() }))
 vi.mock('../../../client-data-migrations/electron-file-runner', () => ({ runElectronFileMigrations: vi.fn() }))
-vi.mock('../../rendererConsoleDiagnostics', () => ({ attachRendererConsoleDiagnostics: vi.fn() }))
+vi.mock('../../rendererConsoleDiagnostics', () => ({ attachRendererConsoleDiagnostics: vi.fn(), attachRendererLoadFailureDiagnostics: vi.fn() }))
 
 import { ElectronApplication } from '../electronApplication'
 import type { NodeEntry, NodeRegistryChange, NodeRegistrySnapshot } from '../../nodeRegistryTypes'

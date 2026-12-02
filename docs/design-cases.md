@@ -496,3 +496,13 @@ Principle 1 (trace through the real path) and design case 21's lesson (check the
 - **Why it mattered:** the founder's main workflow is delegation. The ticket that made the product "more human" put his face on agents' words.
 - **Notice it by:** a design that attaches a person's identity to "every row of kind X". Open a rendered run of each way that kind is produced (the person, a delegation, a platform input, another node), live and read back, before deciding what the kind means.
 
+
+### Case 36: A Stored Field For A Case The Access Rules Make Impossible (autobyteus-685 Round D2, ARCH-REV-001 AR-001)
+
+Principle 1 (trace through the real path), applied to **who can reach** a path, not only to what it does.
+
+- **The design said (SR-009):** a node's label for a peer can be renamed or reused, so recognizing "the viewer's own owner's message" in a run another node holds needs the posting peer's pinned node ID. It added a stored `user` trace field, per-requester marking at every peer outlet, strict-schema contract changes, and a two-node prototype that passed.
+- **What the product does:** only the node whose delegation started a run can post an owner message into it or read it (`admitsOwner`, `remote-run-links.ts:151`; RC-35 refuses every other node on every route). So every peer-owner-marked message a viewer reads was posted by the viewer's own owner, and no third poster exists. The stored ID duplicated the back-link's pinned ID.
+- **The fix (SR-010):** a web-only label rule on a peer run. A marked message is "You" and an unmarked one is "Owner of node <run's node>". The rule cites the invariant.
+- **Why it mattered:** a Large / High change (a stored field, cross-node marking, contract packages) for a case that cannot occur. The prototype passed because it tested only the reachable case, so it could not show that the design was unnecessary.
+- **Notice it by:** a design motivated by "another party could …". Before designing for that party, trace the admission check of every route it would use. A prototype proves a contract works, not that the case it guards exists.

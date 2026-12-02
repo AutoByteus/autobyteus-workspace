@@ -1,0 +1,92 @@
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-stream-process.ts b/autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-stream-process.ts
+index 50cf2f4fb0..6cae09c846 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-stream-process.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-stream-process.ts
+@@ -2,7 +2,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+ import { antigravityCommand } from "../../../../runtime-management/antigravity-cli-capability.js";
+ import { parseAgyStreamMessage, type AgyStreamMessage } from "./agy-stream-message.js";
+ import {
+-  processGroupsInactive, processTableTimedOut, readProcessTable, selectDescendantProcessGroups, signalProcessGroups,
++  processGroupsInactive, readProcessTable, selectDescendantProcessGroups, signalProcessGroups,
+ } from "../../../../utils/process-tree.js";
+ 
+ const MAX_LINE = 2 * 1024 * 1024;
+@@ -17,26 +17,11 @@ const BACKGROUND_GROUP_KILL_DELAY_MS = 1_500;
+  */
+ const listAgyBackgroundProcessGroups = (agyPid: number): number[] => {
+   if (process.platform === "win32") return [];
+-  const rows = readProcessTableOnceMoreOnTimeout();
++  const rows = readProcessTable();
+   const excluded = [agyPid, process.pid].flatMap((pid) => rows.find((row) => row.pid === pid)?.pgid ?? []);
+   return selectDescendantProcessGroups(rows, agyPid, excluded);
+ };
+ 
+-/**
+- * The process table for the Stop's group discovery (autobyteus-685 E-7): a `ps` that did not answer within its limit is a
+- * rare transient stall (seen once at load about 59, while reads around it took about 25 ms), so it is read once more with
+- * the same limit. An exit or a spawn error is not retried; a second timeout is the discovery's named cause.
+- */
+-const readProcessTableOnceMoreOnTimeout = (): ReturnType<typeof readProcessTable> => {
+-  try { return readProcessTable(); } catch (error) {
+-    if (!processTableTimedOut(error)) throw error;
+-    return readProcessTable();
+-  }
+-};
+-
+-/** A discovery failure's cause as one line of text. */
+-const causeOf = (error: unknown): string => (error instanceof Error ? error.message : String(error)).replace(/\.$/, "");
+-
+ export class AgyStreamProcess {
+   private child: ChildProcessWithoutNullStreams | null = null;
+   private readonly capturedGroups = new Set<number>();
+@@ -146,10 +131,7 @@ export class AgyStreamProcess {
+       let groupsInactive = false;
+       try { groupsInactive = processGroupsInactive(groups); } catch (error) { if (errors.length < 10) errors.push(error); }
+       if (childInactive && groupsInactive) {
+-        // The discovery's own cause (the process table's: `ps` timed out, exited or could not start) is in the message,
+-        // so a failed Stop says why (autobyteus-685 E-2).
+-        if (this.groupDiscoveryFailure) throw new AggregateError([this.groupDiscoveryFailure, ...errors],
+-          `AGY exact background ownership discovery remains unconfirmed: ${causeOf(this.groupDiscoveryFailure)}.`);
++        if (this.groupDiscoveryFailure) throw new AggregateError([this.groupDiscoveryFailure, ...errors], "AGY exact background ownership discovery remains unconfirmed.");
+         if (this.child === child) this.child = null;
+         this.capturedGroups.clear(); this.listeners.clear(); this.closeListeners.clear();
+         this.stdoutBuffer = ""; this.stderrTail = "";
+diff --git a/autobyteus-server-ts/src/utils/process-tree.ts b/autobyteus-server-ts/src/utils/process-tree.ts
+index 6562dbe1d4..60729d9555 100644
+--- a/autobyteus-server-ts/src/utils/process-tree.ts
++++ b/autobyteus-server-ts/src/utils/process-tree.ts
+@@ -18,30 +18,19 @@ export const parseProcessTable = (output: string): ProcessRow[] => output.split(
+ });
+ 
+ /**
+- * Reads the whole process table through one bounded `ps` call. Throws when it cannot be read, naming
+- * why (autobyteus-685 E-2): `ps` did not answer within the limit, exited with a code or signal, or
+- * could not start; the underlying error is the thrown error's `cause`. The `ps` reader lists itself
+- * as a child of the caller; its row is dropped, so no caller ever selects (or signals) the reader as
+- * one of its own processes.
++ * Reads the whole process table through one bounded `ps` call. Throws when it cannot be read. The
++ * `ps` reader lists itself as a child of the caller; its row is dropped, so no caller ever selects
++ * (or signals) the reader as one of its own processes.
+  */
+ export const readProcessTable = (): ProcessRow[] => {
+   const result = spawnSync("ps", ["-A", "-o", "pid=,ppid=,pgid="], {
+     encoding: "utf8", timeout: PS_TIMEOUT_MS, stdio: ["ignore", "pipe", "ignore"],
+   });
+-  if (result.error) {
+-    const code = (result.error as NodeJS.ErrnoException).code;
+-    throw new Error(code === "ETIMEDOUT"
+-      ? `ps did not answer within ${PS_TIMEOUT_MS / 1000} s`
+-      : `ps could not start (${code ?? result.error.message})`, { cause: result.error });
+-  }
++  if (result.error) throw result.error;
+   if (result.status !== 0) throw new Error(`ps exited with ${result.status ?? result.signal}`);
+   return parseProcessTable(result.stdout).filter((row) => row.pid !== result.pid);
+ };
+ 
+-/** Whether `readProcessTable` failed because `ps` did not answer within its limit (not an exit or a spawn error). */
+-export const processTableTimedOut = (error: unknown): boolean =>
+-  ((error as { cause?: NodeJS.ErrnoException } | null)?.cause?.code) === "ETIMEDOUT";
+-
+ const selectDescendants = (rows: readonly ProcessRow[], rootPid: number): ProcessRow[] => {
+   const children = new Map<number, ProcessRow[]>();
+   for (const row of rows) {

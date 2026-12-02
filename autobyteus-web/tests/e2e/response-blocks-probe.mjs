@@ -214,18 +214,19 @@ const stopGroup = async (child) => {
 const refuseUserData = (env) => {
   const userData = path.join(os.homedir(), '.autobyteus');
   const under = (p) => { const r = path.relative(userData, fs.existsSync(p) ? fs.realpathSync(p) : path.resolve(p)); return !r.startsWith('..') && !path.isAbsolute(r); };
-  const database = String(env.DATABASE_URL ?? '').replace(/^file:/, '');
-  assert(database && !under(database) && !under(stack.dataDir), 'Refusing to start a server on data under ~/.autobyteus', { dataDir: stack.dataDir, database });
+  // The server's database is its data folder's own: <data dir>/db/<APP_ENV>.db (autobyteus-623).
+  const database = path.join(stack.dataDir, 'db', `${env.APP_ENV}.db`);
+  assert(!under(database) && !under(stack.dataDir), 'Refusing to start a server on data under ~/.autobyteus', { dataDir: stack.dataDir, database });
   const inherited = Object.keys(env).filter((k) => /^ENABLE_|_API_KEY$/.test(k));
   assert(inherited.length === 0, 'Refusing to start a server with inherited ENABLE_* or *_API_KEY', inherited);
 };
 const startBackend = async () => {
   // An explicit allowlist (the probe itself runs under `env -i`): nothing else of the caller's environment reaches the node.
   const env = withNodeCredential({ PATH: process.env.PATH, HOME: stack.home, TMPDIR: process.env.TMPDIR ?? os.tmpdir(), APP_ENV: 'production',
-    DB_TYPE: 'sqlite', DATABASE_URL: `file:${path.join(stack.dataDir, 'db', 'production.db')}`, AUTOBYTEUS_SERVER_HOST: stack.baseUrl,
+    AUTOBYTEUS_SERVER_HOST: stack.baseUrl,
     AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl, LMSTUDIO_HOSTS: model.origin });
   refuseUserData(env);
-  const fileEnv = ['APP_ENV', 'DB_TYPE', 'DATABASE_URL', 'AUTOBYTEUS_SERVER_HOST', 'AUTOBYTEUS_ALLOWED_ORIGINS', 'LMSTUDIO_HOSTS'].map((k) => `${k}=${env[k]}`).join('\n');
+  const fileEnv = ['APP_ENV', 'AUTOBYTEUS_SERVER_HOST', 'AUTOBYTEUS_ALLOWED_ORIGINS', 'LMSTUDIO_HOSTS'].map((k) => `${k}=${env[k]}`).join('\n');
   await fsp.writeFile(path.join(stack.dataDir, '.env'), `${fileEnv}\n`, { mode: 0o600 });
   stack.backend = spawnLogged(process.execPath, [appEntry, '--host', '127.0.0.1', '--port', String(stack.port), '--data-dir', stack.dataDir], serverDir, env, 'backend');
   await waitFor('backend health', async () => { if (exited(stack.backend)) throw new Error('backend exited'); return (await fetch(`${stack.baseUrl}/rest/health`)).ok; }, 300_000);

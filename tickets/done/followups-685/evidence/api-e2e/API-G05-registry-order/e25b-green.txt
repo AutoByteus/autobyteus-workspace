@@ -1,0 +1,5 @@
+at 770cc00f6f
+start 06:43:39 { 10.60 22.66 26.89 }
+end 06:43:42 exit 0
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts (6 tests) 4ms
+      Tests  6 passed (6)

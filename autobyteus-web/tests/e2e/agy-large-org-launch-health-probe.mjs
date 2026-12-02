@@ -9,7 +9,7 @@ import process from 'node:process';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
@@ -35,15 +35,15 @@ let tmp,backend,frontend,browser,page;
 try{
   assert(existsSync(chrome),`Chrome missing: ${chrome}`);assert(existsSync(realAgy),`Real AGY missing: ${realAgy}`);assert(existsSync(path.join(serverDir,'dist/app.js')),'Build current backend first');
   await fs.mkdir(outDir,{recursive:true});tmp=await fs.mkdtemp(path.join(os.tmpdir(),'agy-r7-large-org-'));
-  const dataRoot=path.join(tmp,'server-data'),workspace=path.join(tmp,'selected-workspace'),db=path.join(dataRoot,'db','r7.db');await fs.mkdir(path.dirname(db),{recursive:true});await fs.mkdir(workspace,{recursive:true});
+  const dataRoot=path.join(tmp,'server-data'),workspace=path.join(tmp,'selected-workspace');await fs.mkdir(workspace,{recursive:true});
   const wrapper=path.join(tmp,'agy-wrapper.mjs'),modeFile=path.join(tmp,'mode'),callsFile=path.join(tmp,'calls.jsonl');
   await fs.writeFile(modeFile,'normal');
   await fs.writeFile(wrapper,`#!/usr/bin/env node\nimport fs from 'node:fs';\nimport {spawn} from 'node:child_process';\nconst arg=process.argv[2],mode=fs.readFileSync(process.env.AGY_WRAPPER_MODE_FILE,'utf8').trim();\nfs.appendFileSync(process.env.AGY_WRAPPER_CALLS_FILE,JSON.stringify({at:Date.now(),arg,mode})+'\\n');\nif(arg==='models'&&mode==='timeout'){setInterval(()=>{},1000)}\nelse if(arg==='models'&&mode==='failed'){process.stderr.write('private-secret /private/token=do-not-leak');process.exitCode=8}\nelse if(arg==='models'&&mode==='missing'){process.stdout.write('unselected-valid-slug\\tOther Model\\n')}\nelse{const c=spawn(process.env.AGY_REAL_COMMAND,process.argv.slice(2),{stdio:['ignore','pipe','pipe']});let output='';c.stdout.on('data',b=>{if(arg==='models'&&mode==='slow')output+=b.toString();else process.stdout.write(b)});c.stderr.pipe(process.stderr);c.once('error',()=>{process.exitCode=9});c.once('close',code=>{if(arg==='models'&&mode==='slow')setTimeout(()=>{process.stdout.write(output);process.exitCode=code||0},2500);else process.exitCode=code||0})}\n`);
   await fs.chmod(wrapper,0o755);
-  const bp=await port(),fp=await port(),base=`http://127.0.0.1:${bp}`,front=`http://127.0.0.1:${fp}`,dbUrl=pathToFileURL(db).href;
+  const bp=await port(),fp=await port(),base=`http://127.0.0.1:${bp}`,front=`http://127.0.0.1:${fp}`;
   evidence.environment={dataRoot,workspace,backendUrl:base,frontendUrl:front,wrapper,realAgy,chrome};
-  const env={...process.env,APP_ENV:'development',DB_TYPE:'sqlite',DATABASE_URL:dbUrl,AUTOBYTEUS_SERVER_HOST:base,AUTOBYTEUS_ALLOWED_ORIGINS:front,DISABLE_HTTP_REQUEST_LOGS:'true',ANTIGRAVITY_CLI_COMMAND:wrapper,AGY_REAL_COMMAND:realAgy,AGY_WRAPPER_MODE_FILE:modeFile,AGY_WRAPPER_CALLS_FILE:callsFile};
-  await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nDB_TYPE=sqlite\nDATABASE_URL=${dbUrl}\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
+  const env={...process.env,APP_ENV:'development',AUTOBYTEUS_SERVER_HOST:base,AUTOBYTEUS_ALLOWED_ORIGINS:front,DISABLE_HTTP_REQUEST_LOGS:'true',ANTIGRAVITY_CLI_COMMAND:wrapper,AGY_REAL_COMMAND:realAgy,AGY_WRAPPER_MODE_FILE:modeFile,AGY_WRAPPER_CALLS_FILE:callsFile};
+  await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
   await run('corepack',['pnpm','-C',serverDir,'exec','prisma','migrate','deploy','--schema','./prisma/schema.prisma'],rootDir,env,path.join(outDir,'migrate.log'));
   backend=spawnOwned(process.execPath,[path.join(serverDir,'dist/app.js'),'--host','127.0.0.1','--port',String(bp),'--data-dir',dataRoot],serverDir,withNodeCredential(env),path.join(outDir,'backend.log'));
   await wait('backend health',async()=>{assert(backend.exitCode===null&&backend.signalCode===null,'backend exited');try{return (await fetch(`${base}/rest/health`,{signal:AbortSignal.timeout(2000)})).ok}catch{return false}},90000);

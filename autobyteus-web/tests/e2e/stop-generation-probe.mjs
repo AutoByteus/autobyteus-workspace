@@ -46,7 +46,7 @@ import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, ownerHeaders, ownerSocketUrl, redactCredentials, withNodeCredential } from './fixtures/probe-node-access.mjs';
 import { probeOutputDir, prepareOutputDir } from './fixtures/probe-output-dir.mjs';
 import { waitRunSocketReady } from './fixtures/run-socket-ready.mjs';
-import { createStopWire, internalWords, readStopTrace, startStopTrace } from './fixtures/stop-generation-wire.mjs';
+import { createStopWire, internalWords, lostStopSequence, readStopTrace, startStopTrace } from './fixtures/stop-generation-wire.mjs';
 
 attachToProbeProcess();
 const require = createRequire(import.meta.url);
@@ -135,9 +135,9 @@ try {
   for (const dir of ['db', 'logs', 'memory', 'temp_workspace', 'workspace', 'home']) await fsp.mkdir(path.join(stack.dataRoot, dir));
   const backendPort = await freePort(); const frontendPort = await freePort();
   stack.backendUrl = `http://127.0.0.1:${backendPort}`; stack.frontendUrl = `http://127.0.0.1:${frontendPort}`;
-  const backendEnv = { APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: `file:${path.join(stack.dataRoot, 'db', 'development.db')}`,
-    AUTOBYTEUS_SERVER_HOST: stack.backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl, AUTOBYTEUS_LOG_DIR: path.join(stack.dataRoot, 'logs'),
-    AUTOBYTEUS_MEMORY_DIR: path.join(stack.dataRoot, 'memory'), AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(stack.dataRoot, 'temp_workspace') };
+  const backendEnv = { APP_ENV: 'development',
+    AUTOBYTEUS_SERVER_HOST: stack.backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl,
+    AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(stack.dataRoot, 'temp_workspace') };
   await fsp.writeFile(path.join(stack.dataRoot, '.env'), `${Object.entries(backendEnv).map(([k, v]) => `${k}=${v}`).join('\n')}\n`, { mode: 0o600 });
   stack.backend = spawnLogged(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', stack.dataRoot], serverDir,
     withNodeCredential({ PATH: process.env.PATH, TMPDIR: process.env.TMPDIR ?? os.tmpdir(), HOME: path.join(stack.dataRoot, 'home'), ...backendEnv,
@@ -354,11 +354,14 @@ try {
       wire.loseNextStop = true;
       from = wire.log.length; since = Date.now();
       await primary().click();
-      await sleep(300);
-      const duringLoss = await primary().getAttribute('aria-label');
+      // The button is judged on the recorder's states from the press on (autobyteus-685 E-6): a reconnect can finish before
+      // any fixed-time sample (263 ms once), so no single read decides it.
       await until('Stop offered again', async () => wire.since(from).some((f) => f.type === 'DROPPED') && (await primary().getAttribute('aria-label')) === STOP && primary().isEnabled(), 30_000).catch(() => undefined);
       await sleep(300);
-      const b = { duringLoss, ...(await observed(from, since)) };
+      const b = { ...(await observed(from, since)) };
+      b.dropAt = (wire.since(from).find((f) => f.type === 'DROPPED')?.at ?? null);
+      if (b.dropAt !== null) b.dropAt -= since;
+      b.sequence = lostStopSequence(b.button, b.dropAt, { stop: STOP, stopping: STOPPING });
       b.stillRunning = (await primary().getAttribute('aria-label')) === STOP;
       await page.screenshot({ path: path.join(outputDir, `${lossId}-b-offered-again.png`) });
       const fromAgain = wire.log.length; const sinceAgain = Date.now();
@@ -370,7 +373,7 @@ try {
       assert(a.duringDrop !== STOP && sawStopping(a.button) && neverStaleStop(a.button) && endsOff(a.button),
         '(a) "Stopping…" after the drop and never the stale Stop again; then the run\'s status (not Running) decides', details);
       assert(a.stops === 1 && !a.toasts.length, '(a) one Stop sent (a press while Stopping sends nothing); no toast', details);
-      assert(b.duringLoss === STOPPING && b.stillRunning && b.stops === 1 && !b.toasts.length, '(b) the Stop lost: after the rebind Stop is offered again; no toast', details);
+      assert(b.sequence.ok && b.stillRunning && b.stops === 1 && !b.toasts.length, `(b) the Stop lost: "Stopping…", then after the rebind Stop is offered again; no toast${b.sequence.why ? ` (${b.sequence.why})` : ''}`, details);
       assert(again.stops === 1 && again.acks.join() === 'accepted' && !again.toasts.length && endsOff(again.button), '(b) a new Stop stops the run', details);
       return details;
     });

@@ -1,0 +1,2 @@
+TESTING {"headings":14,"links":10,"brokenAnchors":[],"tables":3,"cheapGatesTable":null}
+RELEASE {"headings":21,"links":8,"brokenAnchors":[],"tables":1,"cheapGatesTable":null}

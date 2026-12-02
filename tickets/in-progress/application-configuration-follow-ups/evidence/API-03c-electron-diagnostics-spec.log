@@ -1,0 +1,9 @@
+# cd autobyteus-web && pnpm exec vitest run --config electron/vitest.config.ts electron/__tests__/rendererConsoleDiagnostics.spec.ts
+# commit: 578523e59c (product code 8bc8a19c1f) + the new durable tests; Linux aarch64 container, Node v22.23.5, root; 2026-12-01T23:05:33Z; case API-03
+
+ RUN  v3.2.7 /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/electron
+ ✓ __tests__/rendererConsoleDiagnostics.spec.ts (6 tests) 5ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  22:55:47
+   Duration  413ms (transform 42ms, setup 0ms, collect 34ms, tests 5ms, environment 0ms, prepare 97ms)

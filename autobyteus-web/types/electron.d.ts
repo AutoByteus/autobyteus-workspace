@@ -10,6 +10,7 @@ import type { NodeAccessActionResult, NodeAccessStates } from '../shared/nodeAcc
 import type { ServerHealthResult, ServerStatusSnapshot } from './serverStatus';
 import type {
   NodeRegistryChange,
+  NodeRegistryChangeResult,
   NodeRegistrySnapshot,
   WindowNodeContext,
 } from './node';
@@ -42,7 +43,7 @@ declare global {
       focusNodeWindow: (entryId: string) => Promise<{ focused: boolean; reason?: string }>;
       listNodeWindows: () => Promise<Array<{ windowId: number; entryId: string }>>;
       getWindowContext: () => Promise<WindowNodeContext>;
-      upsertNodeRegistry: (change: NodeRegistryChange) => Promise<NodeRegistrySnapshot>;
+      upsertNodeRegistry: (change: NodeRegistryChange) => Promise<NodeRegistryChangeResult>;
       getNodeRegistrySnapshot: () => Promise<NodeRegistrySnapshot>;
       onNodeRegistryUpdated: (callback: (snapshot: NodeRegistrySnapshot) => void) => Cleanup;
       getBrowserShellSnapshot: () => Promise<BrowserShellSnapshot>;
@@ -75,11 +76,14 @@ declare global {
       getNodeAccessStates: () => Promise<NodeAccessStates>;
       connectNode: (entryId: string, setupCode: string) => Promise<NodeAccessActionResult>;
       disconnectNode: (entryId: string) => Promise<NodeAccessActionResult>;
+      /** A request with this desktop's credential was refused: the main process checks it and forgets it when the node no longer accepts it. */
+      checkNodeAccess: (entryId: string) => Promise<NodeAccessActionResult>;
       onNodeAccessChanged: (callback: (states: NodeAccessStates) => void) => Cleanup;
 
       getLogFilePath: () => Promise<string>;
       openLogFile: (filePath: string) => Promise<{ success: boolean; error?: string }>;
       openExternalLink: (url: string) => Promise<{ success: boolean; error?: string }>;
+      openExtensionPageUrl: (extensionId: string, url: string) => Promise<{ opened: boolean }>;
       readLogFile: (
         filePath: string,
       ) => Promise<{ success: true; content: string; filePath: string } | { success: false; error: string }>;

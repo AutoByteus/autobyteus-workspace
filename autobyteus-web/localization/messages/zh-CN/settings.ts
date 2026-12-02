@@ -358,6 +358,8 @@ const settingsMessages = {
   'settings.components.settings.DockerNodeStartGuideCard.commands.install.description': '安装或更新本地启动器，并输出直接路径、当前 shell PATH、持久化更新或复制粘贴配置指引。',
   'settings.components.settings.DockerNodeStartGuideCard.commands.newContainer.title': '创建 Docker 节点',
   'settings.components.settings.DockerNodeStartGuideCard.commands.newContainer.description': '拉取最新镜像并创建下一个编号的 Docker 容器；可用时优先使用连续易读的主机端口。',
+  'settings.components.settings.DockerNodeStartGuideCard.commands.accessCode.title': '创建访问码',
+  'settings.components.settings.DockerNodeStartGuideCard.commands.accessCode.description': '为一个 Docker 节点打印新的访问码（只能使用一次，30 分钟内有效）。用它把节点连接到 AutoByteus，或重新连接。',
   'settings.components.settings.DockerNodeStartGuideCard.commands.upgradeAll.title': '升级所有 Docker 节点',
   'settings.components.settings.DockerNodeStartGuideCard.commands.upgradeAll.description': '使用每个节点保存的镜像引用重新创建所有已管理容器，同时保留命名卷。',
   'settings.components.settings.DockerNodeStartGuideCard.commands.updateAll.title': '更新所有 Docker 节点的服务器',
@@ -386,7 +388,6 @@ const settingsMessages = {
   'settings.components.settings.DockerNodeStartGuideCard.copied': '已复制',
   'settings.components.settings.DockerNodeStartGuideCard.copyCommandAria': '复制 {{command}} 命令',
   'settings.components.settings.DockerNodeStartGuideCard.copyFailed': '无法复制命令：{{error}}',
-  'settings.components.settings.DockerNodeStartGuideCard.nextStep': 'new-container 输出 Backend 后，将该 URL 添加为远程节点，并通过你信任的私有网络打开 Docker 节点窗口。手机访问需要在该窗口中使用手机可访问、已验证的 HTTPS 或已确认可信私有 HTTP /mobile URL 创建二维码。',
 
   "settings.components.settings.CompactionConfigCard.description": "调整上下文压缩时机。压缩始终使用智能体自身的模型生成摘要。",
   "settings.components.settings.CompactionConfigCard.settingsError": "无法加载压缩设置。",

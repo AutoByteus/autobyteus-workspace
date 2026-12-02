@@ -14,6 +14,24 @@ const dataDir = async () => { const dir = await fs.mkdtemp(path.join(os.tmpdir()
 const LAUNCH = "own_launch_credential_for_tests";
 
 describe("OwnerCredentialService", () => {
+  it("REQ-022 Controlled by: the caller's entry is current; the launch credential's holder is listed first, never stored", async () => {
+    const dir = await dataDir();
+    const now = new Date("2026-11-30T12:00:00.000Z");
+    const service = new OwnerCredentialService(new OwnerCredentialStore({ getAppDataDir: () => dir }), LAUNCH, () => now);
+    const work = await service.issue("work-laptop");
+    const studio = await service.issue("studio-mac");
+    const launch = vi.fn(async () => ({ desktopName: "home-mac", since: "2026-10-20T08:00:00.000Z" }));
+    const asWork = await service.controllers(work.credentialId, launch);
+    expect(asWork.map((entry) => [entry.desktopName, entry.current])).toEqual([["work-laptop", true], ["studio-mac", false]]);
+    expect(launch).not.toHaveBeenCalled();
+    const asLaunch = await service.controllers(LAUNCH_CREDENTIAL_ID, launch);
+    expect(asLaunch[0]).toEqual({ credentialId: LAUNCH_CREDENTIAL_ID, desktopName: "home-mac", createdAt: "2026-10-20T08:00:00.000Z",
+      lastSeenAt: now.toISOString(), current: true });
+    expect(asLaunch.slice(1).map((entry) => [entry.credentialId, entry.current])).toEqual([[work.credentialId, false], [studio.credentialId, false]]);
+    expect(await service.revoke(LAUNCH_CREDENTIAL_ID)).toBe(false);
+    expect((await service.list()).map((entry) => entry.credentialId)).toEqual([work.credentialId, studio.credentialId]);
+  });
+
   it("NAS-01 accepts the launch credential (memory only, never stored) as the owner `launch`", async () => {
     const dir = await dataDir();
     const service = new OwnerCredentialService(new OwnerCredentialStore({ getAppDataDir: () => dir }), LAUNCH);

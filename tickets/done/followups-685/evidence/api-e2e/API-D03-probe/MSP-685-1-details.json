@@ -1,0 +1,62 @@
+{
+ "result": "Pass",
+ "seconds": 108.7,
+ "run": "release_notes_writer_639dd26349f34162812688fb1f815b30",
+ "fillers": 75,
+ "api": {
+  "latestNotices": 0,
+  "earlierNotices": [
+   {
+    "__typename": "EventMonitorNoticeVisual",
+    "kind": "notice",
+    "senderId": "system.task_delegation",
+    "content": "You have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"project_task_manager_58696e3140594854856e3f45afb99e6a\".\nWhen you finish, or need something you can't get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both).\n\nDescription:\nSynthetic work packet: list the release notes of the demo. Marker D1-PACKET.",
+    "messageId": "11747a81-cd6f-470b-a616-886e73336c66"
+   }
+  ]
+ },
+ "desktop": {
+  "en": {
+   "at": 0,
+   "notice": {
+    "speaker": "system",
+    "text": "New taskNew taskYou have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"projec",
+    "onScreen": true
+   },
+   "next": {
+    "speaker": "agent",
+    "text": "RNrelease notes writerrelease notes writerOK",
+    "onScreen": true
+   },
+   "rows": 152
+  },
+  "zh-CN": {
+   "at": 0,
+   "notice": {
+    "speaker": "system",
+    "text": "\u65b0\u4efb\u52a1\u65b0\u4efb\u52a1You have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"project_task_man",
+    "onScreen": true
+   },
+   "next": {
+    "speaker": "agent",
+    "text": "RNrelease notes writerrelease notes writerOK",
+    "onScreen": true
+   },
+   "rows": 152
+  }
+ },
+ "phone": {
+  "at": 0,
+  "notice": {
+   "speaker": "system",
+   "text": "New taskNew taskYou have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"projec",
+   "onScreen": true
+  },
+  "next": {
+   "speaker": "agent",
+   "text": "RNrelease notes writerrelease notes writerOK",
+   "onScreen": true
+  },
+  "rows": 152
+ }
+}
