@@ -11,23 +11,24 @@ import type { RelayLoginTokenReader } from "./relay-login-token-reader.js";
 
 /** The relay each login-token runtime uses. */
 const LOGIN_TOKEN_RELAY: Readonly<Record<LoginTokenRuntimeKind, string>> = Object.freeze({
-  claude_agent_sdk: "anthropic", grok_build: "xai",
+  claude_agent_sdk: "anthropic", codex_app_server: "openai", grok_build: "xai",
 });
 
 /**
  * What this node, as a relay node, offers a node it starts now (DEC-109): the relays it holds an API key for, and,
- * only with its login-token switch on (C2), the runtimes whose login token it has (Claude, Grok; never Codex,
- * DEC-115). C1's values as start variables (never a credential).
+ * only with its login-token switch on (C2), the runtimes whose login token it has (Claude, Codex, Grok).
+ * C1's values as start variables (never a credential).
  */
 export const readRelayOffer = async (deps: Readonly<{
   relays: ProviderRelays;
   management: () => Pick<SecretManagementService, "getStatusForConsumer">;
-  logins: Pick<RelayLoginTokenReader, "readGrokLogin">;
+  logins: Pick<RelayLoginTokenReader, "readCodexLogin" | "readGrokLogin">;
   loginTokensEnabled: () => boolean;
 }>): Promise<Readonly<Record<string, string>>> => {
   const configured = async (relayId: string, kind: "apiKey" | "loginToken"): Promise<boolean> => {
     const source = deps.relays.get(relayId)?.routes[kind]?.source;
     if (!source) return false;
+    if (source.kind === "codexLogin") return (await deps.logins.readCodexLogin()).kind === "found";
     if (source.kind === "grokLogin") return (await deps.logins.readGrokLogin()).kind === "found";
     try {
       return await deps.management().getStatusForConsumer(source.consumer) === "CONFIGURED";

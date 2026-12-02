@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { appConfigProvider } from "../../../config/app-config-provider.js";
 import type { ProviderRelayRunAccess } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
 import { processNodeRelayAccess } from "../../../credential-proxy/provider-relays/provider-relay-process-access.js";
 
@@ -58,23 +61,72 @@ export type CodexAppServerLaunch = Readonly<{ args: string[]; env: NodeJS.Proces
 /** The node's own OpenAI credentials, which a relayed Codex never sees. */
 const CODEX_OWN_CREDENTIAL_ENV = ["OPENAI_API_KEY", "CODEX_API_KEY"] as const;
 
-/** The relay provider a relayed app-server's model calls use (API key, P-13): the node pass as its bearer. */
+/** The relay provider a relayed app-server's model calls use: the node pass as its bearer. */
 const RELAY_PROVIDER_ID = "autobyteus_relay";
+
+/** A fixed placeholder account: Codex sends it, the relay node replaces it with its own login's (P19-04). */
+const PLACEHOLDER_ACCOUNT_ID = "autobyteus-relay";
 
 const tomlString = (value: string): string => JSON.stringify(value);
 
+/** A JWT-shaped `id_token` without a signature, naming only the placeholder account (Codex reads it for display). */
+const placeholderIdToken = (): string => {
+  const part = (value: object) => Buffer.from(JSON.stringify(value), "utf8").toString("base64url");
+  return `${part({ alg: "none", typ: "JWT" })}.${part({
+    exp: 4_102_444_800,
+    "https://api.openai.com/auth": { chatgpt_account_id: PLACEHOLDER_ACCOUNT_ID, chatgpt_plan_type: "plus" },
+  })}.relay`;
+};
+
+/**
+ * The placeholder Codex login (login token, autobyteus-19): Codex's own home under the server data (never the default
+ * `~/.codex`, which may hold the owner's own login), whose `auth.json` holds no credential: the node pass as its access
+ * token, which Codex sends to the relay as its bearer, and fixed placeholders. `last_refresh` lies far ahead so Codex
+ * never tries to renew it (P19-L). Rewritten at each launch through a rename, so a running app-server never reads a
+ * partial file.
+ */
+const writePlaceholderCodexLogin = (appDataDir: string, pass: string): string => {
+  const home = path.join(appDataDir, "codex-relay-home");
+  fs.mkdirSync(home, { recursive: true, mode: 0o700 });
+  const file = path.join(home, "auth.json");
+  const staged = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(staged, JSON.stringify({
+    auth_mode: "chatgpt",
+    OPENAI_API_KEY: null,
+    tokens: { id_token: placeholderIdToken(), access_token: pass, refresh_token: PLACEHOLDER_ACCOUNT_ID, account_id: PLACEHOLDER_ACCOUNT_ID },
+    last_refresh: "2099-01-01T00:00:00Z",
+  }), { mode: 0o600 });
+  fs.renameSync(staged, file);
+  return home;
+};
+
 /**
  * The app-server launch (one per working directory). Unrelayed: as configured, in the server's environment. On a
- * relayed node (DS-001), a custom provider on the relay with the node pass as its bearer (`base_url`,
- * `experimental_bearer_token`, P-13), and none of the node's own OpenAI keys. Always the API key: Codex cannot run on a
- * relayed login token (DEC-115, IMP-12: in ChatGPT mode it sends model calls only to an HTTPS workspace backend).
+ * relayed node (DS-001), a custom provider on the relay, none of the node's own OpenAI keys, by the relay credential
+ * kind: API key → `<relay>/v1` with the node pass as its bearer (`experimental_bearer_token`, P-13); login token → the
+ * ChatGPT login (`requires_openai_auth`) on `<relay>/backend-api/codex`, plain HTTP and no WebSocket, with the
+ * placeholder login in its own `CODEX_HOME`, remote compaction on, and apps and plugins off (their `ps/*` calls are
+ * not relayed). A custom provider skips the built-in provider's HTTPS workspace routing (P19-05, P19-06).
  */
 export const resolveCodexAppServerLaunch = (
   relay: ProviderRelayRunAccess | null = processNodeRelayAccess("openai", "codex_app_server"),
+  appDataDir: () => string = () => appConfigProvider.config.getAppDataDir(),
 ): CodexAppServerLaunch => {
   if (!relay) return { args: parseArgs(), env: { ...process.env } };
   const env: NodeJS.ProcessEnv = { ...process.env };
   for (const key of CODEX_OWN_CREDENTIAL_ENV) delete env[key];
+  if (relay.relayCredentialKind === "loginToken") {
+    env.CODEX_HOME = writePlaceholderCodexLogin(appDataDir(), relay.pass);
+    const provider = `{name=${tomlString("AutoByteus relay")},base_url=${tomlString(`${relay.baseUrl}/backend-api/codex`)},`
+      + `wire_api="responses",requires_openai_auth=true,supports_websockets=false,capabilities={remote_compaction="v2"}}`;
+    return {
+      args: [...parseArgs(),
+        "-c", `chatgpt_base_url=${tomlString(`${relay.baseUrl}/backend-api/`)}`,
+        "-c", `model_providers.${RELAY_PROVIDER_ID}=${provider}`, "-c", `model_provider=${RELAY_PROVIDER_ID}`,
+        "-c", "features.apps=false", "-c", "features.plugins=false"],
+      env,
+    };
+  }
   const provider = `{name=${tomlString("AutoByteus relay")},base_url=${tomlString(`${relay.baseUrl}/v1`)},`
     + `experimental_bearer_token=${tomlString(relay.pass)},wire_api="responses"}`;
   return {

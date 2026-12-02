@@ -40,8 +40,8 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.DEFAULT_VIDEO_GENERATION_MODEL": "Default video generation model identifier used by future media tool calls.",
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_PEER": "The node ID of a paired node that relays this node's model calls and attaches the credentials; empty: not relayed. Restart to apply.",
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAYS": "On a relayed node: the relays the relay node has API keys for (comma-separated: anthropic, openai, xai, deepseek, gemini, kimi, glm, qwen, mistral, minimax). Restart to apply.",
-  "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES": "On a relayed node: the runtimes that run on the relay node's login token (claude_agent_sdk, grok_build). Restart to apply.",
-  "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS": "On a relay node: true lets relayed calls use this node's login tokens (Claude, Grok) instead of API keys. Off by default.",
+  "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES": "On a relayed node: the runtimes that run on the relay node's login token (claude_agent_sdk, codex_app_server, grok_build). Restart to apply.",
+  "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS": "On a relay node: true lets relayed calls use this node's login tokens (Claude, Codex, Grok) instead of API keys. Off by default.",
   "settings.server.description.AUTOBYTEUS_SANDBOX_IMAGE": "The server image sandboxes start from; default: this node's own release (autobyteus/autobyteus-server:<version>).",
   // autobyteus-661: the two visibility switches of Manage Nodes → This node.
   "settings.server.description.PRIVATE_NETWORK_VISIBLE": "Visible on my private network: other AutoByteus nodes there may find this node's name and ask to pair. Defaults to off.",
