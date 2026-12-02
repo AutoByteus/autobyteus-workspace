@@ -6,7 +6,8 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
-| IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-003 (Pass) | N/A | `Initial Baseline` | `SR-005`, `ARCH-REV-003` | Implemented; implementation-scoped checks pass (IMP-01..IMP-12); handed to code review |
+| IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-003 (Pass) | N/A | `Initial Baseline` | `SR-005`, `ARCH-REV-003` | Implemented; implementation-scoped checks pass (IMP-01..IMP-12); handed to code review; CRR-001 Fail |
+| IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail); design delta SR-006 / ARCH-REV-004 | CR-001, CR-002, CR-003, CR-004 | `Local Fix` (CR-001, CR-002, CR-004) and the implementation of `Design Impact` CR-003 as designed in SR-006 | `SR-006`, `ARCH-REV-004`, `CRR-001` | Implemented; checks reached by the fixes rerun (IMP-13..IMP-25), the rest stand; back to code review (delta) |
 
 ## Revision Entries
 
@@ -37,3 +38,28 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: IMP-01..IMP-12 pass (devkit 65/65, SDK package tests, release and workflow tests, real-history release script refusals, packed packages install with npm and pnpm, licensing, artifact hygiene, Secret Gate, in-repo samples against the workspace server, real-engine IPC stop probe, server and web typechecks at baseline, architecture boundary test, mutation checks)
 - Next recipient or routing: code review (`Large` / `High`), then API/E2E
 - Remaining limitations or risks: DEC-006 (macOS/Windows by unit tests only); RSK-002 (autobyteus-39 `config`); nothing yet run against a released installation, a pushed branch or the registry; the 0.1.0 compatibility-table minimum cell and `MINIMUM_AUTOBYTEUS_VERSION` are replaced when an AutoByteus release carries the SDK sources
+
+### IR-002 — Code review CRR-001 fixes: force-kill order, terminal close, Team-scope rejection test, one EngineKind
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md`, CRR-001 round 1 (Fail); the Design Impact CR-003 was recorded by the Solution Designer as SR-006 and passed by the Architecture Reviewer as ARCH-REV-004 before this round implemented it
+- Triggering finding IDs: `CR-001`, `CR-002`, `CR-003`, `CR-004`
+- Classification: `Local Fix` for CR-001, CR-002 and CR-004; CR-003 was a `Design Impact`, resolved upstream (SR-006) and implemented here
+- Prior authoritative result: IR-001, code `70ff73b05e`; code review Fail
+- Current authoritative result: the implementation at code commit `f14b24d1da3dc671fd9094a5a97dae4b6c76a80b`, plus a CLI test change in `9214f64a94`, on branch `codex/application-sdk-npm-publishing`, described in `implementation-handoff.md`
+- Related solution revision IDs: `SR-005`, `SR-006`
+- Related architecture-review revision IDs: `ARCH-REV-003`, `ARCH-REV-004`
+- Related code-review revision IDs: `CRR-001`
+- Related API/E2E revision IDs: `N/A`
+- Related delivery revision IDs: `N/A`
+- Why this baseline or implementation revision is recorded: code review found that `dev` Ctrl-C and SIGTERM never reach the controller's force-kill, that the engine's Team-scope rejection lost its only test, that terminal close skips the host's `close()`, and that the R1 `kind` union is declared twice
+- Approved behavior or requirement IDs affected: BEH-004, BEH-005, BEH-007; REQ-006, QR-003; AC-003 (alternate outcome), AC-005; the design's stop rule (SR-006)
+- Implementation delta:
+  - CR-001: `waitForDevelopmentShutdown(close, timeoutMs)` in `development-process-lifetime.ts`; `ENGINE_STOP_TIMEOUT_MS` (15 s) and `ENGINE_COMMAND_SHUTDOWN_BUDGET_MS` (30 s) exported by the controller; `start.ts` and `standalone-development-session.ts` pass the command budget. A CLI test runs `dev` and `start` against an engine whose `close()` blocks its event loop, sends Ctrl-C to the process group, and expects the force-kill message, exit code 0 and no process left.
+  - CR-003 (SR-006): runner: SIGHUP as a fifth `closeOnce()` trigger (`on`, kept until exit) and an `error` listener on its own stdout and stderr from its start; `waitForDevelopmentShutdown`: SIGHUP like SIGINT/SIGTERM (`on`, kept until exit) and ignored stdout/stderr write errors once the shutdown starts. Tests: a pseudo-terminal harness (`tests/helpers/pty-terminal.py`, `terminal-window.mjs`) closes the terminal under the stand-in `start` (healthy and wedged engine) and under the real `dev` and `start` against the fake installation; a runner-level test destroys the stdout pipe during `close()`; a real-server probe closes the terminal under `start`.
+  - CR-002: a server integration test (rejects incomplete Team-scope defaults with `slot 'draftingTeam' has unknown package runtime 'null'`, accepts the complete ones), test only.
+  - CR-004: `AutoByteusInstallation.kind` is `EngineKind`.
+  - Test robustness: the CLI test file kills commands a failed assertion left running; the `dev` wedge test now restarts `dev` into the wedged engine first, because `dev` registers its Ctrl-C handler only after its watcher starts (the base's ordering, recorded as `FU-003`).
+- Changed files or areas: `autobyteus-application-devkit/src/{engine/autobyteus-engine-controller.ts, engine/autobyteus-engine-runner.ts, engine/autobyteus-installation.ts, development/development-process-lifetime.ts, development/standalone-development-session.ts, commands/start.ts}`; `autobyteus-application-devkit/tests/{autobyteus-engine.test.mjs, autobyteus-cli-engine.test.mjs, application-devkit.test.mjs (comment), helpers/fake-autobyteus.mjs, helpers/terminal-window.mjs, helpers/pty-terminal.py}`; `autobyteus-server-ts/tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts`; `follow-ups.md` (FU-003). `git diff 70ff73b05e 9214f64a94` shows the code.
+- Local validation and result: IMP-13..IMP-25 pass (devkit 70/70 twice; server integration 10/10; packed packages; licensing, hygiene, Secret Gate; in-repo samples; real-engine IPC stop; real-server terminal close; server and web typechecks at baseline; architecture test 20/20; mutation checks for each new rule). IMP-02, IMP-03 and IMP-04 stand from IR-001.
+- Next recipient or routing: code review (targeted delta review of CR-001..CR-004), then API/E2E
+- Remaining limitations or risks: DEC-006 (macOS/Windows, including Windows console close, by unit tests only); RSK-002; a devkit write failure before SIGHUP arrives ends the devkit early while the runner still closes (accepted by ARCH-REV-004); the pseudo-terminal tests need python3 and bash; `FU-003` open; nothing yet run against a released installation, a pushed branch or the registry
