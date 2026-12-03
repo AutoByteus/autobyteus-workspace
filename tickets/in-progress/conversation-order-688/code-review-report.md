@@ -16,12 +16,12 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-020`
-- Current Review Round: 15 (round 15: fourth base refresh, CRR-020; round 14: second base refresh, CRR-017; round 13: recheck of IR-012, CRR-015; round 12: F-API-10 classified, CRR-014; round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Code Review Revision ID: `CRR-022`
+- Current Review Round: 16 (round 16: last base refresh, CRR-022; round 15: fourth base refresh, CRR-020; round 14: second base refresh, CRR-017; round 13: recheck of IR-012, CRR-015; round 12: F-API-10 classified, CRR-014; round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 15
+- Latest Authoritative Round: 16
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -866,9 +866,43 @@ Both are correct.
 
 **Result:** the merge is sound. Conflict 1's behavior is correct and within C-3. No finding. The score stands at 9.4.
 
+## Round 16 — Review of the last base refresh (IR-015: merge of origin/personal `bade199959`)
+
+- Trigger: `/implementation_engineer`, IR-015 (the delivery engineer's Local Fix). Merge `41dc2ade92` (parents `dab2ea9243`, `bade199959`; merge base `c91d5ce471`); documents `d7df8e720e`; evidence `IMP-30-merge-personal-bade199959.log`.
+- Scope: the union check, the conflict hunks, every merge-only edit, the base's source changes against Part B, and IMP-30's four groups.
+
+**Union check** (mb `c91d5ce471`, ticket `dab2ea9243`, base `bade199959`, merge `41dc2ade92`):
+- The ticket changed 823 files and the base 624. 18 files changed on both sides; 15 merge as an exact union.
+- The three that differ are `work-journal-run-updater`, `agent-run-background-task-status` and `agent-run-input-preface` (tests). Each equals the ticket's version. The base's change to them (725 A4: `origin: "input"` on `TURN_STARTED`) was already made in the ticket by IR-014's fixture update, so nothing of the base's is lost.
+- The other conflicted test files (`runtime-memory-event-accumulator`, `runtime-memory-system-task-notification`, `restart-notice`) keep Part B's input-row events with 725's origin. The base's `recordForwardedUserMessage` calls are rightly not taken, since that method is gone under C-3.
+
+**`runtime-switch-members-probe.mjs`:**
+- It merges as the base's (725) version. The ticket branch did not carry API/E2E's CRR-019 change (`3bc865078f` / `6a6e64239c` / `d1b88c1375`).
+- 725's version reads an agent's turn from its own run's statuses on `/ws/run-status` (running, then idle; an error after running fails). It is the same for Team members and for Org members through their units, and it does not depend on which stream carries turn frames. That is consistent with C-6 and C-8.
+- It supersedes the CRR-019 change, which read Team root `AGENT_STATUS` only and still waited for turn frames for the Org talk.
+- RSM-01…07 pass, including the Org cases 02, 03 and 07, which also clears FU-006's cases. Delivery's rebuild should take this file as merged.
+
+**Merge-only edits:** `agent_execution.md` and `agent_memory.md` no longer name the removed `recordForwardedUserMessage`; the user trace is written from the input's row (`recordInputRow`, C-3). This is correct.
+
+**Note, not a finding:** `tests/app-data-migrations/message-sender-marks/fixtures/README.md:8` still names `recordForwardedUserMessage`. It is the dated record of how the frozen fixtures were generated on 2026-11-30 ("Generated once … then frozen"), so it stays true.
+
+**The base's source changes** (68 files: the applications catalog and listing, extensions, distribution, MCP settings, 725's fixes) share 10 source files with Part B's change, among them `build-studio-server.ts`, `schema.ts` and `ApplicationSurface.vue`.
+- All of them merge as exact unions, and both typechecks are at their baselines, so no base code calls a symbol Part B removed.
+- `build-studio-server.ts` has 497 non-empty lines; no shared file is over 500.
+
+**The four groups (IMP-30):**
+1. Frozen install, both typechecks at their baselines, codegen, contract-dist, the case-ID spec, the harness 52/52, the server build, and a fresh-start build of `41dc2ade92`.
+2. The 18 both-side files, with the e2e three: remote-delegation-two-server 61, live-refresh 10, toolcalls 6.
+3. The ticket's own tests since the fork: 186 server files; 137 web files, 1,345 tests.
+4. 725's pipeline, lifecycle and stream-subscription tests, and RSM-01…07.
+
+**gitleaks:** one false positive, in the base's `tickets/done/applications-catalog` evidence (a recorded gitleaks line, ANSI codes around "REDACTED"). It is already on `origin/personal` and is not this ticket's.
+
+**Result:** the merge is sound. No finding. The score stands at 9.4.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 15, the fourth base refresh)
+- Review Decision: `Pass` (round 16, the last base refresh)
 - Review Entry Point: `Implementation Review` (merge review)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
@@ -876,5 +910,5 @@ Both are correct.
 - Failure Origin: N/A
 - Recommended Recipient: `/api_e2e_engineer`
 - Notes:
-  - API/E2E runs, in its own worktree on `93c0f97868` (+ documents), the live suites the merge reaches: `claude-self-turn-input` (the decided behavior with a real Claude, on the test vault), `agy-background-task-live` and `agy-native-image-app-chat`.
-  - `origin/personal` has moved to `4a8c53c0f4`; that is delivery's to take.
+  - The resolutions are test-only, and IMP-30 ran the suites they reach (RSM-01…07, the three e2e).
+  - API/E2E decides what of its own it must rerun on `41dc2ade92` (reusing-test-results). Its earlier runtime-switch-members change is superseded by 725's version.

@@ -25,6 +25,7 @@
 | CRR-019 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 5) | Test review after API-REV-010 Pass (the base's browser probes) from `/api_e2e_engineer` | Pass | Pass | none |
 | CRR-020 | [code-review-report.md](code-review-report.md) (§ Round 15) | Merge of origin/personal `c91d5ce471` (IR-014) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
 | CRR-021 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 6) | Test review after API-REV-011 Pass (the fourth refresh's live suites) from `/api_e2e_engineer` | Pass | Pass | none |
+| CRR-022 | [code-review-report.md](code-review-report.md) (§ Round 16) | Merge of origin/personal `bade199959` (IR-015) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
 
 ## Revision Entries
 
@@ -613,3 +614,27 @@ None open
 - New or remaining finding IDs: none
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: a joined message after a turn's earlier output was not observed live (covered by the unit order gate)
+
+### CRR-022 — Review of the last base refresh (IR-015)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 16)
+- Review entry point and round: Implementation Review, round 16 (merge review)
+- Review scope: merge `41dc2ade92`: the union check, the conflict hunks, merge-only doc edits, the base's source overlap and IMP-30
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md) (IR-015), `evidence/IMP-30-merge-personal-bade199959.log`
+- Relevant implementation revision IDs: IR-015
+- Prior authoritative result: Pass (CRR-020 source; CRR-021 tests)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The test conflicts keep Part B's rows with 725's turn origin.
+  - The runtime-switch-members probe takes 725's status-based turn wait, which fits C-6 and C-8 and supersedes CRR-019's change.
+  - The docs no longer name `recordForwardedUserMessage`.
+  - The base's source overlap merges exactly.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: delivery's rebuild must take `runtime-switch-members-probe.mjs` as merged, not API/E2E's earlier version
