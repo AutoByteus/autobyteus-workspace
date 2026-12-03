@@ -1,0 +1,18 @@
+--- a/autobyteus-web/tests/e2e/application-listing-probe.mjs
++++ b/autobyteus-web/tests/e2e/application-listing-probe.mjs
+@@ -251,6 +251,15 @@
+   const openControl = card.getByRole('button', { name: /^Open\b/ }).or(card.getByRole('link', { name: /^Open\b/ }));
+   const cardActions = (await card.getByRole('button').allInnerTexts()).map(item => item.trim()).filter(Boolean);
+   check('BRW-01a', await openControl.count() > 0, `the installed card offers Open; its buttons are: ${JSON.stringify(cardActions)}`);
++  // CR-004: the card's own Open goes to the application's page (BRW-01a only checks that the control exists; a disabled one passes it)
++  await page.click(test(`application-open-${LISTING_ID}`));
++  await page.waitForURL(`**/applications/${encodeURIComponent(applicationId)}`, { timeout: timeoutMs });
++  await page.waitForSelector(test('application-configuration-section'), { timeout: timeoutMs });
++  await page.waitForLoadState('networkidle', { timeout: timeoutMs }); // the setup page's own requests finish before the probe leaves it
++  await shot('CR4-open-from-card.png');
++  check('CR4-open-click', true, `the card's Open goes to /applications/${encodeURIComponent(applicationId)} and its setup page opens`);
++  await openSection();
++  await card.waitFor({ timeout: timeoutMs });
+   const appsPage = await context.newPage();
+   await appsPage.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+   const appTile = appsPage.locator('h3', { hasText: 'Configuration Probe' });

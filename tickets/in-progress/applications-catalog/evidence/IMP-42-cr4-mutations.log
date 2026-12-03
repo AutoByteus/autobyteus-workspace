@@ -1,0 +1,47 @@
+Check: IMP-42 CR-004 mutation checks: seven one-line breaks of the committed code, each run against the specs that must catch it, restored with git checkout
+Command: bash cr4-mutations.sh (kept in /tmp; the seven mutations are the lines below); MUT-20 additionally against the real-node probe (IMP-43)
+Commit: 3cd635773a (branch autobyteus-46-applications-catalog)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-03
+Note: MUT-14…MUT-19 are caught by the specs. MUT-20 (the list query drops packageId) is not caught by the specs, which mock the Apollo client: it is caught only on a real node (the Open button stays disabled and the probe's click step times out; IMP-43). The script refuses to run with uncommitted work in the touched folders (the lesson of IMP-26).
+------------------------------------------------------------------------
+== MUT-14-card-has-no-Open
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Installed: Open goes to the installed application's page, found by the package it came from (REQ-001, SCN-001)
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Installed, with an update available: Open stays beside Update
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Installed but no longer in the listing, or the listing unreachable: Open still opens it (AC-006)
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Open waits while the catalog does not hold the application, or holds another package's
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Open waits while this window or another one works on the application (AC-013)
+    Test Files  1 failed (1)
+         Tests  5 failed | 9 passed (14)
+== MUT-15-Open-ignores-busy
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Open waits while this window or another one works on the application (AC-013)
+    Test Files  1 failed (1)
+         Tests  1 failed | 13 passed (14)
+== MUT-16-Open-enabled-without-the-application
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Open waits while the catalog does not hold the application, or holds another package's
+    Test Files  1 failed (1)
+         Tests  1 failed | 13 passed (14)
+== MUT-17-id-not-encoded
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Installed: Open goes to the installed application's page, found by the package it came from (REQ-001, SCN-001)
+    Test Files  1 failed (1)
+         Tests  1 failed | 13 passed (14)
+== MUT-18-lookup-by-application-id
+    FAIL  stores/__tests__/applicationStore.spec.ts > applicationStore > finds the application a package holds, and answers null while the catalog does not hold it (REQ-001: an installed card opens it)
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Installed: Open goes to the installed application's page, found by the package it came from (REQ-001, SCN-001)
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Installed, with an update available: Open stays beside Update
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Installed but no longer in the listing, or the listing unreachable: Open still opens it (AC-006)
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Open waits while the catalog does not hold the application, or holds another package's
+    FAIL  components/settings/applications/__tests__/ApplicationListingCard.spec.ts > ApplicationListingCard > Open waits while this window or another one works on the application (AC-013)
+    Test Files  2 failed (2)
+         Tests  6 failed | 17 passed (23)
+== MUT-19-section-does-not-read-the-catalog
+    FAIL  components/settings/__tests__/ApplicationsManager.spec.ts > ApplicationsManager > a verified listing: a card per entry and "Install it yourself" below (AC-001)
+    Test Files  1 failed (1)
+         Tests  1 failed | 11 passed (12)
+== MUT-20-list-query-drops-packageId
+    Test Files  1 passed (1)
+         Tests  9 passed (9)
+restored: no differences from HEAD
+MUT-20 against the real-node probe: page.click: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-testid="application-open-acme/configuration-probe"]')     - locator resolved to <button disabled type="button" data-testid="application-open-acme/configuration-probe" class="rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visibl
+
+== MUT-20 on the real-node probe: see IMP-43-cr4-browser-probe/IMP-43-run.log (page.click timeout on a disabled button)

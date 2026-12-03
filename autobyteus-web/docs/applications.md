@@ -54,6 +54,7 @@ This means two windows bound to different nodes can legitimately show different 
 Each catalog entry carries only:
 
 - stable application id
+- the `packageId` of the package it came from (Settings → Applications finds an installed package's application by it; it is not rendered there)
 - name and description
 - transport-neutral `iconAssetPath`
 - manifest-declared setup requirements exposed as `executionResourceSlots[]`
@@ -61,7 +62,6 @@ Each catalog entry carries only:
 The detail fetch extends that catalog record with `technicalDetails`, which contains:
 
 - local application id
-- owning `packageId`
 - `writable` source metadata
 - bundled execution resources exposed as `bundleResources[]`
 
@@ -295,9 +295,13 @@ no GitHub link field any more. Server side: [`application_listing.md`](../../aut
 
 - **Cards of the signed listing** (`applications/ApplicationListingCard.vue`): icon, name, version, publisher and
   description in the app's language (`types/applicationListing.ts`, `applicationListingTextOf`: the listing's
-  translation for the resolved locale, else the entry's own text), a state pill and the one action of that state:
-  *Not installed* → **Install**; *Installed* → **Remove**; *Update available* (`1.1.0 available`) → **Update to 1.1.0**
-  (a narrow window shows the same button under the description); *Needs a newer AutoByteus* → no action and a sentence;
+  translation for the resolved locale, else the entry's own text), a state pill and the actions of that state:
+  *Not installed* → **Install**; *Installed* → **Open** and **Remove**; *Update available* (`1.1.0 available`) →
+  **Update to 1.1.0** beside **Open** (a narrow window shows the Update button under the description); *Needs a newer
+  AutoByteus* → no action and a sentence. **Open** goes to `/applications/<id>` of the application the installed package
+  holds (`applicationStore.applicationIdOfPackage`), also while the listing cannot be reached or no longer holds it; it
+  waits while the card works or the catalog does not hold the application yet, and the section reads the catalog when it
+  opens, so an install made in another window shows;
   working (*Installing…*, *Updating…*, *Removing…*, or *Working…* when the node says another window holds the application);
   *Failed* → the node's reason beside the card, and for an installed application that the installed version still works.
 - **Banners:** a listing that cannot be reached, or does not verify, shows a banner with **Try again**, no Install and
