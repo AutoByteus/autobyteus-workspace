@@ -182,9 +182,10 @@ for origin in "https://github.com/someone-else/autobyteus-workspace.git" "git@gi
   run --visibility public
   check "origin '${origin:-none}' is refused" 'stopped "could not derive the push address from" && untouched'
 done
-team_machine token "https://x-access-token:s3cretTOKEN@github.com/AutoByteus/autobyteus-workspace.git"
+made_up="uXq7-made-up-value"   # put into the URL at run time, so no address with a password is written in this file
+team_machine token "https://x-access-token:${made_up}@github.com/AutoByteus/autobyteus-workspace.git"
 run --visibility public
-check "an origin with a token in it is refused and the token is not printed" 'stopped "could not derive the push address from" && untouched && ! grep -q "s3cretTOKEN" "$M/out.txt" "$M/err.txt"'
+check "an origin with a token in it is refused and the token is not printed" 'stopped "could not derive the push address from" && untouched && ! grep -qF "$made_up" "$M/out.txt" "$M/err.txt"'
 
 echo "== places for the key or the local repository that are refused (nothing created)"
 team_machine keyinws "$HTTPS_ORIGIN"; export HOME="$WS/home"; mkdir -p "$HOME"

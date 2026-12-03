@@ -1,6 +1,8 @@
+import { createHash, createPublicKey } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { APPLICATION_LISTING_ICON_MAX_LENGTH, ApplicationListingEntryError, applicationIdOf, isRunnableHere, readApplicationListingEntry } from "../../../src/application-packages/listing/application-listing-entry.js";
 import { readApplicationListingSource, APPLICATIONS_LISTING_URL, APPLICATIONS_LISTING_PUBLIC_KEY_PEM } from "../../../src/application-packages/listing/application-listing-source.js";
+import { EXTENSIONS_CATALOG_PUBLIC_KEY_PEM } from "../../../src/extensions/catalog/extension-catalog-source.js";
 import { TEST_ICON } from "../../helpers/application-listing-publisher.js";
 
 const entry = (overrides: Record<string, unknown> = {}) => ({
@@ -71,5 +73,13 @@ describe("the listing's source (REQ-002, REQ-013, AC-012)", () => {
     expect(readApplicationListingSource({ AUTOBYTEUS_APPLICATIONS_LISTING_URL: " https://dev/l.json ", AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY: "PEM" }))
       .toEqual({ url: "https://dev/l.json", publicKeyPem: "PEM" });
     expect(readApplicationListingSource({ AUTOBYTEUS_APPLICATIONS_LISTING_URL: "https://dev/l.json" }).publicKeyPem).toBe(APPLICATIONS_LISTING_PUBLIC_KEY_PEM);
+  });
+
+  it("has the listing's public key built in: Ed25519, the key of AutoByteus/autobyteus-applications, not the Extensions' one", () => {
+    const fingerprint = (pem: string) => createHash("sha256").update(createPublicKey(pem).export({ type: "spki", format: "der" })).digest("hex");
+    expect(createPublicKey(APPLICATIONS_LISTING_PUBLIC_KEY_PEM).asymmetricKeyType).toBe("ed25519");
+    // The fingerprint the setup script printed when it created the key (OA-001): a changed constant is a changed key.
+    expect(fingerprint(APPLICATIONS_LISTING_PUBLIC_KEY_PEM)).toBe("691c15d153e0f7fc4bd6e20c357742fc5f7ec1b0a20f93cabba2111b6d30bd36");
+    expect(fingerprint(APPLICATIONS_LISTING_PUBLIC_KEY_PEM)).not.toBe(fingerprint(EXTENSIONS_CATALOG_PUBLIC_KEY_PEM));
   });
 });
