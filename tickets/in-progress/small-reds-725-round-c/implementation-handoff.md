@@ -90,13 +90,66 @@ The diagnostics build waits for the 688 Part B merge freeze to end (the SD, 2026
   AGY login and adds to the agy history. About 5-8 minutes: a backend, a Nuxt dev server, one AGY turn, a restart, and a
   second turn.
 
+### After the 688 Part B freeze: refreshed onto `76049d5fe1`
+
+- **Rebase:** my three commits applied cleanly onto `origin/personal` @ `76049d5fe1`.
+  - Part B changed two of my files on other lines, so no conflict:
+    - `skill-update-notice-live.e2e.test.ts`: the history read moved to `agentRunHistoryPage` frames.
+    - the AGY Org probe: member history moved to `agentRunHistoryPage` with a root; the `memberAddress` assertion is gone.
+  - No dependency changes.
+- **Rule tests after the refresh:** the split is unchanged, 4 red / 16 green, with the same four red
+  (`evidence/C1/IMP-C1-02-rules-after-refresh.log`).
+- **Diagnostics re-applied:** every anchor matched. Part B's small edits to `root-team-run.ts` and `agent-run-manager.ts`
+  are on other lines, and the idle owners are unchanged.
+  - The Team idle owner now receives events through `publisher.observe`: "every event of the run, its members'
+    conversations too" (688 C-6). So member statuses still reach it, and the run's EVENT lines will show it.
+- **Typecheck with diagnostics:** PASS. 0 production errors; test-file errors at baseline (925 in 291 files)
+  (`evidence/RC12/IMP-RC12-01-typecheck-with-diagnostics.log`).
+
+- **Build with diagnostics:** PASS (`evidence/RC12/IMP-RC12-02-build-with-diagnostics.log`).
+  - `dist` carries the `[725-RC12]` lines.
+  - The first attempt was refused at a 1-minute load of 79. Two single wait timers later, it ran at 11.
+- **Integration prepare:** PASS. Brief Studio's importable package is generated
+  (`evidence/RC12/IMP-RC12-03-integration-prepare.log`).
+- **The src diagnostics are applied and uncommitted** in 8 files. Revert them with the PATHS line of the script after the
+  window's runs. Untracked build output (`applications/brief-studio/dist/`, the two SDK `dist/`) is left out of commits.
+
+### Live runs after the freeze (outside the RC-12 window)
+
+- **D3 live: PASS** (`evidence/D3/IMP-D3-01-*`; the probe's evidence.json, logs and screenshots are in `IMP-D3-01-probe-out/`).
+  - It ran at load 13.6, with the shared model `gemini-4-hydrogen-medium`, in 80 s.
+  - fullOrg: 1 root, 3 Teams, 14 agents.
+  - firstTurn: the marker is visible, the manifest lists `solution-designer`, and `linkedSkill.capsuleLink` is true with
+    realPath = the source skill folder. Both `references/` files match the source sha256.
+  - restore: a new backend pid, the same provider binding, the old and new markers visible, and `sameLink` true.
+  - Cleanup: all three owned processes exited 0, and the temp data and workspace were removed.
+  - The host AGY login was used: **2 turns of one disposable AGY conversation were added to the host agy history.**
+  - The backend was this worktree's diagnostics build (log-only). No `[725-RC12]` line fired, because the probe's Org is
+    not a delegated copy.
+- **D1 live (Claude): PASS, 2/2 in 91 s** (`evidence/D1/IMP-D1-01-skill-notice-live-claude.log`).
+  - It ran at load 22.8 on the host Claude login, with no vault key.
+  - The handoff allows it at load ≤ 40, so it no longer needs window time.
+  - It also exercises Part B's new history read in that file: 2 notices, and restore saw the record within 1 ms of the
+    turn's end.
+- All logs were scanned for credentials, email, and GCP project numbers: none found.
+
+### Updated window (load ≤ 20)
+
+| Run | Minutes |
+|---|---|
+| R1: RC-12, the whole two-server file with diagnostics | ~6-7 |
+| R2: confirm only if R1 leaves doubt | ~6-7 |
+| Margin (reading the logs, load checks) | ~5 |
+| **Total** | **~12-20** (D1 already ran) |
+
 ### Not done, and why
 
-- The diagnostics build, typecheck and integration prepare: held by the 688 merge freeze ("no builds").
-- No live or E2E run (C-1 is design-side, and the freeze).
+- RC-12's two-server run (R1, and R2 if needed) waits for the quiet window (load ≤ 20) that the SD relays.
+- (The build, typecheck and integration prepare, held by the freeze at first, are done above.)
 
 ### Left in the worktree, not committed
 
-- `autobyteus-application-backend-sdk/dist/` and `autobyteus-application-sdk-contracts/dist/` from the setup prebuild.
-  They are build output.
+- `autobyteus-application-backend-sdk/dist/`, `autobyteus-application-sdk-contracts/dist/` and
+  `applications/brief-studio/dist/` are build output.
+- The 8 src files with RC-12's diagnostics are applied, never committed, and reverted after the window.
 - `/tmp/impl-725c/` (my guard runner and dry-apply output) is kept for the window. I delete it by exact name at the round's end.
