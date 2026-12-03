@@ -33,7 +33,8 @@ import { startDelegatedCopy, type DelegatedCopy } from "../helpers/delegated-cop
 // The AGY model is the shared live one (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium): the
 // suite fails before any run when the installed agy does not offer it. Optional CLAUDE_E2E_TOOL_MODEL (default haiku) and
 // DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR (keeps a JSON receipt).
-// Run (TESTING.md: one live run at a time, started at a 1-minute load of 40 or less, autobyteus-701 DEC-005):
+// Run (one heavy run at a time, TESTING.md; started at a 1-minute load of 40 or less: autobyteus-701 DEC-005's bound for
+// these suites, not TESTING.md's general 20):
 //   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" \
 //     AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" RUN_AGY_BACKGROUND_E2E=1 RUN_CLAUDE_E2E=1 \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts --no-watch

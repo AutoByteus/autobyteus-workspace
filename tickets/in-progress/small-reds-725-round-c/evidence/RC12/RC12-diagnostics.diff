@@ -1,0 +1,217 @@
+# autobyteus-725 Round C RC-12 diagnostics (DEC-C2): the diff RC12-apply-diagnostics.py makes at base 464bda0e9b. NEVER COMMITTED to src; reference only.
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts b/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
+index 0b6c858659..2ded7c5a8e 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
+@@ -271,8 +271,9 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
+   }
+ 
+   async tryPrepareTerminationIfQuiescent(): Promise<PreparedLocalExecutionTermination | null> {
+-    if (this.readinessAttempt && this.readinessAttempt !== this.settledReadiness) return null;
++    if (this.readinessAttempt && this.readinessAttempt !== this.settledReadiness) { console.info(`[725-RC12] ${new Date().toISOString()} member ${this.identity.agentRunId} QUIET-GUARD refused readiness`); return null; }
+     const run = this.agentRun;
++    if (!run && this.activationOperation) console.info(`[725-RC12] ${new Date().toISOString()} member ${this.identity.agentRunId} QUIET-GUARD refused activation`);
+     if (!run) return this.activationOperation ? null : completedLocalTermination(() => this.dispose());
+     const prepared = await this.manager.tryPrepareAgentRunTerminationIfQuiescent(run);
+     if (!prepared) return null;
+diff --git a/autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts b/autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts
+index f227eb17c2..44cc652a15 100644
+--- a/autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts
++++ b/autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts
+@@ -71,16 +71,22 @@ export class AgentRunTermination {
+ 
+   tryPrepareIfQuiescent(): Promise<PreparedAgentRunTermination | null> {
+     if (this.prepared) return Promise.resolve(this.prepared);
+-    if (this.preparing) return Promise.resolve(null);
++    if (this.preparing) { console.info(`[725-RC12] ${new Date().toISOString()} agent ${this.options.runId} QUIET-GUARD refused preparing`); return Promise.resolve(null); }
+     if (this.tryingQuiescent) return this.tryingQuiescent;
+     const attempt = this.options.dispatchQueue.enqueue(this.options.runId, () => {
+       if (this.prepared) return this.prepared;
+       this.options.lifecycleState.reconcileRuntimeSnapshot(this.options.backend.getLifecycleSnapshot());
+-      if (this.options.inputDispatch.active() || this.options.interruptState.hasActiveReservation
+-        || this.options.lifecycleState.activeTurn.kind !== "NONE" || this.options.lifecycleState.hasPendingCommand
+-        // Idle shutdown only: a running background task is still work (DONE and root stop do not ask).
+-        || runningBackgroundTaskCount(this.options.backend.backgroundTaskInspection) > 0
+-        || !this.options.inputAdmissionState.tryQuiesceIfAlreadyQuiescent()) return null;
++      const diagReasons: string[] = [];
++      if (this.options.inputDispatch.active()) diagReasons.push("input-dispatch");
++      if (this.options.interruptState.hasActiveReservation) diagReasons.push("interrupt");
++      if (this.options.lifecycleState.activeTurn.kind !== "NONE") diagReasons.push(`active-turn:${this.options.lifecycleState.activeTurn.kind}`);
++      if (this.options.lifecycleState.hasPendingCommand) diagReasons.push("pending-command");
++      // Idle shutdown only: a running background task is still work (DONE and root stop do not ask).
++      const diagRunningTasks = runningBackgroundTaskCount(this.options.backend.backgroundTaskInspection);
++      if (diagRunningTasks > 0) diagReasons.push(`running-tasks:${diagRunningTasks}`);
++      if (diagReasons.length === 0 && !this.options.inputAdmissionState.tryQuiesceIfAlreadyQuiescent()) diagReasons.push("admission");
++      console.info(`[725-RC12] ${new Date().toISOString()} agent ${this.options.runId} QUIET-GUARD ${diagReasons.length ? `refused ${diagReasons.join(",")}` : "quiet"}`);
++      if (diagReasons.length) return null;
+       return this.createTerminationPreparation();
+     });
+     this.tryingQuiescent = attempt;
+diff --git a/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts b/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts
+index e6be2d6c30..8cbaeb1c71 100644
+--- a/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts
++++ b/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts
+@@ -244,7 +244,7 @@ export class AgentRunManager {
+   ): Promise<PreparedAgentRunTermination | null> {
+     this.assertCurrentPublishedRun(expectedRun);
+     const existing = this.managedTerminationPreparations.get(expectedRun);
+-    if (existing || this.quiescentTerminationAttempts.has(expectedRun)) return null;
++    if (existing || this.quiescentTerminationAttempts.has(expectedRun)) { console.info(`[725-RC12] ${new Date().toISOString()} agent ${expectedRun.runId} QUIET-GUARD refused manager existing=${Boolean(existing)} attempt-in-flight=${this.quiescentTerminationAttempts.has(expectedRun)}`); return null; }
+     let attempt!: Promise<PreparedAgentRunTermination | null>;
+     attempt = expectedRun.tryPrepareTerminationIfQuiescent().then((runPreparation) => {
+       if (!runPreparation) return null;
+diff --git a/autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts b/autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
+index a43106bef6..da83f9fd9d 100644
+--- a/autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
++++ b/autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
+@@ -438,9 +438,10 @@ export class RootTeamRun {
+    * never interrupts a member, and it ends as a Stop ends (the package is kept).
+    */
+   async shutDownIfQuiet(): Promise<boolean> {
+-    if (this.termination || !this.isAdmitting()) return false;
++    if (this.termination || !this.isAdmitting()) { console.info(`[725-RC12] ${new Date().toISOString()} team ${this.teamRunId} QUIET-CHECK skipped termination=${Boolean(this.termination)} admitting=${this.isAdmitting()}`); return false; }
+     const quiet = await this.materializationGate.run(async () => {
+       const prepared = await this.options.rootRun.tryPrepareTerminationIfQuiescent();
++      console.info(`[725-RC12] ${new Date().toISOString()} team ${this.teamRunId} QUIET-CHECK prepared=${Boolean(prepared)} leaves=${JSON.stringify(this.getLeafAgentStatusSnapshots())}`);
+       if (prepared) this.lifecycle = "terminating";
+       return prepared;
+     });
+diff --git a/autobyteus-server-ts/src/agent-team-execution/local/flat-team-agent-execution-handle.ts b/autobyteus-server-ts/src/agent-team-execution/local/flat-team-agent-execution-handle.ts
+index 3384e982ab..33ed6e43fd 100644
+--- a/autobyteus-server-ts/src/agent-team-execution/local/flat-team-agent-execution-handle.ts
++++ b/autobyteus-server-ts/src/agent-team-execution/local/flat-team-agent-execution-handle.ts
+@@ -98,7 +98,7 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
+     return this.handle ? this.handle.prepareTermination() : completedTermination();
+   }
+   async tryPrepareTerminationIfQuiescent(): Promise<PreparedLocalExecutionTermination | null> {
+-    if (this.construction) return null;
++    if (this.construction) { console.info(`[725-RC12] ${new Date().toISOString()} member ${this.context.agentRunId} QUIET-GUARD refused construction`); return null; }
+     return this.handle ? this.handle.tryPrepareTerminationIfQuiescent() : completedTermination();
+   }
+   async terminate() { return this.handle ? this.handle.terminate() : { accepted: true as const }; }
+diff --git a/autobyteus-server-ts/src/agent-team-execution/local/flat-team-execution-manager.ts b/autobyteus-server-ts/src/agent-team-execution/local/flat-team-execution-manager.ts
+index cc474d7463..5dba9d7af6 100644
+--- a/autobyteus-server-ts/src/agent-team-execution/local/flat-team-execution-manager.ts
++++ b/autobyteus-server-ts/src/agent-team-execution/local/flat-team-execution-manager.ts
+@@ -224,13 +224,13 @@ export class FlatTeamExecutionManager {
+ 
+   async tryPrepareTerminationIfQuiescent(): Promise<PreparedLocalExecutionTermination | null> {
+     if (this.preparedTermination) return this.preparedTermination;
+-    if (this.preparingTermination || this.lifecycle !== "active") return null;
++    if (this.preparingTermination || this.lifecycle !== "active") { console.info(`[725-RC12] ${new Date().toISOString()} team-manager QUIET-CHECK skipped preparing=${Boolean(this.preparingTermination)} lifecycle=${this.lifecycle}`); return null; }
+     this.lifecycle = "quiescing";
+     const locals: PreparedLocalExecutionTermination[] = [];
+     try {
+       for (const handle of [...this.directAgentHandles()].reverse()) {
+         const local = await handle.tryPrepareTerminationIfQuiescent();
+-        if (!local) return this.cancelDeferredPreparation(locals);
++        if (!local) { console.info(`[725-RC12] ${new Date().toISOString()} team-manager QUIET-CHECK member=${handle.context.agentRunId} NOT QUIET`); return this.cancelDeferredPreparation(locals); }
+         locals.push(local);
+       }
+       return this.createPreparedTermination(locals);
+diff --git a/autobyteus-server-ts/src/agent-team-execution/services/delegated-team-idle-shutdown.ts b/autobyteus-server-ts/src/agent-team-execution/services/delegated-team-idle-shutdown.ts
+index fda72595b1..a7ecce2347 100644
+--- a/autobyteus-server-ts/src/agent-team-execution/services/delegated-team-idle-shutdown.ts
++++ b/autobyteus-server-ts/src/agent-team-execution/services/delegated-team-idle-shutdown.ts
+@@ -16,6 +16,7 @@ import { TeamRunEventSourceType, type TeamRunEvent } from "../domain/team-run-ev
+ export class DelegatedTeamIdleShutdown {
+   private readonly schedule: TaskExecutionIdleShutdownSchedule;
+   private readonly reference: Readonly<{ teamRunId: string }>;
++  private readonly diagRunning = new Map<string, Set<string>>();
+ 
+   constructor(private readonly options: Readonly<{
+     teamRunId: string;
+@@ -26,7 +27,7 @@ export class DelegatedTeamIdleShutdown {
+     this.reference = Object.freeze({ teamRunId: options.teamRunId });
+     this.schedule = new TaskExecutionIdleShutdownSchedule({
+       gracePeriodMs: options.gracePeriodMs ?? (() => resolveTaskExecutionIdleShutdownGraceMs()),
+-      onFire: () => { void options.shutDownIfQuiet().catch((error: unknown) => {
++      onFire: () => { console.info(`[725-RC12] ${new Date().toISOString()} team ${options.teamRunId} FIRE`); void options.shutDownIfQuiet().then((stopped) => console.info(`[725-RC12] ${new Date().toISOString()} team ${options.teamRunId} FIRE-RESULT stopped=${stopped}`)).catch((error: unknown) => {
+         console.error(`Team run '${options.teamRunId}' idle shutdown failed:`, error);
+       }); },
+       timers: options.timers,
+@@ -37,9 +38,21 @@ export class DelegatedTeamIdleShutdown {
+   /** A root event: an agent's status, or the end of a background task. */
+   onRootEvent(event: TeamRunEvent): void {
+     if (event.eventSourceType !== TeamRunEventSourceType.AGENT) return;
++    if (event.payload.eventType === "AGENT_STATUS" || event.payload.eventType === "BACKGROUND_TASK_UPDATED") {
++      const d = event.payload.details as unknown as Record<string, unknown>;
++      const x = event.execution as unknown as Record<string, unknown>;
++      const member = String(x.agentRunId ?? "?");
++      if (event.payload.eventType === "BACKGROUND_TASK_UPDATED") {
++        const set = this.diagRunning.get(member) ?? new Set<string>();
++        if (d.status === "running") set.add(String(d.taskId)); else set.delete(String(d.taskId));
++        this.diagRunning.set(member, set);
++      }
++      const total = [...this.diagRunning.values()].reduce((n, s) => n + s.size, 0);
++      console.info(`[725-RC12] ${new Date().toISOString()} team ${this.options.teamRunId} EVENT ${event.payload.eventType} member=${member} address=${String(x.memberAddress ?? "?")} status=${String(d.status)}${event.payload.eventType === "BACKGROUND_TASK_UPDATED" ? ` task=${String(d.taskId)}` : ""} running-tasks member=${this.diagRunning.get(member)?.size ?? 0} total=${total}`);
++    }
+     if (event.payload.eventType === "AGENT_STATUS") {
+       const status = event.payload.details.status;
+-      if (status === "running" || status === "initializing") this.schedule.cancel(this.reference);
++      if (status === "running" || status === "initializing") { console.info(`[725-RC12] ${new Date().toISOString()} team ${this.options.teamRunId} CANCEL (${status})`); this.schedule.cancel(this.reference); }
+       else this.arm();
+     } else if (event.payload.eventType === "BACKGROUND_TASK_UPDATED" && event.payload.details.status !== "running") {
+       this.arm();
+@@ -47,7 +60,7 @@ export class DelegatedTeamIdleShutdown {
+   }
+ 
+   /** A quiet signal: a fresh grace period. */
+-  private arm(): void { this.schedule.arm(this.reference); }
++  private arm(): void { console.info(`[725-RC12] ${new Date().toISOString()} team ${this.options.teamRunId} ARM grace=${(this.options.gracePeriodMs ?? resolveTaskExecutionIdleShutdownGraceMs)()}ms`); this.schedule.arm(this.reference); }
+ 
+   dispose(): void { this.schedule.dispose(); }
+ }
+diff --git a/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts b/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts
+index c0d2bb435a..6325da4376 100644
+--- a/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts
++++ b/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts
+@@ -32,7 +32,7 @@ export class DelegatedRunIdleShutdown {
+   }>) {
+     this.schedule = new TaskExecutionIdleShutdownSchedule({
+       gracePeriodMs: options.gracePeriodMs ?? (() => resolveTaskExecutionIdleShutdownGraceMs()),
+-      onFire: () => { void options.runInGate(() => this.shutDownIfQuiet()).catch((error: unknown) => {
++      onFire: () => { console.info(`[725-RC12] ${new Date().toISOString()} agent ${options.agentRunId} FIRE`); void options.runInGate(() => this.shutDownIfQuiet()).catch((error: unknown) => {
+         console.error(`Agent run '${options.agentRunId}' idle shutdown failed:`, error);
+       }); },
+       timers: options.timers,
+@@ -45,16 +45,20 @@ export class DelegatedRunIdleShutdown {
+     this.unsubscribe?.();
+     this.watched = run;
+     this.unsubscribe = run.subscribeToEvents((event) => {
++      if (event.eventType === AgentRunEventType.AGENT_STATUS || event.eventType === AgentRunEventType.BACKGROUND_TASK_UPDATED) {
++        const p = event.payload as Record<string, unknown>;
++        console.info(`[725-RC12] ${new Date().toISOString()} agent ${this.options.agentRunId} EVENT ${event.eventType} status=${String(p.status)}${event.eventType === AgentRunEventType.BACKGROUND_TASK_UPDATED ? ` task=${String(p.task_id)}` : ""}`);
++      }
+       if (event.eventType === AgentRunEventType.AGENT_STATUS) {
+         const status = normalizeAgentApiStatus(event.payload.status);
+-        if (status === "running" || status === "initializing") this.schedule.cancel(this.reference);
+-        else this.schedule.arm(this.reference);
++        if (status === "running" || status === "initializing") { console.info(`[725-RC12] ${new Date().toISOString()} agent ${this.options.agentRunId} CANCEL (${status})`); this.schedule.cancel(this.reference); }
++        else this.diagArm();
+       } else if (event.eventType === AgentRunEventType.BACKGROUND_TASK_UPDATED
+         && parseBackgroundTaskUpdatedPayload(event.payload).status !== "running") {
+-        this.schedule.arm(this.reference);
++        this.diagArm();
+       }
+     });
+-    this.schedule.arm(this.reference);
++    this.diagArm();
+   }
+ 
+   dispose(): void {
+@@ -70,10 +74,14 @@ export class DelegatedRunIdleShutdown {
+     if (this.disposed || !run?.isActive()) return;
+     const prepared = await this.options.agentRunManager.tryPrepareAgentRunTerminationIfQuiescent(run);
+     // Not quiet: a later idle, offline or error status re-arms the schedule.
++    console.info(`[725-RC12] ${new Date().toISOString()} agent ${this.options.agentRunId} FIRE-RESULT prepared=${Boolean(prepared)}`);
+     if (!prepared) return;
+     const result = await prepared.commit().finish();
++    console.info(`[725-RC12] ${new Date().toISOString()} agent ${this.options.agentRunId} FIRE-FINISH accepted=${result.accepted}`);
+     if (!result.accepted) console.warn(`Agent run '${this.options.agentRunId}' idle shutdown was not accepted: ${result.message ?? result.code ?? ""}`);
+   }
+ 
++  private diagArm(): void { console.info(`[725-RC12] ${new Date().toISOString()} agent ${this.options.agentRunId} ARM grace=${(this.options.gracePeriodMs ?? resolveTaskExecutionIdleShutdownGraceMs)()}ms`); this.schedule.arm(this.reference); }
++
+   private get reference() { return { agentRunId: this.options.agentRunId }; }
+ }
