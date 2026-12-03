@@ -19,6 +19,7 @@ const applicationsSettingsMessages = {
   'applicationsSettings.card.by': 'by {{publisher}}',
   'applicationsSettings.card.install': 'Install',
   'applicationsSettings.card.update': 'Update to {{version}}',
+  'applicationsSettings.card.open': 'Open',
   'applicationsSettings.card.remove': 'Remove',
   'applicationsSettings.card.updateAvailable': '{{version}} available',
   'applicationsSettings.card.stillInstalled': 'Version {{version}} is still installed and works as before.',

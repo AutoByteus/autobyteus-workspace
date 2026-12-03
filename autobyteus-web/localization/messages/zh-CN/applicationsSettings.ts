@@ -19,6 +19,7 @@ const zhCnApplicationsSettingsMessages = {
   'applicationsSettings.card.by': '发布者：{{publisher}}',
   'applicationsSettings.card.install': '安装',
   'applicationsSettings.card.update': '更新到 {{version}}',
+  'applicationsSettings.card.open': '打开',
   'applicationsSettings.card.remove': '移除',
   'applicationsSettings.card.updateAvailable': '{{version}} 可用',
   'applicationsSettings.card.stillInstalled': '版本 {{version}} 仍已安装，使用方式不变。',

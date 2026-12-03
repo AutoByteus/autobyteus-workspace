@@ -21,6 +21,8 @@ export interface ApplicationExecutionResourceSlotSummary {
 export interface ApplicationCatalogEntry {
   __typename?: 'Application'
   id: string
+  /** The package the application came from: Settings → Applications finds an installed package's application by it. */
+  packageId: string
   name: string
   description?: string | null
   iconAssetPath?: string | null
@@ -29,7 +31,6 @@ export interface ApplicationCatalogEntry {
 
 export interface ApplicationTechnicalDetails {
   localApplicationId: string
-  packageId: string
   writable: boolean
   bundleResources: ApplicationBundleResource[]
 }
@@ -42,7 +43,6 @@ type ApplicationCatalogQueryRecord = ApplicationCatalogEntry
 
 type ApplicationDetailQueryRecord = ApplicationCatalogQueryRecord & {
   localApplicationId: string
-  packageId: string
   writable: boolean
   bundleResources: ApplicationBundleResource[]
 }
@@ -60,6 +60,7 @@ const toCatalogEntry = (
 ): ApplicationCatalogEntry => ({
   __typename: application.__typename,
   id: application.id,
+  packageId: application.packageId,
   name: application.name,
   description: application.description ?? null,
   iconAssetPath: application.iconAssetPath ?? null,
@@ -75,7 +76,6 @@ const toDetailRecord = (
   ...toCatalogEntry(application),
   technicalDetails: {
     localApplicationId: application.localApplicationId,
-    packageId: application.packageId,
     writable: application.writable,
     bundleResources: [...(application.bundleResources ?? [])].map((resource) => ({
       kind: resource.kind,
@@ -110,6 +110,12 @@ export const useApplicationStore = defineStore('application', () => {
   const getApplicationById = computed(
     () => (applicationId: string): ApplicationDetailRecord | null =>
       applicationDetails.value[applicationId] ?? null,
+  )
+
+  /** The id of the application a package holds, or null while the catalog does not hold it (REQ-001: an installed card opens it). */
+  const applicationIdOfPackage = computed(
+    () => (packageId: string): string | null =>
+      applications.value.find((application) => application.packageId === packageId)?.id ?? null,
   )
 
   const isApplicationsEnabled = (): boolean => {
@@ -325,6 +331,7 @@ export const useApplicationStore = defineStore('application', () => {
     error,
     hasFetched,
     getApplicationById,
+    applicationIdOfPackage,
     isApplicationsEnabled,
     fetchApplications,
     fetchApplicationById,

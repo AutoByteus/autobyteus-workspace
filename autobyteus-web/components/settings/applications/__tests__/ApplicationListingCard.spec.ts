@@ -1,8 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
+
+const { navigateToMock } = vi.hoisted(() => ({ navigateToMock: vi.fn() }))
+mockNuxtImport('navigateTo', () => navigateToMock)
+
 import ApplicationListingCard from '../ApplicationListingCard.vue'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
+import { useApplicationStore } from '~/stores/applicationStore'
 import type { ApplicationListingItem } from '~/types/applicationListing'
 
 /** One card of the application listing in each state of the node's answer (REQ-001, REQ-006, REQ-008, REQ-009, REQ-014). */
@@ -14,12 +20,20 @@ const item = (overrides: Partial<ApplicationListingItem> = {}): ApplicationListi
 })
 const installedItem = (overrides: Partial<ApplicationListingItem> = {}) =>
   item({ installedPackageId: 'application-listing:acme/todo', installedVersion: '1.0.0', ...overrides })
+const PACKAGE_ID = 'application-listing:acme/todo'
+/** What the Applications catalog holds once the installed package's application is loaded. */
+const catalogHolds = (applicationId: string, packageId = PACKAGE_ID): void => {
+  useApplicationStore().applications = [{ id: applicationId, packageId, name: 'Todo', description: null, iconAssetPath: null, executionResourceSlots: [] }]
+}
 const render = (value: ApplicationListingItem, canInstall = true) => mount(ApplicationListingCard, { props: { item: value, canInstall } })
 const text = (wrapper: ReturnType<typeof render>, id: string) => wrapper.get(`[data-testid="${id}-${ID}"]`).text()
 const has = (wrapper: ReturnType<typeof render>, id: string) => wrapper.find(`[data-testid="${id}-${ID}"]`).exists()
 
 describe('ApplicationListingCard', () => {
-  beforeEach(() => setActivePinia(createPinia()))
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    navigateToMock.mockReset()
+  })
 
   it('Not installed: icon, name, version, publisher, description and Install, which waits for a verified listing (AC-001)', async () => {
     const store = useApplicationListingStore()
@@ -113,5 +127,61 @@ describe('ApplicationListingCard', () => {
     expect(has(wrapper, 'application-publisher')).toBe(false)
     expect(has(wrapper, 'application-remove')).toBe(true)
     expect(has(wrapper, 'application-install')).toBe(false)
+  })
+
+  it('Installed: Open goes to the installed application\'s page, found by the package it came from (REQ-001, SCN-001)', async () => {
+    catalogHolds('application:acme/todo:todo')
+    const wrapper = render(installedItem())
+    const open = wrapper.get(`[data-testid="application-open-${ID}"]`)
+    expect(open.text()).toBe('Open')
+    expect(open.attributes('disabled')).toBeUndefined()
+    await open.trigger('click')
+    expect(navigateToMock).toHaveBeenCalledExactlyOnceWith('/applications/application%3Aacme%2Ftodo%3Atodo')
+  })
+
+  it('Not installed: no Open', () => {
+    catalogHolds('application:acme/todo:todo')
+    expect(has(render(item()), 'application-open')).toBe(false)
+  })
+
+  it('Installed, with an update available: Open stays beside Update', async () => {
+    catalogHolds('app-1')
+    const wrapper = render(installedItem({ updateAvailable: true }))
+    expect(has(wrapper, 'application-update')).toBe(true)
+    await wrapper.get(`[data-testid="application-open-${ID}"]`).trigger('click')
+    expect(navigateToMock).toHaveBeenCalledExactlyOnceWith('/applications/app-1')
+  })
+
+  it('Installed but no longer in the listing, or the listing unreachable: Open still opens it (AC-006)', async () => {
+    catalogHolds('app-1')
+    const wrapper = render(installedItem({ version: null, description: null, publisher: null, icon: null }))
+    await wrapper.get(`[data-testid="application-open-${ID}"]`).trigger('click')
+    expect(navigateToMock).toHaveBeenCalledExactlyOnceWith('/applications/app-1')
+  })
+
+  it('Open waits while the catalog does not hold the application, or holds another package\'s', async () => {
+    const empty = render(installedItem())
+    expect(empty.get(`[data-testid="application-open-${ID}"]`).attributes('disabled')).toBeDefined()
+    await empty.get(`[data-testid="application-open-${ID}"]`).trigger('click')
+
+    catalogHolds('app-2', 'application-listing:acme/other')
+    const other = render(installedItem())
+    expect(other.get(`[data-testid="application-open-${ID}"]`).attributes('disabled')).toBeDefined()
+    expect(navigateToMock).not.toHaveBeenCalled()
+
+    useApplicationStore().applications = []
+    catalogHolds('app-1')
+    await flushPromises()
+    expect(empty.get(`[data-testid="application-open-${ID}"]`).attributes('disabled')).toBeUndefined()
+  })
+
+  it('Open waits while this window or another one works on the application (AC-013)', () => {
+    catalogHolds('app-1')
+    const store = useApplicationListingStore()
+    store.pending[ID] = 'update'
+    expect(render(installedItem({ updateAvailable: true })).get(`[data-testid="application-open-${ID}"]`).attributes('disabled')).toBeDefined()
+    delete store.pending[ID]
+    expect(render(installedItem({ busy: true })).get(`[data-testid="application-open-${ID}"]`).attributes('disabled')).toBeDefined()
+    expect(render(installedItem()).get(`[data-testid="application-open-${ID}"]`).attributes('disabled')).toBeUndefined()
   })
 })

@@ -14,6 +14,7 @@ vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ initia
 
 import ApplicationsManager from '../ApplicationsManager.vue'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
+import { useApplicationStore } from '~/stores/applicationStore'
 import { useApplicationPackagesStore } from '~/stores/applicationPackagesStore'
 import { useApplicationsCapabilityStore } from '~/stores/applicationsCapabilityStore'
 import type { ApplicationListing, ApplicationListingItem } from '~/types/applicationListing'
@@ -26,12 +27,14 @@ const setup = (options: { enabled?: boolean; listing?: ApplicationListing | null
   const capability = useApplicationsCapabilityStore()
   const listing = useApplicationListingStore()
   const packages = useApplicationPackagesStore()
+  const catalog = useApplicationStore()
   capability.status = 'resolved'
   capability.capability = { enabled: options.enabled ?? true, scope: 'BOUND_NODE', settingKey: 'ENABLE_APPLICATIONS', source: 'SERVER_SETTING' }
   vi.spyOn(capability, 'ensureResolved').mockResolvedValue(capability.capability)
   const open = vi.spyOn(listing, 'open').mockImplementation(async () => { listing.listing = options.listing ?? null })
   const fetchPackages = vi.spyOn(packages, 'fetchApplicationPackages').mockResolvedValue()
-  return { capability, listing, packages, open, fetchPackages }
+  const fetchCatalog = vi.spyOn(catalog, 'fetchApplications').mockResolvedValue([])
+  return { capability, listing, packages, catalog, open, fetchPackages, fetchCatalog }
 }
 const render = () => mount(ApplicationsManager, { global: { stubs: { NuxtLink: { template: '<a><slot /></a>' } } } })
 const by = (wrapper: ReturnType<typeof render>, id: string) => wrapper.find(`[data-testid="${id}"]`)
@@ -45,7 +48,7 @@ describe('ApplicationsManager', () => {
   })
 
   it('Applications off: says so and links to the switch; no listing is read (AC-011)', async () => {
-    const { open, fetchPackages } = setup({ enabled: false })
+    const { open, fetchPackages, fetchCatalog } = setup({ enabled: false })
     const wrapper = render()
     await flushPromises()
     expect(by(wrapper, 'applications-off-note').text()).toContain('Applications is off on this node')
@@ -53,6 +56,7 @@ describe('ApplicationsManager', () => {
     expect(wrapper.emitted('openServerSettings')).toHaveLength(1)
     expect(open).not.toHaveBeenCalled()
     expect(fetchPackages).not.toHaveBeenCalled()
+    expect(fetchCatalog).not.toHaveBeenCalled()
     expect(by(wrapper, 'application-self-install').exists()).toBe(false)
   })
 
@@ -65,11 +69,12 @@ describe('ApplicationsManager', () => {
   })
 
   it('a verified listing: a card per entry and "Install it yourself" below (AC-001)', async () => {
-    const { open, fetchPackages } = setup({ listing: { status: 'VERIFIED', items: [item(), item({ listingId: 'acme/notes', name: 'Notes' })] } })
+    const { open, fetchPackages, fetchCatalog } = setup({ listing: { status: 'VERIFIED', items: [item(), item({ listingId: 'acme/notes', name: 'Notes' })] } })
     const wrapper = render()
     await flushPromises()
     expect(open).toHaveBeenCalledOnce()
     expect(fetchPackages).toHaveBeenCalledOnce()
+    expect(fetchCatalog).toHaveBeenCalledExactlyOnceWith(true) // an install in another window shows in the cards' Open
     expect(wrapper.findAll('section[data-testid^="application-card-"]').map((card) => card.get('h3').text())).toEqual(['Todo', 'Notes'])
     expect(by(wrapper, 'application-self-install').exists()).toBe(true)
     expect(by(wrapper, 'applications-listing-unverified').exists()).toBe(false)
@@ -85,11 +90,13 @@ describe('ApplicationsManager', () => {
   })
 
   it('an unreachable listing says so, keeps the installed applications with Remove, and no Install; folder and file stay (AC-006)', async () => {
-    setup({ listing: { status: 'UNREACHABLE', items: [item({ installedPackageId: 'application-listing:acme/todo', installedVersion: '1.0.0', version: null })] } })
+    const { catalog } = setup({ listing: { status: 'UNREACHABLE', items: [item({ installedPackageId: 'application-listing:acme/todo', installedVersion: '1.0.0', version: null })] } })
+    catalog.applications = [{ id: 'app-1', packageId: 'application-listing:acme/todo', name: 'Todo', description: null, iconAssetPath: null, executionResourceSlots: [] }]
     const wrapper = render()
     await flushPromises()
     expect(by(wrapper, 'applications-listing-offline').text()).toContain('cannot be reached')
     expect(by(wrapper, 'application-remove-acme/todo').exists()).toBe(true)
+    expect(by(wrapper, 'application-open-acme/todo').attributes('disabled')).toBeUndefined() // installed applications open as before
     expect(by(wrapper, 'application-install-acme/todo').exists()).toBe(false)
     expect(by(wrapper, 'application-self-install').exists()).toBe(true)
   })

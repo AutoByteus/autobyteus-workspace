@@ -361,7 +361,7 @@ const detailItems = computed<ShellDetailItem[]>(() => {
   const items: ShellDetailItem[] = [
     {
       label: $t('applications.shared.package'),
-      value: application.value.technicalDetails.packageId,
+      value: application.value.packageId,
     },
     {
       label: $t('applications.shared.localApplicationId'),

@@ -75,7 +75,7 @@
         </p>
       </div>
 
-      <!-- the one action of this state -->
+      <!-- the actions of this state: Install, or Update and Open -->
       <div class="col-start-3 row-start-1 flex flex-shrink-0 flex-wrap items-center justify-end gap-3">
         <button
           v-if="canInstallNow"
@@ -93,6 +93,15 @@
           :data-testid="`application-update-${item.listingId}`"
           @click="store.update(item.listingId)"
         >{{ t('applicationsSettings.card.update', { version: item.version ?? '' }) }}</button>
+        <button
+          v-if="installed"
+          type="button"
+          class="rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          :class="canUpdate ? 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50' : 'bg-blue-600 text-white hover:bg-blue-700'"
+          :disabled="!canOpen"
+          :data-testid="`application-open-${item.listingId}`"
+          @click="open"
+        >{{ t('applicationsSettings.card.open') }}</button>
       </div>
     </div>
 
@@ -112,17 +121,20 @@
 import { computed } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
+import { useApplicationStore } from '~/stores/applicationStore'
 import { applicationListingTextOf, type ApplicationListingItem } from '~/types/applicationListing'
 
 /**
  * One card of the application listing (REQ-001): icon, name, version, publisher and description in the app's language,
  * the state (not installed, installed, update available, needs a newer AutoByteus, busy, failed with its reason) and the
- * one action of that state. Install and Update go to the listing store; Remove asks the section for its confirmation.
+ * actions of that state. Install and Update go to the listing store; Remove asks the section for its confirmation; Open
+ * goes to the installed application's page, whether or not the listing can be reached.
  */
 const props = defineProps<{ item: ApplicationListingItem; canInstall: boolean }>()
 const emit = defineEmits<{ remove: [item: ApplicationListingItem] }>()
 const { t, resolvedLocale } = useLocalization()
 const store = useApplicationListingStore()
+const catalog = useApplicationStore()
 
 const domId = computed(() => props.item.listingId.replace(/[^a-z0-9-]/gi, '-'))
 const shown = computed(() => applicationListingTextOf(props.item, String(resolvedLocale.value ?? 'en')))
@@ -135,6 +147,13 @@ const failure = computed(() => store.failures[props.item.listingId])
 const shownVersion = computed(() => props.item.installedVersion ?? props.item.version)
 const canInstallNow = computed(() => !installed.value && !props.item.needsNewerAutoByteus && props.item.version !== null)
 const canUpdate = computed(() => installed.value && props.item.updateAvailable)
+/** The installed package's application in the catalog; null while the catalog does not hold it (not read yet, or not loaded). */
+const applicationId = computed(() => (props.item.installedPackageId ? catalog.applicationIdOfPackage(props.item.installedPackageId) : null))
+const canOpen = computed(() => applicationId.value !== null && !working.value)
+const open = async (): Promise<void> => {
+  if (applicationId.value === null) return
+  await navigateTo(`/applications/${encodeURIComponent(applicationId.value)}`)
+}
 const progressText = computed(() => {
   switch (pendingAction.value) {
     case 'install': return t('applicationsSettings.state.installing')

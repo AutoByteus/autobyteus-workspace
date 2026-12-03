@@ -68,6 +68,7 @@ import ApplicationRemoveDialog, { type ApplicationRemoveTarget } from '~/compone
 import ApplicationSelfInstallPanel from '~/components/settings/applications/ApplicationSelfInstallPanel.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
+import { useApplicationStore } from '~/stores/applicationStore'
 import { useApplicationPackagesStore, type ApplicationPackageListItem } from '~/stores/applicationPackagesStore'
 import { useApplicationsCapabilityStore } from '~/stores/applicationsCapabilityStore'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
@@ -75,8 +76,8 @@ import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 
 /**
- * Settings → Applications (REQ-001): the applications AutoByteus offers from its signed listing, with Install, Update and
- * Remove, then "Install it yourself" (a folder, a file). With Applications off it only says so and links to the switch.
+ * Settings → Applications (REQ-001): the applications AutoByteus offers from its signed listing, with Install, Update,
+ * Remove and Open, then "Install it yourself" (a folder, a file). With Applications off it only says so and links to the switch.
  * Every operation is an owner action of this window's node.
  */
 const emit = defineEmits<{ openServerSettings: [] }>()
@@ -84,6 +85,7 @@ const { t } = useLocalization()
 const capability = useApplicationsCapabilityStore()
 const listing = useApplicationListingStore()
 const packages = useApplicationPackagesStore()
+const catalog = useApplicationStore()
 const nodeStore = useNodeStore()
 const access = useNodeAccessStore()
 const windowNode = useWindowNodeContextStore()
@@ -117,6 +119,8 @@ const open = async (): Promise<void> => {
   await Promise.all([
     listing.open(),
     packages.fetchApplicationPackages().catch(() => undefined),
+    // The cards' Open finds an installed package's application in this catalog; it may be older than another window's install.
+    catalog.fetchApplications(true).catch(() => undefined),
   ])
   packagesReady.value = true
 }
