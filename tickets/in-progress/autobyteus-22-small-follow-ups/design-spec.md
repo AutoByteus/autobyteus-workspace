@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002` (revises SR-001 after ARCH-REV-001: AR-001..AR-007)
+- Current solution revision ID: `SR-003` (SR-002 after ARCH-REV-001; SR-003 adds the Antigravity availability-check path, DEC-009)
 - Approved requirements baseline: `requirements-doc.md` at SR-002. Items A, B, C, D.1, D.2 and E were approved by the Solution Designer within the direction (SR-001, user informed 2026-12-03). The SR-002 refinements (BEH-A1 save-time checks, BEH-B4 current behaviour, REQ-B4/AC-B5 for start failures, DEC-008) were also approved by the Solution Designer within the direction, user informed 2026-12-03. Item D.3 (REQ-D3, AC-D3) **waits for the user's answer to DEC-005**. Its rows below are context only and are not to be implemented before a later revision records that answer.
 - Behavior-defining supplements: none
 - User approval of the design, when the direction requires it: `Not required`
@@ -105,7 +105,7 @@
 | BEH-B1 | user message to a Codex agent | S-B1 below | one turn |
 | BEH-B2 | user message to a Claude agent | SDK stream → synthetic assistant message (not projected) → `result` → `resolveClaudeTurnTerminalError` → `RUNTIME_NOT_SIGNED_IN` failure → `handleTurnSettled` → ERROR with `details` | one turn |
 | BEH-B3 | first message / activation of a Grok agent | `session/new` → `-32000 Authentication required` → Grok session profile `isSignInRequired` → `RuntimeNotSignedInStartError("grok", text)` → start-failure path (S-B3) | run start |
-| BEH-B4 | first message / activation of an Antigravity agent | agy spawn → pre-`init` result refusal → `AgyStartupRefusedError` → factory: sign-in matcher → `RuntimeNotSignedInStartError("antigravity", reason)` → start-failure path | run start |
+| BEH-B4 | first message / activation (new or restored) of an Antigravity agent | factory `assertAvailable` → `agy models` → `AgyDiscoveryError(AGY_SIGN_IN_REQUIRED)` → factory: `RuntimeNotSignedInStartError("antigravity", null)` → start-failure path. Second path, when that check passes: agy spawn → pre-`init` refusal → sign-in matcher → `RuntimeNotSignedInStartError("antigravity", reason)` | run start |
 | BEH-C1 | `pnpm test:unit` | the test waits on the asserted condition | test |
 | BEH-D1 | Manage Nodes "Needs connecting" | `NodeAccessNotice` → `needsText` with the port | render |
 | BEH-D2 | Phone Setup opens | `phoneAccessStore.readNetworkFacts` → `recognizeNodeKind` with this computer's addresses | panel load |
@@ -193,7 +193,8 @@ For Claude, `details` is `"Not logged in · Please run /login"`.
   - **Delegated agent:** L358 → `CollaborationAgentActivationError(cause.code ?? "COLLABORATION_AGENT_ACTIVATION_FAILED", …cause.message)`, which carries the composed text.
 - Examples:
   - Grok: `"Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"`
-  - Antigravity: `"Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node. (Antigravity said: authentication failed or timed out.)"`
+  - Antigravity, availability check (the usual case): `"Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."`
+  - Antigravity, start refusal: `"Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node. (Antigravity said: authentication failed or timed out.)"`
 
 **Rules for both shapes.**
 - No sign-in URL appears anywhere. With the server argv, agy prints none (SD-B5). The Antigravity runtime text is the `result.error` field only, never the stderr tail.
@@ -269,8 +270,9 @@ For Claude, `details` is `"Not logged in · Please run /login"`.
    - otherwise → today's `AgentCreationError(describeAcpActivationError(…))`.
 3. The error then follows the start-failure path (Data Contract §2) in each form. DeepSeek Harness has no such hook.
 
-**S-B4.**
-1. `AgyStreamProcess.start` rejects with `AgyStartupRefusedError` (pre-`init` result; status ERROR; reason "authentication failed or timed out"). This is unchanged and happens at once (SD-B5).
+**S-B4.** Two entry points in the factory, in the order a run meets them (E-B12):
+0. **Availability check (the path a signed-out user meets).** `createBackend` and `restoreBackend` call `assertAvailable(config)`, which runs `agy models`. When it rejects with `AgyDiscoveryError` whose diagnostic code is `AGY_SIGN_IN_REQUIRED`, the factory throws `RuntimeNotSignedInStartError("antigravity", null)`: the shared text only, no "said" clause, because the capability never passes agy's output to a user (DEC-009). Other diagnostics keep their messages. This mapping lives in the factory's `assertAvailable`. The capability and its discovery error stay as they are (Settings and model listing still use their fixed diagnostic).
+1. **Start refusal (only if the check passed).** `AgyStreamProcess.start` rejects with `AgyStartupRefusedError` (pre-`init` result; status ERROR; reason "authentication failed or timed out"). This is unchanged and happens at once (SD-B5).
 2. The factory's start `.catch` maps the error, sign-in first and then the lost session:
    - `isAgySignInRefusal(error.reason)` → `RuntimeNotSignedInStartError("antigravity", error.reason)`;
    - otherwise → `lostSessionOr(…)`.
@@ -401,7 +403,7 @@ Reused:
 | `autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-session-profile.ts` | Modify | implement it |
 | `…/backends/acp/session/acp-session-launcher.ts` | Modify | use it |
 | `autobyteus-server-ts/src/runtime-management/antigravity-cli-capability.ts` | Modify | `isAgySignInRefusal` (one matcher) |
-| `…/backends/antigravity/backend/agy-agent-run-backend-factory.ts` | Modify | map the sign-in refusal |
+| `…/backends/antigravity/backend/agy-agent-run-backend-factory.ts` (+ its test: the signed-out case now expects the shared text) | Modify | map `AGY_SIGN_IN_REQUIRED` in `assertAvailable` and the sign-in start refusal |
 | tests next to each (unit; recorded payloads from `evidence/SD-B1/B2/B4/B5`) | Add/Modify | AC-B1..B6, including the start-failure message at the coordinator and the team-member handle |
 | `autobyteus-server-ts/docs/modules/agent_execution.md` | Modify | list `RUNTIME_NOT_SIGNED_IN` |
 | `autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts` | Modify | condition waits (C) |

@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Initial baseline: Task autobyteus-22 (items A–E) + PTM merge-plan conditions | N/A | N/A | Requirements Approved for A, B, C, D.1, D.2, E; Ready for Approval for D.3 (DEC-005). Design Ready for A–E except D.3 (Blocked on DEC-005) | BEH-A1..E1, REQ-A1..E2, AC-A1..E2 | A, B, C, D.1, D.2, E handed off; D.3 awaits the user's DEC-005 answer |
 | SR-002 | Mixed | ARCH-REV-001 Fail (AR-001..AR-007, Design Impact) | AR-001..AR-007 | Design Ready (A–E), D.3 Blocked | Requirements Approved (refined within direction) for A–E; Design Ready for A–E; D.3 Blocked (DEC-005) | BEH-A1, BEH-B4, REQ-B4, AC-A1, AC-B5, DEC-008 | Revised design back to architecture review |
+| SR-003 | Mixed | Implementation engineer's Design Impact (Antigravity availability check) | E-B12 | Design Ready (A–E), D.3 Blocked | Requirements Approved (refined within direction); Design Ready for A–E; D.3 Blocked | BEH-B4, REQ-B4, AC-B5, DEC-009 | Delta to architecture review |
 
 ## Revision Entries
 
@@ -62,3 +63,17 @@
 - Remaining gaps: DEC-005 (D.3).
 - Next action: architecture review of SR-002. D.3 follows after the user's DEC-005 answer.
 - Review outcome (2026-12-03): ARCH-REV-002 Pass, 10/10. AR-001..AR-007 resolved, no new findings; D.3 not reviewed. The reviewer handed the package to `/implementation_engineer`. Report: `design-review-report.md`.
+
+### SR-003 — Antigravity's real signed-out path (availability check)
+
+- Phase and classification: Mixed. `Design Impact` plus a `Refinement` of requirements within the direction.
+- Trigger: the implementation engineer's report (2026-12-03) during step 3. The factory's `assertAvailable` (`agy models`) fails a signed-out run before agy starts, so S-B4's start-refusal mapping is not the path users meet. Confirmed at base `4a8c53c0f4` (E-B12).
+- Prior status: design Ready (SR-002, ARCH-REV-002 Pass).
+- Current status: design Ready for A, B, C, D.1, D.2 and E; D.3 Blocked.
+- IDs affected: BEH-B4 (current behaviour), REQ-B4 and AC-B5 (an exception for Antigravity's availability check), DEC-009 (new).
+- Intended behavior changed: refined. REQ-B1 now holds on the real path. On that path the runtime's own text is not added, which keeps the capability's rule that provider output is never shown to users.
+- Approval: Solution Designer within the direction, user informed 2026-12-03.
+- Design changed: S-B4 now has a step 0 (availability check → `RuntimeNotSignedInStartError("antigravity", null)` in the factory's `assertAvailable`); BEH-B4 row; file mapping (the factory test's expected text); Data Contract examples.
+- Classification: unchanged (Medium/High).
+- Handoff: `handoff-SR-003.md` to `/architecture_reviewer` (delta review). The implementation engineer was told the decision and holds the Antigravity part of step 3 until the review passes.
+- Lesson: SD-B5 started agy by hand and bypassed the factory's check. Trace a failure from the factory's entry point, not from the process.
