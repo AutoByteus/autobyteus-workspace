@@ -1,0 +1,5 @@
+node v22.23.5, 2026-12-02T09:58:03Z
+{"role":"command","timeout":0,"ops":200,"ok":108,"busy":92,"maxWaitMs":24}
+{"role":"host-writer","timeout":0,"commits":1057,"busy":105}
+{"role":"command","timeout":5000,"ops":200,"ok":200,"busy":0,"maxWaitMs":141}
+{"role":"host-writer","timeout":5000,"commits":888,"busy":0}
