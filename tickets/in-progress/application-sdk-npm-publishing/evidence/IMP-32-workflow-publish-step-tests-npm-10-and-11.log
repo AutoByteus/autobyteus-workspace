@@ -1,0 +1,37 @@
+# Check: IMP-32
+# Command: bash /tmp/ab45/imp32-workflow-tests.sh
+# Commit: c88d328edc (code commit c88d328edc9a6548b2786f6674a307db74cc3dad)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-03T12:16:13Z
+# ----
+test file last changed in: 70ba0ec139 test(application-sdk): run the publish step with the real npm (API-36, autobyteus-45)
+test file differs from API/E2E's commit 70ba0ec139: 0 files (0 = unchanged)
+
+=== npm 10.9.9 (/usr/bin/npm)
+test_each_package_names_the_repository_the_provenance_statement_will_name ... ok
+test_a_failed_publish_stops_the_packages_that_depend_on_it ... ok
+test_a_package_already_on_npm_is_skipped ... ok
+test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order ... ok
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment ... ok
+test_publish_order_is_dependency_order ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only ... ok
+test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags ... ok
+test_verify_runs_the_checks_and_publishes_nothing ... ok
+Ran 10 tests in 4.325s
+OK
+
+=== npm 11.21.3 (/tmp/ab45-npm11/node_modules/.bin/npm)
+test_each_package_names_the_repository_the_provenance_statement_will_name ... ok
+test_a_failed_publish_stops_the_packages_that_depend_on_it ... ok
+test_a_package_already_on_npm_is_skipped ... ok
+test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order ... ok
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment ... ok
+test_publish_order_is_dependency_order ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only ... ok
+test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags ... ok
+test_verify_runs_the_checks_and_publishes_nothing ... ok
+Ran 10 tests in 4.793s
+OK
+# exit=0

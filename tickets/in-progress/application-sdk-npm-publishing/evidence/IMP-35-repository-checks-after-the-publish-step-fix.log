@@ -1,0 +1,18 @@
+# Check: IMP-35
+# Command: python3 scripts/check_licensing.py; echo licensing exit=$?; python3 scripts/check_repository_artifact_hygiene.py | head -3; echo hygiene exit=${PIPESTATUS[0]}; PATH=/root/.local/bin:$PATH scripts/check_secrets.sh origin/personal..HEAD; echo secret-gate exit=$?; python3 -c "import yaml;yaml.safe_load(open(\".github/workflows/release-application-sdk.yml\"));print(\"workflow parses as YAML\")"
+# Commit: c88d328edc (code commit c88d328edc9a6548b2786f6674a307db74cc3dad)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-03T12:18:50Z
+# ----
+Licensing is consistent.
+Tracked files scanned: 9217
+licensing exit=0
+Repository artifact hygiene check passed.
+Tracked files scanned: 110853
+Path-length threshold: 200
+hygiene exit=0
+secret gate: scanning 5 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+secret-gate exit=0
+workflow parses as YAML
+# exit=0
