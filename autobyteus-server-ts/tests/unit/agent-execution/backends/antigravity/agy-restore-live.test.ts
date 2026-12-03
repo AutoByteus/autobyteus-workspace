@@ -94,6 +94,7 @@ it.skipIf(process.env.AGY_LIVE !== "1")("restores the exact AGY conversation, im
     await expect(factory.beginPreparation({ kind: "restore", context: context }).prepare()).rejects.toThrow("AGY_WORKSPACE_CHANGED");
     releaseLocalSessions();
     selectedWorkspace = workspace;
+    // Red on agy >= 1.5.22 until autobyteus-718: agy answers "conversation … not found" before init, reported as AGY_STREAM_BEFORE_INIT.
     await expect(factory.beginPreparation({ kind: "restore", context: new AgentRunContext({ runId: "restore-run", config,
       runtimeContext: new AgyAgentRunContext("00000000-0000-4000-8000-000000000000") }) }).prepare()).rejects.toThrow(/AGY_CONVERSATION_ID_CONFLICT|AGY_STARTUP_TIMEOUT/);
     evidence.result = "Pass";
