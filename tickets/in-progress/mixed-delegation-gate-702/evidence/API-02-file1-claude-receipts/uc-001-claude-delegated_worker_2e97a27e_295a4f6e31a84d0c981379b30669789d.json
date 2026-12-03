@@ -1,0 +1,20 @@
+{
+  "runtime": "claude",
+  "model": "haiku",
+  "delegatorRunId": "delegator_2e97a27e_cd22f525c6874527b481b2710c88cdde",
+  "copyRunId": "delegated_worker_2e97a27e_295a4f6e31a84d0c981379b30669789d",
+  "copyRuntimeKind": "claude_agent_sdk",
+  "quietToOfflineMs": 60500,
+  "statusesAfterReply": [
+    "idle@586",
+    "offline@61086"
+  ],
+  "unrelatedOutcome": {
+    "type": "TOOL_EXECUTION_FAILED",
+    "payload": "{\"invocation_id\":\"toolu_01G6KLfkv94uQaTrMk4XP88B\",\"tool_name\":\"send_message_to\",\"turn_id\":\"unrelated_sender_f67cfa24_5f241ab983604330894102239b6dc2ff:turn:c052c0c0-337c-47dd-ace8-6f0f5287c2d0\",\"arguments\":{\"target_agent_run_id\":\"delegated_worker_2e97a27e_295a4f6e31a84d0c981379b30669789d\",\"content\":\"Unrelated probe f67cfa24\"},\"error\":\"{\\\"accepted\\\":false,\\\"code\\\":\\\"TARGET_AGENT_RUN_NOT_ACTIVE\\\",\\\"message\\\":\\\"No running agent has the run id 'delegated_worker_2e97a27e_295a4f6e31a84d0c981379b30669789d', so the message was not sent. A stopped agent is not woken. Use an exact run id you were given: "
+  },
+  "wokenByUnrelated": [],
+  "delegatorSend": "{\"invocation_id\":\"toolu_01DXxrsjBnY3JtvzTEQvyTcV\",\"tool_name\":\"send_message_to\",\"turn_id\":\"delegator_2e97a27e_cd22f525c6874527b481b2710c88cdde:turn:28d85108-6a41-4efb-94ed-a0aee10ac1e8\",\"arguments\":{\"target_agent_run_id\":\"delegated_worker_2e97a27e_295a4f6e31a84d0c981379b30669789d\",\"content\":\"Follow-up from your delegator: call send_message_to exactly once with target_agent_run_id \\\"delegator_2e97a",
+  "wokeAfterMs": 3476,
+  "recalledContent": "RECALLED RECALL_CLAUDE_f67cfa24"
+}
