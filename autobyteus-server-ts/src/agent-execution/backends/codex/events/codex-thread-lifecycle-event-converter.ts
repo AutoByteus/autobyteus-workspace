@@ -94,6 +94,7 @@ export const convertCodexThreadLifecycleEvent = (
             ? { error_effect: payload.error_effect }
             : {}),
           ...(turnId ? { turn_id: turnId } : {}),
+          ...(typeof payload.details === "string" ? { details: payload.details } : {}),
           ...codexErrorKindFields(nestedError),
         };
       const errorEvent = context.createEvent(

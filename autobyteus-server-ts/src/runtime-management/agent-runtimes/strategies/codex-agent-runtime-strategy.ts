@@ -9,6 +9,7 @@ import { extractRuntimeVersion, readRuntimeVersion } from "../runtime-version.js
 import { GitHubRepositoryClient } from "../../../integrations/github/github-repository-client.js";
 import { readNodeGitHubToken } from "../../../integrations/github/node-github-token.js";
 import { parseCodexUsageLimits } from "../usage-limits/codex-usage-limits.js";
+import { readCodexAccountSignIn } from "../../codex/codex-account-sign-in.js";
 
 type CodexClientLeases = Pick<CodexAppServerClientManager, "beginAcquire">;
 
@@ -51,11 +52,7 @@ export const createCodexAgentRuntimeStrategy = (dependencies: Readonly<{
   /** Codex's own `account/read` through the app-server; the rule application launch readiness has always used. */
   async readSignIn(_executable, cwd, options = {}): Promise<SignInReading> {
     try {
-      const response = await withCodexClient(dependencies.codexClientManager, cwd, options.deadline, (client) =>
-        client.request<{ account?: unknown; requiresOpenaiAuth?: unknown }>("account/read", { refreshToken: false }));
-      if (response.account != null) return { state: "signedIn" };
-      if (response.requiresOpenaiAuth !== true) return { state: "notRequired" };
-      return { state: "signedOut", detail: "no logged-in account." };
+      return await withCodexClient(dependencies.codexClientManager, cwd, options.deadline, readCodexAccountSignIn);
     } catch (error) {
       return { state: "unknown", detail: error instanceof Error ? error.message : String(error) };
     }

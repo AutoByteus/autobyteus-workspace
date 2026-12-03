@@ -10,6 +10,7 @@ import type {
   CodexThread,
 } from "./codex-thread.js";
 import { resolveCodexThreadTokenUsage } from "./codex-thread-token-usage.js";
+import { isCodexUnauthorizedError } from "./codex-sign-in-failure.js";
 
 const logger = {
   warn: (...args: unknown[]) => console.warn(...args),
@@ -52,6 +53,10 @@ export const handleAppServerNotification = (
     codexThread.markTurnStarted(asString(turn?.id));
   } else if (eventMethod === CodexThreadEventName.TURN_COMPLETED) {
     const eventTurnId = resolveTurnIdFromAppServerMessage(params);
+    // A turn that ended as not signed in: its RUNTIME_NOT_SIGNED_IN error was its end; Codex's own end is not shown.
+    if (eventTurnId && codexThread.signInFailure.isReported(eventTurnId)) {
+      return noEmissionResult();
+    }
     if (isExplicitStaleTurnBoundary(eventTurnId, codexThread.activeTurnId)) {
       return noEmissionResult();
     }
@@ -79,6 +84,9 @@ export const handleAppServerNotification = (
         return noEmissionResult();
       }
       const turnId = eventTurnId ?? codexThread.activeTurnId;
+      if (turnId && codexThread.signInFailure.isReported(turnId)) {
+        return noEmissionResult();
+      }
       if (turnId) {
         codexThread.markTurnFailed(turnId);
         localDerivedEvents.push({
@@ -100,6 +108,22 @@ export const handleAppServerNotification = (
     }
   } else if (eventMethod === CodexThreadEventName.ERROR) {
     const eventTurnId = resolveTurnIdFromAppServerMessage(params);
+    const signInTurnId = eventTurnId ?? codexThread.activeTurnId;
+    if (signInTurnId && codexThread.signInFailure.isReported(signInTurnId)) {
+      return noEmissionResult();
+    }
+    if (
+      params.willRetry === true &&
+      signInTurnId !== null &&
+      signInTurnId === codexThread.activeTurnId &&
+      isCodexUnauthorizedError(params)
+    ) {
+      // A 401 retry notice: shown only when Codex turns out to be signed in (the check runs meanwhile).
+      codexThread.signInFailure.observeUnauthorized(signInTurnId, params);
+      if (codexThread.signInFailure.isChecking(signInTurnId)) {
+        return noEmissionResult();
+      }
+    }
     const errorEffect = params.willRetry === true ? "diagnostic" : "terminal";
     if (
       errorEffect === "terminal" &&
