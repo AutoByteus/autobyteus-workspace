@@ -1,77 +1,90 @@
-# API/E2E Test Review Report — application-configuration-follow-ups (autobyteus-39), Round A
+# API/E2E Test Review Report — application-configuration-follow-ups (autobyteus-39)
+
+This report holds the latest test-review result, Round B (CRR-010). Round A's test review passed in CRR-003. Its report is in git at `cbb8fa6c97:…/api-e2e-test-review-report.md`; its history is in `code-review-revision-record.md`.
 
 ## Review Meta
 
-- Review Round: 1
-- Trigger: API/E2E `Pass` (API-REV-001, evidence commit `5246d7c53a`, product code `8bc8a19c1f`), Medium / High → proportional test-code review
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-002; REQ-001…REQ-007, AC-001…AC-008, QR-001)
-- Investigation Notes Reviewed As Context: `investigation-notes.md` (as cited by the design)
-- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-001, SR-002)
-- Design Spec Reviewed As Context: `design-spec.md` (SR-002, Round A)
-- Supplemental Task Artifacts Reviewed As Context: `follow-ups.md` (FU-001…FU-003)
-- Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md` (ARCH-REV-001)
-- Implementation Revision Record Reviewed As Context: `implementation-revision-record.md` (IR-001, IR-002)
-- Original Code Review Report: `code-review-report.md` (CRR-002 Pass)
+- Review Round: 2 (the first test review of Round B)
+- Trigger: API/E2E `Pass`, API-REV-004 (final confidence 93%). Results and evidence are in `cbb8fa6c97`; the code under test is `421cc837a6`. Medium / High → proportional test-code review.
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-006; REQ-008…REQ-010, AC-009…AC-013)
+- Investigation Notes Reviewed As Context: `investigation-notes.md` (F-28…F-32)
+- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-004…SR-006)
+- Design Spec Reviewed As Context: `design-spec.md`, Round B and SR-006
+- Supplemental Task Artifacts Reviewed As Context: `follow-ups.md` (FU-008 resolved by DEC-009; FU-012 taken into this ticket as CR-007)
+- Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md` (ARCH-REV-004)
+- Implementation Revision Record Reviewed As Context: `implementation-revision-record.md` (IR-003…IR-006)
+- Original Code Review Report: `code-review-report.md` (CRR-009 Pass)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-003`
-- Coverage Investigation: `api-e2e-coverage-investigation.md`
-- Execution Coverage Report: `api-e2e-execution-coverage-report.md`
-- API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md` (API-REV-001)
+- Current Code Review Revision ID: `CRR-010`
+- Coverage Investigation: `api-e2e-coverage-investigation.md` (Round B)
+- Execution Coverage Report: `api-e2e-execution-coverage-report.md` (Round B; API-REV-002…004)
+- API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md`
 - Delivery Revision Record Reviewed As Context: N/A
-- API/E2E Result: `Pass`
-- Final Validation Confidence: 95%
-- Prior unresolved test-review findings rechecked: None (first test review)
-- Project testing guideline(s) applied: `TESTING.md` (root), as the coverage investigation records; no conflicts. The two rules this round adds to it are reviewed below.
-- Supported Product Scenario Basis Confirmed: `Yes`. Each test reproduces SCN-001, SCN-002 or SCN-004 and the governing contract QR-001 ("server tests with crafted requests"). It sends exactly the requests a sandboxed page sends, `Origin: null` plus the owner credential that the desktop attaches. The real Electron run (API-20) confirms that request shape.
+- API/E2E Result: `Pass` (API-REV-004)
+- Final Validation Confidence: 93%
+- Prior unresolved test-review findings rechecked: none (Round A's CRR-003 had none)
+- Project testing guideline(s) applied: `TESTING.md` (root), as the coverage investigation records; no conflicts
+- Supported Product Scenario Basis Confirmed: `Yes`. The tests reproduce:
+  - SCN-006: an operator at a real terminal, and the command against a locked data dir;
+  - SCN-007: Studio reloads of deleted folders and a deleted package root;
+  - SCN-008: the setup page wording in a real browser.
 
 ## Changed Durable Test Scope
 
 | Durable Test Path | Change | Related Scenario / Requirement | Coherent Test Responsibility | Notes |
 | --- | --- | --- | --- | --- |
-| `autobyteus-server-ts/tests/e2e/applications/application-page-isolation.e2e.test.ts` | Added | AC-001, AC-003, AC-004, AC-007; QR-001; NAS-47…NAS-50 | The node itself is the barrier, proven against the built server (`dist/app.js`) with real sockets and a real worker. Covered: admission on the page's own routes; 403 elsewhere, including old routes and the descriptor; 404 for a crossed or guessed token; credential before token; no token in the output; rotation on restart; removal | 428 lines, one surface, 8 named cases API-10a…h. Mutation controls API-10m1/m2 make 10a/10c and 10d/10g fail as they should |
-| `autobyteus-web/tests/e2e/application-page-isolation-probe.mjs` | Added | AC-001, AC-003, AC-005, AC-007 | Real Studio (Nuxt dev) + headless Chromium + built node, and a page on the real frontend SDK. Checks the sandbox and the origin, the handshake, the page's own query and notifications, refusals from inside the page and straight to the node, a top-level open, re-entry, removal, and no token in the console or node log | IMP-11 promoted, per the coverage plan (API-11) |
-| `autobyteus-web/package.json` | Updated | — | Script `test:e2e:application-page-isolation` | Same pattern as the other probe scripts |
-| `TESTING.md` | Updated | — | Two general desktop-automation rules: an owned Xvnc display when Xvfb is missing; attach CDP before the page creates its frames, and read the desktop credential from the window's own requests | Project rules, not tests; see Note 4 |
+| `autobyteus-application-devkit/tests/application-config-terminal.test.mjs` | Added (API-REV-002, 8 cases), extended (API-REV-003, 28 cases) | AC-009, REQ-008 "hidden prompt", QR-003; CR-005, CR-007 | `config set-secret` and `list` at a real pseudo-terminal against a running built host: no echo, editing keys, exact saved value, cancel paths | TR-001 |
+| `autobyteus-application-devkit/tests/application-config-lock-wait.test.mjs` | Added (API-REV-003) | AC-009 under load; SR-006 / CR-006 | The command waits out a lock released soon, and refuses with the fixed line after the bound | TR-002 |
+| `autobyteus-application-devkit/package.json` | Updated | — | Both files in the `test` script | — |
+| `autobyteus-web/tests/e2e/application-setup-header-probe.mjs` | Added (API-REV-002), extended (API-REV-003) | AC-013, REQ-010, DEC-006, DEC-009 | Three apps × two locales, rendered: panel header, card pill, entry gate, starting canvas, loading moment, Configure panel | — |
+| `autobyteus-web/package.json` | Updated (API-REV-002) | — | Script `test:e2e:application-setup-header` | — |
+| `autobyteus-server-ts/tests/e2e/applications/application-configuration.e2e.test.ts` | Updated: API-31 (API-REV-002) | AC-010, MP-B01, MP-B02 | A deleted folder through a package reload and a single-app reload, and a deleted package root, on a built Studio with a real vault | — |
 
 - No durable test file changed: `No`
-- Not reviewed as durable code (ticket-owned evidence): `probes/API-desktop-probe.mjs`, `probes/API-desktop-lib.mjs`, `probes/devkit-owner-credential-preload.mjs`.
+- Not reviewed as durable code: `probes/API-B-config-load-probe.mjs` (ticket-owned).
 
 ## Proportional Test-Code Checks
 
 | Check | Result | Evidence / Notes |
 | --- | --- | --- |
-| Scenario grouping and names make intent clear | Pass | Each server case names its IDs and AC ("API-10d refuses another application's page path … (AC-003, AC-004)"). The file header lists purpose, prerequisites and the clean-environment command. The probe header lists cases a–f. Labels in loop assertions say which route failed |
-| Assertions prove approved requirements instead of incidental implementation details | Pass | Refusals assert status, code and the absent CORS grant. The write case also asserts the stored configuration did not change (`before`/`after`, no "from-an-attacker"). Admission asserts the CORS grant, the real query result and WebSocket frames from the real handlers. The log case searches every token seen. Two assertions on removal are loose (Note 1) |
-| Fixtures, setup, helpers, and data builders reuse meaningful repetition | Pass | Reuses `buildConfigurationProbePackage` (autobyteus-37), the shared `test-runtime-bootstrap` (`startBuiltTestServer`, `reserveLoopbackPort`, owned runtime removal) and `probe-node-access.mjs`. One `Studio` helper gives `owner` / `asNullOrigin` / `descriptor`, which keeps every request's credential and origin explicit |
-| Test isolation and determinism are appropriate for the exercised boundary | Pass | Unique runtime root, database, temp HOME and ports; everything is removed in `afterAll`. The server is killed on failure. The probe owns its node, Nuxt server and browser, and cleans up in `finally`. Cases share one server in order (10f reads the refusals of 10c/10d; 10g restarts it; 10h uses the new one), and the comments say so. That is acceptable for one built server per file. Note 2 names one timing window |
-| Large files remain coherent and navigable rather than mixing unrelated scenarios | Pass | One surface per file (node-side isolation; browser journey) |
-| No stale, duplicated, disabled-without-reason, or compatibility-only tests remain | Pass | Nothing disabled or skipped. The probe's direct-to-node refusals overlap API-10c on purpose: the same requests at a different layer, which AC-001's "not only the browser" asks for |
-| Added, updated, and removed coverage agrees with the coverage investigation and execution evidence | Pass | API-10 and API-11 match "Durable Coverage To Add". Evidence: `API-10-…-e2e.log` (8/8), the receipt, `API-10m1/m2` (2 failures each, as expected), `API-11-…-probe-result.log` (`"result": "Pass"`). One planned item is narrower than written and not recorded as a deviation (Note 3) |
-| Test callers and fixtures exercise an independently established supported scenario rather than proving one by themselves | Pass | The request shape comes from the real desktop run (API-20: Origin `null` + owner credential from the sandboxed frame), not from the test |
-| Each test enters through its scenario's real trigger and follows the real actor's or event's steps, without a setup real use does not produce | Pass | The probe enters the app through Studio's "Enter application" button, with the real SDK bundled the way the devkit bundles apps. The server test imports packages through GraphQL, saves the secret through the REST route, and gets page paths only from the descriptor route, as Studio does. The "no credential" case uses a made-up bearer because the shared test setup attaches the launch credential, and the comment explains this |
+| Scenario grouping and names make intent clear | Pass | Each case names the key and the exact expected secret ("the Delete key at the hidden prompt: the saved secret is exactly \"abcd\""). File headers state purpose, prerequisites and the skip condition (no `python3`/pty). The probe header lists its cases. API-31's steps are commented. One wrong word: API-31's comment "C is gone, B's and E's secrets stay" names B where it means D (non-blocking) |
+| Assertions prove approved requirements instead of incidental implementation details | Fail | The exact-value cases assert the secret the backend actually sends (`Bearer <value>`), as do the no-echo screen check and the unchanged secret on cancel. The probe's texts are written from the requirements tables, not read from the catalogs. API-31 checks vault entry counts, kept value rows and the other apps' resolution. **But** the four older cases "… does not put control characters into the secret" (left arrow, Delete, Ctrl-D, Ctrl-U) still accept a refusal ("it ignores the key, or it refuses and changes nothing"). The approved behavior is now fixed (CR-005, SR-006: these keys are ignored), and the exact-value cases further down assert it for the same four keys. TR-001 |
+| Fixtures, setup, helpers, and data builders reuse meaningful repetition | Pass | Reuses `buildConfigurationProbePackage`, `materializeApplicationTemplate`, `probe-node-access.mjs`; one pty driver for every terminal case; table-driven key cases |
+| Test isolation and determinism are appropriate for the exercised boundary | Fail | Isolation is good: own temp root, HOME, data dir and host, and the pty driver interrupts a command that never reached its expected output. **But** lock-wait case 2 proves the wait by subtracting the duration of a separate unlocked run from the locked run (`waited >= BOUNDED_WAIT_MS - 1500`, l.120-121). Whole-command durations on this host spread by about 5 s between identical idle runs (B-11 idle: 11.2–16.3 s). That spread is larger than the 1.5 s margin, so the assertion can fail although the wait happened. Case 1 of the same file already measures from a marker in the command's own output (`Secret vault:`, printed once the data dir is open). TR-002 |
+| Large files remain coherent and navigable | Pass | One surface per file |
+| No stale, duplicated, disabled-without-reason, or compatibility-only tests remain | Fail | TR-001: the four loose cases are stale (they allow a refusal the decided behavior excludes), and the exact-value cases for the same keys duplicate them. Each costs one CLI run in a pseudo-terminal. Nothing is disabled; the pty skip is explained |
+| Added, updated, and removed coverage agrees with the coverage investigation and execution evidence | Pass | API-B10, the lock-wait cases, API-B13 and API-31 match the report's Cases table. Evidence: `B-rerun2-10-terminal-tests.log` (28/28), `B-rerun2-02-devkit-tests.log` (68/68), `B-rerun-10-lock-wait-negative-control.log` (both lock-wait cases fail with the wait removed), B-13 probe logs, B-12 logs |
+| Test callers and fixtures exercise an independently established supported scenario | Pass | The keys are the ones the Solution Designer's rulings name (CR-005, CR-007). The lock is what a running host's write looks like to the command (SR-006, F-29). The deleted folders follow MP-B01 and MP-B02 |
+| Each test enters through its scenario's real trigger and follows the real actor's steps | Pass | The built CLI runs as a pty child, and typing is byte by byte with real pauses. The browser enters through Studio's Enter button. API-31 reloads through the GraphQL mutation and the in-app reload route. The lock is a real second SQLite connection |
 
 ## Findings
 
-None.
+| Finding ID | Test Path / Scenario | Evidence | Required Action | Classification / Owner |
+| --- | --- | --- | --- | --- |
+| TR-001 | `application-config-terminal.test.mjs`, the loop "… does not put control characters into the secret" (left arrow, Delete, Ctrl-D, Ctrl-U) | The cases still accept `exit !== 0` with an unchanged secret. The approved behavior since CR-005 / SR-006 is that these keys are ignored and the typed text is saved: exit 0 with an exact value. The loop "… the saved secret is exactly …" asserts that for the same four keys. These four cases are the API-REV-002 regression check from before the behavior was decided. They are now weaker than the approved behavior and duplicate the exact-value cases | Remove the four loose cases. If a key is not yet covered by an exact-value case, move it there (Ctrl-U as `abc\u0015defg` → `defg` is already shaped that way) | `Local Fix`, `/api_e2e_engineer` |
+| TR-002 | `application-config-lock-wait.test.mjs`, "a lock held past the bounded wait is refused … after the wait" | l.120-121 compute the wait as (locked run) − (separate unlocked run), with 1.5 s margin. Identical idle runs of the command on this host spread 11.2–16.3 s (`evidence/B-11-config-under-write-load.log`, sample A idle). So the assertion can fail although the 5 s wait happened, or pass by chance on a slow baseline | Measure the wait inside the locked run, from the moment the command reports its data dir open (`Secret vault:` on stderr, as case 1 uses) to its exit. Assert it is at least the bound minus a small margin. Drop the unlocked baseline run, or keep it only for the "nothing changes" check | `Local Fix`, `/api_e2e_engineer` |
 
-Non-blocking notes for API/E2E's next edit of these files (they do not change the result):
-
-1. **Loose removal assertions.** API-10h asserts only `not.toBe(200)` for the removed application's query and asset. The receipt shows 503 and 404. Asserting those statuses (or the gateway's refusal code) would also catch a 500 crash.
-2. **One timing window.** API-10b reads the backend-route socket's `opened` frame and agent communication's `INVALID_TARGET` frame within `upgrade`'s fixed 1.5 s window. That frame needs a worker round trip (the fixture resolves a secret first). The file itself gives the server 240 s to start on a loaded host. Resolving on the expected frame, or a longer window for the admitted cases, would remove the flake risk. Refused cases return at once on `unexpected-response`, so a longer window costs nothing.
-3. **Plan vs. coverage.** The coverage plan's API-10 row lists command, GraphQL and `routes/*` as admitted. The suite admits the query, the preflight and the three WebSockets. The other HTTP families and the CSP overwrite on `routes/*` are covered by the unit test `application-pages.test.ts` (NAS-47), and admission is decided by one route-prefix rule. So the proof holds, but the narrowing belongs in the execution report's deviations. There are also two no-ops: `${"/rest"}` (l.275) and `.replace("/rest", "")` on a path without `/rest` (l.422).
-4. **TESTING.md placement.** The Xvnc command line is a runnable recipe. TESTING.md says such recipes live in `docs/isolated-app-instances.md#linux`. The rule itself fits here, and the CDP attach rule is a general lesson.
+Non-blocking notes (no action required):
+- API-31's comment says "B's and E's secrets stay" where the code checks D and E.
+- `application-config-command.test.mjs` (the implementation's test, not changed by API/E2E in this round) still has its own busy-lock refusal case. Once TR-002 is fixed, the lock-wait file covers the same refusal with timing. Whether to keep both is a later choice, not this review's.
 
 ## Follow-ups
 
 - Follow-ups this review added: None.
-- Recorded by API/E2E, checked here, kept as follow-ups:
-  - **FU-001 and FU-002** are pre-existing and untouched by this diff. FU-002 also explains why AC-006's literal wording cannot pass on the base commit either. REQ-006 is proven with the credential attached.
-  - **FU-003** (Electron's own stderr line names a failed frame's URL with the token) is new exposure, since the token is new in this ticket. It is outside NA-8, which covers the logs the product keeps; those are clean (API-24, API-24-failload). The delivered design is no worse without the change, so it stays a follow-up for the Solution Designer to decide.
 
 ## Latest Authoritative Result
 
-- Result: `Pass`
-- Changed durable test paths reviewed: `autobyteus-server-ts/tests/e2e/applications/application-page-isolation.e2e.test.ts`, `autobyteus-web/tests/e2e/application-page-isolation-probe.mjs`, `autobyteus-web/package.json`, `TESTING.md`
-- Unresolved finding IDs: None
-- Recommended Recipient: `/delivery_engineer`
-- Notes: product code stays at `8bc8a19c1f`, as reviewed in CRR-002. Notes 1–4 are optional improvements.
+- Result: `Fail`
+- Changed durable test paths reviewed:
+  - `autobyteus-application-devkit/tests/application-config-terminal.test.mjs`
+  - `autobyteus-application-devkit/tests/application-config-lock-wait.test.mjs`
+  - `autobyteus-application-devkit/package.json`
+  - `autobyteus-web/tests/e2e/application-setup-header-probe.mjs`
+  - `autobyteus-web/package.json`
+  - `autobyteus-server-ts/tests/e2e/applications/application-configuration.e2e.test.ts` (API-31)
+- Unresolved finding IDs: TR-001, TR-002
+- Recommended Recipient: `/api_e2e_engineer` (an API/E2E-owned test-code correction)
+- Notes:
+  - Product code is unaffected (`421cc837a6`, CRR-009 Pass).
+  - After the fix, API/E2E reruns only the two changed files (the terminal test and the lock-wait test) and returns for this review again.
+  - The probe, API-31 and the other results of API-REV-004 stand.

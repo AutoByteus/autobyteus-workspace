@@ -15,6 +15,7 @@ The latest `code-review-report.md` (and, after a passed API/E2E run, `api-e2e-te
 | CRR-007 | `code-review-report.md` | Implementation Review, round 5: Round B IR-005 (SR-006 + CR-005) | Fail (CRR-006) | Pass | CR-005, CR-006 (resolved) |
 | CRR-008 | `code-review-report.md` | API/E2E Failure-Origin Review, Round B rerun (API-REV-003 Fail) | Pass (CRR-007) | Fail (Local Fix, implementation) | CR-007 |
 | CRR-009 | `code-review-report.md` | Implementation Review, round 6 (IR-006 Local Fix) | Fail (CRR-008) | Pass | CR-007 (resolved) |
+| CRR-010 | `api-e2e-test-review-report.md` | Post-API/E2E Test-Code Review, round 2: Round B (API-REV-004) | Pass (CRR-003, Round A) | Fail (Local Fix, API/E2E) | TR-001, TR-002 |
 
 ## Revision Entries
 
@@ -282,3 +283,36 @@ None for Round B (CR-001 and CR-002 were resolved in CRR-002).
 - Material score or classification changes: decision Fail → Pass; average 9.53; Medium / High unchanged.
 - Recommended recipient: `/api_e2e_engineer` (primary); `/implementation_engineer` (informational)
 - Remaining risks or uncertainty: none beyond the recorded slow-link limit.
+
+### CRR-010 — Round B test-code review: stale loose key cases and a two-run timing assertion
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (now Round B's; Round A's result is CRR-003, in git at `cbb8fa6c97`)
+- Review entry point and round: Post-API/E2E Test-Code Review, round 2 (the first for Round B)
+- Review scope: `N/A` (proportional test review). It covers:
+  - `application-config-terminal.test.mjs`;
+  - `application-config-lock-wait.test.mjs`;
+  - the devkit and web `package.json` scripts;
+  - `application-setup-header-probe.mjs`;
+  - API-31 in `application-configuration.e2e.test.ts`.
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-004 Pass, 93%), evidence `cbb8fa6c97`, code `421cc837a6`
+- Relevant solution revision IDs: SR-004…SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003…IR-006
+- Relevant API/E2E revision IDs: API-REV-002, API-REV-003, API-REV-004
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-003, Round A test review)
+- Current authoritative result: Fail
+- What changed in the review result and why:
+  - TR-001: four terminal cases from before the decision still accept a refusal for keys that the approved behavior ignores. They are stale, and the exact-value cases duplicate them.
+  - TR-002: lock-wait case 2 proves the 5 s wait by subtracting a separate unlocked run. This host's run-to-run spread (about 5 s, B-11 idle) is larger than the 1.5 s margin, so the case is not deterministic. Case 1's own marker (`Secret vault:`) gives an in-run measure.
+  - Everything else passes: the exact-value pty cases, the probe with texts from the requirements, API-31, the negative controls and the isolation.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None (Round A's CRR-003 had no findings).
+
+- New or remaining finding IDs: TR-001, TR-002 (Local Fix, API/E2E)
+- Material score or classification changes: None (Medium / High).
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: none for product code (CRR-009 Pass stands).
