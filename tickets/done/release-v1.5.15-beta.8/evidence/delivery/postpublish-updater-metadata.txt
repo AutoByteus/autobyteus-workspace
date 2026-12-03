@@ -1,0 +1,7 @@
+latest-linux-arm64.yml: version 1.5.15-beta.8; AutoByteus_personal_linux-arm64-1.5.15-beta.8.AppImage size 351469031 OK
+latest-linux.yml: version 1.5.15-beta.8; AutoByteus_personal_linux-x64-1.5.15-beta.8.AppImage size 360782245 OK
+latest-mac.yml: version 1.5.15-beta.8; AutoByteus_personal_macos-arm64-1.5.15-beta.8.zip size 398901140 OK, AutoByteus_personal_macos-arm64-1.5.15-beta.8.dmg size 402081844 OK, AutoByteus_personal_macos-x64-1.5.15-beta.8.zip size 422667057 OK, AutoByteus_personal_macos-x64-1.5.15-beta.8.dmg size 426220095 OK
+latest.yml: version 1.5.15-beta.8; AutoByteus_personal_windows-1.5.15-beta.8.exe is a release asset (no size in the file, as in beta.7)
+PASS
+AutoByteus_personal_linux-arm64-1.5.15-beta.8.AppImage: record version 1.5.15-beta.8 channel beta, size and sha256 equal the published asset
+AutoByteus_personal_linux-x64-1.5.15-beta.8.AppImage: record version 1.5.15-beta.8 channel beta, size and sha256 equal the published asset
