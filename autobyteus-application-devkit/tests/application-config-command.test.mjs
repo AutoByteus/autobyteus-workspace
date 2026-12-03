@@ -178,8 +178,9 @@ test('config with the host stopped: list, set each kind, set-secret from stdin, 
   assertRefused(await runCli(['set', 'greeting', ...pkg]), 'Usage: autobyteus-app config');
   assertRefused(await runCli(['list', '--dev', ...pkg]), '--dev cannot be combined with --package-root or --data-dir.');
 
-  // A write that meets a running host's write (here: an exclusive lock held on the application's platform.sqlite) is
-  // the fixed, value-free busy line, and changes nothing.
+  // A write that meets a lock held longer than the bounded wait (here: an exclusive lock held on the application's
+  // platform.sqlite for the whole command; CR-006 waits up to 5 s first) is the fixed, value-free busy line, and
+  // changes nothing.
   const platformDatabase = (await fs.readdir(path.join(startDataDir(), 'applications'), { recursive: true }))
     .map((entry) => path.join(startDataDir(), 'applications', entry))
     .find((file) => file.endsWith('platform.sqlite'));

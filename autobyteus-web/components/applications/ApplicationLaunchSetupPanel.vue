@@ -204,7 +204,7 @@ import ApplicationExecutionResourceSlotEditor from '~/components/applications/se
 import { useLocalization } from '~/composables/useLocalization'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useApplicationConfiguration } from '~/composables/useApplicationConfiguration'
-import { buildApplicationSetupHeader } from '~/utils/application/applicationSetupHeader'
+import { buildApplicationSetupHeader, type ApplicationSetupKind } from '~/utils/application/applicationSetupHeader'
 import { useApplicationLaunchSelectionPreviews } from '~/composables/useApplicationLaunchSelectionPreviews'
 import { useApplicationLaunchSetupPresentation } from '~/composables/useApplicationLaunchSetupPresentation'
 import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
@@ -228,6 +228,7 @@ const props = withDefaults(defineProps<{
 })
 const emit = defineEmits<{
   (e: 'setup-state-change', value: ApplicationLaunchSetupGateState): void
+  (e: 'setup-kind-change', value: ApplicationSetupKind): void
 }>()
 
 const { t: $t } = useLocalization()
@@ -509,13 +510,9 @@ const formatUpdatedAtForView = (updatedAt: string | null): string => (
   formatUpdatedAt(updatedAt, $t)
 )
 
-watch(
-  () => props.applicationId,
-  () => {
-    void loadSetup()
-  },
-  { immediate: true },
-)
+watch(() => props.applicationId, () => { void loadSetup() }, { immediate: true })
+// The setup kind is decided here only; the shell takes its card pill and entry gate texts from it (DEC-009).
+watch(() => header.value.kind, (kind) => emit('setup-kind-change', kind), { immediate: true })
 
 watch(
   gateState,

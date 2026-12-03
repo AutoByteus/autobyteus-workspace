@@ -162,8 +162,13 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   composes the same service for an operator command in its own process (`autobyteus-app config`): it validates the package
   and derives the application ID as the host does, opens the standalone data dir with the host's own parts
   (`standalone-data-dir.ts`: Part 1 `loadStandaloneDataDirConfig`, Part 2 `migrateStandaloneDatabase`, then Prisma and the
-  same vault), and builds no platform runtime. A running host reads the rows and entries it writes on its next read. An
-  `SQLITE_BUSY` from a running host's write is the fixed, value-free `StandaloneDataDirBusyError`. Without configuration
+  same vault), and builds no platform runtime. A running host reads the rows and entries it writes on its next read.
+  Every application storage database is opened through `openApplicationDatabase`
+  (`src/application-storage/utils/open-application-database.ts`), host and command alike, which waits up to
+  `APPLICATION_DATABASE_BUSY_TIMEOUT_MS` (5 s, Prisma's bound for the data dir's own database) for another
+  connection's lock; Node ≥ 22.16 honours that wait. An `SQLITE_BUSY` that outlasts it is the fixed, value-free
+  `StandaloneDataDirBusyError`. A source guard (`tests/architecture/application-database-opens.test.ts`) keeps bare
+  `new DatabaseSync(` out of application storage. Without configuration
   the backend sees the declared defaults and every secret `NOT_SET`; the standalone host has no entry gate.
 
 ## Package Source Presentation

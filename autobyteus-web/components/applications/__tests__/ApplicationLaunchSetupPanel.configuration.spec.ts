@@ -142,5 +142,22 @@ describe('ApplicationLaunchSetupPanel with application configuration', () => {
     release()
     await flushPromises()
     expect(headerOf(wrapper)).toEqual(['Title app setup', 'Heading settings', 'Description settings'])
+    expect(wrapper.emitted('setup-kind-change')?.map(([kind]) => kind)).toEqual(['loading', 'settings'])
+  })
+
+  it('DEC-009 reports the setup kind it shows, on the page and in the Configure panel, for every kind', async () => {
+    const cases = [
+      { kind: 'settings', configuration: () => configurationView('Ryan'), slots: [] },
+      { kind: 'both', configuration: () => configurationView('Ryan'), slots: [SLOT_VIEW] },
+      { kind: 'slots', configuration: () => ({ fields: [], readiness: { status: 'READY', issues: [] } }), slots: [SLOT_VIEW] },
+    ] as const
+    for (const presentation of ['page', 'panel'] as const) {
+      for (const { kind, configuration, slots } of cases) {
+        respond({ configuration, slots: [...slots] })
+        const wrapper = mount(ApplicationLaunchSetupPanel, { props: { applicationId: 'app-1', presentation }, global: { stubs } })
+        await flushPromises()
+        expect(wrapper.emitted('setup-kind-change')?.at(-1), `${presentation} ${kind}`).toEqual([kind])
+      }
+    }
   })
 })

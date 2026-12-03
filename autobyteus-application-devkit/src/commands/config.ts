@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { StringDecoder } from 'node:string_decoder';
 import type { StandaloneApplicationConfiguration } from 'autobyteus-server-ts';
 import type {
   ApplicationConfigurationChange,
@@ -8,6 +9,7 @@ import type {
   ApplicationConfigurationView,
 } from '@autobyteus/application-sdk-contracts';
 import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
+import { HiddenLineEditor } from './hidden-line-editor.js';
 import { parseCommandOptions, readStringFlag } from './command-options.js';
 
 export const CONFIG_USAGE = 'autobyteus-app config <list | set <key> <value> | set-secret <key> | clear <key>>'
@@ -84,25 +86,26 @@ const changedFieldLine = (view: ApplicationConfigurationView, key: string): stri
   return entry ? fieldLine(view, entry) : key;
 };
 
-/** A hidden prompt on a terminal: nothing typed is echoed. Enter ends the input; Ctrl-C cancels. */
+/**
+ * A hidden prompt on a terminal: nothing typed is echoed, and `HiddenLineEditor` keeps every control key out of the
+ * value. Enter ends the input; Ctrl-C (or Ctrl-D on an empty line) cancels.
+ */
 const readHiddenLine = (io: ConfigCommandIo, prompt: string): Promise<string> => new Promise((resolve, reject) => {
   const { stdin } = io;
   io.stderr.write(prompt);
-  let value = '';
-  const finish = (error: Error | null) => {
+  const editor = new HiddenLineEditor();
+  const decoder = new StringDecoder('utf8');
+  const finish = () => {
     stdin.off('data', onData);
     stdin.setRawMode(false);
     stdin.pause();
     io.stderr.write('\n');
-    if (error) reject(error); else resolve(value);
+    if (editor.state === 'cancelled') reject(new ConfigCommandRefusal('Cancelled; nothing changed.'));
+    else resolve(editor.value);
   };
   const onData = (chunk: Buffer | string) => {
-    for (const character of String(chunk)) {
-      if (character === '\r' || character === '\n') return finish(null);
-      if (character === '\u0003') return finish(new ConfigCommandRefusal('Cancelled; nothing changed.'));
-      if (character === '\u007f' || character === '\b') value = value.slice(0, -1);
-      else value += character;
-    }
+    const text = typeof chunk === 'string' ? chunk : decoder.write(chunk);
+    if (editor.feed(text) !== 'editing') finish();
   };
   stdin.setRawMode(true);
   stdin.resume();

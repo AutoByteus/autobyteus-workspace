@@ -2,6 +2,12 @@
 
 Developer tooling for building custom AutoByteus application packages.
 
+## Requirements
+
+- Node.js ≥ 22.16 for `autobyteus-app start`, `dev` and `config`: from 22.16 an application's storage databases wait up
+  to 5 s for another process's lock (earlier 22.x releases ignore that wait, and the host and `config` would refuse each
+  other's writes as busy).
+
 ## Quickstart
 
 ```bash
@@ -51,8 +57,9 @@ autobyteus-app config clear greeting            # back to the default (a secret:
   field (`<key>: <message>`), exits with code 1 and changes nothing.
 - A secret is never an argument: `set-secret` reads it from a hidden prompt, or from piped stdin (one trailing newline
   is dropped). It is stored only in the data dir's vault and never printed. `set` on a secret field is refused.
-- A running host reads the new values and secrets on its next read; no restart is needed. If the host is writing at
-  the same moment the command prints `The standalone data dir is busy; run the command again.` and changes nothing.
+- A running host reads the new values and secrets on its next read; no restart is needed. When the host is writing at
+  the same moment, the command waits for it (up to 5 s); only a data dir locked longer than that prints
+  `The standalone data dir is busy; run the command again.` and changes nothing.
 - The command opens the same vault as a host of that data dir started in the same environment: `AUTOBYTEUS_TEST_VAULT`
   from the environment, else from the data dir's `.env`. A shell and a host started with different
   `AUTOBYTEUS_TEST_VAULT` values use different vaults. A test vault is read-only: `set-secret` is refused there.

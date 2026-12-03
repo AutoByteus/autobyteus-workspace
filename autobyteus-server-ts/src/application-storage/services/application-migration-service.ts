@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
+import { openApplicationDatabase } from "../utils/open-application-database.js";
 
 const FORBIDDEN_PATTERNS: Array<{ pattern: RegExp; message: string }> = [
   { pattern: /\bATTACH\b/i, message: "ATTACH is not allowed in app migrations." },
@@ -70,8 +70,8 @@ export class ApplicationMigrationService {
       return;
     }
 
-    const appDb = new DatabaseSync(input.appDatabasePath);
-    const platformDb = new DatabaseSync(input.platformDatabasePath);
+    const appDb = openApplicationDatabase(input.appDatabasePath);
+    const platformDb = openApplicationDatabase(input.platformDatabasePath);
     try {
       const appliedRows = platformDb
         .prepare(
