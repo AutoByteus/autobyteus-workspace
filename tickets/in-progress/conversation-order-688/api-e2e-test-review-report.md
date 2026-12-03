@@ -2,7 +2,7 @@
 
 ## Review Meta
 
-- Review Round: 6 (round 6: API-REV-011, CRR-021; round 5: API-REV-010, CRR-019; round 4: API-REV-009, Not Applicable, CRR-018; round 3: API/E2E rounds 5-7 test commits, CRR-016; round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
+- Review Round: 7 (round 7: API-REV-012, Not Applicable, CRR-023; round 6: API-REV-011, CRR-021; round 5: API-REV-010, CRR-019; round 4: API-REV-009, Not Applicable, CRR-018; round 3: API/E2E rounds 5-7 test commits, CRR-016; round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
 - Trigger: `/api_e2e_engineer`, API/E2E round 4 (API-REV-005) Pass on `605a13ff9d`. The round is finished, and nothing of API/E2E's is running.
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (DEC-014…DEC-019)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as needed)
@@ -13,7 +13,7 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-006…IR-009)
 - Original Code Review Report: [code-review-report.md](code-review-report.md) (latest: round 8 Pass, CRR-008)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-021`
+- Current Code Review Revision ID: `CRR-023`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md). Round 4 is on `codex/conversation-order-688-api-e2e` (`4ae70313f6`), for the branch owner to cherry-pick.
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-002…API-REV-005)
@@ -152,16 +152,23 @@ Findings: none.
 - **Residual (recorded by API/E2E):** live, every joined message reached its turn before that turn's first output, so the case "after that turn's earlier output" was not observed live. The order gate's unit case covers it.
 - Findings: none.
 
+## Round 7 — API/E2E round 11 on the last base refresh (API-REV-012, Pass by reach, `41dc2ade92`)
+
+- Trigger: `/api_e2e_engineer`, API-REV-012. There is no test change and no live run; the round is finished, and nothing is running.
+- Durable test change this round: none.
+  - API/E2E's re-applied test commits are identical to those already reviewed (`git range-diff`): `3dc639b42f` = `7ae1e5b8aa` and `d843199116` = `ba177da1cc` (round 6, CRR-021).
+  - The runtime-switch-members change (`3bc865078f`) is not re-applied; 725's merged version supersedes it (source review round 16).
+  - The six report commits touch only ticket documents.
+- API/E2E's reach argument agrees with the merge review: the merge changed no Part B source, and the base's changes are off every path it ran.
+- Result: `Not Applicable` (no durable test changed). No findings.
+
 ## Latest Authoritative Result
 
-- Result: `Pass` (round 6)
-- Changed durable test paths reviewed:
-  - rounds 1-5 as listed;
-  - round 6: `claude-self-turn-input.e2e.test.ts` (`7ae1e5b8aa`, `ba177da1cc`).
+- Result: `Pass` (cumulative). The round 7 entry is `Not Applicable`: no durable test changed.
+- Changed durable test paths reviewed: rounds 1-6 as listed. The merges' resolved test files are covered in source review rounds 14-16.
 - Unresolved finding IDs: none
 - Recommended Recipient: `delivery_engineer`
 - Notes:
-  - Code: `93c0f97868` (+ documents `7542ae019b`). Source review round 15 Pass (CRR-020). API/E2E round 10 Pass: `claude-self-turn-input` 9/9, `agy-background-task-live` 3/3, `agy-native-image-app-chat` 1/1.
-  - Cherry-pick from `codex/conversation-order-688-api-e2e`, in order: `ef5deefaa9`, `595a1153f1`, `6a6e64239c`, `cae6a86146`, `e3b8247151`, `7ae1e5b8aa`, `ba177da1cc`, `a6fd0f2e92`.
-  - `origin/personal` `4a8c53c0f4` is delivery's to take.
-  - FU-005 and FU-006 are open outside the ticket.
+  - Code: merge `41dc2ade92` (+ documents `d7df8e720e`). Source review round 16 Pass (CRR-022, 9.4). API/E2E round 11 Pass by reach.
+  - Cherry-pick onto `codex/conversation-order-688`, from `codex/conversation-order-688-api-e2e`, in order: `3dc639b42f`, `d843199116`, `ec116054ec`, `0568b330fb`, `fe15827105`, `171223fcd7`, `688c5b5c1c`, `f69005df46`. Do not take `3bc865078f` / `6a6e64239c`, since 725's runtime-switch-members probe is the merged one.
+  - Open outside the ticket: FU-005. FU-006's RSM Org cases pass with 725.

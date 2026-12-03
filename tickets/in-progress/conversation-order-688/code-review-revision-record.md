@@ -26,6 +26,7 @@
 | CRR-020 | [code-review-report.md](code-review-report.md) (§ Round 15) | Merge of origin/personal `c91d5ce471` (IR-014) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
 | CRR-021 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 6) | Test review after API-REV-011 Pass (the fourth refresh's live suites) from `/api_e2e_engineer` | Pass | Pass | none |
 | CRR-022 | [code-review-report.md](code-review-report.md) (§ Round 16) | Merge of origin/personal `bade199959` (IR-015) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
+| CRR-023 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 7) | Test review after API-REV-012 (Pass by reach) from `/api_e2e_engineer` | Pass | Not Applicable (no durable test change) | none |
 
 ## Revision Entries
 
@@ -638,3 +639,23 @@ None open
 - New or remaining finding IDs: none
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: delivery's rebuild must take `runtime-switch-members-probe.mjs` as merged, not API/E2E's earlier version
+
+### CRR-023 — Test review after API/E2E round 11 (API-REV-012)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 7)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 7
+- Review scope: API/E2E's re-applied commits on `d7df8e720e`. The test commits are identical to the reviewed ones; the rest are documents.
+- Prior authoritative result: Pass (CRR-021 tests; CRR-022 source)
+- Current authoritative result: Not Applicable (no durable test changed). The cumulative test review stays Pass.
+- What changed in the review result and why: nothing new to review; the reach argument agrees with the merge review.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - The round 10 test commits and the reports are not yet on the ticket branch.
+  - Delivery must not take the superseded runtime-switch-members change.
