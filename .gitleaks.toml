@@ -307,11 +307,12 @@ paths = [
 # applications-catalog (autobyteus-46): the SHA-256 fingerprint of the applications listing PUBLIC key
 # (`listing-public-key.pem` in the public repository AutoByteus/autobyteus-applications), written as `SHA256:<hex>` in
 # ticket records and the source comment. A digest of a public key is not a credential; the generic rule takes it for one
-# because it follows the word "key". Only that exact value, only for the generic rule.
+# because it follows the word "key", and takes a sentence's closing period with it, so the digest allowlist above does
+# not match. Only that exact value, with or without the period, only for the generic rule.
 [[allowlists]]
 description = "Fingerprint of the applications listing public key (generic rule only)"
 targetRules = ["generic-api-key"]
 regexTarget = "secret"
 regexes = [
-  '''^(?:SHA256:)?691c15d153e0f7fc4bd6e20c357742fc5f7ec1b0a20f93cabba2111b6d30bd36$''',
+  '''^691c15d153e0f7fc4bd6e20c357742fc5f7ec1b0a20f93cabba2111b6d30bd36\.?$''',
 ]
