@@ -39,3 +39,13 @@
 ### SR-005
 
 - Trigger: `/project_task_manager`, 2026-12-03. Intended product behavior changed: No. Classification unchanged (Medium / Low). The terminal report names the 716 and 717 commits; the PM closes both when 706 merges.
+
+| SR-006 | Requirements | Implementation IR-002 stop: unknown-conversation restore on agy 1.5.22 | Approved SR-005 | Approved SR-006 | DEC-009, FU-007 | Product defect reported (renewal broken); 706 stays test-only; restore-live's last step handed to the product Task |
+
+### SR-006
+
+- Trigger: `/implementation_engineer` IR-002, 2026-12-03 (`evidence/IMP-agy-unknown-conversation-probe.txt`, `IMP-716-restore-unknown-conversation.log`).
+- Finding: the autobyteus-599 lost-session renewal is unreachable for AGY on agy 1.5.22 (Measured CLI shape; Read code path). Reported at once to the PM (FU-007).
+- Intended behavior of 706 changed: No. Classification unchanged (Medium / Low). Next: implementation resumes the round (717 green, `agy-production-live`, `agy-mcp-team-live`).
+
+- SR-006 addendum (PM, 2026-12-03): FU-007 = autobyteus-718 (product, red first). 706 names the exact failing step of `agy-restore-live` as 718's reproduction in its report and with a one-line comment at that step in the suite (no assertion change); 716 closes with 706. The Solution Designer takes 718 right after 706 reports.
