@@ -47,6 +47,11 @@ import { readRunTree } from "../helpers/run-tree-delegated.js";
 //         leaves a completed switch; the retry restores the Grok session and still carries the notice.
 //   RS-08 a model edit while a switch to the native runtime is pending is a fresh selection (the never-started candidate
 //         is not a current model), and the first message runs on it.
+//   RS-10 (runtime-switch-delegated-restore, AC-003, AC-005, AC-007) a delegated copy whose first turn fails before any
+//         reply (the scripted CLI's quota error, never a reply, a fixture shaped like the user's real run): "Continue" on
+//         its own runtime resumes it with its Task in context; on another worker, switching its runtime then "Continue"
+//         is accepted, archives the work packet behind the marker, and hands the new runtime a closed journal file whose
+//         "New task:" line names the Task, with the read instruction.
 // Prerequisite: pnpm -C autobyteus-server-ts build (current dist). Run:
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 \
 //     ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs \
@@ -701,4 +706,86 @@ describe.runIf(ENABLED)("agent runtime switch, native runtime and stopped-run se
     expect(lm.requests[before]?.model, "the native agent runs on the model chosen last").toBe(nativeModelB.split(":")[0]);
     expect(await metadata(runId)).toMatchObject({ runtimeKind: NATIVE, llmModelIdentifier: nativeModelB });
   }, 300_000);
+
+  it("RS-10 (runtime-switch-delegated-restore, AC-003, AC-005, AC-007): a delegated copy whose first turn fails before any reply continues with its Task, on its own runtime and after a switch", async () => {
+    // Antigravity still handles the host's own delegate_task call (CALL_TOOL:) normally; only the worker's own first
+    // turn (its work packet) fails, before any reply or tool work, as the user's real run did.
+    Object.assign(serverEnv, { AGY_FAKE_CASE: "runtime_error" });
+    await restartServer();
+
+    const delegateTaskOnlyWorker = async (label: string) => {
+      const hostDefinition = await definition(`rs10-host-${label}`);
+      const workerName = `rs10-worker-${label} ${randomUUID().slice(0, 6)}`;
+      await gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
+        { input: { name: workerName, role: "assistant", description: "task-only delegated worker", instructions: "Reply briefly.", category: "runtime-e2e", toolNames: [] } });
+      const hostId = await createRun(hostDefinition, AGY, AGY_MODEL);
+      const call = `CALL_TOOL:${JSON.stringify({ name: "delegate_task", arguments: { recipient_address: `/${workerName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "")}`, description: "Draft the notes." } })}`;
+      await talk(hostId, call, `${label}: host delegates`);
+      const replyRecord = activeRecords(hostId).filter((record) => record.trace_type === "assistant" && String(record.content).startsWith("CALLED:")).at(-1)!;
+      const called = JSON.parse(String(replyRecord.content).slice("CALLED:".length)) as Json;
+      const result = called.structuredContent ?? JSON.parse(called.content.find((part: Json) => part.type === "text").text) as Json;
+      expect(result, JSON.stringify(result)).toMatchObject({ delegated: true });
+      const copyId = result.target_agent_run_id as string;
+      runIds.push(copyId);
+      // The work packet is the worker's own first (automatic) input; its provider fails before any reply, so only the
+      // packet is ever recorded, as PRB-01's reproduction read on the user's real runs.
+      await until(() => activeRecords(copyId).some((record) => record.trace_type === "system_task_notification" && record.sender_id === "system.task_delegation"),
+        `${label}: worker's work packet recorded`, 60_000);
+      await wait(800); // the failed first turn settles; nothing further is written
+      const packetOnly = activeRecords(copyId);
+      expect(packetOnly.map((record) => record.trace_type), `${label}: only the work packet is saved`).toEqual(["system_task_notification"]);
+      expect(packetOnly[0]).toMatchObject({ sender_id: "system.task_delegation" });
+      return copyId;
+    };
+
+    // AC-005: no switch. "Continue" is not refused (REQ-001, REQ-002) and resumes the saved session with the Task in context.
+    const sameRuntimeMarker = path.join(root, `rs10-marker-same-${randomUUID().slice(0, 8)}.flag`);
+    Object.assign(serverEnv, { AGY_FAKE_NO_REPLY_FIRST_TURN_MARKER: sameRuntimeMarker });
+    await restartServer();
+    const sameRuntimeCopy = await delegateTaskOnlyWorker("same-runtime");
+    await talk(sameRuntimeCopy, "Continue", "same-runtime: the worker continues on its own runtime");
+    const afterContinue = activeRecords(sameRuntimeCopy);
+    expect(afterContinue.map((record) => record.trace_type), "no refusal, no fresh start: the saved session resumed").toEqual(["system_task_notification", "user", "assistant"]);
+    expect(afterContinue.at(-1)).toMatchObject({ trace_type: "assistant", content: "RESUMED_TURN_OK" });
+    expect(await metadata(sameRuntimeCopy)).toMatchObject({ runtimeKind: AGY });
+
+    // AC-003, AC-007: a runtime switch, then "Continue". Accepted; a fresh native session starts; the work packet is
+    // archived behind the marker; the new runtime's hand-over names the closed journal file holding the Task, with the
+    // read instruction (REQ-003, REQ-004).
+    const switchMarker = path.join(root, `rs10-marker-switch-${randomUUID().slice(0, 8)}.flag`);
+    Object.assign(serverEnv, { AGY_FAKE_NO_REPLY_FIRST_TURN_MARKER: switchMarker });
+    await restartServer();
+    const switchCopy = await delegateTaskOnlyWorker("switch");
+
+    await terminate(switchCopy);
+    expect(await save(switchCopy, NATIVE, nativeModel)).toMatchObject({ success: true, outcome: "UPDATED" });
+    const pending = await metadata(switchCopy);
+    const key = `runtime_switch:${switchCopy}:${pending.pendingRuntimeSwitch.switchId}`;
+    const requestsBefore = lm.requests.length;
+    await talk(switchCopy, "Continue", "switch: the worker switches to native and continues");
+
+    const active = activeRecords(switchCopy);
+    expect(active[0], "the marker opens the new native session").toMatchObject({ trace_type: "system_task_notification", correlation_id: key,
+      content: expect.stringMatching(/^Agent runtime changed from Antigravity CLI \(.+\) to AutoByteus \(.+\)\.$/) });
+    const archived = readRaw(path.join(runDir(switchCopy), "raw_traces_000001.jsonl"));
+    expect(archived.map((record) => record.trace_type), "the work packet is archived behind the marker, not lost").toEqual(["system_task_notification"]);
+    expect(archived[0]).toMatchObject({ sender_id: "system.task_delegation" });
+    const committed = await metadata(switchCopy);
+    expect(committed).toMatchObject({ runtimeKind: NATIVE, platformAgentRunId: expect.any(String) });
+    expect(Object.hasOwn(committed, "pendingRuntimeSwitch")).toBe(false);
+    // The native agent received the hand-over before the user's "Continue", in one input.
+    const nativeInput = JSON.stringify(lm.requests.slice(requestsBefore).at(0)?.messages ?? []);
+    expect(nativeInput.indexOf("[System: runtime hand-over]"), "the hand-over is carried by the first input").toBeGreaterThan(-1);
+    expect(nativeInput.indexOf("Continue"), "...before the user's text").toBeGreaterThan(nativeInput.indexOf("[System: runtime hand-over]"));
+    // D-2, D-3, BEH-003: the closed journal file holds the Task as "New task:", not a notice, so the hand-over's read
+    // instruction names it.
+    const journalText = await fs.readFile(path.join(runDir(switchCopy), "work_journal", "work_journal_000001.md"), "utf8");
+    expect(journalText).toContain("New task:");
+    expect(journalText).not.toContain("Notice:");
+    expect(nativeInput).toMatch(/Before you reply or continue the work, read .*work_journal_000001\.md completely/);
+
+    delete serverEnv["AGY_FAKE_NO_REPLY_FIRST_TURN_MARKER"];
+    Object.assign(serverEnv, { AGY_FAKE_CASE: "linked_skills" });
+    await restartServer();
+  }, 400_000);
 });

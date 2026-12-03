@@ -369,6 +369,25 @@ if (arg === "--version") {
         emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "NEXT_USER_TURN_OK" } });
         return;
       }
+      // AGY_FAKE_NO_REPLY_FIRST_TURN_MARKER=<absolute file path> (runtime-switch-delegated-restore, AC-003/AC-005/AC-007):
+      // the conversation's very first turn (across every process this scripted CLI runs for it, a restore or a switch
+      // included) fails before any reply or tool work, as the user's real run did (a delegated run's provider usage
+      // limit on its very first turn, never a reply). The marker file, not this process's own turn count, remembers
+      // that the one failure already happened: a later turn in a new process (the same session restored, or a fresh
+      // session after a switch) is an ordinary successful turn, so a test can prove the run resumes or continues with
+      // its Task in context.
+      const noReplyMarker = process.env.AGY_FAKE_NO_REPLY_FIRST_TURN_MARKER;
+      if (noReplyMarker && !existsSync(noReplyMarker)) {
+        writeFileSync(noReplyMarker, "1");
+        emit({ event: "result", result: { conversation_id, status: "ERROR",
+          error: "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 3h28m50s.", response: "" } });
+        return;
+      }
+      if (noReplyMarker) {
+        reply(turns * 10, "RESUMED_TURN_OK");
+        emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "RESUMED_TURN_OK" } });
+        return;
+      }
       // Real-use sequence: useful partial assistant work and a completed tool precede the provider failure.
       reply(turns * 10, "PARTIAL_WORK_PRESERVED");
       const tool = { conversation_id, step_index: turns * 10 + 1, step_type: "tool", tool_name: "run_command" };

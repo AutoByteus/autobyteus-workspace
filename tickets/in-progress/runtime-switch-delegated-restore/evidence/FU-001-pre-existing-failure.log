@@ -1,0 +1,56 @@
+# FU-001 | pnpm exec vitest run tests/agent-work-journal/services/work-journal-run-updater.test.ts --no-watch, run twice (with this ticket's changes present, and with them stashed back to the unmodified branch state) | commit (uncommitted; committed as part of this implementation round) | macOS (Darwin 25.6.0), Node 22.23.3, pnpm 10.28.2 via corepack | 2026-12-03
+
+## Run 1 — with this ticket's full changeset present (working tree as implemented)
+
+ ❯ tests/agent-work-journal/services/work-journal-run-updater.test.ts (6 tests | 1 failed) 89ms
+     × N1: attached after the recorder, the journal includes the assistant text the recorder flushes on TURN_COMPLETED 62ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > N1: attached after the recorder, the journal includes the assistant text the recorder flushes on TURN_COMPLETED
+Error: TURN_STARTED has no valid turn origin (origin: null).
+ ❯ resolveAgentRunTurnStartOrigin src/agent-execution/domain/agent-run-event-turn-id.ts:29:9
+     27|   const origin = event.payload.origin;
+     28|   if (origin === "input" || origin === "provider") return origin;
+     29|   throw new Error(`${event.eventType} has no valid turn origin (origin…
+       |         ^
+     30| };
+     31|
+ ❯ observeAgentRunInputEvents src/agent-execution/input/agent-run-input-lifecycle.ts:16:74
+ ❯ Object.onCanonicalEventsDispatched src/agent-execution/domain/agent-run.ts:348:9
+ ❯ src/agent-execution/events/dispatch-processed-agent-run-events.ts:42:13
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+
+## Run 2 — same file, same command, with this ticket's changeset stashed out (`git stash push -u -- autobyteus-server-ts GLOSSARY.md`), i.e. the unmodified branch base (`fefc2f2167` + uncommitted-nothing)
+
+ ❯ tests/agent-work-journal/services/work-journal-run-updater.test.ts (6 tests | 1 failed) 89ms
+     × N1: attached after the recorder, the journal includes the assistant text the recorder flushes on TURN_COMPLETED 63ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > N1: attached after the recorder, the journal includes the assistant text the recorder flushes on TURN_COMPLETED
+Error: TURN_STARTED has no valid turn origin (origin: null).
+ ❯ resolveAgentRunTurnStartOrigin src/agent-execution/domain/agent-run-event-turn-id.ts:29:9
+     27|   const origin = event.payload.origin;
+     28|   if (origin === "input" || origin === "provider") return origin;
+     29|   throw new Error(`${event.eventType} has no valid turn origin (origin…
+       |         ^
+     30| };
+     31|
+ ❯ observeAgentRunInputEvents src/agent-execution/input/agent-run-input-lifecycle.ts:16:74
+ ❯ Object.onCanonicalEventsDispatched src/agent-execution/domain/agent-run.ts:348:9
+ ❯ src/agent-execution/events/dispatch-processed-agent-run-events.ts:42:13
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+
+(changeset restored with `git stash pop` immediately after Run 2; verified by `git status --short` showing all 14 originally-modified files again before continuing)
+
+## Root-cause read (Rule 9, "find its cause first")
+
+- `git log -3 -- src/agent-execution/domain/agent-run-event-turn-id.ts` → latest: `4ee91427f6` "fix(agent-execution): a turn the runtime started on its own is never a message's turn (autobyteus-695)", 2026-12-02. This commit made `resolveAgentRunTurnStartOrigin` require a valid `origin` (`"input"`|`"provider"`) on every `TURN_STARTED` event.
+- `git log -3 -- tests/agent-work-journal/services/work-journal-run-updater.test.ts` → latest touch 2026-11-17 (before `4ee91427f6`). The test's `event()` helper's default payload (`{ turn_id: "turn-1" }`) carries no `origin`, so it now fails the rule the test file predates.
+- `git merge-base --is-ancestor 4ee91427f6 HEAD` → ancestor (confirmed on this branch's base, unrelated to and predating this ticket).
+- Neither file is in this ticket's Final File Responsibility Mapping or changed-files list.
