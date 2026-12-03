@@ -57,7 +57,8 @@ const replaceAtomically = async (filePath: string, text: string | Buffer, tag: s
  * an upgrade interrupted during it and restarted within its lease let `20261111_delegated_runs_own_runs_v1` reshape the
  * Team trees first, and `20260926`'s frozen reader then skipped them; this one reads today's folders and trees. It also
  * converts the Team-route link `20260926` gave a task run that `20261017_task_agent_own_run_v1` then moved to a run of its
- * own (K4, SR-006): today's server serves that route only for a run of the Team's tree.
+ * own (K4, SR-006): today's server serves that route only for a run of the Team's tree. And the Org-route link the v1.5.12
+ * web stored for an Org agent, once that agent's run is a delegated run of its own the Org route no longer serves (K5, DEL-O05).
  *
  * Per trace file (the founder's rule, as `20261130_message_sender_marks`): a byte pre-check; the frozen locator
  * transform (only `media.*[]` and `file_attachments[].uri`; unchanged lines keep their bytes); a byte copy of the
@@ -71,7 +72,7 @@ const replaceAtomically = async (filePath: string, text: string | Buffer, tag: s
 export class OldTeamMemberAttachmentLinksV1AppDataMigration implements AppDataMigrationDefinition {
   readonly id = OLD_TEAM_MEMBER_ATTACHMENT_LINKS_V1_MIGRATION_ID;
   readonly displayName = "Team members' old attachment links open their files again";
-  readonly description = "Converts each Team member attachment link left in a form today's server does not serve (an interrupted upgrade's old form, or a moved task run's Team route) to the link served today, after a backup of the file.";
+  readonly description = "Converts each Team member attachment link left in a form today's server does not serve (an interrupted upgrade's old form, or a moved task run's Team or Org route) to the link served today, after a backup of the file.";
   readonly requiredOnStartup = true;
   readonly executionPolicy = "STARTUP_ONLY" as const;
   readonly prerequisiteMigrationIds = OLD_TEAM_MEMBER_ATTACHMENT_LINKS_PREREQUISITES;
@@ -111,7 +112,7 @@ export class OldTeamMemberAttachmentLinksV1AppDataMigration implements AppDataMi
           }
           if (outcome.kind === "converted") {
             migrated += 1; links += outcome.links;
-            details.push({ itemId: relative, filePath: source.filePath, status: "MIGRATED", message: `${outcome.links} old Team member link(s) converted` });
+            details.push({ itemId: relative, filePath: source.filePath, status: "MIGRATED", message: `${outcome.links} link(s) converted to the form served today` });
           } else skipped += 1;
         } catch (error) {
           failed += 1;
@@ -127,7 +128,7 @@ export class OldTeamMemberAttachmentLinksV1AppDataMigration implements AppDataMi
       // The shared backups folder goes too when no other migration keeps anything in it.
       await fs.rmdir(path.dirname(this.backupRoot)).catch(() => undefined);
     }
-    if (unprovableCount > 0) console.warn(`${this.id}: ${unprovableCount} old Team member link(s) cannot be proven and were left as they are.`);
+    if (unprovableCount > 0) console.warn(`${this.id}: ${unprovableCount} attachment link(s) cannot be proven and were left as they are.`);
     const status = failed > 0 ? "FAILED" : unprovableCount > 0 || unparseable > 0 ? "SUCCEEDED_WITH_WARNINGS" : "SUCCEEDED";
     console.info(`${this.id}: ${scanned} trace file(s) scanned, ${migrated} converted (${links} link(s)), ${unprovableCount} link(s) unprovable, ${failed} failed.`);
     return {

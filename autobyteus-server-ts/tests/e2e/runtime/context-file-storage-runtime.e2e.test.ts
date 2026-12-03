@@ -334,6 +334,49 @@ run("Context-file built-process runtime and upgrade", () => {
     expect(hash(await fs.readFile(movedTrace))).toBe(after);
   }, 120_000);
 
+  // autobyteus-708 Round 2 (DEL-O05, K5): the v1.5.12 web stored `/rest/agent-org-runs/<org>/agent-runs/<run>/…` for an Org
+  // agent the user messaged. After an ordinary upgrade, an Org member's delegated run is a run of its own that today's
+  // Org route does not serve; an Org unit (an agent unit, or a Team unit's member) is still served there.
+  it("repairs Org-route links of an Org member's delegated runs; an Org unit's links stay served", async () => {
+    await f.stop();
+    const memory = path.join(f.root, "memory");
+    const { writeReleasedDataRoot } = await import("../../fixtures/app-data-migrations/released-task-agent-layout-fixtures.js");
+    // The released Org before `20261017` (task lists in its trees, every member's folder inside the Org's), as a release
+    // before these migrations stored it.
+    await writeReleasedDataRoot(memory);
+    const file = "ctx_0123456789ab__image.png";
+    const orgRoute = (run: string) => `/rest/agent-org-runs/org-o/agent-runs/${run}/context-files/${file}`;
+    const ownRoute = (run: string) => `/rest/runs/${run}/context-files/${file}`;
+    const before: Record<string, string> = { "director-o": "agent_orgs/org-o/director-o", "eng-lead-o": "agent_orgs/org-o/eng-o/eng-lead-o",
+      "c5-analyst": "agent_orgs/org-o/c5-analyst", "c6-helper": "agent_orgs/org-o/eng-o/c6-helper" };
+    for (const [run, folder] of Object.entries(before)) {
+      await fs.mkdir(path.join(memory, folder, "context_files"), { recursive: true });
+      await fs.writeFile(path.join(memory, folder, "context_files", file), `bytes of ${run}`);
+      await fs.appendFile(path.join(memory, folder, "raw_traces_active.jsonl"), JSON.stringify({ id: `${run}-link`, trace_type: "user", content: "Kept",
+        media: { images: [orgRoute(run)] } }) + "\n");
+    }
+    const released = JSON.parse(await fs.readFile(path.resolve("src/app-data-migrations/released-migration-order.json"), "utf8")) as string[];
+    await forget([...released.slice(released.indexOf("20261015_collaborators_to_delegated_runs_v1")), repairMigrationId]);
+    await f.start();
+    const linkIn = async (folder: string, run: string) => (await fs.readFile(path.join(memory, folder, "raw_traces_active.jsonl"), "utf8"))
+      .trim().split("\n").map((line) => JSON.parse(line)).find((row) => row.id === `${run}-link`)!.media.images[0] as string;
+    // The delegated runs are runs of their own now: their stored Org-route link is not served, so it was converted.
+    for (const run of ["c5-analyst", "c6-helper"]) {
+      expect((await fetch(f.origin + orgRoute(run))).status).toBe(404);
+      expect(await linkIn(`agents/${run}`, run)).toBe(ownRoute(run));
+      expect(await (await fetch(f.origin + ownRoute(run))).text()).toBe(`bytes of ${run}`);
+    }
+    // An Org agent unit is a run of its own too; its Org-route link is served, and so is the own-run link it now holds.
+    expect(await (await fetch(f.origin + orgRoute("director-o"))).text()).toBe("bytes of director-o");
+    expect(await linkIn("agents/director-o", "director-o")).toBe(ownRoute("director-o"));
+    expect(await (await fetch(f.origin + ownRoute("director-o"))).text()).toBe("bytes of director-o");
+    // A Team unit's member stays in its Team's folder: its Org-route link is served and left as it is.
+    expect(await linkIn("agent_teams/eng-o/eng-lead-o", "eng-lead-o")).toBe(orgRoute("eng-lead-o"));
+    expect(await (await fetch(f.origin + orgRoute("eng-lead-o"))).text()).toBe("bytes of eng-lead-o");
+    expect((await ledger([repairMigrationId]))[repairMigrationId]).toMatchObject({ status: "SUCCEEDED", summary: expect.stringMatching(/migrated 3;/) });
+    await expect(fs.access(path.join(f.root, "app-data-migration-backups", repairMigrationId))).rejects.toMatchObject({ code: "ENOENT" });
+  }, 180_000);
+
   // autobyteus-708 Round 2 (REQ-R2-3, AC-R2-3; AR-006): the user files (memory, the .env, mcps.json, remote-collaboration,
   // the agent definitions) hashed before and after a start that runs the repair; the database and the logs are not.
   it("leaves a fresh and a fully-migrated install byte-identical, its repair converting none", async () => {

@@ -149,9 +149,31 @@ describe("20261203_old_team_member_attachment_links_v1", () => {
     const moved = result.summary.details.filter((detail) => detail.itemId.startsWith("agents/moved/"));
     expect(moved.map((detail) => `${detail.status} ${detail.itemId} | ${detail.message}`)).toEqual([
       expect.stringMatching(/^SKIPPED agents\/moved\/raw_traces_active\.jsonl line 1\.media\.images\[2\] \| left as it is: its file is not in this run's own context_files/),
-      "MIGRATED agents/moved/raw_traces_active.jsonl | 2 old Team member link(s) converted",
+      "MIGRATED agents/moved/raw_traces_active.jsonl | 2 link(s) converted to the form served today",
     ]);
     expect(fs.existsSync(backups())).toBe(false);
+  });
+
+  it("K5: a run of its own converts its own Org-route links (an Org member's delegated run); another run's and a Team member's are not read", async () => {
+    const orgLink = (org: string, run: string, file = FILE) => `/rest/agent-org-runs/${org}/agent-runs/${run}/context-files/${file}`;
+    const K5 = "agents/delegated/raw_traces_active.jsonl";
+    put(`agents/delegated/context_files/${FILE}`, "png");
+    put(`agents/delegated/context_files/${NOTES}`, "notes");
+    put(K5, trace([orgLink("studio_org", "delegated"), orgLink("studio_org", "director_run"), orgLink("studio_org", "delegated", ELSEWHERE)], orgLink("other_org", "delegated", NOTES)));
+    // A Team unit's member keeps its Team's folder; its Org-route link is served today and never read.
+    const member = "agent_teams/unit_team/lead_run/raw_traces_active.jsonl";
+    put(member, trace([orgLink("studio_org", "lead_run")], orgLink("studio_org", "lead_run", NOTES)));
+    const memberBefore = read(member);
+
+    const result = await migration().execute();
+    expect(result.status).toBe("SUCCEEDED_WITH_WARNINGS");
+    expect(userRow(K5).media.images).toEqual([runLink("delegated"), orgLink("studio_org", "director_run"), orgLink("studio_org", "delegated", ELSEWHERE)]);
+    expect(userRow(K5).file_attachments[0]!.uri).toBe(runLink("delegated", NOTES));
+    expect(read(member)).toBe(memberBefore);
+    expect(result.summary.details.filter((detail) => detail.itemId.startsWith("agents/delegated/")).map((detail) => `${detail.status} ${detail.itemId} | ${detail.message}`)).toEqual([
+      expect.stringMatching(/^SKIPPED agents\/delegated\/raw_traces_active\.jsonl line 1\.media\.images\[2\] \| left as it is: its file is not in this run's own context_files/),
+      "MIGRATED agents/delegated/raw_traces_active.jsonl | 2 link(s) converted to the form served today",
+    ]);
   });
 
   it("a second attempt finds every file current and changes nothing (no backup, no rewrite)", async () => {

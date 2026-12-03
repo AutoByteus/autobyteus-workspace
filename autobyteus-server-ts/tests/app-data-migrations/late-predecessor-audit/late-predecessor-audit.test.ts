@@ -310,6 +310,23 @@ const delegatedCopiesWorld = async ({ memory }: World) => {
   for (const run of ["hub-reviewer", "team-writer-copy", "team-catalog-agent"]) await put(path.join(memory, "agents", run, RAW_TRACES_ACTIVE_MEMORY_FILE_NAME), trace(run));
 };
 
+/**
+ * 20261017's input (the released data root before it), with the Org-route link the v1.5.12 web stored for each Org run the
+ * user messaged (K5, DEL-O05): the Org's agent and its Team unit's lead, and their delegated runs.
+ */
+const ORG_LINK_FILE = "ctx_0123456789ab__image.png";
+const ORG_LINK_RUNS: Readonly<Record<string, string>> = { "director-o": "agent_orgs/org-o/director-o", "eng-lead-o": "agent_orgs/org-o/eng-o/eng-lead-o",
+  "c5-analyst": "agent_orgs/org-o/c5-analyst", "c6-helper": "agent_orgs/org-o/eng-o/c6-helper" };
+const orgRouteLink = (run: string) => `/rest/agent-org-runs/org-o/agent-runs/${run}/context-files/${ORG_LINK_FILE}`;
+const releasedWithOrgLinksWorld = async ({ memory }: World) => {
+  await writeReleasedDataRoot(memory);
+  for (const [run, folder] of Object.entries(ORG_LINK_RUNS)) {
+    await put(path.join(memory, folder, "context_files", ORG_LINK_FILE), `bytes of ${run}`);
+    await fs.appendFile(path.join(memory, folder, RAW_TRACES_ACTIVE_MEMORY_FILE_NAME), JSON.stringify({ id: `${run}-link`, trace_type: "user", content: "see",
+      media: { images: [orgRouteLink(run)] } }) + "\n");
+  }
+};
+
 /** The repair this round adds: it runs in every pair, as it would after them. */
 const REPAIR = "20261203_old_team_member_attachment_links_v1";
 
@@ -365,7 +382,7 @@ const PREDECESSORS: Readonly<Record<string, (world: World) => Promise<void>>> = 
   "20260905_agent_org_history_first_message_summary_v1": orgWithoutSummaryWorld,
   "20260926_team_context_file_execution_locators_v1": oldMemberLinksWorld,
   "20261015_collaborators_to_delegated_runs_v1": collaboratorsWorld,
-  "20261017_task_agent_own_run_v1": async ({ memory }: World) => writeReleasedDataRoot(memory),
+  "20261017_task_agent_own_run_v1": releasedWithOrgLinksWorld,
   "20261019_delegated_copy_own_file_complete_v1": delegatedCopiesWorld,
 };
 
@@ -457,6 +474,17 @@ describe("late-predecessor audit (autobyteus-708 R2-c, AR-004)", () => {
       const hub = async (memory: string) => { const { address: _address, memoryDir: _dir, ...rest } = JSON.parse(await read(memory, "agents/hub/run_metadata.json")); return rest; };
       expect(await hub(late.world.memory)).toEqual(await hub(inOrder.world.memory));
       expect(JSON.parse(await read(late.world.memory, "agents/hub/run_metadata.json")).address).toBeUndefined();
+      // K5, either way: the Org members' delegated runs, runs of their own now, hold their own-run links. The Org's units
+      // keep their served Org-route links (here `20261122` leaves this Org in place: the message-log conversion it waits
+      // for is recorded as done, not run; the E2E case moves the units and proves both).
+      for (const memory of [inOrder.world.memory, late.world.memory]) {
+        for (const run of ["c5-analyst", "c6-helper"]) {
+          const trace = await read(memory, `agents/${run}/raw_traces_active.jsonl`);
+          expect(trace).toContain(`"/rest/runs/${run}/context-files/${ORG_LINK_FILE}"`);
+          expect(trace).not.toContain("/rest/agent-org-runs/");
+        }
+        for (const run of ["director-o", "eng-lead-o"]) expect(await read(memory, `${ORG_LINK_RUNS[run]}/raw_traces_active.jsonl`)).toContain(orgRouteLink(run));
+      }
     } else {
       expect(changed).not.toEqual([]);
       expect(failed(late.records)).toContain(outcome.failing);
