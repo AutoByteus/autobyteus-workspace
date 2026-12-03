@@ -1,10 +1,10 @@
-# Handoff — application-configuration-follow-ups (autobyteus-39), Round B, revised for the base's devkit engine boundary (SR-007)
+# Handoff — application-configuration-follow-ups (autobyteus-39), Round B, revised for ARCH-REV-005 (SR-008)
 
 - Classification: `Architecture Design Complete`. `task_size: Medium`, `architectural_risk: High`.
 - Route (handoff rules): independent architecture review → `/architecture_reviewer`
 - Package identifier: `application-configuration-follow-ups`
 - Project Task: `autobyteus-39` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`). Requested by `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`) for Ryan.
-- Current solution revision: `SR-007`, revised for delivery DR-002. Earlier: SR-006 (ARCH-REV-004 Pass), SR-005, SR-004.
+- Current solution revision: `SR-008`, revised for ARCH-REV-005. Earlier: SR-007 (delivery DR-002), SR-006 (ARCH-REV-004 Pass), SR-005, SR-004.
 - Worktree / branch: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups` / `codex/application-configuration-follow-ups`
 - Base: `origin/personal` @ `fb5ee68322` (Round A merged as `14776d702b`). Finalization target: `origin/personal`.
 - Ticket folder: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups`
@@ -81,3 +81,10 @@ Architecture review of Round B.
   - stdout routing;
   - real-engine tests through a server-folder engine.
 - Base for implementation: `origin/personal` @ `76049d5fe1`, merged with delivery's rerun plan (`release-deployment-report.md`, Round B section).
+
+## SR-008 revision (current)
+
+- Re-review scope, as ARCH-REV-005 asked: AR-B03, AR-B04 and the sections they touch. That is the design spec section "Round B revision SR-008", with the rule 9 text in it, and AC-009.
+- AR-B03: the entry owns dedicated minimal shapes (open words; the manifest declarations are not frozen), with a reader rule, an engine rule for unknown actions, two examples, and the normative text in `applications.md`.
+- AR-B04: the announcement goes to stderr for `configure`.
+- The suggestion is taken: `canConfigure` in the `engine` event, so a secret is never prompted for when it would be refused.

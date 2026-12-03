@@ -755,3 +755,103 @@ Hidden prompt or stdin in the devkit → the IPC `run` message (a private pipe t
 | `DESIGN.md` | Rule 9 third exception: the export (text above) |
 | `docs/design-cases.md` | Case 37 → 39 |
 | Docs | Devkit README, author guide |
+
+## Round B revision SR-008: a dedicated, minimal frozen shape for `configure` (ARCH-REV-005)
+
+Trigger: ARCH-REV-005 Fail.
+- AR-B03 (Medium): SR-007's rule 9 text froze "the configuration view", which is the SDK view with each field's full manifest declaration. That would give the declaration two owners: the clean-cut package format, and the frozen entry. Its closed unions also cannot grow by optional fields, and there was no reader rule (MP-B04).
+- AR-B04 (Low): the controller's "Using AutoByteus …" line goes to stdout.
+
+The one-function operation, the capability check and the secret's path were confirmed and stay as SR-007 has them. Classification unchanged: Medium / High.
+
+### Decision: the entry owns its own small shapes (the reviewer's option b)
+
+`configureStandaloneApplication` takes and returns shapes that belong to the frozen entry, not the SDK's types. They hold only what `config` reads. The export translates between them and the internal `ApplicationConfigurationChange` / `ApplicationConfigurationView`; this is a translation at a real boundary (a cross-version contract), not a second copy inside one owner. The manifest declarations, the SDK types and the Studio REST view stay a clean cut: nothing about them is frozen.
+
+```ts
+// Input: one item per change; an empty list only reads.
+type StandaloneConfigurationChange =
+  | { key: string; action: "SET_VALUE"; value: string | number | boolean | string[] }
+  | { key: string; action: "SET_SECRET"; secret: string }
+  | { key: string; action: "CLEAR" };
+
+// Result.
+type StandaloneConfigurationResult = {
+  fields: Array<{
+    key: string;
+    kind: string;              // open word; today text | number | boolean | choice | multiChoice | secret
+    required: boolean;
+    value: string | number | boolean | string[] | null;  // a non-secret field's effective value; null for none and for every secret field
+    valueSource: string | null; // open word; today SAVED | DEFAULT | NONE; null for a secret field
+    secretState: string | null; // open word; today SET | NOT_SET | UNAVAILABLE; null for a non-secret field
+    issue: string | null;       // a value-free message built from the declaration
+  }>;
+  ready: boolean;
+  issues: Array<{ fieldKey: string; message: string }>;
+};
+```
+
+- **Why open words, not unions:** a frozen shape grows only by optional fields and new words. Each word field is a plain string whose current words are listed, so a newer engine can add a kind or a state without a break.
+- **`state.kind` is not carried:** a field is a secret field when `secretState` is not null, so the information is still there.
+- **Readiness is `ready` plus `issues`:** that is all the command prints.
+
+**Reader rule (the devkit applies it; the engine produces the result).**
+- A word the devkit does not know (`kind`, `valueSource`, `secretState`) is printed as given, never mapped to another state and never a failure.
+- Unknown extra properties are ignored, and a missing optional property is shown as `(none)`.
+- The devkit maps only the words it knows:
+  - `SET`, `NOT_SET` and `UNAVAILABLE` become `Set`, `Not set` and `Vault unavailable`;
+  - `SAVED` becomes `= <value>`, `DEFAULT` becomes `= <value> (default)` and `NONE` becomes `(none)`;
+  - any other source word becomes `= <value> (<word>)`, or `(none)` when the value is null.
+
+**Engine rule for changes.** Before writing anything, the export checks every change's `action`. An action it does not know refuses the whole call with `This AutoByteus does not support the configuration change '<action>'. Update AutoByteus.`, and nothing is written. The action is a protocol word, never a value, so the message stays value-free. Unknown extra properties of a change are ignored.
+
+**Examples.** What crosses for `list`:
+
+```json
+{ "fields": [
+    { "key": "searchRegion", "kind": "choice", "required": true, "value": "us", "valueSource": "DEFAULT", "secretState": null, "issue": null },
+    { "key": "maxResults", "kind": "number", "required": false, "value": null, "valueSource": "NONE", "secretState": null, "issue": null },
+    { "key": "serpApiKey", "kind": "secret", "required": false, "value": null, "valueSource": null, "secretState": "NOT_SET", "issue": null } ],
+  "ready": true, "issues": [] }
+```
+
+A newer engine with an unknown member and an unknown word:
+
+```json
+{ "fields": [ { "key": "crmToken", "kind": "oauthToken", "required": true, "value": null, "valueSource": null, "secretState": "EXPIRED", "issue": "CRM token must be connected again.", "connectedAt": "2027-02-01" } ],
+  "ready": false, "issues": [ { "fieldKey": "crmToken", "message": "CRM token must be connected again." } ] }
+```
+
+The devkit prints `crmToken  oauthToken, required  EXPIRED  CRM token must be connected again.` and then `Not ready: 1 issue(s)`. It ignores `connectedAt` and exits 0 for `list`.
+
+**Where the contract is written:** a new subsection, "`configureStandaloneApplication`", under "The devkit runs this server as its engine" in `autobyteus-server-ts/docs/modules/applications.md`, with the two types, the reader rule, the engine rule for changes and the two examples. That subsection is the normative text. The server and the devkit each declare their own types for it (the devkit does not depend on the server, F-33), and the real-engine `test:engine-config` run proves they agree.
+
+**Rule 9 text, replacing SR-007's:** after "…with their inputs and the `{ url, close }` they return", add: ", and `configureStandaloneApplication` with the change list it takes and the result it returns, as `autobyteus-server-ts/docs/modules/applications.md` writes them (autobyteus-39); only those fields are frozen, and the manifest declarations behind them stay part of the package format's clean cut".
+
+### Capability known before the secret prompt (the reviewer's suggestion, taken)
+
+- The runner loads the entry before it sends its `engine` event, and adds the optional `canConfigure: boolean` (whether `configureStandaloneApplication` is a function) to that event. The protocol is devkit-internal, so this changes nothing frozen. A failure to load the entry is reported as `failed`, as today, only earlier.
+- The controller offers `openConfigureEngine(installation) → { autobyteusVersion, canConfigure, run(changes) → result, stop() }`.
+- `config` refuses at once when `canConfigure` is false, so `set-secret` never asks for a secret an engine cannot take. It prompts or reads stdin only after that, then calls `run`. The runner's own check at `run` stays as the second guard.
+
+### Output (AR-B04)
+
+The controller's announcement line ("Using AutoByteus <version> at <location>", base l.190-195) goes to stderr for `configure`, as the engine process's stdout already does (SR-007). The command's stdout then holds only its own lines, so the SR-007 statement holds.
+
+### Change Inventory (this revision, on top of SR-007's)
+
+| File | Change |
+| --- | --- |
+| `autobyteus-server-ts/src/standalone-application-host/standalone-application-configuration.ts` | The two shapes, the action check, the translation from the internal view |
+| `autobyteus-server-ts/docs/modules/applications.md` | The normative subsection |
+| `autobyteus-application-devkit/src/engine/engine-protocol.ts` | The devkit's own copy of the two shapes; `canConfigure` in the `engine` event |
+| `autobyteus-application-devkit/src/engine/autobyteus-engine-runner.ts` | Load the entry before `engine`; report `canConfigure` |
+| `autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts` | `openConfigureEngine`; the announcement to stderr for configure |
+| `autobyteus-application-devkit/src/commands/config.ts` | The reader rule; refusal before the prompt |
+| `DESIGN.md` | Rule 9 text as above |
+
+### Tests (added to SR-007's)
+
+- Formatter unit cases for the reader rule: each known word, an unknown `kind`, an unknown `secretState`, an unknown `valueSource`, an extra property, and a missing optional property. None of them throws, and none prints another state.
+- Export cases: an unknown action is refused and nothing is written (rows and vault unchanged); the translation is checked for every field kind.
+- Engine and controller cases with the fake engine: `canConfigure` false means no prompt and the refusal line; the announcement goes to stderr.

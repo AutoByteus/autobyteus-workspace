@@ -11,6 +11,7 @@
 | SR-005 | Design | ARCH-REV-002 Fail (Design Impact) | AR-B01; N-B1, N-B2, MP-B01, MP-B02 | Round B design Ready (reviewed Fail) | Round B design Ready (revised) | BEH-005, BEH-006; REQ-008, REQ-009; AC-009, AC-012 | Data-dir steps split into named parts; host order unchanged |
 | SR-006 | Mixed | CRR-006 (API-REV-002 Fail) CR-006 Design Impact; API/E2E FU-008 | CR-006; F-28…F-32 | Round B in validation (Fail) | Round B design Ready (revised); REQ-010 widened | BEH-005, BEH-007; REQ-008, REQ-010; AC-009, AC-013 | Bounded 5 s wait on application databases (host and command); setup page card and gate follow the kind |
 | SR-007 | Mixed | Delivery DR-002 Blocked (Design Impact): base devkit engine boundary | F-33…F-39 | Round B validated (API-REV-005 Pass, CRR-011 Pass), blocked at base integration | Round B design Ready (revised); REQ-008/AC-009, AC-010 refined | BEH-005, BEH-006; REQ-008, REQ-009; AC-009, AC-010 | `config` through a third engine operation and frozen export; capability check; merge items |
+| SR-008 | Design | ARCH-REV-005 Fail (Design Impact) | AR-B03, AR-B04; residual note on F-29 | SR-007 design (reviewed Fail) | Round B design Ready (revised); AC-009 refined | BEH-005; REQ-008; AC-009 | Dedicated minimal frozen shapes with open words and a reader rule; capability before the prompt; announcement to stderr |
 
 ## Revision Entries
 
@@ -154,3 +155,23 @@
 - Requirements changed: REQ-008 (installation use, refusal, the secret's channel), AC-009 (refusal case), AC-010 (update kind). Approval: within Ryan's delegation; the user is informed.
 - Classification: Medium / High, unchanged (a frozen cross-version contract and secret handling across processes).
 - Downstream: architecture review of the SR-007 section, then implementation merges the base with delivery's rerun plan, then source review, API/E2E (the real-engine config tests), and delivery DR-003.
+
+### SR-008 — A dedicated, minimal frozen shape for `configure` (ARCH-REV-005)
+
+- Phase and classification: Design (`Design Impact`), with an AC refinement under Ryan's delegation.
+- Trigger: `/architecture_reviewer` ARCH-REV-005 Fail.
+  - AR-B03 (Medium): the rule 9 text froze the SDK's whole configuration view, with the manifest declarations inside it, closed unions and no reader rule.
+  - AR-B04 (Low): the announcement line goes to stdout.
+  - A residual note on F-29.
+- Confirmed by the review and kept: the one-function operation, the capability check, the secret's path.
+- Design changes:
+  - Dedicated shapes owned by the frozen entry (a change list, and a result with open words), translated from the internal view by the export.
+  - The devkit's reader rule, and the engine's rule for unknown actions.
+  - Two examples.
+  - The normative text in `autobyteus-server-ts/docs/modules/applications.md`, with rule 9 pointing to it and freezing only those fields.
+  - `canConfigure` in the `engine` event, so a secret is never asked for that the engine cannot take.
+  - The announcement line goes to stderr for `configure`.
+  - F-29's runtime note corrected.
+- Requirements: AC-009 refined (refusal before the prompt; unknown words shown as given). Intent is unchanged.
+- Classification: Medium / High, unchanged.
+- Downstream: re-review of AR-B03, AR-B04 and the touched sections.
