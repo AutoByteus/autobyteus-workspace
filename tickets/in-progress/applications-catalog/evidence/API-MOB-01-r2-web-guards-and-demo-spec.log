@@ -1,0 +1,16 @@
+MOB-01 round 2: web guards and the mobile demo's operation coverage on the source at 2886454cfe (code head 3c29decadd); clean env, pnpm shim
+$ pnpm -C autobyteus-web guard:web-boundary
+[guard:web-boundary] Passed.
+exit=0
+$ pnpm -C autobyteus-web guard:localization-boundary
+[guard:localization-boundary] Passed.
+exit=0
+$ pnpm -C autobyteus-web audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+exit=0
+$ NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/mobileBuildChecks.spec.ts --no-watch
+ ✓ scripts/__tests__/mobileBuildChecks.spec.ts (8 tests) 328ms
+   ✓ the demo coverage of the web source, without a build (autobyteus-584) > every operation the web source defines is answered by the demo or listed with its reason, and the list holds nothing else  315ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+exit=0

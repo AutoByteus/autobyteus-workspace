@@ -251,6 +251,24 @@ try {
   const openControl = card.getByRole('button', { name: /^Open\b/ }).or(card.getByRole('link', { name: /^Open\b/ }));
   const cardActions = (await card.getByRole('button').allInnerTexts()).map(item => item.trim()).filter(Boolean);
   check('BRW-01a', await openControl.count() > 0, `the installed card offers Open; its buttons are: ${JSON.stringify(cardActions)}`);
+  // CR-004: a disabled Open would pass the check above. The card's own Open is enabled and goes to the application's page.
+  const openButton = page.locator(test(`application-open-${LISTING_ID}`));
+  check('BRW-01a-enabled', await openButton.isEnabled(), 'the installed card\'s Open is enabled once the application is installed');
+  await openButton.click();
+  await page.waitForURL(`**/applications/${encodeURIComponent(applicationId)}`, { timeout: timeoutMs });
+  await page.waitForSelector(test('application-configuration-section'), { timeout: timeoutMs });
+  await page.waitForLoadState('networkidle', { timeout: timeoutMs }); // the setup page's own requests finish before the probe leaves it
+  await shot('BRW-01-open-from-card.png');
+  check('BRW-01a-click', true, `the card's Open goes to /applications/${encodeURIComponent(applicationId)} and its setup page opens`);
+  await openSection();
+  await card.waitFor({ timeout: timeoutMs });
+  // BRW-05: after a full page reload the application catalog starts empty; the section reads it when it opens, and Open
+  // is enabled once it is read (an owner who restarts the app and opens Settings → Applications)
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await openSection();
+  await card.waitFor({ timeout: timeoutMs });
+  await waitFor('Open enabled after a reload', async () => page.locator(test(`application-open-${LISTING_ID}`)).isEnabled());
+  check('BRW-05a', true, 'after a full reload of the window, the installed card\'s Open is enabled');
   const appsPage = await context.newPage();
   await appsPage.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
   const appTile = appsPage.locator('h3', { hasText: 'Configuration Probe' });
@@ -321,11 +339,26 @@ try {
   await shot('LST-07-needs-newer.png');
   evidence.cases['LST-05'] = { result: 'Pass' };
 
+  // BRW-05c: a listing that no longer holds the installed application: its card is rebuilt from the node's record and keeps Open
+  publishListing([{ ...publishPackage(v10.bytes, '2.0.0'), id: otherId, name: 'Future App', requires: { manifestVersion: '99' } }]);
+  await openSection();
+  await card.waitFor({ timeout: timeoutMs });
+  await waitFor('Open enabled on a card the listing no longer holds', async () => page.locator(test(`application-open-${LISTING_ID}`)).isEnabled());
+  check('BRW-05c', await page.locator(test(`application-remove-${LISTING_ID}`)).isVisible(), 'a listing without the installed application still shows its card (from the node\'s record) with an enabled Open and Remove');
+  await shot('BRW-05-record-only-card.png');
+  publishListing([
+    { ...publishPackage(v11.bytes, '1.1.0') },
+    { ...publishPackage(v10.bytes, '2.0.0'), id: otherId, name: 'Future App', requires: { manifestVersion: '99' } },
+  ]);
+
   // 7. unreachable and unverified listings (before Remove, so the installed application shows with its Remove)
   reachable = false;
   await openSection();
   await page.waitForSelector(test('applications-listing-offline'), { timeout: timeoutMs });
   assert(await page.locator(test(`application-remove-${LISTING_ID}`)).isVisible(), 'the installed application stays with Remove');
+  // AC-006: installed applications open normally when the list cannot be reached: the record-only card has Open
+  await waitFor('Open enabled while the list is unreachable', async () => page.locator(test(`application-open-${LISTING_ID}`)).isEnabled());
+  check('BRW-05b', true, 'while the list cannot be reached, the installed card (from the node\'s own record) still has an enabled Open');
   assert(await page.locator(test(`application-install-${otherId}`)).count() === 0, 'no cards of the listing while unreachable');
   assert(await page.locator(test('application-self-install')).isVisible(), 'folder and file installs stay');
   await shot('LST-08-unreachable.png');

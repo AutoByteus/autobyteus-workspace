@@ -8,9 +8,15 @@
 // the same application asks before replacing → a refused file installs nothing → Remove. The listing is the built-in
 // source (no override), which before the first release is "cannot be reached" (HTTP 404): the real state of a node today.
 //
+// DSK-02 (round 2; with --remote-info=<file>, written by api-second-node.mjs): the same window's desktop opens a SECOND
+// window bound to another node (a test-owned node with its own signed listing): the node is added to the desktop's node list
+// and connected with a setup code through the same bridge calls the Nodes screen makes (`upsertNodeRegistry`,
+// `connectNode`, `openNodeWindow`); in that window the listing card is installed from the list, its Open goes to the
+// application's setup page, and a file upload carries the credential the shell attaches for that node's origin.
+//
 // Run as an unprivileged UID inside an owned virtual display (TESTING.md; a root container):
 //   <as-user wrapper> node api-desktop-probe.mjs --worktree=<repo worktree> --app=<unpacked app executable> \
-//        --output-dir=<owned dir> --data-root=<owned dir>
+//        --output-dir=<owned dir> --data-root=<owned dir> [--remote-info=<second node info file>]
 // The instance is started and stopped only through the canonical launcher (`autobyteus-web/scripts/isolated-app/cli.mjs`).
 // The owner credential is learned from the Authorization header the shell attaches to the window's own requests; it is
 // used for direct node calls and never written anywhere.
@@ -25,7 +31,7 @@ const worktree = path.resolve(arg('worktree', process.cwd()));
 const app = arg('app');
 const outputDir = path.resolve(arg('output-dir', '/tmp/a46-own/out'));
 const dataRoot = path.resolve(arg('data-root', '/tmp/a46-own/data'));
-const remoteNode = arg('remote-node-url'); // optional: a second test-owned node the window is switched to (DSK-02)
+const remoteInfoFile = arg('remote-info'); // optional (DSK-02): { serverUrl, ownerCredential } of a second test-owned node
 const require = createRequire(path.join(worktree, 'autobyteus-web/package.json'));
 const { chromium } = require('playwright-core');
 const { create } = createRequire(path.join(worktree, 'autobyteus-server-ts/package.json'))('tar');
@@ -59,12 +65,14 @@ const check = (id, condition, detail) => {
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const test = id => `[data-testid="${id}"]`;
 
-let instance; let browser; let page; let backend;
+let instance; let browser; let page; let backend; let secondPage = null;
 let credential = null; // "Bearer own_…": learned from the shell's own requests; never written out
 const uploads = []; // what the window's upload requests looked like: only booleans and statuses
+let remoteSecret = null; // the second node's owner credential, read from the info file; never written out
 const scrub = value => {
   let text = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
   if (credential) text = text.split(credential).join('Bearer own_…').split(credential.replace('Bearer ', '')).join('own_…');
+  if (remoteSecret) text = text.split(remoteSecret).join('own_…');
   return text.replace(/own_[A-Za-z0-9_-]{20,}/g, 'own_…');
 };
 const gql = (query, variables) => page.evaluate(async ({ backend, query, variables }) => {
@@ -177,11 +185,130 @@ try {
   check('DSK-01i', JSON.stringify(uploads.map(item => `${item.replace}:${item.status}`)) === JSON.stringify(['false:200', 'false:409', 'true:200', 'false:400']),
     `the uploads in order (replace flag:status): ${JSON.stringify(uploads.map(item => `${item.replace}:${item.status}`))} (install; same application again asks; confirmed replace; refused file)`);
 
-  if (remoteNode) evidence.notes = [...(evidence.notes ?? []), `a window bound to ${remoteNode} was not driven by this script`];
+
+  // ------------------------------------------------------------------------------------------------ DSK-02
+  if (remoteInfoFile) {
+    const info = JSON.parse(await fs.readFile(remoteInfoFile, 'utf8'));
+    remoteSecret = info.ownerCredential;
+    const remoteUrl = String(info.serverUrl).replace(/\/+$/, '');
+    const LISTING_ID = `acme/${APP_ID}`;
+    const asOwner = (route, init = {}) => fetch(`${remoteUrl}${route}`, { ...init, headers: { ...(init.headers ?? {}), authorization: `Bearer ${remoteSecret}` } });
+    const remoteApplications = async () => (await (await asOwner('/graphql', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ query: '{ listApplications { id localApplicationId } }' }) })).json()).data?.listApplications ?? [];
+
+    // the desktop learns the node the way the Nodes screen does: a node entry, then Connect with a setup code
+    const minted = await asOwner('/rest/node-access/setup-codes', { method: 'POST' });
+    assert(minted.status === 201, `a setup code for the second node: HTTP ${minted.status}`);
+    const { setupCode } = await minted.json();
+    const connected = await page.evaluate(async ({ baseUrl, setupCode }) => {
+      const now = new Date().toISOString();
+      const node = { id: `remote-api46-${Math.random().toString(36).slice(2, 10)}`, name: 'API46 second node', baseUrl, nodeType: 'remote', createdAt: now, updatedAt: now };
+      await window.electronAPI.upsertNodeRegistry({ type: 'add', node });
+      const result = await window.electronAPI.connectNode(node.id, setupCode);
+      return { entryId: node.id, ok: result.ok, state: result.ok ? result.states[node.id] : null, code: result.ok ? null : result.code };
+    }, { baseUrl: remoteUrl, setupCode });
+    check('DSK-02a', connected.ok === true && connected.state === 'connected', `the second node is in the desktop's list and Connect with its setup code gave state ${connected.state ?? connected.code}`);
+    assert(connected.ok, 'connect the second node');
+
+    const knownPages = new Set(browser.contexts().flatMap(context => context.pages()));
+    const opened = await page.evaluate(entryId => window.electronAPI.openNodeWindow(entryId), connected.entryId);
+    const second = secondPage = await waitFor('the second node window', async () => browser.contexts().flatMap(context => context.pages()).find(candidate => !knownPages.has(candidate)), 60000);
+    await second.waitForLoadState('domcontentloaded');
+    check('DSK-02b', Boolean(opened?.windowId) && second !== page, `Open opened a window bound to the second node (created: ${opened?.created})`);
+
+    const remoteRequests = []; // what the second window sent to its node: only booleans and statuses
+    const remoteUploads = [];
+    const remoteUploadOf = new Map();
+    let remoteAttached = null;
+    second.on('request', async request => {
+      if (!request.url().startsWith(remoteUrl)) return;
+      const route = new URL(request.url()).pathname;
+      let entry = null;
+      if (route.includes('/rest/application-package-files')) { // registered before any await: the response is matched by the request object
+        entry = { replace: new URL(request.url()).searchParams.get('replace'), authorizationAttached: null, status: null };
+        remoteUploadOf.set(request, entry);
+        remoteUploads.push(entry);
+      }
+      let headers = {};
+      try { headers = await request.allHeaders(); } catch { /* the request closed */ }
+      if (headers.authorization && !remoteAttached) remoteAttached = headers.authorization;
+      remoteRequests.push({ route, authorizationAttached: Boolean(headers.authorization) });
+      if (entry) entry.authorizationAttached = Boolean(headers.authorization);
+    });
+    second.on('response', response => { const entry = remoteUploadOf.get(response.request()); if (entry) entry.status = response.status(); });
+    const secondText = async selector => (await second.locator(selector).first().innerText()).trim();
+    const secondShot = async name => second.screenshot({ path: path.join(outputDir, `${name}.png`) }).catch(() => undefined);
+
+    await second.evaluate(() => { location.hash = '#/settings?section=applications'; });
+    await second.reload();
+    await waitFor('the Applications section of the second window', async () => (await second.locator(test('application-file-input')).count()) > 0, 90000);
+    await second.waitForSelector(test(`application-card-${LISTING_ID}`), { timeout: 90000 });
+    await secondShot('DSK-02-second-window-listing');
+    const installButton = second.locator(test(`application-install-${LISTING_ID}`));
+    check('DSK-02c', await installButton.isEnabled() && /Acme/.test(await secondText(test(`application-publisher-${LISTING_ID}`))),
+      'the second window shows the second node\'s signed listing (the embedded node\'s own list is unreachable): the card is Not installed with Install enabled');
+    assert(!(await remoteApplications()).some(item => item.localApplicationId === APP_ID), 'nothing installed on the second node before Install');
+
+    await installButton.click();
+    const openButton = second.locator(test(`application-open-${LISTING_ID}`));
+    await waitFor('Open on the installed card', async () => (await openButton.count()) > 0 && await openButton.isEnabled(), 120000);
+    const installedOnRemote = (await remoteApplications()).find(item => item.localApplicationId === APP_ID);
+    await secondShot('DSK-02-second-window-installed');
+    check('DSK-02d', Boolean(installedOnRemote), 'Install from the second window installed the application on the second node (verified with the node\'s own owner credential), and the card shows an enabled Open');
+    assert(installedOnRemote, 'application installed on the second node');
+    assert(!(await applications()).some(item => item.localApplicationId === APP_ID), 'the embedded node must not have received the application');
+
+    await openButton.click();
+    await second.waitForFunction(id => location.hash.includes(`/applications/${id}`), encodeURIComponent(installedOnRemote.id), { timeout: 60000 });
+    await second.waitForSelector(test('application-configuration-section'), { timeout: 60000 });
+    await secondShot('DSK-02-second-window-open');
+    check('DSK-02e', true, `the card's Open goes to /applications/${encodeURIComponent(installedOnRemote.id)} in the second window and the application's setup page opens`);
+
+    // a file upload from the second window carries the credential the shell attaches for that node's origin
+    await second.evaluate(() => { location.hash = '#/settings?section=applications'; });
+    await second.reload();
+    await second.waitForSelector(test('application-file-input'), { state: 'attached', timeout: 90000 });
+    check('DSK-02f', await second.locator(test(`application-open-${LISTING_ID}`)).isEnabled(), 'after a reload of the second window the installed card\'s Open is enabled');
+    await second.setInputFiles(test('application-file-input'), await packFixture('remote-v10', BASE_FIELDS));
+    await second.waitForSelector(test('application-file-warning'), { timeout: 30000 });
+    await second.click(test('application-file-install'));
+    await second.waitForSelector(`${test('application-file-replace')}, ${test('application-row-file')}`, { timeout: 60000 });
+    if (await second.locator(test('application-file-replace')).count()) {
+      await second.click(test('application-file-replace-confirm'));
+      await second.waitForSelector(test('application-self-done'), { timeout: 60000 });
+    }
+    await secondShot('DSK-02-second-window-file');
+    check('DSK-02g', remoteUploads.length >= 1 && remoteUploads.every(item => item.authorizationAttached) && remoteUploads.at(-1).status === 200,
+      `every upload of the second window carried the credential the shell attaches: ${JSON.stringify(remoteUploads)}`);
+    // the same application from the list and from a file are two installs (DEC-010); each is removed from its own place
+    const packagesOf = async () => ((await (await asOwner('/graphql', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ query: '{ listApplications { id localApplicationId packageId } }' }) })).json()).data?.listApplications ?? [])
+      .filter(item => item.localApplicationId === APP_ID).map(item => item.packageId.split(':')[0]).sort();
+    check('DSK-02h', JSON.stringify(await packagesOf()) === JSON.stringify(['application-file', 'application-listing']),
+      `the same application from the list and from a file is two installs on the second node: ${JSON.stringify(await packagesOf())}`);
+    await second.locator('[data-testid^="application-row-remove-"]').first().click();
+    await second.waitForSelector(test('application-remove-dialog'), { timeout: 30000 });
+    await second.click(test('application-remove-confirm'));
+    await waitFor('the file install is gone from the second node', async () => JSON.stringify(await packagesOf()) === JSON.stringify(['application-listing']), 60000);
+    check('DSK-02i', await second.locator(test(`application-open-${LISTING_ID}`)).isEnabled(), 'Remove on the file row removes only the file install: the list install and its card with an enabled Open stay');
+    await second.click(test(`application-remove-${LISTING_ID}`));
+    await second.waitForSelector(test('application-remove-dialog'), { timeout: 30000 });
+    await second.click(test('application-remove-confirm'));
+    await waitFor('the application is gone from the second node', async () => (await packagesOf()).length === 0, 60000);
+    await secondShot('DSK-02-second-window-removed');
+    check('DSK-02j', true, 'Remove on the card removes the list install: the second node holds no copy of the application');
+    check('DSK-02k', remoteRequests.length > 0 && remoteRequests.every(item => item.authorizationAttached) && remoteAttached !== null && remoteAttached !== credential && remoteAttached !== `Bearer ${remoteSecret}`,
+      `all ${remoteRequests.length} requests of the second window to its node carried a credential (the one issued by the setup exchange: not the embedded node's, not the node's launch credential)`);
+    evidence.cases['DSK-02'] = { entryAdded: true, windowOpened: true, uploads: remoteUploads, requests: remoteRequests.length };
+    await page.evaluate(entryId => window.electronAPI.disconnectNode(entryId), connected.entryId).catch(() => undefined);
+  } else {
+    evidence.notes = [...(evidence.notes ?? []), 'DSK-02 not run: no --remote-info'];
+  }
   evidence.result = evidence.softFailures.length === 0 ? 'Pass' : 'Fail';
 } catch (error) {
   evidence.error = scrub(error?.stack || String(error));
   await shot('DSK-error');
+  await secondPage?.screenshot({ path: path.join(outputDir, 'DSK-02-error-second-window.png') }).catch(() => undefined);
 } finally {
   try { await browser?.close(); } catch { /* attached browser */ }
   if (instance) {

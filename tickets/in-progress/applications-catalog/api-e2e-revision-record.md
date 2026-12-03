@@ -7,6 +7,7 @@ One canonical file across rounds. The latest coverage investigation (`api-e2e-co
 | Revision ID | Triggering Role / Report / Round | Related Upstream Revision IDs | Prior Result / Confidence | Current Result / Confidence |
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer, `code-review-report.md` CRR-003 (Pass), round 1 | CRR-003; IR-004; SR-005/SR-006; ARCH-REV-004 | N/A | Fail (one finding, F-1) / 94% |
+| API-REV-002 | Code Reviewer, `code-review-report.md` CRR-006 (Pass, implementation review round 6), round 2 | CRR-004 (failure origin of F-1); CR-004 `3cd635773a`, CR-005 `3c29decadd`; IR-005, IR-006 | Fail / 94% (API-REV-001) | Pass / 95% |
 
 ## Revision Entries
 
@@ -30,3 +31,25 @@ None.
 - New or remaining failure IDs: F-1 (BRW-01a)
 - Recommended owner: F-1 preliminary `Design Impact` (Solution Designer for the action map, then Implementation Engineer); failure-origin review by the Code Reviewer
 - Remaining risks, blocked evidence, or untested scope: the real signed listing until OA-002 (delivery runs `probes/api-post-release-check.mjs`); DSK-02 (a window bound to another node); the Secret Gate (no gitleaks here); macOS, Windows, x64 and Docker; the two host-limited steps of the release job.
+
+### API-REV-002 — Round 2: the installed card's Open, regenerated types, a window bound to another node
+
+- Triggering role, report path, and round: Code Reviewer; `code-review-report.md` ("Round 4", "Round 5", "Round 6"; CRR-006, Pass; Large, High risk); round 2. Code head `3c29decadd`; repository head `2886454cfe`.
+- Triggering finding or case IDs: F-1 (BRW-01a, round 1: the installed card had no Open), resolved by the implementation's CR-004 (`3cd635773a`: every installed card has Open, `application-open-<listingId>`, to `/applications/<encoded id>`, disabled while the card works or the catalog does not hold the application; `packageId` moved to the catalog fragment) and CR-005 (`3c29decadd`: `generated/graphql.ts` regenerated); the review's requests: BRW-01a with the click step, DSK-02 on the rebuild, every round-1 case the delta reaches, TESTING.md's "GraphQL operations" row.
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: IR-005, IR-006, CRR-004, CRR-005, CRR-006.
+- Coverage decisions or durable test paths changed: `autobyteus-web/tests/e2e/application-listing-probe.mjs` gains the click step (BRW-01a-enabled, BRW-01a-click) and BRW-05a/b/c (Open after a reload, while the list is unreachable, and on a record-only card); `TESTING.md`: the "GraphQL operations" row names `pnpm -C autobyteus-web codegen:check` and `tests/architecture/web-generated-graphql-current.test.ts`, and the signed-list bullet says how to open a desktop window bound to such a node; ticket probes `probes/api-desktop-probe.mjs` (DSK-02) and `probes/api-second-node.mjs` (new). No server test changed; nothing removed.
+- Cases added, changed, removed, or rechecked: added ARCH-01, ARCH-01b, MOB-01, BRW-05a/b/c, and DSK-02 ran; rerun FSB-01, WEB-02, BRW-01a/b, BRW-02…04, BRW-console, DSK-01, GATE-01, DOC-01, WEB-01 (reused from IMP-47 and FSB-01 at the head); RU-05 and RU-06 re-based on IMP-41 and IMP-44 plus reruns; the other round-1 cases are kept because the delta (`git diff --name-only c6b8810bc5 2886454cfe -- . ':!tickets'`) holds no server source, release workflow, script or key.
+- Commands, environment, fixture, or broader-validation delta: ENV-4 to ENV-6 (see the report); a second built node with its own signed listing for DSK-02; the web probe's clean-environment run; the generated `build-linux-arm64` job on a fresh clone of `2886454cfe`; the rebuilt app as UID 20391 on its own display.
+
+#### Prior Failure Resolution
+
+| Prior failure ID | Case | Prior classification | Resolution | Proven by |
+| --- | --- | --- | --- | --- |
+| F-1 | BRW-01a (REQ-001, SCN-001) | `Design Impact`; the failure-origin review (CRR-004) decided an implementation `Local Fix` | the installed card has Open (CR-004) | BRW-01a (`buttons: ["Open","Remove"]`), BRW-01a-enabled, BRW-01a-click (the URL and the setup section change), BRW-05a/b/c, DSK-02d/e/f, WEB-02 |
+
+- Canonical artifacts and sections updated: coverage investigation (Round 2: Delta, Reuse And Planned Cases); execution coverage report (Round, environments, Cases, Acceptance-Criteria Proof, scorecard, broader validation, desktop, durable coverage, cleanup, classification, result); progress log; evidence folders `API-*-r2-*`, `API-BRW-r2-browser-probe/`, `API-DSK-r2-desktop/`, `API-DSK-r2-run1-probe-defects/`.
+- Prior result and confidence: `Fail`; 94% (post-repository 91%)
+- Current result and confidence: `Pass`; final confidence 95% (post-repository 94%); every category at 95% or above
+- New or remaining failure IDs: none
+- Recommended owner: not applicable (`Pass`); the proportional test-code review by the Code Reviewer comes next
+- Remaining risks, blocked evidence, or untested scope: the real signed listing until OA-002 (delivery runs `probes/api-post-release-check.mjs`); the Secret Gate (no gitleaks here); macOS, Windows, x64 and Docker; the native file dialog; the two host-limited steps of the release job; the 173-commit merge of `origin/personal`.

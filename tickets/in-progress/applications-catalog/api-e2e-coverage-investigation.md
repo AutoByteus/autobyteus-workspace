@@ -18,11 +18,13 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Delivery Revision Record (delivery re-entry only): `N/A`
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `N/A` until the first result (`API-REV-001`)
-- Current Investigation Round: 1
+- Current API/E2E Revision ID: `API-REV-002` (round 2); `API-REV-001` is round 1
+- Current Investigation Round: 2
 - Trigger: Code Reviewer handoff "Code review for autobyteus-46: Pass, CRR-003" (Large, High risk, branch `autobyteus-46-applications-catalog`, head `2dc8260453`, review records in `8c81c0bd0e`)
-- Prior Investigation Reviewed: `None` (first round)
+- Prior Investigation Reviewed: round 1 (this file, report `api-e2e-execution-coverage-report.md` `API-REV-001`: Fail on F-1)
 - Latest Authoritative Investigation: this file
+
+- Round 2 trigger: Code Reviewer handoff "Pass (CRR-006, implementation review round 6)" after the failure-origin review of F-1 (CRR-004: implementation defect, `Local Fix`, CR-004; CR-005 the stale generated GraphQL types). Code head `3c29decadd`, repository head `2886454cfe`.
 
 ## Current Requirement And Design Basis
 
@@ -223,6 +225,34 @@ None.
 - `rawArchive` (a hand-made tar that can hold the entry names a tar tool refuses to write) moved from the lifecycle test into the shared harness so the extension test uses it too.
 - REL-01 found one documentation mismatch, no defect: the documented command `tar -C dist/importable-package -czf <id>-<version>.tar.gz .` on real devkit output also packs `./README.md` at the package root, while `docs/custom-application-development.md` says the file "holds exactly one folder". The node and `check-listing` both accept it (REL-01a/b/e/f). Reported to delivery as a wording check (DOC-01).
 - FSB-01 is triggered by the changed build inputs `autobyteus-web/generated/graphql.ts` and `autobyteus-web/package.json` (TESTING.md, Fresh-start build).
+
+## Round 2: Delta, Reuse And Planned Cases
+
+Delta since my round 1 (`git diff --name-only e00f3e9d9e HEAD -- . ':!tickets'`): web only: `ApplicationListingCard.vue` (an **Open** button on every installed card: enabled when the catalog holds the installed package's application and the card is not working; goes to `/applications/<encoded id>`), `ApplicationsManager.vue` (reads the application catalog when the section opens), `applicationStore.ts` (`packageId` moved from the detail fragment to the catalog fragment; `applicationIdOfPackage`), `ApplicationShell.vue` and `ApplicationSurface.vue` (read `application.packageId`), the two GraphQL fragments and the regenerated `generated/graphql.ts`, the en and zh-CN `applicationsSettings.card.open` strings, `docs/applications.md`, six web specs. `git diff --name-only 2dc8260453 HEAD -- autobyteus-server-ts/src autobyteus-server-ts/package.json` is empty: the server is unchanged, so every built-node case of round 1 (SRV-01, API-46-10…19, EXT-01, REL-01, KEY-01, MUT-01) still exercises the same code and is kept as it is.
+
+| Case ID | Kind | Why / How |
+| --- | --- | --- |
+| BRW-01a | Rerun (the failing case) | the probe now also requires `application-open-<listingId>` to be enabled and clicks it: `/applications/<id>` and the setup page open (the implementation's `cr4-open-click-step.patch` merged into my probe, as the review advised; a disabled Open passes the old check) |
+| BRW-05a | New (probe) | a fresh page load: the application catalog starts empty, the section reads it when it opens, and Open becomes enabled (the `ApplicationsManager` change) |
+| BRW-05b | New (probe) | while the list cannot be reached the installed card (record-only) has an enabled Open (AC-006 "installed applications open normally") |
+| BRW-05c | New (probe) | a listing that no longer holds the installed application: its card is rebuilt from the node's record and keeps Open and Remove (docs/applications.md says so) |
+| ARCH-01 | New (existing test) | `pnpm -C autobyteus-server-ts exec vitest run tests/architecture/web-generated-graphql-current.test.ts --no-watch` with `pnpm` shimmed: the committed generated types equal the server schema (CR-005's check; TESTING.md row) |
+| WEB-01 | Reused: IMP-47 and FSB-01 | IMP-47 ran at `3c29decadd` (the code head); the fresh-start job runs the same typecheck gate on the repository head |
+| WEB-02 | Rerun (touched specs) | the six touched specs (`ApplicationListingCard`, `ApplicationsManager`, `applicationStore`, `ApplicationShell`, `ApplicationSurface`, `ApplicationCard`) rerun by me; the whole web suite is Reused: IMP-41 (ran at `3cd635773a`; only `generated/graphql.ts` changed after it and no web source imports the six changed generated types) |
+| FSB-01 | Rerun | `autobyteus-web/generated/graphql.ts` is a build input and changed again |
+| DSK-01 | Rerun | on the rebuilt desktop: the file journey again, and Open on a listed install if a list can reach the embedded node (the launcher passes the caller's environment on; whether the embedded server's environment policy lets the listing override through is tried) |
+| DSK-02 | Planned in round 1 | a second test-owned node (own publisher listing) as the desktop window's node: install from the list, Open, file install, credential attached by node origin |
+| GATE-01 | Rerun | licensing, hygiene and the pattern scan on the new commits |
+| TESTING.md | Update | the review's request: the "GraphQL operations" row names `codegen:check` / the architecture test, and the `pnpm` shim |
+| DOC-01 | Rerun on the changed lines | `autobyteus-web/docs/applications.md`: the Open sentences against BRW-01a/05 |
+| BASE-01, RU-01…09, EXT-01, REL-01, KEY-01, MUT-01, API-46-10…19, SRV-01 | Reused (round 1) | server and its tests unchanged (see the delta); BASE-01's three files are not touched by the delta |
+
+### Round 2: Investigation Updates During Execution
+
+- The embedded node's list cannot be given the listing override through the launcher in a way I could rely on (the built-in source is what the user's node uses, and its list is unreachable before OA-002); so Open on a listed install is proven in the desktop only through DSK-02's second node, and in a browser through BRW-01a/05. Not a deviation from the plan: the plan said "if".
+- Added MOB-01 (the web guards and the mobile demo's operation coverage on the source): the delta changed strings in both languages and a fragment, and TESTING.md's GraphQL row asks for the demo coverage; the demo build itself is reused from IMP-44 because only generated types changed after it.
+- DSK-02 needed a second node run by root (`probes/api-second-node.mjs`): the repository's test roots are the worktree's, which the unprivileged user cannot write. The probe is handed the node's address and owner credential in a mode-600 file the node deletes when it stops.
+- DEC-010 (the same application from the list and from a file is two installs) governs what Remove does in a window that has installed both; my first DSK-02 attempt expected otherwise (my mistake, kept as evidence in `evidence/API-DSK-r2-run1-probe-defects/`).
 
 ## Not Tested / Infeasible / Deferred
 
