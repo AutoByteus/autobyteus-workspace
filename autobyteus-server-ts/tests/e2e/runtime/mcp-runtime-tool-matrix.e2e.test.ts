@@ -38,6 +38,7 @@ import { AGENT_TOOLS_MCP_SERVER_NAME } from "../../../src/agent-tools/mcp/agent-
 import { getCodexThreadManager } from "../../../src/agent-execution/backends/codex/thread/codex-thread-manager.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { AUTH_PROBE_TOOL, startAuthRequiredMcpServer, type AuthRequiredMcpServer } from "../helpers/auth-required-mcp-server.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
@@ -71,6 +72,7 @@ const isAlive = (pid: number) => { try { process.kill(pid, 0); return true; } ca
 
 suite("Runtime × MCP tool matrix: project tools, external stdio and external HTTP", () => {
   let dataDir = "";
+  let restoreSharedDatabase: (() => Promise<void>) | undefined;
   let stdioCwd = "";
   let stdioPidFile = "";
   let app: FastifyInstance | null = null;
@@ -187,6 +189,10 @@ suite("Runtime × MCP tool matrix: project tools, external stdio and external HT
     await fs.mkdir(stdioCwd);
     await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(dataDir);
+    appConfigProvider.config.initialize();
+    // The server's database is its data folder's own (autobyteus-623), where the vault opens: a migrated copy, with
+    // Prisma bound to it before the server starts.
+    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
     httpServer = await startAuthRequiredMcpServer({ requiredAuthorization: `Bearer ${DUMMY}`, marker: "MARKER-MATRIX-HTTP-6610" });
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
@@ -224,6 +230,7 @@ suite("Runtime × MCP tool matrix: project tools, external stdio and external HT
     }
     await httpServer?.close();
     await resetSecretVaultRuntimeForTests();
+    await restoreSharedDatabase?.();
     delete process.env["AGY_FAKE_CASE"];
     if (dataDir) await fs.rm(dataDir, { recursive: true, force: true });
   }, 120_000);

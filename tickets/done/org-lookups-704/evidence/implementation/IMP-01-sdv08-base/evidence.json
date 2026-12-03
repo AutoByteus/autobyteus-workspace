@@ -1,0 +1,179 @@
+{
+  "startedAt": "2026-12-02T23:07:20.788Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "SDV-08": {
+      "result": "Fail",
+      "description": "autobyteus-704: an Org's lookups (L-2 no stray top-level row, L-3 Show Task in Projects, L-1 Projects after the Org stops and is deleted)",
+      "message": "L-3: the agent worker's row in the Org's tree has no Task summary (\"Show Task in Projects\")",
+      "details": {
+        "parts": {
+          "L-2": {
+            "result": "Pass",
+            "details": {
+              "the Org opened": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_efab_8724ed272f2d41d399ddd50791c99a07"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_efab_86d6f3ca351c40cf880376174654d510"
+                }
+              ],
+              "the manager's row": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_efab_8724ed272f2d41d399ddd50791c99a07"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_efab_86d6f3ca351c40cf880376174654d510"
+                }
+              ],
+              "the agent worker's row": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_efab_8724ed272f2d41d399ddd50791c99a07"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_efab_86d6f3ca351c40cf880376174654d510"
+                }
+              ],
+              "the team worker's row": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_efab_8724ed272f2d41d399ddd50791c99a07"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_efab_86d6f3ca351c40cf880376174654d510"
+                }
+              ],
+              "the agent Task's card": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_efab_8724ed272f2d41d399ddd50791c99a07"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_efab_86d6f3ca351c40cf880376174654d510"
+                }
+              ],
+              "the team Task's card": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_efab_8724ed272f2d41d399ddd50791c99a07"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_efab_86d6f3ca351c40cf880376174654d510"
+                }
+              ]
+            }
+          },
+          "L-3": {
+            "result": "Fail",
+            "message": "the agent worker's row in the Org's tree has no Task summary (\"Show Task in Projects\")",
+            "details": {
+              "label": "agent",
+              "located": {}
+            }
+          },
+          "L-1": {
+            "result": "Pass",
+            "details": {
+              "before": {
+                "serverRuns": [
+                  "helper_lk_efab_86d6f3ca351c40cf880376174654d510"
+                ],
+                "projectShown": true,
+                "listedRunShown": true,
+                "orgShown": false
+              },
+              "after the stop": {
+                "serverRuns": [
+                  "helper_lk_efab_86d6f3ca351c40cf880376174654d510"
+                ],
+                "projectShown": true,
+                "listedRunShown": true,
+                "orgShown": false
+              },
+              "after the stop: Task lines": "each opens its worker",
+              "after the deletion": {
+                "serverRuns": [
+                  "helper_lk_efab_86d6f3ca351c40cf880376174654d510"
+                ],
+                "projectShown": true,
+                "listedRunShown": true,
+                "orgShown": false
+              },
+              "after the deletion: Task lines": "each opens its worker",
+              "topLevelAfterDeletion": [
+                {
+                  "kind": "team",
+                  "runId": "squad_lk_efab_9b8716241409454ca119850a7ebc87db"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "worker_lk_efab_81b9aa9d0919424c8ef3795b3e1a96e8"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_efab_86d6f3ca351c40cf880376174654d510"
+                }
+              ]
+            }
+          },
+          "browser": {
+            "result": "Pass",
+            "details": "none"
+          }
+        },
+        "ids": {
+          "orgRunId": "org_lk_efab_8724ed272f2d41d399ddd50791c99a07",
+          "managerRunId": "manager_lk_efab_3627f2ce4ab84f17a64a5297016d12a0",
+          "workers": {
+            "agent": "worker_lk_efab_81b9aa9d0919424c8ef3795b3e1a96e8",
+            "team": "worker_lk_efab_e14a82e3b1c147bd9ecdd4ba5889fe5c"
+          },
+          "listedAgentRunId": "helper_lk_efab_86d6f3ca351c40cf880376174654d510",
+          "projectId": "project_ab2528a2-ee0b-4657-bf52-ff6dc1f6c7be",
+          "tasks": {
+            "agent": "project_task_f7ab344b-7b43-4175-a25a-d64de2386776",
+            "team": "project_task_93df1a90-91b2-4521-a63d-083de9180d84"
+          }
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 85616,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 85555,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [
+    {
+      "id": "SDV-08",
+      "message": "L-3: the agent worker's row in the Org's tree has no Task summary (\"Show Task in Projects\")"
+    }
+  ],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:52378",
+    "frontendUrl": "http://127.0.0.1:52379",
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-MRG77C"
+  },
+  "browserVersion": "158.0.8127.89",
+  "result": "Fail",
+  "finishedAt": "2026-12-02T23:09:20.699Z"
+}

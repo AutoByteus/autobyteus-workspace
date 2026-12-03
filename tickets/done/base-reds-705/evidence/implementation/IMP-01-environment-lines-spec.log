@@ -1,0 +1,29 @@
+# IMP-01 environment-assignment-lines spec (autobyteus-705 SIR-002; REQ-002, AC-002, AC-004), 2026-12-02, macOS Darwin 25.5, Node 22
+# cd autobyteus-server-ts && env -i PATH HOME=<temp> TMPDIR USER NO_COLOR=1 node_modules/.bin/vitest run --no-watch [--reporter=verbose] \
+#   tests/unit/config/environment-assignment-lines.test.ts
+# red: the base's src/config/environment-assignment-lines.ts (f63dbee98d; the fix stashed); green: this round's fix
+## red, the base helper, the full spec (17 cases)
+× add then remove gives the original bytes (\n, no final newline) 5ms
+✓ add then remove gives the original bytes (\n, a final newline) 0ms
+× add then remove gives the original bytes (\r\n, no final newline) 1ms
+✓ add then remove gives the original bytes (\r\n, a final newline) 0ms
+× add then remove gives the original bytes (one line, no final newline) 0ms
+✓ add then remove gives the original bytes (an empty file) 0ms
+× removes a file's last line without an ending together with the ending before it (as SIR-002's retired keys) 1ms
+✓ removes a middle line with its own ending and keeps every other line's ending 0ms
+✓ keeps a final newline when the removed last line has its own ending 0ms
+✓ empties a file whose only line is removed 0ms
+× appends a setting in the file's own convention 1ms
+✓ replaces an existing setting in place with its own ending 0ms
+✓ only the key's own line changes (AC-004) > a set replaces only the key's line, keeping its ending 0ms
+✓ only the key's own line changes (AC-004) > a removal drops only the key's line 0ms
+× only the key's own line changes (AC-004) > a set of a new key adds only its line, after the file's own last line 1ms
+× only the key's own line changes (AC-004) > a removal of the file's last line takes the separator before it, and keeps every other line 0ms
+✓ leaves a file without the setting byte-identical 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+Test Files  1 failed (1)
+Tests  7 failed | 10 passed (17)
+## green, the fix
+✓ tests/unit/config/environment-assignment-lines.test.ts (17 tests) 5ms
+Test Files  1 passed (1)
+Tests  17 passed (17)

@@ -424,8 +424,13 @@ const openTeamRun = async (page, teamRunId, teamDefinitionId) => {
   await waitFor('team run row', async () => {
     if (await teamRow.isVisible().catch(() => false)) return true
     await expandWorkspaces(page)
-    const definitionRow = page.locator(sel(`workspace-team-definition-row-${teamDefinitionId}`)).first()
-    if (await definitionRow.isVisible().catch(() => false) && await definitionRow.getAttribute('aria-expanded') !== 'true') await definitionRow.click()
+    // The Team is listed once per workspace its runs use (the UI's runs in Temp Workspace, a GraphQL-created run in the
+    // probe's workspace): every collapsed one is expanded, not only the first (autobyteus-705 G5-001, 697 FU-003).
+    const definitionRows = page.locator(sel(`workspace-team-definition-row-${teamDefinitionId}`))
+    for (let i = 0; i < await definitionRows.count(); i += 1) {
+      const definitionRow = definitionRows.nth(i)
+      if (await definitionRow.isVisible().catch(() => false) && await definitionRow.getAttribute('aria-expanded') !== 'true') await definitionRow.click()
+    }
     return false
   }, 60000, 1500)
   await teamRow.click(); await settle(page, 2500)
@@ -884,10 +889,18 @@ const stripToPreChangeShape = async (teamRunIds) => {
   }
   await visit(dataRoot)
   let stripped = 0
+  // A pre-change copy recorded no launch sources and no launch of its own per member. Since autobyteus-461's own-run
+  // layout a copy's tree is its own team_run_execution_tree.json, where a member's launch is required (since a7bd0548d0):
+  // an upgrade gives a pre-change member its Team's launch (own-file-completion.ts: `member.launchConfiguration ??
+  // root.defaultLaunchConfiguration`), so the stripped member carries the Team's. Deleting it left the copies out of every
+  // tree (autobyteus-705 DLP-006, 697 FU-001).
   const stripTeam = (team) => {
     if (!team || !('defaultLaunchConfiguration' in team)) return
     delete team.defaultLaunchSource
-    for (const member of team.members) { delete member.launchConfiguration; delete member.launchSource; delete member.followsTeam }
+    for (const member of team.members) {
+      if ('launchConfiguration' in member) member.launchConfiguration = structuredClone(team.defaultLaunchConfiguration)
+      delete member.launchSource; delete member.followsTeam
+    }
     stripped += 1
   }
   for (const file of files) {
