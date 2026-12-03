@@ -20,8 +20,10 @@
  *           claim's preface lookup takes CLAIM_DELAY_MS longer, as a busy node's would, so a turn Claude starts on its own
  *           can start and end while the message is still on its way. That order failed before the fix ("Provider input
  *           result conflicted with the canonical turn identity."). Standalone per CLI, and a Team member
- * Each case passes only when both messages are answered (their exact replies arrive), no ERROR frame came, and no frame
- * carries a failed input (RUNTIME_REJECTED, AGENT_RUN_INPUT_*, a failed command).
+ * Each case passes only when both messages are answered (their exact replies arrive), no ERROR frame came, no frame
+ * carries a failed input (RUNTIME_REJECTED, AGENT_RUN_INPUT_*, a failed command), and the input rows are where
+ * autobyteus-695's rule in C-3's row step (autobyteus-688) puts them: one per message and no other (a turn Claude starts
+ * on its own gets none); in a message's own turn right after its start; in an open turn it joins, before its reply.
  *
  * Gate: RUN_CLAUDE_E2E=1 and a signed-in `claude` CLI. Run with a clean environment that keeps the real HOME, USER and
  * LOGNAME (TESTING.md):
@@ -106,17 +108,53 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
   const definition = (name: string) => harness.createDefinition(name, "Do what the user asks with the available tools. Keep replies short.", []);
 
   /**
+   * autobyteus-695 carried into C-3's row step, on one agent's stream. Every message sent has exactly one input row, in
+   * the order sent, and no other row comes: a turn Claude starts on its own gets none. A message's own turn (origin
+   * "input", the row its first) shows the row right after its start, before any output of that turn; a message joined to
+   * an open turn shows it inside that turn. Either way the message's reply comes after its row. Returns each row's place.
+   */
+  const inputRowPlaces = (frames: Frame[], sent: ReadonlyArray<{ content: string; reply?: string }>) => {
+    const textOf = (from: number, to: number) => frames.slice(from, to).filter((frame) => frame.type === "SEGMENT_CONTENT" || frame.type === "SEGMENT_CONTENT_BATCH")
+      .flatMap((frame) => frame.type === "SEGMENT_CONTENT_BATCH" && Array.isArray(frame.payload.items) ? frame.payload.items as Json[] : [frame.payload])
+      .filter((item) => item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
+    const rows = frames.flatMap((frame, index) => frame.type === "USER_MESSAGE" ? [{ frame, index }] : []);
+    expect(rows.map(({ frame }) => String(frame.payload.content ?? "")), "an input row for each message sent, and no other")
+      .toEqual(sent.map(({ content }) => content));
+    return sent.map(({ content, reply }, n) => {
+      const { frame: row, index } = rows[n]!;
+      const turnId = row.payload.turn_id;
+      const label = `the row of "${content.slice(0, 50)}" (turn ${String(turnId)})`;
+      const start = frames.findIndex((frame) => frame.type === "TURN_STARTED" && frame.payload.turn_id === turnId);
+      const end = frames.findIndex((frame) => frame.type === "TURN_COMPLETED" && frame.payload.turn_id === turnId);
+      expect(start, `${label}: in a turn started before it`).toBeGreaterThanOrEqual(0);
+      expect(start, `${label}: in a turn started before it`).toBeLessThan(index);
+      if (end >= 0) expect(index, `${label}: before its turn's end`).toBeLessThan(end);
+      const origin = frames[start]!.payload.origin;
+      const ownTurn = origin === "input" && !rows.some((other) => other.index < index && other.frame.payload.turn_id === turnId);
+      const outputBefore = frames.slice(start + 1, index).filter((frame) => frame.type === "SEGMENT_START" && frame.payload.turn_id === turnId).length;
+      if (ownTurn) expect(outputBefore, `${label}: a message's own turn shows its row right after its start`).toBe(0);
+      if (reply) {
+        expect(textOf(0, index), `${label}: no reply before the row`).not.toContain(reply);
+        expect(textOf(index, frames.length), `${label}: the reply after the row`).toContain(reply);
+      }
+      return { message: content.slice(0, 60), turnId, origin, place: ownTurn ? "own turn, right after its start" : "joined to an open turn", outputBefore };
+    });
+  };
+
+  /**
    * The scenario on one agent's frames: a background command, the wake turn Claude starts on its own, a message the
    * moment that turn starts, another the moment it completes, on one agent's own stream; `send` sends a message to it.
    */
   const scenario = async (name: string, frames: Frame[], send: (content: string) => void) => {
     const tag = `STI_${randomUUID().slice(0, 8)}`;
+    const sent: Array<{ content: string; reply?: string }> = [];
+    const say = (content: string, reply?: string) => { sent.push({ content, reply }); send(content); };
     // Text arrives as SEGMENT_CONTENT or, coalesced, as SEGMENT_CONTENT_BATCH items.
     const textSince = (at: number) => frames.filter((frame) => frame.at >= at && (frame.type === "SEGMENT_CONTENT" || frame.type === "SEGMENT_CONTENT_BATCH"))
       .flatMap((frame) => frame.type === "SEGMENT_CONTENT_BATCH" && Array.isArray(frame.payload.items) ? frame.payload.items as Json[] : [frame.payload])
       .filter((item) => item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
     const startedAt = Date.now();
-    send([
+    say([
       `Use the Bash tool with run_in_background set to true to run exactly: sleep 8; echo ${tag}_READY`,
       "Do not wait for it. Reply only STARTED and end your turn.",
       "When you are later told that it finished, reply only WOKE.",
@@ -126,7 +164,7 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
     if (!runningTask()) {
       // Haiku answered without calling Bash: ask once more (a setup retry, not part of what the case proves).
       const retryAt = Date.now();
-      send(`You did not call the Bash tool. Call it now with run_in_background set to true for exactly: sleep 8; echo ${tag}_READY. Then reply only STARTED.`);
+      say(`You did not call the Bash tool. Call it now with run_in_background set to true for exactly: sleep 8; echo ${tag}_READY. Then reply only STARTED.`);
       firstEnd = await until(() => frames.find((frame) => frame.type === "TURN_COMPLETED" && frame.at >= retryAt), "the retried first turn's end", frames);
     }
     expect(runningTask(), `setup: Claude started the background command (${tag})`).toBeDefined();
@@ -136,24 +174,25 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
       "the turn Claude started on its own", frames);
     const selfTurnId = String(notice.payload.turn_id ?? "");
     const duringSentAt = Date.now();
-    send(`Reply with exactly ${tag}_DURING and nothing else.`);
+    say(`Reply with exactly ${tag}_DURING and nothing else.`, `${tag}_DURING`);
     const selfTurnEnd = await until(() => frames.find((frame) => frame.type === "TURN_COMPLETED" && frame.at >= notice.at
       && (selfTurnId === "" || frame.payload.turn_id === selfTurnId)), "the end of the turn Claude started", frames);
     const afterSentAt = Date.now();
-    send(`Reply with exactly ${tag}_AFTER and nothing else.`);
+    say(`Reply with exactly ${tag}_AFTER and nothing else.`, `${tag}_AFTER`);
     await until(() => textSince(duringSentAt).includes(`${tag}_DURING`) && textSince(afterSentAt).includes(`${tag}_AFTER`),
       "both replies", frames);
     await until(() => frames.filter((frame) => frame.type === "AGENT_STATUS").at(-1)?.payload.status === "idle", "idle at the end", frames, 60_000);
     await wait(1_500);
     const errors = frames.filter((frame) => frame.type === "ERROR");
     const failed = frames.filter((frame) => FAILED_INPUT.test(JSON.stringify(frame.payload)));
+    const rowPlaces = () => { try { return inputRowPlaces(frames, sent); } catch (error) { return String(error); } };
     const turns = frames.filter((frame) => /^TURN_|^SYSTEM_TASK_NOTIFICATION$|^AGENT_COMMAND_ACK$/u.test(frame.type))
       .map((frame) => ({ type: frame.type, turnId: frame.payload.turn_id ?? null, origin: frame.payload.origin ?? null, ms: frame.at - startedAt,
         note: frame.type === "SYSTEM_TASK_NOTIFICATION" ? String(frame.payload.content ?? "").slice(0, 80)
           : frame.type === "AGENT_COMMAND_ACK" ? JSON.stringify(frame.payload).slice(0, 200) : undefined }));
     await record(name, { tag, selfTurnId, sentDuringMs: duringSentAt - startedAt, selfTurnEndMs: selfTurnEnd.at - startedAt, sentAfterMs: afterSentAt - startedAt,
       turns, errors: errors.map((frame) => frame.payload), failed: failed.map((frame) => ({ type: frame.type, payload: frame.payload })),
-      repliesAfterDuring: textSince(duringSentAt).slice(0, 600) });
+      repliesAfterDuring: textSince(duringSentAt).slice(0, 600), rows: rowPlaces() });
 
     // The wake turn is the runtime's own, the others the messages'.
     const origins = frames.filter((frame) => frame.type === "TURN_STARTED").map((frame) => frame.payload.origin);
@@ -163,6 +202,7 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
     expect(failed.map((frame) => frame.type), "no failed input").toEqual([]);
     expect(textSince(duringSentAt)).toContain(`${tag}_DURING`);
     expect(textSince(afterSentAt)).toContain(`${tag}_AFTER`);
+    inputRowPlaces(frames, sent);
   };
 
   /** Every new-turn claim waits CLAIM_DELAY_MS for its preface, as on a busy node (the window the defect needs). */
@@ -176,12 +216,14 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
   /** STI-03's scenario: a Monitor's events wake the agent again and again while messages are sent the moment it is idle. */
   const monitorScenario = async (name: string, frames: Frame[], send: (content: string) => void) => {
     const tag = `STI3_${randomUUID().slice(0, 8)}`;
+    const messages: Array<{ content: string; reply?: string }> = [];
+    const say = (content: string, reply?: string) => { messages.push({ content, reply }); send(content); };
     const textSince = (at: number) => frames.filter((frame) => frame.at >= at && (frame.type === "SEGMENT_CONTENT" || frame.type === "SEGMENT_CONTENT_BATCH"))
       .flatMap((frame) => frame.type === "SEGMENT_CONTENT_BATCH" && Array.isArray(frame.payload.items) ? frame.payload.items as Json[] : [frame.payload])
       .filter((item) => item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
     const idle = () => frames.filter((frame) => frame.type === "AGENT_STATUS").at(-1)?.payload.status === "idle";
     const startedAt = Date.now();
-    send([
+    say([
       "Use the Monitor tool (not Bash) to watch the output of this exact command:",
       `for i in $(seq 1 12); do sleep 4; echo ${tag} tick $i; done`,
       "Give it the description \"ticks\". After it has started, reply only STARTED and end your turn.",
@@ -194,7 +236,7 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
     for (let n = 1; n <= MESSAGES; n += 1) {
       await until(() => idle(), `idle before message ${n}`, frames, 60_000);
       const at = Date.now();
-      send(`Reply with exactly ${tag}_M${n} and nothing else.`);
+      say(`Reply with exactly ${tag}_M${n} and nothing else.`, `${tag}_M${n}`);
       await until(() => textSince(at).includes(`${tag}_M${n}`), `the reply to message ${n}`, frames, 90_000);
       sent.push({ n, at: at - startedAt, selfTurnsStartedWhileWaiting: frames.filter((frame) => frame.type === "TURN_STARTED" && frame.at >= at
         && frame.at <= at + CLAIM_DELAY_MS && frame.payload.origin !== "input").length });
@@ -204,10 +246,12 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
     const failed = frames.filter((frame) => FAILED_INPUT.test(JSON.stringify(frame.payload)));
     const turns = frames.filter((frame) => frame.type === "TURN_STARTED" || frame.type === "TURN_COMPLETED")
       .map((frame) => `${frame.type === "TURN_STARTED" ? "start" : "end"}:${String(frame.payload.origin ?? "-")}@${frame.at - startedAt}`);
+    const rows = (() => { try { return inputRowPlaces(frames, messages); } catch (error) { return String(error); } })();
     await record(name, { tag, claimDelayMs: CLAIM_DELAY_MS, sent, turns, errors: errors.map((frame) => frame.payload),
-      failed: failed.map((frame) => ({ type: frame.type, payload: frame.payload })) });
+      failed: failed.map((frame) => ({ type: frame.type, payload: frame.payload })), rows });
     expect(errors.map((frame) => frame.payload), "no error card").toEqual([]);
     expect(failed.map((frame) => frame.type), "no failed input").toEqual([]);
+    inputRowPlaces(frames, messages);
   };
 
   it.each(cliCandidates.map((candidate) => [candidate.label, candidate] as const))("STI-03: a standalone Claude run answers every message while its Monitor keeps waking it (%s)", async (label, candidate) => {
