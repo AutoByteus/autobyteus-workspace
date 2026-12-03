@@ -1,12 +1,171 @@
 # Code Review Report — application-configuration-follow-ups (autobyteus-39)
 
-This report holds the latest complete result. The latest entry is **Implementation Review round 6 (CRR-009)**, a Targeted Delta Review of the CR-007 fix, directly below. It follows the failure-origin review CRR-008 and the round 5 review CRR-007. It reviews IR-005: SR-006 (CR-006 bounded wait, DEC-009 wording), the CR-005 Local Fix, AR-B02 and N-B4.
+This report holds the latest complete result. The latest entry is **Implementation Review round 7 (CRR-012)**, directly below. It reviews IR-007: SR-007/SR-008, `config` through the devkit's engine boundary, after delivery DR-002 and the base merge `f3dc779d18`. The earlier entries follow: CRR-009 (round 6), CRR-008, CRR-007, CRR-006 and CRR-004/005.
 
 The earlier Round B results follow it, unchanged:
 - the API/E2E failure-origin review (CRR-006);
 - the Round B source review (CRR-004/CRR-005).
 
 Round A (application pages isolated from the node) passed in CRR-002 and is delivered (DR-001). Its report is in git at `578523e59c:…/code-review-report.md`.
+
+## Implementation Review Round 7 (CRR-012)
+
+### Review Round Meta
+
+- Review Entry Point: `Implementation Review`
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-007 refined REQ-008/AC-009 and AC-010)
+- Design Spec Reviewed As Context: `design-spec.md`:
+  - "Round B revision SR-007": one engine operation, the capability check, the secret's path, the merge items, tests;
+  - "Round B revision SR-008": the dedicated frozen shapes, the reader rule, the engine rule for changes, `canConfigure`, the announcement on stderr.
+- Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-006 Pass; N-B6; MP-B04 resolved; MP-B05 Unclear, no finding). The working-tree copy has uncommitted edits by another role.
+- Relevant Solution / Architecture Review Revision IDs: SR-007, SR-008 / ARCH-REV-005, ARCH-REV-006
+- Delivery context: DR-002, Blocked as a Design Impact. The base's devkit (autobyteus-45) no longer imports the server.
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-007; checks IMP-29…IMP-32 with the merge rerun plan)
+- Relevant Implementation Revision IDs: IR-007
+- Current Code Review Revision ID: `CRR-012`; Current Review Round: 7
+- Review Scope: `Full Re-Audit` of what this round wrote, `git diff f3dc779d18..f9d039de28` (24 files), plus the hand-resolved hunks of the merge `f3dc779d18` (`git show --cc`)
+- Review Scope Evidence: the round reshapes DS-B1. `config` now goes devkit → engine controller → runner process → server export. It adds a frozen cross-version contract (DESIGN.md rule 9), changes the engine protocol and removes the server exports the devkit used. So every structural check is redone for the delta. The Round B code this round did not touch carries its earlier evidence (CRR-004…CRR-009): the gone rule, the transition clean-up, the data-dir parts, the bounded wait, the line editor and the setup header.
+- Trigger: Implementation Engineer, IR-007; merge `f3dc779d18` (origin/personal @ `76049d5fe1`), code `f9d039de28`, docs `4ac3fde592`
+- Prior Review Round Reviewed: CRR-009 (Pass) and CRR-011 (test review, Pass)
+- Classification: Medium / High, confirmed. The round adds a frozen cross-version contract, a secret crossing a process boundary, and a base merge.
+
+### Review Scope
+
+- Read in full:
+  - server: `standalone-application-configuration.ts`, `index.ts`, `standalone-data-dir.ts`, and the comment change in the host;
+  - devkit: `engine-protocol.ts`, `autobyteus-engine-runner.ts`, `autobyteus-engine-controller.ts`, `commands/config.ts`, the new `commands/config-format.ts`, `package.json`;
+  - the DESIGN.md rule 9 text, the normative subsection in `docs/modules/applications.md`, and the README, author guide and TESTING.md lines;
+  - the AC-010 `update` case in the integration test;
+  - the names and key assertions of the new devkit tests: `application-config-engine`, `-export` and `-format`, plus the `--autobyteus`/`APP_ENV` changes in the command, terminal and lock-wait tests.
+- Merge: the combined diffs of the hand-resolved files (`cli.ts`, `start.ts`, the dev session, devkit `package.json`/README, `design-cases.md`). Each takes the base's `resolveAutoByteusInstallation`/`startEngineHost` with Round B's `resolveStandaloneApplicationTarget`, as SR-007's merge items say. `application-catalog-transition-service.ts` merged without a conflict hunk; its `kind` union now includes the base's `update`, and the clean-up after the `try` covers it.
+- Not rerun (`reusing-test-results.md`). The handoff records the merge rerun plan by the four groups (l.161-165):
+  - whole-tree checks: IMP-29;
+  - the resolved files' tests: IMP-30 and IMP-31;
+  - this ticket's tests whose code the base changed: IMP-31 and IMP-32;
+  - the incoming tests that reach this ticket's code: the base's devkit engine tests in IMP-30, server architecture in IMP-32.
+
+  The four meeting places are covered. IMP-29 to IMP-32 ran on `f9d039de28`'s content: devkit plain gate 99/99, `test:engine-config` 32/32, server unit and architecture 207/208 (the one failure is the base's FU-013), integration 18/18, E2E 15/15.
+- `git diff --name-only 76049d5fe1 HEAD | grep /dist/`: empty. The ticket commits no build output; the `dist/` files in the range belong to the base.
+
+### Upstream Behavior And Production-Path Basis Confirmation
+
+- Basis `Confirmed`; no new behavior.
+- **BEH-005 / REQ-008 (SR-007).** `config` resolves the project state once, then the target and the installation. `openConfigureEngine` spawns the runner with `--operation configure --server-root` and stdout to stderr. The runner loads the entry and sends `engine` with `canConfigure`. The controller announces on stderr and checks the minimum version. `config` refuses with the update line before any prompt when the engine cannot configure. Otherwise it reads the secret (hidden prompt or stdin) and calls `run(changes)` once. The runner checks the capability again and calls `configureStandaloneApplication`. The export:
+  - checks every action first (unknown → the value-free update-line refusal, nothing opened);
+  - validates the package;
+  - opens the data dir with the host's parts;
+  - reads or saves once;
+  - translates the internal view into the frozen result;
+  - closes.
+
+  Its errors are translated to value-free messages, or passed through when already value-free. The command prints only its own lines through `config-format.ts`. The secret's path matches SR-007: prompt or stdin → the IPC `run` message → the export → the vault. It never goes into argv, the environment, a log or an echo. The runner's header and the protocol comment state that requests are never logged.
+- **N-B6.** Only `configure` loads the entry before `engine`. `validate`, `start` and `dev` keep the base order, with the version check before the import (`main()` returns right after `engine` when `--operation` is not `configure`).
+- **AC-010 (SR-007 merge item).** The base's `update` kind is a package content replacement. The new integration case shows an update that drops A removes A's entry and secret row, keeps the value row, and leaves B alone.
+- **AR-B04.** The announcement goes to stderr for `configure` (`announce = console.error`).
+
+### Candidate Finding And Mechanism Gate (this round)
+
+| Candidate ID | Observation | Scenario / Contract | Evidence | Disposition | Reason |
+| --- | --- | --- | --- | --- | --- |
+| C-B16 | `readDeclaredFieldKind` reads `configurationFields[].kind` from the package's `application.json` with an ad-hoc JSON walk, while the devkit's validator reads the same declarations through the shared `parseApplicationConfigurationFields` (sdk-contracts) | Principle 11 | `config-format.ts` l.34-51; `validation/application-root-validator.ts` l.137 | Reject (suggestion) | The engine validates the package and the value in any case. A kind the walk gets wrong only changes how text is typed, and the engine's validator then answers with the field's message. No wrong outcome is reachable. Using the shared parser would be tidier, and the implementation may do so on its next touch of this file |
+| C-B17 | The refusal line is declared twice: `CANNOT_CONFIGURE` in the runner and `CANNOT_CONFIGURE_MESSAGE` in the controller | Principle 11 | runner l.67, controller l.68 | Reject (deviation, reason holds) | The runner stays plain ESM with Node built-ins only and runs inside another product's Node, so it imports no devkit runtime module; the comment says so. The engine test asserts the line from both paths |
+| C-B18 | For `configure`, the entry loads before the minimum-version check, so an installation below the minimum whose entry also fails to load reports the load failure, not the update line | N-B6, MP-B05 | runner `main()`; handoff assumption | Reject | ARCH-REV-006 accepted it (MP-B05 Unclear, no finding). Either message is value-free and tells the developer to act |
+| C-B19 | The host and the command share a database (and vault) only under the same `APP_ENV` (autobyteus-623) | REQ-008 | README l.75-77, author guide l.452, module doc l.265 | Reject | An operator runs both in one environment by default. A mismatch is a misconfiguration, now documented in all three places |
+| C-B20 | Package-validation errors pass through the export unchanged | SR-007 errors | export: validation runs outside the translating `try` | Reject | The design lists "the package check's own messages" among the value-free errors. They name paths and declarations, never configuration values |
+| C-B21 | A few comment lines were joined past the file's wrapping (runner header, controller header, DESIGN.md rule 9 line) | Readability | Diff | Reject (cosmetic) | No reader is misled. Noted under Naming and Local Readability |
+
+### Structural / Design Checks (delta)
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Task design health preserved | Pass | `config` reaches configuration the way `validate`/`start`/`dev` reach theirs (one controller, one runner). No server import in the devkit |
+| Matches approved supplements | Pass | The shapes, reader rule, engine rule, error list and examples match SR-008 and the normative subsection word for word |
+| Data-flow spine clarity | Pass | DS-B1 now runs devkit → controller → runner → export → service → store and vault, with one owner per hop |
+| Ownership boundaries | Pass | The engine controller is still the only owner that spawns or talks to engines. The export owns translation and value-free errors. `config-format.ts` owns the reader rule |
+| Off-spine concerns | Pass | Stdout hygiene sits at the controller (stdio and announcement); value-free errors sit at the export |
+| Capability reuse | Pass | Reuses `resolveAutoByteusInstallation`, `EngineProcess`, `resolveStandaloneApplicationTarget`, the data-dir parts and `HiddenLineEditor` |
+| Reusable owned structures | Pass — deviation recorded, reason holds | The frozen shapes are declared twice (server and devkit) by design: the devkit does not depend on the server (F-33), the normative text is one subsection, and `test:engine-config` proves agreement. See also C-B16 (suggestion) |
+| Shared-structure tightness | Pass | The frozen shapes hold only what `config` reads; open words; secret-ness carried by `secretState`; nothing of the manifest frozen |
+| Repeated coordination | Pass | `waitFor` is extracted once in `EngineProcess` and serves `handshake`, `perform` and `execute` |
+| Empty indirection | Pass | `openConfigureEngine` owns the two-phase lifecycle (capability before secret); `toResult`/`toInternalChanges` translate at a real boundary |
+| Separation of concerns | Pass | Formatting and typing move out of `config.ts` (191 → 114 effective lines) into `config-format.ts` |
+| Dependency direction | Pass | The devkit no longer depends on the server; the runner imports types only |
+| Visible dependencies | Pass | No new lookup. The existing vault/app-config lookups are used as the host uses them |
+| Authoritative boundary | Pass | `config` talks only to the controller; the export is the only entry to configuration from the devkit |
+| File placement | Pass | `commands/config-format.ts`; `engine/*`; the export stays in `standalone-application-host/` |
+| Interface clarity | Pass | One export, one input, one result; `ConfigureEngine` with `canConfigure`, `run` and `stop` |
+| Naming (Principle 15) | Pass | `configure` as the operation, `StandaloneConfiguration*` for the frozen shapes, distinct from the SDK's `ApplicationConfiguration*` |
+| No unjustified duplication | Pass | See the reusable-structures row, C-B16 and C-B17 |
+| Patch-on-patch control | Pass | The controller's message loop is replaced by `waitFor`, not patched |
+| Dead code removed | Pass | `openStandaloneApplicationConfiguration` and the `ApplicationConfigurationChangeError` export left `index.ts`; the export's `applicationId` member is removed; the server-module import and console redirect are gone from `config.ts` |
+| Test scenarios and assertions | Pass | Fake-engine tests cover the capability first, the refusal before the prompt, error passthrough, the version refusal, stdout/stderr separation, the secret only over IPC and the reader rule. The real-export tests cover every field kind and an unknown action writing nothing. The command, terminal and lock-wait tests run against the real engine |
+| Fixtures/helpers | Pass | `fake-autobyteus.mjs` extended, not copied |
+| No stale tests | Pass | The command test's `APP_ENV` is set once in `baseEnv`; the start helper takes the same environment |
+| API/E2E readiness | Pass | Two gates: the plain `test` without a server, and `test:engine-config` with a built server |
+
+### Source File Size Audit (delta)
+
+Effective non-empty lines on `f3dc779d18` → `f9d039de28`. All pass the `>500` and `>220`-delta checks.
+
+| File | Before | After |
+| --- | --- | --- |
+| devkit `commands/config.ts`; `commands/config-format.ts` (new) | 191; 0 | 114; 92 |
+| devkit `engine/autobyteus-engine-controller.ts`; `engine/autobyteus-engine-runner.ts`; `engine/engine-protocol.ts` | 265; 222; 29 | 333; 273; 69 |
+| server `standalone-application-configuration.ts`; `standalone-data-dir.ts`; `index.ts` | 106; 68; 22 | 235; 69; 22 |
+
+### Legacy / Persisted Data
+
+- Clean cut. The unreleased `openStandaloneApplicationConfiguration` export is removed with no alias, as SR-007 decided. The devkit has no server import left.
+- Persisted data `Not Affected`.
+
+### Docs-Impact Verdict
+
+Already done:
+- DESIGN.md rule 9;
+- the normative subsection, which includes "Typing a value" and the unknown-kind line;
+- the README and author guide, with `config` among the installation commands, the `APP_ENV` note and the Node requirement placed where it applies;
+- the TESTING.md devkit row.
+
+### Review Scorecard
+
+- Overall: 9.49 / 10 (simple average); every category ≥ 9.4.
+
+| Priority | Category | Score | Why / What would improve |
+| --- | --- | --- | --- |
+| 1 | Data-Flow Spine Inventory and Clarity | 9.5 | DS-B1 through the engine boundary, one owner per hop |
+| 2 | Ownership Clarity and Boundary Encapsulation | 9.5 | The controller is the only engine owner; the export owns translation and value-free errors |
+| 3 | API / Interface / Query / Command Clarity | 9.5 | Minimal frozen shapes with open words; a capability known before the secret |
+| 4 | Separation of Concerns and File Placement | 9.5 | The formatter and reader rule extracted |
+| 5 | Shared-Structure / Data-Model Tightness | 9.4 | Two declared copies of the frozen shapes, recorded and proven equal. C-B16: the ad-hoc manifest read could use the shared parser |
+| 6 | Naming Quality and Local Readability | 9.4 | Clear names; a few over-long joined comment lines (C-B21) |
+| 7 | API/E2E Readiness | 9.5 | Plain and engine-config gates; real-export tests; merge plan recorded |
+| 8 | Runtime Correctness And Behavioral Fidelity | 9.5 | The secret's path, value-free errors, refusal before the prompt, N-B6 order, the `update` kind |
+| 9 | No Backward-Compatibility / No Legacy Retention | 9.6 | The old export removed without an alias |
+| 10 | Cleanup Completeness | 9.5 | Server exports, the console redirect and the stale comments cleaned |
+
+### Findings
+
+None. Suggestions only, non-blocking: C-B16 (the shared parser for the kind) and C-B21 (comment wrapping).
+
+### Follow-ups
+
+- None added. FU-013 and FU-014 (failures that also occur on base) were recorded by the implementation and are the Solution Designer's to send.
+
+### Residual Risks
+
+- The frozen shapes are declared twice. Agreement is proven only where `test:engine-config` runs, against a built server folder. A released installation is checked by API/E2E.
+- For `configure`, the entry loads before the minimum-version check (MP-B05, accepted).
+- The host and the command must share `APP_ENV` (documented).
+
+### Latest Authoritative Result
+
+- Review Decision: `Pass` (CRR-012)
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass`; Material-Premise Gate: `Pass` (MP-B04 resolved, MP-B05 accepted)
+- Score Summary: 9.49 average; every category ≥ 9.4
+- Recommended Recipient: `/api_e2e_engineer`; `/implementation_engineer` gets the informational pass note
+
+---
 
 ## Implementation Review Round 6 (CRR-009)
 

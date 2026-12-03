@@ -17,6 +17,7 @@ The latest `code-review-report.md` (and, after a passed API/E2E run, `api-e2e-te
 | CRR-009 | `code-review-report.md` | Implementation Review, round 6 (IR-006 Local Fix) | Fail (CRR-008) | Pass | CR-007 (resolved) |
 | CRR-010 | `api-e2e-test-review-report.md` | Post-API/E2E Test-Code Review, round 2: Round B (API-REV-004) | Pass (CRR-003, Round A) | Fail (Local Fix, API/E2E) | TR-001, TR-002 |
 | CRR-011 | `api-e2e-test-review-report.md` | Post-API/E2E Test-Code Review, round 3: Round B (API-REV-005) | Fail (CRR-010) | Pass | TR-001, TR-002 (resolved) |
+| CRR-012 | `code-review-report.md` | Implementation Review, round 7: Round B IR-007 (SR-007/SR-008, base merge, FU-014) | Pass (CRR-009) | Pass | None |
 
 ## Revision Entries
 
@@ -347,3 +348,44 @@ None (Round A's CRR-003 had no findings).
 - Material score or classification changes: None (Medium / High).
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: the terminal was a Linux container pty only. FU-009, FU-010 and FU-011 are pre-existing and fail on base.
+
+### CRR-012 — Round 7: IR-007 (`config` through the devkit engine boundary, SR-007/SR-008; base merge; FU-014): Pass
+
+- Canonical review report updated: `code-review-report.md`, new top section "Implementation Review Round 7 (CRR-012)"
+- Review entry point and round: Implementation Review, round 7
+- Review scope: `Full Re-Audit`. It covers:
+  - `git diff f3dc779d18..f9d039de28` (24 files);
+  - the hand-resolved hunks of the merge `f3dc779d18`;
+  - the FU-014 addition `822638dd26`.
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` (IR-007, IMP-29…IMP-33); delivery DR-002 (Blocked, Design Impact) → SR-007/SR-008 → ARCH-REV-006 Pass
+- Relevant solution revision IDs: SR-007, SR-008 (and the FU-014 decision `58246e1729`)
+- Relevant architecture-review revision IDs: ARCH-REV-005, ARCH-REV-006
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: N/A for this round (API-REV-005 was the last)
+- Relevant delivery revision IDs: DR-002
+- Prior authoritative result: Pass (CRR-009 source; CRR-011 tests)
+- Current authoritative result: Pass
+- What changed in the review result and why: `config` now reaches configuration through the engine controller and runner, as `validate`/`start`/`dev` do.
+  - The new frozen export takes and returns its own minimal shapes, with open words, and translates to and from the internal SDK types.
+  - Errors are value-free.
+  - The capability is known before any secret prompt.
+  - The secret travels only in the IPC `run` message.
+  - The announcement and engine output go to stderr.
+  - N-B6 keeps the base order for the other operations.
+  - The merge resolutions follow SR-007's merge items, and the AC-010 `update` case was added.
+  - FU-014 declares the probe's devDependency.
+  - Six candidates were rejected (C-B16…C-B21). Two are suggestions: the shared parser for the kind, and comment wrapping.
+  - Nothing was rerun: the merge rerun plan covers all four groups, and IMP-29…IMP-33 ran on this code.
+- Supported product scenario / material-premise basis changes: none (MP-B04 resolved; MP-B05 accepted by ARCH-REV-006).
+
+#### Prior Finding Resolution
+
+None open before this round (CR-001…CR-007 resolved in earlier rounds).
+
+- New or remaining finding IDs: None
+- Material score or classification changes: average 9.49; Shared-Structure 9.4 and Readability 9.4 are the lowest; Medium / High unchanged.
+- Recommended recipient: `/api_e2e_engineer` (primary); `/implementation_engineer` (informational)
+- Remaining risks or uncertainty:
+  - Agreement of the two declared shape copies is proven only by `test:engine-config` against a built server folder; a released installation is API/E2E's.
+  - MP-B05 order is accepted.
+  - The host and the command must share `APP_ENV`.
