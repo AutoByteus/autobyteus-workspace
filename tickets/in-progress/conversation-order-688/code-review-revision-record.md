@@ -23,6 +23,7 @@
 | CRR-017 | [code-review-report.md](code-review-report.md) (§ Round 14) | Merge of origin/personal `f50a80e57e` (IR-013) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
 | CRR-018 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 4) | Post-API/E2E test review after API-REV-009 Pass from `/api_e2e_engineer` | Pass | Not Applicable (no durable test change) | none |
 | CRR-019 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 5) | Test review after API-REV-010 Pass (the base's browser probes) from `/api_e2e_engineer` | Pass | Pass | none |
+| CRR-020 | [code-review-report.md](code-review-report.md) (§ Round 15) | Merge of origin/personal `c91d5ce471` (IR-014) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
 
 ## Revision Entries
 
@@ -564,3 +565,29 @@ None open
 - New or remaining finding IDs: none
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: FU-005, FU-006 outside the ticket
+
+### CRR-020 — Review of the fourth base refresh (IR-014)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 15)
+- Review entry point and round: Implementation Review, round 15 (merge review)
+- Review scope: merge `2ee980e082` and dist `93c0f97868`: the union check, the semantic merge with autobyteus-695 in C-3's row step, conflicts 2-3 and IMP-29's four groups
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md) (IR-014), `evidence/IMP-29-merge-personal-c91d5ce471.log`
+- Relevant implementation revision IDs: IR-014
+- Prior authoritative result: Pass (CRR-017 source; CRR-019 tests)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - A provider-started turn starts no input row.
+  - A message joined to the runtime's own turn shows its row at its forward in that turn, as an appended input does.
+  - Both are within C-3 and covered by two order-gate cases.
+  - The resolved AGY suites and the rebuilt contract dist are correct. The changed specs pass (129).
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty:
+  - The live suites (`claude-self-turn-input`, the AGY pair) are for API/E2E.
+  - `origin/personal` has moved to `4a8c53c0f4`.

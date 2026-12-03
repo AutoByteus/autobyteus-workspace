@@ -17,11 +17,11 @@
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
 - Current Code Review Revision ID: `CRR-015`
-- Current Review Round: 14 (round 14: second base refresh, CRR-017; round 13: recheck of IR-012, CRR-015; round 12: F-API-10 classified, CRR-014; round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Review Round: 15 (round 15: fourth base refresh, CRR-020; round 14: second base refresh, CRR-017; round 13: recheck of IR-012, CRR-015; round 12: F-API-10 classified, CRR-014; round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 14
+- Latest Authoritative Round: 15
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -815,17 +815,66 @@ Everything else stands.
 
 **Result:** the merge is sound. No source finding. The score stands at 9.4 (round 13).
 
+## Round 15 — Review of the fourth base refresh (IR-014: merge of origin/personal `c91d5ce471`)
+
+- Trigger: `/implementation_engineer`, IR-014 (the delivery engineer's Local Fix). Merge `2ee980e082` (parents `7348dc081d`, `c91d5ce471`; merge base `f50a80e57e`); contract dist `93c0f97868`; documents `7542ae019b`; evidence `IMP-29-merge-personal-c91d5ce471.log`.
+- Scope: the union check, every non-union edit the merge made, conflict 1's product behavior with C-3's row step, and the four-group plan.
+
+**Union check** (mb `f50a80e57e`, ticket `7348dc081d`, base `c91d5ce471`, merge `2ee980e082`):
+- The ticket changed 817 files and the base 1,181. 31 files changed on both sides; 29 merge as an exact union.
+- The two that differ are `agy-background-task-live.e2e.test.ts` and `agent-run.test.ts`.
+- The merge also edits ticket-only files beyond a union. These are the semantic merge with autobyteus-695: the row step (`agent-run.ts`, `agent-run-input-row-event-transformer.ts`, `agent-run-input-row-ledger.ts`, `agent-run-input-rows.ts`) and test fixtures, whose `TURN_STARTED` now carries `origin: "input"`.
+
+**Conflict 1 (product behavior): 695's turn origin carried into C-3's row step.**
+- **695 on the base:**
+  - Every `TURN_STARTED` carries `origin: "input" | "provider"`, and every producer sets it: the Claude, Codex, AutoByteus, Antigravity and ACP converters.
+  - `resolveAgentRunTurnStartOrigin` throws on a missing origin, which 695's own lifecycle already requires.
+  - History `TURN_STARTED`s go only to the mapper, which does not read the origin, so the row step adds no new failure path.
+- **Behavior decided:**
+  - A turn the runtime started on its own starts no input: `rowForTurnStart(turnId, "provider")` returns null. Part B would otherwise have given the waiting message's row to the provider's turn, which is 695's defect again.
+  - A message that starts its own turn shows its row right after that turn's start (unchanged C-3).
+  - A message the runtime joins to its own open turn (695's Claude case) shows its row at its forward, in that turn, after that turn's earlier output. `forwardedRow(claim, turnId)` publishes it when `turnId` is one of the run's latest turn starts (`startedTurns`, the 16 latest).
+- **Why it is within C-3:**
+  - C-3 publishes a row "right after TURN_STARTED(T)" for the input that starts T, and "an input appended to the running turn … at its claim's forward". A provider's turn is started by no input; a joined message enters a turn already started, exactly like an appended input.
+  - The recorder writes the user trace from the row event (C-3), so a reload stores and shows the same order (A-1's invariant holds).
+  - No design change, as the implementer judged.
+- **The other orders still hold:**
+  - A `TURN_STARTED` before the forward finds the active claim and publishes; the forward then finds it published.
+  - A forward before its `TURN_STARTED` returns null, because that start is not yet among `startedTurns`, and the start then brings the row.
+  - Each row is published once (`published`).
+- **Specs:**
+  - the order gate's "a provider turn during the message's dispatch gets no row; the message's own turn shows it";
+  - "a message the runtime joins to the turn it started itself shows its row at its forward, in that turn".
+  Both fail with the row-step files at the ticket's versions.
+- `agent-run.ts` stays at 498 lines.
+
+**Conflicts 2 and 3:**
+- `agy-background-task-live`: 706's model source and form, with Part B's DEC-014 read and the AGY proof's stored-runtime assertions against `AGY_LIVE_MODEL`. The duplicate import is dropped.
+- `agy-native-image-app-chat`: Part B's `historyViewOfFrames` import and 706's header.
+
+Both are correct.
+
+**The contract dist** (`93c0f97868`): step 4b changed `tool-summary-argument-keys`' source comment without its dist (the ticket's own gap). The dist is rebuilt, comment only, and `check:contract-dist` passes.
+
+**The four groups (IMP-29):**
+1. Frozen install, both typechecks at their baselines, codegen, contract-dist, the builds, the case-ID spec, the harness 52/52, and a fresh-start build of `93c0f97868`.
+2. The resolved files: the order gates, and the AGY suites compile.
+3. Part B's tests on fixtures the base changed: the run-event fixtures now carry `origin: "input"` (ten own tests, the accepted-attachment fixture, the work-journal test, the writer gate's Claude events); 100 server unit and integration files.
+4. The base's incoming tests on code Part B changed: `claude-self-turn-input` (live, for API/E2E), the probes, and the phone cases.
+
+**Reviewer's run (load 19-24, `--maxWorkers=2`, `env -i`):** the order gates (input-row-order, -collaboration, -runtimes), `agent-run.test.ts`, the preface spec and the admission-state spec: 6 files, 129 tests pass. The live `claude-self-turn-input` was skipped on its gate.
+
+**Result:** the merge is sound. Conflict 1's behavior is correct and within C-3. No finding. The score stands at 9.4.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 14, the second base refresh)
+- Review Decision: `Pass` (round 15, the fourth base refresh)
 - Review Entry Point: `Implementation Review` (merge review)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
 - Score Summary: 9.4 / 10 (unchanged); every category ≥ 9.2
 - Failure Origin: N/A
 - Recommended Recipient: `/api_e2e_engineer`
-- Notes: API/E2E reruns, in its own worktree on `649ed9c482`, only what the resolutions touch:
-  - LRL-001;
-  - message-sender-upgrade's gate;
-  - the AGY delegated gate, now 701's (FU-004 context).
-  Everything else stands. A test review of any test change follows.
+- Notes:
+  - API/E2E runs, in its own worktree on `93c0f97868` (+ documents), the live suites the merge reaches: `claude-self-turn-input` (the decided behavior with a real Claude, on the test vault), `agy-background-task-live` and `agy-native-image-app-chat`.
+  - `origin/personal` has moved to `4a8c53c0f4`; that is delivery's to take.
