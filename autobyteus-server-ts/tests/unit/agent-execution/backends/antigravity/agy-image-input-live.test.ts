@@ -77,8 +77,10 @@ it.skipIf(process.env.AGY_LIVE !== "1")("lets the AGY agent open an attached ima
       await new Promise((resolve) => setTimeout(resolve, 500));
   } finally { agy.stop(); }
   const result = observed.find((event) => event.event === "result");
+  // view_file under either name: agy shows the model `read_file` for `view_file` since 1.5.15 (agy-native-tool-policy.ts,
+  // autobyteus-588; autobyteus-717).
   const viewFileSteps = observed.filter((event) => event.event === "step_update"
-    && event.step_update.tool_name === "view_file");
+    && (event.step_update.tool_name === "view_file" || event.step_update.tool_name === "read_file"));
   await fs.mkdir(evidenceDir, { recursive: true });
   await fs.writeFile(path.join(evidenceDir, "agy-image-input-live.json"), JSON.stringify({ base, text, observed }, null, 2));
   expect(JSON.stringify(result)).toContain('"status":"SUCCESS"');
