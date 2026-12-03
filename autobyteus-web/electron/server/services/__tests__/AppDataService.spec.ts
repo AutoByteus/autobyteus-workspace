@@ -172,11 +172,8 @@ describe('AppDataService', () => {
         expect.stringContaining(`AUTOBYTEUS_SERVER_HOST=${EMBEDDED_SERVER_BASE_URL}`),
         'utf8'
       )
-      expect(mockedFs.writeFileSync).toHaveBeenCalledWith(
-        path.join(expectedAppDataDir, '.env'),
-        expect.stringContaining(`DATABASE_URL=file:${path.join(expectedAppDataDir, 'db', 'production.db').replace(/\\/g, '/')}`),
-        'utf8'
-      )
+      // A new data folder's .env names no state location (autobyteus-623 REQ-010): the server derives them.
+      expect(String(mockedFs.writeFileSync.mock.calls[0]?.[1])).not.toMatch(/DATABASE_URL|DB_TYPE/)
     })
 
     it('generates app-data .env when bundled .env is missing', () => {
@@ -200,11 +197,8 @@ describe('AppDataService', () => {
         expect.stringContaining(`AUTOBYTEUS_SERVER_HOST=${EMBEDDED_SERVER_BASE_URL}`),
         'utf8'
       )
-      expect(mockedFs.writeFileSync).toHaveBeenCalledWith(
-        path.join(expectedAppDataDir, '.env'),
-        expect.stringContaining(`DATABASE_URL=file:${path.join(expectedAppDataDir, 'db', 'production.db').replace(/\\/g, '/')}`),
-        'utf8'
-      )
+      // A new data folder's .env names no state location (autobyteus-623 REQ-010): the server derives them.
+      expect(String(mockedFs.writeFileSync.mock.calls[0]?.[1])).not.toMatch(/DATABASE_URL|DB_TYPE/)
     })
   })
 

@@ -26,7 +26,7 @@ import type { Client } from "@modelcontextprotocol/client";
 import {
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -92,7 +92,7 @@ const waitForGatewayTool = async (serverUrl: string, name: string, timeoutMs = 6
 
 describe("Remote MCP redirects and unsupported transports through the built server", () => {
   const suffix = `${process.pid}-${Date.now()}`;
-  const targets: Array<{ runtimeRoot: string; database: ReturnType<typeof resolveTestDatabaseLocation> }> = [];
+  const targets: Array<{ runtimeRoot: string; database: ReturnType<typeof testRuntimeDatabase> }> = [];
   const running = new Set<RunningTestServer>();
   const outputs: string[] = [];
   // B: the other origin, which accepts the credential (so any request that reaches it would succeed).
@@ -106,13 +106,13 @@ describe("Remote MCP redirects and unsupported transports through the built serv
   const newTarget = (label: string) => {
     const target = {
       runtimeRoot: path.join(testRuntimeRoot, `mcp-redirect-${label}-${suffix}`),
-      database: resolveTestDatabaseLocation(`file:./db/mcp-redirect-${label}-${suffix}.db`),
+      database: testRuntimeDatabase(path.join(testRuntimeRoot, `mcp-redirect-${label}-${suffix}`)),
     };
     targets.push(target);
     return target;
   };
-  const start = async (target: { runtimeRoot: string; database: ReturnType<typeof resolveTestDatabaseLocation> }) => {
-    const server = await startBuiltTestServer({ runtimeRoot: target.runtimeRoot, databaseUrlOverride: target.database.databaseUrl,
+  const start = async (target: { runtimeRoot: string; database: ReturnType<typeof testRuntimeDatabase> }) => {
+    const server = await startBuiltTestServer({ runtimeRoot: target.runtimeRoot,
       port: await reserveLoopbackPort() });
     running.add(server);
     return server;
@@ -135,7 +135,7 @@ describe("Remote MCP redirects and unsupported transports through the built serv
   afterAll(async () => {
     for (const server of running) if (server.child.exitCode === null) server.child.kill("SIGKILL");
     for (const each of [other, crossOrigin, moved, plain]) await each?.close();
-    for (const target of targets) await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    for (const target of targets) await removeOwnedTestRuntime(target.runtimeRoot);
   }, 60_000);
 
   it("refuses a cross-origin redirect, follows a same-origin one, and rejects a websocket import", async () => {

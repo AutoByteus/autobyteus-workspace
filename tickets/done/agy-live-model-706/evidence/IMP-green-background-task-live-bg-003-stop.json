@@ -1,0 +1,182 @@
+{
+  "case": "LIVE-BG-003",
+  "runId": "agy_background_live_ce4c6336_184e_48b4_b4fd_98e9_d7171cf694de46e986d7b574d2cb8454",
+  "port": 61750,
+  "model": "gemini-4-hydrogen-medium",
+  "daemonOwnerBeforeStop": {
+    "pid": 43400,
+    "ppid": 42650,
+    "pgid": 43400
+  },
+  "turn": [
+    {
+      "at_ms": 2,
+      "type": "AGENT_STREAM_SNAPSHOT",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 3,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 3,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 3,
+      "type": "AGENT_COMMAND_ACK",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 3,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 3,
+      "type": "TURN_STARTED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 3,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 3,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 6220,
+      "type": "TOKEN_USAGE_UPDATED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 6221,
+      "type": "TOOL_EXECUTION_STARTED",
+      "tool_name": "run_command",
+      "invocation_id": "agy-tool-6695c5db-78bd-4e34-9c62-7eefce4196f9-2",
+      "command": "python3 -m http.server 61750 --bind 127.0.0.1",
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 20310,
+      "type": "TURN_INTERRUPTED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 20310,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 20310,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 20417,
+      "type": "AGENT_COMMAND_ACK",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    }
+  ],
+  "ack": {
+    "command_type": "INTERRUPT_GENERATION",
+    "command_id": "interrupt-934510db-2793-43ac-914f-e8ae1ddb4a6a",
+    "target": {
+      "target_kind": "standalone_run",
+      "run_id": "agy_background_live_ce4c6336_184e_48b4_b4fd_98e9_d7171cf694de46e986d7b574d2cb8454"
+    },
+    "state": "accepted"
+  },
+  "daemonClosedAfterStopMs": 1,
+  "historyDaemonActivity": {
+    "kind": "tool",
+    "invocationId": "agy-tool-6695c5db-78bd-4e34-9c62-7eefce4196f9-2",
+    "toolName": "run_command",
+    "type": "tool_call",
+    "status": "interrupted",
+    "arguments": {
+      "CommandLine": "python3 -m http.server 61750 --bind 127.0.0.1",
+      "IsDaemon": true,
+      "WaitMsBeforeAsync": 500,
+      "toolSummary": "Start HTTP server daemon"
+    },
+    "logs": [],
+    "result": null,
+    "error": "Tool execution interrupted.",
+    "ts": 1796270703.016,
+    "detailLevel": "source_limited"
+  },
+  "result": "Pass"
+}

@@ -173,7 +173,6 @@ mkdir -p "$LOG_DIR"
 if [[ ! -f "$SERVER_DIR/.env" ]]; then
   cat > "$SERVER_DIR/.env" <<EOF
 AUTOBYTEUS_SERVER_HOST=http://$HOST:$PORT
-DB_TYPE=sqlite
 LOG_LEVEL=INFO
 EOF
   echo "Created default .env at $SERVER_DIR/.env"

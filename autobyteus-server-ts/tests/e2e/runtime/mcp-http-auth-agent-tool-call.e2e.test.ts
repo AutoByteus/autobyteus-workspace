@@ -32,6 +32,7 @@ import { installRuntimeMcpSecretResolver } from "../../../src/secret-management/
 import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { AUTH_PROBE_TOOL, startAuthRequiredMcpServer, type AuthRequiredMcpServer } from "../helpers/auth-required-mcp-server.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
@@ -78,6 +79,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 suite("Agents call tools of credential-protected remote MCP servers", () => {
   let dataDir = "";
+  let restoreSharedDatabase: (() => Promise<void>) | undefined;
   let app: FastifyInstance | null = null;
   let url: URL;
   let hdr: AuthRequiredMcpServer;
@@ -123,6 +125,10 @@ suite("Agents call tools of credential-protected remote MCP servers", () => {
     dataDir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "mcp-http-auth-agent-e2e-")));
     await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(dataDir);
+    appConfigProvider.config.initialize();
+    // The server's database is its data folder's own (autobyteus-623), where the vault opens: a migrated copy, with
+    // Prisma bound to it before the server starts.
+    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
     hdr = await startAuthRequiredMcpServer({ requiredAuthorization: `Basic ${DUMMY}`, marker: "MARKER-HDR-7731" });
     tok = await startAuthRequiredMcpServer({ requiredAuthorization: `Bearer ${DUMMY}`, marker: "MARKER-TOK-7732" });
     const started = await startStudioE2eRuntimeServer();
@@ -163,6 +169,7 @@ suite("Agents call tools of credential-protected remote MCP servers", () => {
     await hdr?.close();
     await tok?.close();
     await resetSecretVaultRuntimeForTests();
+    await restoreSharedDatabase?.();
     delete process.env["AGY_FAKE_CASE"];
     if (dataDir) await fs.rm(dataDir, { recursive: true, force: true });
   }, 120_000);

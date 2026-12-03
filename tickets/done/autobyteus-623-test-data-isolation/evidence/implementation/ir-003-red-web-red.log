@@ -1,0 +1,409 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+ RUN  v3.2.7 /private/tmp/623-red3/base/autobyteus-web/electron
+
+Downloading Electron binary...
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts (19 tests | 19 failed) 10ms
+   × buildServerProcessEnv — inherit-caller (production) > matches the established production composition exactly 4ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — inherit-caller (production) > never sets generic PORT/SERVER_PORT: the server takes its port only from --port, and every agent runtime or tool shell this process spawns would otherwise inherit them (AC-001) 1ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — inherit-caller (production) > keeps the caller PATH when no login-shell PATH is available 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — inherit-caller (production) > passes no location of the server's state, own or inherited (autobyteus-623 REQ-010) 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — inherit-caller (production) > merges runtime override values last 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — inherit-caller (production) > marks the server as the desktop's own node; no inherited or override value changes it (AR-005) 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — isolated-baseline (e2e) > inherits only baseline caller variables plus Electron-owned values 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — isolated-baseline (e2e) > never sets generic PORT/SERVER_PORT either, for the same reason as the inherit-caller policy (AC-001) 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — isolated-baseline (e2e) > never passes production AutoByteus, database, provider or runtime settings 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — isolated-baseline (e2e) > forwards the test-vault selector so an isolated instance uses the test vault 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — isolated-baseline (e2e) > does not forward a blank test-vault selector 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — isolated-baseline (e2e) > falls back to the caller PATH when no login-shell PATH is available 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — isolated-baseline (e2e) > matches baseline names case-insensitively for Windows environments 1ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — isolated-baseline (e2e) > passes CLAUDE_CONFIG_DIR, so a launcher can point the Claude CLI at a scratch folder (autobyteus-623 REQ-006) 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — isolated-baseline (e2e) > passes the X display and its credential (DISPLAY, XAUTHORITY), which an X11 or XWayland window needs (autobyteus-623 CR-001) 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > lists the development renderer origin in AUTOBYTEUS_ALLOWED_ORIGINS 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > appends it after the caller value under inherit-caller 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > does not inherit the caller value under isolated-baseline 0ms
+     → The "path" argument must be of type string. Received undefined
+   × buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > adds nothing when packaged (no development renderer) and the caller lists none 0ms
+     → The "path" argument must be of type string. Received undefined
+ ❯ server/services/__tests__/AppDataService.spec.ts (13 tests | 2 failed) 12ms
+   ✓ AppDataService > constructor > should detect first run when directory does not exist 1ms
+   ✓ AppDataService > constructor > should detect first run when env file is missing 0ms
+   ✓ AppDataService > constructor > should detect non-first run when env file exists 0ms
+   ✓ AppDataService > initialize > should create app data directory and data dirs when missing 1ms
+   ✓ AppDataService > initialize > should not create directory when it already exists 0ms
+   ✓ AppDataService > initialize > should throw error when directory creation fails 0ms
+   ✓ AppDataService > validateEnvironment > should return empty array when all required files exist 0ms
+   ✓ AppDataService > validateEnvironment > should return error for missing server entrypoint 0ms
+   ✓ AppDataService > validateEnvironment > should return errors for multiple missing files 0ms
+   × AppDataService > initializeFirstRun > generates app-data .env even when bundled .env exists 4ms
+     → expected 'APP_ENV=production\nLOG_LEVEL=INFO\nD…' not to match /DATABASE_URL|DB_TYPE/
+   × AppDataService > initializeFirstRun > generates app-data .env when bundled .env is missing 1ms
+     → expected 'APP_ENV=production\nLOG_LEVEL=INFO\nD…' not to match /DATABASE_URL|DB_TYPE/
+   ✓ AppDataService > copyDirectory > should recursively copy files and directories 0ms
+   ✓ AppDataService > resetAppDataDir > retries on busy deletion 2ms
+ ❯ server/__tests__/platformServerEnvironment.spec.ts (4 tests | 2 failed) 18ms
+   ✓ platform server environment handoff > NAS-01 NAS-31 hands the node a fresh launch owner credential in its spawn environment only, a new one at each start 7ms
+   × platform server environment handoff > inherit-caller (production) preserves the caller environment before manager overrides 6ms
+     → DATABASE_URL: expected { TEST: 'true', VITEST: 'true', …(42) } to not have property "DATABASE_URL"
+   × platform server environment handoff > isolated-baseline (e2e) passes only baseline caller values plus Electron-owned values 3ms
+     → DATABASE_URL: expected { …(12) } to not have property "DATABASE_URL"
+   ✓ platform server environment handoff > passes the launch config development renderer origin to the node (autobyteus-416 D7) 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 23 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/platformServerEnvironment.spec.ts > platform server environment handoff > inherit-caller (production) preserves the caller environment before manager overrides
+AssertionError: DATABASE_URL: expected { TEST: 'true', VITEST: 'true', …(42) } to not have property "DATABASE_URL"
+
+- Expected: 
+undefined
+
++ Received: 
+"file:/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-env-test-K9AvEO/data/server-data/db/production.db"
+
+ ❯ server/__tests__/platformServerEnvironment.spec.ts:169:31
+    167|       expect(args).toEqual(expect.arrayContaining(['--data-dir', path.…
+    168|       for (const name of ['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_DATA_…
+    169|         expect(env, name).not.toHaveProperty(name)
+       |                               ^
+    170|       }
+    171|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/23]⎯
+
+ FAIL  server/__tests__/platformServerEnvironment.spec.ts > platform server environment handoff > isolated-baseline (e2e) passes only baseline caller values plus Electron-owned values
+AssertionError: DATABASE_URL: expected { …(12) } to not have property "DATABASE_URL"
+
+- Expected: 
+undefined
+
++ Received: 
+"file:/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-env-test-z9R7Bf/data/server-data/db/production.db"
+
+ ❯ server/__tests__/platformServerEnvironment.spec.ts:203:31
+    201|       expect(args).toEqual(expect.arrayContaining(['--data-dir', path.…
+    202|       for (const name of ['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_DATA_…
+    203|         expect(env, name).not.toHaveProperty(name)
+       |                               ^
+    204|       }
+    205|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > matches the established production composition exactly
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:64:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > never sets generic PORT/SERVER_PORT: the server takes its port only from --port, and every agent runtime or tool shell this process spawns would otherwise inherit them (AC-001)
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:74:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > keeps the caller PATH when no login-shell PATH is available
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:81:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > passes no location of the server's state, own or inherited (autobyteus-623 REQ-010)
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:87:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > merges runtime override values last
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:98:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > marks the server as the desktop's own node; no inherited or override value changes it (AR-005)
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:104:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > inherits only baseline caller variables plus Electron-owned values
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:116:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > never sets generic PORT/SERVER_PORT either, for the same reason as the inherit-caller policy (AC-001)
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:137:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > never passes production AutoByteus, database, provider or runtime settings
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:143:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > forwards the test-vault selector so an isolated instance uses the test vault
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:162:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > does not forward a blank test-vault selector
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:171:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > falls back to the caller PATH when no login-shell PATH is available
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:179:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > matches baseline names case-insensitively for Windows environments
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:187:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > passes CLAUDE_CONFIG_DIR, so a launcher can point the Claude CLI at a scratch folder (autobyteus-623 REQ-006)
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:199:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > passes the X display and its credential (DISPLAY, XAUTHORITY), which an X11 or XWayland window needs (autobyteus-623 CR-001)
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:208:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > lists the development renderer origin in AUTOBYTEUS_ALLOWED_ORIGINS
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:221:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > appends it after the caller value under inherit-caller
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:226:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > does not inherit the caller value under isolated-baseline
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:235:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/23]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > adds nothing when packaged (no development renderer) and the caller lists none
+TypeError: The "path" argument must be of type string. Received undefined
+ ❯ buildServerProcessEnv server/serverRuntimeEnv.ts:143:42
+    141|     // (e.g. a Nuxt dev server) onto the backend's port instead of the…
+    142|     // Ensure Prisma uses runtime server-data DB path from process sta…
+    143|     DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'produ…
+       |                                          ^
+    144|     DB_TYPE: dbType,
+    145|     AUTOBYTEUS_DATA_DIR: appDataDir,
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:242:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/23]⎯
+
+ FAIL  server/services/__tests__/AppDataService.spec.ts > AppDataService > initializeFirstRun > generates app-data .env even when bundled .env exists
+AssertionError: expected 'APP_ENV=production\nLOG_LEVEL=INFO\nD…' not to match /DATABASE_URL|DB_TYPE/
+
+- Expected: 
+/DATABASE_URL|DB_TYPE/
+
++ Received: 
+"APP_ENV=production
+LOG_LEVEL=INFO
+DB_TYPE=sqlite
+DATABASE_URL=file:/test/user/data/server-data/db/production.db
+AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:29695
+"
+
+ ❯ server/services/__tests__/AppDataService.spec.ts:176:69
+    174|       )
+    175|       // A new data folder's .env names no state location (autobyteus-…
+    176|       expect(String(mockedFs.writeFileSync.mock.calls[0]?.[1])).not.to…
+       |                                                                     ^
+    177|     })
+    178| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/23]⎯
+
+ FAIL  server/services/__tests__/AppDataService.spec.ts > AppDataService > initializeFirstRun > generates app-data .env when bundled .env is missing
+AssertionError: expected 'APP_ENV=production\nLOG_LEVEL=INFO\nD…' not to match /DATABASE_URL|DB_TYPE/
+
+- Expected: 
+/DATABASE_URL|DB_TYPE/
+
++ Received: 
+"APP_ENV=production
+LOG_LEVEL=INFO
+DB_TYPE=sqlite
+DATABASE_URL=file:/test/user/data/server-data/db/production.db
+AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:29695
+"
+
+ ❯ server/services/__tests__/AppDataService.spec.ts:201:69
+    199|       )
+    200|       // A new data folder's .env names no state location (autobyteus-…
+    201|       expect(String(mockedFs.writeFileSync.mock.calls[0]?.[1])).not.to…
+       |                                                                     ^
+    202|     })
+    203|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/23]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  23 failed | 13 passed (36)
+   Start at  09:17:18
+   Duration  11.74s (transform 156ms, setup 0ms, collect 261ms, tests 41ms, environment 0ms, prepare 159ms)
+

@@ -1,0 +1,8 @@
+# API-17 (AC-006): section (a), real exit code without the node's credential
+# Command / steps: node <devkit>/dist/cli.js dev --host studio --studio-url http://127.0.0.1:18990   (cwd: starter project p17; no credential)
+# Commit: e994f45b01 (code 9214f64a94) (devkit from the packed tarballs of API-01, served by a local scoped registry)
+# Environment: Linux aarch64 root container; devkit on Node v22.23.5; node under test = the extracted released AutoByteus v1.5.15-beta.7 server (Electron Node 24.19.0) started by this test on port 18990, launch credential in a 0600 file (never printed); the production AutoByteus on port 8000 is not used
+# Date: 2026-12-02
+exit 1
+Studio GraphQL request failed with HTTP 401.
+(the node answers 401 to a request without the launch credential: curl check in API-17-studio-dev-against-running-node.log; Studio client source files are byte-identical to the base, 0 changed lines)

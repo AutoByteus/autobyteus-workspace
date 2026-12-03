@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn } from 'node:child_process'
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
@@ -109,12 +109,11 @@ async function main() {
   const args = parseArgs(process.argv.slice(2))
   const port = await reservePort()
   const dataDir = await mkdtemp(path.join(os.tmpdir(), 'autobyteus-packaged-server-'))
-  await mkdir(path.join(dataDir, 'db'), { recursive: true })
   const baseUrl = `http://127.0.0.1:${port}`
-  const databaseUrl = `file:${path.join(dataDir, 'db', 'production.db')}`
+  // Mirrors the desktop's data folder (AppDataService): the server derives its database, memory and logs from
+  // --data-dir (autobyteus-623); no location setting is written or passed.
   await writeFile(path.join(dataDir, '.env'), [
-    'DB_TYPE=sqlite',
-    `DATABASE_URL=${databaseUrl}`,
+    'APP_ENV=production',
     `AUTOBYTEUS_SERVER_HOST=${baseUrl}`,
     'LOG_LEVEL=INFO',
     '',
@@ -124,6 +123,10 @@ async function main() {
   delete childEnv.PRISMA_QUERY_ENGINE_LIBRARY
   delete childEnv.PRISMA_SCHEMA_ENGINE_BINARY
   delete childEnv.PRISMA_CLI_BINARY_TARGETS
+  // As the desktop does: an inherited former location setting does not reach the server.
+  for (const name of ['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_DATA_DIR', 'AUTOBYTEUS_MEMORY_DIR', 'AUTOBYTEUS_LOG_DIR']) {
+    delete childEnv[name]
+  }
 
   const child = spawn(args.runtimeExecutable, [
     path.join(args.serverRoot, 'dist', 'app.js'),
@@ -137,9 +140,6 @@ async function main() {
       ELECTRON_RUN_AS_NODE: '1',
       // Mirrors production: the server takes its port only from `--port` above; no
       // generic PORT/SERVER_PORT (see serverRuntimeEnv.ts).
-      DATABASE_URL: databaseUrl,
-      DB_TYPE: 'sqlite',
-      AUTOBYTEUS_DATA_DIR: dataDir,
       AUTOBYTEUS_SERVER_HOST: baseUrl,
     },
     stdio: ['ignore', 'pipe', 'pipe'],

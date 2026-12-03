@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -60,8 +61,7 @@ const exists = (target: string) => fs.lstat(target).then(() => true, () => false
 const environment = (): NodeJS.ProcessEnv => {
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"]
     .flatMap(key => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  return Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`,
-    AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
+  return Object.assign(env, { HOME: path.join(root, "home"),     AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
 };
 
 const setupRoot = async () => {
@@ -77,7 +77,7 @@ const setupRoot = async () => {
  */
 const writeRetiredBuiltInsRoot = async () => {
   await faithfulUpgradeLedger({
-    databaseFile: path.join(root, "db", "production.db"),
+    databaseFile: serverDatabasePath(root, "test"),
     firstStart: async () => {
       const fresh = await studio();
       const ids = (await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);

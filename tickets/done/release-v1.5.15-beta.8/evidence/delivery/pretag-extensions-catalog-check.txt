@@ -1,0 +1,11 @@
+catalog check 1-pre-tag: source ref ca6f2adb64c0f942bb6cdf5cc330b6c5f708e637, 2026-12-03T06:16:50Z
+built-in key equals the extensions repository catalog-public-key.pem
+catalog signature verifies with the built-in key (Ed25519); one-byte-longer negative rejected
+entry voice-input 1.0.0 57e0a541be18f3af12b0b18c177dfe98f29b63952dfed5dcef8903670a8caf8d
+entry private-network 1.0.0 4d30c2b6257636f04a55384c78fe0b85724cfba21eaf086ef381a4508dc4dd2b
+catalog sha256 c9dcaf977928168f89620f5dddbdd12e9a186625834fce6b2ab27a5007c7ba48
+PASS
+voice-input-1.0.0.tar.gz sha256:57e0a541be18f3af12b0b18c177dfe98f29b63952dfed5dcef8903670a8caf8d
+voice-input-1.0.0.tar.gz.sha256 sha256:a3dd1002e059bd788b2393bf239684e1e3e3cfc1c4eccc0327eaf9ffafde7d73
+private-network-1.0.0.tar.gz sha256:4d30c2b6257636f04a55384c78fe0b85724cfba21eaf086ef381a4508dc4dd2b
+private-network-1.0.0.tar.gz.sha256 sha256:8119c5e50d86c453f681217264682a2cbcba7120e3970df482d021d18eab7a60

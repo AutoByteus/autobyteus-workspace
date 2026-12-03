@@ -30,9 +30,8 @@ import {
   parseTrackedTestEnvironmentSource,
   readTrackedTestEnvironment,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
   serverRoot,
-  testDatabaseRoot,
+  testRuntimeDatabase,
   testRuntimeRoot,
   trackedTestEnvironmentPath,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
@@ -54,18 +53,15 @@ afterEach(async () => {
 });
 
 describe('one-database live E2E runtime and evidence boundary', () => {
-  it('keeps the tracked template exact, non-secret, and inside the ignored test DB root', () => {
+  it('keeps the tracked template exact and non-secret, with no database location (autobyteus-623)', () => {
     const first = readTrackedTestEnvironment();
     const second = readTrackedTestEnvironment();
     expect(first.bytes).toEqual(second.bytes);
     expect(first.values).toEqual({
       APP_ENV: 'test',
-      DB_TYPE: 'sqlite',
-      DATABASE_URL: 'file:./db/test.db',
       AUTOBYTEUS_SERVER_HOST: 'http://127.0.0.1:8000',
     });
-    expect(first.database.databasePath.startsWith(`${testDatabaseRoot}${path.sep}`)).toBe(true);
-    expect(first.database.rootKeyPath).toBe(`${first.database.databasePath}.secret.key`);
+    expect(first.bytes.toString('utf8')).not.toMatch(/DATABASE_URL|DB_TYPE/);
     expect(first.bytes.toString('utf8')).not.toMatch(
       /(?:API_KEY|TOKEN|PASSWORD|SECRET_VALUE|GEMINI_SETUP_MODE|VERTEX_AI_PROJECT)/,
     );
@@ -73,9 +69,11 @@ describe('one-database live E2E runtime and evidence boundary', () => {
   });
 
   it('matches one database target by normalized path rather than file URL spelling', () => {
-    const tracked = readTrackedTestEnvironment().database;
+    const tracked = testRuntimeDatabase(path.join(testRuntimeRoot, 'live-e2e-runtime'));
+    expect(tracked.databasePath).toBe(path.join(testRuntimeRoot, 'live-e2e-runtime', 'db', 'test.db'));
+    expect(tracked.rootKeyPath).toBe(`${tracked.databasePath}.secret.key`);
     const application = ApplicationDatabaseLocation.fromConfiguredFileUrl(
-      tracked.databaseUrl,
+      `file:${path.relative(serverRoot, tracked.databasePath)}`,
       serverRoot,
     );
 
@@ -200,50 +198,49 @@ describe('one-database live E2E runtime and evidence boundary', () => {
   it('accepts only the fixed launch schema and rejects unknown, duplicate, dynamic, or unsafe values', () => {
     const valid = [
       'APP_ENV=test',
-      'DB_TYPE=sqlite',
-      'DATABASE_URL=file:./db/test.db',
       'AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000',
       '',
     ].join('\n');
-    expect(parseTrackedTestEnvironmentSource(valid).DATABASE_URL).toBe('file:./db/test.db');
+    expect(parseTrackedTestEnvironmentSource(valid).APP_ENV).toBe('test');
     expect(() => parseTrackedTestEnvironmentSource(`${valid}OPENAI_API_KEY=x\n`))
       .toThrow('TEST_ENV_TEMPLATE_KEY_NOT_ALLOWED');
     expect(() => parseTrackedTestEnvironmentSource(`${valid}APP_ENV=test\n`))
       .toThrow('TEST_ENV_TEMPLATE_DUPLICATE_KEY');
-    expect(() => parseTrackedTestEnvironmentSource(valid.replace('file:./db/test.db', 'file:$DB')))
+    expect(() => parseTrackedTestEnvironmentSource(valid.replace('http://127.0.0.1:8000', '$HOST')))
       .toThrow('TEST_ENV_TEMPLATE_VALUE_INVALID');
+    // The former location settings are not template keys any more (autobyteus-623).
+    expect(() => parseTrackedTestEnvironmentSource(`${valid}DATABASE_URL=file:./db/test.db\n`))
+      .toThrow('TEST_ENV_TEMPLATE_KEY_NOT_ALLOWED');
     expect(() => parseTrackedTestEnvironmentSource(valid.replace('APP_ENV=test', 'APP_ENV=prod')))
       .toThrow('TEST_ENV_TEMPLATE_SCHEMA_INVALID');
-    expect(() => resolveTestDatabaseLocation('file:../production.db'))
-      .toThrow('TEST_DATABASE_PATH_UNSAFE');
   });
 
   it('materializes fixed keys into an ordinary runtime .env while preserving mutable Settings', async () => {
     const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const runtimeRoot = path.join(testRuntimeRoot, `materialize-${suffix}`);
-    const database = resolveTestDatabaseLocation(`file:./db/materialize-${suffix}.db`);
     fs.mkdirSync(runtimeRoot, { recursive: true });
     fs.writeFileSync(path.join(runtimeRoot, '.env'), [
       'GEMINI_SETUP_MODE=AI_STUDIO',
       'VERTEX_AI_PROJECT=synthetic-project',
       'DATABASE_URL=file:./db/stale.db',
+      'DB_TYPE=sqlite',
       'APP_ENV=stale',
       '',
     ].join('\n'));
-    cleanup.push(() => removeOwnedTestRuntime(runtimeRoot, database));
+    cleanup.push(() => removeOwnedTestRuntime(runtimeRoot));
 
     const before = readTrackedTestEnvironment().bytes;
     const result = materializeTestRuntime({
       runtimeRoot,
-      databaseUrlOverride: database.databaseUrl,
       serverUrlOverride: 'http://127.0.0.1:32123',
     });
     const runtimeSource = fs.readFileSync(result.runtimeEnvironmentPath, 'utf8');
     expect(runtimeSource).toContain('GEMINI_SETUP_MODE=AI_STUDIO');
     expect(runtimeSource).toContain('VERTEX_AI_PROJECT=synthetic-project');
-    expect(runtimeSource.match(/^DATABASE_URL=/gm)).toHaveLength(1);
+    // The runtime's database is its own folder's; the stale location lines are gone (autobyteus-623).
+    expect(runtimeSource).not.toMatch(/^(DATABASE_URL|DB_TYPE)=/m);
     expect(runtimeSource.match(/^APP_ENV=/gm)).toHaveLength(1);
-    expect(runtimeSource).toContain(`DATABASE_URL=${database.databaseUrl}`);
+    expect(result.database).toEqual(testRuntimeDatabase(runtimeRoot));
     expect(runtimeSource).toContain('AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:32123');
     expect(readTrackedTestEnvironment().bytes).toEqual(before);
   });

@@ -1,0 +1,17 @@
+# DEL-01 AC-001 and AC-003 (delivery's own run, 2026-12-02): the Creator's diffs applied to the base files, compared with the branch
+branch HEAD: 3a94899606; origin/personal: 45d6be03bea5; HEAD contains origin/personal: yes
+patching file '/tmp/del698/TESTING.applied.md'
+TESTING.md: identical to base + Creator's diff
+patching file '/tmp/del698/RELEASE.applied.md'
+RELEASE.md: identical to base + Creator's diff
+
+AC-003: git diff --stat origin/personal HEAD -- . ':!tickets'
+ RELEASE.md |   7 +--
+ TESTING.md | 148 ++++++++++++++++++++++++++++++++++++++++++++++++-------------
+ 2 files changed, 120 insertions(+), 35 deletions(-)
+
+commits touching which files:
+4bbf6386c6: TESTING.md 
+c99c12e510: RELEASE.md 
+
+RELEASE.md hunks: 1

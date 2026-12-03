@@ -1,0 +1,11 @@
+{
+  "runtime": "claude",
+  "delegatorRunId": "delegator_c7231017_986a1faf36544ef3aee8ed2fb07bd53c",
+  "copyRunId": "delegated_worker_c7231017_c3b1511633654c1cab9e8d341b1cd79f",
+  "copyRuntimeKind": "claude_agent_sdk",
+  "approvalTool": "Write",
+  "heldMs": 75024,
+  "statusesWhileWaiting": [],
+  "replyAfterApprovalMs": 1081,
+  "fileContent": "GATE_6043bb1f"
+}

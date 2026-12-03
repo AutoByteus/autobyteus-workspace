@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -85,7 +86,7 @@ suite("A late team history index v2: its follow-up restores the delegated team r
     // The install meets v2 late: its ledger row and its follow-up's are removed, as where v2 had not finished. The data is
     // this build's own (made through its APIs above), so only these two are pending; a faithful ledger (`migrationsFrom`)
     // would also mark every later migration as never run over data already in their shape (TESTING.md; autobyteus-546 A10).
-    const db = new DatabaseSync(path.join(root, "db", "production.db"));
+    const db = new DatabaseSync(serverDatabasePath(root, "test"));
     const recorded = (id: string) => db.prepare("SELECT status FROM app_data_migration_records WHERE migration_id = ?").get(id) as Rec | undefined;
     expect(recorded(V2), "v2 ran on the fresh install").toBeTruthy();
     expect(recorded(FOLLOW_UP), "its follow-up ran on the fresh install").toBeTruthy();

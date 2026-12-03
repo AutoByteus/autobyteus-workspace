@@ -1,0 +1,13 @@
+Updating autobyteus-web/package.json: 1.5.15-beta.7 -> 1.5.15-beta.8
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+[finalize/release-v1.5.15-beta.8 0aa999bdc2] chore(release): bump workspace release version to 1.5.15-beta.8
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+Release prepared locally (not pushed).
+release commit 0aa999bdc22d67a4b39fc4aad6f9db816091ebda parent ca6f2adb64c0f942bb6cdf5cc330b6c5f708e637
+object 0aa999bdc22d67a4b39fc4aad6f9db816091ebda
+type commit
+tag v1.5.15-beta.8
+tagger normy <normy@macbookpro.speedport.ip> 1796279888 +0100
+
+Release v1.5.15-beta.8

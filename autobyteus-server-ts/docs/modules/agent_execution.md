@@ -243,8 +243,14 @@ The local AgentRun ID is never a Codex/Claude provider binding or placeholder.
 A restore whose saved session the runtime reports as not existing throws
 `SavedRuntimeSessionMissingError` from the backend that knows the answer
 (autobyteus-599): Codex `no rollout found for thread id <id>` on `thread/resume`;
-Antigravity's `conversation "<id>" not found` warning when it opens another
-conversation (any other mismatch stays `AGY_CONVERSATION_ID_CONFLICT`); Grok's
+Antigravity's `conversation "<id>" not found`, in either shape the CLI answers it:
+agy 1.5.14 warns on stderr and opens another conversation (any other mismatch
+stays `AGY_CONVERSATION_ID_CONFLICT`); agy 1.5.22 refuses before `init` with a
+`result` ERROR naming the conversation and exits 1 (autobyteus-718). Any `result`
+before `init` fails the start as `AgyStartupRefusedError`
+(`AGY_STARTUP_REFUSED: <the CLI's reason>`, e.g. an unknown model or agent), and
+only a refusal of exactly the restored conversation is a missing session; any
+other event before `init` stays `AGY_STREAM_BEFORE_INIT`; Grok's
 `FS_NOT_FOUND` and DeepSeek Harness's `session is not resumable: <id>` through
 the ACP profile's `isMissingSession`; Claude through `verifyResumable`, which
 opens a restored session's process at activation and awaits the SDK's

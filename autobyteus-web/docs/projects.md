@@ -360,6 +360,10 @@ its left-panel row does:
 - Agent Team run host: the member opens in the Team view.
 - Agent Org run host: the existing Org inspect action for that execution.
 
+The hosting run is the root's `topRun` from the server: the top of the worker's
+delegation tree, and for a worker that an Org's unit delegated (an agent unit or a Team
+unit) the Org run itself, because the Org's view lists its units' rows (autobyteus-696).
+
 ### Temp tasks
 
 Tasks with no Project (made by a description-only `delegate_task`) appear under
@@ -412,16 +416,19 @@ This default does not change Agent Team or Agent Org root disclosure policies.
 
 ### Task summaries in the Workspaces tree
 
-Under Agent runs (`AgentRunTaskRows`) and Team runs
-(`WorkspaceTeamExecutionTree`), a delegated copy row that is a **Task worker**
+Under Agent runs (`AgentRunTaskRows`), Team runs
+(`WorkspaceTeamExecutionTree`) and Agent Org runs (`AgentOrgRunMemberTree`,
+autobyteus-704), a delegated copy row that is a **Task worker**
 (its Task's root) shows a second line under its name: its current Task's title
 (a Temp task's first description line; `TaskWorkerTaskSummary`, text from
 `taskWorkerTaskLabel`), gray, indigo when the row is selected or on hover. It
 shows no Task key; its tooltip and accessible name read "Show Task in Projects: <title>". Team members, sub-work copies and converted
-unowned runs keep one line. Agent Org rows are unchanged (not in scope). The
+unowned runs keep one line. An Org's own units keep one line too. The
 row's elbow and chevron align with the name line
-(`WorkspaceHierarchyBranches` `anchor="name-line"`). Summaries exist only where
-the Projects tab does (`isFeatureAvailableInRuntime('projects')`).
+(`WorkspaceHierarchyBranches` `anchor="name-line"`). Summaries show wherever these
+trees do, the phone included (autobyteus-277 DEC-010); locating a Task opens it in
+Projects, so it acts only where the Projects tab is
+(`isFeatureAvailableInRuntime('projects')`).
 
 - **Data** (`stores/taskWorkerTaskStore.ts`): the single client authority for
   "which Task is this worker on". `useTaskWorkerTasks` maps a host's listed rows
@@ -461,7 +468,8 @@ the Projects tab does (`isFeatureAvailableInRuntime('projects')`).
 - **Pages without a right panel** (for example Agents or Projects): with no
   shell registered, the host opens its run first, the way a run-row click does
   (Agent host: `selectAgentRun`, the run's own conversation; Team host:
-  `onOpenTeamRun`, which never collapses an already-selected team). The request
+  `onOpenTeamRun`, which never collapses an already-selected team; Org host: the
+  row's own inspect, `onInspectAgentOrgExecution`). The request
   waits for the opened route's shell and continues from the reveal.
 
 ### Left panel task rows (F-006)

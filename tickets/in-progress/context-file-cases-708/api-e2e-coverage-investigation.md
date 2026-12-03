@@ -1,0 +1,34 @@
+# API/E2E Coverage Investigation — autobyteus-708 Round 1 (context-file-cases-708)
+
+- Package: requirements-doc.md (Round 1: REQ-001…004, AC-001…005; Round 2 follows), design-spec.md (SR-001…003),
+  implementation-handoff.md (IR-001, commit `91019ace0d`, on the Round 2 design `51b294c049`; base `b8dc529f70`).
+- Classification: Round 1 is Small–Medium / Low, direct route. Two server E2E test files change; no product source.
+- Testing guideline: `TESTING.md`. No source changed, so no whole suite applies. The cheap gates (the server typecheck, as
+  the test files are typechecked) and the guards ("anything") do.
+- **Validated tree:** my own checkout of `91019ace0d` under `/tmp/api708`.
+
+## What Round 1 must prove
+
+- Case 1 green on the current model (AC-002), with its assertions kept.
+- Case 2 left red: the accepted product defect (an interrupted `20260926` followed by `20261111` within its lease leaves old
+  `/members/%2Fworker/` locators). Its fix is Round 2 (REQ-R2-1/2). So AC-001 is `Next Round`, waiting for Round 2's
+  runner change and repair.
+- The token-usage E2E without `DB_TYPE`/`DATABASE_URL` (AC-003).
+- The red ranges (AC-004).
+
+## Reuse decisions
+
+| Check | Decision | Why |
+| --- | --- | --- |
+| IMP-02 (the bisect points `p437` green, `m469a` red for case 1) | Reused | the commits do not change; each point was built from its own worktree |
+| IMP-04 (case 2 staged in the released shape: the crash fires, the defect shows) | Reused, and seen again in API-001 | — |
+| IMP-08/09 (the whole file; case 1 twice alone) | Rerun once (API-001) | own checkout |
+
+## Plan
+
+| Case | Proves | How |
+| --- | --- | --- |
+| API-001 | AC-002; case 2's documented state | the gated file, `RUN_CONTEXT_FILE_PROCESS_E2E=1`, after the server build |
+| API-002 | AC-003 | the token-usage file; the file's remaining database references |
+| API-003 | gates | the server typecheck; the web guards |
+| API-004 | AC-004 | Reused IMP-02 |

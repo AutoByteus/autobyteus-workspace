@@ -193,8 +193,7 @@ class TestNode {
 
   async start(): Promise<Session> {
     const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-    Object.assign(env, { HOME: path.join(this.root, "home"), DATABASE_URL: `file:${path.join(this.root, "db", "production.db")}`,
-      CODEX_APP_SERVER_COMMAND: CODEX_FAKE, CODEX_FAKE_STATE: this.codexState, CODEX_FAKE_LOG: this.codexLog, CODEX_FAKE_MODEL: CODEX_MODEL,
+    Object.assign(env, { HOME: path.join(this.root, "home"),       CODEX_APP_SERVER_COMMAND: CODEX_FAKE, CODEX_FAKE_STATE: this.codexState, CODEX_FAKE_LOG: this.codexLog, CODEX_FAKE_MODEL: CODEX_MODEL,
       CODEX_FAKE_RESET_AT: RESET_AT,
       // UL-08: every AGY turn fails ("Report runtime case: quota"); its usage read shows the extra model's group used up.
       ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "runtime_error", AGY_FAKE_EXTRA_MODELS: AGY_LIMITED_MODEL,

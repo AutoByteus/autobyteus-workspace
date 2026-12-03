@@ -8,6 +8,7 @@ import {
 import { getCanonicalBaseDataPath } from '../appDataPaths'
 import {
   getResolvedSafeE2EDataRootPath,
+  protectedProductionPaths,
   resolveExistingSafeE2EDataRoot,
   type ResolvedSafeE2EDataRoot,
 } from './e2eDataRootSafety'
@@ -56,6 +57,8 @@ export type ElectronLaunchProfile =
 type ResolveElectronLaunchProfileInput = {
   env: NodeJS.ProcessEnv
   protectedPaths: readonly string[]
+  /** The home from the OS account record: its production folders are protected too, whatever `HOME` is (autobyteus-623). */
+  accountHome: string
   productionBaseDataRoot?: string
 }
 
@@ -113,6 +116,7 @@ export function buildE2EElectronPathPlan(
 export function resolveElectronLaunchProfile({
   env,
   protectedPaths,
+  accountHome,
   productionBaseDataRoot = getCanonicalBaseDataPath(),
 }: ResolveElectronLaunchProfileInput): ElectronLaunchProfile {
   const selectorValue = env[ELECTRON_LAUNCH_PROFILE_ENV]
@@ -153,7 +157,7 @@ export function resolveElectronLaunchProfile({
   const testUpdateFeedUrl = parseTestUpdateFeedUrl(env[ELECTRON_TEST_UPDATE_FEED_URL_ENV])
   const safeDataRoot = resolveExistingSafeE2EDataRoot({
     selectedPath: rawRoot,
-    protectedPaths,
+    protectedPaths: [...protectedPaths, ...protectedProductionPaths(accountHome, process.platform)],
   })
   const paths = buildE2EElectronPathPlan(safeDataRoot)
   return Object.freeze({

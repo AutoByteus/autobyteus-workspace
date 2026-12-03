@@ -1,0 +1,18 @@
+# Check: IMP-25
+# Command: bash /tmp/ab45/mutation-m4.sh
+# Commit: 9214f64a94 (code commit 9214f64a945d254218b418899948de7d2f41c7eb)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-02T17:36:27Z
+# ----
+=== M4: the command's shutdown budget equals the controller's force-kill wait (the CR-001 defect), against the final CLI test
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+not ok 1 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+    Application process did not close within 15000ms.
+    +   code: 1,
+    -   code: 0,
+    code: 0
+    code: 1
+# pass 0
+# fail 1
+files still changed after restore: 0
+# exit=0

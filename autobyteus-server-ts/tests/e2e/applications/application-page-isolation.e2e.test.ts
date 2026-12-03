@@ -33,7 +33,7 @@ import {
   createSanitizedTestEnvironment,
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -43,7 +43,7 @@ import {
 } from "../../fixtures/application-configuration/build-package.mjs";
 
 type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
-type Database = ReturnType<typeof resolveTestDatabaseLocation>;
+type Database = ReturnType<typeof testRuntimeDatabase>;
 type Json = Record<string, any>;
 
 const SANDBOX_POLICY = "sandbox allow-scripts allow-forms allow-modals";
@@ -187,7 +187,6 @@ class Studio {
 const startStudio = async (runtime: { runtimeRoot: string; database: Database }, port?: number): Promise<Studio> => {
   const server = await startBuiltTestServer({
     runtimeRoot: runtime.runtimeRoot,
-    databaseUrlOverride: runtime.database.databaseUrl,
     port: port ?? await reserveLoopbackPort(),
     timeoutMs: 240_000, // a start on a shared host takes minutes under load, not seconds
     environment: createSanitizedTestEnvironment({
@@ -203,7 +202,7 @@ const startStudio = async (runtime: { runtimeRoot: string; database: Database },
 afterAll(async () => {
   writeReceipt();
   for (const server of servers) if (server.child.exitCode === null) server.child.kill("SIGKILL");
-  for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+  for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot);
   for (const folder of tempFolders) fs.rmSync(folder, { recursive: true, force: true });
 }, 60_000);
 
@@ -211,7 +210,7 @@ describe("application page isolation through the built Studio server", () => {
   const suffix = `${process.pid}-${Date.now()}-${randomBytes(3).toString("hex")}`;
   const runtime = {
     runtimeRoot: path.join(testRuntimeRoot, `app-page-${suffix}`),
-    database: resolveTestDatabaseLocation(`file:./db/app-page-${suffix}.db`),
+    database: testRuntimeDatabase(path.join(testRuntimeRoot, `app-page-${suffix}`)),
   };
   owned.push(runtime);
   let studio: Studio;

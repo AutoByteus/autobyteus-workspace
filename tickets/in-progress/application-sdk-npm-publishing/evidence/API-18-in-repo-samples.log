@@ -1,0 +1,54 @@
+# API-18 (AC-008; REQ-011, BEH-008): the in-repo samples (Brief Studio, Socratic Math Teacher) build and validate with the devkit rebuilt from HEAD
+# Command / steps: scripts/api18-samples.sh (kept as API-18-samples.script.sh): pnpm -C autobyteus-application-devkit build; pnpm -C applications/<app> build; pnpm -C applications/<app> validate (in-repo built server folder ../../autobyteus-server-ts)
+# Commit: e994f45b01 (code 9214f64a94); worktree application-sdk-npm-publishing, devkit dist rebuilt from this HEAD
+# Environment: Linux aarch64 root container; Node v22.23.5, pnpm 10.28.2 (the worktree's pinned toolchain); autobyteus-server-ts/dist present (built earlier in the worktree)
+# Date: 2026-12-02
+commit: e994f45b01; code commit 9214f64a94; devkit src vs HEAD: rebuilding dist from HEAD
+node v22.23.5, pnpm 10.28.2
+== contract constants unchanged vs the base: 0 changed files under sdk-contracts/src (0 = unchanged)
+== rebuild the devkit dist from HEAD
+> @autobyteus/application-devkit@0.1.0 build /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+exit 0
+
+=== applications/brief-studio: build (19:12:44)
+
+> @autobyteus-example/brief-studio-authoring@ build /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio
+> autobyteus-app pack
+
+Generated importable package at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/dist/importable-package
+Generated application root at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/dist/importable-package/applications/brief-studio
+build exit 0
+=== applications/brief-studio: validate against the in-repo built server folder (19:12:45)
+> @autobyteus-example/brief-studio-authoring@ validate /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio
+> autobyteus-app validate --package-root dist/importable-package --autobyteus ../../autobyteus-server-ts
+
+Using the AutoByteus server at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts
+AgentFactory (Singleton) initialized.
+(node:36161) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Package is valid: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/dist/importable-package
+validate exit 0
+
+=== applications/socratic-math-teacher: build (19:12:56)
+
+> @autobyteus-example/socratic-math-teacher-authoring@ build /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/socratic-math-teacher
+> autobyteus-app pack
+
+Generated importable package at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/socratic-math-teacher/dist/importable-package
+Generated application root at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/socratic-math-teacher/dist/importable-package/applications/socratic-math-teacher
+build exit 0
+=== applications/socratic-math-teacher: validate against the in-repo built server folder (19:12:56)
+> @autobyteus-example/socratic-math-teacher-authoring@ validate /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/socratic-math-teacher
+> autobyteus-app validate --package-root dist/importable-package --autobyteus ../../autobyteus-server-ts
+
+Using the AutoByteus server at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts
+AgentFactory (Singleton) initialized.
+(node:36355) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Package is valid: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/socratic-math-teacher/dist/importable-package
+validate exit 0
+
+leftover processes: engines=0 devkit=0
+script exit 0

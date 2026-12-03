@@ -1,0 +1,5 @@
+Phone bundle built at b30d982f43 (pnpm -C autobyteus-web build:mobile-web): does it include the changed AgentOrgRunMemberTree.vue?
+toggleAgentOrgTaskTeam: BISDBaLx.js DALA5kkP.js DPMjCs8v.js 
+locate-task: BISDBaLx.js 
+AgentOrgRunMember: BISDBaLx.js 
+=> yes (chunk BISDBaLx.js holds the Org member tree with the new locate-task event): the whole phone probe is due (TESTING.md whole-suites table, web row, API/E2E)

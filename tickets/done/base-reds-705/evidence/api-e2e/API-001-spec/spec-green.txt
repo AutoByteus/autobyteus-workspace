@@ -1,0 +1,4 @@
+at 5f7b4203a9 (spec-red: environment-assignment-lines.ts at f63dbee98d, restored)
+start 20:58:24 { 48.34 55.53 62.76 }
+end 20:58:26 exit 0
+      Tests  17 passed (17)

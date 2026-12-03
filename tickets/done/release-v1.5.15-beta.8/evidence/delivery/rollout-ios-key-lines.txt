@@ -1,0 +1,60 @@
+Resolve iOS Release Metadata | Checkout workflow helper scripts | 2026-12-03T06:38:51.2679345Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Resolve iOS Release Metadata | Resolve release metadata | 2026-12-03T06:59:52.9788440Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Resolve iOS Release Metadata | Checkout release ref | 2026-12-03T06:59:53.0495602Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Resolve iOS Release Metadata | Check licensing consistency | 2026-12-03T06:59:56.3190399Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Resolve iOS Release Metadata | Resolve release commit SHA | 2026-12-03T06:59:57.1471594Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Resolve iOS Release Metadata | Summarize iOS release plan | 2026-12-03T06:59:57.1638940Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Build And Test iOS App | Checkout workspace | 2026-12-03T07:00:06.8015320Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Build And Test iOS App | Select Xcode 27 or newer | 2026-12-03T07:03:21.9582840Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Build And Test iOS App | Select Xcode 27 or newer | 2026-12-03T07:03:30.8078240Z Selected Xcode app: /Applications/Xcode_27.2.app
+Build And Test iOS App | Select Xcode 27 or newer | 2026-12-03T07:03:30.8083730Z Selected iPhoneOS SDK: 27.2
+Build And Test iOS App | Install XcodeGen | 2026-12-03T07:03:30.8242310Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Build And Test iOS App | Install XcodeGen | 2026-12-03T07:03:30.8242880Z   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+Build And Test iOS App | Select available iOS simulator | 2026-12-03T07:03:48.2875870Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Build And Test iOS App | Select available iOS simulator | 2026-12-03T07:03:48.2877590Z   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+Build And Test iOS App | Setup pnpm | 2026-12-03T07:03:53.1634640Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Build And Test iOS App | Setup pnpm | 2026-12-03T07:03:53.1635900Z   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+Build And Test iOS App | Setup Node | 2026-12-03T07:03:56.2356670Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Build And Test iOS App | Setup Node | 2026-12-03T07:03:56.2357100Z   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+Build And Test iOS App | Install workspace dependencies | 2026-12-03T07:03:58.0463620Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Build And Test iOS App | Install workspace dependencies | 2026-12-03T07:03:58.0463990Z   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+Build And Test iOS App | Check the app icon against the logo | 2026-12-03T07:04:45.4010030Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Build And Test iOS App | Check the app icon against the logo | 2026-12-03T07:04:45.4010500Z   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+Build And Test iOS App | Check the app icon against the logo | 2026-12-03T07:04:46.2221250Z [ios-icon] all 14 slots match the logo (on #1E3A8A).
+Build And Test iOS App | Build the bundled demo | 2026-12-03T07:04:46.2412630Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Build And Test iOS App | Build the bundled demo | 2026-12-03T07:04:46.2413090Z   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+Build And Test iOS App | Build the bundled demo | 2026-12-03T07:06:21.0645660Z The demo answers all 273 compiled operations (handled or listed as unreachable).
+Build And Test iOS App | Generate, build, and run implementation checks | 2026-12-03T07:06:21.3308760Z   IOS_XCODE_APP_PATH: /Applications/Xcode_27.2.app
+Build And Test iOS App | Generate, build, and run implementation checks | 2026-12-03T07:06:21.3309210Z   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+Build And Test iOS App | Generate, build, and run implementation checks | 2026-12-03T07:06:21.3311410Z   MARKETING_VERSION: 1.5.15
+Build And Test iOS App | Generate, build, and run implementation checks | 2026-12-03T07:06:21.3311720Z   CURRENT_PROJECT_VERSION: 370
+Archive And Upload To App Store Connect | Archive and export signed IPA | ** ARCHIVE SUCCEEDED **
+Archive And Upload To App Store Connect | Upload IPA to App Store Connect/TestFlight | Delivery UUID: 647bce89-dedd-42f6-8f4d-d551c9467755
+Archive And Upload To App Store Connect | Upload IPA to App Store Connect/TestFlight | UPLOAD SUCCEEDED with no errors
+Build And Test iOS App | Generate, build, and run implementation checks | 
+Build And Test iOS App | Generate, build, and run implementation checks |   CURRENT_PROJECT_VERSION: 370
+Build And Test iOS App | Generate, build, and run implementation checks | ** TEST SUCCEEDED **
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'All tests' passed at 2026-12-03 07:12:04.030.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'AuthorizedMediaLoaderReadAheadTests' passed at 2026-12-03 07:11:59.104.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'AuthorizedMediaLoaderTests' passed at 2026-12-03 07:11:59.127.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'AutoByteusMobileCoreTests.xctest' passed at 2026-12-03 07:12:04.018.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'AutoByteusMobileUITests' passed at 2026-12-03 07:22:36.882.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'AutoByteusMobileUITests.xctest' passed at 2026-12-03 07:28:31.054.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'CantReachReasonTests' passed at 2026-12-03 07:11:59.142.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'ConnectionInputResolverTests' passed at 2026-12-03 07:11:59.193.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'ConnectionValidatorTests' passed at 2026-12-03 07:11:59.209.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'DemoUITests' passed at 2026-12-03 07:28:31.042.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'MediaAudioSessionTests' passed at 2026-12-03 07:11:59.646.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'MediaKindTests' passed at 2026-12-03 07:11:59.675.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'MediaRangeCacheTests' passed at 2026-12-03 07:12:03.181.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'NativeNodeNameReadsTests' passed at 2026-12-03 07:12:03.246.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'NodeConnectionFlowTests' passed at 2026-12-03 07:12:03.608.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'NodeMediaHTTPTests' passed at 2026-12-03 07:12:03.695.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'NodeMediaPlayRequestTests' passed at 2026-12-03 07:12:03.720.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'NodeURLNormalizerTests' passed at 2026-12-03 07:12:03.739.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'PairingLinkParserTests' passed at 2026-12-03 07:12:03.762.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'PendingSharedInputStoreTests' passed at 2026-12-03 07:12:03.781.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'SavedNodeDisplayNamePlaceholderMigrationTests' passed at 2026-12-03 07:12:03.859.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'SavedNodeEntryKeysMigrationTests' passed at 2026-12-03 07:12:03.970.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'SavedNodeEntryNamesTests' passed at 2026-12-03 07:12:03.978.
+Build And Test iOS App | Generate, build, and run implementation checks | Test Suite 'SavedNodeStoreTests' passed at 2026-12-03 07:12:03.996.

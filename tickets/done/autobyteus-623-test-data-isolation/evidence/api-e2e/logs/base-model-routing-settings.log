@@ -1,0 +1,8 @@
+Fail MRP-01 Open from the Settings menu: every runtime row, limits and reset times, blocked models, the limits note, provider sub-rows; the same data as the node's answer; no polling (AC-010, REQ-009): Timed out waiting for rows
+Fail MRP-02 Check again: rows kept and the button busy while reading, then sign-in not checked, limits unknown, models unknown, a provider's limits unknown, and the checked announcement (AC-010, REQ-007 UI states): rows kept while reading
+Pass MRP-03 Narrow window (420 px): limits above models, nothing overflows
+Fail MRP-04 zh-CN: section texts, limits, models and providers in Chinese: Timed out waiting for rows
+Fail MRP-05 A remote node window shows that node: all CLIs signed out or missing and no key → AutoByteus without providers; rebinding back re-reads (AC-010 remote): Timed out waiting for rows
+Fail MRP-06 A node that can't be read: the load error with Check again: Timed out waiting for own rows again
+Pass MRP-07 No key, e-mail or account value in the page, its GraphQL responses, the nodes' output, logs or data files; providers asked only at their usage endpoints (REQ-008)
+Result: Fail (/tmp/623-api/ev-base/model-routing-settings/result.json)

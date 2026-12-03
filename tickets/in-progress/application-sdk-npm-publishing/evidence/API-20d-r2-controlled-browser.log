@@ -1,0 +1,20 @@
+# API-20d round 2 (AC-010, AC-005): the controlled browser of 'pnpm dev' via AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE, and what Ctrl-C leaves of it (2 runs)
+# Command / steps: scripts/api20d-controlled-browser.sh (kept as API-20d-controlled-browser.script.sh; the wrapper scripts/chromium-headless-wrapper.sh as API-20d-chromium-headless-wrapper.sh)
+# Commit: accb11f6c396d413d155f0841d03488063ccb610 (code commit 469f029b11); devkit and SDK packages are the tarballs packed by API-01 round 2, served by a local scoped registry whose publication time is "just now"
+# Environment: Linux aarch64 root container; Node v22.23.5, npm 10.9.9, pnpm 12.25.1 (the default of an empty corepack home) and 10.28.2; engine = extracted released AutoByteus v1.5.15-beta.7 (Electron Node 24.19.0); no DISPLAY, no Chrome or Edge (a headless Chromium wrapper stands in where the docs name AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE); the production AutoByteus (port 8000) is not used or contacted
+# Date: 2026-12-02
+=== run 1: pnpm dev with AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE (headless Chromium wrapper)
+devkit command pid 43763; its descendants: 16; chromium processes among them: 9 (pids: 44181 44199 44200 44223 44227 44270 44322 44345 44346)
+Standalone application ready: http://127.0.0.1:43124
+-- Ctrl-C (SIGINT to the command's group)
+group processes left: 0; engines left: 0
+the recorded chromium pids still alive right after the command ended: 44199 44200 44223 44227
+after waiting up to 10 s: alive: none (waited 0 s in total)
+=== run 2: pnpm dev with AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE (headless Chromium wrapper)
+devkit command pid 44589; its descendants: 16; chromium processes among them: 9 (pids: 44845 44865 44867 44889 44890 44915 44949 44958 44959)
+Standalone application ready: http://127.0.0.1:43124
+-- Ctrl-C (SIGINT to the command's group)
+group processes left: 0; engines left: 0
+the recorded chromium pids still alive right after the command ended: 44865 44867 44889 44890 44915 44949
+after waiting up to 10 s: alive: none (waited 1 s in total)
+script exit 0

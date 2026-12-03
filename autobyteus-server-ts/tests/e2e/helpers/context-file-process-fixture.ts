@@ -8,6 +8,13 @@ import { pathToFileURL } from "node:url";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 import WebSocket from "ws";
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
+
+/** The `APP_ENV` the fixture's server runs with (its data folder's `.env`), which names its database (autobyteus-623). */
+export const CONTEXT_FILE_FIXTURE_APP_ENV = "test";
+
+/** The database the fixture's server opens in `dataDir` (a copy of the root included): the server's own naming rule. */
+export const contextFileFixtureDatabasePath = (dataDir: string): string => serverDatabasePath(dataDir, CONTEXT_FILE_FIXTURE_APP_ENV);
 import { expect } from "vitest";
 import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
 import { builtServerLaunchEnvironment } from "./built-server-launch-credential.js";
@@ -56,7 +63,7 @@ export class ContextFileProcessFixture {
     });
     this.provider.listen(0, "127.0.0.1"); await once(this.provider, "listening");
     this.providerOrigin = `http://127.0.0.1:${(this.provider.address() as { port: number }).port}`;
-    await fs.writeFile(path.join(this.root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
+    await fs.writeFile(path.join(this.root, ".env"), `APP_ENV=${CONTEXT_FILE_FIXTURE_APP_ENV}\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n`);
     await options.seed?.(this.root);
     await this.start();
     await this.gql(`mutation($value:String!){updateServerSetting(key:"LMSTUDIO_HOSTS",value:$value)}`, { value: this.providerOrigin });
@@ -97,8 +104,8 @@ export class ContextFileProcessFixture {
   async start(options: { interruptAfterTraceCommit?: boolean } = {}) {
     await fs.access(path.resolve("dist/app.js")); // Caller must build current sources first.
     const env = { ...process.env };
-    env.DATABASE_URL = `file:${path.join(this.root, "db", "production.db")}`;
-    delete env.DATABASE_URL_TEST; delete env.AUTOBYTEUS_MEMORY_DIR; delete env.RUST_LOG; // Host logging override breaks Prisma schema-engine bootstrap.
+    // The server opens its data folder's own database (autobyteus-623); no location is passed.
+    delete env.DATABASE_URL; delete env.DATABASE_URL_TEST; delete env.AUTOBYTEUS_MEMORY_DIR; delete env.RUST_LOG; // Host logging override breaks Prisma schema-engine bootstrap.
     env.LMSTUDIO_HOSTS = this.providerOrigin;
     env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = ""; // Never discover unrelated user packages in durable fixtures.
     this.logs = "";
@@ -150,8 +157,8 @@ export class ContextFileProcessFixture {
         if (response.status !== 200) throw Error('Health failed: ' + response.status);
         console.log('STANDALONE_ADMITTED'); await host.close(); process.exit(0);
       } catch(error) { console.error(String(error)); process.exit(91); }`);
-    const env: NodeJS.ProcessEnv = { ...process.env, DATABASE_URL: `file:${path.join(this.root, "db", "production.db")}` };
-    delete env.AUTOBYTEUS_MEMORY_DIR; delete env.DATABASE_URL_TEST; delete env.RUST_LOG;
+    const env: NodeJS.ProcessEnv = { ...process.env };
+    delete env.AUTOBYTEUS_MEMORY_DIR; delete env.DATABASE_URL; delete env.DATABASE_URL_TEST; delete env.RUST_LOG;
     env.LMSTUDIO_HOSTS = this.providerOrigin;
     env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = ""; // Never discover unrelated user packages in durable fixtures.
     try { const result = await promisify(execFile)(process.execPath, [entry], { env, timeout: 45_000, maxBuffer: 4 * 1024 * 1024 }); return result.stdout + result.stderr; }

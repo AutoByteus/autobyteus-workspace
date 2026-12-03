@@ -121,20 +121,17 @@ try {
   assert(existsSync(path.join(serverDir, 'dist/app.js')), 'Build the server first: pnpm -C autobyteus-server-ts build');
   ownedRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'application-page-isolation-'));
   const dataRoot = path.join(ownedRoot, 'server-data');
-  const databasePath = path.join(dataRoot, 'db', 'probe.db');
-  await fs.mkdir(path.dirname(databasePath), { recursive: true });
   for (const folder of ['logs', 'memory', 'temp_workspace']) await fs.mkdir(path.join(dataRoot, folder), { recursive: true });
   const [backendPort, frontendPort] = await Promise.all([choosePort(), choosePort()]);
   const backendUrl = `http://127.0.0.1:${backendPort}`;
   const frontendUrl = `http://127.0.0.1:${frontendPort}`;
-  const databaseUrl = pathToFileURL(databasePath).href;
   const backendEnv = {
-    ...process.env, APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: databaseUrl, AUTOBYTEUS_SERVER_HOST: backendUrl,
-    AUTOBYTEUS_LOG_DIR: path.join(dataRoot, 'logs'), AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
-    AUTOBYTEUS_MEMORY_DIR: path.join(dataRoot, 'memory'), AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
+    ...process.env, APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl,
+    AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
+    AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
   };
   delete backendEnv.AUTOBYTEUS_TEST_VAULT;
-  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', 'DB_TYPE=sqlite', `DATABASE_URL=${databaseUrl}`, `AUTOBYTEUS_SERVER_HOST=${backendUrl}`].join('\n') + '\n');
+  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${backendUrl}`].join('\n') + '\n');
 
   const first = buildConfigurationProbePackage({ destination: path.join(ownedRoot, 'package-a') });
   const second = buildConfigurationProbePackage({ destination: path.join(ownedRoot, 'package-b'), applicationId: 'second-probe' });
@@ -146,7 +143,6 @@ try {
   await fs.writeFile(path.join(first.applicationRoot, 'ui', 'index.html'),
     '<!doctype html><html><head><meta charset="utf-8"><title>Probe</title></head><body><main id="app"></main><script type="module" src="./app.js"></script></body></html>\n');
 
-  await run('corepack', ['pnpm', '-C', serverDir, 'exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], root, backendEnv, path.join(outputDir, 'migrate.log'));
   backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot],
     serverDir, withNodeCredential(backendEnv), path.join(outputDir, 'backend.log'));
   await waitFor('backend health', async () => fetch(`${backendUrl}/rest/health`).then(r => r.ok).catch(() => false));

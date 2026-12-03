@@ -9,6 +9,7 @@ import { AgentRunContext, type RuntimeAgentRunContext } from "../../../domain/ag
 import { AgyAgentRunContext } from "./agy-agent-run-context.js";
 import { AgyAgentRunBackend } from "./agy-agent-run-backend.js";
 import { AgyStreamProcess } from "../stream/agy-stream-process.js";
+import { AgyStartupRefusedError } from "../stream/agy-startup-refused-error.js";
 import { createAgyRunCapsule, restoreAgyRunCapsule, type AgyRunCapsule } from "../capsule/agy-run-capsule.js";
 import { agyNativeToolsMissingFromRegistry } from "../capsule/agy-native-tool-policy.js";
 import {
@@ -35,6 +36,14 @@ import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js
 
 /** How long a restore whose conversation came back different waits for AGY's not-found warning on stderr. */
 const AGY_NOT_FOUND_WARNING_WAIT_MS = 1_000;
+
+/**
+ * agy 1.5.22 refuses a restore of a conversation it no longer has before `init` (a `result` ERROR naming it, then exit 1;
+ * autobyteus-718): for exactly the restored conversation that is a lost runtime session; any other failure stays as it is.
+ */
+const lostSessionOr = (error: unknown, expectedId: string | null): unknown =>
+  expectedId && error instanceof AgyStartupRefusedError && error.reason === `conversation "${expectedId}" not found`
+    ? new SavedRuntimeSessionMissingError(RuntimeKind.ANTIGRAVITY_CLI, expectedId, { cause: error }) : error;
 
 export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
   constructor(
@@ -115,9 +124,10 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
         workspacePath: capsule.manifest.workspacePath, model: config.llmModelIdentifier,
         conversationId: expectedId,
         // Without integration variables the process inherits the server's environment, as before.
-        ...(Object.keys(integrationVariables).length > 0 ? { env: { ...globalThis.process.env, ...integrationVariables } } : {}) });
+        ...(Object.keys(integrationVariables).length > 0 ? { env: { ...globalThis.process.env, ...integrationVariables } } : {}) })
+        .catch((error: unknown) => { throw lostSessionOr(error, expectedId); });
       if (expectedId && init.conversation_id !== expectedId) {
-        // A lost runtime session (autobyteus-599, PRB-004): AGY warns that this exact conversation is not found and opens a new
+        // A lost runtime session (autobyteus-599, PRB-004; agy 1.5.14, kept: no minimum agy version): AGY warns that this exact conversation is not found and opens a new
         // one. The preparation's release stops that process. Any other mismatch is still a conflict.
         if (await process.stderrShows(`conversation "${expectedId}" not found`, AGY_NOT_FOUND_WARNING_WAIT_MS))
           throw new SavedRuntimeSessionMissingError(RuntimeKind.ANTIGRAVITY_CLI, expectedId);

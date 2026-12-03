@@ -1,0 +1,23 @@
+{
+  "commit": "dc9df13941",
+  "result": "Fail",
+  "details": {
+    "kind": "org",
+    "record": {},
+    "out": {
+      "agent": {
+        "workspace: agent worker": "opened",
+        "workspace: team worker": "opened",
+        "projects: agent worker": "opened",
+        "projects: team worker": "opened"
+      },
+      "team": {
+        "workspace: agent worker": "opened",
+        "workspace: team worker": "opened",
+        "projects: agent worker": "opened",
+        "projects: team worker": "opened"
+      }
+    }
+  },
+  "error": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"right-side-projects-panel\"]').locator('[data-testid=\"project-task-row-project_task_a3ba0e2f-2e3d-4e7a-b91b-44b536f07a05\"] [data-testid^=\"project-task-root-\"][data-openable=\"true\"]').first() to be visible\n"
+}

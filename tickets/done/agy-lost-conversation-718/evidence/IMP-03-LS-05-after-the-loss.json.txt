@@ -1,0 +1,90 @@
+# IMP-03-LS-05-after-the-loss
+# What: what the chat received for the message after the loss (ERROR, command ack, status and turn frames), from IMP-03's run on the red-first build 849850edb1 (base behavior)
+# Source: LOST_SESSION_E2E_EVIDENCE_DIR=/tmp/t718/ev-IMP-03 of evidence/IMP-03-*.log (scripted CLI, no inference); runtime root shown as <RUNTIME_ROOT>
+# Date: 2026-12-03
+# ----
+{
+  "agy": "1.5.22",
+  "label": "worker after the loss",
+  "completed": false,
+  "failures": [
+    {
+      "code": "COLLABORATION_AGENT_ACTIVATION_FAILED",
+      "message": "AGY_STREAM_BEFORE_INIT",
+      "occurred_at": "2026-12-03T06:23:55.470Z",
+      "error_scope": "runtime",
+      "error_effect": "terminal",
+      "turn_id": null,
+      "change_sequence": 22,
+      "agent_run_id": "ls_team_member_1_5_22_a3fcb0_adbb82dcb9fa498eab41e45faac23210"
+    },
+    {
+      "code": "TEAM_SEND_MESSAGE_REJECTED",
+      "message": "AGY_STREAM_BEFORE_INIT",
+      "details": "AGENT_RUN_ACTIVATION_FAILED",
+      "occurred_at": "2026-12-03T06:23:55.473Z",
+      "error_scope": null,
+      "error_effect": null,
+      "turn_id": null,
+      "change_sequence": null,
+      "agent_run_id": "ls_team_member_1_5_22_a3fcb0_adbb82dcb9fa498eab41e45faac23210"
+    }
+  ],
+  "received": [
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "trigger": "member_command",
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 21,
+        "agent_run_id": "ls_team_member_1_5_22_a3fcb0_adbb82dcb9fa498eab41e45faac23210"
+      }
+    },
+    {
+      "type": "ERROR",
+      "payload": {
+        "code": "COLLABORATION_AGENT_ACTIVATION_FAILED",
+        "message": "AGY_STREAM_BEFORE_INIT",
+        "occurred_at": "2026-12-03T06:23:55.470Z",
+        "error_scope": "runtime",
+        "error_effect": "terminal",
+        "turn_id": null,
+        "change_sequence": 22,
+        "agent_run_id": "ls_team_member_1_5_22_a3fcb0_adbb82dcb9fa498eab41e45faac23210"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "error",
+        "background_tasks_running": 0,
+        "trigger": "member_command",
+        "tool_name": null,
+        "error_message": "AGY_STREAM_BEFORE_INIT",
+        "error_details": null,
+        "change_sequence": 23,
+        "agent_run_id": "ls_team_member_1_5_22_a3fcb0_adbb82dcb9fa498eab41e45faac23210"
+      }
+    },
+    {
+      "type": "ERROR",
+      "payload": {
+        "code": "TEAM_SEND_MESSAGE_REJECTED",
+        "message": "AGY_STREAM_BEFORE_INIT",
+        "details": "AGENT_RUN_ACTIVATION_FAILED",
+        "occurred_at": "2026-12-03T06:23:55.473Z",
+        "error_scope": null,
+        "error_effect": null,
+        "turn_id": null,
+        "change_sequence": null,
+        "agent_run_id": "ls_team_member_1_5_22_a3fcb0_adbb82dcb9fa498eab41e45faac23210"
+      }
+    }
+  ]
+}

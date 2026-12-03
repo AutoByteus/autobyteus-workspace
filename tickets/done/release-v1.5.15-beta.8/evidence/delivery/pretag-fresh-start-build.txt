@@ -1,0 +1,20 @@
+TESTING.md Fresh-start build, desktop macOS ARM64, fresh clone of ca6f2adb64 (git clone --no-local), env -i
+== clone 2026-12-03T06:24:59Z
+== pnpm install --frozen-lockfile 2026-12-03T06:26:38Z
+== build:electron:mac --arm64 2026-12-03T06:26:47Z
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 40.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 24.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+== Verify bundled Prisma 2026-12-03T06:32:23Z
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+Verify bundled Prisma: PASS
+== Verify packaged terminal runtime 2026-12-03T06:32:24Z
+[terminal-runtime] ok: node-pty spawn probe
+Verify packaged terminal runtime: PASS
+== FRESH-START PASS 2026-12-03T06:32:31Z

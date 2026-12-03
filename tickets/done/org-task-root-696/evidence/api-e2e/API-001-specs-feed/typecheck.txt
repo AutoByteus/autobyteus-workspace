@@ -1,0 +1,7 @@
+at e17fe407b7 (my checkout)
+start 12:49:49 { 59.54 58.22 58.52 }
+end 12:50:42 exit 0
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.6s
+[typecheck] server tests (tsconfig.tests.json): 969 errors, exit 2, 32.2s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS

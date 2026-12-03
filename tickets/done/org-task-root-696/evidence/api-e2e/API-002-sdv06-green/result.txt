@@ -1,0 +1,27 @@
+at e17fe407b7 (my checkout)
+start 13:59:35 { 33.24 26.17 33.12 }
+end 14:00:33 exit 0
+{
+ "result": "Pass",
+ "description": "CR-461-076 / SR-080: a worker opens from its Task's card for every delegator kind \u00d7 worker kind",
+ "details": {
+  "agent": {
+   "workspace: agent worker": "opened",
+   "workspace: team worker": "opened",
+   "projects: agent worker": "opened",
+   "projects: team worker": "opened"
+  },
+  "team": {
+   "workspace: agent worker": "opened",
+   "workspace: team worker": "opened",
+   "projects: agent worker": "opened",
+   "projects: team worker": "opened"
+  },
+  "org": {
+   "workspace: agent worker": "opened",
+   "workspace: team worker": "opened",
+   "projects: agent worker": "opened",
+   "projects: team worker": "opened"
+  }
+ }
+}

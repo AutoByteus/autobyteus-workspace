@@ -6,6 +6,8 @@ import { registerLocalFileProtocolScheme } from './local-file-protocol/register-
 import { assertEmbeddedServerListenerPortAvailable } from './launch-profile/e2eLaunchPreflight'
 import { resolveElectronLaunchProfile } from './launch-profile/electronLaunchProfile'
 import { applyElectronLaunchProfilePaths } from './launch-profile/electronLaunchProfilePaths'
+import { resolveAccountHome } from './launch-profile/e2eDataRootSafety'
+import { applyE2ESecretStoreIsolation } from './launch-profile/e2eSecretStoreIsolation'
 
 signalLinuxLaunchReady()
 registerLocalFileProtocolScheme()
@@ -31,7 +33,10 @@ async function bootstrap(): Promise<void> {
     const profile = resolveElectronLaunchProfile({
       env: process.env,
       protectedPaths: getProtectedProductionPaths(),
+      accountHome: resolveAccountHome(),
     })
+    // Before the app is ready (this runs before bootstrap's first await).
+    if (profile.name === 'e2e') applyE2ESecretStoreIsolation(app.commandLine, process.platform)
     applyElectronLaunchProfilePaths(app, profile)
     configureElectronLogger({
       baseDataPath: profile.baseDataRoot,

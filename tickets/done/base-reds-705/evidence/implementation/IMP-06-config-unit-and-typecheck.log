@@ -1,0 +1,7 @@
+# IMP-06 the config unit tests and a narrow typecheck (autobyteus-705), 2026-12-02, macOS Darwin 25.5, Node 22
+# cd autobyteus-server-ts && env -i PATH HOME=<temp> TMPDIR USER NO_COLOR=1 node_modules/.bin/vitest run --no-watch --maxWorkers=2 \
+#   tests/unit/config tests/unit/secret-management/legacy-source-non-authority.test.ts
+Test Files  9 passed (9)
+Tests  119 passed | 1 skipped (120)
+# tsc -p <tsconfig extending tsconfig.tests.json, files: tests/unit/config/environment-assignment-lines.test.ts>: exit 0, 0 errors
+# src/config/environment-assignment-lines.ts: compiled by the server build (prebuild + build, exit 0)

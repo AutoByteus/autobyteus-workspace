@@ -1,0 +1,119 @@
+# API-20 run 1 (superseded by the final run; kept as evidence of the first attempt: same pnpm install failure, my GET-before-ready slip, gh without authentication)
+# Command / steps: scripts/api20-docs-walkthrough.sh, first version
+# Commit: e994f45b01 (code 9214f64a94) (devkit and SDK packages from the tarballs of API-01, served by the local scoped registry)
+# Environment: Linux aarch64 root container; Node v22.23.5, npm 10.9.9, pnpm 12.25.1 (corepack default) and 10.28.2 (Part A2); engine = extracted released AutoByteus v1.5.15-beta.7 (Electron Node 24.19.0); import target = the test-owned beta.7 node on port 18990 (launch credential in a 0600 file, never printed); the production AutoByteus on port 8000 is not used
+# Date: 2026-12-02
+toolchain: node v22.23.5, npm 10.9.9, pnpm 12.25.1; registry for @autobyteus: http://127.0.0.1:18874; AUTOBYTEUS_INSTALLATION='' (unset)
+empty folder: 0 entries
+
+################ PART A: devkit README Quickstart (pnpm) ################
+$ pnpm dlx --package @autobyteus/application-devkit autobyteus-app create my-app --id my-app --name "My App"
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app
+Application id: my-app
+Done in 417ms using pnpm v12.25.1
+exit 0
+$ pnpm install
+Packages: +11 (90% reused)
+↓++++++++++
+Error: ERR_PNPM_IGNORED_BUILDS
+
+  × installing dependencies
+  ╰─▶ Ignored build scripts: esbuild@0.27.7
+  help: Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts.
+
+exit 1
+$ pnpm build   # doc: pack, no AutoByteus installation needed
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ autobyteus-app pack
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/dist/importable-package/applications/my-app
+exit 0
+$ pnpm validate   # doc: runs the engine check in your AutoByteus installation  (none given yet)
+$ autobyteus-app validate --package-root dist/importable-package
+No AutoByteus installation found. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage with --appimage-extract and pass the squashfs-root folder).
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1
+$ AUTOBYTEUS_INSTALLATION=<extracted AppImage squashfs-root> pnpm validate
+$ autobyteus-app validate --package-root dist/importable-package
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+AgentFactory (Singleton) initialized.
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/dist/importable-package
+exit 0
+$ pnpm validate --target package   # doc: only the devkit's checks, none needed
+$ autobyteus-app validate --package-root dist/importable-package --target package
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/dist/importable-package
+exit 0
+
+$ pnpm dev   # doc: standalone host in the installation's engine, prints the URL, opens the browser
+$ autobyteus-app dev
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+AgentFactory (Singleton) initialized.
+Platform detection: Windows=false
+App root directory: /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root/resources/server
+App data directory: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/dev/data
+Config file path: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/dev/data/.env
+Loading environment from: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/dev/data/.env
+-- URL printed: http://127.0.0.1:43124
+scripts/api20-docs-walkthrough.sh: line 33: /root/.autobyteus-e2e/ab45-api/final/walk/dev.html: No such file or directory
+grep: /root/.autobyteus-e2e/ab45-api/final/walk/dev.html: No such file or directory
+-- GET / -> 000  (body  bytes; has the application name: )
+-- Ctrl-C (SIGINT to the group)
+-- processes left in the group: 0; engines left: 0
+
+$ pnpm start   # doc: runs the existing build in the installation's engine
+$ autobyteus-app start
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+AgentFactory (Singleton) initialized.
+Platform detection: Windows=false
+App root directory: /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root/resources/server
+App data directory: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/standalone-data
+Config file path: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/standalone-data/.env
+Loading environment from: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/standalone-data/.env
+-- URL printed: http://127.0.0.1:43124
+scripts/api20-docs-walkthrough.sh: line 33: /root/.autobyteus-e2e/ab45-api/final/walk/start.html: No such file or directory
+grep: /root/.autobyteus-e2e/ab45-api/final/walk/start.html: No such file or directory
+-- GET / -> 000  (body  bytes; has the application name: )
+-- Ctrl-C (SIGINT to the group)
+-- processes left in the group: 0; engines left: 0
+
+################ PART B: CI recipe (npm) ################
+$ npx --package @autobyteus/application-devkit autobyteus-app create ci-app --id ci-app --name "CI App"
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/walk/b/ci-app
+Application id: ci-app
+added 11 packages in 2s
+$ npm ci
+
+added 11 packages in 718ms
+exit 0
+$ npm run build
+
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/walk/b/ci-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/walk/b/ci-app/dist/importable-package/applications/ci-app
+exit 0
+$ gh release download v1.5.15-beta.7 --repo AutoByteus/autobyteus-workspace --pattern '*linux-arm64*.AppImage'   # the doc's line with the arm64 pattern for this arm64 machine
+To get started with GitHub CLI, please run:  gh auth login
+Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+exit 4
+ls: cannot access '*.AppImage': No such file or directory
+$ chmod +x ./*.AppImage && ./*.AppImage --appimage-extract
+chmod: cannot access './*.AppImage': No such file or directory
+exit 1; squashfs-root present: no
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus squashfs-root
+--autobyteus '/root/.autobyteus-e2e/ab45-api/final/walk/b/ci-app/squashfs-root' does not exist. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage w
+exit 1
+(doc: 'Skip the last three lines to check only the devkit's rules') $ npx autobyteus-app validate --package-root dist/importable-package --target package
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/walk/b/ci-app/dist/importable-package
+exit 0
+sha256sum: './*.AppImage': No such file or directory
+release.json says: 
+
+################ PART C: Import into AutoByteus (the same public GraphQL call the Settings → Application Packages → Import Package dialog makes), test-owned node ################
+absolute path entered: /root/.autobyteus-e2e/ab45-api/final/walk/b/ci-app/dist/importable-package
+{"data":{"importApplicationPackage":[{"packageId":"application-local:%2Froot%2F.autobyteus-e2e%2Fab45-api%2Ffinal%2Fp17%2Fdist%2Fimportable-package"},{"packageId":"application-local:%2Froot%2F.autobyteus-e2e%2Fab45-api%2Ffinal%2Fwalk%2Fb%2Fci-app%2Fdist%2Fimportable-package"}]}}
+-- the node lists the package and the application:
+{"data":{"applicationPackages":[{"packageId":"application-local:%2Froot%2F.autobyteus-e2e%2Fab45-api%2Ffinal%2Fp17%2Fdist%2Fimportable-package"},{"packageId":"application-local:%2Froot%2F.autobyteus-e2e%2Fab45-api%2Ffinal%2Fwalk%2Fb%2Fci-app%2Fdist%2Fimportable-package"}],"listApplications":[{"id":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246726f6f742532462e6175746f6279746575732d653265253246616234352d61706925324666696e616c25324677616c6b2532466225324663692d61707025324664697374253246696d
+-- importing the source project root instead (doc: never import it):
+{"data":null,"errors":[{"message":"Application package must contain an 'applications' directory.","locations":[{"line":1,"column":51}],"path":["importApplicationPackage"]}]}
+
+leftover: engines=0 devkit=0
+script exit 0

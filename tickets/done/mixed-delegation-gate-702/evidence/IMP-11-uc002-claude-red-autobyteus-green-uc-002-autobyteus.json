@@ -1,0 +1,12 @@
+{
+  "runtime": "autobyteus",
+  "delegatorRunId": "delegator_4456d00f_0fc954f3c83f4c1d9a08f40bc24b806c",
+  "copyRunId": "delegated_worker_4456d00f_ab3bd5163c1145309395e6cddfc9dadf",
+  "copyRuntimeKind": "autobyteus",
+  "copyLaunchAutoExecuteTools": false,
+  "approvalTool": "search_tools",
+  "approvalArguments": "{\"query\":\"send_message_to\"}",
+  "heldMs": 75053,
+  "statusesWhileWaiting": [],
+  "replyAfterApprovalMs": 1149
+}

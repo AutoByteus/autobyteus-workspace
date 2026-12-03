@@ -1,0 +1,941 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 5155[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 [33m 900[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps required tool registration behind the single lifecycle readiness owner [33m 2380[2mms[22m[39m
+     [33m[2m✓[22m[39m guards the exact SR-011 host definition and public/general run authority [33m 963[2mms[22m[39m
+     [33m[2m✓[22m[39m guards the revised root-neutral Agent and flat-Team execution boundary [33m 302[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 7769[2mms[22m[39m
+     [33m[2m✓[22m[39m closes retired symbols and provider-specific construction below supported roots [33m 833[2mms[22m[39m
+     [33m[2m✓[22m[39m closes complete Agent manager and AgentRun construction to production roots [33m 2289[2mms[22m[39m
+     [33m[2m✓[22m[39m selects one host validator and propagates it to the two exact lifecycle roots [33m 1978[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps context translation provider-neutral and all path authority explicit [33m 1952[2mms[22m[39m
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mthrows if AUTOBYTEUS_SERVER_HOST is missing
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+Custom app data directory set to: /private/tmp/dlv707/h.gr5n/autobyteus-config-rRBTda
+Updated config file path to /private/tmp/dlv707/h.gr5n/autobyteus-config-rRBTda/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-rRBTda/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-rRBTda/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+
+[90mstderr[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mthrows if AUTOBYTEUS_SERVER_HOST is missing
+[22m[39mCRITICAL: The 'AUTOBYTEUS_SERVER_HOST' environment variable is not set. This variable is mandatory and must be provided by the environment that launches the server (e.g., Docker Compose, Electron app, or a developer's .env file) to ensure correct URL generation for clients. The server cannot start without it.
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2minitializes base URL and sqlite db path when sqlite DB config is selected
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+Custom app data directory set to: /private/tmp/dlv707/h.gr5n/autobyteus-config-D4Ynl6
+Updated config file path to /private/tmp/dlv707/h.gr5n/autobyteus-config-D4Ynl6/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-D4Ynl6/.env
+◇ injected env (3) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-D4Ynl6/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-D4Ynl6
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-D4Ynl6/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-D4Ynl6/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-D4Ynl6/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-D4Ynl6/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mignores an inherited DATABASE_URL: the database is the data folder's own, and the process value is left alone
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-xVOqf3
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-xVOqf3/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-xVOqf3/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-xVOqf3/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-xVOqf3
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-xVOqf3/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-xVOqf3/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-xVOqf3/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-xVOqf3/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mretires DATABASE_URL, DB_TYPE and AUTOBYTEUS_LOG_DIR lines from the data folder's .env (file only; other bytes unchanged)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-ze9gW3
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-ze9gW3/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-ze9gW3/.env
+◇ injected env (6) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-ze9gW3/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ze9gW3
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ze9gW3/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ze9gW3/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ze9gW3/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ze9gW3/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mnames the database by APP_ENV=development: development.db
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-uNxNWQ
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-uNxNWQ/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-uNxNWQ/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-uNxNWQ/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-uNxNWQ
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-uNxNWQ/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-uNxNWQ/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-uNxNWQ/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-uNxNWQ/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mnames the database by APP_ENV=test: test.db
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-tyC1x8
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-tyC1x8/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-tyC1x8/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-tyC1x8/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-tyC1x8
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-tyC1x8/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-tyC1x8/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-tyC1x8/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-tyC1x8/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mnames the database by APP_ENV=production: production.db
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-TVjH3M
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-TVjH3M/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-TVjH3M/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-TVjH3M/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-TVjH3M
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-TVjH3M/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-TVjH3M/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-TVjH3M/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-TVjH3M/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mnames the database by APP_ENV=staging: production.db
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-3eharo
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-3eharo/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-3eharo/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-3eharo/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-3eharo
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-3eharo/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-3eharo/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-3eharo/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-3eharo/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mpublishes the data folder's memory location, replacing an inherited AUTOBYTEUS_MEMORY_DIR
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-pnzDYr
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-pnzDYr/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-pnzDYr/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-pnzDYr/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-pnzDYr
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-pnzDYr/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-pnzDYr/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-pnzDYr/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-pnzDYr/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mrefuses to set the retired location setting DATABASE_URL
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-kp8ITx
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-kp8ITx/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-kp8ITx/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-kp8ITx/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-kp8ITx
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-kp8ITx/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-kp8ITx/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-kp8ITx/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-kp8ITx/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mrefuses to set the retired location setting DB_TYPE
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-HJGjwG
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-HJGjwG/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-HJGjwG/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-HJGjwG/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-HJGjwG
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-HJGjwG/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-HJGjwG/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-HJGjwG/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-HJGjwG/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mrefuses to set the retired location setting AUTOBYTEUS_LOG_DIR
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-yMqQ0c
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-yMqQ0c/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-yMqQ0c/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-yMqQ0c/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-yMqQ0c
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-yMqQ0c/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-yMqQ0c/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-yMqQ0c/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-yMqQ0c/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mthrows if getBaseUrl is called before initialize
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2msets custom app data dir when valid
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+Custom app data directory set to: /private/tmp/dlv707/h.gr5n/autobyteus-config-iB0RnD
+Updated config file path to /private/tmp/dlv707/h.gr5n/autobyteus-config-iB0RnD/.env
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2maccepts an initial app data dir in the constructor
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-A5QcRK
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mclears stale AUTOBYTEUS_MEMORY_DIR when switching to a custom app data dir
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+Custom app data directory set to: /private/tmp/dlv707/h.gr5n/autobyteus-config-Wizuuw
+Updated config file path to /private/tmp/dlv707/h.gr5n/autobyteus-config-Wizuuw/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-Wizuuw/.env
+◇ injected env (1) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-Wizuuw/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-Wizuuw
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-Wizuuw/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-Wizuuw/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-Wizuuw/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-Wizuuw/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mthrows when setting custom app data dir after initialize
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+Custom app data directory set to: /private/tmp/dlv707/h.gr5n/autobyteus-config-92jZtY
+Updated config file path to /private/tmp/dlv707/h.gr5n/autobyteus-config-92jZtY/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-92jZtY/.env
+◇ injected env (1) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-92jZtY/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-92jZtY
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-92jZtY/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-92jZtY/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-92jZtY/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-92jZtY/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mthrows when setting custom app data dir for non-existent path
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mreturns additional skills dirs that exist
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+
+[90mstderr[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mreturns additional skills dirs that exist
+[22m[39mSkill path does not exist or is not a directory: /nope
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mreturns additional agent package roots that are absolute and exist
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+
+[90mstderr[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mreturns additional agent package roots that are absolute and exist
+[22m[39mAgent package root path must be absolute and will be ignored: relative-source
+Agent package root path does not exist or is not a directory: /nope
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mreturns every registered agent package root, including missing ones, absolute and deduplicated
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+
+[90mstderr[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mreturns every registered agent package root, including missing ones, absolute and deduplicated
+[22m[39mAgent package root path must be absolute and will be ignored: relative-source
+Agent package root path must be absolute and will be ignored: relative-source
+Agent package root path does not exist or is not a directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-9a7ieH/moved-away
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mreturns additional application package roots that are absolute, existing, and deduplicated
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+
+[90mstderr[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mreturns additional application package roots that are absolute, existing, and deduplicated
+[22m[39mApplication package root path must be absolute and will be ignored: relative-root
+Application package root path does not exist or is not a directory: /nope
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mexposes md-centric agent/team path helpers
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+Custom app data directory set to: /private/tmp/dlv707/h.gr5n/autobyteus-config-ipQVPo
+Updated config file path to /private/tmp/dlv707/h.gr5n/autobyteus-config-ipQVPo/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-ipQVPo/.env
+◇ injected env (1) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-ipQVPo/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ipQVPo
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ipQVPo/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ipQVPo/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ipQVPo/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ipQVPo/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2msets and gets config values and updates the env file
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+Custom app data directory set to: /private/tmp/dlv707/h.gr5n/autobyteus-config-MDoX6p
+Updated config file path to /private/tmp/dlv707/h.gr5n/autobyteus-config-MDoX6p/.env
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mdiscards the exact retired stream-parser key while preserving unrelated settings
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-ycOFRN
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-ycOFRN/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-ycOFRN/.env
+◇ injected env (3) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-ycOFRN/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ycOFRN
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ycOFRN/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ycOFRN/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ycOFRN/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-ycOFRN/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mdiscards the removed Skill Improvement settings and leaves every other line byte-identical (F-7)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-Kbsjyq
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-Kbsjyq/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-Kbsjyq/.env
+◇ injected env (7) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-Kbsjyq/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-Kbsjyq
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-Kbsjyq/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-Kbsjyq/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-Kbsjyq/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-Kbsjyq/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mrejects the exact retired key through normal and durable writes
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-HVo744
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mkeeps the retired key inert in-session when its persisted file is read-only
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-es4TZV
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-es4TZV/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-es4TZV/.env
+◇ injected env (3) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-es4TZV/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Could not update config file /private/tmp/dlv707/h.gr5n/autobyteus-config-es4TZV/.env: Error: EACCES: permission denied, open '/private/tmp/dlv707/h.gr5n/autobyteus-config-es4TZV/.env'. Changes will only be valid for the current session.
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-es4TZV
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-es4TZV/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-es4TZV/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-es4TZV/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-es4TZV/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mdurably replaces the env file before publishing runtime state
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-COExS5
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-COExS5/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-COExS5/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-COExS5/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-COExS5
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-COExS5/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-COExS5/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-COExS5/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-COExS5/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mpreserves the exact env file mode under a restrictive process umask
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-EaEbWN
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-EaEbWN/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-EaEbWN/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-EaEbWN/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-EaEbWN
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-EaEbWN/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-EaEbWN/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-EaEbWN/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-EaEbWN/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mkeeps file and runtime state unchanged when durable replacement fails before commit
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-OENsze
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-OENsze/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-OENsze/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-OENsze/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-OENsze
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-OENsze/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-OENsze/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-OENsze/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-OENsze/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mrequires initialization and retains the sensitive-setting guard for durable writes
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/autobyteus-config-eBNaqh
+Config file path: /private/tmp/dlv707/h.gr5n/autobyteus-config-eBNaqh/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/autobyteus-config-eBNaqh/.env
+◇ injected env (1) from ../../../../../../private/tmp/dlv707/h.gr5n/autobyteus-config-eBNaqh/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-eBNaqh
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-eBNaqh/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-eBNaqh/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-eBNaqh/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/autobyteus-config-eBNaqh/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mcreates temp workspace directory under the app data dir by default
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+Custom app data directory set to: /private/tmp/dlv707/h.gr5n/autobyteus-config-iKZIJX
+Updated config file path to /private/tmp/dlv707/h.gr5n/autobyteus-config-iKZIJX/.env
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mresolves AUTOBYTEUS_TEMP_WORKSPACE_DIR relative to app data dir
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+Custom app data directory set to: /private/tmp/dlv707/h.gr5n/autobyteus-config-f759mD
+Updated config file path to /private/tmp/dlv707/h.gr5n/autobyteus-config-f759mD/.env
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mloadEnvironment returns false when .env is missing
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+Custom app data directory set to: /private/tmp/dlv707/h.gr5n/autobyteus-config-empty-QUc8P6
+Config file not found in new data directory: Error: Configuration file not found: /private/tmp/dlv707/h.gr5n/autobyteus-config-empty-QUc8P6/.env
+loadEnvironment() is deprecated. Use initialize() instead.
+
+[90mstderr[2m | tests/unit/config/app-config.test.ts[2m > [22m[2mAppConfig[2m > [22m[2mloadEnvironment returns false when .env is missing
+[22m[39mFailed to load environment: Error: Configuration file not found: /private/tmp/dlv707/h.gr5n/autobyteus-config-empty-QUc8P6/.env
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2msaved retired speech selection migration[2m > [22m[2mmigrates gemini-3.1-flash-tts-preview before runtime and preserves unrelated bytes and mode
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/speech-setting-uVwV7d
+Config file path: /private/tmp/dlv707/h.gr5n/speech-setting-uVwV7d/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/speech-setting-uVwV7d/.env
+◇ injected env (3) from ../../../../../../private/tmp/dlv707/h.gr5n/speech-setting-uVwV7d/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-uVwV7d
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-uVwV7d/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-uVwV7d/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-uVwV7d/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-uVwV7d/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2msaved retired speech selection migration[2m > [22m[2mmigrates gemini-2.5-flash-tts before runtime and preserves unrelated bytes and mode
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/speech-setting-pKCrH4
+Config file path: /private/tmp/dlv707/h.gr5n/speech-setting-pKCrH4/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/speech-setting-pKCrH4/.env
+◇ injected env (1) from ../../../../../../private/tmp/dlv707/h.gr5n/speech-setting-pKCrH4/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-pKCrH4
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-pKCrH4/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-pKCrH4/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-pKCrH4/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-pKCrH4/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2msaved retired speech selection migration[2m > [22m[2mmigrates gemini-2.5-pro-tts before runtime and preserves unrelated bytes and mode
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/speech-setting-yxlKLj
+Config file path: /private/tmp/dlv707/h.gr5n/speech-setting-yxlKLj/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/speech-setting-yxlKLj/.env
+◇ injected env (1) from ../../../../../../private/tmp/dlv707/h.gr5n/speech-setting-yxlKLj/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-yxlKLj
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-yxlKLj/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-yxlKLj/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-yxlKLj/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-yxlKLj/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2msaved retired speech selection migration[2m > [22m[2mdoes not rewrite non-retired selection undefined
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/speech-setting-wH3Yf0
+Config file path: /private/tmp/dlv707/h.gr5n/speech-setting-wH3Yf0/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/speech-setting-wH3Yf0/.env
+◇ injected env (0) from ../../../../../../private/tmp/dlv707/h.gr5n/speech-setting-wH3Yf0/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-wH3Yf0
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-wH3Yf0/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-wH3Yf0/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-wH3Yf0/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-wH3Yf0/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2msaved retired speech selection migration[2m > [22m[2mdoes not rewrite non-retired selection 
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/speech-setting-Cn7kPA
+Config file path: /private/tmp/dlv707/h.gr5n/speech-setting-Cn7kPA/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/speech-setting-Cn7kPA/.env
+◇ injected env (1) from ../../../../../../private/tmp/dlv707/h.gr5n/speech-setting-Cn7kPA/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-Cn7kPA
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-Cn7kPA/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-Cn7kPA/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-Cn7kPA/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-Cn7kPA/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2msaved retired speech selection migration[2m > [22m[2mdoes not rewrite non-retired selection gemini-3.8-flash-lite-tts
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/speech-setting-Pa2YTJ
+Config file path: /private/tmp/dlv707/h.gr5n/speech-setting-Pa2YTJ/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/speech-setting-Pa2YTJ/.env
+◇ injected env (1) from ../../../../../../private/tmp/dlv707/h.gr5n/speech-setting-Pa2YTJ/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-Pa2YTJ
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-Pa2YTJ/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-Pa2YTJ/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-Pa2YTJ/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-Pa2YTJ/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2msaved retired speech selection migration[2m > [22m[2mdoes not rewrite non-retired selection gpt-4o-mini-tts
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/speech-setting-wPpQvu
+Config file path: /private/tmp/dlv707/h.gr5n/speech-setting-wPpQvu/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/speech-setting-wPpQvu/.env
+◇ injected env (1) from ../../../../../../private/tmp/dlv707/h.gr5n/speech-setting-wPpQvu/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-wPpQvu
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-wPpQvu/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-wPpQvu/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-wPpQvu/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-wPpQvu/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2msaved retired speech selection migration[2m > [22m[2mdoes not rewrite non-retired selection unknown-model
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/speech-setting-G3IN99
+Config file path: /private/tmp/dlv707/h.gr5n/speech-setting-G3IN99/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/speech-setting-G3IN99/.env
+◇ injected env (1) from ../../../../../../private/tmp/dlv707/h.gr5n/speech-setting-G3IN99/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-G3IN99
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-G3IN99/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-G3IN99/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-G3IN99/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-G3IN99/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2msaved retired speech selection migration[2m > [22m[2mmigrates the file but preserves an inherited current override
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/speech-setting-a5FTN5
+Config file path: /private/tmp/dlv707/h.gr5n/speech-setting-a5FTN5/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/speech-setting-a5FTN5/.env
+◇ injected env (0) from ../../../../../../private/tmp/dlv707/h.gr5n/speech-setting-a5FTN5/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-a5FTN5
+DB DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-a5FTN5/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-a5FTN5/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-a5FTN5/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.gr5n/speech-setting-a5FTN5/memory
+============================================================
+
+[90mstdout[2m | tests/unit/config/app-config.test.ts[2m > [22m[2msaved retired speech selection migration[2m > [22m[2mrejects an inherited retired override without rewriting the file
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /private/tmp/dlv707/h.gr5n/speech-setting-FwrBI5
+Config file path: /private/tmp/dlv707/h.gr5n/speech-setting-FwrBI5/.env
+Loading environment from: /private/tmp/dlv707/h.gr5n/speech-setting-FwrBI5/.env
+◇ injected env (0) from ../../../../../../private/tmp/dlv707/h.gr5n/speech-setting-FwrBI5/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+
+ [32m✓[39m tests/unit/config/app-config.test.ts [2m([22m[2m45 tests[22m[2m)[22m[32m 181[2mms[22m[39m
+ [32m✓[39m tests/architecture/app-data-migration-boundaries.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1339[2mms[22m[39m
+     [33m[2m✓[22m[39m allows no import between production code and migration code, nor between migration folders [33m 710[2mms[22m[39m
+     [33m[2m✓[22m[39m reaches every frozen file from a migration folder [33m 622[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-agent-addressing-boundaries.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/architecture/node-access-boundaries.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 612[2mms[22m[39m
+     [33m[2m✓[22m[39m names every scenario of the contract's table (NAS-01…) in at least one test [33m 448[2mms[22m[39m
+ [32m✓[39m tests/architecture/e2e-node-credential-paths.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 81[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-tool-result-boundaries.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+[90mstdout[2m | tests/unit/config/prisma-import-lifecycle.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:62260) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/config/prisma-import-lifecycle.test.ts[2m > [22m[2mPrisma import lifecycle[2m > [22m[2muses the explicitly initialized repository_prisma lifecycle for default token repositories and stores
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+ [32m✓[39m tests/unit/config/prisma-import-lifecycle.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 550[2mms[22m[39m
+     [33m[2m✓[22m[39m uses the explicitly initialized repository_prisma lifecycle for default token repositories and stores [33m 545[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 90[2mms[22m[39m
+ [32m✓[39m tests/architecture/user-file-replies.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 73[2mms[22m[39m
+ [32m✓[39m tests/architecture/projects-boundaries.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/restore-by-member-message.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1434[2mms[22m[39m
+     [33m[2m✓[22m[39m an Org: resolves only after the acknowledgement of its own command, not when the run is active and live [33m 1023[2mms[22m[39m
+ [32m✓[39m tests/architecture/server-package-contents.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 8001[2mms[22m[39m
+ [32m✓[39m tests/architecture/tracked-imports.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 3369[2mms[22m[39m
+     [33m[2m✓[22m[39m finds no tracked code importing an untracked file in this repository [33m 3122[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/built-test-server-live-data.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/os-file-event-probe.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 425[2mms[22m[39m
+[90mstdout[2m | tests/architecture/web-generated-graphql-current.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:63447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/architecture/web-generated-graphql-current.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 7105[2mms[22m[39m
+     [33m[2m✓[22m[39m equals the web codegen output for the current server schema, and the check fails on a changed schema [33m 7003[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/process-liveness.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 352[2mms[22m[39m
+ [32m✓[39m tests/unit/config/retired-speech-model-selection.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 32[2mms[22m[39m
+[90mstdout[2m | tests/unit/config/received-file-size-limit-setting.test.ts[2m > [22m[2mreceived file size limit setting[2m > [22m[2maccepts 1 MiB
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/unit/config/received-file-size-limit-setting.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+[90mstdout[2m | tests/unit/config/streaming-content-flush-interval-setting.test.ts[2m > [22m[2mstreaming content flush interval setting[2m > [22m[2mfalls back for invalid runtime input undefined
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/unit/config/streaming-content-flush-interval-setting.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/config/application-database-location.test.ts [2m([22m[2m11 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 372[2mms[22m[39m
+     [33m[2m✓[22m[39m stops a fake that still runs, waits for its exit, then removes the root [33m 358[2mms[22m[39m
+ [32m✓[39m tests/unit/config/logging-config.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/architecture/person-profile-boundaries.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 351[2mms[22m[39m
+     [33m[2m✓[22m[39m is imported only by its GraphQL resolver [33m 350[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/probe-timeout-evidence.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/live-model-choice.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/architecture/runtime-labels-source-check.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1112[2mms[22m[39m
+     [33m[2m✓[22m[39m do not occur as string literals in current source outside the sealed migration area [33m 1111[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/released-build-gate.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+(node:64957) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/config/server-database-location.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m33 passed[39m[22m[90m (33)[39m
+[2m      Tests [22m [1m[32m211 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (212)[39m
+[2m   Start at [22m 23:20:13
+[2m   Duration [22m 66.40s[2m (transform 13.01s, setup 1.57s, import 22.54s, tests 38.55s, environment 2ms)[22m
+
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+real	1m7.897s
+user	0m50.977s
+sys	0m13.670s
+exit 0

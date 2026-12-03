@@ -1,0 +1,755 @@
+[
+  {
+    "type": "CONNECTED",
+    "payload": {
+      "agent_id": "agy_context_files_live_201debb9_cb6f_44ee_90cf_2_6f2ea37f134f4adfb1721dd54f9f7349",
+      "session_id": "c25592eb-07d5-4cc1-b893-7865992eeba8"
+    }
+  },
+  {
+    "type": "AGENT_STATUS",
+    "payload": {
+      "status": "idle",
+      "background_tasks_running": 0,
+      "recoverableBlock": null,
+      "agent_id": "agy_context_files_live_201debb9_cb6f_44ee_90cf_2_6f2ea37f134f4adfb1721dd54f9f7349"
+    }
+  },
+  {
+    "type": "AGENT_STREAM_SNAPSHOT",
+    "payload": {
+      "stored": {
+        "runId": "agy_context_files_live_201debb9_cb6f_44ee_90cf_2_6f2ea37f134f4adfb1721dd54f9f7349",
+        "conversation": [],
+        "activities": [],
+        "summary": null,
+        "lastActivityAt": null,
+        "hasEarlierActiveTraceEvents": false
+      },
+      "input_state": {
+        "run_instance_id": "b10858af-3b02-4b83-95d4-00c3e6a73566",
+        "revision": 1,
+        "entries": [],
+        "recoverableBlock": null
+      },
+      "turn_frames": [],
+      "base_sequence": 1,
+      "live_sequence_id": "c21a4846-9f3d-4d6b-8ce2-7b55e2070d67"
+    }
+  },
+  {
+    "type": "AGENT_STATUS",
+    "payload": {
+      "status": "initializing",
+      "background_tasks_running": 0,
+      "recoverableBlock": null,
+      "agent_id": "agy_context_files_live_201debb9_cb6f_44ee_90cf_2_6f2ea37f134f4adfb1721dd54f9f7349"
+    }
+  },
+  {
+    "type": "AGENT_INPUT_STATE",
+    "payload": {
+      "run_instance_id": "b10858af-3b02-4b83-95d4-00c3e6a73566",
+      "revision": 2,
+      "entries": [
+        {
+          "sequence": 1,
+          "message_id": "e2e-37625799-b3e7-4f8e-8c87-b4f57379f2f6",
+          "dedupe_key": "agent_run_input:e2e:e2e-37625799-b3e7-4f8e-8c87-b4f57379f2f6",
+          "turn_id": null,
+          "state": "queued",
+          "content": "What colour is this image? Answer in one word.",
+          "sender_type": "user",
+          "sender_peer_node": null,
+          "file_attachments": [
+            {
+              "uri": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-outside-iWszwu/pasted image.png",
+              "file_type": "image",
+              "file_name": "pasted image.png"
+            }
+          ],
+          "accepted_at": "2026-12-03T02:11:46.788Z"
+        }
+      ],
+      "recoverableBlock": null
+    }
+  },
+  {
+    "type": "AGENT_COMMAND_ACK",
+    "payload": {
+      "command_type": "SEND_MESSAGE",
+      "run_id": "agy_context_files_live_201debb9_cb6f_44ee_90cf_2_6f2ea37f134f4adfb1721dd54f9f7349",
+      "message_id": "e2e-37625799-b3e7-4f8e-8c87-b4f57379f2f6",
+      "dedupe_key": "agent_run_input:e2e:e2e-37625799-b3e7-4f8e-8c87-b4f57379f2f6",
+      "state": "accepted",
+      "accepted": true,
+      "duplicate": false,
+      "status": {
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "agy_context_files_live_201debb9_cb6f_44ee_90cf_2_6f2ea37f134f4adfb1721dd54f9f7349"
+      },
+      "occurred_at": "2026-12-03T02:11:46.789Z"
+    }
+  },
+  {
+    "type": "AGENT_STATUS",
+    "payload": {
+      "status": "running",
+      "background_tasks_running": 0,
+      "recoverableBlock": null,
+      "agent_id": "agy_context_files_live_201debb9_cb6f_44ee_90cf_2_6f2ea37f134f4adfb1721dd54f9f7349"
+    }
+  },
+  {
+    "type": "TURN_STARTED",
+    "payload": {
+      "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45"
+    }
+  },
+  {
+    "type": "AGENT_INPUT_STATE",
+    "payload": {
+      "run_instance_id": "b10858af-3b02-4b83-95d4-00c3e6a73566",
+      "revision": 3,
+      "entries": [
+        {
+          "sequence": 1,
+          "message_id": "e2e-37625799-b3e7-4f8e-8c87-b4f57379f2f6",
+          "dedupe_key": "agent_run_input:e2e:e2e-37625799-b3e7-4f8e-8c87-b4f57379f2f6",
+          "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45",
+          "state": "queued",
+          "content": "What colour is this image? Answer in one word.",
+          "sender_type": "user",
+          "sender_peer_node": null,
+          "file_attachments": [
+            {
+              "uri": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-outside-iWszwu/pasted image.png",
+              "file_type": "image",
+              "file_name": "pasted image.png"
+            }
+          ],
+          "accepted_at": "2026-12-03T02:11:46.788Z"
+        }
+      ],
+      "recoverableBlock": null
+    }
+  },
+  {
+    "type": "AGENT_INPUT_STATE",
+    "payload": {
+      "run_instance_id": "b10858af-3b02-4b83-95d4-00c3e6a73566",
+      "revision": 4,
+      "entries": [
+        {
+          "sequence": 1,
+          "message_id": "e2e-37625799-b3e7-4f8e-8c87-b4f57379f2f6",
+          "dedupe_key": "agent_run_input:e2e:e2e-37625799-b3e7-4f8e-8c87-b4f57379f2f6",
+          "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45",
+          "state": "forwarded",
+          "content": "What colour is this image? Answer in one word.",
+          "sender_type": "user",
+          "sender_peer_node": null,
+          "file_attachments": [
+            {
+              "uri": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-outside-iWszwu/pasted image.png",
+              "file_type": "image",
+              "file_name": "pasted image.png"
+            }
+          ],
+          "accepted_at": "2026-12-03T02:11:46.788Z"
+        }
+      ],
+      "recoverableBlock": null
+    }
+  },
+  {
+    "type": "TOKEN_USAGE_UPDATED",
+    "payload": {
+      "usage_event_id": "9cea0de1-38e7-4dea-93f3-a3c48ebcfd3d",
+      "idempotency_key": "agy_step:021763c8-e84b-4d4c-970c-eb32cb47f619:1",
+      "observed_at": "2026-12-03T02:11:48.507Z",
+      "run_id": "agy_context_files_live_201debb9_cb6f_44ee_90cf_2_6f2ea37f134f4adfb1721dd54f9f7349",
+      "root_team_run_id": null,
+      "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45",
+      "llm_call_id": null,
+      "call_sequence": 1,
+      "agent_definition_id": "agy-context-files-live-201debb9-cb6f-44ee-90cf-2d9ff55c36ad",
+      "workspace_id": "agent_ws_37a065bfff349268357f25d9e62d50a365cd862710fd02c6aef5f4c702c74cb2",
+      "task_id": null,
+      "team_name": null,
+      "agent_name": "agy-context-files-live-201debb9-cb6f-44ee-90cf-2d9ff55c36ad",
+      "run_summary": "What colour is this image? Answer in one word.",
+      "run_created_at": "2026-12-03T02:11:43.494Z",
+      "member_display_name": null,
+      "runtime_kind": "antigravity_cli",
+      "model_provider": "GEMINI",
+      "provider_name": "Antigravity CLI",
+      "model_identifier": "gemini-4-hydrogen-medium",
+      "model_value": "gemini-4-hydrogen-medium",
+      "selected_match_state": null,
+      "selected_model_value": null,
+      "selected_resolved_raw_model_id": null,
+      "claude_sdk_model_usage": [],
+      "claude_sdk_session_id": null,
+      "claude_sdk_query_kind": null,
+      "ingestion_kind": "agy_step",
+      "usage_scope": "per_call",
+      "reports_model_call": true,
+      "snapshot_series_key": null,
+      "previous_snapshot_event_id": null,
+      "input_token_semantic": "base_excludes_cache",
+      "reported_input_tokens": 6345,
+      "reported_output_tokens": 186,
+      "reported_total_tokens": 6531,
+      "accounting_input_tokens": 6345,
+      "accounting_output_tokens": 186,
+      "accounting_total_tokens": 6531,
+      "standard_input_tokens": 6345,
+      "cache_miss_input_tokens": 6345,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": null,
+      "cache_creation_5m_input_tokens": null,
+      "cache_creation_1h_input_tokens": null,
+      "cache_state": "zero_reported",
+      "reasoning_output_tokens": 108,
+      "billable_input_tokens": 6345,
+      "billable_output_tokens": 186,
+      "cost_basis": null,
+      "currency": null,
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "cached_input_read_price_per_million": null,
+      "cached_input_write_price_per_million": null,
+      "cached_input_write_5m_price_per_million": null,
+      "cached_input_write_1h_price_per_million": null,
+      "pricing_source": null,
+      "pricing_status": "missing",
+      "pricing_missing_reason": "model_not_found",
+      "pricing_snapshot_json": {
+        "pricing_policy_key": "autobyteus_model_catalog:GEMINI:gemini-4-hydrogen-medium",
+        "price_config_id": null,
+        "model_provider": "GEMINI",
+        "model_identifier": "gemini-4-hydrogen-medium",
+        "model_value": "gemini-4-hydrogen-medium",
+        "canonical_name": null,
+        "currency": null,
+        "input_price_per_million": null,
+        "output_price_per_million": null,
+        "cached_input_read_price_per_million": null,
+        "cached_input_write_price_per_million": null,
+        "cached_input_write_5m_price_per_million": null,
+        "cached_input_write_1h_price_per_million": null,
+        "input_price_tiers": [],
+        "pricing_status": "missing",
+        "trusted_dimensions": {
+          "input": false,
+          "output": false,
+          "cached_input_read": false,
+          "cached_input_write": false,
+          "cached_input_write_5m": false,
+          "cached_input_write_1h": false
+        },
+        "missing_reason": "model_not_found",
+        "source": null,
+        "effective_from": null,
+        "effective_to": null,
+        "version": null,
+        "pricing_schedule_id": null,
+        "pricing_schedule_period_id": null,
+        "pricing_schedule_effective_from": null,
+        "pricing_schedule_window_timezone": null,
+        "pricing_schedule_peak_days": null,
+        "pricing_schedule_peak_days_timezone": null
+      },
+      "pricing_policy_key": "autobyteus_model_catalog:GEMINI:gemini-4-hydrogen-medium",
+      "selected_pricing_tier_id": null,
+      "missing_price_dimensions": [
+        "model_not_found"
+      ],
+      "estimated_api_input_cost": null,
+      "estimated_api_standard_input_cost": null,
+      "estimated_api_cache_read_input_cost": null,
+      "estimated_api_cache_creation_input_cost": null,
+      "estimated_api_cache_creation_5m_input_cost": null,
+      "estimated_api_cache_creation_1h_input_cost": null,
+      "estimated_api_output_cost": null,
+      "estimated_api_reasoning_output_cost": null,
+      "estimated_api_total_cost": null,
+      "api_cost_status": "price_missing",
+      "meter_delta_input_tokens": 6345,
+      "meter_delta_output_tokens": 186,
+      "meter_delta_total_tokens": 6531,
+      "run_summary_after_event": {
+        "run_id": "agy_context_files_live_201debb9_cb6f_44ee_90cf_2_6f2ea37f134f4adfb1721dd54f9f7349",
+        "root_team_run_id": null,
+        "agent_definition_id": "agy-context-files-live-201debb9-cb6f-44ee-90cf-2d9ff55c36ad",
+        "workspace_id": "agent_ws_37a065bfff349268357f25d9e62d50a365cd862710fd02c6aef5f4c702c74cb2",
+        "gross_input_tokens": 6345,
+        "standard_input_tokens": 6345,
+        "cache_miss_input_tokens": 6345,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "cache_creation_5m_input_tokens": 0,
+        "cache_creation_1h_input_tokens": 0,
+        "output_tokens": 186,
+        "reasoning_output_tokens": 108,
+        "billable_output_tokens": 186,
+        "total_tokens": 6531,
+        "cache_read_input_token_rate": 0,
+        "standard_input_token_rate": 1,
+        "cache_creation_input_token_rate": 0,
+        "cache_state": "zero_reported",
+        "estimated_api_input_cost": null,
+        "estimated_api_standard_input_cost": null,
+        "estimated_api_cache_read_input_cost": null,
+        "estimated_api_cache_creation_input_cost": null,
+        "estimated_api_cache_creation_5m_input_cost": null,
+        "estimated_api_cache_creation_1h_input_cost": null,
+        "estimated_api_output_cost": null,
+        "estimated_api_reasoning_output_cost": null,
+        "estimated_api_total_cost": null,
+        "currency": null,
+        "api_cost_status": "price_missing",
+        "missing_price_dimensions": [
+          "model_not_found"
+        ],
+        "pricing_policy_key": "autobyteus_model_catalog:GEMINI:gemini-4-hydrogen-medium",
+        "selected_pricing_tier_id": null,
+        "unit_prices": {
+          "standard_input": {
+            "status": "missing",
+            "price_per_million": null
+          },
+          "cache_read_input": {
+            "status": "not_applicable",
+            "price_per_million": null
+          },
+          "cache_creation_input": {
+            "status": "not_applicable",
+            "price_per_million": null
+          },
+          "cache_creation_5m_input": {
+            "status": "not_applicable",
+            "price_per_million": null
+          },
+          "cache_creation_1h_input": {
+            "status": "not_applicable",
+            "price_per_million": null
+          },
+          "output": {
+            "status": "missing",
+            "price_per_million": null
+          },
+          "reasoning_output": {
+            "status": "missing",
+            "price_per_million": null
+          }
+        },
+        "usage_report_count": 1,
+        "revision": 1,
+        "updated_at": "2026-12-03T02:11:48.507Z",
+        "latest_prompt_tokens": 6345,
+        "effective_context_window_tokens": null,
+        "context_window_usage_percent": null,
+        "context_compaction_threshold_tokens": null,
+        "latest_model_provider": "GEMINI",
+        "latest_model_identifier": "gemini-4-hydrogen-medium",
+        "latest_runtime_kind": "antigravity_cli",
+        "latest_selected_raw_model_id": null,
+        "has_cache_write_rate_assumption": false
+      },
+      "latest_prompt_tokens": 6345,
+      "effective_context_window_tokens": null,
+      "context_window_usage_percent": null,
+      "context_compaction_threshold_tokens": null,
+      "output_throughput": {
+        "method": "end_to_end",
+        "output_tokens": 186,
+        "duration_ms": 1672
+      },
+      "raw_usage_json": {
+        "input_tokens": 6345,
+        "output_tokens": 186,
+        "thinking_tokens": 108,
+        "cache_read_tokens": 0,
+        "total_tokens": 6531
+      },
+      "raw_event_json": {
+        "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45",
+        "idempotency_key": "agy_step:021763c8-e84b-4d4c-970c-eb32cb47f619:1",
+        "call_sequence": 1,
+        "runtime_kind": "antigravity_cli",
+        "ingestion_kind": "agy_step",
+        "usage_scope": "per_call",
+        "reports_model_call": true,
+        "model_identifier": "gemini-4-hydrogen-medium",
+        "model_value": "gemini-4-hydrogen-medium",
+        "model_provider": "GEMINI",
+        "provider_name": "Antigravity CLI",
+        "reported_input_tokens": 6345,
+        "reported_output_tokens": 186,
+        "reported_total_tokens": 6531,
+        "input_token_semantic": "base_excludes_cache",
+        "cache_read_input_tokens": 0,
+        "cache_state": "zero_reported",
+        "reasoning_output_tokens": 108,
+        "latest_prompt_tokens": 6345,
+        "effective_context_window_tokens": null,
+        "context_window_usage_percent": null,
+        "context_compaction_threshold_tokens": null,
+        "output_throughput": {
+          "method": "end_to_end",
+          "output_tokens": 186,
+          "duration_ms": 1672
+        },
+        "raw_usage_json": {
+          "input_tokens": 6345,
+          "output_tokens": 186,
+          "thinking_tokens": 108,
+          "cache_read_tokens": 0,
+          "total_tokens": 6531
+        }
+      },
+      "quality_flags": []
+    }
+  },
+  {
+    "type": "TOOL_EXECUTION_STARTED",
+    "payload": {
+      "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45",
+      "invocation_id": "agy-tool-30767412-0bd8-47e9-b8d0-062c755e6d45-2",
+      "tool_name": "read_file",
+      "arguments": {
+        "Path": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-outside-iWszwu/pasted image.png"
+      },
+      "occurred_at": "2026-12-03T02:11:48.532Z"
+    }
+  },
+  {
+    "type": "TOOL_EXECUTION_SUCCEEDED",
+    "payload": {
+      "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45",
+      "invocation_id": "agy-tool-30767412-0bd8-47e9-b8d0-062c755e6d45-2",
+      "tool_name": "read_file",
+      "arguments": {
+        "Path": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-outside-iWszwu/pasted image.png"
+      },
+      "result": {
+        "provider_state": "DONE",
+        "output": "Created At: 2026-12-03T03:11:48+01:00\nCompleted At: 2026-12-03T03:11:48+01:00\nCreated At: 2026-12-03T03:11:48+01:00\nCompleted At: 2026-12-03T03:11:48+01:00\nShowing binary file of type image/png"
+      },
+      "provider_state": "DONE",
+      "occurred_at": "2026-12-03T02:11:48.559Z"
+    }
+  },
+  {
+    "type": "SEGMENT_START",
+    "payload": {
+      "id": "agy-text-30767412-0bd8-47e9-b8d0-062c755e6d45-3",
+      "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45",
+      "segment_type": "text",
+      "metadata": null,
+      "occurred_at": "2026-12-03T02:11:49.936Z"
+    }
+  },
+  {
+    "type": "SEGMENT_CONTENT",
+    "payload": {
+      "id": "agy-text-30767412-0bd8-47e9-b8d0-062c755e6d45-3",
+      "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45",
+      "segment_type": "text",
+      "occurred_at": "2026-12-03T02:11:49.936Z",
+      "delta": "Green"
+    }
+  },
+  {
+    "type": "SEGMENT_END",
+    "payload": {
+      "id": "agy-text-30767412-0bd8-47e9-b8d0-062c755e6d45-3",
+      "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45",
+      "metadata": null,
+      "interrupted": false,
+      "reason": null,
+      "failed": false,
+      "error": null
+    }
+  },
+  {
+    "type": "TOKEN_USAGE_UPDATED",
+    "payload": {
+      "usage_event_id": "25161cba-7968-4bc4-b492-8c386ee6bee3",
+      "idempotency_key": "agy_step:021763c8-e84b-4d4c-970c-eb32cb47f619:3",
+      "observed_at": "2026-12-03T02:11:49.987Z",
+      "run_id": "agy_context_files_live_201debb9_cb6f_44ee_90cf_2_6f2ea37f134f4adfb1721dd54f9f7349",
+      "root_team_run_id": null,
+      "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45",
+      "llm_call_id": null,
+      "call_sequence": 3,
+      "agent_definition_id": "agy-context-files-live-201debb9-cb6f-44ee-90cf-2d9ff55c36ad",
+      "workspace_id": "agent_ws_37a065bfff349268357f25d9e62d50a365cd862710fd02c6aef5f4c702c74cb2",
+      "task_id": null,
+      "team_name": null,
+      "agent_name": "agy-context-files-live-201debb9-cb6f-44ee-90cf-2d9ff55c36ad",
+      "run_summary": "What colour is this image? Answer in one word.",
+      "run_created_at": "2026-12-03T02:11:43.494Z",
+      "member_display_name": null,
+      "runtime_kind": "antigravity_cli",
+      "model_provider": "GEMINI",
+      "provider_name": "Antigravity CLI",
+      "model_identifier": "gemini-4-hydrogen-medium",
+      "model_value": "gemini-4-hydrogen-medium",
+      "selected_match_state": null,
+      "selected_model_value": null,
+      "selected_resolved_raw_model_id": null,
+      "claude_sdk_model_usage": [],
+      "claude_sdk_session_id": null,
+      "claude_sdk_query_kind": null,
+      "ingestion_kind": "agy_step",
+      "usage_scope": "per_call",
+      "reports_model_call": true,
+      "snapshot_series_key": null,
+      "previous_snapshot_event_id": null,
+      "input_token_semantic": "base_excludes_cache",
+      "reported_input_tokens": 3419,
+      "reported_output_tokens": 34,
+      "reported_total_tokens": 3453,
+      "accounting_input_tokens": 7715,
+      "accounting_output_tokens": 34,
+      "accounting_total_tokens": 7749,
+      "standard_input_tokens": 3419,
+      "cache_miss_input_tokens": 3419,
+      "cache_read_input_tokens": 4296,
+      "cache_creation_input_tokens": null,
+      "cache_creation_5m_input_tokens": null,
+      "cache_creation_1h_input_tokens": null,
+      "cache_state": "positive",
+      "reasoning_output_tokens": 32,
+      "billable_input_tokens": 7715,
+      "billable_output_tokens": 34,
+      "cost_basis": null,
+      "currency": null,
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "cached_input_read_price_per_million": null,
+      "cached_input_write_price_per_million": null,
+      "cached_input_write_5m_price_per_million": null,
+      "cached_input_write_1h_price_per_million": null,
+      "pricing_source": null,
+      "pricing_status": "missing",
+      "pricing_missing_reason": "model_not_found",
+      "pricing_snapshot_json": {
+        "pricing_policy_key": "autobyteus_model_catalog:GEMINI:gemini-4-hydrogen-medium",
+        "price_config_id": null,
+        "model_provider": "GEMINI",
+        "model_identifier": "gemini-4-hydrogen-medium",
+        "model_value": "gemini-4-hydrogen-medium",
+        "canonical_name": null,
+        "currency": null,
+        "input_price_per_million": null,
+        "output_price_per_million": null,
+        "cached_input_read_price_per_million": null,
+        "cached_input_write_price_per_million": null,
+        "cached_input_write_5m_price_per_million": null,
+        "cached_input_write_1h_price_per_million": null,
+        "input_price_tiers": [],
+        "pricing_status": "missing",
+        "trusted_dimensions": {
+          "input": false,
+          "output": false,
+          "cached_input_read": false,
+          "cached_input_write": false,
+          "cached_input_write_5m": false,
+          "cached_input_write_1h": false
+        },
+        "missing_reason": "model_not_found",
+        "source": null,
+        "effective_from": null,
+        "effective_to": null,
+        "version": null,
+        "pricing_schedule_id": null,
+        "pricing_schedule_period_id": null,
+        "pricing_schedule_effective_from": null,
+        "pricing_schedule_window_timezone": null,
+        "pricing_schedule_peak_days": null,
+        "pricing_schedule_peak_days_timezone": null
+      },
+      "pricing_policy_key": "autobyteus_model_catalog:GEMINI:gemini-4-hydrogen-medium",
+      "selected_pricing_tier_id": null,
+      "missing_price_dimensions": [
+        "model_not_found"
+      ],
+      "estimated_api_input_cost": null,
+      "estimated_api_standard_input_cost": null,
+      "estimated_api_cache_read_input_cost": null,
+      "estimated_api_cache_creation_input_cost": null,
+      "estimated_api_cache_creation_5m_input_cost": null,
+      "estimated_api_cache_creation_1h_input_cost": null,
+      "estimated_api_output_cost": null,
+      "estimated_api_reasoning_output_cost": null,
+      "estimated_api_total_cost": null,
+      "api_cost_status": "price_missing",
+      "meter_delta_input_tokens": 7715,
+      "meter_delta_output_tokens": 34,
+      "meter_delta_total_tokens": 7749,
+      "run_summary_after_event": {
+        "run_id": "agy_context_files_live_201debb9_cb6f_44ee_90cf_2_6f2ea37f134f4adfb1721dd54f9f7349",
+        "root_team_run_id": null,
+        "agent_definition_id": "agy-context-files-live-201debb9-cb6f-44ee-90cf-2d9ff55c36ad",
+        "workspace_id": "agent_ws_37a065bfff349268357f25d9e62d50a365cd862710fd02c6aef5f4c702c74cb2",
+        "gross_input_tokens": 14060,
+        "standard_input_tokens": 9764,
+        "cache_miss_input_tokens": 9764,
+        "cache_read_input_tokens": 4296,
+        "cache_creation_input_tokens": 0,
+        "cache_creation_5m_input_tokens": 0,
+        "cache_creation_1h_input_tokens": 0,
+        "output_tokens": 220,
+        "reasoning_output_tokens": 140,
+        "billable_output_tokens": 220,
+        "total_tokens": 14280,
+        "cache_read_input_token_rate": 0.30554765291607394,
+        "standard_input_token_rate": 0.694452347083926,
+        "cache_creation_input_token_rate": 0,
+        "cache_state": "positive",
+        "estimated_api_input_cost": null,
+        "estimated_api_standard_input_cost": null,
+        "estimated_api_cache_read_input_cost": null,
+        "estimated_api_cache_creation_input_cost": null,
+        "estimated_api_cache_creation_5m_input_cost": null,
+        "estimated_api_cache_creation_1h_input_cost": null,
+        "estimated_api_output_cost": null,
+        "estimated_api_reasoning_output_cost": null,
+        "estimated_api_total_cost": null,
+        "currency": null,
+        "api_cost_status": "price_missing",
+        "missing_price_dimensions": [
+          "model_not_found"
+        ],
+        "pricing_policy_key": "autobyteus_model_catalog:GEMINI:gemini-4-hydrogen-medium",
+        "selected_pricing_tier_id": null,
+        "unit_prices": {
+          "standard_input": {
+            "status": "missing",
+            "price_per_million": null
+          },
+          "cache_read_input": {
+            "status": "missing",
+            "price_per_million": null
+          },
+          "cache_creation_input": {
+            "status": "not_applicable",
+            "price_per_million": null
+          },
+          "cache_creation_5m_input": {
+            "status": "not_applicable",
+            "price_per_million": null
+          },
+          "cache_creation_1h_input": {
+            "status": "not_applicable",
+            "price_per_million": null
+          },
+          "output": {
+            "status": "missing",
+            "price_per_million": null
+          },
+          "reasoning_output": {
+            "status": "missing",
+            "price_per_million": null
+          }
+        },
+        "usage_report_count": 2,
+        "revision": 2,
+        "updated_at": "2026-12-03T02:11:49.987Z",
+        "latest_prompt_tokens": 7715,
+        "effective_context_window_tokens": null,
+        "context_window_usage_percent": null,
+        "context_compaction_threshold_tokens": null,
+        "latest_model_provider": "GEMINI",
+        "latest_model_identifier": "gemini-4-hydrogen-medium",
+        "latest_runtime_kind": "antigravity_cli",
+        "latest_selected_raw_model_id": null,
+        "has_cache_write_rate_assumption": false
+      },
+      "latest_prompt_tokens": 7715,
+      "effective_context_window_tokens": null,
+      "context_window_usage_percent": null,
+      "context_compaction_threshold_tokens": null,
+      "output_throughput": {
+        "method": "end_to_end",
+        "output_tokens": 34,
+        "duration_ms": 1388
+      },
+      "raw_usage_json": {
+        "input_tokens": 3419,
+        "output_tokens": 34,
+        "thinking_tokens": 32,
+        "cache_read_tokens": 4296,
+        "total_tokens": 3453
+      },
+      "raw_event_json": {
+        "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45",
+        "idempotency_key": "agy_step:021763c8-e84b-4d4c-970c-eb32cb47f619:3",
+        "call_sequence": 3,
+        "runtime_kind": "antigravity_cli",
+        "ingestion_kind": "agy_step",
+        "usage_scope": "per_call",
+        "reports_model_call": true,
+        "model_identifier": "gemini-4-hydrogen-medium",
+        "model_value": "gemini-4-hydrogen-medium",
+        "model_provider": "GEMINI",
+        "provider_name": "Antigravity CLI",
+        "reported_input_tokens": 3419,
+        "reported_output_tokens": 34,
+        "reported_total_tokens": 3453,
+        "input_token_semantic": "base_excludes_cache",
+        "cache_read_input_tokens": 4296,
+        "cache_state": "positive",
+        "reasoning_output_tokens": 32,
+        "latest_prompt_tokens": 7715,
+        "effective_context_window_tokens": null,
+        "context_window_usage_percent": null,
+        "context_compaction_threshold_tokens": null,
+        "output_throughput": {
+          "method": "end_to_end",
+          "output_tokens": 34,
+          "duration_ms": 1388
+        },
+        "raw_usage_json": {
+          "input_tokens": 3419,
+          "output_tokens": 34,
+          "thinking_tokens": 32,
+          "cache_read_tokens": 4296,
+          "total_tokens": 3453
+        }
+      },
+      "quality_flags": []
+    }
+  },
+  {
+    "type": "TURN_COMPLETED",
+    "payload": {
+      "turn_id": "30767412-0bd8-47e9-b8d0-062c755e6d45",
+      "provider_status": "SUCCESS"
+    }
+  },
+  {
+    "type": "AGENT_STATUS",
+    "payload": {
+      "status": "idle",
+      "background_tasks_running": 0,
+      "recoverableBlock": null,
+      "agent_id": "agy_context_files_live_201debb9_cb6f_44ee_90cf_2_6f2ea37f134f4adfb1721dd54f9f7349"
+    }
+  },
+  {
+    "type": "AGENT_INPUT_STATE",
+    "payload": {
+      "run_instance_id": "b10858af-3b02-4b83-95d4-00c3e6a73566",
+      "revision": 5,
+      "entries": [],
+      "recoverableBlock": null
+    }
+  }
+]

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
 
@@ -26,13 +26,20 @@ export const developmentFrontendOrigins = `${developmentFrontendUrl},http://loca
 
 export const developmentTemplateKeys = Object.freeze([
   'APP_ENV',
-  'DB_TYPE',
-  'DATABASE_URL',
   'AUTOBYTEUS_SERVER_HOST',
 ]);
 
+/**
+ * The names this launcher owns for the backend: inherited values are deleted from its environment and old lines from
+ * its runtime `.env`. The backend's database, memory and logs are its data folder's own (`--data-dir`, autobyteus-623),
+ * so the launcher writes none of the former location settings; an inherited one (from a shell of the AutoByteus app)
+ * must still not reach it, `AUTOBYTEUS_TEMP_WORKSPACE_DIR` above all, which the server reads.
+ */
 export const launcherOwnedBackendKeys = Object.freeze([
   ...developmentTemplateKeys,
+  'DB_TYPE',
+  'DATABASE_URL',
+  'AUTOBYTEUS_DATA_DIR',
   'AUTOBYTEUS_LOG_DIR',
   'AUTOBYTEUS_MEMORY_DIR',
   'AUTOBYTEUS_TEMP_WORKSPACE_DIR',
@@ -169,8 +176,6 @@ const parseTemplate = (source) => {
     values.size !== developmentTemplateKeys.length
     || developmentTemplateKeys.some((key) => !values.has(key))
     || values.get('APP_ENV') !== 'development'
-    || values.get('DB_TYPE') !== 'sqlite'
-    || values.get('DATABASE_URL') !== 'file:./db/development.db'
   ) {
     throw stableError('DEV_ENV_TEMPLATE_SCHEMA_INVALID');
   }
@@ -251,29 +256,19 @@ const runtimeEnvironmentContent = (retainedLines, values) => {
   while (retained.at(-1) === '') retained.pop();
   const owned = [
     `APP_ENV=${values.APP_ENV}`,
-    `DB_TYPE=${values.DB_TYPE}`,
-    `DATABASE_URL=${values.databaseUrl}`,
     `AUTOBYTEUS_SERVER_HOST=${developmentBackendUrl}`,
-    `AUTOBYTEUS_LOG_DIR=${values.logsDirectory}`,
-    `AUTOBYTEUS_MEMORY_DIR=${values.memoryDirectory}`,
-    `AUTOBYTEUS_TEMP_WORKSPACE_DIR=${values.tempWorkspaceDirectory}`,
     `AUTOBYTEUS_ALLOWED_ORIGINS=${developmentFrontendOrigins}`,
   ];
   return `${[...retained, ...owned].join('\n')}\n`;
 };
 
-const buildChildEnvironment = (databaseUrl, dataRoot) => {
+const buildChildEnvironment = () => {
   const ownerCredential = createDevelopmentOwnerCredential();
   const backendEnvironment = { ...process.env };
   for (const key of launcherOwnedBackendKeys) delete backendEnvironment[key];
   Object.assign(backendEnvironment, {
     APP_ENV: 'development',
-    DB_TYPE: 'sqlite',
-    DATABASE_URL: databaseUrl,
     AUTOBYTEUS_SERVER_HOST: developmentBackendUrl,
-    AUTOBYTEUS_LOG_DIR: path.join(dataRoot, 'logs'),
-    AUTOBYTEUS_MEMORY_DIR: path.join(dataRoot, 'memory'),
-    AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     AUTOBYTEUS_ALLOWED_ORIGINS: developmentFrontendOrigins,
     // The node takes it and removes it from its environment before anything else loads (NA-15).
     AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: ownerCredential,
@@ -307,20 +302,12 @@ export const materializeDevelopmentRuntime = () => {
   assertManagedFileTarget(developmentDatabasePath, developmentDataRoot);
   assertManagedFileTarget(`${developmentDatabasePath}.secret.key`, developmentDataRoot);
 
-  const databaseUrl = pathToFileURL(developmentDatabasePath).href;
-  const childEnvironment = buildChildEnvironment(databaseUrl, developmentDataRoot);
+  const childEnvironment = buildChildEnvironment();
   const retainedLines = readExistingRuntimeEnvironment()
     .filter((line) => !launcherOwnedBackendKeySet.has(assignmentName(line)));
   writeAtomically(
     developmentRuntimeEnvironmentPath,
-    runtimeEnvironmentContent(retainedLines, {
-      APP_ENV: before.values.APP_ENV,
-      DB_TYPE: before.values.DB_TYPE,
-      databaseUrl,
-      logsDirectory: path.join(developmentDataRoot, 'logs'),
-      memoryDirectory: path.join(developmentDataRoot, 'memory'),
-      tempWorkspaceDirectory: path.join(developmentDataRoot, 'temp_workspace'),
-    }),
+    runtimeEnvironmentContent(retainedLines, { APP_ENV: before.values.APP_ENV }),
   );
   assertManagedFileTarget(developmentRuntimeEnvironmentPath, developmentDataRoot);
 
@@ -333,8 +320,8 @@ export const materializeDevelopmentRuntime = () => {
     webRoot,
     dataRoot: developmentDataRoot,
     runtimeEnvironmentPath: developmentRuntimeEnvironmentPath,
+    // The backend derives this from its data folder and APP_ENV=development (autobyteus-623); never passed.
     databasePath: developmentDatabasePath,
-    databaseUrl,
     backendUrl: developmentBackendUrl,
     frontendUrl: developmentFrontendUrl,
     backendEnvironment: childEnvironment.backendEnvironment,

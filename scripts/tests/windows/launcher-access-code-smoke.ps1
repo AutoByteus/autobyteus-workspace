@@ -5,8 +5,13 @@
 #   2. access-code prints a new one; setup-code points to access-code;
 #   3. a node older than access codes: the launcher asks to update it at once, without the 90-second wait;
 #   4. new-container --allow-local-network: the code carries this computer's local-network address, read through the
-#      real Get-NetIPConfiguration.
-# No real Docker, node or network change. Exit code 0 when every check passes.
+#      real Get-NetIPConfiguration;
+#   5. state ownership (autobyteus-623 AC-012 (a), (d)): a temporary state directory never touches three existing nodes
+#      of the default state, and its own new nodes and volumes carry its identity; an existing unlabelled node named in a
+#      temporary state's node file keeps its name and volumes on upgrade, gains that state's label and can be destroyed.
+# No real Docker, node or network change: a real docker that ran anyway finds no daemon (DOCKER_HOST an unused pipe, no
+# DOCKER_CONTEXT, DOCKER_CONFIG in the work folder; autobyteus-623 REQ-013). The default state directory (the account's
+# LocalApplicationData) is never used. Exit code 0 when every check passes.
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $launcher = Join-Path $repo 'scripts\public\docker\autobyteus-docker.ps1'
@@ -19,7 +24,30 @@ function Use-FreshState {
   $env:FAKE_DOCKER_ROOT = Join-Path $work 'fake-docker'
   $env:AUTOBYTEUS_DOCKER_STATE_DIR = Join-Path $work 'state'
   $env:AUTOBYTEUS_DOCKER_SHARED_WORKSPACE_DIR = Join-Path $work 'shared workspace'
+  $env:DOCKER_HOST = "npipe:////./pipe/autobyteus-launcher-test-no-docker-$PID"
+  $env:DOCKER_CONFIG = Join-Path $work 'docker-config'
+  Remove-Item Env:DOCKER_CONTEXT -ErrorAction SilentlyContinue
   Remove-Item Env:FAKE_ACCESS_CODE_OLDER -ErrorAction SilentlyContinue
+}
+
+# The node names of the temporary state: autobyteus-server-<identity>-<n>, the identity being `s` and the first 10 hex
+# characters of the SHA-256 of the state root (full path, lower case on Windows).
+function Get-TestNodeName([int]$Index) {
+  $root = [IO.Path]::GetFullPath($env:AUTOBYTEUS_DOCKER_STATE_DIR).TrimEnd('\', '/')
+  if ($env:OS -eq 'Windows_NT') { $root = $root.ToLowerInvariant() }
+  $sha = [Security.Cryptography.SHA256]::Create()
+  try { $hash = ($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($root)) | ForEach-Object { $_.ToString('x2') }) -join '' } finally { $sha.Dispose() }
+  "autobyteus-server-s$($hash.Substring(0, 10))-$Index"
+}
+
+function Write-FakeContainer([string]$Name, [string]$State = '') {
+  [ordered]@{ launcher = 'server-docker'; nodeName = $Name; configHash = 'old'; state = $State } | ConvertTo-Json | Set-Content -Path (Join-Path $env:FAKE_DOCKER_ROOT "containers\$Name")
+  foreach ($suffix in @('workspace', 'data', 'root-home', 'chromium-profile', 'server-packages')) { Set-Content -Path (Join-Path $env:FAKE_DOCKER_ROOT "volumes\$Name-$suffix") -Value '' }
+}
+
+function Get-FakeContainerText([string]$Name) {
+  $path = Join-Path $env:FAKE_DOCKER_ROOT "containers\$Name"
+  if (Test-Path $path) { Get-Content -Raw $path } else { '' }
 }
 
 function Invoke-Launcher([string[]]$LauncherArgs) {
@@ -42,9 +70,10 @@ Write-Host "Tailscale CLI on this runner: $(if ($tailscale) { $tailscale.Source 
 
 # 1. new-container prints an access code for this computer only.
 Use-FreshState
+$first = Get-TestNodeName 0
 $created = Invoke-Launcher @('new-container', '--image', 'autobyteus/test', '--tag', 'v1')
 Check ($created.Code -eq 0) 'new-container exits 0' $created
-Check ($created.Output -match 'Access code for autobyteus-server-0: abps_fake-autobyteus-server-0') 'new-container prints the access code' $created
+Check ($created.Output -match "Access code for ${first}: abps_fake-$first") 'new-container prints the access code' $created
 if (-not $tailscale) {
   Check ($created.Output -match 'It connects to 127\.0\.0\.1:\d+\.') 'the code carries 127.0.0.1:<backend port>' $created
   Check ($created.Output -match 'Only AutoByteus on this computer can use it') 'the "this computer only" note' $created
@@ -54,7 +83,7 @@ if (-not $tailscale) {
 #     as one int and as an array once a function returns them unrolled; each new node still gets its own port.
 $portOf = { param($Result) if ($Result.Output -match 'It connects to [^\s:]+:(\d+)\.') { [int]$Matches[1] } else { $null } }
 $ports = @(& $portOf $created)
-foreach ($name in @('autobyteus-server-1', 'autobyteus-server-2')) {
+foreach ($name in @((Get-TestNodeName 1), (Get-TestNodeName 2))) {
   $next = Invoke-Launcher @('new-container', '--image', 'autobyteus/test', '--tag', 'v1')
   Check ($next.Code -eq 0 -and $next.Output -match "Access code for ${name}: abps_fake-$name") "new-container with $($ports.Count) existing node(s) creates $name" $next
   $ports += & $portOf $next
@@ -62,32 +91,77 @@ foreach ($name in @('autobyteus-server-1', 'autobyteus-server-2')) {
 Check (($ports | Where-Object { $_ }).Count -eq 3 -and ($ports | Select-Object -Unique).Count -eq 3) "three nodes, three different backend ports ($($ports -join ', '))" ([pscustomobject]@{ Output = '' })
 
 # 2. access-code prints another; setup-code points to access-code.
-$again = Invoke-Launcher @('access-code', '--name', 'autobyteus-server-0')
-Check ($again.Code -eq 0 -and $again.Output -match 'Access code for autobyteus-server-0: abps_fake-autobyteus-server-0') 'access-code prints a new code' $again
+$again = Invoke-Launcher @('access-code', '--name', $first)
+Check ($again.Code -eq 0 -and $again.Output -match "Access code for ${first}: abps_fake-$first") 'access-code prints a new code' $again
 Check ($again.Output -match 'Valid once, until 2026-11-08T10:30:00\.000Z\.') 'access-code prints its validity' $again
-Check ($again.Output -match 'Paste this access code in Manage Nodes > Add node > Access code:\r?\nAccess code for autobyteus-server-0: ') 'the line before the code says where to paste it' $again
-$former = Invoke-Launcher @('setup-code', '--name', 'autobyteus-server-0')
+Check ($again.Output -match "Paste this access code in Manage Nodes > Add node > Access code:\r?\nAccess code for ${first}: ") 'the line before the code says where to paste it' $again
+$former = Invoke-Launcher @('setup-code', '--name', $first)
 Check ($former.Code -ne 0 -and $former.Output -match 'setup-code is now access-code: autobyteus-docker access-code --name <node>') 'setup-code points to access-code' $former
 
 # 3. A node older than access codes: asked to update at once.
 $env:FAKE_ACCESS_CODE_OLDER = '1'
-$older = Invoke-Launcher @('access-code', '--name', 'autobyteus-server-0')
+$older = Invoke-Launcher @('access-code', '--name', $first)
 Remove-Item Env:FAKE_ACCESS_CODE_OLDER
-Check ($older.Code -ne 0 -and $older.Output -match 'runs a server older than access codes: update it \(autobyteus-docker update --name autobyteus-server-0\)') 'an older node is asked to update it' $older
+Check ($older.Code -ne 0 -and $older.Output -match "runs a server older than access codes: update it \(autobyteus-docker update --name $first\)") 'an older node is asked to update it' $older
 Check ($older.Seconds -lt 30 -and $older.Output -notmatch 'Waiting for') "no wait for an older node ($([int]$older.Seconds) s)" $older
 
-# 4. --allow-local-network: the local-network address from the real Get-NetIPConfiguration.
-Use-FreshState
-$expected = Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | Select-Object -First 1
-$expectedAddress = if ($expected) { [string](@($expected.IPv4Address)[0].IPAddress) } else { '' }
-Write-Host "Get-NetIPConfiguration default-route IPv4: $(if ($expectedAddress) { $expectedAddress } else { 'none' })"
-$lan = Invoke-Launcher @('new-container', '--allow-local-network', '--image', 'autobyteus/test', '--tag', 'v1')
-Check ($lan.Code -eq 0) 'new-container --allow-local-network exits 0' $lan
-if (-not $tailscale) {
-  Check ([bool]$expectedAddress) 'the runner has a default-route IPv4 address' $lan
-  Check ($lan.Output -match "It connects to $([regex]::Escape($expectedAddress)):\d+\.") "the code carries the local-network address $expectedAddress" $lan
-  Check ($lan.Output -notmatch 'Only AutoByteus on this computer') 'no "this computer only" note' $lan
+# 4. --allow-local-network: the local-network address from the real Get-NetIPConfiguration (Windows only; the other steps
+#    also run in pwsh on macOS or Linux).
+if ($env:OS -eq 'Windows_NT') {
+  Use-FreshState
+  $expected = Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | Select-Object -First 1
+  $expectedAddress = if ($expected) { [string](@($expected.IPv4Address)[0].IPAddress) } else { '' }
+  Write-Host "Get-NetIPConfiguration default-route IPv4: $(if ($expectedAddress) { $expectedAddress } else { 'none' })"
+  $lan = Invoke-Launcher @('new-container', '--allow-local-network', '--image', 'autobyteus/test', '--tag', 'v1')
+  Check ($lan.Code -eq 0) 'new-container --allow-local-network exits 0' $lan
+  if (-not $tailscale) {
+    Check ([bool]$expectedAddress) 'the runner has a default-route IPv4 address' $lan
+    Check ($lan.Output -match "It connects to $([regex]::Escape($expectedAddress)):\d+\.") "the code carries the local-network address $expectedAddress" $lan
+    Check ($lan.Output -notmatch 'Only AutoByteus on this computer') 'no "this computer only" note' $lan
+  }
+} else {
+  Write-Host 'SKIP  step 4 (Get-NetIPConfiguration) runs on Windows only'
 }
+
+# 5a. A temporary state directory and three existing nodes of the default state (no state label, as every node before it).
+Use-FreshState
+New-Item -ItemType Directory -Force -Path (Join-Path $env:FAKE_DOCKER_ROOT 'containers'), (Join-Path $env:FAKE_DOCKER_ROOT 'volumes') | Out-Null
+$foreign = @('autobyteus-server-0', 'autobyteus-server-1', 'autobyteus-server-2')
+foreach ($name in $foreign) { Write-FakeContainer $name }
+$before = @{}; foreach ($name in $foreign) { $before[$name] = Get-FakeContainerText $name }
+foreach ($launcherArgs in @(@('upgrade', '--all'), @('destroy', '--all'), @('stop', '--all'), @('reset', '--image', 'autobyteus/test', '--tag', 'v1'),
+    @('destroy', '--name', 'autobyteus-server-0'), @('workspace', 'apply', '--name', 'autobyteus-server-0'), @('access-code', '--name', 'autobyteus-server-0'),
+    @('new-container', '--image', 'autobyteus/test', '--tag', 'v1'))) {
+  $result = Invoke-Launcher $launcherArgs
+  $untouched = @($foreign | Where-Object { (Get-FakeContainerText $_) -eq $before[$_] }).Count -eq 3
+  $runArgs = if (Test-Path (Join-Path $env:FAKE_DOCKER_ROOT 'run-args.txt')) { Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'run-args.txt') } else { '' }
+  $mounted = $foreign | Where-Object { $runArgs -match "(^|\| )$_-data:" -or $runArgs -match "--name \| $_ \|" }
+  Check ($untouched -and -not $mounted) "temporary state: '$($launcherArgs -join ' ')' leaves the default state's three nodes and volumes alone" $result
+}
+# autobyteus-697 I-7 (FU-623-07): a node's server picks its own database; no `docker run` of the launcher sets DB_TYPE or
+# DATABASE_URL, in any form Docker takes (`-e NAME`, `--env NAME`, `--env=NAME`, `-eNAME`). run-args.txt holds every run.
+function Test-NoDatabaseEnv([string]$RunArgs) {
+  -not ($RunArgs -match '(^|\| )(-e|--env) \| (DB_TYPE|DATABASE_URL)(=| |$)' -or $RunArgs -match '(^|\| )(--env=|-e)(DB_TYPE|DATABASE_URL)(=| |$)')
+}
+Check (Test-NoDatabaseEnv $runArgs) 'no docker run of the launcher sets DB_TYPE or DATABASE_URL (new-container, upgrade)' ([pscustomobject]@{ Output = $runArgs })
+$own = Get-TestNodeName 0
+Check ((Test-Path (Join-Path $env:FAKE_DOCKER_ROOT "containers\$own")) -and (Test-Path (Join-Path $env:FAKE_DOCKER_ROOT "volumes\$own-data"))) "new-container in a temporary state creates $own and its volumes" ([pscustomobject]@{ Output = $runArgs })
+Check ((Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT "containers\$own") | ConvertFrom-Json).state -eq $own.Split('-')[2]) 'the new container carries the state label' ([pscustomobject]@{ Output = (Get-FakeContainerText $own) })
+
+# 5d. An existing unlabelled node named in a temporary state's node file: upgrade keeps its name and volumes and labels it.
+Use-FreshState
+New-Item -ItemType Directory -Force -Path (Join-Path $env:FAKE_DOCKER_ROOT 'containers'), (Join-Path $env:FAKE_DOCKER_ROOT 'volumes'), (Join-Path $env:AUTOBYTEUS_DOCKER_STATE_DIR 'nodes') | Out-Null
+Write-FakeContainer 'autobyteus-server-0'
+[ordered]@{ nodeName = 'autobyteus-server-0'; containerName = 'autobyteus-server-0'; backendPort = 18001; imageRef = 'autobyteus/test:v1'; configHash = 'old'; allowLocalNetwork = $false; createdAt = '2026-07-13T00:00:00Z'; updatedAt = '2026-07-13T00:00:00Z' } |
+  ConvertTo-Json | Set-Content -Path (Join-Path $env:AUTOBYTEUS_DOCKER_STATE_DIR 'nodes\autobyteus-server-0.json')
+$upgraded = Invoke-Launcher @('upgrade', '--all')
+$meta = Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'containers\autobyteus-server-0') | ConvertFrom-Json
+$runArgs = Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'run-args.txt')
+$saved = Get-Content -Raw (Join-Path $env:AUTOBYTEUS_DOCKER_STATE_DIR 'nodes\autobyteus-server-0.json') | ConvertFrom-Json
+Check ($upgraded.Code -eq 0 -and $meta.state -eq (Get-TestNodeName 0).Split('-')[2] -and $runArgs -match 'autobyteus-server-0-data:/home/autobyteus/data' -and $saved.volumePrefix -eq 'autobyteus-server-0') 'upgrade keeps the existing node''s name and volumes and gives it this state''s label' $upgraded
+Check (Test-NoDatabaseEnv $runArgs) 'upgrade recreates the node without DB_TYPE or DATABASE_URL' ([pscustomobject]@{ Output = $runArgs })
+$destroyed = Invoke-Launcher @('destroy', '--name', 'autobyteus-server-0')
+Check ($destroyed.Code -eq 0 -and -not (Test-Path (Join-Path $env:FAKE_DOCKER_ROOT 'containers\autobyteus-server-0'))) 'destroy removes that node' $destroyed
 
 Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 if ($failures.Count -gt 0) { Write-Host "`n$($failures.Count) check(s) failed: $($failures -join '; ')"; exit 1 }

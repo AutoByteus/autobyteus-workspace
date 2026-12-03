@@ -9,7 +9,7 @@ import {
   createSanitizedTestEnvironment,
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -17,7 +17,7 @@ import { restoreByMemberMessage } from "../helpers/restore-by-member-message.js"
 import { restoreAgentRunByMessage } from "../helpers/restore-agent-run.js";
 
 type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
-type DatabaseLocation = ReturnType<typeof resolveTestDatabaseLocation>;
+type DatabaseLocation = ReturnType<typeof testRuntimeDatabase>;
 type JsonRecord = Record<string, any>;
 
 const INITIAL_CONFIG = {
@@ -35,7 +35,7 @@ const ownedTargets: Array<{ runtimeRoot: string; database: DatabaseLocation }> =
 const makeTarget = (label: string) => {
   const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const runtimeRoot = path.join(testRuntimeRoot, `${label}-${suffix}`);
-  const database = resolveTestDatabaseLocation(`file:./db/${label}-${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const isolatedHome = path.join(runtimeRoot, "isolated-home");
   fs.mkdirSync(isolatedHome, { recursive: true, mode: 0o700 });
   ownedTargets.push({ runtimeRoot, database });
@@ -48,7 +48,6 @@ const startServer = async (
 ): Promise<RunningTestServer> => {
   const server = await startBuiltTestServer({
     runtimeRoot: target.runtimeRoot,
-    databaseUrlOverride: target.database.databaseUrl,
     environment: createSanitizedTestEnvironment({ HOME: target.isolatedHome, ...extraEnvironment }),
   });
   ownedServers.add(server);
@@ -279,7 +278,7 @@ afterEach(async () => {
     ownedServers.delete(server);
   }
   for (const target of ownedTargets.splice(0)) {
-    await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    await removeOwnedTestRuntime(target.runtimeRoot);
   }
 });
 

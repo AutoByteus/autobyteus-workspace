@@ -1,0 +1,16 @@
+at b30d982f43
+start 00:20:18 { 29.57 42.01 42.87 }
+end 00:21:47 exit 0
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+start 00:21:47 { 22.00 36.31 40.58 }
+end 00:22:42 exit 0
+[typecheck] production errors: 0; test-file errors: 967 in 297 files (baseline 967 in 297 files)
+[typecheck] PASS
+start 00:22:42 { 18.97 33.32 39.23 }
+end 00:22:44 exit 0
+To eliminate this warning, add "type": "module" to /private/tmp/api704/clone/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.

@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
@@ -807,13 +807,9 @@ try {
   assert(existsSync(path.join(serverDir, 'dist/app.js')), 'Built server entry is missing; run without --skip-server-build');
 
   const dataRoot = path.join(ownedRoot, 'server-data');
-  const databasePath = path.join(dataRoot, 'db', 'agent-org-role-labels.db');
-  await fs.mkdir(path.dirname(databasePath), { recursive: true });
   await writeDefinitionFixture(dataRoot);
   evidence.fixture.beforeHashes = await treeHashes(dataRoot);
   evidence.fixture.definitionFileCount = Object.keys(evidence.fixture.beforeHashes).length;
-
-  const databaseUrl = pathToFileURL(databasePath).href;
   const [backendPort, frontendPort] = await Promise.all([choosePort(), choosePort()]);
   const backendUrl = `http://127.0.0.1:${backendPort}`;
   const frontendUrl = `http://127.0.0.1:${frontendPort}`;
@@ -821,12 +817,8 @@ try {
   const serverEnvironment = {
     ...commandEnvironment,
     APP_ENV: 'development',
-    DB_TYPE: 'sqlite',
-    DATABASE_URL: databaseUrl,
     AUTOBYTEUS_SERVER_HOST: backendUrl,
     AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, // the node accepts its frontend's origin (autobyteus-416)
-    AUTOBYTEUS_LOG_DIR: path.join(dataRoot, 'logs'),
-    AUTOBYTEUS_MEMORY_DIR: path.join(dataRoot, 'memory'),
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     DISABLE_HTTP_REQUEST_LOGS: 'false',
   };
@@ -835,16 +827,9 @@ try {
   await fs.mkdir(path.join(dataRoot, 'temp_workspace'), { recursive: true });
   await fs.writeFile(path.join(dataRoot, '.env'), [
     'APP_ENV=development',
-    'DB_TYPE=sqlite',
-    `DATABASE_URL=${databaseUrl}`,
     `AUTOBYTEUS_SERVER_HOST=${backendUrl}`,
     'DISABLE_HTTP_REQUEST_LOGS=false',
   ].join('\n') + '\n');
-  await runCommand('corepack', ['pnpm', '-C', serverDir, 'exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], {
-    cwd: workspaceDir,
-    env: serverEnvironment,
-    logPath: path.join(outputDir, 'database-migrate.log'),
-  });
   backend = startService(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot], {
     cwd: serverDir,
     env: withNodeCredential(serverEnvironment),
