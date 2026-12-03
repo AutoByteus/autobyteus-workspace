@@ -1,6 +1,19 @@
 # API/E2E Coverage Investigation — application-configuration-follow-ups (autobyteus-39)
 
-The plan: what must be proven, how, the decisions about existing tests, and the planned cases. Results, scores and the broader-validation decision are in `api-e2e-execution-coverage-report.md`. This file holds Round B (the current round) first and Round A (delivered, API-REV-001) below it.
+The plan: what must be proven, how, the decisions about existing tests, and the planned cases. Results, scores and the broader-validation decision are in `api-e2e-execution-coverage-report.md`. This file holds the Round B rerun 2 (the current round), the Round B rerun, Round B and Round A (delivered, API-REV-001), newest first.
+
+# Round B rerun 2 (API-REV-004) — the plan
+
+Trigger: code review CRR-009 Pass (a Targeted Delta Review of IR-006) after my API-REV-003 `Fail` (F-3, a bare Escape key at the hidden prompt → CR-007). Commit under test: `012edc4ef5` (product code `421cc837a6`, on `5186cf903c`; later commits add ticket documents only). Base merged since the prior round: `No`.
+
+**The delta** (`git diff --name-only 4d90554c67 012edc4ef5 -- . ':!tickets'`: 2 files): `autobyteus-application-devkit/src/commands/hidden-line-editor.ts` (`feed` drops a pending bare ESC at the end of each write; CSI and SS3 sequences still carry across writes; ESC plus one character in the same write is still one key) and `tests/hidden-line-editor.test.mjs`. It can make untrue only the hidden prompt's behavior at a terminal (`API-B10`) and the devkit's tests.
+
+**Decisions.**
+
+- **Rerun:** `API-B10`, all 28 cases of `application-config-terminal.test.mjs` in the real pseudo-terminal (the five bare-Escape cases red in API-REV-003 must pass, the 23 others stay green, case 21 (a split sequence) and case 13 (Alt-b) in particular); the whole devkit script once (`API-B02`: build, five files).
+- **Added** (evidence only, no durable file): a throwaway exploration of the keys API-REV-003 named as not tried: ESC ESC, Alt-Enter, a long paste, split paste markers, Esc followed by Backspace, Ctrl-U, an arrow and Ctrl-C, an ESC split from `[`.
+- **Reused** (the delta does not reach them): everything else of API-REV-003: typechecks (server, web), server units and architecture, web specs and guards, the whole `test:integration`, the E2E subset, the lock-wait file (it ran again inside the devkit script), the load and holds probes, the header probe, the docs read; `API-B12`, `B16`.
+- **Test-code review:** the carried classification is Medium / High and the route is Code Review: the three durable files of Round B go to `/code_reviewer` after a pass.
 
 # Round B rerun (API-REV-003) — the plan
 

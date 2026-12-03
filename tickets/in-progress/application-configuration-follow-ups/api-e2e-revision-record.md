@@ -7,6 +7,7 @@
 | API-REV-001 | Code Reviewer / `code-review-report.md` (CRR-002) / Round A, round 1 | SR-001, SR-002, ARCH-REV-001, IR-001, IR-002, CRR-001, CRR-002 | N/A | Pass / 95% |
 | API-REV-002 | Code Reviewer / `code-review-report.md` (CRR-005) / Round B, round 1 | SR-004, SR-005, ARCH-REV-002, ARCH-REV-003, IR-003, IR-004, CRR-004, CRR-005 | N/A (first Round B result; Round A was `Pass` / 95%) | Fail / 89% |
 | API-REV-003 | Code Reviewer / `code-review-report.md` (CRR-007) / Round B rerun, round 2 | SR-006, ARCH-REV-004, IR-005, CR-005, CR-006, CRR-006, CRR-007 | Fail / 89% (API-REV-002: F-1, F-2) | Fail / 91% (F-1 and F-2 fixed; F-3 new) |
+| API-REV-004 | Code Reviewer / `code-review-report.md` (CRR-009) / Round B rerun 2, round 3 | CR-007, CRR-008, IR-006, CRR-009 | Fail / 91% (API-REV-003: F-3) | Pass / 93% |
 
 ## Revision Entries
 
@@ -86,5 +87,27 @@ None (Round A had no open failure).
 - New or remaining failure IDs: **F-3** (a bare Escape key at the hidden prompt swallows the next typed character or the first Enter, and the command still prints `Set`; `Local Fix`; first filed as FU-012, taken into this ticket by the Solution Designer's ruling)
 - Recommended owner: F-3 implementation engineer, through failure-origin review by `/code_reviewer`
 - Remaining risks, blocked evidence, or untested scope: only Linux; the terminal is a pseudo-terminal in a container with emulated key timing; the load and holds probes use a fake model; the Electron window was not run for the header or the lock; the packaged devkit outside the repository was not run; the gated shutdown E2E cannot pass in this container (FU-009); the synchronous wait can stall the host's event loop for up to the hold (the design's accepted residual risk: health 1.5 s under a 1.5 s lock)
+
+### API-REV-004 — Round B rerun 2: F-3 fixed (a bare Escape key at the hidden prompt has no effect)
+
+- Triggering role, report path, and round: `/code_reviewer`, `tickets/in-progress/application-configuration-follow-ups/code-review-report.md` (CRR-009 Pass, a Targeted Delta Review of IR-006), Round B rerun 2, round 3
+- Triggering finding or case IDs: CRR-009 Pass; API-REV-003's F-3 (CR-007); the reviewer's list: `API-B10` (`application-config-terminal.test.mjs`, all 28 cases in the real pseudo-terminal); nothing else is reached by the delta
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: CR-007, CRR-008, IR-006, CRR-009
+- Why this coverage/execution revision was recorded: the delta (`git diff --name-only 4d90554c67 012edc4ef5 -- . ':!tickets'`: `hidden-line-editor.ts` and its unit test) made `API-B10` of API-REV-003 stale; every other case is not reached (`reusing-test-results.md`)
+- Coverage decisions or durable test paths changed: none; the five bare-Escape cases added in API-REV-003 (cases 22-26 of `application-config-terminal.test.mjs`) are the regression check and are now green. A throwaway exploration of eleven more reflex keys was run and deleted
+- Cases added, changed, removed, or rechecked: rerun `API-B10` (28 of 28), the whole devkit script (`API-B02`, 68 of 68 with none skipped); added `API-B10-explore` (throwaway, evidence only); reused every other case of API-REV-003
+- Commands, environment, fixture, or broader-validation delta: devkit rebuilt with `pnpm build` (the build is byte-identical to the implementation's: sha1 `51cf242d17`); the same Linux aarch64 container, root; no tmux, screen, expect or pyte exists here for a terminal-emulator run
+
+#### Prior Failure Resolution
+
+- **F-3** (API-REV-003; a bare Escape key swallowed the next typed character or the first Enter, and the command printed `Set`): **resolved and verified.** The five red cases (`abc`, Esc, `de` → `abcde`; Esc first; `Ocd`; `[x`; Esc then Enter) are green with exact saved values; the 23 other cases stay green, among them the sequence split across two writes (case 21) and Alt-b (case 13); eleven more reflex keys behave as intended (`B-rerun2-10-reflex-key-exploration.log`). Evidence: `B-rerun2-10-terminal-tests.log`, `B-rerun2-02-devkit-tests.log`. The accepted limit: an ESC separated from its `[` by a pause reads as a bare Escape followed by text
+- F-1, F-2, FU-008 (API-REV-002/003): verified in API-REV-003, not reached by this delta
+
+- Canonical artifacts and sections updated: `api-e2e-coverage-investigation.md` (the rerun 2 plan, at the top), `api-e2e-execution-coverage-report.md` (the rerun 2 part, above the rerun's), `api-e2e-test-progress.md`, `follow-ups.md` (FU-012 resolved), `evidence/B-rerun2-*`
+- Prior result and confidence: `Fail` / 91% (API-REV-003)
+- Current result and confidence: `Pass`, overall final confidence 93% (every category 90–95%; the lowest is environment fidelity at 90%: a Linux container only)
+- New or remaining failure IDs: none
+- Recommended owner: `/code_reviewer` for proportional test-code review (the carried classification is Medium / High, route Code Review): the three durable files of Round B (`application-config-terminal.test.mjs`, `application-config-lock-wait.test.mjs` with its name in the devkit `package.json` test script, the extended `application-setup-header-probe.mjs`)
+- Remaining risks, blocked evidence, or untested scope: only Linux; the pseudo-terminal's key bytes are written by hand and its timing is emulated; the packaged devkit outside the repository was not run; the gated shutdown E2E cannot pass in this container (FU-009, also on the base); FU-010 and FU-011 (urgent, sent) are not this ticket's; the synchronous busy wait can stall the host for up to the hold (the design's accepted residual risk)
 
 Keep prior entries. Add a new entry for later rework instead of rewriting history, except to correct a factual error.

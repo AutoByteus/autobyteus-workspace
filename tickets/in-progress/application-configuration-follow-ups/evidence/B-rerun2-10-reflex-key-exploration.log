@@ -1,0 +1,17 @@
+# reflex keys around a bare Escape on the FIXED editor: a throwaway pseudo-terminal test (tests/zz-explore-escape.test.mjs, deleted after the run); each EXPLORE line is one run: what was typed, the exit code and the secret the running backend sent
+# commit: 012edc4ef5 (product code 421cc837a6; IR-006 / CR-007); Linux aarch64 container, Node v22.23.5, root; 2026-12-03T21:48:13Z; case API-B10 (rerun 2: the keys API-REV-003 listed as not tried: ESC-ESC, Alt-Enter, a long paste)
+
+EXPLORE E1 two bare Escapes, a second apart, then text -> exit 0; saved "abcd"; expected "abcd"; AS EXPECTED
+EXPLORE E2 a bare Escape, then Backspace removes the last character -> exit 0; saved "ac"; expected "ac"; AS EXPECTED
+EXPLORE E3 a bare Escape, then Ctrl-U clears the line -> exit 0; saved "xy"; expected "xy"; AS EXPECTED
+EXPLORE E4 a bare Escape, then a left arrow (a whole sequence) then text -> exit 0; saved "abc"; expected "abc"; AS EXPECTED
+EXPLORE E5 two Escapes in one write (ESC ESC) then text -> exit 0; saved "abcd"; expected "abcd"; AS EXPECTED
+EXPLORE E6 Alt-Enter in one write (ESC CR) then a second Enter -> exit 0; saved "ab"; expected "ab"; AS EXPECTED
+EXPLORE E7 a 2000-character paste in one write -> exit 0; saved "ahovcjqxfmtahovckryf…(2000 chars)"; expected "(2000 chars)"; AS EXPECTED; whole value equal: true
+EXPLORE E8 bracketed paste with the markers split across three writes -> exit 0; saved "pasted"; expected "pasted"; AS EXPECTED
+EXPLORE E9 ESC split from its [ across two writes (the implementation's accepted limit) -> exit 0; saved "ab[Dc"; expected "ab[Dc"; AS EXPECTED
+EXPLORE E10 a bare Escape at the very end of the typing, then Enter a second later -> exit 0; saved "abc"; expected "abc"; AS EXPECTED
+EXPLORE E11 a bare Escape, then Ctrl-C -> exit 1; cancelled line printed: true; secret unchanged: true
+tests 11
+pass 11
+fail 0

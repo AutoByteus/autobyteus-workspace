@@ -41,4 +41,9 @@ Your own progress log while tests run. Read it first whenever you pick the run b
 | 21:30 | API-B10 | Checkpoint | Pass (23 of 23) | the 8 old cases and 15 new exact-value cases pass: F-1 verified fixed |
 | 21:31 | API-B10 | Completed | Fail | 5 new bare-Escape cases red (22-26): `abc`+Esc+`de` saves `abce`; Esc first drops a character; `Ocd` and `[x` swallowed; Esc then Enter does not end the line. FU-012 first filed, then taken into this ticket by the Solution Designer: F-3 `Local Fix` |
 | 21:32 | ROUND B RERUN | Completed | Fail | report, revision record API-REV-003, follow-ups FU-010/011 (urgent, sent) and FU-012 (taken in); hand off to `/code_reviewer` (failure-origin review) |
+| 21:44 | ROUND B RERUN 2 | Started | | API-REV-004 for CRR-009 / IR-006 (code 421cc837a6, HEAD 012edc4ef5): the delta is `hidden-line-editor.ts` and its unit test only; devkit rebuilt (`pnpm build`, same output as the implementation's) |
+| 21:46 | API-B10 | Completed | Pass | the whole terminal file in the real pseudo-terminal: 28 of 28; the five bare-Escape cases (22-26) that were red are green; evidence/B-rerun2-10-terminal-tests.log |
+| 21:48 | API-B10-explore | Completed | Pass | throwaway exploration of eleven more reflex keys (ESC ESC, Alt-Enter, a 2000-character paste, split paste markers, Esc then Backspace / Ctrl-U / arrow / Ctrl-C, ESC split from `[`): all as intended; the throwaway test deleted; evidence/B-rerun2-10-reflex-key-exploration.log |
+| 21:53 | API-B02 | Completed | Pass | whole devkit script on this commit: 68 of 68, 0 skipped (the lock-wait file and the editor's unit tests included); evidence/B-rerun2-02-devkit-tests.log |
+| 21:55 | ROUND B RERUN 2 | Completed | Pass | report, revision record API-REV-004, FU-012 resolved; hand off to `/code_reviewer` for test-code review of the three durable files |
 

@@ -1,8 +1,156 @@
 # API/E2E Execution Coverage Report — application-configuration-follow-ups (autobyteus-39)
 
-The run record and the result: what ran, what it proves, how confident I am, and the outcome. This file holds the Round B rerun (the current round, `API-REV-003`) first, then Round B's first run (`API-REV-002`, `Fail`, superseded by the rerun for every case the rerun repeats), and Round A (delivered, `API-REV-001`) below them. The coverage investigation (`api-e2e-coverage-investigation.md`) is the plan; `api-e2e-revision-record.md` is the history across rounds.
+The run record and the result: what ran, what it proves, how confident I am, and the outcome. This file holds the Round B rerun 2 (the current round, `API-REV-004`, `Pass`) first, then the Round B rerun (`API-REV-003`, `Fail`: F-3 only), then Round B's first run (`API-REV-002`, `Fail`, superseded by the rerun for every case the rerun repeats), and Round A (delivered, `API-REV-001`) below them. The coverage investigation (`api-e2e-coverage-investigation.md`) is the plan; `api-e2e-revision-record.md` is the history across rounds.
+
+# Round B rerun 2 (API-REV-004) — the fix of F-3 (a bare Escape key at the hidden prompt)
+
+## Round
+
+- Coverage investigation: `tickets/in-progress/application-configuration-follow-ups/api-e2e-coverage-investigation.md` (Round B rerun 2 part, at the top)
+- API/E2E revision record and current revision ID: `tickets/in-progress/application-configuration-follow-ups/api-e2e-revision-record.md` / `API-REV-004`
+- Test progress log: `tickets/in-progress/application-configuration-follow-ups/api-e2e-test-progress.md` (the rows of rerun 2)
+- Round and trigger: Round B rerun 2, triggered by code review CRR-009 Pass (a Targeted Delta Review of IR-006): the fix of F-3 (CR-007) in `autobyteus-application-devkit/src/commands/hidden-line-editor.ts`
+- Prior round reviewed: API-REV-003 (`Fail`, 91%: F-3 only; F-1, F-2, DEC-009/AC-013 and the repository checks verified there)
+- Base merged since the prior round: `No` (no merge commit between `4d90554c67` and `012edc4ef5`)
+- The delta under test (`git diff --name-only 4d90554c67 012edc4ef5 -- . ':!tickets'`): `autobyteus-application-devkit/src/commands/hidden-line-editor.ts` (`feed` drops a pending bare ESC at the end of each write; CSI and SS3 sequences still carry across writes; ESC plus one character in the same write is still one key) and its unit test `tests/hidden-line-editor.test.mjs`. Nothing else
+- Deviations from the investigation's plan, and why: none. One addition: a throwaway pseudo-terminal exploration of eleven more reflex keys around a bare Escape (the keys API-REV-003 named as not tried: ESC ESC, Alt-Enter, a long paste), deleted after the run
+- Evidence folder (absolute path; the handoff message gives the commit that holds it): `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups/evidence` (files `B-rerun2-*`)
+
+## Routing Classification
+
+- Task size (`Small`/`Medium`/`Large`): `Medium` (carried; confirmed by CRR-009)
+- Architectural risk (`Low`/`High`): `High` (carried; confirmed by CRR-009)
+- Input route (`Reviewed`/`Direct Low-Risk`): `Reviewed`
+- Successful-output route (`Code Review`/`Delivery`): `Code Review`
+- Proportional test-code review decision: `Required` (High risk; the durable test files of Round B are sent to `/code_reviewer`: `application-config-terminal.test.mjs`, `application-config-lock-wait.test.mjs` with its name in the devkit `package.json` test script, and the extended `application-setup-header-probe.mjs`)
+
+## Tested Builds And Environments
+
+| Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
+| --- | --- | --- | --- | --- |
+| ENV-1 | `012edc4ef5` (product code `421cc837a6`, on `5186cf903c`; later commits add ticket documents only) | Linux aarch64 Docker container (`/.dockerenv`), root; load average 4 to 6 | Node v22.23.5; devkit rebuilt from this commit with `pnpm build` (`dist/commands/hidden-line-editor.js` sha1 `51cf242d17`, the same as the implementation's build); the built server of API-REV-003 (untouched by the delta) | `node --test`; python 3.13 for the pseudo-terminal |
+| ENV-2 | same | same | the built devkit CLI and the built standalone host (`autobyteus-app start`) on a test-owned data dir; a real pseudo-terminal (`pty.fork()`) | own data dir and vault; synthetic secrets |
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-B10 | AC-009; REQ-008 "hidden prompt"; CR-005, CR-007 | **durable** `config set-secret` at a real pseudo-terminal, the built host running on the same data dir | `cd autobyteus-application-devkit && node --test tests/application-config-terminal.test.mjs` | ENV-2 | **Pass** | `B-rerun2-10-terminal-tests.log` | `# tests 28`, `# pass 28`, `# fail 0`: the 23 cases that passed in API-REV-003 still pass, **and the five bare-Escape cases (22-26) that were red now pass**: Esc before the first character saves `abc`; `abc`, Esc, `de` saves `abcde`; `ab`, Esc, `Ocd` saves `abOcd`; `ab`, Esc, `[x` saves `ab[x`; `abc`, Esc, Enter ends the line and saves `abc`. Case 21 (a sequence split across two writes is dropped whole) and case 13 (Alt-b, ESC and a letter in one write) stay green | the same test file, unchanged since API-REV-003 (red then, green now: the before/after pair is `B-rerun-10-terminal-tests-bare-escape.log` and this log) |
+| API-B10-explore | AC-009 | the same pseudo-terminal harness, a throwaway test (deleted after the run) | eleven runs: two bare Escapes a second apart; Esc then Backspace; Esc then Ctrl-U; Esc then a left arrow; ESC ESC in one write; Alt-Enter in one write; a 2000-character paste in one write; bracketed-paste markers split across three writes; ESC split from `[` across two writes; Esc at the end then Enter; Esc then Ctrl-C | ENV-2 | Pass (all as intended) | `B-rerun2-10-reflex-key-exploration.log` | `abcd`, `ac`, `xy`, `abc`, `abcd`, `ab`, the 2000 characters exactly, `pasted`, `ab[Dc`, `abc`; Esc then Ctrl-C prints `Cancelled; nothing changed.`, exit 1, the saved secret unchanged | Observations that are the documented rules, not defects: Alt-Enter (ESC and CR in one write) is one key, so its Enter does not end the line and a second Enter does (nothing wrong is saved); an ESC separated from its `[` by a pause reads as a bare Escape followed by text (`ab[Dc`), the limit the implementation recorded and the reviewer accepted: a terminal sends a key's sequence in one write |
+| API-B02 | AC-009 (devkit) | the whole devkit test script on this commit | `pnpm -C autobyteus-application-devkit test` | ENV-1/2 | Pass | `B-rerun2-02-devkit-tests.log` | `# tests 68`, `# pass 68`, `# fail 0`, `# skipped 0` (the five files: devkit, config-command, terminal, lock-wait, hidden-line-editor; the editor's unit tests included) | the first full devkit run of API-REV-003 was 54 of 56 because of two faults of my own new cases, fixed there; this is the clean receipt |
+| API-B01, B03, B04, B05, B10-wait, B11, B13, B14 | all | — | — | — | Reused (API-REV-003) | `B-rerun-01…B-rerun-13` | the delta (`hidden-line-editor.ts` and its unit test) is reached by no server, web, host, load, lock or header path: the server and web typechecks, the server units and the whole integration suite, the E2E subset, the lock-wait file, the load and holds probes, the header probe and the docs read stand as API-REV-003 recorded them (`reusing-test-results.md`: reuse when the delta does not reach the code). The lock-wait file ran again inside the 68 | the devkit build (`tsc`) ran in `pnpm build` and passes |
+| API-B12, B16 | AC-010…AC-012, AC-014 | — | — | — | Reused (API-REV-002, API-REV-003) | — | not reached | |
+| API-B15 | AC-009 packaged | `npm pack` | — | — | Not Tested | — | — | optional; the packed devkit needs the server package, which cannot be installed offline here |
+
+## Acceptance-Criteria Proof
+
+| Acceptance-Criteria ID | Critical (`Yes`/`No`) | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part: What You Tried And Why It Could Not Be Proven Here |
+| --- | --- | --- | --- | --- |
+| AC-009 | Yes | API-B10 (28 cases), API-B10-explore, API-B02 (68 of 68), API-B10-wait and API-B11 (API-REV-003), API-B14 | Proven | the hidden prompt keeps exactly what a person types for 12 editing keys and a bare Escape key, ignores sequences whole, ends at Enter, cancels at Ctrl-C and at Ctrl-D on an empty line; the busy trigger is settled (0 busy answers with the wait in place; the fixed line after the 5 s wait when a lock outlasts it) |
+| AC-010 | Yes | API-B05, API-B04 (API-REV-003) | Proven (reused) | |
+| AC-011 | Yes | API-B05, API-B04 (API-REV-003) | Proven (reused) | |
+| AC-012 | Yes | API-B05, API-B04 (API-REV-003) | Proven (reused) | |
+| AC-013 | No | API-B13, API-B03 (API-REV-003) | Proven (reused) | |
+| AC-014 | No | API-B16 | Proven (reused) | |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 92% | 95% | API-B10 (28 of 28), API-B10-explore, API-B02, and API-REV-003's B10-wait, B11, B13 | none material | — |
+| Changed-boundary execution directness | 93% | 95% | the real built CLI, host, vault and a real pseudo-terminal at the changed editor | none material | — |
+| Cross-boundary integration realism and mock gap | 90% | 93% | the pseudo-terminal and the running host (this delta); API-REV-003's load and holds probes (not reached by this delta) | the agent runs' model of the load probe is a fake streaming server (inference only) | a real model run under `config` |
+| Environment, configuration, identity, and fixture fidelity | 88% | 90% | ENV-1/2; the Node of the desktop shell checked in API-REV-003 (24.19.0) | a Linux container only: no macOS or Windows terminal; no terminal emulator (tmux, screen) installed to produce real key encodings, so the keys are the byte strings xterm sends, written by hand; a person's key timing is emulated by pauses | a macOS terminal run of `API-B10` |
+| Failure, edge-case, lifecycle, and recovery evidence | 90% | 93% | API-B10 (the five F-3 cases red before and green now), API-B10-explore (eleven more reflex keys), API-REV-003's negative controls | keys not tried cannot be excluded; the ESC-split-from-`[` limit is accepted | — |
+| User-surface, browser, and desktop-shell confidence | 90% | 93% | API-B10 (a real terminal), API-REV-003's `API-B13` (rendered, two locales, five surfaces) | the Electron window not run | — |
+| Durable regression coverage quality and relevance | 90% | 94% | API-B10 (28 cases, all green), API-B10-wait with its negative control, API-B13, API-B02 (68 of 68) | the load and holds measurements stay ticket-owned (timing-dependent) | — |
+
+- Overall post-repository confidence: 90% (simple average of 92, 93, 90, 88, 90, 90, 90 = 90.4)
+- Overall final confidence: 93% (simple average of 95, 95, 93, 90, 93, 93, 94 = 93.3)
+- Calculation method: simple average of the seven categories
+- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `Yes`
+- Any final applicable category below `90%`: `No` (the lowest is environment fidelity at 90%)
+- Default final confidence target of `95%` met: `No`
+- Confidence gap and the surface chosen to close it (90-94% band): the gap is the platform of the terminal (Linux container only) and the hand-written key encodings. The surface that would close it, a macOS or Windows terminal run of `API-B10` (or a terminal emulator that produces real key encodings), is not available in this environment; I searched for one (`tmux`, `screen`, `expect`, `pyte`: none installed). The delta is a pure function over strings (`HiddenLineEditor.feed`), which the 28 pseudo-terminal cases, the editor's unit tests and the eleven extra probes all exercise; the residual risk is the terminal's own behavior, not the editor's logic
+- Confidence-limiting residual risks: the terminal platform (Linux container only); the gated host-shutdown E2E cannot pass in this container (FU-009, fails on the base too); the synchronous busy wait can stall the host's event loop for up to the hold (the design's accepted residual risk)
+
+## Broader Validation Decision (Mandatory)
+
+- Decision: `Required` — executed
+- Execution mode: `CLI` (a real pseudo-terminal against the built CLI and host)
+- Confidence gap or residual risk it addresses, and the expected gain: the fix changes what a person's key presses do at a hidden prompt; only a terminal run shows that. The five red cases of API-REV-003 are green and eleven further reflex keys behave as intended
+- Browser validation needed, and why or why not: no; the delta touches no browser, web or shell code
+
+## Desktop Application Validation (When Applicable)
+
+- Approach executed, and any deviation from the investigation's plan: not applicable to this delta (a devkit CLI editor); API-REV-003 checked the shell's Node for the busy wait
+- Effect on any already-running desktop application: `None`
+- Behavior not directly proven and its confidence consequence: none for this delta
+
+## Persisted-Data Transition Checks (When Applicable)
+
+- Not applicable: the delta changes what text the prompt keeps, not any stored data or schema; the data dir, vault and secrets were test-owned
+- Approved persisted-data decision / transition followed: N/A
+
+## Compatibility / Legacy Scope Check
+
+- Reviewed requirements/design introduce, tolerate, or ambiguously describe backward compatibility in scope: `No`
+- Compatibility-only or legacy-retention behavior observed in implementation: `No`
+- Durable coverage added or retained only for compatibility-only behavior: `No`
+- If compatibility-related invalid scope was observed, reroute classification used: N/A
+- Upstream recipient notified: N/A
+
+## Durable Coverage Changed In The Codebase
+
+- Repository-resident durable coverage added, updated, or removed this round: `No` (no file of mine changed in this rerun; the five F-3 cases were added in API-REV-003 and are now green)
+
+| Path / Test | Change | Case IDs | For A Removal: Obsolete Assertion, Upstream Evidence, And Replacement Or No-Replacement Rationale |
+| --- | --- | --- | --- |
+| `autobyteus-application-devkit/tests/application-config-terminal.test.mjs` (28 cases) | Retained (updated in API-REV-003) | API-B10 | — |
+| `autobyteus-application-devkit/tests/application-config-lock-wait.test.mjs` and its name in `autobyteus-application-devkit/package.json` | Retained (added in API-REV-003) | API-B10-wait, API-B02 | — |
+| `autobyteus-web/tests/e2e/application-setup-header-probe.mjs` | Retained (updated in API-REV-003) | API-B13 | — |
+
+- Added or updated paths attached for proportional test-code review: `Yes` (the three files above, with the `package.json` test script, in the handoff to `/code_reviewer`)
+- Diff or repository evidence supplied for removed paths: not applicable
+- Ticket-owned automation (not repository coverage): `probes/API-B-config-load-probe.mjs` (unchanged in this rerun)
+
+## Dependencies Mocked Or Emulated
+
+| Dependency | Method | Why Real Dependency Was Not Used | Confidence Limitation |
+| --- | --- | --- | --- |
+| The typist | a pseudo-terminal driven by `python3 pty` | a real keyboard is not available; the terminal driver, raw mode and line discipline are the real ones | a person's key timing is emulated by pauses (0.15 s default, 1 s for the Escape cases); the key byte strings are the ones xterm sends, written by hand |
+| Packages | the configuration fixture package | it declares every field kind | none |
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run (`Yes`/`No`) | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| The throwaway exploration test `tests/zz-explore-escape.test.mjs` | Yes | deleted after the run | removed (checked with `ls tests`) |
+| Test-owned hosts, data dirs and `autobyteus-application-devkit/.tmp-tests/` | Yes | each test's own `after`; the folder removed | no leftover process of mine; folder removed |
+| `autobyteus-application-devkit/dist` rebuilt with `pnpm build` | Yes | untracked build output, never staged (the build is byte-identical to the implementation's) | left untracked |
+
+## Preliminary Classification (On `Fail`)
+
+Not applicable: the result is `Pass`.
+
+## Latest Authoritative Result
+
+- Result: `Pass` (API-REV-004)
+- Criteria not proven, parts only the user can check, or accepted as unverified risk (IDs, with `DEC-*`): none. AC-009…AC-014 are proven
+- Evidence decisions requested (criterion, date sent, `DEC-*` once decided): `None`
+- Preliminary classification and recommended owner (on `Fail`): N/A
+- Next recipient from `get_handoff_rules` (`Blocked`: none): `/code_reviewer` (proportional test-code review: the carried classification is High risk and the route is `Code Review`)
+- Notes:
+  - F-3 is fixed and verified: the five red cases are green, the 23 others stay green, eleven more reflex keys behave as intended, and the whole devkit script passes 68 of 68 with none skipped.
+  - F-1, F-2, DEC-009/AC-013 and the repository checks stand as API-REV-003 verified them (the delta does not reach them).
+  - Follow-ups: FU-012 (the bare Escape) is resolved by IR-006; FU-010 and FU-011 (urgent: fail on the base too) were sent by the Solution Designer; FU-009 (the gated shutdown E2E) stands. None blocks this result.
+  - API-REV-003's record follows unchanged, then API-REV-002's and Round A's.
+
+---
 
 # Round B rerun (API-REV-003) — after the fixes of F-1 (CR-005) and F-2 (CR-006 / SR-006)
+
+*Superseded for `API-B10` by rerun 2 above (F-3 fixed); every other case of this rerun stands.*
 
 ## Round
 
