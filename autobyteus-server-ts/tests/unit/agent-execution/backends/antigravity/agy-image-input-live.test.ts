@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
-import { expect, it, onTestFinished } from "vitest";
+import { beforeAll, expect, it, onTestFinished } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { ContextFile } from "autobyteus-ts/agent/message/context-file.js";
 import { ContextFileType } from "autobyteus-ts/agent/message/context-file-type.js";
@@ -12,6 +12,12 @@ import { AgyStreamProcess } from "../../../../../src/agent-execution/backends/an
 import type { AgyStreamMessage } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-stream-message.js";
 import { buildAgyUserMessageText } from "../../../../../src/agent-execution/backends/antigravity/input/agy-user-message-text.js";
 import { activateAgentToolsMcpTestRun, startAgentToolsMcpTestHost } from "../../../../helpers/agent-tools-mcp-test-host.js";
+import { AGY_LIVE_MODEL, requireOfferedAgyModel } from "../../../../e2e/helpers/agy-live-model.js";
+
+// Model: the shared live AGY model (`tests/e2e/helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium),
+// given to the run directly (no fallback is possible); with AGY_LIVE=1 the file fails before any run when the installed agy
+// does not offer it (autobyteus-706).
+beforeAll(async () => { if (process.env.AGY_LIVE === "1") await requireOfferedAgyModel(); }, 60_000);
 
 // Opt-in (AGY_LIVE=1): the installed `agy` CLI and real model calls. AC-006: an attached image reaches
 // the AGY agent through the path text, the agent opens it with view_file and sees its actual content.
@@ -64,7 +70,7 @@ it.skipIf(process.env.AGY_LIVE !== "1")("lets the AGY agent open an attached ima
   const observed: AgyStreamMessage[] = [];
   try {
     await agy.start({ capsulePath: capsule.path, agentName: capsule.manifest.agentName,
-      workspacePath: capsule.manifest.workspacePath, model: process.env["AGY_LIVE_MODEL"] ?? "gemini-3.8-flash-low", conversationId: null });
+      workspacePath: capsule.manifest.workspacePath, model: AGY_LIVE_MODEL, conversationId: null });
     agy.subscribe((message) => observed.push(message));
     await agy.sendUserMessage(text);
     for (let attempt = 0; attempt < 240 && !observed.some((event) => event.event === "result"); attempt++)

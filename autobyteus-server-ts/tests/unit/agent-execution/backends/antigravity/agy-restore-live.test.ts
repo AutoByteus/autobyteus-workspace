@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expect, it, onTestFinished } from "vitest";
+import { beforeAll, expect, it, onTestFinished } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { AgentRunConfig } from "../../../../../src/agent-execution/domain/agent-run-config.js";
 import { AgentRunContext } from "../../../../../src/agent-execution/domain/agent-run-context.js";
@@ -11,6 +11,12 @@ import { AgyAgentRunContext } from "../../../../../src/agent-execution/backends/
 import type { AgyAgentRunBackend } from "../../../../../src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.js";
 import { AgentRunEventType } from "../../../../../src/agent-execution/domain/agent-run-event.js";
 import { startAgentToolsMcpTestHost } from "../../../../helpers/agent-tools-mcp-test-host.js";
+import { AGY_LIVE_MODEL, requireOfferedAgyModel } from "../../../../e2e/helpers/agy-live-model.js";
+
+// Model: the shared live AGY model (`tests/e2e/helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium),
+// given to the run directly (no fallback is possible); with AGY_LIVE=1 the file fails before any run when the installed agy
+// does not offer it (autobyteus-706).
+beforeAll(async () => { if (process.env.AGY_LIVE === "1") await requireOfferedAgyModel(); }, 60_000);
 
 const ask = async (backend: AgyAgentRunBackend, question: string): Promise<string> => {
   const events: { eventType: AgentRunEventType; payload: Record<string, unknown> }[] = [];
@@ -42,7 +48,7 @@ it.skipIf(process.env.AGY_LIVE !== "1")("restores the exact AGY conversation, im
     { resolveWorkingDirectory: async () => selectedWorkspace } as never,
     agentTools.runSessions,
   );
-  const config = new AgentRunConfig({ agentDefinitionId: "restore-agent", llmModelIdentifier: "gemini-3.8-flash-low",
+  const config = new AgentRunConfig({ agentDefinitionId: "restore-agent", llmModelIdentifier: AGY_LIVE_MODEL,
     autoExecuteTools: true, workspaceId: "workspace", memoryDir: path.join(base, "memory"),
     runtimeKind: RuntimeKind.ANTIGRAVITY_CLI });
   let active: AgyAgentRunBackend | undefined;
