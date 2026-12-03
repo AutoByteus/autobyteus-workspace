@@ -18,8 +18,8 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Delivery Revision Record (delivery re-entry only): `delivery-revision-record.md`, `release-deployment-report.md`, `handoff-summary.md` (round 3)
 - Relevant Delivery Revision IDs: `DR-002` (round 3)
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-002` (round 2, Pass); round 3 records `API-REV-003`
-- Current Investigation Round: `3` (`API-REV-003`; see Round 3 Plan)
+- Current API/E2E Revision ID: `API-REV-004` (round 4, Pass); round 3 was `API-REV-003` (Fail)
+- Current Investigation Round: `4` (`API-REV-004`; see Round 4 Plan)
 - Trigger: round 1: code review `CRR-002` Pass on the `Large` / `High` route. Round 2: code review `CRR-004` Pass of the targeted delta `IR-003` (code commit `469f029b11`, head `accb11f6c3`), which resolves `CR-005` (starter `pnpm install` on pnpm 11+) and `CR-006` (the starter's `.gitignore` lost by npm pack) that my round-1 `Fail` (API-10, API-20) led to
 - Prior Investigation Reviewed: round 1 of this document and `api-e2e-execution-coverage-report.md` (API-REV-001, Fail: API-10, API-20)
 - Latest Authoritative Investigation: this document
@@ -209,6 +209,20 @@ Existing coverage judged: the three `dev` cases of `tests/autobyteus-cli-engine.
 | API-27 | the failed check; QR-003 | The durable check: the `dev` cases with a late watcher | Durable (update) | a test-only preload starts the watcher 1.5 s late in every `dev` run of the CLI tests, each case asserts that the fault applied | makes the failure deterministic |
 | API-28 | the check's neutrality | The check turns green under either kind of fix | Temporary Probe (scratch clone, nothing committed) | (A) product: report "ready" after the watcher is up; (B) test only: save again until `dev` reports the change | the failure route chooses the fix; the check must not choose it |
 | API-29 | AC-009 | The check on the real runner | Journey | push the ticket branch; read the `verify` run | CI had passed the same race; the check must fail there too |
+
+## Round 4 Plan (API-REV-004)
+
+Trigger: failure-origin review `CRR-006` of `API-REV-003`: the origin is invalid synchronization in three durable `dev` cases (`CR-007`, a test-code `Local Fix`, API/E2E-owned); no product change. The reviewer's fix: the late-watcher preload also prints a marker once the watcher is up, and each case waits for it before its first edit (the crash case after its crash report); keep the late-watcher fault and its assertions. Product source is as at `df62bd338f`.
+
+Existing coverage judged: the three `dev` cases `Needs Update` (done: they wait for the marker); the late-watcher preload `Needs Update` (done: the marker); the terminal-close case stays as it is (its assertions do not depend on the watcher; it does not use the preload).
+
+| Case ID | Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- |
+| API-30 | AC-009 | The `verify` job's build and test steps from a fresh clone, at the fix | Journey (existing tests inside) | as API-24 (`git clone --no-local`, install alone, build four, test four) | the fresh-start proof for the changed test code |
+| API-31 | AC-009; CR-007 | The CLI engine tests with the late watcher on, three runs | Existing Test (updated) | `node --test tests/autobyteus-cli-engine.test.mjs`, 3 times | the fix must make a file that fails every time pass every time |
+| API-32 | QR-003; CR-007 | Each added wait is needed | Temporary Probe | a temporary copy of the test file with one wait removed, for each of the three; each case must fail | a wait nothing depends on would be a silent no-op |
+| API-33 | AC-009 | The GitHub `verify` run of the fix | Journey | push of the ticket branch; read the run | the runner that failed the check must pass it |
+| API-34 | AC-005, QR-003 | The round-1 shutdown set on the released `v1.5.15-beta.8` | Journey | the round-1 lifecycle script with beta.8 and the packed packages of the fix | added: the minimum engine of a release that cannot be taken back; the code reviewer judged it not required (product source unchanged); run for the confidence it closes |
 
 ## Durable Coverage To Add
 

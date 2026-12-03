@@ -9,6 +9,7 @@ One entry per completed API/E2E validation result. The latest coverage investiga
 | API-REV-001 | Code Reviewer, `code-review-report.md` `CRR-002` Pass; round 1 | architecture review `ARCH-REV-004`, implementation `IR-002`, code review `CRR-002` | N/A | Fail / 70% (lowest category; post-repository 75%) |
 | API-REV-002 | Code Reviewer, `code-review-report.md` `CRR-004` Pass (targeted delta review of `IR-003`); round 2 | implementation `IR-003`, code reviews `CRR-003` (failure origin of API-REV-001), `CRR-004` | Fail / 70% (API-REV-001) | Pass / 93% (lowest category; post-repository 85%) |
 | API-REV-003 | Delivery Engineer, `release-deployment-report.md` `DR-002` (a check before tagging failed on the devkit suite); round 3 | implementation `IR-003`, code review `CRR-005`, delivery `DR-001`, `DR-002` | Pass / 93% (API-REV-002) | Fail / 60% (lowest category) |
+| API-REV-004 | Code Reviewer, `code-review-report.md` `CRR-006` (failure origin of API-REV-003: `CR-007`, a test-code `Local Fix`); round 4 | `CRR-006`, delivery `DR-002`, follow-ups `FU-007`, `FU-008` | Fail / 60% (API-REV-003) | Pass / 93% (lowest category; post-repository 85%) |
 
 ## Revision Entries
 
@@ -78,4 +79,29 @@ None of mine was open. The new failure is below.
 - New or remaining failure IDs: API-27 (the three `dev` cases of the devkit suite rely on the watcher being up when `dev` reports "ready" or a crash; the publish workflow's `verify` step is therefore timing-dependent, and `AC-009`'s dry run cannot be relied on). API-25 shows the product side of it: an edit made within the first ~9 ms after "ready" is lost (1 of 20), the same ordering as at the base
 - Recommended owner: implementation engineer (`Local Fix`), after the code reviewer's failure-origin review
 - Remaining risks, blocked evidence, or untested scope: as API-REV-002 (AC-011, `DEC-006`, API-23, the `publish` job, the Settings import dialog); the released-engine lifecycle cases of round 1 ran on beta.7, which the devkit now refuses; round 3 re-proved `validate`, `start` and `dev` on beta.8 (API-26) and not the whole lifecycle set
+
+### API-REV-004 — The three `dev` cases wait for the file watcher; the check is deterministic and green (`CR-007`)
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md` (`CRR-006`, origin confirmed: test code, API/E2E-owned `Local Fix`), round 4
+- Triggering finding or case IDs: `CR-007` (the restart, crash and force-kill `dev` cases of `autobyteus-cli-engine.test.mjs` make their first edit on a line that does not announce the watcher); API-27 and API-29 of `API-REV-003`
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: `IR-001`, `IR-002` (the cases come from them), `CRR-006`, `DR-002`; follow-ups `FU-003`, `FU-007`, `FU-008`
+- Why this baseline or coverage/execution revision was recorded: the failure of `API-REV-003` was in the tests, which this role owns; the reviewer named the fix
+- Coverage decisions or durable test paths changed: **updated** `autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs` (`watcherIsUp()`; waits before the first edit of the three cases) and `tests/helpers/slow-watcher-hooks.mjs` (the "watcher is up" marker), commit `27d0c1a6f8`; `slow-watcher.mjs` unchanged this round (added in `eefbea40df`). The late-watcher fault and its assertions stay on. `TESTING.md` rule 12 reworded (`b5ed7b1d28`). No product source changed
+- Cases added, changed, removed, or rechecked: added API-31 (three runs), API-32 (each wait removed), API-33 (the runner), API-34 (the shutdown set on beta.8); API-30 (planned as `Next Round` in round 3) ran as the fresh-start proof. API-27 and API-29 stay recorded as round-3 failures, superseded
+- Commands, environment, fixture, or broader-validation delta: no load generated; one released AutoByteus `v1.5.15-beta.8` AppImage (sha256 checked), a local scoped registry for API-34
+
+#### Prior Failure Resolution
+
+| Prior Failure ID | Prior Classification / Owner | Resolution Evidence | Status |
+| --- | --- | --- | --- |
+| API-27 (the three `dev` cases fail with the late watcher; AC-009) | `Local Fix`, confirmed by `CRR-006` as test code, API/E2E | API-31: three runs 13 of 13 with the same late watcher; API-32: removing any one wait makes its case fail again; API-30: the fresh-clone suite 72 of 72 | Resolved |
+| API-29 (the runner fails the check, run `47066818772`) | same | API-33: run `47088828729` on the fix is `success` at every step, 72 of 72, publish skipped | Resolved |
+| API-25 (an edit within about 9 ms of `ready` is lost; 1 of 20) | product behavior of the base, not this ticket | recorded as `FU-007` by the code reviewer (suggested fix covers `FU-003` too); no test of this ticket depends on it any more | Recorded as a follow-up |
+
+- Canonical artifacts and sections updated: `api-e2e-execution-coverage-report.md`, `api-e2e-coverage-investigation.md` (Round 4 Plan), `api-e2e-test-progress.md`, this record, `TESTING.md`
+- Prior result and confidence: `Fail`; 60% (API-REV-003)
+- Current result and confidence: `Pass`; overall final confidence 93% (post-repository 85%): requirement proof 95%, directness 96%, integration realism 93%, environment fidelity 93%, lifecycle 93%, user surface 93%, durable coverage 94%. The default 95% target is not met; what is left needs the publish (AC-011), a Mac or Windows machine (DEC-006) and a Codex credential (API-23)
+- New or remaining failure IDs: none. Not tested: API-23; AC-011; the `publish` job; macOS and Windows (DEC-006); the Settings import dialog
+- Recommended owner: `/code_reviewer` for the proportional test-code review of the three changed test paths; then delivery resumes (DR-002)
+- Remaining risks, blocked evidence, or untested scope: as `API-REV-002`; `FU-007`/`FU-003` (`dev` misses an edit saved while it starts); `FU-008` (`/tmp/abx-*` folders left by three test files)
 
