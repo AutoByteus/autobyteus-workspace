@@ -1,0 +1,28 @@
+# IMP-E5-02 the three live Claude suites with the test vault that holds provider.anthropic.api-key (paid), RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault; start loadavg 33.4, end loadavg 10.9, exit 0
+ ✓ tests/integration/agent-execution/claude-session-manager.integration.test.ts (9 tests) 46317ms
+     ✓ creates a run session, adopts the SDK session id, and serves conversation from the session boundary  3540ms
+     ✓ restores a run session against the same Claude session id and continues the conversation  5307ms
+     ✓ requests tool approval and completes the tool-backed turn after approval  4853ms
+     ✓ requests tool approval and denies the tool-backed turn without creating the target file  5510ms
+     ✓ auto-executes a tool-backed turn without emitting approval requests  5582ms
+     ✓ interrupts a tool-backed turn while approval is pending and leaves the target file untouched  5345ms
+     ✓ terminates a run while approval is pending and removes the run session without creating the target file  7048ms
+     ✓ restores the Claude session after an auto-executed tool turn and continues the same conversation  8794ms
+ ✓ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts (8 tests) 53931ms
+     ✓ converts status and text events for a normal Claude backend turn  3895ms
+     ✓ converts approval, tool execution, and success events for an approved Claude Write tool turn  3997ms
+     ✓ converts deny events for a Claude tool approval rejection  4577ms
+     ✓ auto-executes a Claude Write tool turn without approval events  6675ms
+     ✓ interrupts a pending Claude tool approval through the backend and emits deny/idle events  3294ms
+     ✓ restores a Claude backend after a tool-using turn and continues the same conversation  9829ms
+     ✓ executes open_tab through the live Claude Agent Tools MCP path  4771ms
+     ✓ executes the full browser tool surface through the live Claude Agent Tools MCP path  16838ms
+ ✓ tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts (5 tests) 28727ms
+     ✓ lists live models and answers consecutive messages on one streaming session  3608ms
+     ✓ loads a project skill from .claude/skills when project skill settings are enabled  3246ms
+     ✓ resumes a closed streaming session in a new process and retains prior session history  3486ms
+     ✓ path-claude cancels a queued message atomically with the interrupt and keeps the process usable  9632ms
+     ✓ sdk-bundled-claude cancels a queued message atomically with the interrupt and keeps the process usable  8742ms
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
+~/.claude entries (find -maxdepth 3, names only) before 3365, after 3365

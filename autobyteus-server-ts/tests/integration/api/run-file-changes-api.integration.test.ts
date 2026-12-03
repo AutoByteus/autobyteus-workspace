@@ -177,7 +177,7 @@ describe("Run file changes API integration", () => {
       setProcessTeamRunHistoryService(new TeamRunHistoryService(getMemoryDir(), {
         tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(), teamRunManager: ownedTeamRunManager,
       })),
-      setProcessTeamMemberRunViewProjectionService(new TeamMemberRunViewProjectionService({ memoryDir: getMemoryDir(), tree: noDelegations(), peerRunOf: () => null })),
+      setProcessTeamMemberRunViewProjectionService(new TeamMemberRunViewProjectionService({ memoryDir: getMemoryDir(), peerRunOf: () => null })),
     ];
 
     processRunFileChanges = new RunFileChangeService();
@@ -186,7 +186,7 @@ describe("Run file changes API integration", () => {
       "agentDefinitionService", "agentTeamDefinitionService", "agentOrgDefinitionService", "agentRunService",
       "teamRunService", "agentOrgRunService", "definitionAdmissionService", "collaborationRootHistoryService",
       "runModelConfigService", "runViewChildren", "delegatedRunAgents", "runTree", "runViewStreams", "bundleService", "capabilityService",
-      "packageQueries", "packageCommands",
+      "packageQueries", "packageCommands", "applicationListing",
     ].map((name) => [name, {}])) as never);
 
     const projectionService = new RunFileChangeProjectionService({

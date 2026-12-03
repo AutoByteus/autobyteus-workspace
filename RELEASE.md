@@ -103,9 +103,10 @@ authorized merely because an installation or preflight failed.
   suites, clean clones or builds that implementation and API/E2E already ran.
   It reruns something only when:
   - the evidence has a gap (send it back to API/E2E, which closes it);
-  - new base commits came in when the branch was brought current (one
-    relevant check on the merged state, and both typechecks, web and
-    server, as TESTING.md's "Rerun by impact" step 5 says);
+  - new base commits came in when the branch was brought current (the
+    merge's rerun plan, as TESTING.md's "Rerun by impact" says for a base
+    refresh: the cheap gates and the cases where the two changes meet,
+    recorded in the delivery report);
   - the ticket or this guide asks delivery for it by name.
   The checks this guide lists before tagging are the release's own and always
   run.
@@ -247,6 +248,35 @@ takes dictation away. Before every beta and stable tag, check both:
 
 A failing check is a blocker, not a waiver. The key and the first releases
 exist, so a failing check means something changed: fix it before the tag.
+
+### Applications listing check
+
+Settings → Applications offers applications only from AutoByteus's signed
+listing, which lives in its own repository and is released separately
+([AutoByteus applications listing](#autobyteus-applications-listing)). An app
+whose built-in key does not match the repository's key shows every listing as
+unverified. Before every beta and stable tag, check:
+
+- the built-in public key `APPLICATIONS_LISTING_PUBLIC_KEY_PEM` in
+  `autobyteus-server-ts/src/application-packages/listing/application-listing-source.ts`
+  is not empty and equals `listing-public-key.pem` of
+  `AutoByteus/autobyteus-applications`
+  (`curl -fsS https://raw.githubusercontent.com/AutoByteus/autobyteus-applications/main/listing-public-key.pem`);
+- the repository's fixed release `listing` holds `applications-listing.json` and
+  its `.sig` (`gh release view listing --repo AutoByteus/autobyteus-applications --json assets`);
+- a built node verifies the released listing with the built-in key, no override.
+  After `pnpm -C autobyteus-server-ts build`, from the repository root:
+
+  ```bash
+  env -u AUTOBYTEUS_APPLICATIONS_LISTING_URL -u AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY \
+    node tickets/done/applications-catalog/probes/api-post-release-check.mjs
+  ```
+
+  It does what the node does, with the built code, and prints `status: verified`
+  and the entry ids (`--expect-entries <n>` asserts the count). `unverified` or
+  `unreachable` is a failure.
+
+A failing check is a blocker, not a waiver.
 
 ### Build-only release run
 
@@ -548,6 +578,82 @@ so finalizing a change to them on `personal` publishes it at once, with no tag. 
 installed launcher is a local copy: users get the change by running the install command
 again, which downloads every module over the installed copy.
 
+## Application SDK packages (npm)
+
+The four packages `@autobyteus/application-sdk-contracts`, `-frontend-sdk`, `-backend-sdk` and
+`-devkit` are published to npm, public, under the license `LICENSING.md` names for them. This is separate from the `v*` app releases: its
+own tag prefix (`application-sdk-v*`, which no `v*` workflow matches), its own workflow
+(`.github/workflows/release-application-sdk.yml`) and its own credential. The devkit contains no
+server code; it runs the engine of the developer's installed AutoByteus.
+
+- **Versioning.** The four share one semantic version and are always published together. A change
+  of a contract version (manifest, frontend SDK, backend definition, backend bundle) or a break of the
+  devkit's engine entry (DESIGN.md rule 9, third exception) is a breaking change: a new major, or a
+  new minor while the version is `0.x`. The compatibility table (SDK version → contract versions →
+  minimum AutoByteus version) is in [docs/custom-application-development.md](docs/custom-application-development.md#versions-and-compatibility);
+  every release adds its row.
+- **Minimum AutoByteus version.** The earliest `v*` AutoByteus release (beta or stable) that contains the
+  last change to the three SDK packages' `src` (contracts, frontend SDK, backend SDK). The devkit's
+  own `src` is not compared: it writes the package format only through the contracts' types and
+  versions, so a format change is a contracts change. A devkit change that would alter the generated
+  package without a contracts change is not allowed: change the contract types first. The release
+  step writes the value into the devkit (`MINIMUM_AUTOBYTEUS_VERSION`); the devkit refuses an older
+  installation. Only the tag run checks it (before an AutoByteus release carries a branch's SDK changes
+  there is no minimum). Between releases the committed value is the last one written.
+- **When.** The release owner decides. The minimum must be an existing `v*` release, so SDK changes
+  ship after an AutoByteus release that carries them (the next beta suffices).
+- **Steps.** On a finalize branch from `origin/personal` (see [Finalization Target](#finalization-target)):
+  1. `pnpm application-sdk:version X.Y.Z` sets the four versions, the starter's ranges (`^X.Y.Z`) and the
+     minimum. It refuses, writing nothing, when no AutoByteus release carries the SDK sources
+     (release AutoByteus first).
+  2. Add the row to the compatibility table (contract versions from
+     `autobyteus-application-sdk-contracts`, minimum from the step above); commit.
+  3. Merge as the Finalization Target says, then tag that merge commit
+     `application-sdk-vX.Y.Z` and push the tag (`git push origin application-sdk-vX.Y.Z`).
+  4. Watch the run: `gh run list --workflow release-application-sdk.yml --limit 1`, then
+     `gh run watch <id> --exit-status`. `verify` must pass before `publish` starts.
+  5. From the tagged commit, `pnpm application-sdk:verify-packed --registry` installs the published
+     packages in empty folders (npm and pnpm), creates a starter, packs and validates it; `npm view
+     @autobyteus/application-devkit version` shows the version. The registry can lag behind the
+     `publish` job: right after a green run `npm view` may answer `E404` for all four, and one
+     package can take several minutes longer than the rest (the first publish took up to six). Retry
+     `npm view <package>@<version> --prefer-online` for ten minutes before treating a missing version
+     as a failure. npm puts a placeholder version `0.0.0-stage` ("Temporary package placeholder for
+     staged publishing") into each new package when it is created; leave it, `latest` is the
+     published version. Compare the registry's `dist.integrity` with the sha512 of the tarballs the
+     `verify` job uploaded (`gh run download <run-id> -n application-sdk-tarballs`): they are the same
+     files.
+- **Checks before publishing** (the workflow's `verify` job, on every run): build the four packages,
+  their tests, `pnpm application-sdk:verify` (equal versions, starter ranges; on a tag also the tag
+  name and the minimum), `pnpm application-sdk:verify-packed` (packs the four; rejects a `workspace:`
+  range, a server dependency or an unexpected file; installs the tarballs with npm and with pnpm (the
+  repository's, 11 and the latest, the last two through corepack) in empty folders outside the
+  repository; creates a starter, checks its `.gitignore` and `pnpm-workspace.yaml`, installs it and
+  runs `pack` and `validate --target package`), and `npm publish --dry-run` on each tarball.
+  `publish` then publishes exactly the tarballs `verify` made.
+- **Dry run.** Publishing happens only for a tag push. Before merging a change to the four packages,
+  `scripts/application-sdk/`, the workflow or the lockfile, push the ticket branch (after the
+  [Secret Gate](#secret-gate)) and confirm its `verify` run passed:
+  `gh run list --workflow release-application-sdk.yml --branch <ticket-branch>`, then
+  `gh run watch <id> --exit-status`. A branch run never reaches the credential. After the merge,
+  `gh workflow run release-application-sdk.yml --ref personal` runs `verify` on `personal`
+  before a tag.
+- **Provenance.** `publish` runs `npm publish <tarball> --access public --provenance` from GitHub
+  Actions, so each version carries an attestation of the workflow run. A rerun skips versions that are
+  already on npm.
+- **Credential.** An npm granular access token with publish rights to `@autobyteus/*` only, stored by
+  the owner as the secret `NPM_TOKEN` of the GitHub environment `npm-publish` (deployment tags
+  `application-sdk-v*` only). It is read by one step of the `publish` job; it is never printed, committed
+  or sent to anyone, and no agent holds it. After the first publish the owner may switch the four
+  packages to npm trusted publishing and delete the token (the job already has `id-token: write`).
+- **Owner setup (once).** Create the npm organization `autobyteus`; create the GitHub environment
+  `npm-publish` with the deployment tag rule `application-sdk-v*`; store `NPM_TOKEN` in it. Nothing
+  else needs the owner.
+- **Recovery.** A failed `publish` job is rerun (it skips what is published). A bad version is deprecated
+  (`npm deprecate @autobyteus/<package>@<version> "<reason>"`) and fixed by a new version. Never
+  unpublish.
+- The Secret Gate and the licensing checks apply as for any change.
+
 ## Workflow Reference
 
 What the release workflows build, validate and need.
@@ -557,6 +663,7 @@ What the release workflows build, validate and need.
   - `.github/workflows/release-android.yml`
   - `.github/workflows/release-ios.yml`
   - `.github/workflows/release-server-docker.yml`
+  - `.github/workflows/release-application-sdk.yml` (npm; tag `application-sdk-v*`, not `v*`: see [Application SDK packages (npm)](#application-sdk-packages-npm))
 - Triggers:
   - push tag `v*` (for example: `v1.1.8`)
   - manual run via `workflow_dispatch`
@@ -691,6 +798,55 @@ released without the founder's word.
   key, a coordinated change, never a fix for a failed run.
 - The extension contract and the node's side are documented in
   `autobyteus-server-ts/docs/modules/extensions.md`.
+
+### AutoByteus applications listing
+
+The list of applications AutoByteus offers in Settings → Applications is
+maintained in the independent `AutoByteus/autobyteus-applications` repository
+(public), with its own workflows and versions: *Release the listing* (run by
+hand; it checks every entry and its package, signs `applications-listing.json`
+and replaces the two assets of the fixed release `listing`; a merge alone
+releases nothing) and *Check the signing key*, which signs and verifies with the
+secret and publishes nothing. Each application is released from its
+publisher's own repository; the listing only points at the released package
+file (its URL and SHA-256). Desktop publication does not publish the listing, and
+the listing's releases are independent of the app's. Nothing in it is released
+without the founder's word, and an entry (a pull request) is merged before the
+release run, never by it.
+
+- **Order for an entry:** the application's package file is released first
+  (`tar -C dist/importable-package -czf <id>-<version>.tar.gz .`, public URL);
+  the pull request adds its entry with the file's SHA-256, and its checks
+  download the file and prove the checksum, the layout and the `requires`
+  values; a maintainer merges it; *Release the listing* runs on the founder's word.
+  An update is a new package file and an entry with a higher `version`. An entry
+  that must go is removed by a pull request and a new release run.
+- **The signing key:** an Ed25519 private key kept only as the repository
+  secret `APPLICATIONS_LISTING_SIGNING_KEY`, and in the founder's own backup. Its
+  public half is `listing-public-key.pem` there and is built into the app
+  (`APPLICATIONS_LISTING_PUBLIC_KEY_PEM`; see the
+  [Applications listing check](#applications-listing-check)). The pair was
+  created on 2026-12-03 (autobyteus-46) with the setup script
+  (`tickets/done/applications-catalog/founder-setup-applications-repository.sh`),
+  which writes the private key straight into a protected local file and into the
+  secret and never prints it. No agent opens, reads, copies or commits it. It is
+  a key of its own, not the Extensions' key. Changing the key (or its built-in
+  copy) makes every installed app refuse the other listing: a coordinated
+  change, never a fix for a failed run.
+- **The first release** was an empty list, `{ "applications": [] }`, run on the
+  founder's word when the listing was delivered (autobyteus-46, DEC-014): "Release
+  the listing", run 47138167442 on 2026-12-03, both jobs green; the post-release
+  check printed `status: verified entries: 0`. A node whose repository has no
+  `listing` release shows the list as "cannot be reached".
+- **Rollback:** run *Release the listing* again from the earlier
+  `applications-listing.json` (a revert pull request), or delete the release
+  `listing` (nodes show "cannot be reached" and keep every installed
+  application, its data and configuration; Install from a folder and from a
+  file still work). The list never changes what is already installed: Update
+  and Remove are the user's actions.
+- The listing contract (frozen across versions, DESIGN.md rule 9, fourth
+  exception) and the node's side are documented in
+  `autobyteus-server-ts/docs/modules/application_listing.md`.
 
 ### AutoByteus Network program
 

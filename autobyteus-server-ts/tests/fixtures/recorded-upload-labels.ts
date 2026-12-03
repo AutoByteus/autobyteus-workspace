@@ -4,8 +4,7 @@ import { RawTraceItem } from 'autobyteus-ts/memory/models/raw-trace-item.js';
 import { partitionRawTraceAttachments } from 'autobyteus-ts/memory/models/raw-trace-attachments.js';
 import { normalizeRawTraceRecords } from '../../src/agent-memory/services/raw-trace-record-normalizer.js';
 import { buildHistoricalReplayEvents } from '../../src/run-history/projection/transformers/raw-trace-to-historical-replay-events.js';
-import { buildRunProjectionConversation } from '../../src/run-history/projection/transformers/historical-replay-events-to-conversation.js';
-import { buildEventMonitorActiveTracePageEvents } from '../../src/run-history/projection/event-monitor-active-trace-page-projection.js';
+import { historyFrames } from '../../src/services/agent-streaming/history-frames.js';
 import { isEventMonitorReplayEvent } from '../../src/run-history/projection/historical-replay-event-types.js';
 
 const base = '/rest/agent-org-runs/root/agent-runs/task-repeat/context-files/';
@@ -22,7 +21,7 @@ export const recordedUploadLabelCases = [
   { uri: base + 'ctx_token__image.png', type: ContextFileType.IMAGE, label: 'image.png' },
 ];
 
-/** Server-owned codec/projection fixture; consumers receive ordinary read DTOs, not core objects.
+/** Server-owned codec/history fixture; consumers receive the stored row's history frames (autobyteus-688 C-2), not core objects.
  * No filesystem, provider dispatch, or accepted task lifecycle is claimed by this fixture. */
 export const createRecordedUploadLabelFixture = (
   input: typeof recordedUploadLabelCases[number], cold: boolean,
@@ -34,11 +33,8 @@ export const createRecordedUploadLabelFixture = (
   }).toDict();
   const bytes = JSON.stringify(raw);
   const savedRow = cold ? JSON.parse(bytes) : raw;
-  // As the run-view projection does: the Event Monitor and the conversation take the monitor's events only.
   const replay = buildHistoricalReplayEvents(normalizeRawTraceRecords([savedRow])).filter(isEventMonitorReplayEvent);
-  const page = buildEventMonitorActiveTracePageEvents(replay).map(event => ({ ...event,
-    visuals: event.visuals.map(visual => ({ ...visual, __typename: 'EventMonitorUserVisual' as const })),
-  }));
-  return { raw, bytes, savedRow, recordedFileName: file.fileName, eventId: replay[0]!.eventId,
-    conversation: buildRunProjectionConversation(replay), page };
+  // The row as every view reads it back: its history frames (a snapshot's, an earlier page's).
+  const frames = historyFrames('run', replay).map(frame => frame.toJSON() as { type: string; payload: Record<string, unknown> });
+  return { raw, bytes, savedRow, recordedFileName: file.fileName, eventId: replay[0]!.eventId, frames };
 };

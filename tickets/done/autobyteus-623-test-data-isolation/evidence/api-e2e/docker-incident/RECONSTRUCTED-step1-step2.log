@@ -1,0 +1,38 @@
+RECONSTRUCTED (2026-12-02, API/E2E): /tmp/623-api/docker/step1.log and step2.log were deleted with /tmp/623-api/docker by my
+cleanup at ~11:07 CET. step1.log's last lines are in docker-check.log ("new-container exit 1" / "error: new-container always
+chooses the next indexed name; do not pass --name."). step2.log was printed in full in my session at ~11:03 CET (cat); its text:
+
+[AutoByteus Docker] Checking image api623/autobyteus-server:a28445e787
+[api623 test shim] api623/autobyteus-server:a28445e787 is local; not pulled
+[AutoByteus Docker] Started autobyteus-server-2.
+AutoByteus Docker node: autobyteus-server-2
+Container: autobyteus-server-2
+Image: api623/autobyteus-server:a28445e787
+Backend: http://localhost:59977
+GraphQL: http://localhost:59977/graphql
+Workspace: /home/autobyteus/workspace -> /tmp/623-api/docker/shared/nodes/autobyteus-server-2
+Shared folder: /home/autobyteus/shared -> /tmp/623-api/docker/shared/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-2-data (Docker named volume)
+[AutoByteus Docker] Checking image api623/autobyteus-server:a28445e787
+[api623 test shim] api623/autobyteus-server:a28445e787 is local; not pulled
+[AutoByteus Docker] Started autobyteus-server-1.
+AutoByteus Docker node: autobyteus-server-1
+Container: autobyteus-server-1
+Image: api623/autobyteus-server:a28445e787
+Backend: http://localhost:8002
+GraphQL: http://localhost:8002/graphql
+Workspace: /home/autobyteus/workspace -> /tmp/623-api/docker/shared/nodes/autobyteus-server-1
+Shared folder: /home/autobyteus/shared -> /tmp/623-api/docker/shared/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-1-data (Docker named volume)
+[AutoByteus Docker] Checking image api623/autobyteus-server:a28445e787
+[api623 test shim] api623/autobyteus-server:a28445e787 is local; not pulled
+[AutoByteus Docker] Started autobyteus-server-0.
+AutoByteus Docker node: autobyteus-server-0
+Container: autobyteus-server-0
+Image: api623/autobyteus-server:a28445e787
+Backend: http://localhost:60052
+GraphQL: http://localhost:60052/graphql
+Workspace: /home/autobyteus/workspace -> /tmp/623-api/docker/shared/nodes/autobyteus-server-0
+Shared folder: /home/autobyteus/shared -> /tmp/623-api/docker/shared/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-0-data (Docker named volume)
+[AutoByteus Docker] Removed unused AutoByteus server image sha256:8c29c938dec13e8e19fcd8ae5a0382920871332a92467c85f76cc608d19a17aa.

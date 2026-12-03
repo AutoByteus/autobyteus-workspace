@@ -1,0 +1,5 @@
+ ✓ tests/e2e/runtime/lost-session-renewal-live.e2e.test.ts (3 tests | 1 skipped) 46464ms
+     ✓ LC-01: the removed Claude session continues in a new session with the line and the notice; an auth failure does not renew (AC-007, AC-003, AC-006)  27074ms
+     ✓ LC-02: a run stopped by a server shutdown while busy resumes its existing session after the restart and recalls it; no renewal (RSK-003)  13430ms
+      Tests  2 passed | 1 skipped (3)
+   Duration  47.23s (transform 142ms, setup 59ms, import 187ms, tests 46.46s, environment 0ms)

@@ -50,7 +50,7 @@ const validOptionalProviderStatus = (payload: Record<string, unknown>): boolean 
 export const TIMED_MESSAGE_TYPES: ReadonlySet<string> = new Set([
   'SEGMENT_START', 'SEGMENT_CONTENT', 'TOOL_APPROVAL_REQUESTED', 'TOOL_APPROVED', 'TOOL_DENIED',
   'TOOL_EXECUTION_STARTED', 'TOOL_EXECUTION_SUCCEEDED', 'TOOL_EXECUTION_FAILED', 'TOOL_EXECUTION_INTERRUPTED',
-  'TOOL_LOG', 'SYSTEM_TASK_NOTIFICATION', 'INTER_AGENT_MESSAGE', 'ERROR', 'COMPACTION_STATUS',
+  'TOOL_LOG', 'SYSTEM_TASK_NOTIFICATION', 'INTER_AGENT_MESSAGE', 'USER_MESSAGE', 'ERROR', 'COMPACTION_STATUS',
 ]);
 const isServerTime = (value: unknown): boolean => nonEmpty(value) && !Number.isNaN(Date.parse(value));
 

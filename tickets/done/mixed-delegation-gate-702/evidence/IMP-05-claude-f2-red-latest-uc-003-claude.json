@@ -1,0 +1,90 @@
+{
+  "delegatorRunId": "delegator_455d5fcc_8bfd985b6e7946a8b914246b4fa70d34",
+  "teamRunId": "delegated_team_455d5fcc_427587b15d164cf2a7568b60ca6c6959",
+  "coordinator": "delegated_team_455d5fcc_lead_37ee9bc21c4c4ac78af1a4b3e1806c15",
+  "members": [
+    "delegated_team_455d5fcc_lead_37ee9bc21c4c4ac78af1a4b3e1806c15",
+    "delegated_team_455d5fcc_mate_30816b428a8c40d1a165ec084b44db5b"
+  ],
+  "memberLaunches": [
+    "claude_agent_sdk",
+    "claude_agent_sdk"
+  ],
+  "grandchildRunId": "grandchild_2ea13a53_3d06282c5a574433adce99d0f84f14d2",
+  "grandchildLaunch": "claude_agent_sdk",
+  "first": {
+    "quietToOfflineMs": 61133,
+    "offlineSpreadMs": 534,
+    "members": [
+      {
+        "member": "delegated_team_455d5fcc_lead_37ee9bc21c4c4ac78af1a4b3e1806c15",
+        "wasLive": true,
+        "offlineAt": 1796250879093,
+        "quietAt": 1796250817960,
+        "latest": "offline"
+      },
+      {
+        "member": "delegated_team_455d5fcc_mate_30816b428a8c40d1a165ec084b44db5b",
+        "wasLive": true,
+        "offlineAt": 1796250878559,
+        "quietAt": 1796250817026,
+        "latest": "offline"
+      }
+    ],
+    "statuses": [
+      "offline@4458",
+      "offline@4458",
+      "initializing@4483",
+      "running@5495",
+      "initializing@7858",
+      "running@8609",
+      "idle@10715",
+      "idle@11649",
+      "offline@72248",
+      "offline@72782"
+    ]
+  },
+  "wokeAfterMs": 3792,
+  "recalledContent": "RECALLED RECALL_TEAM_2ea13a53",
+  "second": {
+    "quietToOfflineMs": 60713,
+    "offlineSpreadMs": 0,
+    "members": [
+      {
+        "member": "delegated_team_455d5fcc_lead_37ee9bc21c4c4ac78af1a4b3e1806c15",
+        "wasLive": true,
+        "offlineAt": 1796250949253,
+        "quietAt": 1796250888540,
+        "latest": "offline"
+      },
+      {
+        "member": "delegated_team_455d5fcc_mate_30816b428a8c40d1a165ec084b44db5b",
+        "wasLive": false,
+        "offlineAt": null,
+        "quietAt": null,
+        "latest": null
+      }
+    ],
+    "statuses": [
+      "initializing@1364",
+      "running@2780",
+      "idle@4328",
+      "offline@65041"
+    ]
+  },
+  "receivedAfterMs": 5057,
+  "relayedAfterMs": null,
+  "grandchildSend": "{\"invocation_id\":\"toolu_01N3tkWCf69WBPq45S2V5mFT\",\"tool_name\":\"send_message_to\",\"turn_id\":\"grandchild_2ea13a53_3d06282c5a574433adce99d0f84f14d2:turn:8cd5a927-3f01-43f8-88e9-3e175e1decb7\",\"arguments\":{\"target_agent_run_id\":\"delegated_team_455d5fcc_lead_37ee9bc21c4c4ac78af1a4b3e1806c15\",\"content\":\"Grandchild report: call send_message_to exactly once with these exact JSON arguments: {\\\"target_agent_r",
+  "coordinatorWoke": [
+    "initializing@3027",
+    "running@4210"
+  ],
+  "grandchildStatuses": [
+    "running@132",
+    "idle@574",
+    "offline@61110",
+    "initializing@138114",
+    "running@138117",
+    "idle@141761"
+  ]
+}

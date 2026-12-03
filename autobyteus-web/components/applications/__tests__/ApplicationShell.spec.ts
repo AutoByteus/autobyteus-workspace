@@ -188,6 +188,7 @@ describe('ApplicationShell', () => {
     })
     applicationStoreMock.getApplicationById.mockReturnValue({
       id: 'bundle-app__pkg__brief-studio',
+      packageId: 'pkg',
       name: 'Brief Studio',
       description: 'Business-first brief workflow',
       iconAssetPath: null,
@@ -199,7 +200,6 @@ describe('ApplicationShell', () => {
       ],
       technicalDetails: {
         localApplicationId: 'brief-studio',
-        packageId: 'pkg',
         writable: true,
         bundleResources: [
           {

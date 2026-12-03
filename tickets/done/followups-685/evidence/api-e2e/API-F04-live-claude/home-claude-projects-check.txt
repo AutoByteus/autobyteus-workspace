@@ -1,0 +1,1 @@
+no ~/.claude/projects folder named after an api685 workspace (the suites' workspaces are under /private/tmp/api685-tmp-*)

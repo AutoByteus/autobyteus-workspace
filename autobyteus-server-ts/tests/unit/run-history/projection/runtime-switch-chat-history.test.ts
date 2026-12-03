@@ -1,3 +1,4 @@
+import { windowEntries } from "../../../helpers/history-entries.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -51,8 +52,9 @@ describe("the chat of a run that switched agent runtimes (reload)", () => {
     metadata: metadata("x", RuntimeKind.AUTOBYTEUS, RuntimeKind.AUTOBYTEUS),
   });
   const conversation = async () => {
-    const projection = await provider().buildProjection({ source: source() as never });
-    return projection.conversation.map((entry) => `${entry.kind}:${entry.role ?? ""}:${entry.content ?? ""}`);
+    // Read back as every view reads it: its stored window's history frames (autobyteus-688 C-2, DEC-014).
+    const entries = await windowEntries(provider(), { source: source() as never });
+    return entries.map((entry) => `${entry.kind}:${entry.role ?? ""}:${entry.content ?? ""}`);
   };
 
   it("a run that never switched reads its active file only, as before", async () => {
@@ -98,14 +100,14 @@ describe("the chat of a run that switched agent runtimes (reload)", () => {
     expect(lines).toContain("after compaction");
   });
 
-  it("the page of earlier events reads the same sequence and its cursor generation is the active file's", async () => {
+  it("the history read covers the same sequence across the switch (autobyteus-688 C-4)", async () => {
     exchange("turn_0001", "first", "answer one");
     switchTo("switch-1", RuntimeKind.AUTOBYTEUS, RuntimeKind.CODEX_APP_SERVER);
     exchange("codex-turn-1", "second", "answer two");
-    const page = await provider().buildActiveTracePage({ source: source() as never, subjectFingerprint: "fp" });
-    const text = JSON.stringify(page.events);
+    const read = await provider().readHistory({ source: source() as never, subject: { agentRunId: "run-1", root: null } });
+    const text = JSON.stringify(read.replay);
     expect(text).toContain("first");
     expect(text).toContain("second");
-    expect(page.activeGeneration).toBeTruthy();
+    expect(read.earlier).toBeNull();
   });
 });

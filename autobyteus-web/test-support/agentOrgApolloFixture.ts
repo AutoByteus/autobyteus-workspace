@@ -62,13 +62,6 @@ export const historyData = (active: boolean, workspaceRootPath: string | null = 
   created_at: '2026-09-01T00:00:00.000Z', last_activity_at: '2026-09-01T00:00:00.000Z', archived_at: null, is_active: active,
   summary: 'Exact retained conversation', org: workspaceRootPath ? withOrgRootWorkspace(taskBearingView().execution_tree, workspaceRootPath) : taskBearingView().execution_tree,
 }] })
-export const memberData = (variables: Operation['variables'], label: string) => ({ getAgentOrgMemberRunProjection: {
-  __typename: 'AgentOrgMemberRunProjection', agentRunId: variables.agentRunId, memberAddress: variables.memberAddress,
-  summary: label, lastActivityAt: '2026-09-01T00:00:03.000Z',
-  conversation: [{ kind: 'message', role: 'assistant', content: `${label}:${variables.agentRunId}`, ts: 1700000001 }],
-  activities: [{ kind: 'tool', invocationId: `${label}:${variables.agentRunId}`, toolName: 'read_file', status: 'success', result: label, ts: 1700000001 }],
-  hasEarlierActiveTraceEvents: false,
-} })
 export class OrgTestSocket {
   static OPEN = 1
   static CONNECTING = 0

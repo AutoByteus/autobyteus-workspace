@@ -1,0 +1,134 @@
+# IMP-unit-live-red
+# Command: env -i PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault AGY_LIVE=1 AGY_E2E_MODEL=gemini-3.8-flash-high pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts --no-watch 
+# Tree: 42d497188f + working tree (see the handoff's Checks Run)
+# Environment: macOS (Darwin 25.5.0), node 22.21.1, agy 1.5.22; AGY on the host login with the real HOME (adds to the user's agy history)
+# Date: 2026-12-03
+# Note: CR-001 red: AGY_LIVE=1 with the retired model must fail at the preflight before any run (only agy models is read)
+# uptime before:  5:20  up 1 day, 11:44, 10 users, load averages: 20.88 29.39 27.40
+# uptime after:  5:20  up 1 day, 11:44, 10 users, load averages: 19.93 28.90 27.25
+# exit: 1
+# ---- vitest output (ANSI stripped) ----
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/agy-live-model-706/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/agy-live-model-706/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:11161) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts (1 test | 1 skipped) 1831ms
+   ↓ restores the exact AGY conversation, immutable identity and workspace binding
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts [ tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts ]
+Error: The live AGY model 'gemini-3.8-flash-high' is not offered by the installed agy (offered: gemini-4-neon-high, gemini-4-neon-xhigh, gemini-4-neon-medium, gemini-4-neon-low, gemini-4-carbon-medium, gemini-4-carbon-high, gemini-4-carbon-low, gemini-4-hydrogen-high, gemini-4-hydrogen-xhigh, gemini-4-hydrogen-medium, gemini-4-hydrogen-low, gemini-pro-orchestrator-neon, gemini-pro-orchestrator, gemini-pro-orchestrator-argon, claude-opus-5-5-low, claude-opus-5-5-medium, claude-opus-5-5-high, claude-sonnet-5-5-low, claude-sonnet-5-5-medium, claude-sonnet-5-5-high). Run `agy models` and set AGY_E2E_MODEL to an offered model.
+ ❯ pickOfferedAgyModel tests/e2e/helpers/agy-live-model.ts:47:11
+     45| export const pickOfferedAgyModel = (models: readonly string[], model: …
+     46|   if (!models.includes(model)) {
+     47|     throw new Error(`The live AGY model '${model}' is not offered by t…
+       |           ^
+     48|   }
+     49|   return model;
+ ❯ requireOfferedAgyModel tests/e2e/helpers/agy-live-model.ts:54:10
+ ❯ tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts:19:59
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 skipped (1)
+   Start at  05:20:39
+   Duration  7.26s (transform 3.42s, setup 123ms, import 4.81s, tests 1.83s, environment 0ms)
+

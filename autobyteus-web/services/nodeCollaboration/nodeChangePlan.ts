@@ -8,6 +8,8 @@ export type NodeChangeStepId =
   /** autobyteus-661: the other node makes a grant, this node pairs with it; both then hold the other's node key. */
   | 'pair'
   | 'removeHere' | 'removeThere' | 'removeFromList'
+  /** autobyteus-685 E3-1: this app's owner credential on the removed node is revoked there (the desktop app only). */
+  | 'revokeAccess'
   | 'renameHere' | 'renameInList'
   | 'changeAddressHere'
 

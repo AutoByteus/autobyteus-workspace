@@ -38,7 +38,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -46,6 +46,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 type Json = Record<string, any>;
 type Wire = { type: string; payload: Json };
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -75,13 +76,13 @@ const EVIDENCE_DIR = process.env.RUNNING_RUNS_EXTERNAL_E2E_EVIDENCE_DIR?.trim() 
 const liveNode = (label: string, runtimeEnvironment: (root: string) => Promise<Record<string, string>>) => {
   const suffix = `running-runs-${label}-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   let server: Awaited<ReturnType<typeof startBuiltTestServer>> | null = null;
   let environment: Record<string, string> = {};
   const outputs: string[] = [];
   const gql = async <T = any>(query: string, variables: Record<string, unknown> = {}): Promise<T> => executeGraphql<T>(server!.serverUrl, query, variables);
   const launch = async () => {
-    server = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl,
+    server = await startBuiltTestServer({ runtimeRoot,
       ...(TEST_VAULT ? { testVaultSetting: TEST_VAULT } : {}), environment });
   };
   /** SIGTERM (the app's quit) waits for the node's own end; SIGKILL (a crash) leaves none. */
@@ -137,7 +138,7 @@ const liveNode = (label: string, runtimeEnvironment: (root: string) => Promise<R
   };
   const isActive = async (runId: string) =>
     (await gql(`query($id:String!){getAgentRunResumeConfig(runId:$id){isActive}}`, { id: runId })).getAgentRunResumeConfig.isActive === true;
-  const conversation = async (runId: string) => JSON.stringify((await gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation ?? null);
+  const conversation = async (runId: string) => JSON.stringify(historyEntriesOfFrames((await gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []) ?? null);
   const metadataOf = async (runId: string): Promise<Json> => JSON.parse(await fs.readFile(path.join(runtimeRoot, "memory", "agents", runId, "run_metadata.json"), "utf8")) as Json;
   const runningRecord = async (): Promise<Json | null> => JSON.parse(await fs.readFile(path.join(runtimeRoot, "restart-resume", "running-runs.json"), "utf8").catch(() => "null")) as Json | null;
   const keep = async (name: string, value: unknown) => {
@@ -188,7 +189,7 @@ const liveNode = (label: string, runtimeEnvironment: (root: string) => Promise<R
   return {
     runtimeRoot, launch, stop, pickModel, restartCase,
     setUp: async () => { await fs.mkdir(runtimeRoot, { recursive: true }); environment = await runtimeEnvironment(runtimeRoot); await launch(); },
-    tearDown: async () => { try { await stop("SIGTERM"); } finally { await removeOwnedTestRuntime(runtimeRoot, database); } },
+    tearDown: async () => { try { await stop("SIGTERM"); } finally { await removeOwnedTestRuntime(runtimeRoot); } },
   };
 };
 

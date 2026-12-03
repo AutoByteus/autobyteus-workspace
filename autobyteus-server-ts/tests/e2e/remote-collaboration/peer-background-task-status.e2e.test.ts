@@ -27,6 +27,7 @@ import { parseRunStatusServerMessage, type RunStatusServerMessage } from "@autob
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { pairNodes } from "../helpers/pair-nodes.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 const ENABLED = process.env.RUN_PEER_BACKGROUND_STATUS_E2E === "1" && process.platform !== "win32";
 const SERVER_DIR = path.resolve(__dirname, "../../..");
 const AGY_CLI = path.resolve(__dirname, "../../fixtures/agy-failure-cli.mjs");
@@ -54,7 +55,7 @@ const startNode = async (name: string, root: string): Promise<Node> => {
   const url = `http://127.0.0.1:${port}`;
   await fs.writeFile(path.join(root, ".env"), `AUTOBYTEUS_SERVER_HOST=${url}\nAPP_ENV=test\n`);
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, AUTOBYTEUS_SERVER_HOST: url,
+  Object.assign(env, { HOME: path.join(root, "home"), AUTOBYTEUS_SERVER_HOST: url,
     ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills", ...builtServerLaunchEnvironment() });
   const child = spawn(process.execPath, [path.join(SERVER_DIR, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", String(port)],
     { cwd: SERVER_DIR, env, stdio: ["ignore", "pipe", "pipe"] });
@@ -123,7 +124,7 @@ describe.skipIf(!ENABLED)("A peer run's background task count on its delegator's
     socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { agent_run_id: delegatorRunId, message_id: `e2e-${randomUUID()}`,
       dedupe_key: `agent_run_input:e2e:${randomUUID()}`, content: `CALL_TOOL:${JSON.stringify(call)}`, context_file_paths: [], image_urls: [] } }));
     const delegated = await until(async () => {
-      const conversation = JSON.stringify((await alpha!.gql("query($id:String!){getRunProjection(runId:$id){conversation}}", { id: delegatorRunId })).getRunProjection?.conversation ?? []);
+      const conversation = JSON.stringify(historyEntriesOfFrames((await alpha!.gql("query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}", { id: delegatorRunId })).getRunProjection?.conversation ?? []) ?? []);
       const match = conversation.match(/target_agent_run_id\\?"\s*:\s*\\?"([^"\\]+)/);
       return match ? { peerRunId: match[1]!, conversation: conversation.slice(conversation.indexOf("CALLED"), conversation.indexOf("CALLED") + 600) } : null;
     }, "delegate_task result", 90_000);

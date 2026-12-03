@@ -4,11 +4,14 @@ import type { RunAgentStatus, RunStatusAnswer, RunStatusRunRef, RunStatusServerM
 
 /**
  * A run's own state (SR-086 G-A2 … G-A4): the node's answer, the peer node when it did not answer, the run's own status,
- * and the background tasks its own agents have running (autobyteus-448: their sum, from its node).
+ * the background tasks its own agents have running (autobyteus-448: their sum, from its node), and its own agents'
+ * latest activity as the node told it (autobyteus-688 C-8; `null` until told).
  */
-export type RunState = Readonly<{ answer: RunStatusAnswer; node: string | null; status: RunAgentStatus | null; backgroundTasksRunning: number }>
+export type RunState = Readonly<{ answer: RunStatusAnswer; node: string | null; status: RunAgentStatus | null; backgroundTasksRunning: number;
+  lastActivityAt: string | null }>
 import { RunStatusFeed } from '~/services/runStatus/runStatusFeed'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { useRunHistoryStore } from '~/stores/runHistoryStore'
 import { buildAuthenticatedWebSocketUrl } from '~/utils/remoteAccess/websocketAuth'
 import { getActiveRemoteAccessCredential } from '~/utils/remoteAccess/authorizedTransport'
 
@@ -94,17 +97,20 @@ export const useRunStatusStore = defineStore('runStatus', {
         for (const run of message.payload.runs) {
           for (const agent of run.agents) { next[agent.agentRunId] = agent.status; counts[agent.agentRunId] = agent.backgroundTasksRunning }
           agents[runKeyOf(run)] = run.agents.map((agent) => agent.agentRunId)
-          states[runKeyOf(run)] = Object.freeze({ answer: run.answer, node: run.node, status: run.status, backgroundTasksRunning: run.backgroundTasksRunning })
+          states[runKeyOf(run)] = Object.freeze({ answer: run.answer, node: run.node, status: run.status, backgroundTasksRunning: run.backgroundTasksRunning,
+            lastActivityAt: run.lastActivityAt })
         }
         this.statuses = next
         this.backgroundTasks = counts
         this.runAgents = agents
         this.runStates = states
         this.settleChecking(message.payload.runs.map((run) => run.runId))
+        for (const run of message.payload.runs) tellRunActivity(run)
       } else if (message.type === 'RUN_STATE_CHANGED') {
-        const { answer, node, status, backgroundTasksRunning } = message.payload
-        this.runStates = { ...this.runStates, [runKeyOf(message.payload)]: Object.freeze({ answer, node, status, backgroundTasksRunning }) }
+        const { answer, node, status, backgroundTasksRunning, lastActivityAt } = message.payload
+        this.runStates = { ...this.runStates, [runKeyOf(message.payload)]: Object.freeze({ answer, node, status, backgroundTasksRunning, lastActivityAt }) }
         this.settleChecking([message.payload.runId])
+        tellRunActivity(message.payload)
       } else if (message.type === 'RUN_STATUS_CHANGED') {
         this.statuses = { ...this.statuses, [message.payload.agentRunId]: message.payload.status }
         this.backgroundTasks = { ...this.backgroundTasks, [message.payload.agentRunId]: message.payload.backgroundTasksRunning }
@@ -117,6 +123,11 @@ export const useRunStatusStore = defineStore('runStatus', {
     },
   },
 })
+
+/** The run list keeps a run's later activity, by minute (autobyteus-688 C-8): its own time, or the one its node told. */
+const tellRunActivity = (run: RunStatusRunRef & Readonly<{ lastActivityAt: string | null }>): void => {
+  if (run.lastActivityAt) useRunHistoryStore().applyRunActivity({ kind: run.kind, runId: run.runId }, run.lastActivityAt)
+}
 
 let feed: RunStatusFeed | null = null
 const runStatusFeed = (deliver: (message: RunStatusServerMessage) => void): RunStatusFeed => {

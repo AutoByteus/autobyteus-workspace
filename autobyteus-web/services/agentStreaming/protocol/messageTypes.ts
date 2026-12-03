@@ -19,8 +19,6 @@ export type {
 } from './agentCommandTypes';
 import type { CompactionStatusPayload } from './compactionTypes';
 export type { CompactionStatusPayload } from './compactionTypes';
-import type { MemberInputMessagePayload } from './memberInputMessageTypes';
-export type { MemberInputMessageContextFilePathPayload, MemberInputMessagePayload } from './memberInputMessageTypes';
 export type { UserMessageContextFilePathPayload, UserMessageProjectionPayload } from './userMessagePayloadTypes';
 import type { TokenUsageUpdatedPayload as TokenUsageUpdatedPayloadBase } from '~/types/tokenUsageMeter';
 
@@ -37,7 +35,6 @@ export type ServerMessageType =
   | 'SEGMENT_START'
   | 'SEGMENT_CONTENT'
   | 'SEGMENT_END'
-  | 'MEMBER_INPUT_MESSAGE'
   | 'AGENT_STATUS'
   | 'AGENT_COMMAND_ACK'
   | 'COMPACTION_STATUS'
@@ -56,6 +53,7 @@ export type ServerMessageType =
   | 'ASSISTANT_COMPLETE'
   | 'BACKGROUND_TASK_UPDATED'
   | 'INTER_AGENT_MESSAGE'
+  | 'USER_MESSAGE'
   | 'SYSTEM_TASK_NOTIFICATION'
   | 'ARTIFACT_PERSISTED'
   | 'FILE_CHANGE'
@@ -216,6 +214,8 @@ export interface BackgroundTaskUpdatedPayload {
 
 export interface InterAgentMessagePayload extends ServerTimed {
   message_id?: string;
+  /** The turn the agent's message entered (autobyteus-688 C-3); absent on a delivery shown outside a turn. */
+  turn_id?: string | null;
   team_run_id?: string;
   sender_agent_id: string;
   sender_agent_name?: string | null;
@@ -229,11 +229,27 @@ export interface InterAgentMessagePayload extends ServerTimed {
   updated_at?: string;
 }
 
+/**
+ * autobyteus-688 C-3: a person's input as its row, in the turn it entered (the node publishes it right after the turn's
+ * start). `context_file_paths` holds every context file with its type; `image_urls` the images, for display.
+ */
+export interface UserMessageRowPayload extends ServerTimed {
+  turn_id: string | null;
+  message_id: string | null;
+  dedupe_key: string | null;
+  content: string;
+  context_file_paths: Array<{ uri: string; file_type: string; file_name: string | null }>;
+  image_urls: string[];
+  sender_peer_node: string | null;
+}
+
 export interface SystemTaskNotificationPayload extends ServerTimed {
   sender_id: string;
   content: string;
   /** The notice's one id (autobyteus-526); null when it has none. */
   message_id: string | null;
+  /** The turn the notice is a row of; absent for one of no turn (a runtime switch's marker, a restart notice). */
+  turn_id?: string | null;
 }
 
 export interface ArtifactPersistedPayload {
@@ -288,7 +304,6 @@ export type ServerMessage =
   | { type: 'SEGMENT_START'; payload: SegmentStartPayload }
   | { type: 'SEGMENT_CONTENT'; payload: SegmentContentPayload }
   | { type: 'SEGMENT_END'; payload: SegmentEndPayload }
-  | { type: 'MEMBER_INPUT_MESSAGE'; payload: MemberInputMessagePayload }
   | { type: 'AGENT_STATUS'; payload: AgentStatusPayload }
   | { type: 'AGENT_COMMAND_ACK'; payload: AgentCommandAckPayload }
   | { type: 'COMPACTION_STATUS'; payload: CompactionStatusPayload }
@@ -306,6 +321,7 @@ export type ServerMessage =
   | { type: 'ASSISTANT_COMPLETE'; payload: AssistantCompletePayload }
   | { type: 'BACKGROUND_TASK_UPDATED'; payload: BackgroundTaskUpdatedPayload }
   | { type: 'INTER_AGENT_MESSAGE'; payload: InterAgentMessagePayload }
+  | { type: 'USER_MESSAGE'; payload: UserMessageRowPayload }
   | { type: 'SYSTEM_TASK_NOTIFICATION'; payload: SystemTaskNotificationPayload }
   | { type: 'ARTIFACT_PERSISTED'; payload: ArtifactPersistedPayload }
   | { type: 'FILE_CHANGE'; payload: FileChangePayload }

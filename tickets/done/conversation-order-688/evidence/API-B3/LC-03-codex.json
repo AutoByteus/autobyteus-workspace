@@ -1,0 +1,18 @@
+{
+  "runId": "lc03_dcc145_1924280ad6f14e039a3c7866733f8c7e",
+  "lost": "01a2369b-c87a-7ca1-9853-5ed73ca90c74",
+  "fresh": "01a2369b-dc82-7163-be2d-57690e27bc1f",
+  "model": "gpt-5.6-luna",
+  "answer": "**Planning to read journal first**Ready.",
+  "marker": {
+    "id": "rt_runtime_switch_6671ca144779189ae268dace",
+    "ts": 1796212514.008,
+    "turn_id": "runtime_switch",
+    "seq": 1,
+    "trace_type": "system_task_notification",
+    "content": "The saved Codex App Server session of this run was no longer available, so a new session continues from the work journal.",
+    "source_event": "runtime_switch",
+    "correlation_id": "session_renewal:lc03_dcc145_1924280ad6f14e039a3c7866733f8c7e:01a2369b-c87a-7ca1-9853-5ed73ca90c74",
+    "sender_id": "system.runtime_handover"
+  }
+}

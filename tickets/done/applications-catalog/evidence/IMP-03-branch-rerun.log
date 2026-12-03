@@ -1,0 +1,75 @@
+Check: IMP-03 architecture and migration files on the BRANCH with the 60 s timeout TESTING.md names
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/api/rest/user-file-routes.test.ts tests/architecture tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts --no-watch --testTimeout=60000
+Commit: 6ac440c1a4
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: user-file-routes is the flaky file (see IMP-03-user-file-routes-flake.log); every architecture file and definition-nonmutation-startup passes.
+------------------------------------------------------------------------
+ ✓ tests/architecture/agent-provider-composition-boundaries.test.ts (13 tests) 19131ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  1997ms
+     ✓ keeps the application kernel private to its builder and owning scope  623ms
+     ✓ keeps configured Agent and flat-Team construction inside their owned factories  1030ms
+     ✓ keeps AgentTeamRunManager creation explicit and process access lookup-only  531ms
+     ✓ binds exactly two production flat-Team factories to complete lifecycle roots  554ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  4857ms
+     ✓ selects one host validator and propagates it to the two exact lifecycle roots  4049ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  4081ms
+     ✓ creates one frozen context path value per host and shares it across both roots  665ms
+     ✓ rejects retired root-bound execution construction symbols  728ms
+ ✓ tests/architecture/server-package-contents.test.ts (5 tests) 12651ms
+ ✓ tests/architecture/web-generated-graphql-current.test.ts (1 test) 10247ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  10218ms
+ ✓ tests/architecture/application-framework-boundaries.test.ts (20 tests) 12168ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  2292ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  3196ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  3530ms
+     ✓ guards SR-003 completion-only correlation and the two lifecycle control callsites  552ms
+     ✓ guards the revised root-neutral Agent and flat-Team execution boundary  2219ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts (3 tests) 3641ms
+     ✓ allows no import between production code and migration code, nor between migration folders  1797ms
+     ✓ reaches every frozen file from a migration folder  1839ms
+ ✓ tests/architecture/tracked-imports.test.ts (2 tests) 4154ms
+     ✓ finds no tracked code importing an untracked file in this repository  4072ms
+ ✓ tests/architecture/node-access-boundaries.test.ts (4 tests) 1829ms
+     ✓ leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions  614ms
+     ✓ names every scenario of the contract's table (NAS-01…) in at least one test  1175ms
+ ✓ tests/architecture/runtime-labels-source-check.test.ts (1 test) 1698ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  1697ms
+ ✓ tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts (4 tests) 2990ms
+   ✓ runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migrating runtime history  2820ms
+ ✓ tests/architecture/person-profile-boundaries.test.ts (2 tests) 644ms
+     ✓ is imported only by its GraphQL resolver  642ms
+     ✓ F3 uploaded media: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 24ms
+     ✓ F9 run file change: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 3ms
+     ✓ F10 team member file change: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 4ms
+     ✓ F11 org member file change: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 3ms
+     ✓ F13 message reference, Team root: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 2ms
+     ✓ F14 message reference, Org root: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 2ms
+     ✓ F15 message reference, standalone root: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 2ms
+     ✓ F3 uploaded media: 206 for a Range, the ETag, 304 for it, and Cache-Control no-cache 1ms
+     ✓ F9 run file change: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 2ms
+     ✓ F10 team member file change: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+     ✓ F11 org member file change: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 2ms
+     ✓ F13 message reference, Team root: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+     ✓ F14 message reference, Org root: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+     ✓ F15 message reference, standalone root: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+     ✓ F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+     ✓ F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 2ms
+     ✓ F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+     ✓ F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 10ms
+     ✓ F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+     ✓ F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 2ms
+     ✓ F13 message reference, Team root: 416 outside the file, 200 whole otherwise 2ms
+     ✓ F14 message reference, Org root: 416 outside the file, 200 whole otherwise 1ms
+     ✓ F15 message reference, standalone root: 416 outside the file, 200 whole otherwise 1ms
+ ✓ tests/architecture/e2e-node-credential-paths.test.ts (4 tests) 228ms
+ ✓ tests/architecture/projects-boundaries.test.ts (4 tests) 234ms
+ ✓ tests/architecture/user-file-replies.test.ts (3 tests) 162ms
+ ✓ tests/architecture/agent-tool-result-boundaries.test.ts (5 tests) 108ms
+ ✓ tests/architecture/application-agent-addressing-boundaries.test.ts (6 tests) 31ms
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+AssertionError: expected '"25-1796233934000-1796233934898.978-3…' not to be '"25-1796233934000-1796233934898.978-3…' // Object.is equality
+ Test Files  1 failed | 15 passed (16)
+      Tests  1 failed | 100 passed (101)
+   Start at  17:50:45
+   Duration  91.63s (transform 9.68s, setup 659ms, import 17.02s, tests 70.16s, environment 1ms)

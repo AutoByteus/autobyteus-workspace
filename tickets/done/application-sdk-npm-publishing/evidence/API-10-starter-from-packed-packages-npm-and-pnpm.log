@@ -1,0 +1,75 @@
+# API-10 (AC-001, AC-002; REQ-001, REQ-004): create, install, pack, validate --target package from an empty folder, npm and pnpm
+# Command / steps: scripts/api10-starter-no-installation.sh (kept as API-10-starter.script.sh)
+# Commit: e994f45b01 (code 9214f64a94) (devkit from the packed tarballs of API-01, autobyteus-application-devkit-0.1.0.tgz sha256 23e3efb5d3e705e1…)
+# Environment: Linux aarch64 root container, Node v22.23.5, npm 10.9.9; the 'pnpm' on PATH is a corepack shim: with an empty HOME and a folder that pins no pnpm version, corepack chose pnpm 12.25.1; throwaway HOME whose only file is .npmrc (@autobyteus:registry=http://127.0.0.1:18874, a scoped local registry serving the four API-01 tarballs; everything else from registry.npmjs.org); no AutoByteus installation, no checkout on the path
+# Date: 2026-12-02
+HOME=/root/.autobyteus-e2e/ab45-api/final/home (only .npmrc: @autobyteus:registry=http://127.0.0.1:18874); AUTOBYTEUS_INSTALLATION='' (unset); node v22.23.5; npm 10.9.9; pnpm 10.28.2
+
+================ npm ================
+$ npx --yes --package @autobyteus/application-devkit autobyteus-app create smoke-app --id smoke-app --name 'Smoke App'
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/api10/npm/smoke-app
+Application id: smoke-app
+exit 0
+$ npm install
+
+added 11 packages in 1s
+exit 0
+$ npm run build   (autobyteus-app pack)
+> autobyteus-app pack
+
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/api10/npm/smoke-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/api10/npm/smoke-app/dist/importable-package/applications/smoke-app
+exit 0
+--- npm: installed @autobyteus packages (version and dependency sections)
+@autobyteus/application-devkit@0.1.0 license=Apache-2.0 workspace-or-server-dependency=false deps=chokidar,esbuild,playwright-core,semver,@autobyteus/application-sdk-contracts
+@autobyteus/application-frontend-sdk@0.1.0 license=Apache-2.0 workspace-or-server-dependency=false deps=@autobyteus/application-sdk-contracts
+@autobyteus/application-backend-sdk@0.1.0 license=Apache-2.0 workspace-or-server-dependency=false deps=@autobyteus/application-sdk-contracts
+@autobyteus/application-sdk-contracts@0.1.0 license=Apache-2.0 workspace-or-server-dependency=false deps=-
+all four at 0.1.0, Apache-2.0, no workspace: or autobyteus-server-ts dependency
+exit 0
+--- npm: autobyteus-server-ts anywhere in node_modules: 0
+$ npx autobyteus-app validate --package-root dist/importable-package --target package
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/api10/npm/smoke-app/dist/importable-package
+exit 0
+--- package files produced by pack
+present: dist/importable-package/applications/smoke-app/application.json
+present: dist/importable-package/applications/smoke-app/ui/index.html
+present: dist/importable-package/applications/smoke-app/backend/bundle.json
+present: dist/importable-package/applications/smoke-app/backend/dist/entry.mjs
+--- no installation discoverable here: AUTOBYTEUS_INSTALLATION=''; ~/Applications: ls: cannot access '/root/.autobyteus-e2e/ab45-api/final/home/Applications': No such file or directory; no repository on the path: fatal: not a git repository (or any parent up to mount point /)
+
+================ pnpm ================
+$ pnpm dlx --package @autobyteus/application-devkit autobyteus-app create smoke-app --id smoke-app --name 'Smoke App'
+  esbuild  build
+
+Run "pnpm approve" to review the packages awaiting approval.
+Done in 1.6s using pnpm v12.25.1
+exit 0
+$ pnpm install
+  × installing dependencies
+  ╰─▶ Ignored build scripts: esbuild@0.27.7
+  help: Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts.
+
+exit 1
+$ pnpm build   (autobyteus-app pack)
+$ autobyteus-app pack
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/api10/pnpm/smoke-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/api10/pnpm/smoke-app/dist/importable-package/applications/smoke-app
+exit 0
+--- pnpm: installed @autobyteus packages (version and dependency sections)
+@autobyteus/application-devkit@0.1.0 license=Apache-2.0 workspace-or-server-dependency=false deps=chokidar,esbuild,playwright-core,semver,@autobyteus/application-sdk-contracts
+@autobyteus/application-frontend-sdk@0.1.0 license=Apache-2.0 workspace-or-server-dependency=false deps=@autobyteus/application-sdk-contracts
+@autobyteus/application-backend-sdk@0.1.0 license=Apache-2.0 workspace-or-server-dependency=false deps=@autobyteus/application-sdk-contracts
+@autobyteus/application-sdk-contracts@0.1.0 license=Apache-2.0 workspace-or-server-dependency=false deps=-
+all four at 0.1.0, Apache-2.0, no workspace: or autobyteus-server-ts dependency
+exit 0
+--- pnpm: autobyteus-server-ts anywhere in node_modules: 0
+$ pnpm exec autobyteus-app validate --package-root dist/importable-package --target package
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/api10/pnpm/smoke-app/dist/importable-package
+exit 0
+--- package files produced by pack
+present: dist/importable-package/applications/smoke-app/application.json
+present: dist/importable-package/applications/smoke-app/ui/index.html
+present: dist/importable-package/applications/smoke-app/backend/bundle.json
+present: dist/importable-package/applications/smoke-app/backend/dist/entry.mjs
+--- no installation discoverable here: AUTOBYTEUS_INSTALLATION=''; ~/Applications: ls: cannot access '/root/.autobyteus-e2e/ab45-api/final/home/Applications': No such file or directory; no repository on the path: fatal: not a git repository (or any parent up to mount point /)

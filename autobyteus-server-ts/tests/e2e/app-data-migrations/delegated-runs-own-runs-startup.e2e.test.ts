@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -75,7 +76,7 @@ suite("delegated runs own runs: the built server upgrades released app data at s
    * released Org was not admitted.
    */
   const faithfulInstall = (root: string): Promise<FaithfulUpgradeLedger> => faithfulUpgradeLedger({
-    databaseFile: path.join(root, "db", "production.db"),
+    databaseFile: serverDatabasePath(root, "test"),
     firstStart: async () => {
       const fresh = await studio(root);
       const ids = ((await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations as Json[]).map((row) => row.migrationId as string);
@@ -181,7 +182,9 @@ suite("delegated runs own runs: the built server upgrades released app data at s
 
       const opened: Json = {};
       for (const run of [M, I, LEGACY, PEER_STARTED]) {
-        const projection = (await server.gql(`query($id:String!){getRunProjection(runId:$id){runId}}`, { id: run })).getRunProjection;
+        // autobyteus-688 DEC-014: a run opens when its stored history reads (`agentRunHistoryPage`, the one history read).
+        const read = (await server.gql(`query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}`, { id: run })).agentRunHistoryPage;
+        const projection = Array.isArray(read?.frames) ? { runId: run } : null;
         opened[run] = projection?.runId ?? null;
         expect(projection?.runId, `agent run ${run} opens`).toBe(run);
       }
@@ -319,7 +322,9 @@ suite("delegated runs own runs: the built server upgrades released app data at s
         expect(resume, `team run ${run} opens and stays stopped`).toMatchObject({ teamRunId: run, isActive: false });
       }
       for (const run of [SWITCHED_AGENT, PENDING_SWITCH_AGENT]) {
-        const projection = (await server.gql(`query($id:String!){getRunProjection(runId:$id){runId}}`, { id: run })).getRunProjection;
+        // autobyteus-688 DEC-014: a run opens when its stored history reads (`agentRunHistoryPage`, the one history read).
+        const read = (await server.gql(`query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}`, { id: run })).agentRunHistoryPage;
+        const projection = Array.isArray(read?.frames) ? { runId: run } : null;
         expect(projection?.runId, `agent run ${run} opens`).toBe(run);
       }
     } finally {

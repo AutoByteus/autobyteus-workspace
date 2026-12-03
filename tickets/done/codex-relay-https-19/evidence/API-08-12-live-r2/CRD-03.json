@@ -1,0 +1,52 @@
+{
+  "missing": {
+    "ok": false,
+    "ms": 8510,
+    "text": "",
+    "errors": [
+      "RUNTIME_ERROR: Reconnecting... 1/5",
+      "RUNTIME_ERROR: Reconnecting... 2/5",
+      "RUNTIME_ERROR: Reconnecting... 3/5",
+      "RUNTIME_ERROR: Reconnecting... 4/5",
+      "RUNTIME_ERROR: Reconnecting... 5/5",
+      "RUNTIME_ERROR: unexpected status 403 Forbidden: The relay node is not signed in to Codex: sign in to Codex on the relay node., url: http://127.0.0.1:39437/relay/openai/backend-api/codex/responses",
+      "CODEX_TURN_FAILED: unexpected status 403 Forbidden: The relay node is not signed in to Codex: sign in to Codex on the relay node., url: http://127.0.0.1:39437/relay/openai/backend-api/codex/responses"
+    ],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "TURN_STARTED",
+      "ERROR"
+    ],
+    "relayLines": [
+      "openai/loginToken POST /backend-api/codex/responses -> RELAY_LOGIN_TOKEN_NOT_SET",
+      "openai/loginToken POST /backend-api/codex/responses -> RELAY_LOGIN_TOKEN_NOT_SET",
+      "openai/loginToken POST /backend-api/codex/responses -> RELAY_LOGIN_TOKEN_NOT_SET",
+      "openai/loginToken POST /backend-api/codex/responses -> RELAY_LOGIN_TOKEN_NOT_SET",
+      "openai/loginToken POST /backend-api/codex/responses -> RELAY_LOGIN_TOKEN_NOT_SET",
+      "openai/loginToken POST /backend-api/codex/responses -> RELAY_LOGIN_TOKEN_NOT_SET",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> RELAY_LOGIN_TOKEN_NOT_SET"
+    ]
+  },
+  "back": {
+    "ok": false,
+    "ms": 2504,
+    "text": "",
+    "errors": [
+      "RUNTIME_ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:31 AM.",
+      "CODEX_TURN_FAILED: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:31 AM."
+    ],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "TURN_STARTED",
+      "ERROR"
+    ],
+    "relayLines": [
+      "openai/loginToken POST /backend-api/codex/responses -> 429",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200"
+    ]
+  }
+}

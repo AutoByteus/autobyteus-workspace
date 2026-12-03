@@ -195,6 +195,8 @@
 //   MSP-684-1 autobyteus-684 AC-003  A fresh Org started from its own view on the desktop: while its member runs the first
 //                  turn, Stop is offered and enabled; once the turn ends by itself, Send comes back and a second message is
 //                  answered: `desktop-org-composer-cases.mjs` (after 540's cases, before MSP-13).
+//   MSP-704-1 autobyteus-704 REQ-001  An Org's manager member view and its worker's view add no top-level row to the
+//                  phone's run list: `mobile-stopped-delegator-cases.mjs` (after MSP-58).
 //   MSP-119 autobyteus-541 AC-001  A Team member's stream given a real gap (a frame withheld by the phone's wire) recovers
 //                  by itself, with no reselect, within one attempt; the member Idle, no notice, a message right after is
 //                  answered. MSP-120 AC-002: with the recovery's reads refused, a message meanwhile comes back with text (a),
@@ -287,6 +289,7 @@ import { runDefinitionAvatarPeerCases } from './mobile-definition-avatar-cases.m
 import { runTaskContextToolCases } from './mobile-task-context-tool-cases.mjs';
 import { runPersonAvatarPeerCases } from './mobile-person-avatar-cases.mjs';
 import { createStopWire } from './fixtures/stop-generation-wire.mjs';
+import { storedWindowEntries } from './history-entries.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
@@ -486,7 +489,8 @@ const setUp = async () => {
     assert(r.success, r.message);
     return r.runId;
   };
-  const projection = async runId => JSON.stringify((await alpha.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: runId })).getRunProjection?.conversation ?? []);
+  // A run's stored window as entries (autobyteus-688 DEC-014: the history read), as text the cases search.
+  const projection = async runId => JSON.stringify(await storedWindowEntries(alpha.gql, runId));
   const agentSay = async (runId, content) => sendOver(wsUrl(`agent/${runId}`), { message_id: randomUUID(), dedupe_key: `agent_run_input:probe:${randomUUID()}`,
     context_file_paths: [], image_urls: [], agent_run_id: runId, content });
   const agentCall = async (runId, name, args) => {
@@ -529,8 +533,7 @@ const setUp = async () => {
   const deliveryTree = JSON.stringify((await alpha.gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}', { id: delivery.teamRunId })).getTeamRunResumeConfig.executionTree);
   const deliveryLead = /"address":"\/lead"[^}]*"agent_run_id":"([^"]+)"/.exec(deliveryTree)?.[1];
   const deliveryMate = /"address":"\/mate"[^}]*"agent_run_id":"([^"]+)"/.exec(deliveryTree)?.[1];
-  const leadProjection = async () => JSON.stringify((await alpha.gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}',
-    { id: delivery.teamRunId, a: deliveryLead })).getTeamMemberRunProjection?.conversation ?? []);
+  const leadProjection = async () => JSON.stringify(await storedWindowEntries(alpha.gql, deliveryLead, { kind: 'agent_team', runId: delivery.teamRunId }));
   const leadSay = content => sendOver(wsUrl(`agent-team/${delivery.teamRunId}`), { message_id: randomUUID(), dedupe_key: `team_member_input:probe:${randomUUID()}`,
     context_file_paths: [], image_urls: [], agent_run_id: deliveryLead, content });
   const notesPath = path.join(workspace, 'notes.md');
@@ -735,6 +738,15 @@ const toList = async (page) => {
   }
   await page.locator(`${sel('mobile-run-tree')}:visible`).waitFor({ timeout: 20_000 });
 };
+/**
+ * A case's start (autobyteus-685 E2-3, 661 FU-15): the phone freshly loaded on its run list (`/mobile`, no run open),
+ * whatever the case before left open, so a case passes in any selection and order. A reload would keep the open run in
+ * the address, with the list hidden under it. The fresh load also reads the person's profile again.
+ */
+const startFromRunList = async (page) => {
+  await page.goto(`${phoneOrigin()}/mobile`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+  await page.locator(`${sel('mobile-run-tree')}:visible`).waitFor({ timeout: 60_000 });
+};
 const runScreen = page => page.evaluate(() => {
   const screen = document.querySelector('[data-testid="mobile-run-screen"]');
   return screen ? { state: screen.getAttribute('data-state'), name: screen.querySelector('[data-testid="mobile-run-name"]')?.textContent?.trim() ?? null,
@@ -780,14 +792,14 @@ const menuOpen = async (page, view) => {
   await page.locator(sel('mobile-run-menu')).waitFor({ timeout: 10_000 });
   if (view) await page.locator(sel(`mobile-run-menu-${view}`)).click();
 };
-/** Where a run's conversation is stored on its node: the first projection that has the marker. */
+/** Where a run's conversation is stored on its node: the first stored window (the history read) that has the marker. */
 const storedHas = async (node, ids, marker) => {
   const reads = [];
-  if (ids.runId) reads.push(['query($id:String!){getRunProjection(runId:$id){conversation}}', { id: ids.runId }, data => data.getRunProjection?.conversation]);
-  if (ids.teamRunId && ids.agentRunId) reads.push(['query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}', { id: ids.teamRunId, a: ids.agentRunId }, data => data.getTeamMemberRunProjection?.conversation]);
-  if (ids.orgRunId) reads.push(['query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}', { id: ids.orgRunId, a: ids.agentRunId, m: ids.memberAddress }, data => data.getAgentOrgMemberRunProjection?.conversation]);
-  for (const [query, variables, pick] of reads) {
-    const text = JSON.stringify(pick(await node.gql(query, variables).catch(() => ({}))) ?? '');
+  if (ids.runId) reads.push([ids.runId, null]);
+  if (ids.teamRunId && ids.agentRunId) reads.push([ids.agentRunId, { kind: 'agent_team', runId: ids.teamRunId }]);
+  if (ids.orgRunId) reads.push([ids.agentRunId, { kind: 'agent_org', runId: ids.orgRunId }]);
+  for (const [agentRunId, root] of reads) {
+    const text = JSON.stringify(await storedWindowEntries(node.gql, agentRunId, root).catch(() => ''));
     if (text.includes(marker)) return true;
   }
   return false;
@@ -1896,7 +1908,7 @@ const runCases = async () => {
   await runEarlierPageNoticeCases({ runCase, page, stack, alpha, browser, toList, openRow, ensureUnfolded, shot, waitFor, sleep, assert, selected });
   // autobyteus-628: the conversation keeps its order whatever the phone's clock (`mobile-conversation-order-cases.mjs`).
   await runConversationOrderCases({ runCase, page, stack, alpha, openPhone, paired, shot, waitFor, sleep, assert, selected, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
-  await runConversationOrder688Cases({ runCase, page, stack, alpha, shot, waitFor, sleep, assert, selected, sendOver, toList, ensureUnfolded, openRow, rowsOf, childRow });
+  await runConversationOrder688Cases({ runCase, page, stack, alpha, browser, desktopRunsView, shot, waitFor, sleep, assert, selected, sendOver, toList, ensureUnfolded, openRow, rowsOf, childRow });
   // autobyteus-628, gated (real models): the order and the node's row times on Claude and native runs (`mobile-conversation-order-live-cases.mjs`).
   await runConversationOrderLiveCases({ runCase, serverAt, freePort, chromium, executablePath, root, waitFor, sleep, assert, selected, shot, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
 
@@ -2694,7 +2706,7 @@ const runCases = async () => {
   // autobyteus-673: the Project Task tools' local context copies have no size limit and no setting (`mobile-task-context-tool-cases.mjs`), before MSP-13.
   await runTaskContextToolCases({ runCase, stack, alpha, root, waitFor, assert, selected });
   // autobyteus-674, 685 D2: who wrote each person message in a peer node's run, phone and desktop (`mobile-person-avatar-cases.mjs`), before MSP-13.
-  await runPersonAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected,
+  await runPersonAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, startFromRunList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected,
     browser, desktopRunsView, sendOver, PEER });
 
   await runCase('MSP-13', async () => {

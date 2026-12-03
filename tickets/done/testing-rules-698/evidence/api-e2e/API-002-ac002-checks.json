@@ -1,0 +1,61 @@
+{
+ "anchors": {
+  "cheap-gates-and-whole-suites": 1,
+  "choosing-the-path": 1,
+  "environments-credentials-and-data": 1,
+  "test-vault": 1
+ },
+ "scripts": {
+  "check:contract-dist": true,
+  "-C autobyteus-web typecheck": true,
+  "-C autobyteus-server-ts typecheck": true,
+  "-C autobyteus-web codegen:check": true,
+  "-C autobyteus-web guard:web-boundary": true,
+  "test:e2e": true,
+  "-C autobyteus-ts test": true,
+  "-C <package> test": {
+   "autobyteus-agent-presentation-contracts": true,
+   "autobyteus-team-stream-contracts": true,
+   "autobyteus-collaboration-stream-contracts": true
+  },
+  "test:conversation-order": true,
+  "-C autobyteus-web test:e2e:mobile-shell": true,
+  "web guard:localization-boundary": true,
+  "web audit:localization-literals": true,
+  "web test:nuxt": true,
+  "web test:electron": true,
+  "web codegen:check": true,
+  "server test:integration": true,
+  "server typecheck": true
+ },
+ "paths": {
+  "autobyteus-server-ts/src/app-data-migrations/released-migration-order.json": true,
+  "autobyteus-server-ts/tests/architecture/": true,
+  "autobyteus-server-ts/tests/setup/": true,
+  "autobyteus-ts": true,
+  "autobyteus-web/electron/": true,
+  "autobyteus-web/generated/": true,
+  "autobyteus-web/tests/e2e/fixtures/": true,
+  "autobyteus-web/tests/e2e/mobile-shell-case-ids.mjs": true,
+  "test-support/": true,
+  "tests/e2e/helpers/": true
+ },
+ "ruleNumbers": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "ruleRefs": [
+  "12",
+  "9"
+ ]
+}

@@ -1,0 +1,25 @@
+{
+  "runtime": "claude",
+  "model": "haiku",
+  "delegatorRunId": "delegator_ae8cd775_4ca111dde1ca412ca9bdce03dbdd1c40",
+  "copyRunId": "delegated_worker_ae8cd775_1fe1c36952a945c7bfc66b1ced308962",
+  "copyRuntimeKind": "claude_agent_sdk",
+  "quietToOfflineMs": 60467,
+  "statusesAfterReply": [
+    "idle@583",
+    "offline@61050"
+  ],
+  "unrelatedOutcome": {
+    "type": "TOOL_EXECUTION_SUCCEEDED",
+    "payload": "{\"invocation_id\":\"toolu_014uaVKvrR5bZLZZPb69DKMh\",\"tool_name\":\"send_message_to\",\"turn_id\":\"unrelated_sender_01274684_fc5b8e9648984be992d8553b3db50084:turn:83ae989c-119a-4f66-a23f-632ce984f68a\",\"arguments\":{\"target_agent_run_id\":\"delegated_worker_ae8cd775_1fe1c36952a945c7bfc66b1ced308962\",\"content\":\"Unrelated probe 01274684\"},\"result\":\"{\\\"accepted\\\":true,\\\"code\\\":\\\"DELIVERED\\\",\\\"message\\\":\\\"Message delivered.\\\",\\\"target_agent_run_id\\\":\\\"delegated_worker_ae8cd775_1fe1c36952a945c7bfc66b1ced308962\\\"}\",\"occurred_at\":\"2026-12-03T00:05:11.805Z\"}"
+  },
+  "wokenByUnrelated": [
+    "idle@3918",
+    "initializing@3918",
+    "running@3918",
+    "idle@5525"
+  ],
+  "delegatorSend": "{\"invocation_id\":\"toolu_01UrHHz1PjWa8CCebd8ubced\",\"tool_name\":\"send_message_to\",\"turn_id\":\"delegator_ae8cd775_4ca111dde1ca412ca9bdce03dbdd1c40:turn:bae0a36d-915b-4fec-8fdb-44d81d73fd06\",\"arguments\":{\"target_agent_run_id\":\"delegated_worker_ae8cd775_1fe1c36952a945c7bfc66b1ced308962\",\"content\":\"Follow-up from your delegator: call send_message_to exactly once with target_agent_run_id \\\"delegator_ae8cd",
+  "wokeAfterMs": 2408,
+  "recalledContent": "RECALLED RECALL_CLAUDE_01274684"
+}

@@ -1,0 +1,34 @@
+Check: IMP-16 repository gates and source-file size
+Command: python3 scripts/check_licensing.py; bash scripts/check_secrets.sh 5dd41fbd33..d475aff472 (gitleaks from /root/.local/bin); python3 scripts/check_repository_artifact_hygiene.py; a count of effective non-empty lines per changed source file against the base commit
+Commit: d475aff472 (branch autobyteus-46-applications-catalog)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, Python 3, gitleaks
+Date: 2026-12-02
+Note: the secret gate runs on the code range; the ticket folder (this evidence included) was scanned before its commit with `gitleaks detect --no-git --source tickets/in-progress/applications-catalog --redact`: `no leaks found`. `application-package-command-service.ts` grew 206 → 309 effective lines (delta 265 > 220): the design makes it the one owner of every package lifecycle command (listing install and update, file install, remove, reload, the busy set); it stays far under 500 and no second concern was added to it. `build-studio-server.ts` (497) is below its base (498).
+------------------------------------------------------------------------
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9212
+
+== bash scripts/check_secrets.sh 5dd41fbd33..d475aff472
+secret gate: scanning 22 commit(s) in 5dd41fbd33..d475aff472
+secret gate: PASS (no secrets found)
+
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 109398
+Path-length threshold: 200
+
+== effective non-empty lines of changed source files vs the base (largest first); changed-line delta (added+removed) vs 5dd41fbd33
+lines-now lines-base delta file
+497 498 15 autobyteus-server-ts/src/compositions/build-studio-server.ts
+445 445 8 autobyteus-server-ts/src/extensions/services/extension-manager.ts
+425 425 16 autobyteus-web/pages/settings.vue
+309 206 265 autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts
+234 239 8 autobyteus-server-ts/src/api/graphql/types/remote-collaboration-settings.ts
+203 225 67 autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts
+187 187 2 autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts
+177 183 10 autobyteus-web/stores/extensionsStore.ts
+174 156 31 autobyteus-server-ts/src/api/graphql/types/application-packages.ts
+165 154 194 autobyteus-server-ts/src/application-packages/stores/application-package-registry-store.ts
+159 0 175 autobyteus-web/components/settings/applications/ApplicationSelfInstallPanel.vue
+153 0 173 autobyteus-server-ts/src/application-packages/installers/application-package-archive-installer.ts

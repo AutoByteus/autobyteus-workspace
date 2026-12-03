@@ -1,0 +1,9 @@
+# DEL-D-01-server-typecheck on 66048fe83e
+# date: 2026-12-03T20:50:26Z  load: 22.34 27.18 32.69
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.7s
+[typecheck] server tests (tsconfig.tests.json): 925 errors, exit 2, 30.4s
+[typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+[typecheck] PASS
+## exit: 0

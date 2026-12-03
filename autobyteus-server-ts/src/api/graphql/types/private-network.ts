@@ -4,6 +4,7 @@ import { getProcessPrivateNetwork } from "../../../compositions/private-network-
 import { getProcessRemoteCollaboration } from "../../../remote-collaboration/remote-collaboration-services.js";
 import { NodeVisibilityError } from "../../../private-network/node-visibility.js";
 import type { GraphqlRequestContext } from "../graphql-request-context.js";
+import { requireOwner } from "../owner-access.js";
 
 /** Whether other nodes may find this node (autobyteus-661 contract §1): both off by default. */
 @ObjectType()
@@ -97,12 +98,6 @@ export class PrivateNetworkGql {
   /** autobyteus-661 REQ-017: peers whose machine is online but which did not answer through the relay when last asked (a guess). */
   @Field(() => [PossiblyBlockedNodeGql]) possiblyBlocked!: PossiblyBlockedNodeGql[];
 }
-
-const requireOwner = (context: GraphqlRequestContext): void => {
-  if (context.clientIdentity?.kind !== "owner") {
-    throw new GraphQLError("This credential does not open this action.", { extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } });
-  }
-};
 
 /** The private network on the Nodes tab (autobyteus-661): this node's two visibility switches and the Found lists, owner only. */
 @Resolver()

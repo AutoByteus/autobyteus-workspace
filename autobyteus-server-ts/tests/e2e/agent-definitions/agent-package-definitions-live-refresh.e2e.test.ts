@@ -23,6 +23,7 @@ import { buildAgentOrgOwnedDefinitionId } from "../../../src/agent-org-definitio
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // agent-package-auto-refresh at the real server/wire boundary: the Studio HTTP/GraphQL server, the
 // `/ws/agent-package-definitions` feed with remote-access auth, the package folder watcher on real temp package folders
 // imported through the real package API, the agent package definitions, admission and their GraphQL surfaces.
@@ -153,26 +154,52 @@ describe("Agent package definitions live refresh at the real server/wire boundar
    * The OS has delivered the file events of these paths (relative to `dir`, POSIX) to a raw `fs.watch` of this test
    * (autobyteus-576 FU-007). A lookup is asserted only once the change can have been detected: REQ-018 covers changes
    * already detected, and on a busy Mac the OS delivers them seconds late (6 s measured, TESTING.md "File watching on a
-   * busy Mac"). Start it before the writes; `delivered()` waits with the shared limit and labels a time-out ENVIRONMENT.
+   * busy Mac"). Await it before the writes; `delivered()` waits with the shared limit and labels a time-out ENVIRONMENT.
+   * It returns once the watch is up (TESTING.md Rule 12: a watcher never reports what was written before it started): a
+   * new FSEvents stream starts on its own thread, seconds late on a busy Mac, and a write before that is never delivered
+   * (autobyteus-725 A1b: 708's whole run at load 54, "no file event for agents/apar-fresh-scout within 30000 ms"). The
+   * proof is its own sentinel's event, a file at the package root, which the package watcher does not watch.
    */
-  const osFileEvents = (dir: string, expected: readonly string[]) => {
+  const osFileEvents = async (dir: string, expected: readonly string[]) => {
     const pending = new Set(expected);
+    const sentinel = `.raw-watch-up-${randomUUID().slice(0, 8)}`;
     let resolveDelivered!: () => void;
+    let resolveUp!: () => void;
     const done = new Promise<void>((resolve) => { resolveDelivered = resolve; });
+    const up = new Promise<void>((resolve) => { resolveUp = resolve; });
     const watcher = watchFolder(dir, { recursive: true }, (_event, name) => {
       const file = name === null || name === undefined ? null : String(name).split(path.sep).join("/");
+      if (file === sentinel) { resolveUp(); return; }
       for (const prefix of [...pending]) if (file === null || file === prefix || file.startsWith(`${prefix}/`)) pending.delete(prefix);
       if (pending.size === 0) resolveDelivered();
     });
+    const raceLimit = async (promise: Promise<void>, message: () => string) => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([promise, new Promise<never>((_resolve, reject) => { timer = setTimeout(() => reject(new Error(message())), OS_FILE_EVENT_WAIT_MS); })]);
+      } finally { clearTimeout(timer); }
+    };
+    // Written again every 500 ms until the watch reports it: a write made before the stream is up is never delivered.
+    let writing: Promise<void> = Promise.resolve();
+    let writes = 0;
+    const writeSentinel = () => { writing = writing.then(() => fs.writeFile(path.join(dir, sentinel), `up ${++writes}`)).catch(() => undefined); };
+    const again = setInterval(writeSentinel, 500);
+    try {
+      writeSentinel();
+      await raceLimit(up, () => `ENVIRONMENT: the OS delivered no file event for a fresh raw watch's own sentinel within ${OS_FILE_EVENT_WAIT_MS} ms`);
+    } catch (error) {
+      watcher.close();
+      throw error;
+    } finally {
+      clearInterval(again);
+      await writing;
+      await fs.rm(path.join(dir, sentinel), { force: true });
+    }
     return {
       delivered: async () => {
-        let timer: ReturnType<typeof setTimeout> | undefined;
         try {
-          await Promise.race([done, new Promise<never>((_resolve, reject) => {
-            timer = setTimeout(() => reject(new Error(`ENVIRONMENT: the OS delivered no file event for ${[...pending].join(", ")} within ${OS_FILE_EVENT_WAIT_MS} ms`)), OS_FILE_EVENT_WAIT_MS);
-          })]);
+          await raceLimit(done, () => `ENVIRONMENT: the OS delivered no file event for ${[...pending].join(", ")} within ${OS_FILE_EVENT_WAIT_MS} ms`);
         } finally {
-          clearTimeout(timer);
           watcher.close();
         }
       },
@@ -662,8 +689,8 @@ describe("Agent package definitions live refresh at the real server/wire boundar
     await until(() => frames.some((frame) => frame.type === "CONNECTED"), "agent stream ready");
     return socket;
   };
-  const conversation = async (runId: string) => (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId }))
-    .getRunProjection?.conversation;
+  const conversation = async (runId: string) => historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId }))
+    .getRunProjection?.conversation ?? []);
   /** Sends one message to a standalone run and returns the reply text after `marker`. */
   const ask = async (socket: WebSocket, runId: string, content: string, marker: string) => {
     const before = markerTexts(await conversation(runId), marker).length;
@@ -717,9 +744,9 @@ describe("Agent package definitions live refresh at the real server/wire boundar
     // window (nothing published yet), finds the new agent: the lookup applies the detected change first (AC-016,
     // REQ-018). The short pause stands in for the creator's reply turn. The lookup is asserted once the OS has delivered
     // the write (FU-007): the lookup that first lists the agent ran before anything was published.
-    const writtenAt = Date.now();
     const mark = monitor.frames.length;
-    const scoutEvents = osFileEvents(root, ["agents/apar-fresh-scout"]);
+    const scoutEvents = await osFileEvents(root, ["agents/apar-fresh-scout"]);
+    const writtenAt = Date.now();
     await writeAgent(path.join(root, "agents", "apar-fresh-scout"), "APAR Fresh Scout", "Scout new ground. MARK_SCOUT_V1");
     await writeTeam(path.join(root, "agent-teams", "apar-fresh-squad"), "APAR Fresh Squad", [
       { memberName: "lead", ref: "apar-fresh-scout", refScope: "shared" },
@@ -750,7 +777,7 @@ describe("Agent package definitions live refresh at the real server/wire boundar
 
     // (b) The creator edits the Team (new coordinator, new member set, a handoff) and an agent's instructions;
     // a new copy spawned right away has the current members and its agents the current instructions.
-    const editEvents = osFileEvents(root, ["agents/apar-editor", "agent-teams/apar-fresh-squad"]);
+    const editEvents = await osFileEvents(root, ["agents/apar-editor", "agent-teams/apar-fresh-squad"]);
     await writeAgent(path.join(root, "agents", "apar-editor"), "APAR Editor", "Edit drafts. MARK_EDITOR_V2");
     await writeTeam(path.join(root, "agent-teams", "apar-fresh-squad"), "APAR Fresh Squad", [
       { memberName: "chief", ref: "apar-editor", refScope: "shared" },
@@ -777,7 +804,7 @@ describe("Agent package definitions live refresh at the real server/wire boundar
     expect(JSON.parse(v1Again[0]!)).toContain("MARK_SCOUT_V1");
 
     // (c) The creator deletes an agent; the next delegation no longer lists it and gets the not-found result.
-    const removalEvents = osFileEvents(root, ["agents/apar-doomed"]);
+    const removalEvents = await osFileEvents(root, ["agents/apar-doomed"]);
     await fs.rm(path.join(root, "agents", "apar-doomed"), { recursive: true });
     await sleep(300); // the creator's reply turn
     await removalEvents.delivered();

@@ -3,10 +3,12 @@
 # in-process for `& docker …`, so arguments arrive exactly as the launcher passes them. State lives in FAKE_DOCKER_ROOT
 # (one JSON file per container). Every path ends with `exit`, so the launcher's $LASTEXITCODE is always set.
 #   FAKE_ACCESS_CODE_OLDER=1   the node predates access codes: the access-code client exits 3.
+# Volumes are files in FAKE_DOCKER_ROOT\volumes: `run -v <name>:…` creates one, `volume inspect` finds it (autobyteus-623).
 $root = $env:FAKE_DOCKER_ROOT
 if (-not $root) { [Console]::Error.WriteLine('FAKE_DOCKER_ROOT is not set'); exit 1 }
 $containers = Join-Path $root 'containers'
-New-Item -ItemType Directory -Force -Path $containers | Out-Null
+$volumes = Join-Path $root 'volumes'
+New-Item -ItemType Directory -Force -Path $containers, $volumes | Out-Null
 Add-Content -Path (Join-Path $root 'calls.txt') -Value ($args -join ' | ')
 
 function Read-Meta([string]$Name) {
@@ -33,6 +35,7 @@ switch ($command) {
       foreach ($filter in $filters) {
         if ($filter -like 'label=com.autobyteus.launcher=*') { if ($meta.launcher -ne $filter.Substring('label=com.autobyteus.launcher='.Length)) { $include = $false } }
         elseif ($filter -like 'label=com.autobyteus.nodeName=*') { if ($meta.nodeName -ne $filter.Substring('label=com.autobyteus.nodeName='.Length)) { $include = $false } }
+        elseif ($filter -like 'label=com.autobyteus.launcher.state=*') { if ([string]$meta.state -ne $filter.Substring('label=com.autobyteus.launcher.state='.Length)) { $include = $false } }
       }
       if ($include) { Write-Output $file.Name }
     }
@@ -47,6 +50,7 @@ switch ($command) {
     elseif ($format -like '*.State.Running*') { Write-Output 'true' }
     elseif ($format -like '*.State.Status*') { Write-Output 'running' }
     elseif ($format -like '*json .State*') { Write-Output '{"Running":true,"Status":"running","ExitCode":0,"Error":""}' }
+    elseif ($format -like '*com.autobyteus.launcher.state*') { if ($meta.state) { Write-Output $meta.state } else { Write-Output '<no value>' } }
     elseif ($format -like '*com.autobyteus.launcher*') { Write-Output $meta.launcher }
     elseif ($format -like '*com.autobyteus.nodeName*') { Write-Output $meta.nodeName }
     elseif ($format -like '*com.autobyteus.configHash*') { Write-Output $meta.configHash }
@@ -55,14 +59,16 @@ switch ($command) {
   }
   'run' {
     Add-Content -Path (Join-Path $root 'run-args.txt') -Value ($args -join ' | ')
-    $name = 'unnamed'; $meta = [ordered]@{ launcher = 'server-docker'; nodeName = ''; configHash = '' }
+    $name = 'unnamed'; $meta = [ordered]@{ launcher = 'server-docker'; nodeName = ''; configHash = ''; state = '' }
     for ($i = 1; $i -lt $args.Count; $i++) {
       if ($args[$i] -eq '--name') { $name = [string]$args[$i + 1]; $i++ }
+      elseif ($args[$i] -eq '-v') { $volume = ([string]$args[$i + 1]).Split(':')[0]; Set-Content -Path (Join-Path $volumes $volume) -Value ''; $i++ }
       elseif ($args[$i] -eq '--label') {
         $label = [string]$args[$i + 1]; $i++
         if ($label -like 'com.autobyteus.launcher=*') { $meta.launcher = $label.Split('=', 2)[1] }
         elseif ($label -like 'com.autobyteus.nodeName=*') { $meta.nodeName = $label.Split('=', 2)[1] }
         elseif ($label -like 'com.autobyteus.configHash=*') { $meta.configHash = $label.Split('=', 2)[1] }
+        elseif ($label -like 'com.autobyteus.launcher.state=*') { $meta.state = $label.Split('=', 2)[1] }
       }
     }
     if (-not $meta.nodeName) { $meta.nodeName = $name }
@@ -70,6 +76,7 @@ switch ($command) {
     Write-Output 'fake-container-id'
     exit 0
   }
+  'volume' { if ($args[1] -eq 'inspect') { if (Test-Path (Join-Path $volumes ([string]$args[2]))) { exit 0 } else { exit 1 } } }
   'rm' { foreach ($arg in $args[1..($args.Count - 1)]) { if ($arg -ne '-f') { Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $containers $arg) } }; exit 0 }
   'start' { Write-Output $args[1]; exit 0 }
   'stop' { Write-Output $args[1]; exit 0 }

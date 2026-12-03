@@ -1,31 +1,18 @@
 import path from "node:path";
 import { AgentMemoryService } from "../../../agent-memory/services/agent-memory-service.js";
 import { MemoryFileStore } from "../../../agent-memory/store/memory-file-store.js";
-import type {
-  RunProjectionProvider,
-  RunProjectionProviderInput,
-  RunProjection,
-} from "../run-projection-types.js";
-import { buildRunProjectionBundleFromEvents } from "../run-projection-utils.js";
+import type { RunHistoryProvider, RunProjectionProviderInput } from "../run-projection-types.js";
 import { buildHistoricalReplayEvents } from "../transformers/raw-trace-to-historical-replay-events.js";
-import { selectRecentRunProjectionEvents } from "../recent-run-projection-policy.js";
-import {
-  buildActiveTraceGeneration,
-  selectActiveTraceEventPage,
-} from "../active-trace-event-page-policy.js";
-import { buildEventMonitorActiveTracePageEvents } from "../event-monitor-active-trace-page-projection.js";
-import type { EventMonitorActiveTracePage } from "../event-monitor-active-trace-page-types.js";
-import { isEventMonitorReplayEvent } from "../historical-replay-event-types.js";
+import { readHistoryByTurns, type HistoryPageAt, type HistoryRead, type HistorySubject } from "../history-window.js";
 
 const asString = (value: unknown): string | null =>
   typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
 
-export class LocalMemoryRunViewProjectionProvider implements RunProjectionProvider {
-  /**
-   * Local application-owned replay trace display authority. The runtime kind in
-   * the source descriptor is metadata only; normal UI history for Codex, Claude
-   * Agent SDK, and AutoByteus is hydrated through this provider.
-   */
+/**
+ * A run's stored history from its local memory (every runtime's trace is kept here), read by whole turns
+ * (autobyteus-688 C-4, C-5): the agent stream snapshot's window and every earlier page.
+ */
+export class LocalMemoryRunViewProjectionProvider implements RunHistoryProvider {
   private readonly defaultMemoryService: AgentMemoryService;
 
   constructor(
@@ -36,46 +23,15 @@ export class LocalMemoryRunViewProjectionProvider implements RunProjectionProvid
       memoryService ?? new AgentMemoryService(new MemoryFileStore(memoryDir));
   }
 
-  async buildProjection(input: RunProjectionProviderInput): Promise<RunProjection> {
-    const { memoryService, localRunId } = this.resolveMemorySource(input);
-    const replayEvents = buildHistoricalReplayEvents(memoryService.getChatRawTraceSnapshot(localRunId).rawTraces);
-    const selected = selectRecentRunProjectionEvents(replayEvents);
-    const projection = buildRunProjectionBundleFromEvents(
-      input.source.runId,
-      selected.eventMonitorEvents,
-      selected.activityEvents,
-    );
-    projection.hasEarlierActiveTraceEvents = replayEvents.filter(isEventMonitorReplayEvent).length > 100;
-    return projection;
-  }
-
-  async buildActiveTracePage(input: RunProjectionProviderInput & {
-    beforeCursor?: string | null;
-    subjectFingerprint: string;
-  }): Promise<EventMonitorActiveTracePage> {
+  async readHistory(input: RunProjectionProviderInput & { subject: HistorySubject; page?: HistoryPageAt | null }): Promise<HistoryRead> {
     const { memoryService, localRunId } = this.resolveMemorySource(input);
     const snapshot = memoryService.getChatRawTraceSnapshot(localRunId);
-    const replayEvents = buildHistoricalReplayEvents(snapshot.rawTraces).filter(isEventMonitorReplayEvent);
-    const activeGeneration = buildActiveTraceGeneration({
-      device: snapshot.device,
-      inode: snapshot.inode,
-      manifestGeneration: snapshot.manifestGeneration,
-      earliestEventId: replayEvents[0]?.eventId ?? null,
+    return readHistoryByTurns({
+      replay: buildHistoricalReplayEvents(snapshot.rawTraces),
+      subject: input.subject,
+      generation: { device: snapshot.device, inode: snapshot.inode, manifestGeneration: snapshot.manifestGeneration },
+      page: input.page ?? null,
     });
-    const selection = selectActiveTraceEventPage({
-      events: replayEvents,
-      beforeCursor: input.beforeCursor,
-      subjectFingerprint: input.subjectFingerprint,
-      activeGeneration,
-    });
-    return {
-      events: buildEventMonitorActiveTracePageEvents(selection.events),
-      beforeCursor: selection.beforeCursor,
-      hasEarlier: selection.hasEarlier,
-      loadedEarlierCount: selection.loadedEarlierCount,
-      activeGeneration,
-      cursorStatus: selection.cursorStatus,
-    };
   }
 
   private resolveMemorySource(input: RunProjectionProviderInput): {

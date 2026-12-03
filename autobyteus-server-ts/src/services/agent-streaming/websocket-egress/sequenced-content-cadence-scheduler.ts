@@ -22,7 +22,7 @@ export type SequencedContentCadenceSchedulerOptions = {
 };
 
 /**
- * Content cadence for a sequenced stream (Team, Org, delegated agents). Clients require every root
+ * Content cadence for an agent's own sequenced stream (`/ws/agent`). Clients require every
  * sequence exactly once and in order, so coalesced text leaves as one batch frame that covers the
  * contiguous range of everything it absorbed, and no sequenced message overtakes a pending batch.
  *

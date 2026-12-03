@@ -172,7 +172,7 @@ export const createClaudeLiveAgentHarness = async (input: {
     statusProjectionService as never,
     null,
     stream.sequences,
-    stream.readStored,
+    stream.readWindow,
   );
   const dummyTeamHandler = {
     connect: async () => null,

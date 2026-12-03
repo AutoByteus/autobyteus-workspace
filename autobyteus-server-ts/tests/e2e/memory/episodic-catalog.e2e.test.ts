@@ -29,10 +29,12 @@ import { callTool, segment, startCollaborationHarness, type CollaborationHarness
 // - EC-06 (AC-006, REQ-008, older manifests, AC-009 damaged records): a start with no episodic/ folder builds every
 //   catalog again, byte for byte as before, with a run without a journal ("no journal yet"), a run whose manifest is the
 //   older shape (runtime once per manifest) listing its files, and left out, each with a warning naming it: a team run
-//   and an org run whose stored trees are unreadable, a standalone run whose run_metadata.json is unreadable (the readiness index does
-//   not admit it, so its history row is not offered either) (RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE), and a run whose
-//   journal manifest is not JSON (EPISODIC_CATALOG_RUN_LEFT_OUT); nothing under memory/ outside episodic/ changes (path,
-//   size, modification time).
+//   whose stored tree is unreadable, an org's agent unit and a standalone run whose run_metadata.json is unreadable (the
+//   readiness index does not admit them, so no history row is offered either) (RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE),
+//   and a run whose journal manifest is not JSON (EPISODIC_CATALOG_RUN_LEFT_OUT); nothing under memory/ outside episodic/
+//   changes (path, size, modification time). Since autobyteus-29 an org's agent is a unit run of its own in agents/,
+//   named by its own run_metadata.json (contract "Which runs"; CM-3), so a damaged org container tree hides no run: the
+//   record that hides an org unit's run today is its own metadata (autobyteus-703).
 // - EC-07 (AC-007 a): a restart with no change writes no file under episodic/.
 // Prerequisites: `pnpm -C autobyteus-server-ts build` for the current worktree (EC-05…EC-07 start dist/app.js).
 // Run: env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 \
@@ -232,7 +234,7 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
     const spawnedAt = Date.now();
     child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", h.dataDir, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", TMPDIR: process.env.TMPDIR ?? "/tmp", USER: process.env.USER ?? "tester",
-        DATABASE_URL: process.env.DATABASE_URL ?? "", ANTIGRAVITY_CLI_COMMAND: cli, AGY_FAKE_CASE: "linked_skills", ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
+        ANTIGRAVITY_CLI_COMMAND: cli, AGY_FAKE_CASE: "linked_skills", ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
     child.stdout!.on("data", (chunk) => { output += String(chunk); });
     child.stderr!.on("data", (chunk) => { output += String(chunk); });
     const deadline = Date.now() + 120_000;
@@ -604,7 +606,7 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
     expect(outside.filter((file) => !/^(team_)?run_history_index\.json(\.backup-[0-9TZ-]+)?$/.test(file)), "nothing under memory/ outside episodic/ changed but the index migrations' files").toEqual([]);
   }, 600_000);
 
-  it("EC-06: a start with no episodic/ rebuilds every catalog as it was, with a run without a journal and an older manifest; damaged team and org trees, damaged run metadata and a non-JSON manifest are left out with a warning naming each; nothing outside episodic/ changes", async () => {
+  it("EC-06: a start with no episodic/ rebuilds every catalog as it was, with a run without a journal and an older manifest; a damaged team tree, an org unit's and a standalone run's damaged run metadata and a non-JSON manifest are left out with a warning naming each; nothing outside episodic/ changes", async () => {
     await stopBuilt();
     const before = await catalogFiles();
     await fs.rm(episodicDir, { recursive: true });
@@ -620,10 +622,12 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
     const treePath = path.join(memoryDir, "agent_teams", runs.T3, "team_run_execution_tree.json");
     const tree = await fs.readFile(treePath, "utf8");
     await fs.writeFile(treePath, tree.slice(0, Math.floor(tree.length / 2)));
-    // A damaged record: O3's stored org tree cannot be read.
-    const orgTreePath = path.join(memoryDir, "agent_orgs", runs.O3, "agent_org_run_execution_tree.json");
-    const orgTree = await fs.readFile(orgTreePath, "utf8");
-    await fs.writeFile(orgTreePath, orgTree.slice(0, Math.floor(orgTree.length / 2)));
+    // A damaged record: O3's writer, an org agent unit (a run of its own in agents/ since autobyteus-29, named by its own
+    // metadata), has a run_metadata.json that cannot be read. (A damaged org container tree hides no run any more.)
+    const o3WriterMetadata = path.join(memoryDir, "agents", runs.O3writer, "run_metadata.json");
+    const o3WriterText = await fs.readFile(o3WriterMetadata, "utf8");
+    expect(JSON.parse(o3WriterText).containedIn, "O3's writer is an org agent unit").toBeTruthy();
+    await fs.writeFile(o3WriterMetadata, o3WriterText.slice(0, Math.floor(o3WriterText.length / 2)));
     // A journal manifest that is not JSON (copy2) and a damaged run_metadata.json (A, a standalone run with a history row).
     const copy2Manifest = path.join((await runDir(runs.copy2))!, "work_journal", "work_journal_manifest.json");
     const copy2Text = await fs.readFile(copy2Manifest, "utf8");
@@ -639,7 +643,7 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
     const builtAt = Date.now();
     const after = await catalogFiles();
     const warnedT3 = warningsOf("RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE").filter((w) => w.includes(`agent_team:${runs.T3}`));
-    const warnedO3 = warningsOf("RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE").filter((w) => w.includes(`agent_org:${runs.O3}`));
+    const warnedO3 = warningsOf("RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE").filter((w) => w.includes(`agent:${runs.O3writer}`));
     const leftOutCopy2 = warningsOf("EPISODIC_CATALOG_RUN_LEFT_OUT").filter((w) => w.includes(`agents/${runs.copy2}`));
     const aWarnings = warningsOf("RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE").filter((w) => w.includes(`agent:${runs.A}`));
     const outside = diffKeys(memoryBefore, pathSizeMtime(await listing(memoryDir, episodicDir)));
@@ -657,8 +661,8 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
     }
     const nowD = parseCatalog(after[fileOf(ids.D)]!.text);
     const wasD = parseCatalog(before[fileOf(ids.D)]!.text);
-    // D: T3's mate and O3's writer (damaged trees), A (damaged metadata) and copy2 (unreadable manifest) left out; every
-    // other entry as it was.
+    // D: T3's mate (damaged team tree), O3's writer and A (damaged run metadata) and copy2 (unreadable manifest) left out;
+    // every other entry as it was.
     const leftOut = new Set([runs.T3mate, runs.O3writer, runs.A, runs.copy2]);
     expect(nowD.entries.map((e) => e.text)).toEqual(wasD.entries.filter((e) => !leftOut.has(e.runId)).map((e) => e.text));
     expect(nowD.byRun.get(runs.copy1)!.lines.filter((l) => l.startsWith("  - ")).length, "older manifest lists its files").toBeGreaterThan(0);
@@ -675,9 +679,9 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
     expect(warnedT3.length, `a warning names the damaged run ${runs.T3}: ${JSON.stringify(episodicLines()).slice(0, 1500)}`).toBeGreaterThan(0);
     expect(warnedT3.length).toBeLessThanOrEqual(2);
     for (const w of warnedT3) expect(w).toContain("team_run_execution_tree.json");
-    expect(warnedO3.length, `a warning names the damaged org run ${runs.O3}: ${JSON.stringify(episodicLines()).slice(0, 1500)}`).toBeGreaterThan(0);
+    expect(warnedO3.length, `a warning names the org unit run ${runs.O3writer} whose metadata cannot be read: ${JSON.stringify(episodicLines()).slice(0, 1500)}`).toBeGreaterThan(0);
     expect(warnedO3.length).toBeLessThanOrEqual(2);
-    for (const w of warnedO3) expect(w).toContain("agent_org_run_execution_tree.json");
+    for (const w of warnedO3) expect(w).toContain("run_metadata.json");
     expect(leftOutCopy2.length, `the unreadable manifest's run is named: ${JSON.stringify(episodicLines()).slice(0, 1500)}`).toBe(1);
     expect(leftOutCopy2[0]).toContain("is not JSON");
     expect(aWarnings.length, "a warning names the standalone run whose metadata cannot be read").toBeGreaterThan(0);

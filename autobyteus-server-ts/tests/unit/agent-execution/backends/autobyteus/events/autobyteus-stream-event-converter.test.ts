@@ -18,7 +18,6 @@ describe("AutoByteusStreamEventConverter", () => {
     [StreamEventType.TOOL_EXECUTION_FAILED, AgentRunEventType.TOOL_EXECUTION_FAILED],
     [StreamEventType.TOOL_INTERACTION_LOG_ENTRY, AgentRunEventType.TOOL_LOG],
     [StreamEventType.SYSTEM_TASK_NOTIFICATION, AgentRunEventType.SYSTEM_TASK_NOTIFICATION],
-    [StreamEventType.INTER_AGENT_MESSAGE, AgentRunEventType.INTER_AGENT_MESSAGE],
     [StreamEventType.ARTIFACT_PERSISTED, AgentRunEventType.ARTIFACT_PERSISTED],
     [StreamEventType.ERROR_EVENT, AgentRunEventType.ERROR],
   ])("maps %s to %s", (streamEventType, agentRunEventType) => {
@@ -34,7 +33,10 @@ describe("AutoByteusStreamEventConverter", () => {
       runId: "run-1",
       payload: isStatusEvent
         ? { status: "idle" }
-        : { invocation_id: "inv-1", detail: "ok" },
+        // autobyteus-695: the native runtime starts turns only for input.
+        : streamEventType === StreamEventType.TURN_STARTED
+          ? { invocation_id: "inv-1", detail: "ok", origin: "input" }
+          : { invocation_id: "inv-1", detail: "ok" },
       statusHint:
         streamEventType === StreamEventType.TURN_STARTED
             ? "ACTIVE"
@@ -44,6 +46,11 @@ describe("AutoByteusStreamEventConverter", () => {
                 ? "IDLE"
               : null,
     });
+  });
+
+  it("drops the native runtime's own inter_agent_message (autobyteus-688 C-3, N-1): an agent's row is its input's, in its turn", () => {
+    const converter = new AutoByteusStreamEventConverter("run-1");
+    expect(converter.convert({ event_type: StreamEventType.INTER_AGENT_MESSAGE, data: { message_id: "m-1", content: "hi" } } as any)).toBeNull();
   });
 
   it("marks each native usage event as one model call and keeps its compaction threshold (D-4, REQ-010)", () => {

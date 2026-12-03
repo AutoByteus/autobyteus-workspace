@@ -4,7 +4,7 @@ import { buildTestTeamContext, testAgentNode } from '~/test-support/currentTeamT
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import { parseAgentOrgHistoryItem } from '../runHistoryStoreSupport';
 import { buildRunHistoryNavigationProjection, hasListedRun } from '../runHistoryNavigationProjection';
-import { applyRunNavigationEffectToProjection } from '../runHistoryNavigationPatches';
+import { applyRunActivityToProjection, applyRunNavigationEffectToProjection } from '../runHistoryNavigationPatches';
 import type { RunHistoryWorkspaceGroup } from '../runHistoryTypes';
 
 // workspace-tree-vs-chooser (REQ-009, AC-012, DS-004): the Workspaces view lists a folder, Temp workspace included, only while
@@ -38,7 +38,7 @@ const agentGroup = (root: string, runId: string): RunHistoryWorkspaceGroup => ({
 
 const context = (runId: string, root: string, status: AgentStatus) => [runId, {
   config: { agentDefinitionId: 'writer', agentDefinitionName: 'Writer', workspaceId: null, workspaceMetadata: { workspaceRootPath: root } },
-  state: { runId, currentStatus: status, conversation: { id: runId, messages: [], createdAt: timestamp, updatedAt: timestamp } },
+  state: { runId, currentStatus: status, conversation: { id: runId, messages: [], createdAt: timestamp, updatedAt: timestamp }, pendingMessages: [] },
 }] as const;
 
 const teamContext = (root: string) => {
@@ -125,7 +125,7 @@ describe('the Workspaces view lists only folders with a listed run', () => {
       expect(roots(reread)).toEqual([]);
       const patched = applyRunNavigationEffectToProjection(reread,
         { kind: 'standalone', runId: 'agent-run', currentStatus: AgentStatus.Offline },
-        { kind: 'PRESENTATION', occurredAt: timestamp });
+        { kind: 'PRESENTATION' });
       expect(patched).toEqual({ state: reread, changed: false, rebuild: true });
       expect(roots(build({ allWorkspaces }))).toEqual([]);
     });
@@ -138,15 +138,12 @@ describe('the Workspaces view lists only folders with a listed run', () => {
     });
   });
 
-  it('a status change of a run outside the listed folders asks for a rebuild (the first sent message, VIS-017); activity does not', () => {
+  it('a status change of a run outside the listed folders asks for a rebuild (the first sent message, VIS-017); its told activity does not', () => {
     const projection = build();
     const status = applyRunNavigationEffectToProjection(projection,
       { kind: 'standalone', runId: 'temp-draft', currentStatus: AgentStatus.Initializing },
-      { kind: 'PRESENTATION', occurredAt: timestamp });
+      { kind: 'PRESENTATION' });
     expect(status).toEqual({ state: projection, changed: false, rebuild: true });
-    const activity = applyRunNavigationEffectToProjection(projection,
-      { kind: 'standalone', runId: 'temp-draft', currentStatus: AgentStatus.Running },
-      { kind: 'ACTIVITY', occurredAt: timestamp });
-    expect(activity).toEqual({ state: projection, changed: false });
+    expect(applyRunActivityToProjection(projection, { kind: 'agent', runId: 'temp-draft' }, timestamp)).toEqual({ state: projection, changed: false });
   });
 });

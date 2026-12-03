@@ -7,13 +7,16 @@ import { createPinia, setActivePinia } from 'pinia';
 import type { TokenUsageRunSummaryDto } from '@autobyteus/team-stream-contracts';
 import { useTokenUsageMeterStore } from '../tokenUsageMeterStore';
 import { buildTestTeamContext, testAgentNode } from '~/test-support/currentTeamTestFixtures';
-import { toAgentProjectionMessage, toAgentPresentationProjectionMessage } from '~/services/agentStreaming/teamStreamDtoAdapters';
+import { toAgentPresentationProjectionMessage } from '~/services/agentStreaming/teamStreamDtoAdapters';
 import { handleTokenUsageUpdated } from '~/services/agentStreaming/handlers/tokenUsageHandler';
 import { mapTokenUsageRunSummaryDto } from '~/services/agentStreaming/tokenUsageRunSummaryMapper';
 import { getApolloClient } from '~/utils/apolloClient';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { TeamTokenUsageDetails, TokenUsageRunSummary, TokenUsageUpdatedPayload } from '~/types/tokenUsageMeter';
 
+// A shown member's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release }))
 vi.mock('~/utils/apolloClient', () => ({
   getApolloClient: vi.fn(),
 }));
@@ -634,7 +637,7 @@ describe('newest live TPS per exact AgentRun', () => {
     expect(store.getRunTps('run-1')).toMatchObject({ outputTokens: 600 });
   });
 
-  it('records actual Team view record-usage + dispatch-agent effects once per call', () => {
+  it('records actual Team view record-usage effects once per call: the Team meter only (autobyteus-688 C-6)', () => {
     const store = useTokenUsageMeterStore();
     const team = buildTestTeamContext({ teamRunId: 'team', rootChildren: [testAgentNode('/lead', { agentRunId: 'member' })], coordinatorAddress: '/lead' });
     for (const revision of [1, 2]) {
@@ -646,15 +649,11 @@ describe('newest live TPS per exact AgentRun', () => {
       });
       const result = team.view.applyMessage({ type: 'TOKEN_USAGE_UPDATED', payload: details });
       expect(result.disposition).toBe('applied');
-      expect(result.effects.map((effect) => effect.kind)).toEqual(['record_team_token_usage', 'dispatch_agent']);
+      // The member's own stream folds its usage into its view; the Team's frame feeds the Team meter.
+      expect(result.effects.map((effect) => effect.kind)).toEqual(['record_team_token_usage']);
       for (const effect of result.effects) {
         if (effect.kind === 'record_team_token_usage') {
           expect(store.applyTeamTokenUsage(team.view.getRootTeamRunId(), effect.agentRunId, effect.details)).toBe(true);
-        } else if (effect.kind === 'dispatch_agent') {
-          const projection = toAgentProjectionMessage(effect.message, effect.agentRunId);
-          if (projection.type !== 'TOKEN_USAGE_UPDATED') throw new Error('Expected usage projection');
-          expect(projection.payload.output_throughput).toEqual(details.output_throughput);
-          expect(handleTokenUsageUpdated(projection.payload, team.view.getAgentContext(effect.agentRunId)!)).toBe(false);
         }
       }
       expect(store.getRunTps('member')).toEqual({ method: 'end_to_end', outputTokens: revision * 1000, durationMs: 10_000, model: 'reported-member' });

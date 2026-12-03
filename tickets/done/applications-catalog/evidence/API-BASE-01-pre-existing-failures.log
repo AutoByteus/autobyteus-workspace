@@ -1,0 +1,15 @@
+BASE-01 — the pre-existing failures FU-004, FU-005, FU-007 (api e2e engineer, 2026-12-03, head c6b8810bc5; implementation head 2dc8260453)
+
+Reused results (ran on the base commit 5dd41fbd33 and on the branch by the implementation engineer; none of the source they exercise changed since):
+  FU-004  evidence/IMP-03-base-failures.log (base), IMP-03-server-unit.log + IMP-03-branch-rerun.log (branch): same four files fail on both.
+  FU-005  evidence/IMP-05-base-failures.log (base, built there), IMP-05-branch-rerun.log (branch): same four files fail on both.
+  FU-007  evidence/IMP-27-cr1-web-whole-and-guards.log: fails on the base commit's whole autobyteus-web tree (2 of 2) and on the branch.
+
+Own checks of the cause (this machine; the base worktree /tmp/base-wt no longer exists, so no base rerun):
+  $ id -u                                   -> 0   (the tests run as root)
+  root reads a folder with mode 000         -> yes (so the chmod-based "unreadable folder" / "read-only file" tests of FU-004 and the
+                                               "failed removal" tests of FU-005 cannot see the failure they set up)
+  $ which sqlite3                           -> not installed (FU-005 node-vocabulary test: "spawnSync sqlite3 ENOENT")
+  FU-007: autobyteus-web stores/__tests__/projectRunsStore.spec.ts run alone 5 times on the branch: 2 passed, 3 failed (1 of 11 each)
+          = a timing-dependent spec; `git diff --stat 5dd41fbd33 HEAD` on the spec and on projectRunsStore.ts is empty (neither file is changed by this ticket).
+Result: the failures are environmental or timing-dependent, identical on the base, none touches the application listing, the registry, the owner gate or the distribution code. Follow-ups FU-004, FU-005, FU-007 already record them (follow-ups.md).

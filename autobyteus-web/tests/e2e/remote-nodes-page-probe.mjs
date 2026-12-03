@@ -26,7 +26,10 @@
 // - MN-05 (661 D-5): Pair by address with erin: "Waiting for its owner to accept"; erin's owner accepts on erin; the row
 //   becomes erin under Paired nodes.
 // - MN-06 (UXJ-018, TR-020): Remove gamma: "Remove gamma from this AutoByteus?", gives up control, "It is unpaired
-//   first."; gamma leaves the list and both sides drop each other.
+//   first."; gamma leaves the list and both sides drop each other. autobyteus-685 E3-1: every step done (the dialog
+//   closes with no failed step), and neither node keeps any record of the other.
+// - MN-E3-2 (autobyteus-685 E3-2): beta, started as a desktop app starts its server (AUTOBYTEUS_RELEASE_VERSION),
+//   shows "Server <version>" with no update button; gamma, with no version, "Server version unknown".
 // - MN-07 (UIS-010): the Docker Guide's access-code command and the connect steps.
 // - MN-08 (REQ-503): the window never asks another node for an offer; every offer query goes to alpha.
 // - MN-P (autobyteus-654 DEC-002 with 661's paired line): the compact row at two window widths, three Display sizes, en and zh-CN;
@@ -107,7 +110,7 @@ const children = new Set();
 const frontendPort = await freePort();
 const frontendUrl = `http://127.0.0.1:${frontendPort}`;
 
-const startServer = async (name, port) => {
+const startServer = async (name, port, extraEnv = {}) => {
   const dir = path.join(root, name);
   const dataDir = path.join(dir, 'data');
   const home = path.join(dir, 'home');
@@ -121,7 +124,7 @@ const startServer = async (name, port) => {
   const child = spawn(process.execPath, [appEntry, '--host', '127.0.0.1', '--port', String(port), '--data-dir', dataDir], {
     cwd: serverDir, stdio: ['ignore', 'pipe', 'pipe'],
     env: { PATH: process.env.PATH, HOME: home, TMPDIR: process.env.TMPDIR ?? os.tmpdir(), APP_ENV: 'test', LOG_LEVEL: 'WARN',
-      HTTP_ACCESS_LOG_MODE: 'off', AUTOBYTEUS_SERVER_HOST: baseUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, ...probeNodeEnvironment() } });
+      HTTP_ACCESS_LOG_MODE: 'off', AUTOBYTEUS_SERVER_HOST: baseUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, ...probeNodeEnvironment(), ...extraEnv } });
   child.stdout.pipe(log); child.stderr.pipe(log);
   child.once('close', () => log.end());
   children.add(child);
@@ -167,7 +170,10 @@ try {
   assert(existsSync(appEntry), 'Build the worktree server first: pnpm -C autobyteus-server-ts build');
   const names = ['alpha', 'beta', 'gamma', 'carol', 'dave', 'erin'];
   const ports = Object.fromEntries(await Promise.all(names.map(async name => [name, await freePort()])));
-  const servers = Object.fromEntries((await Promise.all(names.map(name => startServer(name, ports[name])))).map(server => [server.name, server]));
+  // beta is started the way the desktop app starts its embedded server: with the app's release (autobyteus-685 E3-2).
+  const DESKTOP_RELEASE = '9.9.9-probe';
+  const extraEnvOf = { beta: { AUTOBYTEUS_RELEASE_VERSION: DESKTOP_RELEASE } };
+  const servers = Object.fromEntries((await Promise.all(names.map(name => startServer(name, ports[name], extraEnvOf[name])))).map(server => [server.name, server]));
   const { alpha, beta, gamma, carol, dave, erin } = servers;
 
   // What earlier use left behind, made through the servers' own settings API as their windows would have made it.
@@ -318,15 +324,42 @@ try {
     return { waiting };
   });
 
+  // autobyteus-685 E3-2: a desktop app's node (beta, started with its app's release) shows its server version, with no
+  // update button (it cannot update in place); a node with no version given (gamma) keeps "Server version unknown".
+  await runCase('MN-E3-2', async () => {
+    const versionOf = (key) => page.locator(`[data-testid="node-server-version-${key}"]`);
+    await waitFor('the server cells', async () => (await versionOf(beta.nodeId).count()) > 0 && (await versionOf(gamma.nodeId).count()) > 0, 30_000);
+    await waitFor("beta's version", async () => (await text(versionOf(beta.nodeId))) === `Server ${DESKTOP_RELEASE}`, 20_000).catch(() => undefined);
+    const cells = { beta: await text(versionOf(beta.nodeId)), gamma: await text(versionOf(gamma.nodeId)),
+      betaUpdateButton: await page.locator(`[data-testid="node-server-update-${beta.nodeId}"]`).count() };
+    await row(beta.nodeId).scrollIntoViewIfNeeded();
+    await shot('MN-E3-2-desktop-node-version');
+    assert(cells.beta === `Server ${DESKTOP_RELEASE}`, `beta shows its server version: ${JSON.stringify(cells)}`);
+    assert(cells.betaUpdateButton === 0, `no update button for a desktop app's node: ${JSON.stringify(cells)}`);
+    assert(cells.gamma === 'Server version unknown', `a node with no version keeps the honest text: ${JSON.stringify(cells)}`);
+    return cells;
+  });
+
   await runCase('MN-06', async () => {
     await page.locator(`[data-testid="node-remove-${gamma.nodeId}"]`).click();
     await dialog().waitFor({ state: 'visible', timeout: 25_000 });
     const dialogText = await text(dialog());
     await shot('MN-06-remove-gamma');
     await page.locator('[data-testid="node-change-confirm"]').click();
-    await waitFor('gamma removed', async () => (await row(gamma.nodeId).count()) === 0, 30_000);
+    // autobyteus-685 E3-1: the removal ends with every step done (the dialog closes), never a failed step left open; a
+    // failed run keeps the dialog with its summary, which is recorded.
+    let failedSummary = null;
+    await waitFor('the removal finished', async () => {
+      if (await page.locator('[data-testid="node-change-partial"]').count()) { failedSummary = await text(dialog()); return true; }
+      return (await dialog().count()) === 0 && (await row(gamma.nodeId).count()) === 0;
+    }, 30_000);
+    await shot('MN-06-after-remove');
+    const recordOf = async (server, other) => (await peersOf(server)).some(peer => peer.nodeId === other.nodeId);
     const after = { alphaHasGamma: await holds(alpha, gamma), gammaHasAlpha: await holds(gamma, alpha),
-      entry: (await registry()).nodes.some(node => node.id === 'remote-gamma-entry') };
+      alphaRecordOfGamma: await recordOf(alpha, gamma), gammaRecordOfAlpha: await recordOf(gamma, alpha),
+      entry: (await registry()).nodes.some(node => node.id === 'remote-gamma-entry'), failedSummary };
+    assert(failedSummary === null, `every step done, no failed step (E3-1): ${failedSummary}`);
+    assert(!after.alphaRecordOfGamma && !after.gammaRecordOfAlpha, `no record on either side (E3-1): ${JSON.stringify(after)}`);
     expect(dialogText?.includes('Remove gamma from this AutoByteus?'), `title: ${dialogText}`);
     expect(dialogText?.includes('This AutoByteus gives up control of it (its access is revoked on the node). To control it again, paste a new access code. It is unpaired first.'), `lead: ${dialogText}`);
     expect(dialogText?.includes('The node and its data are not touched.'), `note: ${dialogText}`);

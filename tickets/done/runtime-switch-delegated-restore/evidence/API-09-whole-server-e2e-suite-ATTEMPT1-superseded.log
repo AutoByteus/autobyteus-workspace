@@ -1,0 +1,25 @@
+Case: API-09, attempt 1 (SUPERSEDED — setup error, not a product defect; kept for transparency).
+Commit tested: f7e8523de0 (HEAD).
+Command: pnpm test:e2e, run directly from the interactive shell (missing TESTING.md's "Clean environment
+elsewhere" env -i isolation for E2E runs).
+Date: 2026-12-03.
+
+Result: 3 failures, all in tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+(API-20, API-21, API-22), none touching this ticket's changed files. Cause found (Rule 9): rerunning that one
+file alone under its own documented command (env -i PATH="$PATH" HOME=<resolved temp> TMPDIR="$TMPDIR")
+passed all 3 (see API-09-isolated-failure-rerun-clean-env.log). The cause was this run's missing env -i
+isolation (the interactive shell's real HOME/environment leaking into the runtime-detection/update-settings
+logic these three cases exercise), not this ticket's change. Superseded by API-09-whole-server-e2e-suite.log,
+the same suite rerun correctly under env -i, which passed with zero failures.
+
+--- key output (tail) ---
+
+ Test Files  1 failed | 139 passed | 187 skipped (327)
+      Tests  3 failed | 643 passed | 892 skipped (1538)
+   Start at  19:23:44
+   Duration  1433.47s (transform 15.78s, setup 14.44s, import 365.28s, tests 1014.57s, environment 16ms)
+
+/Users/normy/autobyteus-org/autobyteus-task-worktrees/runtime-switch-delegated-restore/autobyteus-server-ts:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  autobyteus-server-ts@0.1.1 test: `vitest --run tests/e2e`
+Exit status 1
+ ELIFECYCLE  Command failed with exit code 1.

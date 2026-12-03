@@ -1,0 +1,23 @@
+365 ticket tests; 22 import a file only the base changed
+autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts <- settings
+autobyteus-server-ts/tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts <- studio-application-api-services
+autobyteus-server-ts/tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts <- studio-application-api-services
+autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts <- studio-application-api-services
+autobyteus-server-ts/tests/unit/api/graphql/types/agent-org-run-config.test.ts <- studio-application-api-services
+autobyteus-server-ts/tests/unit/api/graphql/types/team-run-history.test.ts <- studio-application-api-services
+autobyteus-web/tests/e2e/message-sender-probe.mjs <- settings
+autobyteus-web/tests/e2e/mobile-activity-details-cases.mjs <- settings
+autobyteus-web/tests/e2e/mobile-closed-task-rows-cases.mjs <- settings
+autobyteus-web/tests/e2e/mobile-code-wrap-cases.mjs <- settings
+autobyteus-web/tests/e2e/mobile-context-file-size-cases.mjs <- settings
+autobyteus-web/tests/e2e/mobile-conversation-order-live-cases.mjs <- settings
+autobyteus-web/tests/e2e/mobile-file-open-cases.mjs <- settings
+autobyteus-web/tests/e2e/mobile-file-viewer-media-cases.mjs <- settings
+autobyteus-web/tests/e2e/mobile-heading-links-cases.mjs <- settings
+autobyteus-web/tests/e2e/mobile-live-reconnect-cases.mjs <- settings
+autobyteus-web/tests/e2e/mobile-shell-probe.mjs <- settings
+autobyteus-web/tests/e2e/mobile-stopped-delegator-cases.mjs <- settings
+autobyteus-web/tests/e2e/mobile-viewer-polish-cases.mjs <- settings
+autobyteus-web/tests/e2e/native-video-node.mjs <- settings
+autobyteus-web/tests/e2e/person-avatar-probe.mjs <- settings
+autobyteus-web/tests/e2e/response-blocks-probe.mjs <- settings

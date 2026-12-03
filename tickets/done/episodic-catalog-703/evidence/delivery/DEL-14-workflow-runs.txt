@@ -1,0 +1,19 @@
+### DEL-14 workflow runs after the pushes (delivery, 2026-12-03)
+read with: gh run list --limit 8; gh run view 47125562452 --json status,conclusion,createdAt,updatedAt,jobs
+
+push of codex/episodic-catalog-703 (3113204da8..1a5e36cf7b) at 14:20:35Z started:
+47125562452 Application SDK Release codex/episodic-catalog-703 1a5e36cf7b push completed success 2026-12-03T14:20:35Z -> 2026-12-03T14:23:40Z
+  job: Verify the four packages = success
+  job: Publish to npm = skipped
+
+push of personal (d05a365fff..8abeaaa4ec): no run listed with head 8abeaaa4ec (checked after the push and again before the record push)
+
+gh run list --limit 8 (head SHA, branch, event, result):
+47125562452 Application SDK Release | codex/episodic-catalog-703 1a5e36cf7b push completed success
+47123092185 Application SDK Release | application-sdk-v0.1.1 d05a365fff push completed success
+47122402432 Application SDK Release | personal d05a365fff push completed success
+47119017911 Application SDK Release | codex/application-sdk-npm-publishing 846c2ad7a0 push completed success
+47113805939 Application SDK Release | codex/application-sdk-npm-publishing 6d5b3f0642 push completed success
+47112787874 Application SDK Release | codex/application-sdk-npm-publishing 4699529d37 push completed success
+47105457774 Application SDK Release | codex/application-sdk-npm-publishing 04550afa04 push completed success
+47100493757 Application SDK Release | codex/application-sdk-npm-publishing fb5b0c623d push completed failure

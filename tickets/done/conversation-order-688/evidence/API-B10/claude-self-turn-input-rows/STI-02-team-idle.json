@@ -1,0 +1,78 @@
+{
+  "tag": "STI_ad6b99b2",
+  "selfTurnId": "sti_lead_fb2f4e96_08439a341a7142b8bfc9f4a8b97b8a6e:turn:233ef035-8763-410e-8824-3dfe2e5ba4b5",
+  "sentDuringMs": 11318,
+  "selfTurnEndMs": 13800,
+  "sentAfterMs": 13804,
+  "turns": [
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_fb2f4e96_08439a341a7142b8bfc9f4a8b97b8a6e:turn:12ec236e-4fdc-4f6a-a276-18e74339ee37",
+      "origin": "input",
+      "ms": 662
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_fb2f4e96_08439a341a7142b8bfc9f4a8b97b8a6e:turn:12ec236e-4fdc-4f6a-a276-18e74339ee37",
+      "origin": null,
+      "ms": 4059
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_fb2f4e96_08439a341a7142b8bfc9f4a8b97b8a6e:turn:233ef035-8763-410e-8824-3dfe2e5ba4b5",
+      "origin": "provider",
+      "ms": 11315
+    },
+    {
+      "type": "SYSTEM_TASK_NOTIFICATION",
+      "turnId": "sti_lead_fb2f4e96_08439a341a7142b8bfc9f4a8b97b8a6e:turn:233ef035-8763-410e-8824-3dfe2e5ba4b5",
+      "origin": null,
+      "ms": 11315,
+      "note": "Background task completed: Sleep 8 seconds then echo ready marker (completed)"
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_fb2f4e96_08439a341a7142b8bfc9f4a8b97b8a6e:turn:233ef035-8763-410e-8824-3dfe2e5ba4b5",
+      "origin": null,
+      "ms": 13800
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_fb2f4e96_08439a341a7142b8bfc9f4a8b97b8a6e:turn:49188381-a052-438d-a11b-13284e28b654",
+      "origin": "input",
+      "ms": 13806
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_fb2f4e96_08439a341a7142b8bfc9f4a8b97b8a6e:turn:49188381-a052-438d-a11b-13284e28b654",
+      "origin": null,
+      "ms": 14799
+    }
+  ],
+  "errors": [],
+  "failed": [],
+  "repliesAfterDuring": "WOKESTI_ad6b99b2_DURINGSTI_ad6b99b2_AFTER",
+  "rows": [
+    {
+      "message": "Use the Bash tool with run_in_background set to true to run ",
+      "turnId": "sti_lead_fb2f4e96_08439a341a7142b8bfc9f4a8b97b8a6e:turn:12ec236e-4fdc-4f6a-a276-18e74339ee37",
+      "origin": "input",
+      "place": "own turn, right after its start",
+      "outputBefore": 0
+    },
+    {
+      "message": "Reply with exactly STI_ad6b99b2_DURING and nothing else.",
+      "turnId": "sti_lead_fb2f4e96_08439a341a7142b8bfc9f4a8b97b8a6e:turn:233ef035-8763-410e-8824-3dfe2e5ba4b5",
+      "origin": "provider",
+      "place": "joined to an open turn",
+      "outputBefore": 0
+    },
+    {
+      "message": "Reply with exactly STI_ad6b99b2_AFTER and nothing else.",
+      "turnId": "sti_lead_fb2f4e96_08439a341a7142b8bfc9f4a8b97b8a6e:turn:49188381-a052-438d-a11b-13284e28b654",
+      "origin": "input",
+      "place": "own turn, right after its start",
+      "outputBefore": 0
+    }
+  ]
+}

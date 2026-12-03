@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { AgentContext } from '~/types/agent/AgentContext';
 import { AgentRunState } from '~/types/agent/AgentRunState';
-import { dispatchAgentStreamMessage } from '~/services/agentStreaming/agentStreamMessageProjector';
+import { applyLiveAgentFrame } from '~/services/agentStreaming/agentStreamMessageProjector';
 import type { ServerMessage } from '~/services/agentStreaming/protocol';
 import type { ToolInvocationLifecycle } from '~/types/segments';
 import { AgentRun } from '../../../autobyteus-server-ts/src/agent-execution/domain/agent-run.js';
@@ -115,7 +115,7 @@ const createNativeToProjectionHarness = (memoryDir?: string) => {
     canonicalEvents.push(event);
     const wireMessage = JSON.parse(mapper.map(event).toJson()) as ServerMessage;
     wireMessages.push(wireMessage);
-    dispatchAgentStreamMessage(wireMessage, {
+    applyLiveAgentFrame(wireMessage, {
       kind: 'standalone',
       context: projectionContext,
       runId,

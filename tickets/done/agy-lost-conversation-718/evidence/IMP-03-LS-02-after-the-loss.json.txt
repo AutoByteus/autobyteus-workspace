@@ -1,0 +1,134 @@
+# IMP-03-LS-02-after-the-loss
+# What: what the chat received for the message after the loss (ERROR, command ack, status and turn frames), from IMP-03's run on the red-first build 849850edb1 (base behavior)
+# Source: LOST_SESSION_E2E_EVIDENCE_DIR=/tmp/t718/ev-IMP-03 of evidence/IMP-03-*.log (scripted CLI, no inference); runtime root shown as <RUNTIME_ROOT>
+# Date: 2026-12-03
+# ----
+{
+  "agy": "1.5.14",
+  "label": "worker after the loss",
+  "completed": true,
+  "failures": [],
+  "received": [
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "trigger": "member_command",
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 21,
+        "agent_run_id": "ls_team_member_1_5_14_e72080_c980bb453c3c476792dee727f0744447"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 23,
+        "agent_run_id": "ls_team_member_1_5_14_e72080_c980bb453c3c476792dee727f0744447"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 26,
+        "agent_run_id": "ls_team_member_1_5_14_e72080_c980bb453c3c476792dee727f0744447"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 29,
+        "agent_run_id": "ls_team_member_1_5_14_e72080_c980bb453c3c476792dee727f0744447"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 32,
+        "agent_run_id": "ls_team_member_1_5_14_e72080_c980bb453c3c476792dee727f0744447"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 33,
+        "agent_run_id": "ls_team_member_1_5_14_e72080_c980bb453c3c476792dee727f0744447"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 35,
+        "agent_run_id": "ls_team_member_1_5_14_e72080_c980bb453c3c476792dee727f0744447"
+      }
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "payload": {
+        "turn_id": "15032b45-f3a2-4ed8-a7ee-62c789c4c7e7",
+        "reason": null,
+        "change_sequence": 39,
+        "agent_run_id": "ls_team_member_1_5_14_e72080_c980bb453c3c476792dee727f0744447"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "idle",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 40,
+        "agent_run_id": "ls_team_member_1_5_14_e72080_c980bb453c3c476792dee727f0744447"
+      }
+    }
+  ]
+}

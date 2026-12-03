@@ -1,19 +1,18 @@
 import { isAgentRunEvent } from "../../src/agent-execution/domain/agent-run-event.js";
 import { AgentStreamSequence } from "../../src/services/agent-streaming/agent-stream-sequence.js";
 import { getAgentRunEventMessageMapper } from "../../src/services/agent-streaming/agent-run-event-message-mapper.js";
-import { buildRunProjectionBundle } from "../../src/run-history/projection/run-projection-utils.js";
-import type { RunProjection } from "../../src/run-history/projection/run-projection-types.js";
+import type { HistoryRead } from "../../src/run-history/projection/history-window.js";
 
 type StreamedRun = { runId: string; subscribeToEvents(listener: (event: unknown) => void): () => void };
 
 /**
  * Agent stream sequences for a stream handler under test (autobyteus-461 SR-087): each run the lookup returns gets its
  * own sequence, attached to its events the first time it is asked for (in the app, its resources attach it when it
- * activates), and a stored read for the snapshot (empty unless given).
+ * activates), and a stored window read for the snapshot (empty unless given; autobyteus-688 C-1).
  */
 export const lazyAgentStreamSequences = (
   runOf: (runId: string) => StreamedRun | null | undefined,
-  stored: (runId: string) => RunProjection = (runId) => buildRunProjectionBundle(runId, [], []),
+  stored: (runId: string) => HistoryRead = () => ({ replay: [], earlier: null }),
 ) => {
   const attached = new WeakMap<object, AgentStreamSequence>();
   const mapper = getAgentRunEventMessageMapper();
@@ -40,6 +39,6 @@ export const lazyAgentStreamSequences = (
         return () => undefined;
       },
     },
-    readStored: async (runId: string) => stored(runId),
+    readWindow: async (runId: string) => stored(runId),
   };
 };

@@ -11,14 +11,18 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
+import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Real AGY background-task liveness through the real server (opt-in; about 10+ minutes; uses the local `agy` login).
-// Run: RUN_AGY_BACKGROUND_E2E=1 [AGY_BACKGROUND_EVIDENCE_DIR=<dir>] vitest run tests/e2e/runtime/agy-background-task-live.e2e.test.ts
+// Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
+// fails before any run when the installed agy does not offer it, and each run must launch on it.
+// Run: RUN_AGY_BACKGROUND_E2E=1 [AGY_E2E_MODEL=<id>] [AGY_BACKGROUND_EVIDENCE_DIR=<dir>] vitest run tests/e2e/runtime/agy-background-task-live.e2e.test.ts
 const live = process.env["RUN_AGY_BACKGROUND_E2E"] === "1" &&
   spawnSync("agy", ["--version"], { stdio: "ignore" })["status"] === 0;
 const suite = live ? describe : describe.skip;
 const evidenceDir = path.resolve(process.env["AGY_BACKGROUND_EVIDENCE_DIR"] ?? path.join(os.tmpdir(), "agy-background-e2e-evidence"));
-const MODEL = "gemini-3.8-flash-high";
 const BACKGROUND_RESULT = { provider_state: "RUNNING",
   output: "Started as a background task; still running when the turn ended." };
 type Wire = { at: number; type: string; payload: Record<string, unknown> };
@@ -79,8 +83,8 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
     if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
     return body.data;
   };
-  const projection = async (runId: string): Promise<Projection> => (await graphql<{ getRunProjection: Projection }>(
-    "query($runId: String!) { getRunProjection(runId: $runId) { conversation activities } }", { runId })).getRunProjection;
+  const projection = async (runId: string): Promise<Projection> => historyViewOfFrames((await graphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
+    "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames } }", { runId })).getRunProjection.frames);
   const terminate = async (runId: string) => (await graphql<{ terminateAgentRun: { success: boolean } }>(
     "mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }",
     { agentRunId: runId })).terminateAgentRun.success;
@@ -96,6 +100,7 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;
+    await requireOfferedAgyModel(graphql);
     const created = await graphql<{ createAgentDefinition: { id: string } }>(
       "mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
       { input: { name: "agy-background-live-" + randomUUID(), role: "assistant", category: "runtime-e2e",
@@ -119,11 +124,12 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
     const workspace = await fs.mkdtemp(path.join(appDataDir, "workspace-"));
     const started = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string | null } }>(
       "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
-      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: MODEL,
+      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: AGY_LIVE_MODEL,
         llmConfig: {}, autoExecuteTools: true, runtimeKind: "antigravity_cli" } });
     expect(started.createAgentRun.success, started.createAgentRun.message).toBe(true);
     const runId = started.createAgentRun.runId!;
     runIds.push(runId);
+    expectAgyLaunch(await agentRunLaunch(graphql, runId), `the run ${runId}`);
     const socket = new WebSocket("ws://" + url.hostname + ":" + url.port + "/ws/agent/" + runId);
     sockets.push(socket);
     const t0 = Date.now();
@@ -131,9 +137,9 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
     socket.on("message", (raw: unknown) => {
       try {
         const parsed = JSON.parse(String(raw)) as { type?: unknown; payload?: unknown };
-        if (typeof parsed.type === "string") messages.push({ at: Date.now() - t0, type: parsed.type,
-          payload: parsed.payload && typeof parsed.payload === "object" && !Array.isArray(parsed.payload)
-            ? parsed.payload as Record<string, unknown> : {} });
+        // A SEGMENT_CONTENT_BATCH is its items (each a SEGMENT_CONTENT), as the web applies it (autobyteus-461 SR-087; 706 FU-004).
+        const at = Date.now() - t0;
+        messages.push(...agentStreamFramesOf(parsed).map((frame) => ({ at, type: frame.type, payload: frame.payload })));
       } catch { /* Ignore only malformed diagnostic transport rows. */ }
     });
     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
@@ -149,7 +155,28 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
       invocation_id: m.payload["invocation_id"] ?? null, command: command(m) || null,
       result: m.type.startsWith("TOOL_EXECUTION_S") ? m.payload["result"] ?? null : null, code: m.payload["code"] ?? null,
       delta: m.type === "SEGMENT_CONTENT" ? String(m.payload["delta"] ?? "").slice(0, 300) : null }));
-    return { runId, socket, workspace, messages, send, untilTurnEnd, simplified };
+    /**
+     * What ran, from the run's own record (its stored metadata), not from this test's input; and the `agy` processes
+     * working in the run's capsule (its folder names the run: `agy-stream-process.ts` starts `agy` there) (autobyteus-706: a
+     * retired default model can make a copy fall back to another runtime silently).
+     */
+    const record = async () => {
+      const config = (await graphql<{ getAgentRunResumeConfig: { isActive: boolean; metadataConfig: { runtimeKind: string;
+        llmModelIdentifier: string; runtimeReference: { runtimeKind: string; sessionId: string | null; threadId: string | null } | null } } }>(
+        `query($runId: String!) { getAgentRunResumeConfig(runId: $runId) { isActive metadataConfig { runtimeKind llmModelIdentifier
+          runtimeReference { runtimeKind sessionId threadId } } } }`, { runId })).getAgentRunResumeConfig;
+      const pids = spawnSync("pgrep", ["-f", "agy"], { encoding: "utf8" }).stdout.trim().split("\n").filter(Boolean);
+      const cwds = pids.length ? spawnSync("lsof", ["-a", "-d", "cwd", "-p", pids.join(","), "-Fpn"], { encoding: "utf8" }).stdout : "";
+      const agyProcessesForRun = cwds.split("\n").filter((line) => line.startsWith("n") && line.includes(runId)).length;
+      return { runtimeKind: config.metadataConfig.runtimeKind, llmModelIdentifier: config.metadataConfig.llmModelIdentifier,
+        runtimeReference: config.metadataConfig.runtimeReference, isActive: config.isActive, agyProcessesForRun };
+    };
+    const expectAgyRan = (stored: Awaited<ReturnType<typeof record>>) => {
+      expect(stored.runtimeKind, JSON.stringify(stored)).toBe("antigravity_cli");
+      expect(stored.llmModelIdentifier, JSON.stringify(stored)).toBe(AGY_LIVE_MODEL);
+      expect(stored.runtimeReference?.runtimeKind, JSON.stringify(stored)).toBe("antigravity_cli");
+    };
+    return { runId, socket, workspace, messages, send, untilTurnEnd, simplified, record, expectAgyRan };
   };
   /** Every started tool invocation received exactly one terminal event. */
   const expectNoDanglingTools = (list: Wire[]) => {
@@ -161,7 +188,7 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
   it("SCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon", async () => {
     const port = await freePort(); ports.push(port);
     const run = await openRun();
-    const evidence: Record<string, unknown> = { case: "LIVE-BG-001", runId: run.runId, port, model: MODEL };
+    const evidence: Record<string, unknown> = { case: "LIVE-BG-001", runId: run.runId, port, model: AGY_LIVE_MODEL };
     try {
       const from = run.send("Do exactly these steps in order, using your run_command tool for each: "
         + `1) start \`python3 -m http.server ${port} --bind 127.0.0.1\` in the project directory as a long-running background daemon (it never exits). `
@@ -171,6 +198,8 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
       const turn = run.messages.slice(from);
       evidence.turn = run.simplified(turn);
       evidence.turnEnd = end?.type ?? null;
+      evidence.runRecord = await run.record();
+      run.expectAgyRan(evidence.runRecord as Awaited<ReturnType<typeof run.record>>);
       expect(end?.type, JSON.stringify(evidence.turn)).toBe("TURN_COMPLETED");
       expect(turn.some((m) => m.type === "ERROR" || m.type === "TURN_INTERRUPTED")).toBe(false);
       const daemonStarts = turn.filter((m) => m.type === "TOOL_EXECUTION_STARTED" && command(m).includes(`http.server ${port}`));
@@ -231,7 +260,7 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
 
   it("SCN-002: a non-daemon background task running longer than five minutes keeps the silent turn alive until it completes", async () => {
     const run = await openRun();
-    const evidence: Record<string, unknown> = { case: "LIVE-BG-002", runId: run.runId, model: MODEL };
+    const evidence: Record<string, unknown> = { case: "LIVE-BG-002", runId: run.runId, model: AGY_LIVE_MODEL };
     try {
       const from = run.send("Use run_command to run `sleep 330 && echo FINISHED_MARKER` in the background with WaitMsBeforeAsync 1000 "
         + "(it must go to the background). Do NOT wait for it, do NOT check its status. Immediately reply STARTED and end your turn.");
@@ -241,6 +270,8 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
       const gaps = times.slice(1).map((at, i) => at - times[i]!);
       evidence.turn = run.simplified(turn);
       evidence.turnEnd = end?.type ?? null;
+      evidence.runRecord = await run.record();
+      run.expectAgyRan(evidence.runRecord as Awaited<ReturnType<typeof run.record>>);
       evidence.maxSilentGapMs = Math.max(0, ...gaps);
       evidence.turnDurationMs = times.length ? times[times.length - 1]! - times[0]! : 0;
       expect(end?.type, JSON.stringify(evidence.turn)).toBe("TURN_COMPLETED");
@@ -263,7 +294,7 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
   it("Stop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success", async () => {
     const port = await freePort(); ports.push(port);
     const run = await openRun();
-    const evidence: Record<string, unknown> = { case: "LIVE-BG-003", runId: run.runId, port, model: MODEL };
+    const evidence: Record<string, unknown> = { case: "LIVE-BG-003", runId: run.runId, port, model: AGY_LIVE_MODEL };
     try {
       const from = run.send("Do exactly these steps in order, using your run_command tool for each: "
         + `1) start \`python3 -m http.server ${port} --bind 127.0.0.1\` in the project directory as a long-running background daemon (it never exits). `
@@ -276,6 +307,8 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
       // Stop only after AGY has backgrounded the daemon (well past WaitMsBeforeAsync), the case that used to leak.
       await wait(10_000);
       evidence.daemonOwnerBeforeStop = portOwner(port);
+      evidence.runRecord = await run.record();
+      run.expectAgyRan(evidence.runRecord as Awaited<ReturnType<typeof run.record>>);
       expect(run.messages.slice(from).some((m) => m.type === "TURN_COMPLETED")).toBe(false);
       const commandId = `interrupt-${randomUUID()}`;
       run.socket.send(JSON.stringify({ type: "INTERRUPT_GENERATION", payload: { command_id: commandId } }));

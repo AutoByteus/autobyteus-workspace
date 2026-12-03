@@ -23,15 +23,12 @@ import type { RemoteInboundMessage, RemoteInboundWorkPacket, RemoteRunLinks } fr
 import type { RemoteMessageSend } from "../../agent-collaboration/execution/remote/remote-message-send.js";
 import { unlinkedRunEndpoint } from "../../agent-collaboration/execution/remote/remote-endpoint.js";
 import type { RootCommunicationEngine } from "../../agent-collaboration/execution/communication/root-communication-engine.js";
-import type { CollaborationCommunicationMessage } from "../../agent-collaboration/execution/communication/collaboration-communication-message.js";
 import type { ExactAgentMessageInput, PeerRunMessageInput } from "../../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import type { CollaboratorMention, RootCollaboratorAdmissionResult } from "../../agent-collaboration/collaborators/collaborator-admission.js";
 import type { AvailableCollaborator } from "../../agent-collaboration/collaborators/collaborator-candidate-policy.js";
-import { buildDirectAgentRunInterAgentEvent } from "../../agent-communication/services/global-agent-run-message-runtime-builders.js";
 import type { StandaloneRunAgentHandle } from "../domain/standalone-run-agent-handle.js";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
 import { postAsNotice } from "../../agent-execution/input/post-as-notice.js";
-import { runNoticePublisher } from "../../agent-execution/services/run-notice-publication.js";
 import type { StandaloneRootIndex } from "./standalone-root-index.js";
 import type { StandaloneRootCollaborators } from "./standalone-root-collaborators.js";
 import type { StandaloneRootRecipientResolver } from "./standalone-root-recipient-resolver.js";
@@ -185,7 +182,7 @@ export class StandaloneRootMessageDelivery {
 
   /** A work packet is the run's input, shown as its "New task" notice once forwarded (autobyteus-677 S-2). */
   private postWorkPacket(run: AgentRun, packet: AgentInputUserMessage): Promise<AgentOperationResult> {
-    return postAsNotice((message, postOptions) => run.postUserMessage(message, postOptions), packet, runNoticePublisher(run.runId));
+    return postAsNotice((message, postOptions) => run.postUserMessage(message, postOptions), packet);
   }
 
   /**
@@ -204,17 +201,6 @@ export class StandaloneRootMessageDelivery {
     const run = this.options.getIndex().isRunAgent(agentRunId) ? this.options.agent.getActiveRun() : null;
     return run ? run.reserveUserMessage(message)
       : { reserved: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", message: `The run's own agent '${agentRunId}' is not active.` };
-  }
-
-  /** A delivered message shows on the run's own Agent stream; a sender of another run or node is named by its run ID. */
-  presentCommittedCommunication(message: CollaborationCommunicationMessage): void {
-    if (!this.options.getIndex().isRunAgent(message.receiverAgentRunId)) return;
-    const senderName = this.options.getIndex().isRunAgent(message.senderAgentRunId) ? this.hostName() : message.senderAgentRunId;
-    void this.options.agent.getActiveRun()?.publishEvent(buildDirectAgentRunInterAgentEvent({
-      sender: { senderRunId: message.senderAgentRunId, senderName, runtimeKind: null, memberExecutionContext: null },
-      targetAgentRunId: message.receiverAgentRunId, content: message.content, messageType: message.messageType,
-      referenceFiles: [...message.referenceFiles], createdAt: message.createdAt, messageId: message.messageId,
-    })).catch((error: unknown) => console.error(`Agent root '${this.options.agentRunId}' message presentation failed:`, error));
   }
 
   /** The run's agent made ready (activated, restored, or the live run). */

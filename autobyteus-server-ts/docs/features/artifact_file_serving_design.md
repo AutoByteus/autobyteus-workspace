@@ -97,21 +97,22 @@ the next event writes. Reads never wait for the event queue.
 
 1. `send_message_to(recipient_address=...)` accepts natural `content` plus optional
    explicit `reference_files` absolute local paths.
-2. Accepted team-route delivery emits one `INTER_AGENT_MESSAGE` payload with
-   message id, the sender and receiver AgentRun IDs, content, message type,
-   team projection fields, and structured reference metadata. Configured,
-   task-Team and task-Agent senders/receivers are all identified by their
-   AgentRun ID, unique within the root TeamRun.
-3. `TeamCommunicationMessageProcessor` converts accepted `INTER_AGENT_MESSAGE`
-   events into one normalized `TEAM_COMMUNICATION_MESSAGE` per message.
-4. Team teammate delivery (`RootCommunicationEngine` with the `RootTeamRun`
+2. Team teammate delivery (`RootCommunicationEngine` with the `RootTeamRun`
    port) saves one message-first record at
    `agent_teams/<teamRunId>/team_communication_messages_*.jsonl` before the
    recipient may run the message (see
-   [Teammate Delivery Path](../modules/agent_communication.md#teammate-delivery-path)).
-5. GraphQL exposes `collaborationParticipantMessages(rootKind, rootRunId, agentRunId)`: one participant's
+   [Teammate Delivery Path](../modules/agent_communication.md#teammate-delivery-path)):
+   its message id, the sender and receiver AgentRun IDs, content, message type
+   and structured reference metadata. Configured, task-Team and task-Agent
+   senders/receivers are all identified by their AgentRun ID, unique within the
+   root TeamRun.
+3. At that commit `RunMessagesFeed` publishes the message once to each open view
+   of its runs, as the Team stream's `TEAM_COMMUNICATION_MESSAGE` (autobyteus-461
+   SR-072). No run event carries the delivery: the receiving run shows the
+   message as its input's row, in the turn it starts (autobyteus-688 C-3).
+4. GraphQL exposes `collaborationParticipantMessages(rootKind, rootRunId, agentRunId)`: one participant's
    messages, which the Team tab loads when it is shown (autobyteus-358).
-6. Reference bytes are served by message-owned identity of the view the list was read with, through one route for
+5. Reference bytes are served by message-owned identity of the view the list was read with, through one route for
    every root kind (autobyteus-615):
    `GET /rest/collaboration-messages/:rootKind/:rootRunId/messages/:messageId/references/:referenceId/content`
    (`rootKind` is `agent`, `agent_team` or `agent_org`). `MessageReferenceContentReader` reads the view's messages

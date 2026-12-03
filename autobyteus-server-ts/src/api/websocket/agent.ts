@@ -9,6 +9,7 @@ import {
 import type { AgentOrgStreamHandler } from "../../services/agent-streaming/agent-org-stream-handler.js";
 import type { AgentCollaborationStreamHandler } from "../../services/agent-streaming/agent-collaboration-stream-handler.js";
 import { registerGatedWebSocketRoute } from "./gated-websocket-route.js";
+import { memberRootOf } from "../../services/agent-streaming/agent-stream-members.js";
 
 const logger = {
   info: (...args: unknown[]) => console.info(...args),
@@ -86,10 +87,19 @@ export async function registerAgentWebsocket(
   orgHandler: AgentOrgStreamHandler,
   agentCollaborationHandler: AgentCollaborationStreamHandler,
 ): Promise<void> {
-  registerGatedWebSocketRoute<FastifyRequest<{ Params: AgentParams }>>(app, "/ws/agent/:runId", (socket, req) => {
+  registerGatedWebSocketRoute<FastifyRequest<{ Params: AgentParams; Querystring: Record<string, unknown> }>>(app, "/ws/agent/:runId", (socket, req) => {
     const { runId } = req.params;
-    attachRunStream(socket, agentHandler, runId, "Agent");
-    logger.info(`Agent websocket attached for run ${runId}`);
+    // A Team or Org member is named with its root (autobyteus-688 C-6): `?root_kind=agent_team|agent_org&root_run_id=…`.
+    const root = memberRootOf(req.query);
+    if (root === "invalid") {
+      socket.send(createErrorMessage("AGENT_NOT_FOUND", `Agent run '${runId}' not found: its root is named partly or wrongly.`).toJson());
+      socket.close(4004);
+      return;
+    }
+    attachRunStream(socket, { connect: (connection, id) => agentHandler.connect(connection, id, root),
+      handleMessage: (sessionId, raw) => agentHandler.handleMessage(sessionId, raw), disconnect: (sessionId) => agentHandler.disconnect(sessionId) },
+    runId, "Agent");
+    logger.info(`Agent websocket attached for run ${runId}${root ? ` (member of ${root.kind} ${root.runId})` : ""}`);
   });
 
   registerGatedWebSocketRoute<FastifyRequest<{ Params: TeamParams }>>(app, "/ws/agent-team/:teamRunId", (socket, req) => {

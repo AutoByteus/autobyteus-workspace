@@ -7,10 +7,20 @@ const HELP = `Usage: autobyteus-app <command> [options]
 Commands:
   create <dir> --id <local-id> --name <name>   Create a starter custom app project
   pack [--project-root <path>] [--out <path>]  Build dist/importable-package
-  validate [--package-root <path>]             Validate a generated package root
-  dev [--host standalone|studio] [options]      Build/watch in a real application host
-  start [--project-root <path>] [options]      Run an existing build standalone
-  config <list|set|set-secret|clear> [options]  Configure a standalone app (start data dir, or --dev)
+  validate [--package-root <path>] [--target package|standalone] [--autobyteus <path>]
+                                               Validate a generated package root
+  dev [--host standalone|studio] [--autobyteus <path>] [options]
+                                               Build/watch in a real application host
+  start [--project-root <path>] [--autobyteus <path>] [options]
+                                               Run an existing build standalone
+  config <list|set|set-secret|clear> [--autobyteus <path>] [options]
+                                               Configure a standalone app (start data dir, or --dev)
+
+validate (standalone check), dev (standalone), start and config run the engine of an AutoByteus
+installation. The devkit finds it from --autobyteus <path>, then the AUTOBYTEUS_INSTALLATION
+environment variable, then the standard desktop install location. <path> is an installed
+AutoByteus app, an extracted Linux AppImage folder (squashfs-root), or a built
+autobyteus-server-ts folder. pack and validate --target package need no installation.
 `;
 
 export const runCli = async (argv: string[] = process.argv.slice(2)): Promise<void> => {

@@ -1,0 +1,67 @@
+# IMP-03 bisect points (autobyteus-705 REQ-001, AC-001), 2026-12-02, macOS Darwin 25.5, headless Chrome
+# Each point: a throwaway worktree at the commit, `pnpm install --frozen-lockfile`, the server's prebuild + build, and that
+# commit's own probe under env -i (script /tmp/705-bisect/point.sh). Last recorded greens: DLP-006 at 437's run
+# (tickets/done/node-universal-authentication-437/.../delegated-launch-defaults-evidence.json, commit 32e9ad944c, 2026-11-08);
+# G5-001 in 500's subset run (tickets/done/follow-ups-of-461-500/api-e2e-test-progress.md:27, 2026-11-17, G5 first in order).
+## pre461
+point pre461 1e8b6e5d0a cases DLP-006 start 18:52:38 load 49.28 57.75 57.72
+commit 1e8b6e5d0a 2026-11-15 docs(web-typecheck-gate): delivery report and revision record DR-001 (autobyteus-workspace-9; no release)
+install exit 0
+build exit 0
+probe exit 0
+DLP-006 Pass AC-009/QR-002: runs saved before this change (stripped while the backend is down, as after an upgrade) reopen: Settings shows "Source not recorded" and Team values; a copy member starts on the Team value
+end 18:55:42 load 22.64 46.36 53.36
+  DLP-006 Pass
+## m461
+point m461 d5d4fc7c81 cases DLP-006 start 18:55:45 load 21.31 45.69 53.08
+commit d5d4fc7c81 2026-11-17 Merge branch 'codex/delegated-copies-outlive-delegator-461' into personal
+install exit 0
+build exit 0
+probe exit 1
+DLP-006 Fail AC-009/QR-002: runs saved before this change (stripped while the backend is down, as after an upgrade) reopen: Settings shows "Source not recorded" and Team values; a copy member starts on the Team value — locator.waitFor: Ti
+end 19:06:39 load 131.88 66.03 58.79
+  DLP-006 Fail — locator.waitFor: Timeout 120000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="chat-new"]') to be visible
+ | details null
+## p914
+point p914 914eb36577 cases DLP-006,G5-001 start 19:10:20 load 67.46 64.17 58.94
+commit 914eb36577 2026-11-18 merge(release v1.5.14-beta.1): personal @ e9de721a71 before the release record (autobyteus-538)
+install exit 0
+build exit 0
+probe exit 1
+DLP-006 Fail AC-009/QR-002: runs saved before this change (stripped while the backend is down, as after an upgrade) reopen: Settings shows "Source not recorded" and Team values; a copy member starts on the Team value — Agent run: /squad_t
+G5-001 Fail G-5/AC-012: a Team member whose saved model is retired: its Settings row shows the note; a message is refused with RUN_MODEL_NOT_OFFERED and starts no runtime — Timed out waiting for team run row
+end 19:14:23 load 25.11 43.84 51.23
+  DLP-006 Fail — Agent run: /squad_team_4f3c source not recorded | details {"rows": []}
+  G5-001 Fail — Timed out waiting for team run row | details null
+## p914: the restarted backend's own-file failures: 9 lines "missing required field(s): launchConfiguration"
+## reading
+DLP-006: green at 1e8b6e5d0a (personal just before 461's merge); red from d5d4fc7c81 (461's merge: there it stops earlier, at
+the Team card's Run → chat-new, a page/probe mismatch of that commit) and, with the base's cause, at 914eb36577 (11-18) and on
+the base. 461 moved a delegated copy's tree into its own team_run_execution_tree.json (f7bc67d248 migration
+20261111_delegated_runs_own_runs_v1; 7c41658785 RunTreeView reads its rows' records from the runs themselves). There a member's
+launchConfiguration is required (a7bd0548d0, 2026-09-29), and the probe's pre-change stripping deleted it.
+G5-001: red at 914eb36577, the first personal commit with the case (c0770ea7b0), whenever a UI-started Home Team run precedes it.
+## pre623
+point pre623 5a59c9a09d cases SIR-002 start 20:17:32 load 46.03 58.09 62.68
+commit 5a59c9a09d 2026-12-02 docs(autobyteus-623): IR-002 (CR-001) in the handoff and the revision record, with its evidence
+install exit 0
+build exit 0
+probe exit 0
+SIR-002 Pass AC-003/AC-004: an upgrade around real runs deletes exactly the feature data once; other files and .env byte-identical; a second start changes nothing; runs listed and resumed; no feature UI; retired keys refused
+end 20:20:51 load 23.13 41.75 54.79
+## c1b7
+point c1b7 1b7be45124 cases SIR-002 start 20:20:54 load 26.40 42.12 54.84
+commit 1b7be45124 2026-12-02 fix: a server's data folder is the single source of its database, memory and logs (autobyteus-623 SR-004)
+install exit 0
+build exit 0
+probe exit 1
+SIR-002 Fail AC-003/AC-004: an upgrade around real runs deletes exactly the feature data once; other files and .env byte-identical; a second start changes nothing; runs listed and resumed; no feature UI; retired keys refused — .env is bac
+end 20:23:35 load 55.09 50.53 56.27
+c1b7 SIR-002 details: {"before": "APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:57545\nENABLE_APPLICATIONS=false", "after": "APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:57545\nENABLE_APPLICATIONS=false\n"}
+## reading (SIR-002)
+Green at 5a59c9a09d, red at 1b7be45124 (autobyteus-623 SR-004: the server drops DB_TYPE/DATABASE_URL lines from the data
+folder's .env at startup). The probe's .env then has three lines (APP_ENV, AUTOBYTEUS_SERVER_HOST, and ENABLE_APPLICATIONS,
+which the server appends without an ending), so SIR-002's third retired key becomes the last line, without an ending; its
+removal kept the ending before it. The removal's asymmetry dates from 33f632054c (2026-08-09); 623 exposed it.

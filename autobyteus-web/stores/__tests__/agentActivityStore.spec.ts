@@ -234,58 +234,24 @@ describe('agentActivityStore', () => {
     expect(store.getActivityContentRevision(runId)).toBe(2);
   });
 
-  it('replaces projection batches atomically and preserves only a surviving highlight', () => {
+  // autobyteus-688 C-4, DEC-006: an earlier page's Activity is put first and kept until the view returns to its latest.
+  it('puts an earlier page\'s Activity first, once each, and keeps it past the window until the view returns', () => {
     const store = useAgentActivityStore();
-    store.addToolActivity('run-a', buildToolActivity({ activityId: 'keep', invocationId: 'keep' }));
-    store.addToolActivity('run-b', buildToolActivity({ activityId: 'old', invocationId: 'old' }));
-    store.setHighlightedActivity('run-a', 'keep');
-    const expectedA = store.getActivityContentRevision('run-a');
-    const expectedB = store.getActivityContentRevision('run-b');
-
-    expect(store.replaceProjectionActivitiesIfRevisions([
-      { runId: 'run-a', expectedRevision: expectedA, activities: [buildToolActivity({ activityId: 'keep', invocationId: 'keep', status: 'awaiting-approval' })] },
-      { runId: 'run-b', expectedRevision: expectedB - 1, activities: [] },
-    ])).toBe('conflict');
-    expect(store.getActivities('run-a').map((activity) => activity.activityId)).toEqual(['keep']);
-    expect(store.getActivities('run-b').map((activity) => activity.activityId)).toEqual(['old']);
-
-    expect(store.replaceProjectionActivitiesIfRevisions([
-      { runId: 'run-a', expectedRevision: expectedA, activities: [buildToolActivity({ activityId: 'keep', invocationId: 'keep', status: 'awaiting-approval' })] },
-      { runId: 'run-b', expectedRevision: expectedB, activities: [] },
-    ])).toBe('applied');
-    expect(store.getHighlightedActivityId('run-a')).toBe('keep');
-    expect(store.hasAwaitingApproval('run-a')).toBe(true);
-    expect(store.getActivities('run-b')).toEqual([]);
-    expect(store.getActivityContentRevision('run-a')).toBe(expectedA + 1);
-    expect(store.getActivityContentRevision('run-b')).toBe(expectedB + 1);
-  });
-
-  it('rejects a stale projection after an Activity clear-and-recreate ABA sequence', () => {
-    const store = useAgentActivityStore();
-    const expectedRevision = store.getActivityContentRevision('run-aba');
-    store.clearActivities('run-aba');
-    store.addToolActivity('run-aba', buildToolActivity({ activityId: 'live', invocationId: 'live' }));
-
-    expect(store.replaceProjectionActivitiesIfRevisions([{
-      runId: 'run-aba',
-      expectedRevision,
-      activities: [],
-    }])).toBe('conflict');
-    expect(store.getActivities('run-aba').map((activity) => activity.activityId)).toEqual(['live']);
-  });
-
-  it('keeps activity identity unique when a projection repeats an activity ID', () => {
-    const store = useAgentActivityStore();
-    expect(store.replaceProjectionActivitiesIfRevisions([{
-      runId: 'run-duplicate',
-      expectedRevision: 0,
-      activities: [
-        buildToolActivity({ activityId: 'same', invocationId: 'first' }),
-        buildToolActivity({ activityId: 'same', invocationId: 'second' }),
-      ],
-    }])).toBe('applied');
-    expect(store.getActivities('run-duplicate')).toEqual([
-      expect.objectContaining({ activityId: 'same', invocationId: 'first' }),
+    for (let index = 0; index < 100; index += 1) {
+      store.addToolActivity('run-pages', buildToolActivity({ activityId: `live-${index}`, invocationId: `live-${index}` }));
+    }
+    store.putEarlierActivitiesFirst('run-pages', [
+      buildToolActivity({ activityId: 'early-1', invocationId: 'early-1' }),
+      buildToolActivity({ activityId: 'live-0', invocationId: 'live-0' }),
     ]);
+    expect(store.getActivities('run-pages')).toHaveLength(101);
+    expect(store.getActivities('run-pages')[0]!.activityId).toBe('early-1');
+
+    store.addToolActivity('run-pages', buildToolActivity({ activityId: 'live-100', invocationId: 'live-100' }));
+    expect(store.getActivities('run-pages')).toHaveLength(102);
+
+    store.returnActivitiesToWindow('run-pages');
+    expect(store.getActivities('run-pages')).toHaveLength(100);
+    expect(store.getActivities('run-pages')[0]!.activityId).toBe('live-1');
   });
 });

@@ -1,0 +1,28 @@
+# IMP-22 CRR-003 Local Fixes (F-API-2, F-API-3, F-API-4) and DEC-018 (F-API-5): server and web checks, the conversation-order harness
+# commit: 22ee898215 + the uncommitted fixes (committed right after)
+# environment: env -i HOME PATH TMPDIR USER; --maxWorkers=2; synthesized data only; load 12-28 (the narrow folders the change touches)
+# date: 2026-12-02T06:03:56Z
+## server typecheck (node scripts/typecheck.mjs)
+[typecheck] production errors: 0; test-file errors: 929 in 293 files (baseline 929 in 293 files)
+[typecheck] PASS
+   baseline shrunk 932 -> 929 (--update-baseline; part of the drop is API/E2E's rewritten e2e suites)
+## server unit: services/agent-streaming, run-history, agent-memory, agent-org-execution
+[2m Test Files [22m [1m[32m129 passed[39m[22m[90m (129)[39m
+[2m      Tests [22m [1m[32m890 passed[39m[22m[90m (890)[39m
+## server integration: run-history, agent-team-execution, agent
+[2m Test Files [22m [1m[32m33 passed[39m[22m[2m | [22m[33m6 skipped[39m[90m (39)[39m
+[2m      Tests [22m [1m[32m188 passed[39m[22m[2m | [22m[33m38 skipped[39m[90m (226)[39m
+## web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## web: test:nuxt --run --maxWorkers=2 services components stores
+ Test Files  562 passed (562)
+      Tests  4613 passed (4613)
+## pnpm test:conversation-order --maxWorkers=2
+ Test Files  2 passed (2)
+      Tests  44 passed (44)
+## new specs: runtime-switch-marker-units.test.ts (3; all three fail on 22ee898215 without the fix, checked by stashing it),
+   raw-trace-to-historical-replay-events.test.ts (a failed or denied call's frame), agent-run-follower.test.ts (followTeamMember, 2),
+   agent-stream-member-stream.test.ts (5: bind after start, failed-start card unnumbered then a successful start's snapshot,
+   bound run the only source, a stopped Team restored then a failed start, another member's failure), earlierHistory.spec.ts (marker unit),
+   systemTaskNotificationHandler.spec.ts (a notice keeps its frame's turn)

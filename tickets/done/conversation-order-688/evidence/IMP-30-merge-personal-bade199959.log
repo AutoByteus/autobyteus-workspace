@@ -1,0 +1,75 @@
+# IMP-30 merge of origin/personal bade199959 into codex/conversation-order-688 (delivery's last base refresh, Local Fix): the rerun plan for what 725 reaches
+# merge commit: 41dc2ade92 (parents dab2ea9243, bade199959; merge base c91d5ce471). Validated before it: dab2ea9243 (code 93c0f97868, CRR-021)
+# 46 and 710: merged cleanly; delivery's plan on 8cf669241c stands (the brief). 725 Round A: what this plan reran.
+# sets: own = git diff c91d5ce471 dab2ea9243 (823 paths; the ticket's own tests counted from its fork fd23fe4326, as delivery's 149 unit files);
+#       incoming = dab2ea9243..41dc2ade92; both = 18 paths outside tickets/ (the 14 test files of the brief, schema.ts, build-studio-server.ts, generated graphql, the demo list)
+# environment: env -i HOME PATH TMPDIR USER (mktemp HOMEs); --maxWorkers=2; synthesized data and scripted runtimes only; load 31-63; date 2026-12-04
+
+## conflicts: four test files (725 A4) took Part B's input-row events with 725's origin "input"; runtime-switch-members-probe merged textually
+## on this branch (the ticket's CRR-019 probe change is an API/E2E commit on the API/E2E and delivery branches): 725's version kept (C-6, C-8)
+## docs: agent_execution.md and agent_memory.md no longer name recordForwardedUserMessage (removed by C-3); the user trace is written from the input's row
+## gitleaks protect --staged on the merge: one finding, base content (tickets/done/applications-catalog/evidence/IMP-31-..., line 136): the line is a recorded
+##   gitleaks finding whose value is ANSI codes around the word REDACTED (pattern [9;9;aAAAAAAAA[9a); a false positive, already on origin/personal
+
+## 1. cheap gates
+frozen install: OK
+server [typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+server [typecheck] PASS
+web [typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+web [typecheck] PASS
+codegen:check: autobyteus-web/generated/graphql.ts is current.
+check:contract-dist: [check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+mobile-shell-case-ids.spec: 4 passed
+pnpm test:conversation-order:
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+server build: OK
+fresh-start build of 41dc2ade92 (clone --no-local, install --frozen-lockfile alone, build:electron:mac -- --arm64, both arm64 verify steps, server typecheck in the clone):
+41dc2ade92 merge(688): origin/personal bade199959 into Part B (delivery's last base refresh)
+## pnpm install --frozen-lockfile
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 8s using pnpm v10.28.2
+## build:electron:mac -- --arm64
+electron build exit 0
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## Verify bundled Prisma ARM64 engine target
+prisma OK
+## Verify packaged terminal runtime ARM64
+[terminal-runtime] ok: node-pty spawn probe
+terminal runtime OK
+clone server [typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+clone server [typecheck] PASS
+
+## 2. the tests of both: the 14 files (server unit/integration in the run below; the three e2e here, RUN_AGY_FAILURE_E2E with the scripted AGY CLI):
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (61 tests)
+ ✓ tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts (10 tests)
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts (6 tests)
+ Test Files  3 passed (3)
+      Tests  77 passed (77)
+runtime-switch-members-probe (all cases; RSM-02/03/07 are autobyteus-711, FU-006, reported as they are):
+RSM-01 Pass
+RSM-02 Pass
+RSM-03 Pass
+RSM-04 Pass
+RSM-05 Pass
+RSM-06 Pass
+RSM-07 Pass
+
+## 3 + 4. server: the ticket's own unit/integration/work-journal tests, the both-side files, 725's pipeline, segment lifecycle, lifecycle status and
+##   application-agent-stream-subscription tests (90 files):
+ Test Files  90 passed (90)
+      Tests  813 passed (813)
+##   and the rest of the ticket's own server tests counted from its fork (96 files):
+ Test Files  89 passed | 7 skipped (96)
+      Tests  899 passed | 28 skipped (927)
+## web: the ticket's own spec files (152; the web config runs 137):
+ Test Files  137 passed (137)
+      Tests  1345 passed (1345)
+
+## 5. not triggered: the base changed tests/helpers/os-file-event-probe.ts (725 A1b; its user agent-package-definitions-live-refresh passes above), and 46's
+##   helpers (application-listing-publisher, application-package-archive, studio-application-api-services, studio-reads: one service name added); nothing under tests/setup
+## 6. no phone case IDs, no released-migration-order.json change
+## rule files: git diff bade199959 41dc2ade92 -- DESIGN.md TESTING.md RELEASE.md AGENTS.md is empty
+## SDV: not reached by 725; delivery's SDV-01..08 Pass on 8cf669241c and IMP-29's stand
+## stands: everything else (IMP-25..29, API/E2E rounds 1-10, CRR-021; delivery's plan for 46 and 710 on 8cf669241c)

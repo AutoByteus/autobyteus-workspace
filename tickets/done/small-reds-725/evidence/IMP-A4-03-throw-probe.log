@@ -1,0 +1,180 @@
+# IMP-A4-03-throw-probe
+# What: A4: temporary probe (never committed; source copied to evidence/A4-turn-origin-throw.probe.test.ts) - a backend batch [TURN_STARTED, TURN_COMPLETED] with and without origin
+# Command (cwd /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts): env -i PATH=/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.nvm/versions/node/v22.21.1/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/opt/homebrew/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin HOME=/Users/normy USER=normy LOGNAME=normy TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ NO_COLOR=1 pnpm exec vitest run tests/unit/agent-execution/zz-725-turn-origin-throw.probe.test.ts --no-watch --maxWorkers=1
+# Tree: 4a8c53c0f4 on codex/small-reds-725; changed files (tracked): autobyteus-server-ts/tests/agent-work-journal/services/work-journal-run-updater.test.ts autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts autobyteus-server-ts/tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts autobyteus-server-ts/tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-background-task-status.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-event-time.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-input-preface.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/agent-run-event-pipeline.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/agent-segment-lifecycle-event-transformer.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/lifecycle-status-event-transformer.test.ts autobyteus-server-ts/tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts autobyteus-server-ts/tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts autobyteus-server-ts/tests/unit/application-agent-streaming/application-agent-stream-subscription.test.ts autobyteus-server-ts/tests/unit/e2e-helpers/os-file-event-probe.test.ts autobyteus-server-ts/tests/unit/restart-resume/restart-notice.test.ts autobyteus-server-ts/tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts autobyteus-server-ts/tests/unit/services/agent-streaming/agent-stream-handler.test.ts autobyteus-web/tests/e2e/runtime-switch-members-probe.mjs 
+# Environment: macOS 26.5.2, node v22.23.1, env -i allowlist; load limit 40
+# Date: 2026-12-03 18:08:39 CET
+# uptime before: 18:08  up 2 days, 32 mins, 10 users, load averages: 17.35 27.67 42.59
+# ----
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/agent-execution/zz-725-turn-origin-throw.probe.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:5807) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/agent-execution/zz-725-turn-origin-throw.probe.test.ts > 725 A4 probe: TURN_STARTED without origin in a backend batch > prints both sides
+PROBE-725-A4 WITH-ORIGIN {
+ "deliveredTypes": [
+  "AGENT_STATUS",
+  "AGENT_STATUS",
+  "AGENT_STATUS",
+  "TURN_STARTED",
+  "TURN_COMPLETED",
+  "AGENT_STATUS",
+  "AGENT_STATUS",
+  "AGENT_STATUS",
+  "AGENT_STATUS",
+  "TURN_STARTED"
+ ],
+ "inputStates": [
+  "{\"run_instance_id\":\"380eb948-f466-4b25-800d-7da1c78bb9e2\",\"revision\":1,\"entries\":[],\"recoverableBlock\":null}",
+  "{\"run_instance_id\":\"380eb948-f466-4b25-800d-7da1c78bb9e2\",\"revision\":2,\"entries\":[{\"sequence\":1,\"message_id\":null,\"dedupe_key\":null,\"turn_id\":null,\"state\":\"queued\",\"content\":\"first\",\"sender_type\":\"user\",\"sender_peer_node\":null,\"file_attachments\":[],\"accepted_at\":\"2026-12-03T17:08:45.762Z\"}],\"recover",
+  "{\"run_instance_id\":\"380eb948-f466-4b25-800d-7da1c78bb9e2\",\"revision\":3,\"entries\":[{\"sequence\":1,\"message_id\":null,\"dedupe_key\":null,\"turn_id\":\"turn-1\",\"state\":\"forwarded\",\"content\":\"first\",\"sender_type\":\"user\",\"sender_peer_node\":null,\"file_attachments\":[],\"accepted_at\":\"2026-12-03T17:08:45.762Z\"}],\"",
+  "{\"run_instance_id\":\"380eb948-f466-4b25-800d-7da1c78bb9e2\",\"revision\":4,\"entries\":[],\"recoverableBlock\":null}",
+  "{\"run_instance_id\":\"380eb948-f466-4b25-800d-7da1c78bb9e2\",\"revision\":5,\"entries\":[{\"sequence\":2,\"message_id\":null,\"dedupe_key\":null,\"turn_id\":null,\"state\":\"queued\",\"content\":\"second\",\"sender_type\":\"user\",\"sender_peer_node\":null,\"file_attachments\":[],\"accepted_at\":\"2026-12-03T17:08:45.765Z\"}],\"recove",
+  "{\"run_instance_id\":\"380eb948-f466-4b25-800d-7da1c78bb9e2\",\"revision\":6,\"entries\":[{\"sequence\":2,\"message_id\":null,\"dedupe_key\":null,\"turn_id\":\"turn-2\",\"state\":\"forwarded\",\"content\":\"second\",\"sender_type\":\"user\",\"sender_peer_node\":null,\"file_attachments\":[],\"accepted_at\":\"2026-12-03T17:08:45.765Z\"}],"
+ ],
+ "dispatches": 2,
+ "status": {
+  "status": "running",
+  "background_tasks_running": 0,
+  "recoverableBlock": null,
+  "agent_id": "agent-run-origin-probe"
+ },
+ "publishEvent": "resolved",
+ "logged": []
+}
+PROBE-725-A4 WITHOUT-ORIGIN {
+ "deliveredTypes": [
+  "AGENT_STATUS",
+  "AGENT_STATUS",
+  "AGENT_STATUS",
+  "TURN_STARTED",
+  "TURN_COMPLETED",
+  "AGENT_STATUS",
+  "AGENT_STATUS",
+  "TURN_STARTED"
+ ],
+ "inputStates": [
+  "{\"run_instance_id\":\"f7f64e7f-1c31-4bcc-a7c4-f1fa72afe43e\",\"revision\":1,\"entries\":[],\"recoverableBlock\":null}",
+  "{\"run_instance_id\":\"f7f64e7f-1c31-4bcc-a7c4-f1fa72afe43e\",\"revision\":2,\"entries\":[{\"sequence\":1,\"message_id\":null,\"dedupe_key\":null,\"turn_id\":null,\"state\":\"queued\",\"content\":\"first\",\"sender_type\":\"user\",\"sender_peer_node\":null,\"file_attachments\":[],\"accepted_at\":\"2026-12-03T17:08:46.069Z\"}],\"recover",
+  "{\"run_instance_id\":\"f7f64e7f-1c31-4bcc-a7c4-f1fa72afe43e\",\"revision\":3,\"entries\":[{\"sequence\":1,\"message_id\":null,\"dedupe_key\":null,\"turn_id\":\"turn-1\",\"state\":\"forwarded\",\"content\":\"first\",\"sender_type\":\"user\",\"sender_peer_node\":null,\"file_attachments\":[],\"accepted_at\":\"2026-12-03T17:08:46.069Z\"}],\"",
+  "{\"run_instance_id\":\"f7f64e7f-1c31-4bcc-a7c4-f1fa72afe43e\",\"revision\":4,\"entries\":[{\"sequence\":1,\"message_id\":null,\"dedupe_key\":null,\"turn_id\":\"turn-1\",\"state\":\"forwarded\",\"content\":\"first\",\"sender_type\":\"user\",\"sender_peer_node\":null,\"file_attachments\":[],\"accepted_at\":\"2026-12-03T17:08:46.069Z\"},{\""
+ ],
+ "dispatches": 1,
+ "status": {
+  "status": "running",
+  "background_tasks_running": 0,
+  "recoverableBlock": null,
+  "agent_id": "agent-run-origin-probe"
+ },
+ "publishEvent": "rejected: TURN_STARTED has no valid turn origin (origin: null).",
+ "logged": [
+  "[AgentRun] failed to publish runtime events for run 'agent-run-origin-probe': Error: TURN_STARTED has no valid turn origin (origin: null)."
+ ]
+}
+
+ ✓ tests/unit/agent-execution/zz-725-turn-origin-throw.probe.test.ts (1 test) 612ms
+     ✓ prints both sides  611ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:08:40
+   Duration  6.19s (transform 3.29s, setup 130ms, import 4.80s, tests 612ms, environment 0ms)
+
+# ----
+# exit: 0
+# uptime after: 18:08  up 2 days, 32 mins, 10 users, load averages: 16.85 27.22 42.26

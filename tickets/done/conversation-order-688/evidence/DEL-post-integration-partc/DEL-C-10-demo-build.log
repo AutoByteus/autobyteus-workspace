@@ -1,0 +1,16 @@
+# DEL-C-10 the iOS demo's web build on 8cf669241c: the two build commands of autobyteus-ios/scripts/prepare-demo-web.sh --build, without its copy into autobyteus-ios/DemoWeb (TESTING.md: the demo build is the authority for a GraphQL operation change; both sides changed operations)
+# date: 2026-12-03T18:22:16Z  load: 37.10 42.75 40.14
+## pnpm --filter {./autobyteus-web}^... run build
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+## exit: 0
+## pnpm --dir autobyteus-web build:mobile-web --demo
+[log] │
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+[log] │
+└  ✨ You can now deploy dist/public to any static hosting!
+The demo answers all 271 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-delivery/autobyteus-web/dist-mobile-demo/public
+## exit: 0

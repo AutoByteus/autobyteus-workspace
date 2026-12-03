@@ -15,6 +15,7 @@ import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { delegatedRunsTree, withRecordedSources } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // Teams and Orgs of a registered agent package are edited in the app and saved into the package folder
 // (imported-team-defaults-edit SR-003: REQ-001..REQ-003, AC-001..AC-006) through the real Studio HTTP/GraphQL/WebSocket
 // server. The package is registered with the real `importAgentPackage` (LOCAL_PATH) mutation, as the user registers
@@ -335,8 +336,8 @@ suite("Registered package Teams and Orgs are edited and saved into the package (
     socket.on("message", (raw: unknown) => frames.push(JSON.parse(String(raw))));
     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
     await until(() => frames.some((frame) => frame.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"), "team stream ready");
-    const conversation = async () => (await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-      { id: rootId, a: managerRunId })).getTeamMemberRunProjection?.conversation;
+    const conversation = async () => historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+      { id: rootId, a: managerRunId })).getTeamMemberRunProjection?.conversation ?? []);
     const managerCalls = async (content: string) => {
       const before = calledResults(await conversation()).length;
       sendE2eSendMessageCommand(socket, { agent_run_id: managerRunId, content });

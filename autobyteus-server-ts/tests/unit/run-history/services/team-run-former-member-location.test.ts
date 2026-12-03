@@ -6,7 +6,6 @@ import { AgentMemoryLayout } from "../../../../src/agent-memory/store/agent-memo
 import { TeamRunExecutionTreeLocationService } from "../../../../src/run-history/services/team-run-execution-tree-location-service.js";
 import { resetRootRunPackageReadinessIndex } from "../../../../src/run-history/services/root-run-package-readiness-index.js";
 import { TeamMemberRunViewProjectionService } from "../../../../src/run-history/services/team-member-run-view-projection-service.js";
-import { noDelegations } from "../../../helpers/no-delegations.js";
 import { testAgentNode, testExecutionTree, writeCurrentTeamRunPackage } from "../../../fixtures/current-team-run-fixtures.js";
 
 const STORED_ONLY_MANAGER = { getManagedTeamRun: () => null, listManagedTeamRunIds: () => [] };
@@ -57,19 +56,18 @@ describe("TeamRunExecutionTreeLocationService former members", () => {
     expect(coder?.configuredPlacement).not.toHaveProperty("leaving");
   });
 
-  it("CR-003: a leaving member's projection and file changes open by run ID, and a stopped former member's conversation too (REQ-002)", async () => {
+  it("CR-003: a leaving member's history and file changes open by run ID, and a stopped former member's history too (REQ-002)", async () => {
     const locations = new TeamRunExecutionTreeLocationService({ memoryDir, manager: STORED_ONLY_MANAGER });
-    const agentViews = { getProjectionFromMetadata: vi.fn(async (input: { runId: string }) => ({ runId: input.runId, conversation: [], activities: [], summary: null,
-      lastActivityAt: null, hasEarlierActiveTraceEvents: false })) };
+    const agentViews = { getHistoryFromMetadata: vi.fn(async () => ({ replay: [], earlier: null })) };
     const fileChanges = { getLocatedCollaborationMemberProjection: vi.fn(async () => [{ path: "a.ts" }]) };
-    const projections = new TeamMemberRunViewProjectionService({ tree: noDelegations(), peerRunOf: () => null, locations: locations as never,
+    const projections = new TeamMemberRunViewProjectionService({ peerRunOf: () => null, locations: locations as never,
       agentRunViewProjectionService: agentViews as never, runFileChangeProjectionService: fileChanges as never });
-    await expect(projections.getProjection("team-run", "coder-run")).resolves.toMatchObject({ agentRunId: "coder-run" });
-    expect(agentViews.getProjectionFromMetadata).toHaveBeenLastCalledWith(expect.objectContaining({ metadata: expect.objectContaining({
+    await expect(projections.getHistory("team-run", "coder-run")).resolves.toEqual({ replay: [], earlier: null });
+    expect(agentViews.getHistoryFromMetadata).toHaveBeenLastCalledWith(expect.objectContaining({ metadata: expect.objectContaining({
       runId: "coder-run", agentDefinitionId: "agent-coder", workspaceRootPath: "/ws/coder", platformAgentRunId: "coder-thread" }) }));
     await expect(projections.getFileChanges("team-run", "coder-run")).resolves.toEqual([{ path: "a.ts" }]);
-    await expect(projections.getProjection("team-run", "writer-run")).resolves.toMatchObject({ agentRunId: "writer-run" });
-    expect(agentViews.getProjectionFromMetadata).toHaveBeenLastCalledWith(expect.objectContaining({ metadata: expect.objectContaining({
+    await expect(projections.getHistory("team-run", "writer-run")).resolves.toEqual({ replay: [], earlier: null });
+    expect(agentViews.getHistoryFromMetadata).toHaveBeenLastCalledWith(expect.objectContaining({ metadata: expect.objectContaining({
       workspaceRootPath: "/ws/writer", platformAgentRunId: "writer-thread" }) }));
   });
 });

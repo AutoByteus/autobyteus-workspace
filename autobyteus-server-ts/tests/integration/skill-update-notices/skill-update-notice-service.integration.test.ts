@@ -10,6 +10,7 @@ import { AgentRunConfig } from "../../../src/agent-execution/domain/agent-run-co
 import { AgentRunContext } from "../../../src/agent-execution/domain/agent-run-context.js";
 import { AgentRun } from "../../../src/agent-execution/domain/agent-run.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../src/agent-execution/domain/agent-run-event.js";
+import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 import type { AgentRunActivationKind } from "../../../src/agent-execution/domain/agent-run-lifecycle-observer.js";
 import type { AgentRunInputPreface } from "../../../src/agent-execution/domain/agent-run-input-preface.js";
 import type { AgentRunBackendInputDispatch, AgentRunInputLifecycle } from "../../../src/agent-execution/input/agent-run-input-contract.js";
@@ -114,7 +115,7 @@ const createWorld = async () => {
   };
 };
 
-/** A fake run: status, agent-message posting with a chosen outcome, and published events. */
+/** A fake run: status, agent-message posting with a chosen outcome, and the events a run publishes for a forwarded input. */
 const createRun = (world: Awaited<ReturnType<typeof createWorld>>, options: {
   runId: string;
   definitionId: string;
@@ -142,6 +143,8 @@ const createRun = (world: Awaited<ReturnType<typeof createWorld>>, options: {
       queueMicrotask(() => {
         if (state.post === "forwarded") {
           state.turn += 1;
+          // What a real run publishes as the input enters its turn: the notice's one event (its row step, autobyteus-688 C-3).
+          published.push(...inputRowEvents(options.runId, { message, turnId: `turn-${state.turn}`, preface: null }));
           opts.lifecycleObserver?.({ kind: "forwarded", turnId: `turn-${state.turn}` } as AgentRunInputLifecycle);
         } else {
           opts.lifecycleObserver?.({ kind: "failed", error: "provider down" } as unknown as AgentRunInputLifecycle);
@@ -164,7 +167,13 @@ const createAgentRun = (input: { runId: string; agentDefinitionId: string; memor
     runtimeContext: null,
   });
   let turns = 0;
-  const dispatchUserInput = vi.fn(async () => ({ forwarded: true, turnId: `turn-${++turns}` }));
+  let listener: ((events: readonly AgentRunEvent[]) => void | Promise<void>) | null = null;
+  const dispatchUserInput = vi.fn(async () => {
+    const turnId = `turn-${++turns}`;
+    // The runtime starts the turn as it takes the input: the run then shows the input's row and its notice (autobyteus-688 C-3).
+    await listener?.([{ eventType: AgentRunEventType.TURN_STARTED, runId: input.runId, statusHint: null, payload: { turnId, turn_id: turnId, origin: "input" } }]);
+    return { forwarded: true, turnId };
+  });
   const backend = {
     runId: input.runId,
     runtimeKind: context.config.runtimeKind,
@@ -175,7 +184,7 @@ const createAgentRun = (input: { runId: string; agentDefinitionId: string; memor
     isActive: () => true,
     getLifecycleSnapshot: () => ({ availability: "active", phase: "idle", currentTurn: { kind: "NONE" } }),
     backgroundTaskInspection: { kind: "unsupported" } as const,
-    subscribeToSourceEventBatches: () => () => undefined,
+    subscribeToSourceEventBatches: (next: typeof listener) => { listener = next; return () => { listener = null; }; },
     dispatchUserInput,
     approveToolInvocation: vi.fn(),
     interrupt: vi.fn(),
@@ -185,7 +194,6 @@ const createAgentRun = (input: { runId: string; agentDefinitionId: string; memor
     providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context,
     backend: backend as never,
-    commandObservers: [],
     inputPreface: input.inputPreface,
   });
   const published: AgentRunEvent[] = [];

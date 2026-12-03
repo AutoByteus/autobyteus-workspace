@@ -11,6 +11,7 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // The production AGY step-output reader resolves AGY's brain root from the home directory when its module loads.
 // Point this worker's HOME at a temporary directory before any server module is imported, so the test owns every
 // AGY brain file it plants and never touches the real ~/.gemini.
@@ -124,13 +125,13 @@ suite("AGY native generate_image step output through the real server (fake AGY t
       expect(started[0]!.payload["arguments"]).toEqual({ ImageName: "blue_dog", Prompt: "blue dog" });
       expect(succeeded).toHaveLength(1);
       expect(messages.some((m) => m.type === "ERROR" || m.type === "TOOL_EXECUTION_FAILED")).toBe(false);
-      const projection = (await graphql<{ getRunProjection: { conversation: Array<Record<string, unknown>> } }>(
-        "query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId })).getRunProjection;
+      const projection = (await graphql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+        "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId })).getRunProjection;
       const fileChanges = (await graphql<{ getRunFileChanges: Array<Record<string, unknown>> }>(
         "query($runId: String!) { getRunFileChanges(runId: $runId) { path sourceTool sourceInvocationId status } }",
         { runId })).getRunFileChanges;
       return { runId, messages, warnings, invocationId: succeeded[0]!.payload["invocation_id"],
-        result: succeeded[0]!.payload["result"], historyRow: projection.conversation
+        result: succeeded[0]!.payload["result"], historyRow: historyEntriesOfFrames(projection.conversation)
           .find((row) => row["toolName"] === "generate_image"), fileChanges };
     } finally { warn.mockRestore(); }
   };

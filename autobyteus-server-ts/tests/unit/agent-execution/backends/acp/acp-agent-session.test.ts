@@ -69,7 +69,7 @@ describe("AcpAgentSession over recorded Grok traffic", () => {
     await runTurn(harness);
     const { events } = harness;
 
-    expect(events[0]).toMatchObject({ eventType: AgentRunEventType.TURN_STARTED, payload: { turn_id: "turn-1" }, statusHint: "ACTIVE" });
+    expect(events[0]).toMatchObject({ eventType: AgentRunEventType.TURN_STARTED, payload: { turn_id: "turn-1", origin: "input" }, statusHint: "ACTIVE" });
     expect(events.at(-1)).toMatchObject({ eventType: AgentRunEventType.TURN_COMPLETED, payload: { turn_id: "turn-1", provider_stop_reason: "end_turn" }, statusHint: "IDLE" });
     assertSegmentBoundaries(events);
 

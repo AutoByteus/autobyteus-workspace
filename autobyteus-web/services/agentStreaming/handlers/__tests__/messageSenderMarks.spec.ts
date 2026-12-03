@@ -1,24 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AgentInputStateDto } from '@autobyteus/agent-presentation-contracts';
 import { handleAgentInputState } from '../agentInputStateHandler';
-import { handleMemberInputMessage } from '../memberInputMessageHandler';
+import { handleUserMessageRow } from '../userMessageProjection';
 import { parseServerMessage } from '../../protocol/messageParser';
-import { toAgentPresentationProjectionMessage, toAgentProjectionMessage } from '../../teamStreamDtoAdapters';
-import { buildConversationFromProjection } from '~/services/runHydration/runProjectionConversation';
-import { buildEventMonitorActiveTraceBrowsePresentation } from '~/services/eventMonitor/eventMonitorActiveTraceBrowsePresentation';
+import { createPinia, setActivePinia } from 'pinia';
+import { applyEarlierHistoryPage } from '~/services/agentStreaming/earlierHistory';
+import { foldHistory, historyFrame, reloadedConversation } from '~/test-support/historyFrames';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 
 vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({ applyRunNavigationEffect: vi.fn() }) }));
 
 /**
  * autobyteus-677 W-2, S-7: every path a user message reaches the window carries who wrote it. A message another node's
- * owner wrote carries `peerOwnerNode` (the pending entry on `/ws/agent`, the member input on Team and Org streams, a
- * reload, an earlier trace page); the person's own carries none. A delegation's notice keeps its sender on Team and Org
- * streams (W-1's label).
+ * owner wrote carries `peerOwnerNode` (the pending entry on `/ws/agent`, the user row on an agent's own stream, a
+ * member's too, a reload, an earlier trace page); the person's own carries none.
  */
 const context = () => ({
   state: { runId: 'run', currentStatus: AgentStatus.Idle, recoverableBlock: null, inputProjection: null,
-    conversation: { messages: [], updatedAt: '' }, markEventMonitorPresentationChanged() {} },
+    conversation: { messages: [], updatedAt: '' }, pendingMessages: [], markEventMonitorPresentationChanged() {} },
   contextFilePaths: [], requestedSkillNames: [], submissionPending: false,
   get conversation() { return this.state.conversation; },
 }) as any;
@@ -36,56 +35,46 @@ describe('who wrote a user message, on every path to the window (autobyteus-677)
     expect(parseServerMessage(JSON.stringify({ type: 'AGENT_INPUT_STATE', payload }))).toEqual({ type: 'AGENT_INPUT_STATE', payload });
     const c = context();
     handleAgentInputState(payload, c);
-    expect(c.conversation.messages.map((message: any) => [message.messageId, message.peerOwnerNode ?? null]))
+    // The pending tray (autobyteus-688 C-3).
+    expect(c.state.pendingMessages.map((message: any) => [message.messageId, message.peerOwnerNode ?? null]))
       .toEqual([['m-peer', 'studio'], ['m-own', null]]);
   });
 
-  it('W-2: a Team or Org member input from a peer owner is that owner\'s message (both stream adapters pass the node)', () => {
-    const memberInput = { message_id: 'm-peer', dedupe_key: 'd-peer', content: PEER_TEXT, input_origin: 'user_message' as const,
-      received_at: '2026-11-30T08:00:00.000Z', context_file_paths: [], sender_agent_run_id: null, parent_communication_message_id: null,
-      sender_peer_node: 'studio' };
-    const team = toAgentProjectionMessage({ type: 'MEMBER_INPUT_MESSAGE', payload: { ...memberInput, change_sequence: 3, recipient_agent_run_id: 'writer-run' } } as any, 'writer-run');
-    const org = toAgentPresentationProjectionMessage({ type: 'MEMBER_INPUT_MESSAGE', payload: memberInput } as any, 'writer-run');
-    for (const frame of [team, org]) {
-      expect(frame).toMatchObject({ type: 'MEMBER_INPUT_MESSAGE', payload: { sender_peer_node: 'studio' } });
-      const c = context();
-      handleMemberInputMessage(frame.payload as any, c);
-      expect(c.conversation.messages).toMatchObject([{ type: 'user', messageId: 'm-peer', peerOwnerNode: 'studio' }]);
-    }
-    const own = toAgentProjectionMessage({ type: 'MEMBER_INPUT_MESSAGE', payload: { ...memberInput, sender_peer_node: null, change_sequence: 4, recipient_agent_run_id: 'writer-run' } } as any, 'writer-run');
+  it('W-2: a member\'s input from a peer owner, on its own stream (autobyteus-688 C-6), is that owner\'s message; the person\'s own is not', () => {
+    const row = (messageId: string, senderPeerNode: string | null) => ({ turn_id: 't1', message_id: messageId, dedupe_key: `d-${messageId}`,
+      content: senderPeerNode ? PEER_TEXT : 'mine', context_file_paths: [], image_urls: [], sender_peer_node: senderPeerNode,
+      occurred_at: '2026-11-30T08:00:00.000Z' });
     const c = context();
-    handleMemberInputMessage(own.payload as any, c);
-    expect(c.conversation.messages[0]).not.toHaveProperty('peerOwnerNode');
+    handleUserMessageRow(row('m-peer', 'studio'), c);
+    handleUserMessageRow(row('m-own', null), c);
+    expect(c.conversation.messages).toMatchObject([{ type: 'user', messageId: 'm-peer', peerOwnerNode: 'studio' }, { type: 'user', messageId: 'm-own' }]);
+    expect(c.conversation.messages[1]).not.toHaveProperty('peerOwnerNode');
   });
 
-  it('W-1: a Team or Org notice keeps its sender id (so the delegation\'s notice is "New task"); one without stays "system"', () => {
-    const notice = (sender: Record<string, unknown>) => ({ sender, content: 'the packet', message_id: 'packet-1', occurred_at: '2026-11-30T08:00:00.000Z' });
-    expect(toAgentPresentationProjectionMessage({ type: 'SYSTEM_TASK_NOTIFICATION', payload: notice({ kind: 'system', sender_id: 'system.task_delegation' }) } as any, 'writer-run'))
-      .toMatchObject({ payload: { sender_id: 'system.task_delegation' } });
-    expect(toAgentProjectionMessage({ type: 'SYSTEM_TASK_NOTIFICATION', payload: { ...notice({ kind: 'system', sender_id: 'system.task_delegation' }), change_sequence: 5, agent_run_id: 'writer-run' } } as any, 'writer-run'))
-      .toMatchObject({ payload: { sender_id: 'system.task_delegation' } });
-    expect(toAgentPresentationProjectionMessage({ type: 'SYSTEM_TASK_NOTIFICATION', payload: notice({ kind: 'system' }) } as any, 'writer-run'))
-      .toMatchObject({ payload: { sender_id: 'system' } });
-  });
+  // A reopened view and an earlier page fold the same history frames (autobyteus-688 C-1, C-4).
+  const stored = [
+    historyFrame.turnStarted('t1', 1),
+    historyFrame.notice({ turnId: 't1', senderId: 'system.task_delegation', content: 'the packet', messageId: 'packet-1', ts: 1 }),
+    historyFrame.turnStarted('t2', 2),
+    historyFrame.user({ turnId: 't2', content: PEER_TEXT, messageId: 'm-peer', senderPeerNode: 'studio', ts: 2 }),
+    historyFrame.turnStarted('t3', 3),
+    historyFrame.user({ turnId: 't3', content: 'mine', messageId: 'm-own', ts: 3 }),
+  ];
+  const owners = (messages: any[]) => messages.filter((message) => message.type === 'user')
+    .map((message) => [message.messageId, message.peerOwnerNode ?? null]);
 
   it('read back: the delegation\'s notice is a notice segment; a peer owner\'s message keeps its node; the person\'s own has none', () => {
-    const conversation = buildConversationFromProjection('run-1', [
-      { kind: 'system_task_notification', role: null, senderId: 'system.task_delegation', content: 'the packet', messageId: 'packet-1', ts: 1 },
-      { kind: 'message', role: 'user', content: PEER_TEXT, messageId: 'm-peer', peerOwnerNode: 'studio', ts: 2 },
-      { kind: 'message', role: 'user', content: 'mine', messageId: 'm-own', ts: 3 },
-    ], { agentDefinitionId: 'agent-1', agentName: 'Agent', llmModelIdentifier: 'm' });
+    setActivePinia(createPinia());
+    const conversation = reloadedConversation('run-1', stored);
     expect(conversation.messages.flatMap((message) => message.type === 'ai' ? message.segments : []))
-      .toContainEqual({ type: 'system_task_notification', senderId: 'system.task_delegation', content: 'the packet', messageId: 'packet-1' });
-    expect(conversation.messages.filter((message) => message.type === 'user').map((message: any) => [message.messageId, message.peerOwnerNode ?? null]))
-      .toEqual([['m-peer', 'studio'], ['m-own', null]]);
+      .toContainEqual(expect.objectContaining({ type: 'system_task_notification', senderId: 'system.task_delegation', content: 'the packet', messageId: 'packet-1' }));
+    expect(owners(conversation.messages)).toEqual([['m-peer', 'studio'], ['m-own', null]]);
   });
 
-  it('an earlier trace page: a peer owner\'s message keeps its node; the person\'s own has none', () => {
-    const userEvent = (eventId: string, text: string, peerOwnerNode: string | null) => ({
-      __typename: 'EventMonitorActiveTracePageEvent', eventId, turnGroupId: `turn:${eventId}`, occurredAtMs: 9,
-      visuals: [{ __typename: 'EventMonitorUserVisual', kind: 'user', eventId, visualId: `visual:${eventId}`, kindOrdinal: 0, text, attachments: [], peerOwnerNode }],
-    });
-    const items = buildEventMonitorActiveTraceBrowsePresentation([userEvent('e1', PEER_TEXT, 'studio'), userEvent('e2', 'mine', null)] as any);
-    expect(items.map((item: any) => [item.kind, item.message.peerOwnerNode ?? null])).toEqual([['user', 'studio'], ['user', null]]);
+  it('an earlier page: a peer owner\'s message keeps its node; the person\'s own has none', () => {
+    setActivePinia(createPinia());
+    const view = foldHistory('run-1', [historyFrame.turnStarted('t4', 4), historyFrame.user({ turnId: 't4', content: 'latest', messageId: 'm-4', ts: 4 })]);
+    applyEarlierHistoryPage(view, { frames: stored, earlier: null });
+    expect(owners(view.state.conversation.messages)).toEqual([['m-peer', 'studio'], ['m-own', null], ['m-4', null]]);
   });
 });

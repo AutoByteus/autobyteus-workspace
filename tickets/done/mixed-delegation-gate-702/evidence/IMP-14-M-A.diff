@@ -1,0 +1,16 @@
+diff --git a/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts b/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts
+index c0d2bb435a..7f253b687f 100644
+--- a/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts
++++ b/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts
+@@ -32,9 +32,8 @@ export class DelegatedRunIdleShutdown {
+   }>) {
+     this.schedule = new TaskExecutionIdleShutdownSchedule({
+       gracePeriodMs: options.gracePeriodMs ?? (() => resolveTaskExecutionIdleShutdownGraceMs()),
+-      onFire: () => { void options.runInGate(() => this.shutDownIfQuiet()).catch((error: unknown) => {
+-        console.error(`Agent run '${options.agentRunId}' idle shutdown failed:`, error);
+-      }); },
++      // M-A (autobyteus-702, temporary, never committed): idle shutdown never shuts down a quiet copy.
++      onFire: () => undefined,
+       timers: options.timers,
+     });
+   }

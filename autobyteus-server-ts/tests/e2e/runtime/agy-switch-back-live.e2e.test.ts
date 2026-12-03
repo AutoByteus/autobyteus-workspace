@@ -8,11 +8,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { pickOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 // LIVE switch BACK to Antigravity on the BUILT server (switch-back-eexist, autobyteus-440, API/E2E): a Team member runs on the REAL Antigravity
 // CLI (`agy`), switches to the real Claude Agent SDK (or Codex App Server), then back to Antigravity. The second Antigravity era used to fail with
@@ -65,7 +66,7 @@ const segmentName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, 
 describe.runIf(ENABLED)("LIVE switch back to Antigravity on a Team member", () => {
   const suffix = `rsm-live-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
   let agyModel = "";
   let codexModel = "";
@@ -135,16 +136,17 @@ describe.runIf(ENABLED)("LIVE switch back to Antigravity on a Team member", () =
     await fs.mkdir(path.join(runtimeRoot, "workspace"), { recursive: true });
     await fs.writeFile(path.join(runtimeRoot, "workspace", "notes.txt"), "first line\nsecond line\n");
     server = await startBuiltTestServer({
-      runtimeRoot, databaseUrlOverride: database.databaseUrl,
+      runtimeRoot,
       environment: { HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.LOGNAME },
     });
-    agyModel = await pickModel(CLAUDE, ["flash-low", "flash"]);
+    // The shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); not offered: fails.
+    agyModel = pickOfferedAgyModel(await modelsOf(AGY));
     codexModel = await pickModel(CODEX, OTHER_IS_CODEX ? [process.env.CODEX_E2E_MODEL?.trim() || "gpt-5.6-luna", "mini"] : ["haiku"]);
   }, 300_000);
 
   afterAll(async () => {
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
-    try { if (server) await server.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot, database); }
+    try { if (server) await server.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot); }
   }, 120_000);
 
   const evidence = async (label: string, dir: string) => {

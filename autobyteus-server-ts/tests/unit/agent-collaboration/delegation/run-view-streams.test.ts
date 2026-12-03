@@ -18,7 +18,8 @@ describe("RunViewStreams", () => {
     first.publish({ kind: "message" });
     const restored = streams.streamOf<{ kind: string }>(TEAM);
     expect(restored).toBe(first);
-    expect(restored.publish({ kind: "status" }).changeSequence).toBe(2);
+    restored.publish({ kind: "status" });
+    expect(restored.getCurrentChangeSequence()).toBe(2);
     expect(restored.getLivePosition()).toMatchObject({ liveSequenceId: first.liveSequenceId, changeSequence: 2, lastMessageChangeSequence: 1 });
   });
 

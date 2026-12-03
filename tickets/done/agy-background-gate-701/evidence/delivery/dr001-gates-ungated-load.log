@@ -1,0 +1,16 @@
+# the ticket's two gate files, ungated (no RUN_* variable, no provider key; env -i allowlist): module graph load on the merged head bf78823d10; 2026-12-02T21:38:25Z; load 48.10 29.91 29.46
+
+ [2m[90m↓[39m[22m tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+(node:46155) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [2m[90m↓[39m[22m tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+
+[2m Test Files [22m [33m2 skipped[39m[90m (2)[39m
+[2m      Tests [22m [33m2 skipped[39m[90m (2)[39m
+[2m   Start at [22m 22:38:26
+[2m   Duration [22m 24.93s[2m (transform 15.53s, setup 207ms, import 23.84s, tests 0ms, environment 0ms)[22m
+
+# exit=0 end 2026-12-02T21:38:51Z

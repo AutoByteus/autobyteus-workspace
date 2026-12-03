@@ -128,7 +128,8 @@ describe('platform server environment handoff', () => {
         const { env, manager } = await launchWithPolicy(policy)
         expect(env.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL).toMatch(/^own_[A-Za-z0-9_-]{43}$/)
         expect(manager.getLaunchOwnerCredential()).toBe(env.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL)
-        // autobyteus-581: the node learns the app's release, so its sandboxes start from the same server image.
+        // autobyteus-581: the node learns the app's release, so its sandboxes start from the same server image;
+        // autobyteus-685 E3-2: its node-update route answers it as the node's version.
         expect(env.AUTOBYTEUS_RELEASE_VERSION).toBe('1.5.15-test')
         expect(process.env.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL).toBeUndefined()
         const first = env.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL
@@ -154,7 +155,6 @@ describe('platform server environment handoff', () => {
       expect(env.OPENAI_API_KEY).toBe('non-secret-openai-sentinel')
       expect(env.GOOGLE_API_KEY).toBe('non-secret-provider-sentinel')
       expect(env.SERPER_API_KEY).toBe('non-secret-search-sentinel')
-      expect(env.AUTOBYTEUS_MEMORY_DIR).toBe('/caller/production/memory')
       expect(env.CODEX_HOME).toBe('/caller/codex-home')
       expect(env.HOME).toBe('/caller/home')
       expect(env.PATH).toBe('/caller/login-shell/bin')
@@ -164,7 +164,11 @@ describe('platform server environment handoff', () => {
       expect(env).not.toHaveProperty('PORT')
       expect(env).not.toHaveProperty('SERVER_PORT')
       expect(env.AUTOBYTEUS_SERVER_HOST).toBe('http://127.0.0.1:31041')
-      expect(env.AUTOBYTEUS_DATA_DIR).toBe(path.join(root, 'data', 'server-data'))
+      // The server's data folder is its --data-dir; no state location reaches it, own or inherited (autobyteus-623).
+      expect(args).toEqual(expect.arrayContaining(['--data-dir', path.join(root, 'data', 'server-data')]))
+      for (const name of ['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_DATA_DIR', 'AUTOBYTEUS_MEMORY_DIR']) {
+        expect(env, name).not.toHaveProperty(name)
+      }
     },
   )
 
@@ -194,12 +198,11 @@ describe('platform server environment handoff', () => {
       expect(env.ELECTRON_RUN_AS_NODE).toBe('1')
       expect(env).not.toHaveProperty('PORT')
       expect(env).not.toHaveProperty('SERVER_PORT')
-      expect(env.DB_TYPE).toBe('sqlite')
       expect(env.AUTOBYTEUS_SERVER_HOST).toBe('http://127.0.0.1:31041')
-      expect(env.AUTOBYTEUS_DATA_DIR).toBe(path.join(root, 'data', 'server-data'))
-      expect(env.DATABASE_URL).toBe(
-        `file:${path.join(root, 'data', 'server-data', 'db', 'production.db')}`,
-      )
+      expect(args).toEqual(expect.arrayContaining(['--data-dir', path.join(root, 'data', 'server-data')]))
+      for (const name of ['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_DATA_DIR']) {
+        expect(env, name).not.toHaveProperty(name)
+      }
     },
   )
 

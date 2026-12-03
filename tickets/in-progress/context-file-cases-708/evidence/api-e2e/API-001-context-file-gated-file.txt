@@ -1,0 +1,21 @@
+at 91019ace0d (my checkout, server built, test:integration:prepare), RUN_CONTEXT_FILE_PROCESS_E2E=1, env -i
+start 02:15:08 { 38.77 42.00 46.58 }
+end 02:15:36 exit 1
+     ✓ delivers agent image/file bytes through HTTP, WS and synchronous provider reads, then survives restart  4448ms
+     ✓ delivers team image/file bytes through HTTP, WS and synchronous provider reads, then survives restart  4073ms
+     ✓ rejects uncontained and cross-owner final-file symlinks at HTTP access without blocking valid attachments  2390ms
+     ✓ uploads, previews and removes Team drafts before launch, then binds remaining bytes to the returned exact execution  2318ms
+     ✓ converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart  5985ms
+     × resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes 6758ms
+      Tests  1 failed | 5 passed (6)
+== case 2's failure (the accepted Round 2 defect)
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+-   "/rest/team-runs/attachment_fixture_team_89e9e8413f124a2fa0d1cdde127a89c9/agent-runs/attachment_fixture_worker_cabc13056af74eadbfc03674e507c466/context-files/ctx_db179a2bd962__image.png",
++   "/rest/team-runs/attachment_fixture_team_89e9e8413f124a2fa0d1cdde127a89c9/members/%2Fworker/context-files/ctx_db179a2bd962__image.png",
+  ]
+

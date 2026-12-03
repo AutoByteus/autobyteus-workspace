@@ -71,7 +71,11 @@ export class TaskRoot {
   @Field(() => String) ingressAgentRunId!: string;
   @Field(() => String, { nullable: true }) teamRunId!: string | null;
   @Field(() => TaskRootDelegatingRun) delegatingRun!: TaskRootDelegatingRun;
-  /** The run whose view lists its row, the top of its tree (SR-080); null when not known. */
+  /**
+   * The run whose view lists its row (SR-080): the top of its delegation tree, or, when that top is a unit run of an Org
+   * (CM-3), the Org run that holds the unit (`listedTopRunOf`, autobyteus-696). The Task page opens this run's view with
+   * the worker's row selected.
+   */
   @Field(() => TaskRootDelegatingRun, { nullable: true }) topRun!: TaskRootDelegatingRun | null;
   /** Where the worker opens (G-F1): its agent run, or its team run at its coordinator; null is a row error. */
   @Field(() => TaskRootOpenTarget, { nullable: true }) openTarget!: TaskRootOpenTarget | null;

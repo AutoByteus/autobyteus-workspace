@@ -1,0 +1,5 @@
+# IMP-03 SDV-06 (stopped-delegator-views-probe.mjs --cases SDV-06): a worker opens from its Task's card, Agent / Team / Org delegator x agent / Team worker x Workspace panel / Projects page (12 openings); each run on its own worktree's install, server build and probe, under env -i
+before cb5e1c80f3 Pass org: {"workspace: agent worker":"opened","workspace: team worker":"opened","projects: agent worker":"opened","projects: team worker":"opened"}
+after dc9df13941 Fail org: never openable: the Org's Task row in the Projects panel never shows a root with data-openable="true" (locator.waitFor: Timeout 60000ms exceeded); agent and team delegators opened 8/8
+fix fix Pass org: {"workspace: agent worker":"opened","workspace: team worker":"opened","projects: agent worker":"opened","projects: team worker":"opened"}
+Screenshots: after-dc9df13941-sdv-06-org-failed.png; fix-sdv-06-org-*.png (the four Org openings with the fix).

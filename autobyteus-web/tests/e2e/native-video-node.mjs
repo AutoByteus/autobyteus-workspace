@@ -37,6 +37,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ownerHeaders, ownerSocketUrl, probeNodeEnvironment } from './fixtures/probe-node-access.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const serverDir = path.join(path.dirname(webDir), 'autobyteus-server-ts');
 const appEntry = path.join(serverDir, 'dist', 'app.js');
@@ -156,7 +157,7 @@ const main = async () => {
     agent_run_id: runId, content: `ECHO_INPUT VIDEO-574 the wide video ${files.wide} and the memo ${files.mp3} and the note ${files.m4a} and the tall video ${files.tall}` } }));
   await sleep(800);
   socket.close();
-  await waitFor('the run\'s reply', async () => JSON.stringify((await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: runId })).getRunProjection?.conversation ?? []).includes('VIDEO-574'));
+  await waitFor('the run\'s reply', async () => JSON.stringify(historyEntriesOfFrames((await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: runId })).getRunProjection?.conversation ?? []) ?? []).includes('VIDEO-574'));
 
   // A Team whose lead sends its mate the references in one message (`send_message_to` with `reference_files`); the
   // deleted one goes once the message is stored. `POST /team-message` has the lead send another message (a new row in
@@ -174,7 +175,7 @@ const main = async () => {
   const teamRunId = team.teamRunId;
   const tree = (await gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}', { id: teamRunId })).getTeamRunResumeConfig.executionTree;
   const leadRunId = tree.root_team.members.find((member) => member.address === '/lead').agent_run_id;
-  const leadCalls = async () => (JSON.stringify((await gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}', { id: teamRunId, a: leadRunId })).getTeamMemberRunProjection?.conversation ?? []).match(/CALLED:/g) ?? []).length;
+  const leadCalls = async () => (JSON.stringify(historyEntriesOfFrames((await gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}', { id: teamRunId, a: leadRunId })).getTeamMemberRunProjection?.conversation ?? []) ?? []).match(/CALLED:/g) ?? []).length;
   let teamMessages = 0;
   const leadSends = async (content, referenceFiles) => {
     const before = await leadCalls();

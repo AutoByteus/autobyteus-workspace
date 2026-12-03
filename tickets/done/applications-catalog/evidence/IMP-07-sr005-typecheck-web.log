@@ -1,0 +1,19 @@
+Check: IMP-07 web typecheck after SR-005 (supersedes IMP-02)
+Command: pnpm -C autobyteus-web typecheck
+Commit: 406726eca5 (branch autobyteus-46-applications-catalog; SR-005 code)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: production errors 0 and test-file errors at the baseline (85 in 35 files); the cross-package tests import server source.
+------------------------------------------------------------------------
+
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 84.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 8.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 53.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0

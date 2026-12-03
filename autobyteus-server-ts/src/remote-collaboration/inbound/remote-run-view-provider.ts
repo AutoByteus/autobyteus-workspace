@@ -3,7 +3,6 @@ import type { AgentOperationResult } from "../../agent-execution/domain/agent-op
 import { runAgentStatusFrame, type RunAgentObservation } from "../../agent-collaboration/execution/remote/run-agent-access.js";
 import type {
   RemoteAgentLaunch,
-  RemoteAgentProjection,
   RemoteRunMembers,
   RemoteRunSummary,
   RemoteStartedRunRef,
@@ -21,6 +20,7 @@ import type {
 import type { RemoteRootDirectory } from "./remote-message-receiver.js";
 import { getAgentStreamSequences, type AgentStreamSequences } from "../../services/agent-streaming/agent-stream-sequence.js";
 import type { AgentStreamSnapshotPayload } from "../../services/agent-streaming/agent-stream-snapshot.js";
+import type { HistoryRead } from "../../run-history/projection/history-window.js";
 import { observePeerAgentStream, peerAgentStreamSnapshot, type PeerAgentStreamFrame } from "./peer-agent-stream.js";
 
 /** The stored reads of a run a peer started, as this node's own window has them. */
@@ -31,8 +31,8 @@ export type PeerStartedRunViews = Readonly<{
   runLaunches(run: RemoteStartedRunRef): Promise<readonly RemoteAgentLaunch[]>;
   /** A Team run's members now, from its own file (FU-003: the delegating node reconciles its record at each contact); `null` when unreadable. */
   runTeam?(run: RemoteStartedRunRef): Promise<RemoteRunMembers | null>;
-  /** One agent's stored conversation projection (the run-view projection this node's window reads). */
-  agentProjection(run: RemoteStartedRunRef, agentRunId: string): Promise<RemoteAgentProjection>;
+  /** One agent's stored window as replay events, for its stream snapshot's history frames (autobyteus-688 C-1, C-5). */
+  agentHistoryWindow(run: RemoteStartedRunRef, agentRunId: string): Promise<HistoryRead>;
 }>;
 
 /** Where the frames of an open observation go: the peer's stream, until either side closes it. */
@@ -88,18 +88,6 @@ export class RemoteRunViewProvider {
     return Object.freeze({ accepted: true as const, runs: Object.freeze(runs) });
   }
 
-  async projection(request: AgentProjectionRequest, from: PeerNode) {
-    const run = startedRunOf(request.targetRoot);
-    if (!run) return notFound();
-    const refused = await this.check(run, from, request.agentRunId);
-    if (refused) return refused;
-    try {
-      return Object.freeze({ accepted: true as const, projection: await this.views.agentProjection(run, request.agentRunId) });
-    } catch (error) {
-      return refusal(REMOTE_REFUSAL.TARGET_NOT_FOUND, error instanceof Error ? error.message : String(error));
-    }
-  }
-
   async command(request: OwnerCommandRequest, from: PeerNode) {
     const run = startedRunOf(request.targetRoot);
     if (!run) return notFound();
@@ -113,7 +101,7 @@ export class RemoteRunViewProvider {
   }
 
   /**
-   * Opens the run's live output to `sink`; the answer is the refusal, or the observation to close with the socket. A run
+   * Opens the run's agents' statuses to `sink`; the answer is the refusal, or the observation to close with the socket. A run
    * that ends by stop, terminate or delete through any path closes the sink (DS-006); the peer then reads its final
    * summary (AR-403). Idle shutdown does not end it.
    */
@@ -123,8 +111,11 @@ export class RemoteRunViewProvider {
     const refused = await this.check(run, from, null);
     if (refused) return refused;
     const agents = this.roots.runAgents(run.kind);
+    // Its agents' statuses only: the peer reads nothing else from it; an agent's conversation is read on its own
+    // stream (`/ws/peer-run`, autobyteus-688 C-6).
     const observation = await agents
-      .observeRunAgents(run.runId, (agentRunId, message) => sink.send({ agentRunId, message }), () => sink.close())
+      .observeRunAgents(run.runId, (agentRunId, message) => { if (message.type === "AGENT_STATUS") sink.send({ agentRunId, message }); },
+        () => sink.close())
       .catch(() => null);
     if (!observation) return notFound();
     // CR-461-090: the stream carries changes only, so it opens with each running agent's current status, read after the
@@ -144,7 +135,7 @@ export class RemoteRunViewProvider {
     if (refused) return refused;
     try {
       const snapshot: AgentStreamSnapshotPayload = await peerAgentStreamSnapshot(this.sequences, request.agentRunId,
-        () => this.views.agentProjection(run, request.agentRunId));
+        () => this.views.agentHistoryWindow(run, request.agentRunId));
       const live = this.roots.runAgents(run.kind).runAgentStatuses(run.runId).find((agent) => agent.agentRunId === request.agentRunId);
       return Object.freeze({ accepted: true as const, snapshot, status: runAgentStatusFrame(live?.status ?? "offline", live?.backgroundTasksRunning ?? 0) });
     } catch (error) {

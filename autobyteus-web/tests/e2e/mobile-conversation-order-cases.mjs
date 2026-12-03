@@ -15,6 +15,7 @@
 //                  for `/lead` hold the notice right after the message.
 import { randomUUID } from 'node:crypto';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const TOOLS = [['list_projects'], ['list_projects', 'list_project_tasks']];
 const NOTICE_LABEL = 'Tools updated';
 
@@ -40,8 +41,8 @@ export const runConversationOrderCases = async (probe) => {
     assert(lead, 'the Team\'s /lead run', tree);
     const teamKey = `team:${team.teamRunId}`;
     const teamWs = stack.wsUrl(`agent-team/${team.teamRunId}`);
-    const leadEntries = async () => (await gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}',
-      { id: team.teamRunId, a: lead })).getTeamMemberRunProjection?.conversation ?? [];
+    const leadEntries = async () => historyEntriesOfFrames((await gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}',
+      { id: team.teamRunId, a: lead })).getTeamMemberRunProjection?.conversation ?? []) ?? [];
     /** A message to `/lead` from another client, through the Team stream. */
     const teamSay = (content) => sendOver(teamWs, { message_id: randomUUID(), dedupe_key: `team_member_input:probe:${randomUUID()}`,
       context_file_paths: [], image_urls: [], agent_run_id: lead, content });

@@ -4,7 +4,6 @@ import { requiredRuntimeKind, RunModelConfigEditabilityObject, RunModelConfigFie
 import { GraphQLJSON } from "graphql-scalars";
 import { Arg, Field, InputType, Int, Mutation, ObjectType, Query, Resolver } from "type-graphql";
 import { getStudioAgentOrgRunService } from "../studio-application-api-services.js";
-import { EventMonitorActiveTracePageObject } from "./event-monitor-active-trace-page.js";
 import { RunFileChangeEntryObject } from "./run-file-changes.js";
 import { getAgentOrgMemberRunViewProjectionService } from "../../../run-history/services/agent-org-member-run-view-projection-service.js";
 import { AgentOrgRunManager } from "../../../agent-org-execution/services/agent-org-run-manager.js";
@@ -58,17 +57,6 @@ export class AgentOrgStoredRunMutationResult {
   @Field(() => Boolean) success!: boolean;
   @Field(() => String) message!: string;
   @Field(() => String, { nullable: true }) orgRunId?: string | null;
-}
-
-@ObjectType()
-export class AgentOrgMemberRunProjectionPayload {
-  @Field(() => String) agentRunId!: string;
-  @Field(() => String) memberAddress!: string;
-  @Field(() => [GraphQLJSON]) conversation!: unknown[];
-  @Field(() => [GraphQLJSON]) activities!: unknown[];
-  @Field(() => String, { nullable: true }) summary?: string | null;
-  @Field(() => String, { nullable: true }) lastActivityAt?: string | null;
-  @Field(() => Boolean) hasEarlierActiveTraceEvents!: boolean;
 }
 
 @ObjectType()
@@ -151,15 +139,6 @@ export class AgentOrgRunResolver {
     return this.service.getInspection(orgRunId);
   }
 
-  @Query(() => AgentOrgMemberRunProjectionPayload)
-  async getAgentOrgMemberRunProjection(
-    @Arg("orgRunId", () => String) orgRunId: string,
-    @Arg("memberAddress", () => String) memberAddress: string,
-    @Arg("agentRunId", () => String) agentRunId: string,
-  ): Promise<AgentOrgMemberRunProjectionPayload> {
-    return this.memberViews.getProjection(orgRunId, memberAddress, agentRunId);
-  }
-
   /** One org member's artifact list, located inside the named org run only (live while it runs). */
   @Query(() => [RunFileChangeEntryObject])
   async getAgentOrgMemberFileChanges(
@@ -168,21 +147,6 @@ export class AgentOrgRunResolver {
     @Arg("agentRunId", () => String) agentRunId: string,
   ): Promise<RunFileChangeEntryObject[]> {
     return this.memberViews.getFileChanges(orgRunId, memberAddress, agentRunId);
-  }
-
-  @Query(() => EventMonitorActiveTracePageObject)
-  async getAgentOrgMemberEventMonitorActiveTracePage(
-    @Arg("orgRunId", () => String) orgRunId: string,
-    @Arg("memberAddress", () => String) memberAddress: string,
-    @Arg("agentRunId", () => String) agentRunId: string,
-    @Arg("beforeCursor", () => String, { nullable: true }) beforeCursor?: string | null,
-  ): Promise<EventMonitorActiveTracePageObject> {
-    return this.memberViews.getActiveTracePage(
-      orgRunId,
-      memberAddress,
-      agentRunId,
-      beforeCursor,
-    );
   }
 
   @Query(() => AgentOrgExecutionCheckpointPayload)

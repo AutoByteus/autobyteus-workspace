@@ -1,0 +1,76 @@
+Closed agent session 0b2832c5-59df-4000-a79f-692573d69c70
+Agent WebSocket disconnected: 0b2832c5-59df-4000-a79f-692573d69c70
+Closed agent session 70369f22-654c-44e5-9a53-e7b4d2117268
+Closed agent session fc0c07a4-66e6-4eaf-a70b-0b7c3b833ccb
+Agent WebSocket disconnected: fc0c07a4-66e6-4eaf-a70b-0b7c3b833ccb
+Closed agent session 2217d8d9-0754-412d-ad24-ab808454ae8e
+Agent WebSocket disconnected: 2217d8d9-0754-412d-ad24-ab808454ae8e
+Closed PTY session ab1087dc-9ce1-45a6-a4c9-2f6cba4ffc92
+Terminal WebSocket disconnected: ab1087dc-9ce1-45a6-a4c9-2f6cba4ffc92
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+Created terminal session 3fe420a1-580b-402d-b99c-12ed2453fba2 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-zY4FRA/home
+Terminal WebSocket connected: 3fe420a1-580b-402d-b99c-12ed2453fba2
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-zY4FRA/home
+Agent websocket attached for run lrlo_manager_1c7f_a2ba4dbcf4604a70ac28892030f0985d (member of agent_org lrl_org_1c7f_59f8dcf6f5d8441e946ba06f460fb9a6)
+Created agent session 1b1c147b-306b-4893-b2dc-7d2f4ec8dcf8 for run lrlo_manager_1c7f_a2ba4dbcf4604a70ac28892030f0985d
+Agent WebSocket connected: session=1b1c147b-306b-4893-b2dc-7d2f4ec8dcf8, run=lrlo_manager_1c7f_a2ba4dbcf4604a70ac28892030f0985d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-zY4FRA/server-data/memory/agents/lrlo_manager_1c7f_a2ba4dbcf4604a70ac28892030f0985d/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run lrlo_manager_1c7f_a2ba4dbcf4604a70ac28892030f0985d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-zY4FRA/server-data/memory/agents/lrlo_manager_1c7f_a2ba4dbcf4604a70ac28892030f0985d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-zY4FRA/server-data/memory/agents/lrlo_manager_1c7f_a2ba4dbcf4604a70ac28892030f0985d/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run lrlo_writer_1c7f_73ec10cc029e4e228f64867b1bc28b55: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-zY4FRA/server-data/memory/agents/lrlo_writer_1c7f_73ec10cc029e4e228f64867b1bc28b55/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run lrlo_analyst_1c7f_7929a37d01d943a9b29a3f98155a9998: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-zY4FRA/server-data/memory/agents/lrlo_analyst_1c7f_7929a37d01d943a9b29a3f98155a9998/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run lrlo_lead_1c7f_18dbddcbf52b408bb7a9b9bf8a024e3c: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-zY4FRA/server-data/memory/agent_teams/lrlo_pair_1c7f_384f28c51da142d7a7c1a301d2a7d586/lrlo_lead_1c7f_18dbddcbf52b408bb7a9b9bf8a024e3c/raw_traces_manifest.json
+A run view could not switch modes: [
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  },
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  },
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  },
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  },
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  }
+]
+Created terminal session 8f6d43a2-27aa-4dc0-96f9-62a218899421 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-zY4FRA/home
+Terminal WebSocket connected: 8f6d43a2-27aa-4dc0-96f9-62a218899421
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-zY4FRA/home
+Agent websocket attached for run lrlo_writer_1c7f_73ec10cc029e4e228f64867b1bc28b55 (member of agent_org lrl_org_1c7f_59f8dcf6f5d8441e946ba06f460fb9a6)
+Created agent session 62e01980-c187-4e37-91e6-ea4f42c69a41 for run lrlo_writer_1c7f_73ec10cc029e4e228f64867b1bc28b55
+Agent WebSocket connected: session=62e01980-c187-4e37-91e6-ea4f42c69a41, run=lrlo_writer_1c7f_73ec10cc029e4e228f64867b1bc28b55
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-zY4FRA/server-data/memory/agents/lrlo_writer_1c7f_73ec10cc029e4e228f64867b1bc28b55/raw_traces_manifest.json
+Closed agent session 62e01980-c187-4e37-91e6-ea4f42c69a41
+Agent WebSocket disconnected: 62e01980-c187-4e37-91e6-ea4f42c69a41
+Closed agent session 1b1c147b-306b-4893-b2dc-7d2f4ec8dcf8
+Agent WebSocket disconnected: 1b1c147b-306b-4893-b2dc-7d2f4ec8dcf8
+Closed PTY session 8f6d43a2-27aa-4dc0-96f9-62a218899421
+Terminal WebSocket disconnected: 8f6d43a2-27aa-4dc0-96f9-62a218899421
+Closed PTY session 3fe420a1-580b-402d-b99c-12ed2453fba2
+Terminal WebSocket disconnected: 3fe420a1-580b-402d-b99c-12ed2453fba2

@@ -6,6 +6,10 @@ import { taskBearingView } from '~/services/agentOrgExecution/__tests__/taskBear
 
 const mocks = vi.hoisted(() => ({ query: vi.fn() }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: (options: any) => mocks.query(options) }) }))
+// An agent's own stream (autobyteus-688 C-6) is not this spec's subject: its first snapshot comes at once (DEC-016).
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {},
+  showMemberStream: (_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() },
+  releaseMemberStream: () => undefined }))
 vi.mock('~/services/agentOrgExecution/agentOrgStreamingService', () => ({ AgentOrgStreamingService: class {
   connect = vi.fn(); disconnect = vi.fn(); isReady = () => true
 } }))
@@ -26,7 +30,8 @@ import { ownRuns } from '~/test-support/delegatedRunsFake'
  */
 const ORG = 'org-run'
 const inspection = () => ({ data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: ORG, root_org: { ...taskBearingView(), is_active: false, agent_statuses: [] } } } })
-const projection = (variables: any) => ({ data: { getAgentOrgMemberRunProjection: { ...variables, conversation: [], activities: [], hasEarlierActiveTraceEvents: false } } })
+// A member's own read here is its file changes (its history comes on its own stream's snapshot, autobyteus-688 C-6).
+const memberFileChanges = () => ({ data: { getAgentOrgMemberFileChanges: [] } })
 const row = (key: string, parentKey: string | null, kind: RunTreeRowDto['kind'], address: string, openTarget: RunTreeRowDto['openTarget'], extra: Partial<RunTreeRowDto> = {}): RunTreeRowDto =>
   ({ key, parentKey, depth: parentKey ? 1 : 0, kind, name: address, address, openTarget, statusIds: [openTarget?.agentRunId ?? key], ...extra })
 const orgTree = (): RunTreeRowDto[] => [
@@ -43,7 +48,7 @@ beforeEach(async () => {
   setActivePinia(createPinia())
   ownRuns.reset()
   mocks.query.mockReset()
-  mocks.query.mockImplementation(async ({ variables }: any) => variables?.agentRunId ? projection(variables) : inspection())
+  mocks.query.mockImplementation(async ({ variables }: any) => variables?.agentRunId ? memberFileChanges() : inspection())
   await useAgentOrgContextsStore().openForInspection(ORG)
 })
 afterEach(() => useAgentOrgContextsStore().releaseContext(ORG))

@@ -1,5 +1,4 @@
 import { agentInputStateSchema, type AgentInputStateDto } from '@autobyteus/agent-presentation-contracts';
-import type { RunProjectionPayload } from '~/services/runHydration/runStoredStateLoader';
 import type { SegmentContentPayload, ServerMessage } from './messageTypes';
 import { parseServerMessage, validateCanonicalBoundary } from './messageParser';
 
@@ -7,14 +6,15 @@ import { parseServerMessage, validateCanonicalBoundary } from './messageParser';
 export type NumberedFrame = Readonly<{ sequence: number; sequence_through?: number }>;
 
 /**
- * The run's snapshot: its stored part, its unconfirmed turns' frames (replayed through the stream handlers), the base
- * and the sequence it names (null: a stopped run, whose stored part is its whole conversation and which has no frames).
+ * The run's snapshot (autobyteus-688 C-1): `frames`, the history frames of its stored window, then its unconfirmed
+ * turns' frames (numbered), in the order to fold; `earlier`, where stored history before the window ends (null: none);
+ * the base and the sequence it names (null: a stopped run, whose frames are all history).
  */
 export interface AgentStreamSnapshotPayload {
-  stored: RunProjectionPayload;
+  frames: Array<ServerMessage & Partial<NumberedFrame>>;
+  earlier: string | null;
   /** The run's current input state, or null when the node cannot tell it (a stopped run, a peer's relay; autobyteus-540 D-8). */
   input_state: AgentInputStateDto | null;
-  turn_frames: Array<ServerMessage & NumberedFrame>;
   base_sequence: number;
   live_sequence_id: string | null;
 }
@@ -29,22 +29,22 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 const isSequence = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 
-/** Parses one `/ws/agent` message; every frame (a snapshot's turn frames too) passes the canonical boundary checks. */
+/** Parses one `/ws/agent` message; every frame (a snapshot's frames too) passes the strict message parser. */
 export const parseAgentStreamMessage = (raw: string): AgentStreamWireMessage => {
   const data = JSON.parse(raw) as unknown;
   if (!isRecord(data) || typeof data.type !== 'string') return parseServerMessage(raw);
   if (data.type === 'AGENT_STREAM_SNAPSHOT') {
     const payload = data.payload;
-    if (!isRecord(payload) || !isRecord(payload.stored) || !Array.isArray(payload.turn_frames)
+    if (!isRecord(payload) || !Array.isArray(payload.frames) || !(payload.earlier === null || typeof payload.earlier === 'string')
       || !isSequence(payload.base_sequence) || !(payload.live_sequence_id === null || typeof payload.live_sequence_id === 'string')) {
       throw new Error('Invalid AGENT_STREAM_SNAPSHOT payload');
     }
     if (payload.input_state !== null) agentInputStateSchema.parse(payload.input_state);
-    for (const frame of payload.turn_frames) {
-      if (!isRecord(frame) || typeof frame.type !== 'string' || !isSequence(frame.sequence)) throw new Error('Invalid snapshot turn frame');
-      validateCanonicalBoundary(frame.type, frame.payload);
-    }
-    return data as unknown as AgentStreamWireMessage;
+    const frames = payload.frames.map((frame) => {
+      if (!isRecord(frame) || (hasOwnSequence(frame) && !isSequence(frame.sequence))) throw new Error('Invalid snapshot frame');
+      return { ...parseServerMessage(JSON.stringify(frame)), ...(hasOwnSequence(frame) ? { sequence: frame.sequence } : {}) };
+    });
+    return { type: 'AGENT_STREAM_SNAPSHOT', payload: { ...payload, frames } } as unknown as AgentStreamWireMessage;
   }
   if (data.type === 'SEGMENT_CONTENT_BATCH') {
     const payload = data.payload;

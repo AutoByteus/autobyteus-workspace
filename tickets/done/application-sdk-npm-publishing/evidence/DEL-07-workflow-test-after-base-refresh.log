@@ -1,0 +1,19 @@
+# Delivery check DEL-07 after the base refresh (autobyteus-45, DR-001)
+# Command: python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+# Commit: merge commit c7b26a0069 (origin/personal f63dbee98d merged into 33a8e1e647) plus the uncommitted docs-sync edits (README.md, TESTING.md rule renumber, autobyteus-server-ts/docs/modules/applications.md); no code file differs
+# Environment: Linux aarch64 root container, Node v22.23.5, pnpm through corepack (wrapper), HOME=/root
+# Date: 2026-12-02
+# ----
+test_a_package_already_on_npm_is_skipped (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_a_package_already_on_npm_is_skipped) ... ok
+test_publishes_the_four_in_order_with_public_access_and_provenance (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_publishes_the_four_in_order_with_public_access_and_provenance) ... ok
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_only_a_tag_push_publishes_after_verify_in_the_protected_environment) ... ok
+test_publish_order_is_dependency_order (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_publish_order_is_dependency_order) ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_the_credential_is_in_one_step_of_the_publish_job_only) ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags) ... ok
+test_verify_runs_the_checks_and_publishes_nothing (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_verify_runs_the_checks_and_publishes_nothing) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.371s
+
+OK
+exit code: 0

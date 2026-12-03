@@ -12,6 +12,7 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
+import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Deterministic AGY MCP call steps through the real server (fake AGY transport: tests/fixtures/agy-failure-cli.mjs,
 // case "mcp_calls"; step shapes follow AGY 1.2.14).
 // Run: RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs
@@ -181,8 +182,8 @@ suite("AGY MCP tool calls through app WebSocket, history and Files", () => {
       .toEqual([{ path: IMAGE_NAME, sourceTool: "generated_output", sourceInvocationId: imageInvocationId, status: "available" }]);
 
     const observe = async () => {
-      const projection = (await graphql<{ getRunProjection: Projection }>(
-        "query($runId: String!) { getRunProjection(runId: $runId) { conversation activities } }", { runId })).getRunProjection;
+      const projection = historyViewOfFrames((await graphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
+        "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames } }", { runId })).getRunProjection.frames);
       const files = (await graphql<{ getRunFileChanges: Array<Record<string, unknown>> }>(
         "query($runId: String!) { getRunFileChanges(runId: $runId) { path sourceTool sourceInvocationId status } }",
         { runId })).getRunFileChanges;

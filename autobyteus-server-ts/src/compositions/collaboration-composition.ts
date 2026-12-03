@@ -19,12 +19,13 @@ import { getAgentConversationActivityInspector } from "../agent-memory/services/
 import { createStoredTeamRunExecutionTreeLocationService } from "../run-history/services/team-run-execution-tree-location-service.js";
 import { ClosedTaskEntryFence, ClosedTaskFence } from "../agent-collaboration/execution/task/closed-task-fence.js";
 import { isStandaloneRootMessageEvent, standaloneRootMessageEvent } from "../standalone-agent-run-root/domain/standalone-root-event.js";
-import { isTeamRunMessageEvent, teamRunMessageEvent } from "../agent-team-execution/domain/team-run-event.js";
-import { agentOrgMessageEvent, isAgentOrgMessageEvent } from "../agent-org-execution/domain/agent-org-run-event.js";
+import { isTeamRunMessageEvent, isTeamRunViewEvent, teamRunMessageEvent } from "../agent-team-execution/domain/team-run-event.js";
+import { agentOrgMessageEvent, isAgentOrgMessageEvent, isAgentOrgViewEvent } from "../agent-org-execution/domain/agent-org-run-event.js";
 import { RunViewStreams } from "../agent-collaboration/delegation/run-view-stream.js";
 import { MessageViewScope } from "../agent-collaboration/delegation/message-view-scope.js";
 import path from "node:path";
 import { RunStatusService } from "../agent-collaboration/execution/run-status-service.js";
+import { AgentRunActivity } from "../agent-collaboration/execution/agent-run-activity.js";
 import { ChildRowsFeed } from "../agent-collaboration/delegation/child-rows-feed.js";
 import { DelegationIndex } from "../agent-collaboration/delegation/delegation-index.js";
 import { displayNameOf } from "../agent-collaboration/delegation/collaboration-tree.js";
@@ -68,6 +69,7 @@ import { setProcessTeamRunHistoryService } from "../run-history/services/team-ru
 import { setProcessWorkspaceRunHistoryService, WorkspaceRunHistoryService } from "../run-history/services/workspace-run-history-service.js";
 import { RunOwnAgentsReader } from "../run-history/store/run-own-agents-reader.js";
 import { createOrgContainerDirectory, type OrgContainerDirectory } from "../agent-org-execution/container/org-container-directory.js";
+import { listedTopRunOf } from "../agent-collaboration/delegation/listed-top-run.js";
 import { createChildRowProjection } from "../agent-collaboration/delegation/run-tree-records.js";
 import { AgentOrgAgentStatuses } from "../agent-org-execution/services/agent-org-agent-statuses.js";
 import { peerNodeNames } from "../agent-collaboration/execution/remote/remote-run-observation.js";
@@ -114,6 +116,8 @@ export type TaskSide = Readonly<{
   adHocTasksLayout: AdHocTasksLayout;
   /** The Org container directory (org-teams-follow-definition, design R-2, N-1): what a unit run asks its container. */
   containers: OrgContainerDirectory;
+  /** Every agent run's activity (autobyteus-688 C-8): a run-lifecycle observer in the host's notice slot, read by run status. */
+  agentActivity: AgentRunActivity;
 }>;
 
 /**
@@ -143,9 +147,11 @@ export const composeTaskSide = async (input: Readonly<{ appDataDir: string; memo
   const messageScope = new MessageViewScope({ tree });
   return Object.freeze({ resources, tree, messageScope, // Each run's view stream; which events are messages is each root kind's rule (SR-062).
     viewStreams: new RunViewStreams({ agent: isStandaloneRootMessageEvent, agent_team: isTeamRunMessageEvent, agent_org: isAgentOrgMessageEvent },
-      { tree, scope: messageScope, events: { agent: standaloneRootMessageEvent, agent_team: teamRunMessageEvent, agent_org: agentOrgMessageEvent } }), taskRecords,
+      { tree, scope: messageScope, events: { agent: standaloneRootMessageEvent, agent_team: teamRunMessageEvent, agent_org: agentOrgMessageEvent } },
+      // A Team's and an Org's views leave out their agents' conversations (autobyteus-688 C-6).
+      { agent_team: isTeamRunViewEvent, agent_org: isAgentOrgViewEvent }), taskRecords,
     closedTasks: new ClosedTaskEntryFence({ fence: new ClosedTaskFence({ tree, tasks: taskRecords }), tasks: taskRecords, files: new RunOwnAgentsReader(input.memoryDir) }),
-    projectsLayout, adHocTasksLayout, containers });
+    projectsLayout, adHocTasksLayout, containers, agentActivity: new AgentRunActivity() });
 };
 
 /** What steps 4–8 create that the host passes on: the view streams' sources and the GraphQL reads. */
@@ -190,6 +196,8 @@ export const composeCollaboration = async (input: Readonly<{
 }>): Promise<Collaboration> => {
   const { memoryDir, taskSide, runs } = input;
   const { tree, resources } = taskSide;
+  // Where a delegated run's row is listed: its tree's top, an Org's unit run in its Org (SR-080, autobyteus-696).
+  const listedTopRun = listedTopRunOf(tree, taskSide.containers);
   const releases: (() => void)[] = [];
   try {
     // 4. What the Task side asks of a run by its own identity: its closure stop, its own status (DS-5).
@@ -207,8 +215,8 @@ export const composeCollaboration = async (input: Readonly<{
       requestRelease: (run) => runControl.stopForTaskClosure(run),
       noticePeerRun: (peerRun) => peerNotices.changed(peerRun),
       workerStatus: (run) => runControl.ownStatus(run),
-      // Where a worker's row is listed: the top of its tree (SR-080).
-      topRun: (run) => tree.topOf(runIdentityOf(run)),
+      // Where a worker's row is listed: the top of its tree, an Org's unit run listed in its Org (SR-080, autobyteus-696).
+      topRun: (run) => listedTopRun(runIdentityOf(run)),
       // A worker's name, as its row and its own view name it: its slot (SR-091).
       displayName: (address) => displayNameOf({ delegated: true, address }),
       searchCleanup: processProjectTaskSearchCleanup,
@@ -318,7 +326,7 @@ export const composeCollaboration = async (input: Readonly<{
         }
         return summary;
       },
-      summaryChanged: (run) => feed.rowChanged(run) });
+      summaryChanged: (run) => feed.rowChanged(run), activity: taskSide.agentActivity });
     // A unit run's rows are its Org container's too (org-teams-follow-definition, design DS-004).
     const feed = new ChildRowsFeed({ streams: taskSide.viewStreams, tree, rowsChanged: (run) => runStatus.treeChanged(run),
       containerOf: (run) => taskSide.containers.containerOfSync(run) });
@@ -335,14 +343,14 @@ export const composeCollaboration = async (input: Readonly<{
       globalRouter: new GlobalAgentRunMessageRouter({ crossRun, nodes, outgoing: input.outgoingFiles, coordinators: tree, channel: input.remoteChannel }), tree })));
     // autobyteus-492: `list_running_agents` without `node`, on every runtime (bound before any run starts).
     releases.push(bindProcessRunningAgentsListing(input.running.listing));
-    const teamMembers = new TeamMemberRunViewProjectionService({ memoryDir, tree, peerRunOf });
+    const teamMembers = new TeamMemberRunViewProjectionService({ memoryDir, peerRunOf });
     releases.push(setProcessTeamMemberRunViewProjectionService(teamMembers));
     // An Org container's members are read from their unit runs (org-teams-follow-definition, design R-5).
-    const orgUnitMembers = new OrgUnitMemberViews({ directory: taskSide.containers, tree, teamMembers: () => teamMembers,
+    const orgUnitMembers = new OrgUnitMemberViews({ directory: taskSide.containers, teamMembers: () => teamMembers,
       isContainer: async (orgRunId) => Boolean(await new AgentOrgContainerStore().readIfContainer(new AgentMemoryLayout(memoryDir).getOrgDirPath(orgRunId), orgRunId)),
       agentViews: new AgentRunViewProjectionService(memoryDir), metadata: new AgentRunMetadataStore(memoryDir),
       tokenUsage: new TokenUsageRunStore(), fileChanges: () => getRunFileChangeProjectionService() });
-    releases.push(setProcessAgentOrgMemberRunViewProjectionService(new AgentOrgMemberRunViewProjectionService({ memoryDir, tree, peerRunOf, units: orgUnitMembers })));
+    releases.push(setProcessAgentOrgMemberRunViewProjectionService(new AgentOrgMemberRunViewProjectionService({ memoryDir, peerRunOf, units: orgUnitMembers })));
     const agentRunHistory = new AgentRunHistoryService(memoryDir, { tree, workGuard: runs.delegatedWorkGuard, episodicCatalog: input.episodicCatalog });
     releases.push(setProcessAgentRunHistoryService(agentRunHistory));
     releases.push(setProcessTeamRunHistoryService(runs.teamRunHistoryService));

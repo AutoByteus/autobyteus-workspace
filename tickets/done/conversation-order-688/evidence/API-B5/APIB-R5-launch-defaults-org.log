@@ -1,0 +1,3 @@
+/tmp/s688/r5/runs/launch-defaults-org.log:DCR-002 Fail AC-001..AC-004 (Org root): copies of the direct agent /writer and the mounted Team /pair record their snapshots; after both slots are edited in t
+/tmp/s688/r5/runs/launch-defaults-org.log:LRL-002 Pass AC-003, QR-005 (Org): opening a stopped Org run loads at most the focused member (none with no selection); another member loads when opened
+/tmp/s688/r5/runs/dcr002-alone.log:DCR-002 Pass AC-001..AC-004 (Org root): copies of the direct agent /writer and the mounted Team /pair record their snapshots; after both slots are edited in the stop

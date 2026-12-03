@@ -12,6 +12,7 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Skill update notices on a runtime without active-turn append (AC-001 next-turn class, AC-002), through the real
 // server and WebSocket with the scripted AGY transport (tests/fixtures/agy-failure-cli.mjs, case interrupt_resend:
 // HOLD keeps a turn running; any other input is answered `REPLY:<content>`, so the reply shows exactly what AGY got).
@@ -109,8 +110,8 @@ suite("AGY skill update notice through the app WebSocket", () => {
     const count = (type: string) => messages.filter((m) => m.type === type).length;
     const replyText = (from = 0) => messages.slice(from).filter((m) => m.type === "SEGMENT_CONTENT")
       .map((m) => String(m.payload["delta"] ?? "")).join("");
-    const conversation = async () => (await graphql<{ getRunProjection: { conversation: Array<Record<string, unknown>> } }>(
-      "query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId })).getRunProjection.conversation;
+    const conversation = async () => historyEntriesOfFrames((await graphql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+      "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId })).getRunProjection.conversation ?? []);
     await until(() => messages.some((m) => m.type === "CONNECTED"));
     return { runId, socket, messages, until, send, notices, count, replyText, conversation };
   };

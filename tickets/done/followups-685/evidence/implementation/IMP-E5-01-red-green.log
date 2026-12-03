@@ -1,0 +1,30 @@
+# IMP-E5-01 the live Claude suites with a synthetic test vault that lacks provider.anthropic.api-key (it holds a synthetic provider.deepseek.api-key only)
+## red: HEAD's suites, RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT=<synthetic vault>, the SDK client suite, CLAUDE_FLOW_TEST_TIMEOUT_MS=60000, loadavg 37.9
+     × lists live models and answers consecutive messages on one streaming session 79ms
+     × loads a project skill from .claude/skills when project skill settings are enabled 2ms
+     × resumes a closed streaming session in a new process and retains prior session history 2ms
+     × path-claude cancels a queued message atomically with the interrupt and keeps the process usable 3ms
+     × sdk-bundled-claude cancels a queued message atomically with the interrupt and keeps the process usable 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 0 to be greater than 0
+AssertionError: expected 0 to be greater than 0
+AssertionError: expected 0 to be greater than 0
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+
+## green: the change, the same vault and gate, the three suites, loadavg 38.2
+exit 0
+ Test Files  3 passed (3)
+      Tests  1 passed | 21 skipped (22)
+skip reasons (unique):
+  21 [live provider skip] missing capability provider.anthropic.api-key (test vault <synthetic vault>); add it with pnpm test-vault setup
+skipped cases listed: 0
+
+## no gate (RUN_CLAUDE_E2E unset), the same vault, loadavg 34.2
+ Test Files  1 passed | 2 skipped (3)
+      Tests  1 passed | 21 skipped (22)
+
+## the gate, no vault (the run database's vault), loadavg 30.8
+ Test Files  3 passed (3)
+      Tests  1 passed | 21 skipped (22)
+  21 [live provider skip] missing capability provider.anthropic.api-key (run database; set AUTOBYTEUS_TEST_VAULT to use the test vault); add it with pnpm test-vault setup

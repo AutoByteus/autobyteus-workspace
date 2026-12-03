@@ -46,6 +46,7 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 type Json = Record<string, unknown>;
 type WsMessage = { type: string; payload: Json };
 type Entry = { kind: string; role?: string | null; content?: string | null; toolName?: string; toolArgs?: unknown;
@@ -106,7 +107,7 @@ describe("AutoByteus native tool search through the real server, tools not auto-
     return body.data as T;
   };
   const history = async (): Promise<Entry[]> =>
-    ((await gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation ?? []) as Entry[];
+    (historyEntriesOfFrames((await gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []) ?? []) as Entry[];
   const saveTools = async (toolNames: string[]) => {
     await gql(`mutation($input:UpdateAgentDefinitionInput!){updateAgentDefinition(input:$input){id}}`, { input: { id: definitionId, toolNames } });
     // The definition change signal applies the change to the run asynchronously.

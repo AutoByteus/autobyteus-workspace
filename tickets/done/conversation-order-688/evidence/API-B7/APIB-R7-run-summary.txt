@@ -1,0 +1,7 @@
+server-membership exit=0 start=22:22:52 load1-at-start=17.79
+dcr-1 exit=0 start=22:29:48 load1-at-start=17.95 DCR-002 Pass LRL-002 Pass 
+dcr-2 exit=0 start=22:32:54 load1-at-start=18.74 DCR-002 Pass LRL-002 Pass 
+dcr-3 exit=0 start=22:36:02 load1-at-start=22.81 DCR-002 Pass LRL-002 Pass 
+dcr-4 exit=0 start=22:39:04 load1-at-start=79.39 DCR-002 Pass LRL-002 Pass 
+lrl-team exit=0 start=22:42:02 load1-at-start=37.78
+send-delivery-team exit=0 start=22:44:04 load1-at-start=56.58

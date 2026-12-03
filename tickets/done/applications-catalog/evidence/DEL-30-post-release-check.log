@@ -1,0 +1,7 @@
+DEL-30: post-release check of the application listing (OA-002), delivery, 2026-12-03
+commit under test: built dist of 33fbb3b016 (server source identical to the merge 80a7069dea; the only non-ticket file that differs is RELEASE.md)
+$ env -u AUTOBYTEUS_APPLICATIONS_LISTING_URL -u AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY node tickets/done/applications-catalog/probes/api-post-release-check.mjs --expect-entries 0
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 0
+PASS: a built node verifies the released listing
+exit=0

@@ -32,6 +32,7 @@ import { randomUUID } from 'node:crypto';
 import { attachToBrowserContext, ownerSocketUrl } from './fixtures/probe-node-access.mjs';
 import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const DIR = 'viewer-642';
 const LONG = 'LAYOUT-642 This line is long enough to wrap in any viewer narrower than it, so the wrapped rows show how many characters fit across the file viewer, which the layout keeps at least four hundred pixels wide.';
 // One sample per listed type (REQ-004) and the unchanged ones; each with enough structure for its grammar.
@@ -273,7 +274,7 @@ export const runFileViewerMediaCases = async (probe) => {
       assert(teamRun.success, teamRun.message);
       const tree = (await alpha.gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}', { id: teamRun.teamRunId })).getTeamRunResumeConfig.executionTree;
       const lead = tree.root_team.members.find(m => m.address === '/lead').agent_run_id;
-      const leadProjection = async () => JSON.stringify((await alpha.gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}', { id: teamRun.teamRunId, a: lead })).getTeamMemberRunProjection?.conversation ?? []);
+      const leadProjection = async () => JSON.stringify(historyEntriesOfFrames((await alpha.gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}', { id: teamRun.teamRunId, a: lead })).getTeamMemberRunProjection?.conversation ?? []) ?? []);
       const socket = new WebSocket(ownerSocketUrl(`${alpha.baseUrl.replace(/^http/, 'ws')}/ws/agent-team/${teamRun.teamRunId}`));
       await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
       await sleep(800);

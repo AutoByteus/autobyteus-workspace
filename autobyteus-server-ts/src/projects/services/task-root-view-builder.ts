@@ -8,8 +8,11 @@ import type { TaskExecutionResource, TaskExecutionResourceFile } from "../domain
  * not active. It never wakes anything.
  */
 export type TaskWorkerStatusResolver = (execution: TaskExecutionReference) => TaskRootStatus | null;
-/** The run at the top of a run's tree (`DelegationIndex.topOf`, composition-bound, SR-080): where its row is listed. */
-export type TaskTopRunResolver = (execution: TaskExecutionReference) => RootExecutionIdentity;
+/**
+ * Where a run's row is listed (SR-080, composition-bound): the top of its tree, and for an Org's unit run its Org
+ * (`listedTopRunOf`, autobyteus-696).
+ */
+export type TaskTopRunResolver = (execution: TaskExecutionReference) => Promise<RootExecutionIdentity>;
 /**
  * A worker's name from the address it was delegated to (composition-bound, SR-091: the one `displayNameOf` that names its
  * row and its own view); null when the address was not kept. Projects keeps to the neutral contracts.
@@ -52,10 +55,10 @@ const openTargetOfEntry = (entry: TaskExecutionResource): TaskRootView["openTarg
   return { runKind: "agent_team", runId: entry.execution.teamRunId, agentRunId: entry.teamCoordinatorAgentRunId, ...node };
 };
 
-export const buildTaskRootView = (entry: TaskExecutionResource, resolve: TaskWorkerStatusResolver, topOf: TaskTopRunResolver,
-  nameOf: TaskDisplayNameResolver): TaskRootView => {
+export const buildTaskRootView = async (entry: TaskExecutionResource, resolve: TaskWorkerStatusResolver, topOf: TaskTopRunResolver,
+  nameOf: TaskDisplayNameResolver): Promise<TaskRootView> => {
   const team = "teamRunId" in entry.execution;
-  const top = topOf(entry.execution);
+  const top = await topOf(entry.execution);
   return {
     kind: team ? "team" : "agent",
     recipientAddress: entry.recipientAddress ?? null,

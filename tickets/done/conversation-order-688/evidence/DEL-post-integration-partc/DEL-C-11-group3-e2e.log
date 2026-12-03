@@ -1,0 +1,14 @@
+# DEL-C-11 group 3 server e2e: the ticket's own e2e that import the changed helper studio-application-api-services (adds an applicationListing service key), plus agent-package-definitions-live-refresh
+# date: 2026-12-03T18:23:03Z  load: 58.05 47.25 41.92
+[2026-12-03T18:23:15.496Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts (10 tests | 2 skipped) 9557ms
+     ✓ DCF-E2E-001 (QR-006, REQ-005): `connected` first, no replay, broadcast; remote-access auth like the sibling sockets  626ms
+     ✓ DCF-E2E-002 (AC-001…005, AC-007, REQ-009, REQ-014): an imported package's files on disk reach GraphQL and the feed without Reload  2341ms
+     ✓ DCF-E2E-003 (AC-011, AC-012, REQ-015): a package folder moved away keeps its definitions and reports it; restore resumes; removal releases it  4448ms
+     ✓ DCF-E2E-005 (AC-009, REQ-013, DSN-001): a GitHub package updates only on Update, and the result reaches another client  1646ms
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts (6 tests) 225ms
+ ✓ tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts (10 tests) 771ms
+ ✓ tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts (1 test) 224ms
+ Test Files  4 passed (4)
+      Tests  25 passed | 2 skipped (27)
+## exit: 0

@@ -4,6 +4,7 @@ import { GraphQLJSON } from "graphql-scalars";
 import { ExtensionError, errorMessage } from "../../../extensions/domain/extension-error.js";
 import type { ExtensionItem, ExtensionList } from "../../../extensions/domain/extension-item.js";
 import type { GraphqlRequestContext } from "../graphql-request-context.js";
+import { requireOwner } from "../owner-access.js";
 
 @ObjectType()
 export class ExtensionProgressGql {
@@ -54,13 +55,6 @@ const toItem = (item: ExtensionItem): ExtensionItemGql => ({
 const toList = (list: ExtensionList): ExtensionListGql => ({
   catalog: list.catalog, platform: list.platform, extensions: list.extensions.map(toItem),
 });
-
-/** Managing a node's extensions is an owner action (REQ-005, DEC-005): GraphQL as a route is open to phones too. */
-const requireOwner = (context: GraphqlRequestContext): void => {
-  if (context.clientIdentity?.kind !== "owner") {
-    throw new GraphQLError("This credential does not open this action.", { extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } });
-  }
-};
 
 const refused = async <T>(operation: () => Promise<T>): Promise<T> => {
   try {

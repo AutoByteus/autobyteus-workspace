@@ -1,3 +1,4 @@
+import type { AgentRunInputRowSource } from "../input/agent-run-input-rows.js";
 import type { AgentRunContext, RuntimeAgentRunContext } from "../domain/agent-run-context.js";
 import type { AgentRunEvent } from "../domain/agent-run-event.js";
 import type { AgentRuntimeLifecycleSnapshot } from "../domain/agent-runtime-lifecycle-snapshot.js";
@@ -19,6 +20,8 @@ export const dispatchProcessedAgentRunEvents = async (input: {
   getRuntimeLifecycleSnapshot: () => AgentRuntimeLifecycleSnapshot;
   /** The run's running-background-task count now; set on the lifecycle state before the batch's statuses are built. */
   getBackgroundTasksRunning: () => number;
+  /** The run's input rows (autobyteus-688 C-3): which input starts a turn. */
+  inputRows?: AgentRunInputRowSource;
   onCanonicalEventsDispatched?: (events: readonly AgentRunEvent[]) => void;
 }): Promise<void> => {
   if (input.events.length === 0) {
@@ -36,6 +39,7 @@ export const dispatchProcessedAgentRunEvents = async (input: {
         lifecycleState: input.lifecycleState,
         segmentLifecycleState: input.segmentLifecycleState,
         runtimeLifecycleSnapshot,
+        inputRows: input.inputRows,
       });
 
       for (const event of finalEvents) input.deliver(event);

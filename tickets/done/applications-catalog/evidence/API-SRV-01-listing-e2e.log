@@ -1,0 +1,23 @@
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+
+(node:82001) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts (9 tests) 6992ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  11:35:00
+   Duration  7.98s (transform 239ms, setup 218ms, import 74ms, tests 6.99s, environment 0ms)
+
+exit=0

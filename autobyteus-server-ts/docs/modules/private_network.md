@@ -61,6 +61,40 @@ list now: `PEER_UNREACHABLE`.
   with the caller line.
 - Outbound: an HTTP CONNECT relay on 127.0.0.1 with a credential new at every start, user name `autobyteus`.
 
+### What the program opens, and why nothing is exposed to the public internet
+
+**What it opens.** The AutoByteus Network program opens these sockets and connections, and no others:
+- **One TCP listener, on `127.0.0.1` only:** the network relay, at a free port (`internal/relay/relay.go:104`,
+  `net.Listen("tcp", "127.0.0.1:0")`).
+- **Port 8000 on the private address, which is not an operating-system socket.** It is a listener on tsnet's userspace
+  network stack: "Listen announces only on the Tailscale network" (`internal/program/program.go:59` →
+  `internal/membership/network.go:133`; `tailscale.com/tsnet/tsnet.go:1349`).
+- **Two UDP sockets on all interfaces:** magicsock, WireGuard's transport. One is `udp4` and one `udp6`, bound as
+  `ListenPacket(":<port>")` (`tailscale.com/net/sockopts/reuseport.go:73`, via `wgengine/magicsock/magicsock.go:3957`).
+  The port is chosen at random, because the program leaves tsnet's `Port` at zero (`internal/membership/network.go:107`;
+  `tsnet.go:344`).
+- **Outbound HTTPS only, with no listener:**
+  - to the coordination server: `https://controlplane.tailscale.com` unless `ControlURL` or `TS_CONTROL_URL` names
+    another (`internal/membership/network.go:311`; `tailscale.com/ipn/prefs.go:42`);
+  - to DERP relays: `https://<derp host>/derp` (`tailscale.com/derp/derphttp/derphttp_client.go:285`).
+
+**What the UDP sockets accept.** They accept only three kinds of packets:
+- **WireGuard packets authenticated by a peer's key.** `receiveIP` hands them to WireGuard (`magicsock.go:1937`).
+- **Disco messages sealed to this node's disco key.** One that does not open is dropped (`magicsock.go:2354`, `2367`).
+- **Replies to this node's own STUN requests.** A STUN binding is answered only when its transaction ID is in flight
+  (`magicsock.go:1965`; `tailscale.com/net/netcheck/netcheck.go:345`).
+
+**How the node is reached.** Its API is reached only through that authenticated tunnel. The program hands each
+connection it accepts on the tailnet to the node's caller socket, with the caller the network names (`WhoIs`,
+`internal/handover/handover.go:51`). The node's own TCP port never carries a caller (above).
+
+**Why REQ-014 holds.** Nothing listens on the internet for a request to answer: the only TCP listener is on loopback, and
+no service answers on a public interface. The UDP sockets are the transport WireGuard needs. They answer nothing that is
+not authenticated, so a stranger who sends to them gets nothing back.
+
+Sources: `AutoByteus/autobyteus-network` at `25f22aa` (2026-12-01), with its pinned `tailscale.com v1.106.1` (`go.mod`).
+The facts were given in Task autobyteus-685's comment of 2026-12-02 and checked against that code (autobyteus-685 E2-4).
+
 ## Tests
 
 - `tests/unit/private-network/`: the listener on every platform (a named pipe on Windows: workflow

@@ -25,8 +25,9 @@ import path from 'node:path'
 import process from 'node:process'
 import zlib from 'node:zlib'
 import { createRequire } from 'node:module'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs'
+import { historyEntriesOfFrames } from './history-entries.mjs'
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess()
@@ -84,7 +85,7 @@ const stopOwned = async (child) => {
   return exited ? 'SIGTERM' : 'SIGKILL'
 }
 
-let ownedRoot, dataRoot, browser, backendPort, frontendPort, backendUrl, frontUrl, dbUrl
+let ownedRoot, dataRoot, browser, backendPort, frontendPort, backendUrl, frontUrl
 const gql = async (query, variables = {}) => {
   const res = await fetch(`${backendUrl}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(30000) })
   const json = await res.json()
@@ -561,7 +562,7 @@ defineCase('D07', 'SCN-003 (AC-005, RU-2): real Team and Agent sends from re-ent
   const afterAgent = await readRows(page)
   assert(afterAgent.length === 0, 'After the Agent send: the row is still there', afterAgent)
   const projection = await waitFor('agent projection', async () => {
-    const p = (await gql('query($runId:String!){getRunProjection(runId:$runId){conversation}}', { runId: agentRunId })).getRunProjection
+    const p = { conversation: historyEntriesOfFrames((await gql('query($runId:String!){getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames }}', { runId: agentRunId })).getRunProjection.conversation) }
     return p.conversation.find((e) => e.role === 'user') ? p : null
   }, 60000)
   const firstUser = projection.conversation.find((e) => e.role === 'user')
@@ -847,7 +848,6 @@ try {
   ownedRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'chat-draft-rows-live-'))
   dataRoot = path.join(ownedRoot, 'server-data')
   await fs.mkdir(path.join(dataRoot, 'db'), { recursive: true })
-  dbUrl = pathToFileURL(path.join(dataRoot, 'db', 'probe.db')).href
   backendPort = await freePort(); frontendPort = await freePort()
   backendUrl = `http://127.0.0.1:${backendPort}`; frontUrl = `http://127.0.0.1:${frontendPort}`
   Object.assign(evidence, { ownedRoot, backendUrl, frontUrl })
@@ -857,13 +857,9 @@ try {
   await fs.writeFile(path.join(dataRoot, 'skills', 'probe-notes', 'SKILL.md'), '---\nname: probe-notes\ndescription: Notes probe skill\n---\n\n# probe-notes\n\nReply briefly.\n')
   state.image = path.join(ownedRoot, 'draft-screenshot.png'); await writePng(state.image)
   state.image2 = path.join(ownedRoot, 'second-shot.png'); await writePng(state.image2, [16, 185, 129])
-  await fs.writeFile(path.join(dataRoot, '.env'), `APP_ENV=development\nDB_TYPE=sqlite\nDATABASE_URL=${dbUrl}\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`)
-  await new Promise((resolve, reject) => {
-    const child = spawn('pnpm', ['exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], { cwd: serverDir, env: { ...baseEnv(), DATABASE_URL: dbUrl, DB_TYPE: 'sqlite', APP_ENV: 'development' }, stdio: 'ignore' })
-    child.once('exit', (code) => (code === 0 ? resolve() : reject(new Error(`prisma migrate deploy exited ${code}`))))
-  })
+  await fs.writeFile(path.join(dataRoot, '.env'), `APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`)
   const backend = spawnOwned('backend', process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot], serverDir,
-    withNodeCredential({ ...baseEnv(), APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: dbUrl, AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontUrl, DISABLE_HTTP_REQUEST_LOGS: 'true' }))
+    withNodeCredential({ ...baseEnv(), APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontUrl, DISABLE_HTTP_REQUEST_LOGS: 'true' }))
   await waitFor('backend health', async () => { assert(backend.exitCode === null, 'backend exited'); return (await fetch(`${backendUrl}/rest/health`, { signal: AbortSignal.timeout(2000) })).ok }, 120000, 500)
   await gql('mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}', { input: { name: 'Probe Team', description: 'Draft rows probe team', instructions: 'Coordinate briefly.', coordinatorMemberName: 'lead', nodes: [{ memberName: 'lead', ref: 'probe-helper', refScope: 'SHARED' }, { memberName: 'writer', ref: 'probe-writer', refScope: 'SHARED' }] } })
   const teams = (await gql('{ agentTeamDefinitions { id name } }')).agentTeamDefinitions

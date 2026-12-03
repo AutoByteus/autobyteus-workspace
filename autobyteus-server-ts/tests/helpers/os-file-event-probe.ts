@@ -17,21 +17,32 @@ export const OS_FILE_EVENT_PROBE_MS = 10_000;
 export const ENVIRONMENT_LABEL = "ENVIRONMENT: the OS delivered no file event within 10 s (FSEvents under load); this watcher result is not meaningful";
 export const INCONCLUSIVE_LABEL = "INCONCLUSIVE: the watcher saw no change; a fresh fs.watch stream did. Under load the OS can drop one stream's events (FU-500-06); rerun where the OS delivers events.";
 
+/** How often the probe writes its sentinel again until the fresh watch reports one (autobyteus-725 A1b). */
+const PROBE_REWRITE_MS = 500;
+
 /**
- * Whether a fresh raw `fs.watch` gets an event for one write within `probeMs`: in `dir` (the folder the timed-out wait
- * watched, when it still exists; the sentinel file is removed afterwards), or else in a new temp folder.
+ * Whether a fresh raw `fs.watch` gets an event for a sentinel write within `probeMs`: in `dir` (the folder the timed-out
+ * wait watched, when it still exists; the sentinel file is removed afterwards), or else in a new temp folder.
+ * The sentinel is written again every 500 ms: a new FSEvents stream starts on its own thread, and a write made before it
+ * is up is never delivered (TESTING.md rule 12), so one write right after `fs.watch` could read as "no event" on a busy host.
  */
 export const osDeliversFileEvents = async (options: { dir?: string; probeMs?: number } = {}): Promise<boolean> => {
   const own = !options.dir || !existsSync(options.dir);
   const dir = own ? await fs.mkdtemp(path.join(os.tmpdir(), "autobyteus-watch-probe-")) : options.dir!;
   const sentinel = path.join(dir, `.os-file-event-probe-${process.pid}-${Date.now()}.txt`);
+  let writing: Promise<void> = Promise.resolve();
   try {
     return await new Promise<boolean>((resolve) => {
-      const watcher = fsWatch(dir, () => { clearTimeout(timer); watcher.close(); resolve(true); });
-      const timer = setTimeout(() => { watcher.close(); resolve(false); }, options.probeMs ?? OS_FILE_EVENT_PROBE_MS);
-      void fs.writeFile(sentinel, "probe", "utf-8");
+      let writes = 0;
+      const write = () => { writing = writing.then(() => fs.writeFile(sentinel, `probe ${++writes}`, "utf-8")).catch(() => undefined); };
+      const settle = (delivered: boolean) => { clearTimeout(timer); clearInterval(again); watcher.close(); resolve(delivered); };
+      const watcher = fsWatch(dir, () => settle(true));
+      const timer = setTimeout(() => settle(false), options.probeMs ?? OS_FILE_EVENT_PROBE_MS);
+      const again = setInterval(write, PROBE_REWRITE_MS);
+      write();
     });
   } finally {
+    await writing; // a write still in flight would put the sentinel back after its removal
     if (own) await fs.rm(dir, { recursive: true, force: true });
     else await fs.rm(sentinel, { force: true });
   }

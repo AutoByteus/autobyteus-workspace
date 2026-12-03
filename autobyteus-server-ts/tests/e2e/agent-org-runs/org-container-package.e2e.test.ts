@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import "reflect-metadata";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
@@ -18,6 +19,7 @@ import { ORG_UNITS_FOLLOW_UPS } from "../../../src/app-data-migrations/migration
 import { BETA7, ORG, SET, writeBeta7CrossNodeOrg } from "../../fixtures/app-data-migrations/released-org-tree-v1-fixtures.js";
 import { readRootMessages, agentRunIdsOfViewTree } from "../../helpers/collaboration-participant-messages.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * org-teams-follow-definition (Task autobyteus-29), API/E2E round 1: an Org of a local agent package, run by the built server
  * (`dist/app.js`) in its own process on a test-owned data root, whose `team-config.json` and `org-config.json` are edited on
@@ -106,7 +108,7 @@ const orgMember = (memberName: string, ref: string, refType: "agent" | "agent_te
 /** One built server on a data root (restartable on the same root), its GraphQL and its output. */
 const startServer = async (root: string, label: string, outputs: string[]) => {
   const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? "", HOME: path.join(root, "home"), TMPDIR: process.env.TMPDIR ?? os.tmpdir(),
-    USER: process.env.USER ?? "tester", DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, ANTIGRAVITY_CLI_COMMAND: cli,
+    USER: process.env.USER ?? "tester", ANTIGRAVITY_CLI_COMMAND: cli,
     AGY_FAKE_CASE: "linked_skills", LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
   const child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"],
     { cwd: serverDir, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
@@ -188,9 +190,9 @@ const orgHarness = (root: string, getServer: () => Server, orgRunId: string, wor
     if (!found) throw new Error(`no Org member at ${address}`);
     return found.agentRunId;
   };
-  const conversationOf = async (address: string, agentRunId: string) => (await getServer().graphql(
-    `query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-    { id: orgRunId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation;
+  const conversationOf = async (address: string, agentRunId: string) => historyEntriesOfFrames((await getServer().graphql(
+    `query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+    { id: orgRunId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation ?? []);
   const rows = async () => (await readRunTree(getServer().graphql, "agent_org", orgRunId)).rows as Rec[];
   const leavingRows = async () => (await rows()).filter((row) => row.leaving === true)
     .map((row) => ({ kind: row.kind, address: row.address, agentRunId: row.openTarget?.agentRunId as string | undefined, teamRunId: row.openTarget?.teamRunId as string | undefined }));
@@ -469,7 +471,7 @@ suite("An Org of a package is a container whose units follow their definitions (
     expect(delegated.delegated, JSON.stringify(delegated)).toBe(true);
     const copy = String(delegated.target_agent_run_id);
     const taskId = String(delegated.task_id);
-    const copyConversation = async () => (await server.graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: copy })).getRunProjection?.conversation;
+    const copyConversation = async () => historyEntriesOfFrames((await server.graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: copy })).getRunProjection?.conversation ?? []);
     await until(async () => okCount(await copyConversation()) >= 1, "the copy answered its Task", 90_000);
     const done = await org.calls("/team/lead", callTool("update_task", { task_id: taskId, status: "DONE" }));
     const otherWhileClosed = await org.calls("/concierge", callTool("send_message_to", { target_agent_run_id: copy, content: "Are you there?" }));
@@ -685,7 +687,7 @@ suite("A pre-change Org run converted at startup opens and its Team unit follows
     await server.stop();
     const neverRan = recorded.slice(recorded.indexOf(AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID));
     expect(neverRan).toEqual(expect.arrayContaining([AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id)]));
-    const db = new DatabaseSync(path.join(root, "db", "production.db"));
+    const db = new DatabaseSync(serverDatabasePath(root, "test"));
     for (const id of neverRan) db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);
     db.close();
     // The released Org tree v1 (hand-built in the shape the release wrote; tests/fixtures/app-data-migrations/released-org-tree-v1-fixtures.ts),
@@ -760,7 +762,7 @@ suite("A released Org with cross-node files is converted at startup with its sto
     await server.stop();
     const neverRan = recorded.slice(recorded.indexOf(AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID));
     expect(neverRan).toEqual(expect.arrayContaining([AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id)]));
-    const db = new DatabaseSync(path.join(root, "db", "production.db"));
+    const db = new DatabaseSync(serverDatabasePath(root, "test"));
     for (const id of neverRan) db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);
     db.close();
     const old = await writeBeta7CrossNodeOrg(root, memory);

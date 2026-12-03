@@ -1,0 +1,366 @@
+18:58  up 2 days,  1:22, 10 users, load averages: 28.44 39.12 53.17
+2026-12-03T17:58:21Z
+ba177da1cc
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.0-rc.39                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+(node:84926) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39m[2026-12-03T17:58:38.140Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 106 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mCreating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mAgent Definition created successfully with ID: agy-background-live-b4d5a180-4a6b-41c6-aed4-53a5de42d87e
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/workspace-05ITkG
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/workspace-05ITkG.
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon
+[22m[39mCreated and registered workspace ID: agent_ws_316cf0c356b6686391f14286bdc89902d511625e5fa2d3a7032bf36d45e60c55
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/workspace-05ITkG
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/workspace-05ITkG.
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon
+[22m[39mReusing registered workspace ID: agent_ws_316cf0c356b6686391f14286bdc89902d511625e5fa2d3a7032bf36d45e60c55
+
+[90mstderr[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/memory/agents/agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_5069ec6a18c64e418a5a0074cad71185/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon
+[22m[39mAgent websocket attached for run agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_5069ec6a18c64e418a5a0074cad71185
+Created agent session 24c7d26f-78f4-4d9f-807e-8211f825b99f for run agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_5069ec6a18c64e418a5a0074cad71185
+Agent WebSocket connected: session=24c7d26f-78f4-4d9f-807e-8211f825b99f, run=agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_5069ec6a18c64e418a5a0074cad71185
+
+[90mstderr[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/memory/agents/agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_5069ec6a18c64e418a5a0074cad71185/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstderr[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/memory/agents/agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_5069ec6a18c64e418a5a0074cad71185/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-002: a non-daemon background task running longer than five minutes keeps the silent turn alive until it completes
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/workspace-D9x9CA
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/workspace-D9x9CA.
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-002: a non-daemon background task running longer than five minutes keeps the silent turn alive until it completes
+[22m[39mCreated and registered workspace ID: agent_ws_487b7b0cc0659087f8e35768fa8ba8b386cd6304d5eb7e1684e2dff5b5022b25
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-002: a non-daemon background task running longer than five minutes keeps the silent turn alive until it completes
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/workspace-D9x9CA
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/workspace-D9x9CA.
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-002: a non-daemon background task running longer than five minutes keeps the silent turn alive until it completes
+[22m[39mReusing registered workspace ID: agent_ws_487b7b0cc0659087f8e35768fa8ba8b386cd6304d5eb7e1684e2dff5b5022b25
+
+[90mstderr[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-002: a non-daemon background task running longer than five minutes keeps the silent turn alive until it completes
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/memory/agents/agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_d356c2505a3143c182eeb0f1d278caf8/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-002: a non-daemon background task running longer than five minutes keeps the silent turn alive until it completes
+[22m[39mAgent websocket attached for run agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_d356c2505a3143c182eeb0f1d278caf8
+Created agent session 7a3272d0-4525-49c7-b740-b76e3db50f48 for run agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_d356c2505a3143c182eeb0f1d278caf8
+Agent WebSocket connected: session=7a3272d0-4525-49c7-b740-b76e3db50f48, run=agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_d356c2505a3143c182eeb0f1d278caf8
+
+[90mstderr[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mSCN-002: a non-daemon background task running longer than five minutes keeps the silent turn alive until it completes
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/memory/agents/agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_d356c2505a3143c182eeb0f1d278caf8/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mStop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/workspace-QrieW8
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/workspace-QrieW8.
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mStop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success
+[22m[39mCreated and registered workspace ID: agent_ws_82bb3175ad395dd8508afaa2c0f890c39b0336416da4ee6f502c7c32e77dd35e
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mStop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/workspace-QrieW8
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/workspace-QrieW8.
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mStop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success
+[22m[39mReusing registered workspace ID: agent_ws_82bb3175ad395dd8508afaa2c0f890c39b0336416da4ee6f502c7c32e77dd35e
+
+[90mstderr[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mStop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/memory/agents/agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_bb12315a3ed0450198cf853f29b7094b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mStop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success
+[22m[39mAgent websocket attached for run agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_bb12315a3ed0450198cf853f29b7094b
+Created agent session 31948f75-473a-464a-a61c-19b58c5be2be for run agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_bb12315a3ed0450198cf853f29b7094b
+Agent WebSocket connected: session=31948f75-473a-464a-a61c-19b58c5be2be, run=agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_bb12315a3ed0450198cf853f29b7094b
+
+[90mstderr[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mStop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/memory/agents/agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_bb12315a3ed0450198cf853f29b7094b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive[2m > [22m[2mStop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-background-live-tdjUry/memory/agents/agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_bb12315a3ed0450198cf853f29b7094b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mClosed agent session 31948f75-473a-464a-a61c-19b58c5be2be
+Agent WebSocket disconnected: 31948f75-473a-464a-a61c-19b58c5be2be
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mClosed agent session 7a3272d0-4525-49c7-b740-b76e3db50f48
+Agent WebSocket disconnected: 7a3272d0-4525-49c7-b740-b76e3db50f48
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mClosed agent session 24c7d26f-78f4-4d9f-807e-8211f825b99f
+Agent WebSocket disconnected: 24c7d26f-78f4-4d9f-807e-8211f825b99f
+
+[90mstdout[2m | tests/e2e/runtime/agy-background-task-live.e2e.test.ts[2m > [22m[2mreal AGY background tasks keep the AutoByteus turn alive
+[22m[39mAgent Definition with ID agy-background-live-b4d5a180-4a6b-41c6-aed4-53a5de42d87e deleted successfully.
+
+ [32m✓[39m tests/e2e/runtime/agy-background-task-live.e2e.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 526387[2mms[22m[39m
+     [33m[2m✓[22m[39m SCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon [33m 158930[2mms[22m[39m
+     [33m[2m✓[22m[39m SCN-002: a non-daemon background task running longer than five minutes keeps the silent turn alive until it completes [33m 341447[2mms[22m[39m
+     [33m[2m✓[22m[39m Stop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success [33m 22660[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 18:58:22
+[2m   Duration [22m 542.43s[2m (transform 11.39s, setup 139ms, import 15.33s, tests 526.39s, environment 0ms)[22m
+
+exit 0
+2026-12-03T18:07:24Z

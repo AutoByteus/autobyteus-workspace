@@ -1,0 +1,6 @@
+migrationId=20261111_delegated_runs_own_runs_v1
+displayName=Delegated runs become runs of their own
+statusSummary={"scannedCount":1,"migratedCount":1,"skippedCount":0,"failedCount":0}
+error=
+details=
+{"itemId":"agent_team_tree:attachment_fixture_team_a66d0ff37a124157a1c3d90a85343353","filePath":"/tmp/708-tmp.WKGg/context-file-process-e2e-xBXqga/memory/agent_teams/attachment_fixture_team_a66d0ff37a124157a1c3d90a85343353/team_run_execution_tree.json","status":"MIGRATED","message":"MIGRATED"}

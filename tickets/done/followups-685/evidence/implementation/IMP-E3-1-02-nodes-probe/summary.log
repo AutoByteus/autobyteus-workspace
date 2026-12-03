@@ -1,0 +1,22 @@
+# IMP-E3-1-02 the nodes-page probe's MN-06: a fresh pair (MN-02), then Remove (autobyteus-685 E3-1)
+red: start load averages: 42.69 40.98 34.69, exit 1
+green: start load averages: 30.58 39.01 34.81, exit 0
+## red: HEAD's web product files (connector, plan, dialog, store, types, texts)
+[probe] MN-01 Pass
+[probe] MN-02 Pass
+[probe] MN-03 Pass
+[probe] MN-04 Pass
+[probe] MN-05 Pass
+Error: every step done, no failed step (E3-1): Remove gamma from this AutoByteus? This AutoByteus gives up control of it (its access is revoked on the node). To control it again, paste a new access code. It is unpaired first. ✓ Remove gamma from this node ✗ Remove this node from gamma gamma refused the change: No peer node 'srv_zDTqPD_GKcRTxtotnhBumCNF6ryQotp8' is paired. ✓ Remove gamma from your list Removed h
+## green: with E3-1
+[probe] MN-01 Pass
+[probe] MN-02 Pass
+[probe] MN-03 Pass
+[probe] MN-04 Pass
+[probe] MN-05 Pass
+[probe] MN-06 Pass
+[probe] MN-07 Pass
+[probe] MN-08 Pass
+[probe] MN-P Pass
+[probe] MN-C2 Pass
+remote-nodes-page probe: Pass

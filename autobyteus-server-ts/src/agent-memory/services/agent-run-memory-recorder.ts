@@ -1,8 +1,4 @@
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
-import type {
-  AgentRunCommandObserver,
-  AgentRunUserMessageForwardedPayload,
-} from "../../agent-execution/domain/agent-run-command-observer.js";
 import { isAgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
 import type { AgentRunConfig } from "../../agent-execution/domain/agent-run-config.js";
 import {
@@ -26,7 +22,7 @@ type RecorderState = {
 
 const noop = (): void => undefined;
 
-export class AgentRunMemoryRecorder implements AgentRunCommandObserver {
+export class AgentRunMemoryRecorder {
   private readonly states = new Map<string, RecorderState>();
   private readonly warnedMissingMemoryDir = new Set<string>();
 
@@ -44,14 +40,6 @@ export class AgentRunMemoryRecorder implements AgentRunCommandObserver {
       this.enqueue(run.runId, () => state.accumulator.recordRunEvent(event));
     });
     return () => this.detachRun(run.runId);
-  }
-
-  onUserMessageForwarded(payload: AgentRunUserMessageForwardedPayload): void {
-    if (!this.isRecordable(payload.runId, payload.runtimeKind, payload.config)) {
-      return;
-    }
-    const state = this.getOrCreateState(payload.runId, payload.config);
-    this.enqueue(payload.runId, () => state.accumulator.recordForwardedUserMessage(payload));
   }
 
   /**

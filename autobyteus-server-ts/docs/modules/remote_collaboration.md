@@ -124,7 +124,7 @@ later slices.
 Six requests, `POST /rest/remote/delegated-runs`, `/rest/remote/messages`, `/rest/remote/availability`,
 `/rest/remote/available-agents`, and (autobyteus-492) `/rest/remote/run-messages` and `/rest/remote/running-agents`
 ([below](#messages-by-run-id-and-running-agents)), plus the run-view routes of autobyteus-278 (`/rest/remote/run-summaries`,
-`/agent-projection`, `/owner-commands` and the WebSocket `/rest/remote/run-observations`, described
+`/owner-commands`, the agent stream snapshot and the WebSocket `/rest/remote/run-observations`, described
 [below](#remote-runs-in-the-run-tree)), and (autobyteus-591) `/rest/remote/delegated-run-states`
 ([below](#a-remote-runs-delegation-state)) (route class `REMOTE_PEER`; a mobile credential is refused). Every request
 carries `{fromNodeId, toNodeId}`; every answer carries the responder's `nodeId`. A domain refusal is `200
@@ -150,7 +150,10 @@ build) answers 404, which the caller reads as unreachable (DESIGN.md rule 9).
   `PeerConnector` (directly at `address`, or, for a peer with a `machine`, only through the network relay of the
   private network), sends with a 20 s bound (QR-102; a delegated-run start request waits up to 50 s,
   `PEER_START_REQUEST_TIMEOUT_MS`, to fit the called node's 40 s routing), refuses an answer from a server that is not the
-  pinned peer, and words every refusal for the agent with the peer's name. It reads a peer's list strictly:
+  pinned peer, and words every refusal for the agent with the peer's name. A direct request
+  opens its own connection (a dispatcher without keep-alive), so none reuses a socket to a peer
+  process that restarted at the same address and fails with `fetch failed` (autobyteus-685 E-9, FU-A4);
+  a relayed request keeps the relay's dispatcher. It reads a peer's list strictly:
   each entry has exactly `name`, `kind`, `address` and, optionally, `description`; anything else (for example
   a `members` field) makes the answer malformed, read as unreachable "it answered without its list".
 - **`PeerGateway`** (`channel/peer-gateway.ts`): the one entry point (REQ-114; S6 adds authentication
@@ -431,8 +434,6 @@ run's host, or a Team run's members.
     [{agentRunId, status, backgroundTasksRunning}]}]}` (the count is required, autobyteus-448). One request per node covers every run A asks about there. A run B's delegation
     from A did not start is left out of the answer. `statuses` lists only the live paired agents; one not listed
     is offline. A summary never restores a run.
-  - `POST /rest/remote/agent-projection` `{targetRoot, agentRunId}` → `{projection: {agentRunId, conversation,
-    activities, summary, lastActivityAt, hasEarlierActiveTraceEvents}}`, read from B's stored projection services.
   - `POST /rest/remote/owner-commands` `{targetRoot, agentRunId, command}`. The command is one of:
     - `post_message {content, messageId, dedupeKey}`, a user message to the paired agent. Its content is the
       owner's text under the heading `From the owner of node "<B's name for A>":` and a blank line (DS-004a,
@@ -463,9 +464,9 @@ run's host, or a Team run's members.
   - `StandaloneRunAgentAccess` on `StandaloneAgentRunRootManager`;
   - `TeamRunAgentAccess` on `TeamRunService`.
 
-  Titles come from the run services' `readRunTitle`, and projections from the agent and Team-member projection
-  services. A refusal is `REMOTE_TARGET_NOT_PERMITTED` or `REMOTE_TARGET_NOT_FOUND`.
-- **A's client.** `PeerClient.runSummaries` / `agentProjection` / `ownerCommand` read their answers strictly
+  Titles come from the run services' `readRunTitle`, and an agent's stored window from the agent and Team-member
+  history reads (its stream snapshot; its earlier pages stay on B, autobyteus-688). A refusal is `REMOTE_TARGET_NOT_PERMITTED` or `REMOTE_TARGET_NOT_FOUND`.
+- **A's client.** `PeerClient.runSummaries` / `ownerCommand` read their answers strictly
   (`channel/peer-run-view-answers.ts`). `openPeerRunObservation` (`channel/peer-run-observation-client.ts`, the
   global Node `WebSocket`) requires the first frame to be `{nodeId}` equal to the pinned peer. A refusal, any
   other first frame, a timeout or a close ends the observation once (`onEnd`); A's own `close()` ends it
@@ -477,8 +478,8 @@ run's host, or a Team run's members.
   (`peer`: title, reachable; `launch`). A newly linked remote run arrives as the tree's next change, like a local one.
 - **A's statuses (`RunStatusService`).** A client holds the runs it shows on `/ws/run-status`. For a held remote run,
   A asks its node once for its summary (`runSummaries`: title, reachability, statuses, launches) and observes its
-  paired agents' statuses on that node (`openPeerRunObservation`), whether or not the delegating run is open or
-  running. An observation that ends unasked is asked once more and not reopened; a client that newly holds a run
+  paired agents' statuses on that node (`openPeerRunObservation`; the node sends their `AGENT_STATUS` frames only,
+  autobyteus-688 C-6), whether or not the delegating run is open or running. An observation that ends unasked is asked once more and not reopened; a client that newly holds a run
   whose observation ended asks once more too. `RETRY_PEERS` (the window's Retry) reopens the ended observations and
   asks again, one call in flight per run. A changed answer changes the run's row in every tree that holds it
   (`ChildRowsFeed.rowChanged`).

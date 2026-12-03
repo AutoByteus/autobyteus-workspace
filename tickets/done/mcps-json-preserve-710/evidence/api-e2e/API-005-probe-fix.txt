@@ -1,0 +1,92 @@
+API-005 probe (fix) — node probe710.mjs /private/tmp/api710/data-probe-fix, from autobyteus-server-ts, env -i; built server: 15036e3b0e (dist built 16:35)
+start 16:38:29 { 74.75 75.27 58.87 }
+end 16:38:34 exit 0
+{
+  "modeBeforeAnyWrite": "600",
+  "P1_vaultMove": {
+    "candidates": [
+      "alpha/env:API_TOKEN/NAME"
+    ],
+    "moved": [
+      {
+        "serverId": "alpha",
+        "field": "env:API_TOKEN"
+      }
+    ],
+    "skipped": [],
+    "errors": [],
+    "checks": {
+      "myNotes byte for byte": true,
+      "beta byte for byte": true,
+      "gamma byte for byte": true,
+      "zTrailer byte for byte": true,
+      "CRLF only": true,
+      "alpha x-note kept": true,
+      "alpha enabled false kept": true,
+      "alpha MODE kept": true,
+      "alpha API_TOKEN no longer plain": true,
+      "plain value gone from the file": true,
+      "backup exists": true,
+      "backup equals the file before the move": true,
+      "text outside alpha's entry identical": true
+    },
+    "alphaApiTokenShape": [
+      "vaultSecretId"
+    ],
+    "modeAfterWrite": "644"
+  },
+  "P2_import": {
+    "result": {
+      "success": true,
+      "message": "Import complete. Imported: 2, Failed: 0",
+      "importedCount": 2,
+      "failedCount": 0,
+      "failures": []
+    },
+    "errors": [],
+    "checks": {
+      "myNotes byte for byte": true,
+      "gamma byte for byte": true,
+      "zTrailer byte for byte": true,
+      "CRLF only": true,
+      "beta updated": true,
+      "beta x-note kept": true,
+      "beta still one line": true,
+      "epsilon created": true,
+      "alpha's entry byte for byte from P1": true
+    },
+    "servers": [
+      "alpha",
+      "beta",
+      "epsilon",
+      "gamma"
+    ]
+  },
+  "P3_concurrent": {
+    "errors": [],
+    "checks": {
+      "all eight in the file": true,
+      "all eight in the API": true,
+      "myNotes byte for byte": true,
+      "zTrailer byte for byte": true,
+      "CRLF only": true,
+      "every byte before the new entries kept": true
+    }
+  },
+  "P4_noop": {
+    "errors": [],
+    "checks": {
+      "bytes unchanged": true,
+      "mtime unchanged": true
+    }
+  },
+  "P5_duplicate": {
+    "errors": [
+      "Failed to configure MCP server: Error: MCP server 'beta' in mcps.json appears 2 times"
+    ],
+    "data": null,
+    "checks": {
+      "file unchanged": true
+    }
+  }
+}

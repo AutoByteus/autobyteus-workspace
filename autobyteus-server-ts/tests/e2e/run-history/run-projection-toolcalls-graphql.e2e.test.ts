@@ -2,6 +2,7 @@ import { testViewStreams } from "../../helpers/view-streams.js";
 import { teamMembershipTestCollaborators } from "../../helpers/team-membership-test-collaborators.js";
 import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
 import "reflect-metadata";
+import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 import { RootRunPackageReadinessIndex } from "../../../src/run-history/services/root-run-package-readiness-index.js";
 import { createRequire } from "node:module";
 import fs from "node:fs/promises";
@@ -271,22 +272,16 @@ describe("Run projection tool-call GraphQL e2e", () => {
       },
     });
 
-    const result = await execGraphql<{ getRunProjection: ProjectionPayload }>(
+    const result = await execGraphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
       `
         query RunProjection($runId: String!) {
-          getRunProjection(runId: $runId) {
-            runId
-            summary
-            lastActivityAt
-            conversation
-            activities
-          }
+          getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames }
         }
       `,
       { runId: STANDALONE_RUN_ID },
     );
 
-    const projection = result.getRunProjection;
+    const projection = historyViewOfFrames(result.getRunProjection.frames);
     const dynamicConversation = findToolRow(projection.conversation, "dynamic-send-1");
     const dynamicActivity = findToolRow(projection.activities, "dynamic-send-1");
     const mcpConversation = findToolRow(projection.conversation, "mcp-call-1");
@@ -432,22 +427,16 @@ describe("Run projection tool-call GraphQL e2e", () => {
       }),
     ]);
 
-    const result = await execGraphql<{ getRunProjection: ProjectionPayload }>(
+    const result = await execGraphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
       `
         query RunProjection($runId: String!) {
-          getRunProjection(runId: $runId) {
-            runId
-            summary
-            lastActivityAt
-            conversation
-            activities
-          }
+          getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames }
         }
       `,
       { runId },
     );
 
-    expect(findToolRow(result.getRunProjection.conversation, "exec-command-failure")).toMatchObject({
+    expect(findToolRow(historyViewOfFrames(result.getRunProjection.frames).conversation, "exec-command-failure")).toMatchObject({
       kind: "tool_call",
       toolName: "run_bash",
       toolArgs: {
@@ -456,7 +445,7 @@ describe("Run projection tool-call GraphQL e2e", () => {
       },
       toolError: "first line\nCODEX_FAILURE_STDERR_MARKER\nExit code: 23",
     });
-    expect(findToolRow(result.getRunProjection.activities, "exec-command-failure")).toMatchObject({
+    expect(findToolRow(historyViewOfFrames(result.getRunProjection.frames).activities, "exec-command-failure")).toMatchObject({
       toolName: "run_bash",
       arguments: {
         command: "/bin/bash -lc 'exit 23'",
@@ -537,35 +526,31 @@ describe("Run projection tool-call GraphQL e2e", () => {
       }),
     ]);
 
-    const result = await execGraphql<{ getRunProjection: ProjectionPayload }>(
+    const result = await execGraphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
       `
         query RunProjection($runId: String!) {
-          getRunProjection(runId: $runId) {
-            runId
-            summary
-            lastActivityAt
-            conversation
-            activities
-          }
+          getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames }
         }
       `,
       { runId },
     );
 
-    const conversationRows = result.getRunProjection.conversation.filter(
+    const conversationRows = historyViewOfFrames(result.getRunProjection.frames).conversation.filter(
       (row) => row.invocationId === "cross-file-tool-1",
     );
-    const activityRows = result.getRunProjection.activities.filter(
+    const activityRows = historyViewOfFrames(result.getRunProjection.frames).activities.filter(
       (row) => row.invocationId === "cross-file-tool-1",
     );
     expect(conversationRows).toHaveLength(1);
     expect(activityRows).toHaveLength(1);
+    // The archived call's arguments are not recovered: the row carries the live frame's empty arguments, as its activity does.
     expect(conversationRows[0]).toMatchObject({
       kind: "tool_call",
       toolName: "functions.exec_command",
-      toolArgs: null,
+      toolArgs: {},
       toolResult: { stdout: "cross-file", exit_code: 0 },
     });
+    expect(JSON.stringify(result.getRunProjection.frames)).not.toContain("printf cross-file");
     expect(activityRows[0]).toMatchObject({
       toolName: "functions.exec_command",
       arguments: {},
@@ -611,7 +596,7 @@ describe("Run projection tool-call GraphQL e2e", () => {
       canonicalEvents.forEach((canonicalEvent) => accumulator.recordRunEvent(stampForDelivery(canonicalEvent)));
     };
 
-    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-tool" }));
+    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-tool", origin: "input" }));
     recordCanonicalEvent(event(runId, AgentRunEventType.SEGMENT_START, {
       id: "reasoning-before-tool",
       turn_id: "turn-tool",
@@ -641,7 +626,7 @@ describe("Run projection tool-call GraphQL e2e", () => {
     }));
     recordCanonicalEvent(event(runId, AgentRunEventType.TURN_COMPLETED, { turnId: "turn-tool" }));
 
-    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-inferred" }));
+    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-inferred", origin: "input" }));
     recordCanonicalEvent(event(runId, AgentRunEventType.SEGMENT_START, {
       id: "reasoning-before-inferred-result",
       turn_id: "turn-inferred",
@@ -665,7 +650,7 @@ describe("Run projection tool-call GraphQL e2e", () => {
     }));
     recordCanonicalEvent(event(runId, AgentRunEventType.TURN_COMPLETED, { turnId: "turn-inferred" }));
 
-    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-text" }));
+    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-text", origin: "input" }));
     recordCanonicalEvent(event(runId, AgentRunEventType.SEGMENT_START, {
       id: "reasoning-before-text",
       turn_id: "turn-text",
@@ -696,7 +681,7 @@ describe("Run projection tool-call GraphQL e2e", () => {
     }));
     recordCanonicalEvent(event(runId, AgentRunEventType.TURN_COMPLETED, { turnId: "turn-text" }));
 
-    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-complete" }));
+    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-complete", origin: "input" }));
     recordCanonicalEvent(event(runId, AgentRunEventType.SEGMENT_START, {
       id: "reasoning-before-complete",
       turn_id: "turn-complete",
@@ -717,22 +702,16 @@ describe("Run projection tool-call GraphQL e2e", () => {
     }));
     recordCanonicalEvent(event(runId, AgentRunEventType.TURN_COMPLETED, { turnId: "turn-complete" }));
 
-    const result = await execGraphql<{ getRunProjection: ProjectionPayload }>(
+    const result = await execGraphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
       `
         query RunProjection($runId: String!) {
-          getRunProjection(runId: $runId) {
-            runId
-            summary
-            lastActivityAt
-            conversation
-            activities
-          }
+          getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames }
         }
       `,
       { runId },
     );
 
-    const projection = result.getRunProjection;
+    const projection = historyViewOfFrames(result.getRunProjection.frames);
     const serializedProjection = JSON.stringify(projection);
     const reasoningRows = projection.conversation.filter((row) => row.kind === "reasoning");
     const explicitTool = findToolRow(projection.conversation, "explicit-tool-after-reasoning");
@@ -1020,21 +999,15 @@ describe("Run projection tool-call GraphQL e2e", () => {
     ]);
     expect(JSON.stringify(persistedRows)).not.toContain("must never be displayed or persisted");
 
-    const result = await execGraphql<{ getRunProjection: ProjectionPayload }>(
+    const result = await execGraphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
       `
         query RunProjection($runId: String!) {
-          getRunProjection(runId: $runId) {
-            runId
-            summary
-            lastActivityAt
-            conversation
-            activities
-          }
+          getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames }
         }
       `,
       { runId },
     );
-    const projection = result.getRunProjection;
+    const projection = historyViewOfFrames(result.getRunProjection.frames);
     const reasoningRows = projection.conversation.filter((row) => row.kind === "reasoning");
     const reasoningContents = reasoningRows.map((row) => row.content);
     const toolOneIndex = projection.conversation.findIndex(
@@ -1105,26 +1078,19 @@ describe("Run projection tool-call GraphQL e2e", () => {
       platformAgentRunId: "native-thread-should-not-recover-standalone",
     } satisfies AgentRunMetadata);
 
-    const result = await execGraphql<{ getRunProjection: ProjectionPayload }>(
+    const result = await execGraphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
       `
         query RunProjection($runId: String!) {
-          getRunProjection(runId: $runId) {
-            runId
-            summary
-            lastActivityAt
-            conversation
-            activities
-          }
+          getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames }
         }
       `,
       { runId },
     );
 
-    const projection = result.getRunProjection;
+    const projection = historyViewOfFrames(result.getRunProjection.frames);
     const serializedProjection = JSON.stringify(projection);
 
-    expect(projection.summary).toBeNull();
-    expect(projection.lastActivityAt).toBeNull();
+    // The history read is frames only: the run's title and activity time are the run list's (autobyteus-688 C-8).
     expect(projection.conversation).toEqual([]);
     expect(projection.activities).toEqual([]);
   });

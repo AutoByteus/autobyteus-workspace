@@ -11,7 +11,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { shouldSuppressSystemTaskNotification } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
-import { buildRestartNotice, buildRestartNoticeText, restartNoticeLifecycleObserver, type RestartReminderFacts } from "../../../src/restart-resume/restart-notice.js";
+import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
+import { buildRestartNotice, buildRestartNoticeText, type RestartReminderFacts } from "../../../src/restart-resume/restart-notice.js";
 import { RESTART_RESUME_NOTICE_SENDER_ID } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { RuntimeMemoryEventAccumulator } from "../../../src/agent-memory/services/runtime-memory-event-accumulator.js";
 import { ExternalRuntimeMemoryWriter } from "../../../src/agent-memory/store/external-runtime-memory-writer.js";
@@ -77,26 +78,13 @@ describe("buildRestartNotice (the wake)", () => {
   });
 });
 
-describe("restartNoticeLifecycleObserver (SR-005: one display for every place)", () => {
-  it("publishes the run's own system notice once the input is forwarded, with its turn", async () => {
-    const publishEvent = vi.fn(async () => undefined);
-    // autobyteus-526: the notice published for the wake carries the message's one notice id.
-    const message = { content: "notice text", metadata: platformInputPrefaceMetadata({ content: "notice text", senderId: RESTART_RESUME_NOTICE_SENDER_ID, originalContent: null, noticeId: "restart-resume:t:worker-1" }) };
-    const observer = restartNoticeLifecycleObserver(() => ({ runId: "worker-1", publishEvent }), message);
-    observer({ kind: "admitted" });
-    expect(publishEvent).not.toHaveBeenCalled();
-    observer({ kind: "forwarded", acceptedAt: "2026-11-23T16:55:09.000Z", dispatchKind: "start_turn", turnId: "turn-7" });
-    expect(publishEvent).toHaveBeenCalledExactlyOnceWith({ eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: "worker-1",
-      statusHint: null, payload: { sender_id: RESTART_RESUME_NOTICE_SENDER_ID, content: "notice text", message_id: "restart-resume:t:worker-1", turn_id: "turn-7" } });
-  });
-
-  it("publishes nothing when the run is not there, and never throws for a failed publication", async () => {
-    const x = { content: "x", metadata: {} };
-    expect(() => restartNoticeLifecycleObserver(() => null, x)({ kind: "forwarded", acceptedAt: "2026-11-23T16:55:09.000Z", dispatchKind: "start_turn", turnId: null })).not.toThrow();
-    const failing = { runId: "r", publishEvent: vi.fn(async () => { throw new Error("closed"); }) };
-    expect(() => restartNoticeLifecycleObserver(() => failing, x)({ kind: "forwarded", acceptedAt: "2026-11-23T16:55:09.000Z", dispatchKind: "start_turn", turnId: null })).not.toThrow();
-    await Promise.resolve();
-    expect(failing.publishEvent).toHaveBeenCalledWith(expect.objectContaining({ payload: { sender_id: RESTART_RESUME_NOTICE_SENDER_ID, content: "x", message_id: null } }));
+describe("the restart notice shown in the turn it enters (SR-005, autobyteus-688 C-3)", () => {
+  it("its row events are its notice only: the run's own system notice, with its one id and its turn", () => {
+    const message = buildRestartNotice({ agentRunId: "worker-1", facts: facts(), resumedDelegated: [] });
+    expect(inputRowEvents("worker-1", { message, turnId: "turn-7", preface: null })).toEqual([{
+      eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: "worker-1", statusHint: null,
+      payload: { sender_id: RESTART_RESUME_NOTICE_SENDER_ID, content: message.content, message_id: message.metadata.message_id, turn_id: "turn-7" },
+    }]);
   });
 });
 
@@ -110,11 +98,10 @@ describe("restart notice in a run's memory", () => {
     const writer = new ExternalRuntimeMemoryWriter({ memoryDir });
     const accumulator = new RuntimeMemoryEventAccumulator({ runId: "host-1", writer, toolTraceLifecycleGroups: writer.readToolTraceLifecycleGroups() });
     const notice = buildRestartNotice({ agentRunId: "host-1", facts: facts(), resumedDelegated: [] });
-    accumulator.recordRunEvent({ eventType: AgentRunEventType.TURN_STARTED, runId: "host-1", payload: { turn_id: "turn-9" }, statusHint: null, occurredAt: Date.now() });
-    accumulator.recordForwardedUserMessage({ runId: "host-1", runtimeKind: "codex_app_server" as never, config: {} as never,
-      platformAgentRunId: null, message: notice, result: { accepted: true, turnId: "turn-9" }, acceptedAt: new Date() });
-    accumulator.recordRunEvent({ eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: "host-1", statusHint: null, occurredAt: Date.now(),
-      payload: { sender_id: RESTART_RESUME_NOTICE_SENDER_ID, content: notice.content, turn_id: "turn-9" } });
+    accumulator.recordRunEvent({ eventType: AgentRunEventType.TURN_STARTED, runId: "host-1", payload: { turn_id: "turn-9", origin: "input" }, statusHint: null, occurredAt: Date.now() });
+    for (const row of inputRowEvents("host-1", { message: notice, turnId: "turn-9", preface: null })) {
+      accumulator.recordRunEvent({ ...row, occurredAt: Date.now() });
+    }
 
     const traces = new AgentMemoryService(new MemoryFileStore(path.dirname(memoryDir), { runRootSubdir: "" }))
       .getRunMemoryView(path.basename(memoryDir), { includeRawTraces: true, includeArchive: false }).rawTraces ?? [];

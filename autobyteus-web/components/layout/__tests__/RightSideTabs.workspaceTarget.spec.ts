@@ -13,6 +13,10 @@ vi.mock('vue-router', async importOriginal => {
   return { ...actual, useRoute: () => io.route, useRouter: () => ({ push: navigate, replace: navigate }) }
 })
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => io }))
+// An agent's own stream (autobyteus-688 C-6) is not this spec's subject: its first snapshot comes at once (DEC-016).
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {},
+  showMemberStream: (_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() },
+  releaseMemberStream: () => undefined }))
 vi.mock('~/services/agentOrgExecution/agentOrgReferenceProjection', () => ({
   loadAgentOrgImmediateReferenceProjection: vi.fn().mockResolvedValue({ agents: {}, teams: {} }),
 }))
@@ -109,8 +113,7 @@ for (const previouslyMounted of [false, true]) {
       }
       if (name === 'AgentOrgRunConfig') return { data: { getAgentOrgRunConfig: { orgRunId: 'org-run', executionTree: canonical,
         isActive: false, editability: { editable: true, reason: null } } } }
-      if (variables.agentRunId) return { data: { getAgentOrgMemberRunProjection: { ...variables,
-        conversation: [], activities: [], hasEarlierActiveTraceEvents: false } } }
+      if (variables.agentRunId) return { data: { getAgentOrgMemberFileChanges: [] } }
       if (name === 'GetFileContent') return { data: { fileContent: `editable-${variables.workspaceId}` } }
       return { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: view } } }
     })
@@ -237,8 +240,7 @@ for (const knownId of [false, true]) {
     io.query.mockImplementation(async ({ variables, query }: any) => {
       const name = query.definitions.find((entry: any) => entry.kind === 'OperationDefinition')?.name?.value;
       if (name === 'GetWorkspaceMetadata') throw new Error('initial metadata unavailable');
-      if (variables.agentRunId) return { data: { getAgentOrgMemberRunProjection: { ...variables,
-        conversation: [], activities: [], hasEarlierActiveTraceEvents: false } } };
+      if (variables.agentRunId) return { data: { getAgentOrgMemberFileChanges: [] } };
       return { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: view } } };
     });
     useRunHistoryStore().agentOrgHistory = [{ rootRunId: 'org-run', executionTree: view.execution_tree }] as any;

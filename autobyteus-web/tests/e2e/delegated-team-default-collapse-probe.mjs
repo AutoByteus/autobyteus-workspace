@@ -22,6 +22,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 import { asTaskExecutions, readRunTree } from './fixtures/run-tree.mjs';
+import { historyEntriesOfFrames } from './history-entries.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -84,9 +85,9 @@ const spawnLogged = (cmd, args, cwd, env, name) => {
   return child;
 };
 const backendEnv = () => {
-  const keys = { APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: `file:${path.join(stack.dataRoot, 'db', 'development.db')}`,
-    AUTOBYTEUS_SERVER_HOST: stack.backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl, AUTOBYTEUS_LOG_DIR: path.join(stack.dataRoot, 'logs'),
-    AUTOBYTEUS_MEMORY_DIR: path.join(stack.dataRoot, 'memory'), AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(stack.dataRoot, 'temp_workspace') };
+  const keys = { APP_ENV: 'development',
+    AUTOBYTEUS_SERVER_HOST: stack.backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl,
+    AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(stack.dataRoot, 'temp_workspace') };
   return keys;
 };
 const startBackend = async (port) => {
@@ -133,19 +134,19 @@ const inputFor = async (id) => {
 };
 /**
  * A run the host delegated to, read by its own identity (autobyteus-461 rule 2; the host-scoped member read is gone):
- * an agent run by `getRunProjection`; a member of a delegated team through that team run, found in the host's view rows.
+ * an agent run by its history read (`agentRunHistoryPage`, autobyteus-688); a member of a delegated team through that team run, found in the host's view rows.
  */
 const childProjection = async (host, _address, run) => {
-  const own = await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: run }).catch(() => null);
-  if (own?.getRunProjection) return own.getRunProjection.conversation;
+  const own = await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: run }).catch(() => null);
+  if (own?.getRunProjection) return historyEntriesOfFrames(own.getRunProjection.conversation);
   // Every delegated Team of the run, at any depth, from its tree (`runTree`; the view carries its own parts only,
   // autobyteus-461 SR-084; autobyteus-546 A12).
   const teams = asTaskExecutions(await readRunTree(gql, 'agent', host)).taskExecutions.filter((task) => task.teamRunId);
   const team = teams.find((task) => task.members.some((member) => member.agentRunId === run));
   if (!team) throw new Error(`No delegated run of '${host}' has the agent run '${run}'.`);
-  return (await gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}', { t: team.teamRunId, a: run })).getTeamMemberRunProjection.conversation;
+  return historyEntriesOfFrames((await gql('query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $t }) { conversation: frames }}', { t: team.teamRunId, a: run })).getTeamMemberRunProjection.conversation ?? []);
 };
-const projection = async (id) => (await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id })).getRunProjection.conversation;
+const projection = async (id) => historyEntriesOfFrames((await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id })).getRunProjection.conversation ?? []);
 const tasksFor = async (id) => (await gql('query($id:String!){projectTasks(projectId:$id){taskId description status root {kind teamRunId ingressAgentRunId delegatingRun{kind runId} start status closed}}}', { id })).projectTasks;
 const terminate = async (id) => {
   const r = (await gql('mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}', { id })).terminateAgentRun;

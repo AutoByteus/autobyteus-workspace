@@ -108,6 +108,7 @@ import { registerRunExpandMotionLiveCases } from './run-expand-motion-live-cases
 import { registerStoredModelNotOfferedCases } from './stored-model-not-offered-cases.mjs'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { spawn } from 'node:child_process'
+import { appendFileSync } from 'node:fs'
 import { createWriteStream, existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import net from 'node:net'
@@ -424,8 +425,13 @@ const openTeamRun = async (page, teamRunId, teamDefinitionId) => {
   await waitFor('team run row', async () => {
     if (await teamRow.isVisible().catch(() => false)) return true
     await expandWorkspaces(page)
-    const definitionRow = page.locator(sel(`workspace-team-definition-row-${teamDefinitionId}`)).first()
-    if (await definitionRow.isVisible().catch(() => false) && await definitionRow.getAttribute('aria-expanded') !== 'true') await definitionRow.click()
+    // The Team is listed once per workspace its runs use (the UI's runs in Temp Workspace, a GraphQL-created run in the
+    // probe's workspace): every collapsed one is expanded, not only the first (autobyteus-705 G5-001, 697 FU-003).
+    const definitionRows = page.locator(sel(`workspace-team-definition-row-${teamDefinitionId}`))
+    for (let i = 0; i < await definitionRows.count(); i += 1) {
+      const definitionRow = definitionRows.nth(i)
+      if (await definitionRow.isVisible().catch(() => false) && await definitionRow.getAttribute('aria-expanded') !== 'true') await definitionRow.click()
+    }
     return false
   }, 60000, 1500)
   await teamRow.click(); await settle(page, 2500)
@@ -884,10 +890,18 @@ const stripToPreChangeShape = async (teamRunIds) => {
   }
   await visit(dataRoot)
   let stripped = 0
+  // A pre-change copy recorded no launch sources and no launch of its own per member. Since autobyteus-461's own-run
+  // layout a copy's tree is its own team_run_execution_tree.json, where a member's launch is required (since a7bd0548d0):
+  // an upgrade gives a pre-change member its Team's launch (own-file-completion.ts: `member.launchConfiguration ??
+  // root.defaultLaunchConfiguration`), so the stripped member carries the Team's. Deleting it left the copies out of every
+  // tree (autobyteus-705 DLP-006, 697 FU-001).
   const stripTeam = (team) => {
     if (!team || !('defaultLaunchConfiguration' in team)) return
     delete team.defaultLaunchSource
-    for (const member of team.members) { delete member.launchConfiguration; delete member.launchSource; delete member.followsTeam }
+    for (const member of team.members) {
+      if ('launchConfiguration' in member) member.launchConfiguration = structuredClone(team.defaultLaunchConfiguration)
+      delete member.launchSource; delete member.followsTeam
+    }
     stripped += 1
   }
   for (const file of files) {
@@ -1767,17 +1781,14 @@ try {
     + `  cat "${agyModelsFile}"; exit 0\nfi\nexec "${process.execPath}" "${path.join(serverDir, 'tests/fixtures/agy-failure-cli.mjs')}" "$@"\n`, { mode: 0o755 })
   const grok = path.join(toolsDir, 'grok')
   await fs.writeFile(grok, `#!/bin/sh\nexec "${process.execPath}" "${path.join(serverDir, 'tests/fixtures/grok-acp/fake-grok-cli.mjs')}" "$@"\n`, { mode: 0o755 })
-  dbUrl = pathToFileURL(path.join(dataRoot, 'db', 'probe.db')).href
+  // The server's own database for APP_ENV=development, which the probe reads too (autobyteus-623).
+  dbUrl = pathToFileURL(path.join(dataRoot, 'db', 'development.db')).href
   backendPort = await freePort(); const frontendPort = await freePort()
   backendUrl = `http://127.0.0.1:${backendPort}`; frontUrl = `http://127.0.0.1:${frontendPort}`
   Object.assign(evidence, { ownedRoot, backendUrl, frontUrl })
-  await fs.writeFile(path.join(dataRoot, '.env'), `APP_ENV=development\nDB_TYPE=sqlite\nDATABASE_URL=${dbUrl}\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`)
-  await new Promise((resolve, reject) => {
-    const child = spawn('pnpm', ['exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], { cwd: serverDir, env: { ...baseEnv(), DATABASE_URL: dbUrl, DB_TYPE: 'sqlite', APP_ENV: 'development' }, stdio: 'ignore' })
-    child.once('exit', (code) => (code === 0 ? resolve() : reject(new Error(`prisma migrate deploy exited ${code}`))))
-  })
+  await fs.writeFile(path.join(dataRoot, '.env'), `APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`)
   Object.assign(backendEnv, {
-    ...baseEnv(), HOME: home, APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: dbUrl, AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontUrl, DISABLE_HTTP_REQUEST_LOGS: 'true',
+    ...baseEnv(), HOME: home, APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontUrl, DISABLE_HTTP_REQUEST_LOGS: 'true',
     ANTIGRAVITY_CLI_COMMAND: agy, AGY_FAKE_CASE: 'linked_skills', AGY_FAKE_ARGV_LOG: argvLog, AGY_FAKE_TOOL_LOG: agyToolLog,
     GROK_BUILD_COMMAND: grok, FAKE_ACP_FIXTURE: path.join(serverDir, 'tests/fixtures/grok-acp/prompt.jsonl'), FAKE_ACP_REPORT_MCP_READY: '1',
     CODEX_APP_SERVER_COMMAND: missingCodex,
@@ -1800,6 +1811,28 @@ try {
   }
   page.setDefaultTimeout(30000)
   const browserErrors = []; page.on('pageerror', (e) => browserErrors.push(e.message)); evidence.browserErrors = browserErrors
+  // Every page's console with its time (as send-delivery-probe does): which path ended a send shows only there (CRR-013).
+  const consolePath = path.join(outDir, 'console.log')
+  const consoleLine = (line) => { try { appendFileSync(consolePath, `${new Date().toISOString()} ${line}\n`) } catch { /* evidence only */ } }
+  let pageNo = 0
+  const recordConsole = (p) => {
+    const label = `page${++pageNo}`
+    p.on('console', (m) => consoleLine(`${label} ${m.type()} ${m.text().replace(/\s+/g, ' ').slice(0, 2000)}`))
+    p.on('pageerror', (e) => consoleLine(`${label} pageerror ${e.message}`))
+    // The Org root stream's life: opens, closes, sends and the node's answers (which path rejected a send, CRR-013).
+    p.on('websocket', (ws) => {
+      const url = new URL(ws.url()); if (!url.pathname.startsWith('/ws/agent-org/')) return
+      const name = `${label} ws ${url.pathname}`
+      consoleLine(`${name} open`)
+      ws.on('close', () => consoleLine(`${name} close`))
+      ws.on('socketerror', (e) => consoleLine(`${name} socketerror ${e}`))
+      const brief = (raw) => { try { const m = JSON.parse(String(raw)); return ['SEND_MESSAGE', 'AGENT_COMMAND_ACK', 'ERROR', 'ROOT_EXECUTION_VIEW_SNAPSHOT', 'CONNECTED'].includes(m.type)
+        ? `${m.type} ${JSON.stringify(m.payload ?? {}).slice(0, 300)}` : null } catch { return null } }
+      ws.on('framesent', (f) => { const b = brief(f.payload); if (b) consoleLine(`${name} up ${b}`) })
+      ws.on('framereceived', (f) => { const b = brief(f.payload); if (b) consoleLine(`${name} down ${b}`) })
+    })
+  }
+  recordConsole(page); context?.on('page', recordConsole)
   // Warm only Nuxt; desktop uses the built production renderer.
   if (!desktop) for (const route of ['/chat', '/agents', '/agent-teams', '/agent-orgs', '/workspace']) {
     await page.goto(`${frontUrl}${route}`, { waitUntil: 'domcontentloaded' }).catch(() => {}); await delay(4000)
@@ -1810,6 +1843,7 @@ try {
   }) : cases
   for (const c of selectedCases) {
     await checkpoint(c.id, 'Started', `${desktop ? 'desktop' : 'browser'}; ${outDir}`)
+    consoleLine(`=== ${c.id} start`)
     const started = Date.now()
     const errorsBefore = browserErrors.length
     try {
@@ -1823,6 +1857,7 @@ try {
       evidence.cases[c.id] = { title: c.title, result: 'Fail', ms: Date.now() - started, error: error.message, details: error.details ?? null }
     }
     const outcome = evidence.cases[c.id]
+    consoleLine(`=== ${c.id} ${outcome.result}${outcome.error ? `: ${outcome.error}` : ''}`)
     console.log(`${c.id} ${outcome.result} ${c.title}${outcome.error ? ` — ${outcome.error}` : ''}`)
     await fs.writeFile(path.join(outDir, 'delegated-launch-defaults-evidence.json'), JSON.stringify(evidence, null, 2))
     await checkpoint(c.id, 'Completed', `${outcome.result}; ${outcome.error ?? 'assertions passed'}; ${path.join(outDir, 'delegated-launch-defaults-evidence.json')}`)

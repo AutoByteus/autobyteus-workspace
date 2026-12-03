@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 const io = vi.hoisted(() => ({ getRunConfig: vi.fn(), runModelOptions: vi.fn(), updateStoppedRunConfig: vi.fn(),
   archiveStoredRun: vi.fn(), deleteStoredRun: vi.fn() }));
-const memberViews = vi.hoisted(() => ({ getProjection: vi.fn(), getActiveTracePage: vi.fn(), getFileChanges: vi.fn() }));
+const memberViews = vi.hoisted(() => ({ getHistory: vi.fn(), getFileChanges: vi.fn() }));
 const viewStreams = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock('../../../../../src/agent-org-execution/services/agent-org-run-manager.js', async (original) => ({
   ...await original<object>(), AgentOrgRunManager: { getInstance: () => ({ getActive: () => null }) } }));
@@ -30,26 +30,23 @@ let fullSchema: ReturnType<typeof buildGraphqlSchema> | null = null;
 const sharedGraphqlSchema = () => fullSchema ??= buildGraphqlSchema();
 
 describe('whole AgentOrg model configuration GraphQL transport', () => {
-  it('binds distinct Org member projection and trace-page public arguments exactly', async () => {
+  it("binds an Org member's history read to its Org and run: its window, and a page before a named turn (autobyteus-688 C-4)", async () => {
     const schema = await sharedGraphqlSchema();
-    const variables = { orgRunId: 'org-123', memberAddress: '/director', agentRunId: 'agent-456', beforeCursor: 'cursor-789' };
-    memberViews.getProjection.mockResolvedValue({ agentRunId: variables.agentRunId, memberAddress: variables.memberAddress,
-      conversation: [], activities: [], summary: null, lastActivityAt: null, hasEarlierActiveTraceEvents: false });
-    memberViews.getActiveTracePage.mockResolvedValue({ events: [], beforeCursor: null, hasEarlier: false,
-      loadedEarlierCount: 0, activeGeneration: 'generation', cursorStatus: 'valid' });
-    const projection = await graphql({ schema, source: `query($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
-      getAgentOrgMemberRunProjection(orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId) {
-        agentRunId memberAddress conversation activities hasEarlierActiveTraceEvents
-      }
-    }`, variableValues: variables });
-    expect(projection.errors).toBeUndefined();
-    expect(memberViews.getProjection).toHaveBeenCalledExactlyOnceWith('org-123', '/director', 'agent-456');
-    const trace = await graphql({ schema, source: `query($orgRunId: String!, $memberAddress: String!, $agentRunId: String!, $beforeCursor: String) {
-      getAgentOrgMemberEventMonitorActiveTracePage(orgRunId: $orgRunId, memberAddress: $memberAddress,
-        agentRunId: $agentRunId, beforeCursor: $beforeCursor) { events { eventId } beforeCursor hasEarlier loadedEarlierCount activeGeneration cursorStatus }
-    }`, variableValues: variables });
-    expect(trace.errors).toBeUndefined();
-    expect(memberViews.getActiveTracePage).toHaveBeenCalledExactlyOnceWith('org-123', '/director', 'agent-456', 'cursor-789');
+    memberViews.getHistory.mockResolvedValue({ replay: [], earlier: 'cursor-2' });
+    const source = `query($agentRunId: String!, $root: AgentRunHistoryRoot, $before: String, $beforeTurnId: String) {
+      agentRunHistoryPage(agentRunId: $agentRunId, root: $root, before: $before, beforeTurnId: $beforeTurnId) { frames earlier }
+    }`;
+    const root = { kind: 'agent_org', runId: 'org-123' };
+    const window = await graphql({ schema, source, variableValues: { agentRunId: 'agent-456', root } });
+    expect(window.errors).toBeUndefined();
+    expect(window.data).toEqual({ agentRunHistoryPage: { frames: [], earlier: 'cursor-2' } });
+    expect(memberViews.getHistory).toHaveBeenLastCalledWith('org-123', 'agent-456', null);
+    const page = await graphql({ schema, source, variableValues: { agentRunId: 'agent-456', root, before: 'cursor-1', beforeTurnId: 'turn-9' } });
+    expect(page.errors).toBeUndefined();
+    expect(memberViews.getHistory).toHaveBeenLastCalledWith('org-123', 'agent-456', { before: 'cursor-1', beforeTurnId: 'turn-9' });
+    // A page names its cursor and the view's first shown turn together (DEC-015).
+    const half = await graphql({ schema, source, variableValues: { agentRunId: 'agent-456', root, before: 'cursor-1' } });
+    expect(half.errors?.[0]?.message).toContain('together');
   });
 
   it('binds the Org member file-change list to its org run, member address and agent run', async () => {

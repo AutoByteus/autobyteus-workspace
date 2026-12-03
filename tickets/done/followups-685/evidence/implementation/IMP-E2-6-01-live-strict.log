@@ -1,0 +1,16 @@
+# IMP-E2-6-01 AUTOBYTEUS_LIVE_STRICT reaches the server's live suites (autobyteus-685 E2-6, SR-016); a synthetic test vault without provider.anthropic.api-key
+## red: the setup before E2-6, RUN_CLAUDE_E2E=1 AUTOBYTEUS_LIVE_STRICT=1 AUTOBYTEUS_TEST_VAULT=<synthetic vault>, the SDK client suite
+1       Tests  5 skipped (5)
+5 [live provider skip] missing capability provider.anthropic.api-key (test vault <synthetic vault>); add it with pnpm test-vault setup
+
+## green: with E2-6, the same command (strict mode, the key-less vault)
+1       Tests  5 failed (5)
+1 Error: LIVE_PROVIDER_UNAVAILABLE: missing capability provider.anthropic.api-key (test vault <synthetic vault>); add it with pnpm test-vault setup
+1 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+## without strict mode (the same vault): skipped with the reason
+1       Tests  5 skipped (5)
+5 [live provider skip] missing capability provider.anthropic.api-key (test vault <synthetic vault>); add it with pnpm test-vault setup
+## the allowlist spec
+✓ tests/unit/test-setup/test-environment-isolation.test.ts > test environment allowlist > lets strict live mode through 1ms
+✓ tests/unit/test-setup/test-environment-isolation.test.ts > test environment allowlist > keeps the app's settings, the vault selector and credentials out 0ms
+Tests  2 passed (2)

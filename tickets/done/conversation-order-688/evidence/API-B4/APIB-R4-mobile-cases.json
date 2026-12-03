@@ -1,0 +1,601 @@
+{
+ "MSP-13": {
+  "result": "Pass",
+  "seconds": 12.6,
+  "reads": [
+   {
+    "sentAt": 1796227391854,
+    "at": 1796227391858,
+    "label": "phone-unknown-credential",
+    "case": "MSP-13",
+    "op": "ListWorkspaceRunHistory",
+    "window": null,
+    "runIds": null,
+    "status": 401,
+    "bytes": 123
+   }
+  ],
+  "onPairing": 1,
+  "sessionLeft": null,
+  "revokedAll": 200,
+  "openPhoneAfterCheck": {
+   "pairing": 1,
+   "sessionLeft": null
+  },
+  "revokedShows": {
+   "pairing": true,
+   "list": "other",
+   "bar": null,
+   "sessionLeft": null
+  },
+  "revokedReads": [
+   "PhoneCredentialCheck 403",
+   "ListWorkspaceRunHistory 403",
+   "ListCollaborationRootHistory 403",
+   "GetAllWorkspaces 403",
+   "GetAgentDefinitions 403",
+   "GetAgentTeamDefinitions 403",
+   "GetAgentOrgDefinitions 403"
+  ],
+  "credentialChecks": [
+   "phone-unknown-credential 401",
+   "phone 403",
+   "phone-revoked 403"
+  ]
+ },
+ "MSP-21": {
+  "result": "Pass",
+  "seconds": 78.5,
+  "outageMs": 45000,
+  "shownAfterPathPassesMs": {
+   "agent": 16074,
+   "org": 16227,
+   "team": 16227
+  },
+  "nextMarkerDelayMs": {
+   "team": 142,
+   "agent": 150,
+   "org": 4
+  },
+  "agentMarkersWhileReconnecting": 15,
+  "missingOnAgentPhone": [],
+  "collaboration": {
+   "phone-team": [],
+   "phone-agent": [
+    {
+     "route": "/ws/agent-collaboration/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "reopenedAfterPassMs": 16105,
+     "attemptsDuringOutage": 4
+    }
+   ],
+   "phone-org": []
+  },
+  "sockets": {
+   "phone-team": [
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 9016,
+     "closedAt": 9016
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 10973,
+     "closedAt": 10973
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 10999,
+     "closedAt": 10999
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 11019,
+     "closedAt": 11019
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 14976,
+     "closedAt": 14976
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 15002,
+     "closedAt": 15003
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 15023,
+     "closedAt": 15023
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 22979,
+     "closedAt": 22980
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 23006,
+     "closedAt": 23006
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 23026,
+     "closedAt": 23027
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 38982,
+     "closedAt": 38982
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 39014,
+     "closedAt": 39014
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 39032,
+     "closedAt": 39033
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 68988,
+     "closedAt": null
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 69017,
+     "closedAt": null
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 69035,
+     "closedAt": null
+    }
+   ],
+   "phone-agent": [
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 8969,
+     "closedAt": 8969
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 9016,
+     "closedAt": 9016
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 10972,
+     "closedAt": 10973
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 10999,
+     "closedAt": 10999
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 11018,
+     "closedAt": 11019
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 14975,
+     "closedAt": 14975
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 15003,
+     "closedAt": 15003
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 15023,
+     "closedAt": 15023
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 22978,
+     "closedAt": 22978
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 23026,
+     "closedAt": 23026
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 38982,
+     "closedAt": 38982
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 39015,
+     "closedAt": 39015
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 39033,
+     "closedAt": 39033
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 68985,
+     "closedAt": null
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 69017,
+     "closedAt": null
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 69036,
+     "closedAt": null
+    }
+   ],
+   "phone-org": [
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 8996,
+     "closedAt": 8996
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 9016,
+     "closedAt": 9016
+    },
+    {
+     "url": "/ws/agent/live_planner_5884ca2519c14167ac889a029c8dec18",
+     "openedAt": 9027,
+     "closedAt": 9027
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 10973,
+     "closedAt": 10973
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 10999,
+     "closedAt": 10999
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 11019,
+     "closedAt": 11020
+    },
+    {
+     "url": "/ws/agent/live_planner_5884ca2519c14167ac889a029c8dec18",
+     "openedAt": 11030,
+     "closedAt": 11030
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 14975,
+     "closedAt": 14975
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 15002,
+     "closedAt": 15002
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 15023,
+     "closedAt": 15023
+    },
+    {
+     "url": "/ws/agent/live_planner_5884ca2519c14167ac889a029c8dec18",
+     "openedAt": 15034,
+     "closedAt": 15034
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 22978,
+     "closedAt": 22978
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 23006,
+     "closedAt": 23006
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 23025,
+     "closedAt": 23025
+    },
+    {
+     "url": "/ws/agent/live_planner_5884ca2519c14167ac889a029c8dec18",
+     "openedAt": 23036,
+     "closedAt": 23036
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 38981,
+     "closedAt": 38981
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 39014,
+     "closedAt": 39014
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 39031,
+     "closedAt": 39031
+    },
+    {
+     "url": "/ws/agent/live_planner_5884ca2519c14167ac889a029c8dec18",
+     "openedAt": 39040,
+     "closedAt": 39040
+    },
+    {
+     "url": "/ws/agent-org/live_org_f72f77c738294fc99ca497fc16c2664f",
+     "openedAt": 68984,
+     "closedAt": null
+    },
+    {
+     "url": "/ws/agent/live_agent_4a7ee330c5b94e9c94e0f9aa601f505c",
+     "openedAt": 68998,
+     "closedAt": null
+    },
+    {
+     "url": "/ws/agent/live_planner_5884ca2519c14167ac889a029c8dec18",
+     "openedAt": 69013,
+     "closedAt": null
+    },
+    {
+     "url": "/ws/agent/live_lead_5cddff2d020b4261a8a0c25b77ccb85b",
+     "openedAt": 69024,
+     "closedAt": null
+    },
+    {
+     "url": "/ws/agent-team/live_team_fb761f5d756245c29c4d92ef5239bb6b",
+     "openedAt": 69036,
+     "closedAt": null
+    }
+   ]
+  }
+ },
+ "MSP-22": {
+  "result": "Pass",
+  "seconds": 70.5,
+  "glance": {
+   "hiddenMs": 5000,
+   "newStreams": {
+    "phone-team": 0,
+    "phone-agent": 0
+   },
+   "nextMarkerDelayMs": {
+    "team": 142,
+    "agent": 149
+   }
+  },
+  "hiddenDeadPath": {
+   "hiddenMs": 35000,
+   "webSocketsBlackholed": 21,
+   "shownWhileHidden": {
+    "team": false,
+    "agent": false
+   },
+   "streamsOpenedWhileHidden": {
+    "phone-team": 0,
+    "phone-agent": 0
+   },
+   "shownAfterVisibleMs": {
+    "team": 160,
+    "agent": 160
+   },
+   "nextMarkerDelayMs": {
+    "team": 143,
+    "agent": 150
+   }
+  },
+  "hiddenUnreachable": {
+   "hiddenMs": 20000,
+   "attemptsWhileHidden": {
+    "phone-team": [],
+    "phone-agent": []
+   },
+   "attemptsWithin2sOfVisible": {
+    "phone-team": [
+     {
+      "socket": "/ws/agent/<member>",
+      "at": 2
+     },
+     {
+      "socket": "/ws/agent-team/\u2026",
+      "at": 2
+     }
+    ],
+    "phone-agent": [
+     {
+      "socket": "/ws/agent/\u2026",
+      "at": 6
+     }
+    ]
+   },
+   "shownAfterPathPassesMs": {
+    "team": 3093,
+    "agent": 3093
+   }
+  }
+ },
+ "MSP-23": {
+  "result": "Pass",
+  "seconds": 35.8,
+  "message": {
+   "team": "LONG-T-1 HOLD_MS:30000",
+   "agent": "LONG-A-1 HOLD_MS:30000"
+  },
+  "sendingView": {
+   "team": {
+    "copies": 1,
+    "toolCallAfterMessage": true,
+    "tail": [
+     "You",
+     "You",
+     "LONG-T-1 HOLD_MS:30000",
+     "L",
+     "lead",
+     "lead",
+     "run_command",
+     "\u00b7 sleep",
+     "Context Files (0)",
+     "(drag, paste, or upload)"
+    ]
+   },
+   "agent": {
+    "copies": 1,
+    "toolCallAfterMessage": true,
+    "tail": [
+     "You",
+     "You",
+     "LONG-A-1 HOLD_MS:30000",
+     "LA",
+     "Live Agent",
+     "Live Agent",
+     "run_command",
+     "\u00b7 sleep",
+     "Context Files (0)",
+     "(drag, paste, or upload)"
+    ]
+   }
+  },
+  "duringTurn": {
+   "team": {
+    "copies": 1,
+    "toolCallAfterMessage": true,
+    "tail": [
+     "You",
+     "You",
+     "LONG-T-1 HOLD_MS:30000",
+     "L",
+     "lead",
+     "lead",
+     "run_command",
+     "\u00b7 sleep",
+     "Context Files (0)",
+     "(drag, paste, or upload)"
+    ]
+   },
+   "agent": {
+    "copies": 1,
+    "toolCallAfterMessage": true,
+    "tail": [
+     "You",
+     "You",
+     "LONG-A-1 HOLD_MS:30000",
+     "LA",
+     "Live Agent",
+     "Live Agent",
+     "run_command",
+     "\u00b7 sleep",
+     "Context Files (0)",
+     "(drag, paste, or upload)"
+    ]
+   }
+  },
+  "duringTurnElapsedMs": 8538,
+  "secondPhoneOpenRetriesFU004": {
+   "team": 0,
+   "agent": 0
+  },
+  "afterTurn": {
+   "team": {
+    "copies": 1,
+    "toolCallAfterMessage": true,
+    "tail": [
+     "You",
+     "LONG-T-1 HOLD_MS:30000",
+     "L",
+     "lead",
+     "lead",
+     "run_command",
+     "\u00b7 sleep",
+     "REPLY:LONG-T-1 HOLD_MS:30000",
+     "Context Files (0)",
+     "(drag, paste, or upload)"
+    ]
+   },
+   "agent": {
+    "copies": 1,
+    "toolCallAfterMessage": true,
+    "tail": [
+     "You",
+     "LONG-A-1 HOLD_MS:30000",
+     "LA",
+     "Live Agent",
+     "Live Agent",
+     "run_command",
+     "\u00b7 sleep",
+     "REPLY:LONG-A-1 HOLD_MS:30000",
+     "Context Files (0)",
+     "(drag, paste, or upload)"
+    ]
+   }
+  },
+  "sendingAfter": {
+   "team": {
+    "copies": 1,
+    "toolCallAfterMessage": true,
+    "tail": [
+     "You",
+     "LONG-T-1 HOLD_MS:30000",
+     "L",
+     "lead",
+     "lead",
+     "run_command",
+     "\u00b7 sleep",
+     "REPLY:LONG-T-1 HOLD_MS:30000",
+     "Context Files (0)",
+     "(drag, paste, or upload)"
+    ]
+   },
+   "agent": {
+    "copies": 1,
+    "toolCallAfterMessage": true,
+    "tail": [
+     "You",
+     "LONG-A-1 HOLD_MS:30000",
+     "LA",
+     "Live Agent",
+     "Live Agent",
+     "run_command",
+     "\u00b7 sleep",
+     "REPLY:LONG-A-1 HOLD_MS:30000",
+     "Context Files (0)",
+     "(drag, paste, or upload)"
+    ]
+   }
+  },
+  "stored": {
+   "team": [
+    {
+     "content": "LONG-T-1 HOLD_MS:30000",
+     "hasMessageId": true,
+     "hasDedupeKey": true
+    }
+   ],
+   "agent": [
+    {
+     "content": "LONG-A-1 HOLD_MS:30000",
+     "hasMessageId": true,
+     "hasDedupeKey": true
+    }
+   ]
+  },
+  "rawTraceFiles": 3
+ },
+ "MSP-32": {
+  "result": "Pass",
+  "seconds": 0,
+  "since": "2026-12-02T16:03:20.054Z",
+  "until": "2026-12-02T16:06:38.256Z",
+  "refused": [],
+  "refusedSockets": [],
+  "socketsOpened": 0
+ }
+}

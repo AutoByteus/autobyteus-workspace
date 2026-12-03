@@ -12,6 +12,7 @@ import { callTool, calledResults, stringsOf, toolResult, type Rec } from "../hel
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * org-teams-follow-definition (Task autobyteus-29) through the built server (`dist/app.js`) in its own process on a
  * test-owned data root: a user's own agents, Team and Org saved through the app's GraphQL definition editor, an Org run of
@@ -90,9 +91,9 @@ suite("An Org is a container whose units follow their definitions (built server,
       : [{ address: String(member.address), agentRunId: String(member.agentRunId) }]);
   };
   const agentAt = async (address: string) => (await orgMembers()).find((member) => member.address === address)!.agentRunId;
-  const conversationOf = async (address: string, agentRunId: string) => (await graphql(
-    `query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-    { id: orgRunId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation;
+  const conversationOf = async (address: string, agentRunId: string) => historyEntriesOfFrames((await graphql(
+    `query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+    { id: orgRunId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation ?? []);
   const send = (agentRunId: string, content: string) => socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { root_subject_kind: "agent_org",
     root_run_id: orgRunId, target_agent_run_id: agentRunId, command_id: randomUUID(), message_id: randomUUID(), dedupe_key: randomUUID(), content,
     context_file_paths: [], image_urls: [] } }));
@@ -131,7 +132,7 @@ suite("An Org is a container whose units follow their definitions (built server,
     await fsp.writeFile(path.join(root, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     await fsp.access(path.join(serverDir, "dist", "app.js"));
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? "", HOME: path.join(root, "home"), TMPDIR: process.env.TMPDIR ?? os.tmpdir(),
-      USER: process.env.USER ?? "tester", DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, ANTIGRAVITY_CLI_COMMAND: cli,
+      USER: process.env.USER ?? "tester", ANTIGRAVITY_CLI_COMMAND: cli,
       AGY_FAKE_CASE: "linked_skills", LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
     child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
@@ -253,7 +254,7 @@ suite("An Org is a container whose units follow their definitions (built server,
     await new Promise<void>((resolve, reject) => { stream.once("open", () => resolve()); stream.once("error", reject); });
     try {
       await until(() => copyFrames.some((frame) => frame.type === "CONNECTED"), "the copy's stream", 30_000);
-      const copyConversation = async () => (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: copy })).getRunProjection?.conversation;
+      const copyConversation = async () => historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: copy })).getRunProjection?.conversation ?? []);
       const before = calledResults(await copyConversation()).length;
       sendE2eSendMessageCommand(stream, { agent_run_id: copy, content: callTool("send_message_to", { recipient_address: "/team/writer", content: "From the copy." }) });
       let results: string[] = [];

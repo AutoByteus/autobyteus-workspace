@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -24,6 +25,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { readRunTree } from "../helpers/run-tree-delegated.js";
 import { faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // The startup migration `20261018_append_only_message_logs_v1` through the BUILT Studio server (`dist/app.js`, the server the
 // desktop app embeds) on a faithful upgrade, with the real migration runner, its SQLite ledger and the production registry order.
 // The ledger is made by a first start of this build on an empty folder (every migration records itself); then the rows of the
@@ -69,8 +71,7 @@ const until = async (check: () => Promise<boolean> | boolean, label: string, tim
 const studio = async (root: string) => {
   await fs.access(path.resolve("dist/app.js"));
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`,
-    ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills" });
+  Object.assign(env, { HOME: path.join(root, "home"),     ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills" });
   const child = spawn(process.execPath, [path.resolve("dist/app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"], { env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
   children.push(child);
   const index = logs.push("") - 1;
@@ -147,7 +148,7 @@ const faithfulRoot = async () => {
   await fs.mkdir(path.join(root, "home")); await fs.mkdir(path.join(root, "workspace", "refs"), { recursive: true });
   await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
   await faithfulUpgradeLedger({
-    databaseFile: path.join(root, "db", "production.db"),
+    databaseFile: serverDatabasePath(root, "test"),
     firstStart: async () => {
       const fresh = await studio(root);
       const ids = ((await fresh.gql("{getAppDataMigrations{migrationId status}}")).getAppDataMigrations as Json[]).map((m) => String(m.migrationId));
@@ -394,10 +395,10 @@ describe("append-only message logs: the built server converts a faithful release
       const ready = (frames: Frame[]) => frames.some((frame) => frame.type === (kind === "agent" ? "CONNECTED" : kind === "team" ? "TEAM_EXECUTION_VIEW_SNAPSHOT" : "ROOT_EXECUTION_VIEW_SNAPSHOT"));
       const stream = await connect(server, route, rootId, ready);
       const conversation = async (agentRunId: string, address: string) => {
-        if (kind === "agent") return (await server.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: agentRunId })).getRunProjection?.conversation;
-        if (kind === "team") return (await server.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`, { id: rootId, a: agentRunId })).getTeamMemberRunProjection?.conversation;
-        return (await server.gql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-          { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation;
+        if (kind === "agent") return historyEntriesOfFrames((await server.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: agentRunId })).getRunProjection?.conversation ?? []);
+        if (kind === "team") return historyEntriesOfFrames((await server.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`, { id: rootId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
+        return historyEntriesOfFrames((await server.gql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+          { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation ?? []);
       };
       const call = async (agentRunId: string, address: string, content: string): Promise<Json> => {
         const before = calledResults(await conversation(agentRunId, address)).length;
@@ -485,7 +486,7 @@ describe("append-only message logs: the built server converts a faithful release
       await put(path.join(dir, `${baseName}.json`), envelope);
     }
     expect(Object.keys(await messageLogFiles(memory)).filter((file) => file.endsWith(".jsonl")), "only released JSON logs remain").toEqual([]);
-    const db = new DatabaseSync(path.join(root, "db", "production.db"));
+    const db = new DatabaseSync(serverDatabasePath(root, "test"));
     // Registered after this conversion, so an install before it never ran them either: the Org units conversion and its follow-ups.
     for (const id of [OURS, AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id)]) {
       db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);

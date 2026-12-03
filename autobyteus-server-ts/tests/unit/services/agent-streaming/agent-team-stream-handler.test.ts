@@ -134,6 +134,38 @@ describe("AgentTeamStreamHandler current root stream", () => {
     expect((after[0]!.payload.execution_tree as { root_team: { members: Array<Record<string, unknown>> } }).root_team.members[0]).not.toHaveProperty("leaving");
   });
 
+  it("F-API-10: a membership change followed at once by a member's status keeps the view's sequence contiguous", async () => {
+    const harness = createHarness();
+    // The live view reads the run's own stream at its real base, as a root does.
+    harness.root.openViewSnapshotConnection.mockImplementation(async (atBase: () => unknown, read: (own: unknown, rows: unknown) => unknown) =>
+      harness.stream.openSnapshotConnection(async () => read({ tree, messages, inputStates: [], statuses: [] }, atBase())) as never);
+    const sessionId = await harness.handler.connect(harness.connection, "team-run-root");
+    sessions.push({ handler: harness.handler, id: sessionId! });
+    const execution = createTeamAgentExecutionBinding({ root: createTeamRootExecutionIdentity("team-run-root"),
+      memberAddress: assertAgentTeamAddress("/qa/automation/tester"), agentRunId: "nested-task-agent-run-001" });
+    const status = (value: "running" | "idle") => ({ eventSourceType: TeamRunEventSourceType.AGENT, execution, payload: { eventType: "AGENT_STATUS",
+      statusHint: value, details: createTeamAgentStatusDetails({ status: value, backgroundTasksRunning: 0, trigger: value === "running" ? "turn_started" : "turn_completed" }) } });
+    harness.stream.publish(status("running") as never);
+    harness.stream.publish({ eventSourceType: TeamRunEventSourceType.MEMBERSHIP } as never);
+    harness.stream.publish(status("idle") as never);
+    await vi.waitFor(() => expect(harness.root.openViewSnapshotConnection).toHaveBeenCalledTimes(2));
+    harness.stream.publish(status("running") as never);
+    for (let k = 0; k < 10; k += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+    // Each snapshot's base, then each numbered frame: every frame is the next number after what the page holds.
+    let held: number | null = null;
+    const gaps: string[] = [];
+    for (const message of sent(harness.connection)) {
+      const payload = message.payload as { base_change_sequence?: number; change_sequence?: number };
+      if (message.type === "TEAM_EXECUTION_VIEW_SNAPSHOT") { held = payload.base_change_sequence!; continue; }
+      if (typeof payload.change_sequence !== "number" || held === null) continue;
+      if (payload.change_sequence > held + 1) gaps.push(`${held} then ${payload.change_sequence}`);
+      held = Math.max(held, payload.change_sequence);
+    }
+    expect(gaps).toEqual([]);
+    expect(held).toBe(3);
+    expect(sent(harness.connection).filter((message) => message.type === "TEAM_EXECUTION_VIEW_SNAPSHOT")).toHaveLength(2);
+  });
+
   it("connects with one atomic snapshot (tree, statuses) before lifecycle changes", async () => {
     const harness = createHarness();
     const sessionId = await harness.handler.connect(harness.connection, "team-run-root");
@@ -161,7 +193,7 @@ describe("AgentTeamStreamHandler current root stream", () => {
     expect(output[1]!.payload).not.toHaveProperty("messages");
   });
 
-  it("streams strict live status N and the following Agent event N+1 after the snapshot barrier", async () => {
+  it("streams strict live status N and the member's following status N+1 after the snapshot barrier", async () => {
     const harness = createHarness();
     const sessionId = await harness.handler.connect(harness.connection, "team-run-root");
     sessions.push({ handler: harness.handler, id: sessionId! });
@@ -187,7 +219,11 @@ describe("AgentTeamStreamHandler current root stream", () => {
       event: {
         eventSourceType: TeamRunEventSourceType.AGENT,
         execution,
-        payload: { eventType: "TURN_STARTED", statusHint: "running", details: { turnId: "turn-1" } },
+        payload: {
+          eventType: "AGENT_STATUS",
+          statusHint: "idle",
+          details: createTeamAgentStatusDetails({ status: "idle", backgroundTasksRunning: 0, trigger: "turn_completed" }),
+        },
       },
     });
     // Every frame after the base is sent in order, through the view's ordered sends (SR-062).
@@ -208,12 +244,8 @@ describe("AgentTeamStreamHandler current root stream", () => {
         },
       },
       {
-        type: "TURN_STARTED",
-        payload: {
-          change_sequence: 33,
-          agent_run_id: "nested-task-agent-run-001",
-          turn_id: "turn-1",
-        },
+        type: "AGENT_STATUS",
+        payload: expect.objectContaining({ change_sequence: 33, agent_run_id: "nested-task-agent-run-001", status: "idle" }),
       },
     ]);
   });

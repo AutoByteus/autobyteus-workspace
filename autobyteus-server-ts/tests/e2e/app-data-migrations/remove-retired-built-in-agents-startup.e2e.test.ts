@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -10,6 +11,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { SERVER_OWN_PATHS, faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // autobyteus-491: the retired built-in agents through the actual built Studio startup (`dist/app.js`): the registered
 // startup migration `20261118_remove_retired_built_in_agents`, the repository migration runner, the agent catalog and
 // GraphQL (AC-003, AC-004, AC-005). The data root is small and synthesized in the released shapes, never the user's
@@ -60,8 +62,7 @@ const exists = (target: string) => fs.lstat(target).then(() => true, () => false
 const environment = (): NodeJS.ProcessEnv => {
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"]
     .flatMap(key => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  return Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`,
-    AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
+  return Object.assign(env, { HOME: path.join(root, "home"),     AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
 };
 
 const setupRoot = async () => {
@@ -77,7 +78,7 @@ const setupRoot = async () => {
  */
 const writeRetiredBuiltInsRoot = async () => {
   await faithfulUpgradeLedger({
-    databaseFile: path.join(root, "db", "production.db"),
+    databaseFile: serverDatabasePath(root, "test"),
     firstStart: async () => {
       const fresh = await studio();
       const ids = (await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);
@@ -205,8 +206,8 @@ describe("Removal of the retired built-in agents on startup (built Studio)", () 
       let called = "";
       let conversationText = "";
       await until(async () => {
-        const conversation = (await server.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: created.runId }))
-          .getRunProjection?.conversation;
+        const conversation = historyEntriesOfFrames((await server.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: created.runId }))
+          .getRunProjection?.conversation ?? []);
         conversationText = JSON.stringify(conversation ?? []);
         called = conversationText.match(/CALLED:(.*?)(?<!\\)"/)?.[1] ?? "";
         return called.length > 0;

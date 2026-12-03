@@ -1,0 +1,24 @@
+# IMP-B3a-01 test vault status (IDs only, never values), 2026-12-03 20:35 CET
+(node:62055) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TEST_VAULT ~/.autobyteus-test/vault
+STATE READY
+CONFIGURED provider.anthropic.api-key
+CONFIGURED provider.deepseek.api-key
+CONFIGURED provider.glm.api-key
+CONFIGURED provider.google.ai-studio.api-key
+CONFIGURED provider.google.vertex-express.api-key
+CONFIGURED provider.grok.api-key
+CONFIGURED provider.kimi.api-key
+CONFIGURED provider.openai.api-key
+CONFIGURED search.serpapi.api-key
+CONFIGURED test.github.token
+MISSING provider.anthropic.login-token
+MISSING provider.lmstudio.api-key
+MISSING provider.minimax.api-key
+MISSING provider.mistral.api-key
+MISSING provider.qwen.api-key
+MISSING search.serper.api-key
+MISSING search.vertex-ai.api-key
+SELECTED AUTOBYTEUS_TEST_VAULT is set
+# exit 0

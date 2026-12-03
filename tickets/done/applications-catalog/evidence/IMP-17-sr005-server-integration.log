@@ -1,0 +1,35 @@
+Check: IMP-17 whole server integration suite after SR-005 (supersedes IMP-04)
+Command: pnpm -C autobyteus-server-ts test:integration:prepare; env -i … pnpm -C autobyteus-server-ts test:integration (twice); then vitest run tests/integration/api/team-communication-api.integration.test.ts three times
+Commit: d475aff472 (server built from 406726eca5)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: run 1: one suite failed on `Hook timed out in 10000ms` in `beforeAll` of team-communication-api.integration.test.ts (the app boot under whole-suite load; the same kind as the 10 s hook timeout of IMP-04 and the e2e hook timeouts of FU-005); the file passes alone three times and in run 2. Run 2: 96 files, 549 tests, no failure.
+------------------------------------------------------------------------
+== run 1 (whole suite)
+ FAIL  tests/integration/api/team-communication-api.integration.test.ts > Team communication API integration
+Error: Hook timed out in 10000ms.
+ FAIL  tests/integration/api/team-communication-api.integration.test.ts > Team communication API integration
+ Test Files  1 failed | 95 passed | 21 skipped (117)
+      Tests  546 passed | 76 skipped (622)
+   Duration  389.90s (transform 21.82s, setup 4.62s, import 232.31s, tests 124.71s, environment 8ms)
+exit=1
+
+== tests/integration/api/team-communication-api.integration.test.ts alone, three times, on the same commit
+== run 1
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  12.52s (transform 7.86s, setup 91ms, import 6.90s, tests 4.73s, environment 0ms)
+== run 2
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  12.46s (transform 7.73s, setup 103ms, import 6.70s, tests 4.84s, environment 0ms)
+== run 3
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  12.36s (transform 7.86s, setup 115ms, import 7.05s, tests 4.48s, environment 0ms)
+
+== run 2 (whole suite)
+ Test Files  96 passed | 21 skipped (117)
+      Tests  549 passed | 73 skipped (622)
+   Duration  351.12s (transform 18.53s, setup 4.38s, import 207.79s, tests 115.57s, environment 7ms)
+exit=0

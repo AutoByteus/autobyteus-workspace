@@ -64,6 +64,7 @@ export class TeamViewSession {
   private mode: Readonly<{ kind: "live"; root: RootTeamRun } | { kind: "stored" }> | null = null;
   private leaveMode: (() => void) | null = null;
   private readonly stopFollowing: () => void;
+  private readonly stopObserving: () => void;
   private readonly identity: RootExecutionIdentity;
   private order: Promise<void> = Promise.resolve();
   private closed = false;
@@ -77,6 +78,12 @@ export class TeamViewSession {
   ) {
     this.identity = createTeamRootExecutionIdentity(teamRunId);
     this.stopFollowing = sources.registrations.onRegistrationChanged(this.identity, () => this.switchMode());
+    // DS-007 a: the team's members changed: a new live snapshot, in this session's order. The event has no frame, so the
+    // view does not number it (autobyteus-688 F-API-10): the session observes it.
+    this.stopObserving = sources.streams.streamOf<TeamViewEvent>(this.identity).observe((event) => {
+      if ((event as TeamRunEvent).eventSourceType !== TeamRunEventSourceType.MEMBERSHIP || this.closed || this.mode?.kind !== "live") return;
+      void this.run(() => this.reenterLive()).catch((error: unknown) => console.error(`A run view could not show its team's change: ${String(error)}`));
+    });
   }
 
   private switchMode(): void {
@@ -110,6 +117,7 @@ export class TeamViewSession {
     if (this.closed) return;
     this.closed = true;
     this.stopFollowing();
+    this.stopObserving();
     this.leaveMode?.();
     this.leaveMode = null;
   }
@@ -188,11 +196,6 @@ export class TeamViewSession {
       if (!open) return;
       try {
         const event = sequenced.event;
-        if ((event as TeamRunEvent).eventSourceType === TeamRunEventSourceType.MEMBERSHIP) {
-          // DS-007 a: the team's members changed: a new live snapshot, in this session's order.
-          if (open && isActive) void this.run(() => this.reenterLive()).catch((error: unknown) => console.error(`A run view could not show its team's change: ${String(error)}`));
-          return;
-        }
         if (isRunTreeChangedEvent(event as { kind?: unknown })) {
           const change = await tree.next();
           if (open) this.sink.send(parseTeamStreamServerMessage({ type: "RUN_TREE_CHANGED", payload: { change_sequence: sequenced.changeSequence, ...change } }));

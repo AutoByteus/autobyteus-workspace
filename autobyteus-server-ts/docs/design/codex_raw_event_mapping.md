@@ -254,7 +254,7 @@ Here, minimal means canonical name plus result/error with no repeated arguments.
 
 A Codex run's history is read like every runtime's: from the local
 application-owned replay trace, which the live event normalization above writes.
-Normal `getRunProjection` and `getTeamMemberRunProjection` responses are hydrated
+Its history frames (the agent stream snapshot, `agentRunHistoryPage`) are read
 from it, and no code reads Codex `thread/read` for display or diagnostics (the
 `thread/read` reader, its item normalizer and `CodexRunViewProjectionProvider` were
 removed in autobyteus-609, because nothing but their own tests called them). If a

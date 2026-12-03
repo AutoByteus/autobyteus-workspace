@@ -20,8 +20,7 @@ import { handleTeamInterruptGenerationCommand } from "./team-interrupt-generatio
 import { handleTeamToolApprovalCommand } from "./team-tool-approval-command-handler.js";
 import { NOTHING_TO_INTERRUPT } from "./user-interrupt-outcome.js";
 import { AgentStreamWebSocketEgress, type AgentStreamServerMessageSink } from "./websocket-egress/agent-stream-websocket-egress.js";
-import { createSequencedStreamEgressControlComposition } from "./websocket-egress/agent-stream-egress-control-composition.js";
-import { teamStreamSequencedShape } from "./websocket-egress/team-stream-sequenced-shape.js";
+import { createRootViewStreamEgressControlComposition } from "./websocket-egress/agent-stream-egress-control-composition.js";
 import { composeCollaboratorMentionNote } from "@autobyteus/agent-presentation-contracts";
 import { toCollaboratorMentions } from "../../agent-collaboration/collaborators/collaborator-admission.js";
 import { TeamRunNotFoundError, TeamRunNotRestorableError, TeamViewSession, type TeamViewSources } from "./team-view-session.js";
@@ -96,7 +95,7 @@ export class AgentTeamStreamHandler {
     const egress = new AgentStreamWebSocketEgress<TeamStreamServerMessage>({
       sendRaw: (payload) => connection.send(payload),
       serialize: (message) => serializeTeamStreamServerMessage(parseTeamStreamServerMessage(message)),
-      createControls: (options) => createSequencedStreamEgressControlComposition(teamStreamSequencedShape, options),
+      createControls: (options) => createRootViewStreamEgressControlComposition(options),
       onSendError: (error) => console.error(`Team WebSocket egress failed: session=${sessionId}, run=${teamRunId}: ${String(error)}`),
     });
     const view = new TeamViewSession(teamRunId, egress, { ...this.sources, activeTeamRun: (id) => this.teamRunService.getActiveTeamRun(id),

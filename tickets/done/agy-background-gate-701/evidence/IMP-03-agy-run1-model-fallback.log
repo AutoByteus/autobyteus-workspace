@@ -1,0 +1,325 @@
+# IMP-03-agy-run1-model-fallback
+# Command: env -i <allowlist> RUN_AGY_BACKGROUND_E2E=1 RUN_CLAUDE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts --no-watch
+# Tree: working tree of codex/agy-background-gate-701 before 1c4038b0e0 (AGY default model gemini-3.8-flash-high)
+# Environment: macOS (Darwin 25.5.0), node 22.21.1, agy 1.5.22; env -i allowlist PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT; Claude in api-key mode on the test vault, throwaway CLAUDE_CONFIG_DIR; AGY on the host login
+# Date: 2026-12-02
+# Note: Red, environment: agy 1.5.22 no longer offers gemini-3.8-flash-high; the copy fell back to the delegator's Claude launch and the helper's runtime check stopped the gate (FU-002). Started at a load of 51.41, above the 40 limit (the reading 1 minute before was 39.47); the runner has refused a start above 40 since
+# uptime before: 17:35  up 1 day, 0 sec, 10 users, load averages: 51.41 50.40 50.94
+# uptime after: 17:36  up 1 day, 0 sec, 10 users, load averages: 41.97 48.29 50.17
+# ---- vitest output (ANSI stripped) ----
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:78016) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/.env
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+[2026-12-02T16:36:10.715Z] [INFO] [secret-management.vault] Secret vault: test vault /Users/normy/.autobyteus-test/vault (read-only)
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+[2026-12-02T16:36:10.766Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Node access: local control socket not opened. The node's local control socket path is 116 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Private network: caller socket not opened. The private network's caller socket path is 113 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Creating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Agent Definition created successfully with ID: delegated-worker-ff741108
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Agent Definition created successfully with ID: delegator-ff741108
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/workspace-cq07Jv
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/workspace-cq07Jv.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Created and registered workspace ID: agent_ws_7fafc5f3c2727ff5fb3733eb8f77f6f3accbb83811e69bb817ab3631d9b4cc60
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/workspace-cq07Jv
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/workspace-cq07Jv.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Reusing registered workspace ID: agent_ws_7fafc5f3c2727ff5fb3733eb8f77f6f3accbb83811e69bb817ab3631d9b4cc60
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/memory/agents/delegator_ff741108_01b8eb24a0e4469d99dfdb29a9f5b40c/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Agent websocket attached for run delegator_ff741108_01b8eb24a0e4469d99dfdb29a9f5b40c
+Created agent session 1ab22d4e-f0be-457a-a7c4-3d7912a91be0 for run delegator_ff741108_01b8eb24a0e4469d99dfdb29a9f5b40c
+Agent WebSocket connected: session=1ab22d4e-f0be-457a-a7c4-3d7912a91be0, run=delegator_ff741108_01b8eb24a0e4469d99dfdb29a9f5b40c
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/memory/agents/delegator_ff741108_01b8eb24a0e4469d99dfdb29a9f5b40c/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/workspace-cq07Jv
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/workspace-cq07Jv.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Reusing registered workspace ID: agent_ws_7fafc5f3c2727ff5fb3733eb8f77f6f3accbb83811e69bb817ab3631d9b4cc60
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Closed agent session 1ab22d4e-f0be-457a-a7c4-3d7912a91be0
+Agent WebSocket disconnected: 1ab22d4e-f0be-457a-a7c4-3d7912a91be0
+
+ ❯ tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts (1 test | 1 failed) 8239ms
+     × AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits 6775ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Error: the copy runs on claude_agent_sdk, not antigravity_cli: {"agentRunId":"delegated_worker_ff741108_9e0e6144f2484e71835b5e7ec3572a73","address":"/delegated_worker_ff741108","name":"delegated worker ff741108","kind":"agent","startedAt":"listed","delegatorAgentRunId":"delegator_ff741108_01b8eb24a0e4469d99dfdb29a9f5b40c","launch":{"runtimeKind":"claude_agent_sdk","llmModelIdentifier":"haiku","llmConfig":null,"autoExecuteTools":true,"workspaceRootPath":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-XXbw2x/workspace-cq07Jv","source":{"origin":"inherited","fallbacks":[{"layer":"agent_default","runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-high","reason":"model_unavailable","detail":"'gemini-3.8-flash-high' is no longer offered by Antigravity CLI."}]},"ownSource":true},"members":[],"taskExecutions":[]}
+ ❯ startDelegatedCopy tests/e2e/helpers/delegated-copy-live-gate.ts:144:11
+    142|   const copyRuntimeKind = row.launch?.runtimeKind ?? null;
+    143|   if (copyRuntimeKind !== input.worker.runtimeKind) {
+    144|     throw new Error(`the copy runs on ${String(copyRuntimeKind)}, not …
+       |           ^
+    145|   }
+    146|   runIds.push(copyRunId);
+ ❯ tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts:95:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  17:35:59
+   Duration  19.94s (transform 7.83s, setup 133ms, import 11.04s, tests 8.24s, environment 0ms)
+

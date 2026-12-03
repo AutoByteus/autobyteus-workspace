@@ -1,0 +1,107 @@
+# Check: IMP-03
+# Command: node --test scripts/application-sdk/application-sdk-release.test.mjs && python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+# Commit: 70ff73b05e (code commit 70ff73b05e176dde9f626a83ee386b514194fd97)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-02T16:16:50Z
+# ----
+TAP version 13
+# Subtest: versions order like semantic versions
+ok 1 - versions order like semantic versions
+  ---
+  duration_ms: 1.0405
+  type: 'test'
+  ...
+# Subtest: the minimum is the earliest v* release that contains the last SDK source change
+ok 2 - the minimum is the earliest v* release that contains the last SDK source change
+  ---
+  duration_ms: 40.769167
+  type: 'test'
+  ...
+# Subtest: a change to the devkit source does not move the minimum
+ok 3 - a change to the devkit source does not move the minimum
+  ---
+  duration_ms: 29.746458
+  type: 'test'
+  ...
+# Subtest: a release on another branch does not count
+ok 4 - a release on another branch does not count
+  ---
+  duration_ms: 33.401375
+  type: 'test'
+  ...
+# Subtest: no release carries the SDK source: refuse with the fix
+ok 5 - no release carries the SDK source: refuse with the fix
+  ---
+  duration_ms: 22.845292
+  type: 'test'
+  ...
+# Subtest: uncommitted SDK source changes are refused
+ok 6 - uncommitted SDK source changes are refused
+  ---
+  duration_ms: 13.283291
+  type: 'test'
+  ...
+# Subtest: version sets the four versions, the starter ranges and the minimum
+ok 7 - version sets the four versions, the starter ranges and the minimum
+  ---
+  duration_ms: 36.262334
+  type: 'test'
+  ...
+# Subtest: version writes nothing when no release carries the SDK source, or the version is invalid
+ok 8 - version writes nothing when no release carries the SDK source, or the version is invalid
+  ---
+  duration_ms: 22.8925
+  type: 'test'
+  ...
+# Subtest: verify (branch run) checks versions and starter ranges, not the minimum
+ok 9 - verify (branch run) checks versions and starter ranges, not the minimum
+  ---
+  duration_ms: 17.698417
+  type: 'test'
+  ...
+# Subtest: verify reports a starter range that does not match the version
+ok 10 - verify reports a starter range that does not match the version
+  ---
+  duration_ms: 11.601167
+  type: 'test'
+  ...
+# Subtest: verify --tag checks the tag version and the committed minimum
+ok 11 - verify --tag checks the tag version and the committed minimum
+  ---
+  duration_ms: 32.501292
+  type: 'test'
+  ...
+# Subtest: verify --tag fails when no release carries the SDK source
+ok 12 - verify --tag fails when no release carries the SDK source
+  ---
+  duration_ms: 19.445292
+  type: 'test'
+  ...
+# Subtest: the command line: exit codes and usage
+ok 13 - the command line: exit codes and usage
+  ---
+  duration_ms: 12.910125
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 343.346375
+test_a_package_already_on_npm_is_skipped (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_a_package_already_on_npm_is_skipped) ... ok
+test_publishes_the_four_in_order_with_public_access_and_provenance (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_publishes_the_four_in_order_with_public_access_and_provenance) ... ok
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_only_a_tag_push_publishes_after_verify_in_the_protected_environment) ... ok
+test_publish_order_is_dependency_order (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_publish_order_is_dependency_order) ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_the_credential_is_in_one_step_of_the_publish_job_only) ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags) ... ok
+test_verify_runs_the_checks_and_publishes_nothing (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_verify_runs_the_checks_and_publishes_nothing) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.360s
+
+OK
+# exit=0

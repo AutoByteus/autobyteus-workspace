@@ -1,0 +1,84 @@
+# API-08..API-12 live DEC-006 (a) pair, run r5 = round 2 on the merged state (vitest console, ANSI stripped, migration lines dropped)
+# Command (repository root): env -i PATH HOME USER LOGNAME TMPDIR RUN_CODEX_RELAY_DOCKER_E2E=1 CODEX_RELAY_DOCKER_E2E_IMAGE=autobyteus-server:api19-1435d16b90 CODEX_RELAY_DOCKER_E2E_EVIDENCE_DIR=<ticket>/evidence/API-08-12-live-r5 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts --no-watch   (all cases, no -t)
+# Code: 1435d16b90 (IR-002 on merge bc23191b1a of origin/personal @ 8e1609ec00). Relay node = worktree dist/app.js built from it (pnpm install --frozen-lockfile; prebuild; pnpm -C autobyteus-server-ts build). Image autobyteus-server:api19-1435d16b90 = autobyteus/autobyteus-server:beta (6afd5fcec183, system level 2, Codex 0.172.0) + server package built from 1435d16b90 (Dockerfile.monorepo --target server-package, linux/amd64) + this worktree's docker/entrypoint.sh and docker/starter/*.mjs (vs beta only entrypoint.sh and self-check.mjs differ: the base's DB_TYPE removal). Linux x86_64, Docker 29.8.1, Node 22.23.2; 2026-12-03
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/codex-relay-https-19/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/codex-relay-https-19/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:727668) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts (5 tests) 145927ms
+     ✓ CRD-01: Codex not listed is signed out; listed, a Codex run answers through the relay node's login; the container holds no Codex credential  25839ms
+     ✓ CRD-02: the same run takes a shell tool call, compacts a long conversation and answers after it  16057ms
+     ✓ CRD-03: the relay node's refusals reach the owner in the run (login missing, then back; C2 off), and nothing is forwarded  17299ms
+     ✓ CRD-04 / CRD-05: Claude on the login token and Gemini on the API-key relay (answers with the test vault's credentials, else the routing)  6331ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  12:15:02
+   Duration  186.64s (transform 277ms, setup 207ms, import 181ms, tests 145.93s, environment 0ms)
+
+EXIT 0

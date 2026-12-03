@@ -29,7 +29,7 @@ describe('AgentRun with real native backend and recovery gate (synthetic LLM)',(
    release(summary);
    await eventually(()=>f.parent.requests.length===5 && f.run.getInputStateSnapshot().entries.length===0);
    expect(f.parent.requests.slice(3).map(m=>m.at(-1)?.content)).toEqual(['A','B']);
-   expect(f.forwarded.mock.calls.filter(([p])=>p.message.content==='A')).toHaveLength(1);
+   expect(f.rows.filter(content=>content==='A')).toHaveLength(1);
    expect(f.registry.getRecord(f.run.runId,'A')?.state).toBe('COMPLETED');
    expect(f.run.getStatusSnapshot().recoverableBlock).toBeNull();
   }finally{await f.close()}
@@ -82,7 +82,7 @@ describe('AgentRun with real native backend and recovery gate (synthetic LLM)',(
    await f.submit('D');await eventually(()=>f.parent.requests.length===4);
    releaseAck();await eventually(()=>f.parent.requests.length===7 && f.run.getInputStateSnapshot().entries.length===0);
    expect(f.parent.requests.slice(3).map(m=>m.at(-1)?.content)).toEqual(['A','B','C','D']);
-   expect(f.forwarded.mock.calls.filter(([p])=>p.message.content==='A')).toHaveLength(1);
+   expect(f.rows.filter(content=>content==='A')).toHaveLength(1);
    expect(f.compress).toHaveBeenCalledTimes(3);
   }finally{await f.close()}
  },30000);

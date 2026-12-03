@@ -1,0 +1,22 @@
+{
+  "runtime": "autobyteus",
+  "model": "deepseek-v4-flash",
+  "delegatorRunId": "delegator_6affddde_68c631feab68449f90a0ce7c6f008839",
+  "copyRunId": "delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83",
+  "copyRuntimeKind": "autobyteus",
+  "quietToOfflineMs": 60044,
+  "statusesAfterReply": [
+    "idle@759",
+    "initializing@759",
+    "idle@759",
+    "offline@60803"
+  ],
+  "unrelatedOutcome": {
+    "type": "TOOL_EXECUTION_FAILED",
+    "payload": "{\"invocation_id\":\"toolu_015pyfwuEY2pNqBDQXcmaQ2z\",\"tool_name\":\"send_message_to\",\"turn_id\":\"unrelated_sender_77e94f69_1d6d10410a16428790300c6d42d79dd4:turn:a5e403ae-9aa3-4ff1-8176-d0c5b592e7f1\",\"arguments\":{\"target_agent_run_id\":\"delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83\",\"content\":\"Unrelated probe 77e94f69\"},\"error\":\"{\\\"accepted\\\":false,\\\"code\\\":\\\"TARGET_AGENT_RUN_NOT_ACTIVE\\\",\\\"message\\\":\\\"No running agent has the run id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83', so the message was not sent. A stopped agent is not woken. Use an exact run id you were given: "
+  },
+  "wokenByUnrelated": [],
+  "delegatorSend": "{\"invocation_id\":\"toolu_01NGtfdPoiLYCQnGDV82CZum\",\"tool_name\":\"send_message_to\",\"turn_id\":\"delegator_6affddde_68c631feab68449f90a0ce7c6f008839:turn:a76e7ac6-07ab-4cc8-800b-6cb74530c4f9\",\"arguments\":{\"target_agent_run_id\":\"delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83\",\"content\":\"Follow-up from your delegator: call send_message_to exactly once with target_agent_run_id \\\"delegator_6affd",
+  "wokeAfterMs": 2130,
+  "recalledContent": "RECALLED RECALL_AUTOBYTEUS_77e94f69"
+}

@@ -1,0 +1,45 @@
+# API-29 round 3 (AC-009): the late-watcher check on the real runner
+# Command / steps: Secret Gate (scripts/check_secrets.sh origin/personal..HEAD -> "secret gate: PASS (no secrets found)", 10 commits); git push origin codex/application-sdk-npm-publishing; gh run view 47066818772 --repo AutoByteus/autobyteus-workspace (--json, --log)
+# Commit: 99044f1c67ea605b52d2d58866d60ef259bb65eb (test change eefbea40df, TESTING.md rule 99044f1c67; product source as at df62bd338f)
+# Environment: GitHub Actions ubuntu-latest runner
+# Date: 2026-12-03
+{'status': 'completed', 'conclusion': 'failure', 'headSha': '99044f1c67ea605b52d2d58866d60ef259bb65eb', 'event': 'push', 'headBranch': 'codex/application-sdk-npm-publishing', 'url': 'https://github.com/AutoByteus/autobyteus-workspace/actions/runs/47066818772', 'createdAt': '2026-12-03T08:28:27Z', 'updatedAt': '2026-12-03T08:32:23Z'}
+Verify the four packages -> failure
+    1 success Set up job
+    2 success Run actions/checkout@v4
+    3 success Setup pnpm
+    4 success Setup Node
+    5 success Install dependencies
+    6 success Build the four packages
+    7 failure Test the four packages
+    8 skipped Check the versions and, for a tag, the tag and the minimum AutoByteus version
+    9 skipped Pack, inspect and install the packed packages from an empty folder
+    10 skipped Dry-run npm publish for each tarball
+    11 skipped Keep the verified tarballs
+    20 skipped Post Setup Node
+    21 success Post Setup pnpm
+    22 success Post Run actions/checkout@v4
+    23 success Complete job
+Publish to npm -> skipped
+artifacts of the run: 0
+== lines naming NODE_AUTH_TOKEN, NPM_TOKEN, an npm token or an _authToken value in the full log (1576 lines): 0
+== key lines of the test step
+Verify the four packages	Test the four packages	2026-12-03T08:30:07.7980044Z # tests 11
+Verify the four packages	Test the four packages	2026-12-03T08:30:07.7980810Z # pass 11
+Verify the four packages	Test the four packages	2026-12-03T08:30:07.7981187Z # fail 0
+Verify the four packages	Test the four packages	2026-12-03T08:30:09.6563108Z # tests 12
+Verify the four packages	Test the four packages	2026-12-03T08:30:09.6563872Z # pass 12
+Verify the four packages	Test the four packages	2026-12-03T08:30:09.6564238Z # fail 0
+Verify the four packages	Test the four packages	2026-12-03T08:30:46.9953031Z not ok 27 - dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+Verify the four packages	Test the four packages	2026-12-03T08:30:46.9958470Z     Timed out waiting for a second host (Using AutoByteus 99.0.0 at /home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/.tmp-tests/cli-engine-298
+Verify the four packages	Test the four packages	2026-12-03T08:30:46.9961021Z     [slow-watcher] the project watcher starts 1500 ms late
+Verify the four packages	Test the four packages	2026-12-03T08:31:18.0189665Z not ok 28 - dev reports an engine crash, keeps watching and starts a new host on the next change
+Verify the four packages	Test the four packages	2026-12-03T08:31:18.0196732Z     Timed out waiting for a new host (Using AutoByteus 99.0.0 at /home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/.tmp-tests/cli-engine-2986/d
+Verify the four packages	Test the four packages	2026-12-03T08:31:18.0199351Z     [slow-watcher] the project watcher starts 1500 ms late
+Verify the four packages	Test the four packages	2026-12-03T08:32:18.7625290Z not ok 29 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+Verify the four packages	Test the four packages	2026-12-03T08:32:18.7632097Z     Timed out waiting for dev restarted into the wedged engine (Using AutoByteus 99.0.0 at /home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/.t
+Verify the four packages	Test the four packages	2026-12-03T08:32:18.7634549Z     [slow-watcher] the project watcher starts 1500 ms late
+Verify the four packages	Test the four packages	2026-12-03T08:32:20.9148311Z # tests 72
+Verify the four packages	Test the four packages	2026-12-03T08:32:20.9148705Z # pass 69
+Verify the four packages	Test the four packages	2026-12-03T08:32:20.9148929Z # fail 3
+Verify the four packages	Test the four packages	2026-12-03T08:32:20.9499479Z ##[error]Process completed with exit code 1.

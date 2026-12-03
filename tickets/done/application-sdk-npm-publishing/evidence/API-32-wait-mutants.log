@@ -1,0 +1,29 @@
+# API-32 round 4 (QR-003): each wait is needed. One watcherIsUp() call removed at a time from a temporary copy of the test file (deleted afterwards); the case must fail
+# Command / steps: scripts/api32-mutants.py <n> . (kept as API-32-mutants.script.py), then node --test --test-name-pattern <case> tests/zz-mutant-<n>.test.mjs, in autobyteus-application-devkit of the worktree
+# Commit: 27d0c1a6f8 plus the mutation; the mutant files were removed, git shows no change
+# Environment: Linux aarch64 root container, 10 cores (shared with other agents; no load added by me); Node v22.23.5, pnpm 10.28.2; fake engine installation as the devkit's tests make it
+# Date: 2026-12-03
+removed: await watcherIsUp(output, 'dev');
+load 4.03
+mutant 1 (dev packs, serves through the engine): exit 1
+not ok 1 - dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+    Timed out waiting for a second host (Using AutoByteus 99.0.0 at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devk
+# tests 1
+# pass 0
+# fail 1
+removed: await watcherIsUp(output, 'dev after the crash');
+load 3.84
+mutant 2 (dev reports an engine crash): exit 1
+not ok 1 - dev reports an engine crash, keeps watching and starts a new host on the next change
+    Timed out waiting for a new host (Using AutoByteus 99.0.0 at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/
+# tests 1
+# pass 0
+# fail 1
+removed: await watcherIsUp(output, 'dev');
+load 2.81
+mutant 3 (force-stops an engine whose close never yields): exit 1
+not ok 1 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+    Timed out waiting for dev restarted into the wedged engine (Using AutoByteus 99.0.0 at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/auto
+# tests 1
+# pass 0
+# fail 1

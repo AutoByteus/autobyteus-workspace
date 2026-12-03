@@ -1,0 +1,12 @@
+# Delivery check DEL-11 after the base refresh (autobyteus-45, DR-001)
+# Command: node evidence/IMP-19-real-terminal-close.script.mjs (devkit start in a pseudo-terminal against the merged workspace server folder, then close the terminal)
+# Commit: merge commit c7b26a0069 (origin/personal f63dbee98d merged into 33a8e1e647) plus the uncommitted docs-sync edits (README.md, TESTING.md rule renumber, autobyteus-server-ts/docs/modules/applications.md); no code file differs
+# Environment: Linux aarch64 root container, Node v22.23.5, pnpm through corepack (wrapper), HOME=/root
+# Date: 2026-12-02
+# ----
+terminal: start is ready; GET / -> 200
+engine runner processes before closing the terminal: 1
+engine runner processes after closing the terminal: 0 (waited 211 ms)
+connection refused after the terminal closed: true
+devkit cli processes after closing the terminal: 0
+exit code: 0

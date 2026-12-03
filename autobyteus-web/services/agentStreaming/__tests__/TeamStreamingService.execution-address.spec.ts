@@ -202,15 +202,10 @@ describe('TeamStreamingService exact AgentRun command selection', () => {
     });
   });
 
-  it('tracks a tool request to its exact AgentRun when no explicit decision target is supplied', () => {
-    const { callbacks, service, wsClient } = createHarness();
-    callbacks.get('onMessage')?.(JSON.stringify({
-      type: 'TOOL_APPROVAL_REQUESTED', payload: { occurred_at: '2026-11-23T16:55:09.697Z',
-        change_sequence: 1, agent_run_id: 'reviewer-run', invocation_id: 'invocation-tracked',
-        tool_name: 'run_bash', turn_id: 'turn-1', arguments: { command: 'pwd' },
-      },
-    }));
-    service.approveTool('invocation-tracked');
+  // autobyteus-688 C-6: the member's own view names the member a decision is for; the Team keeps no target to guess from.
+  it('sends a tool decision for the exact AgentRun the member view names', () => {
+    const { service, wsClient } = createHarness();
+    service.approveTool('invocation-tracked', { agentRunId: 'reviewer-run' });
     expect(sent(wsClient)).toMatchObject({
       type: 'APPROVE_TOOL', payload: { invocation_id: 'invocation-tracked', agent_run_id: 'reviewer-run' },
     });

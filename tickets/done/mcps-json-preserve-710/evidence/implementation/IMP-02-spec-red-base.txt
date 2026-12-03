@@ -1,0 +1,490 @@
+IMP-02: the preserve spec on the BASE writer (file-provider.ts and store-utils.ts at c91d5ce471; the spec and the unused helper added); 16:28:07
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/mcps-json-preserve-710/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/mcps-json-preserve-710/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/mcp-server-management/file-provider.preserve.test.ts
+AgentFactory (Singleton) initialized.
+
+ × tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > create adds the entry after the last one, in the file's layout; every existing byte stays 28ms
+   → expected '{\n  "mcpServers": {\n    "alpha": {\…' to be '{\r\n    "myNotes": {"owner": "test",…' // Object.is equality
+ × tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > update changes only that entry: known keys set or removed, unknown keys kept; the rest byte for byte 9ms
+   → expected false to be true // Object.is equality
+ × tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > update clears cwd, switches transport with transport_type present, disables and enables (AC-002) 11ms
+   → expected { command: 'node', …(2) } to deeply equal { command: 'node', …(3) }
+ × tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > an update of a compact entry keeps it on one line 11ms
+   → expected '{\n  "mcpServers": {\n    "alpha": {\…' to contain '"beta": {"command":"node","args":["be…'
+ × tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > delete removes the member with its separator; the rest byte for byte 8ms
+   → expected '{\n  "mcpServers": {\n    "alpha": {\…' to be '{\r\n    "myNotes": {"owner": "test",…' // Object.is equality
+ × tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > the move to the vault changes only the moved entry and keeps its unknown keys 9ms
+   → expected false to be true // Object.is equality
+ × tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > an update that changes nothing writes nothing (AC-003) 11ms
+   → expected '{\n  "mcpServers": {\n    "alpha": {\…' to be '{\r\n    "myNotes": {"owner": "test",…' // Object.is equality
+ × tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > a missing file is created as before; a missing mcpServers is added without changing the existing bytes (AC-003) 12ms
+   → expected false to be true // Object.is equality
+ × tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > a file that is not JSON, or has the server or mcpServers twice, is not changed and the write fails with the reason (AC-003) 9ms
+   → expected [Function] to throw error matching /cannot be read as JSON/ but got 'Expected \',\' or \'}\' after propert…'
+ × tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > a tab-indented file keeps its tabs and LF line endings 8ms
+   → expected '{\n  "mcpServers": {\n    "one": {\n …' to be '{\n\t"mcpServers": {\n\t\t"one": {\n\…' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > create adds the entry after the last one, in the file's layout; every existing byte stays
+AssertionError: expected '{\n  "mcpServers": {\n    "alpha": {\…' to be '{\r\n    "myNotes": {"owner": "test",…' // Object.is equality
+
+- Expected
++ Received
+
+- {
+-     "myNotes": {"owner": "test", "ratio": 1.0},
+-     "mcpServers": {
+-         "alpha": {
+-             "command": "node",
+-             "args": ["alpha.js"],
++ {
++   "mcpServers": {
++     "alpha": {
++       "command": "node",
++       "args": [
++         "alpha.js"
+-             "cwd": "/work/alpha",
+-             "env": {"API_KEY": "plain-dummy"},
++       ],
++       "cwd": "/work/alpha",
++       "env": {
++         "API_KEY": "plain-dummy"
+-             "x-note": "keep me"
+-         },
+-         "beta": {"command": "node", "args": ["beta.js"], "x-note": "beta note"},
++       },
++       "x-note": "keep me"
++     },
++     "beta": {
++       "command": "node",
++       "args": [
++         "beta.js"
++       ],
++       "x-note": "beta note"
+-         "gamma": {
+-             "url": "http://127.0.0.1:9/mcp",
+-             "transport_type": "streamable_http",
+-             "x-weight": 1.0
+-         }
++     },
++     "gamma": {
++       "url": "http://127.0.0.1:9/mcp",
++       "transport_type": "streamable_http",
++       "x-weight": 1
++     },
++     "delta": {
++       "command": "node",
++       "args": [
++      
+
+ ❯ tests/unit/mcp-server-management/file-provider.preserve.test.ts:56:32
+     54|     const text = await readText();
+     55|     const end = FIXTURE.indexOf(GAMMA_VALUE) + GAMMA_VALUE.length;
+     56|     expect(text.slice(0, end)).toBe(FIXTURE.slice(0, end));
+       |                                ^
+     57|     expect(text.endsWith(FIXTURE.slice(end))).toBe(true);
+     58|     expect(text.slice(end, text.length - FIXTURE.slice(end).length)).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > update changes only that entry: known keys set or removed, unknown keys kept; the rest byte for byte
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/mcp-server-management/file-provider.preserve.test.ts:67:37
+     65|     const text = await readText();
+     66|     const { before, after } = around(FIXTURE, ALPHA_VALUE);
+     67|     expect(text.startsWith(before)).toBe(true);
+       |                                     ^
+     68|     expect(text.endsWith(after)).toBe(true);
+     69|     expect((await readJson()).mcpServers.alpha).toEqual({ command: "no…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > update clears cwd, switches transport with transport_type present, disables and enables (AC-002)
+AssertionError: expected { command: 'node', …(2) } to deeply equal { command: 'node', …(3) }
+
+- Expected
++ Received
+
+@@ -4,7 +4,6 @@
+    ],
+    "command": "node",
+    "env": {
+      "API_KEY": "plain-dummy",
+    },
+-   "x-note": "keep me",
+  }
+
+ ❯ tests/unit/mcp-server-management/file-provider.preserve.test.ts:76:49
+     74|   it("update clears cwd, switches transport with transport_type presen…
+     75|     await provider().update(alphaConfig({ cwd: undefined }));
+     76|     expect((await readJson()).mcpServers.alpha).toEqual({ command: "no…
+       |                                                 ^
+     77|
+     78|     await provider().update(new StdioMcpServerConfig({ server_id: "gam…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > an update of a compact entry keeps it on one line
+AssertionError: expected '{\n  "mcpServers": {\n    "alpha": {\…' to contain '"beta": {"command":"node","args":["be…'
+
+- Expected
++ Received
+
+- "beta": {"command":"node","args":["beta.js","--v"],"x-note":"beta note"}
++ {
++   "mcpServers": {
++     "alpha": {
++       "command": "node",
++       "args": [
++         "alpha.js"
++       ],
++       "cwd": "/work/alpha",
++       "env": {
++         "API_KEY": "plain-dummy"
++       },
++       "x-note": "keep me"
++     },
++     "beta": {
++       "command": "node",
++       "args": [
++         "beta.js",
++         "--v"
++       ]
++     },
++     "gamma": {
++       "url": "http://127.0.0.1:9/mcp",
++       "transport_type": "streamable_http",
++       "x-weight": 1
++     }
++   }
++ }
++
+
+ ❯ tests/unit/mcp-server-management/file-provider.preserve.test.ts:97:18
+     95|     await provider().update(new StdioMcpServerConfig({ server_id: "bet…
+     96|     const text = await readText();
+     97|     expect(text).toContain('"beta": {"command":"node","args":["beta.js…
+       |                  ^
+     98|     const { before, after } = around(FIXTURE, BETA);
+     99|     expect(text.startsWith(before)).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > delete removes the member with its separator; the rest byte for byte
+AssertionError: expected '{\n  "mcpServers": {\n    "alpha": {\…' to be '{\r\n    "myNotes": {"owner": "test",…' // Object.is equality
+
+- Expected
++ Received
+
+- {
+-     "myNotes": {"owner": "test", "ratio": 1.0},
+-     "mcpServers": {
+-         "alpha": {
+-             "command": "node",
+-             "args": ["alpha.js"],
++ {
++   "mcpServers": {
++     "alpha": {
++       "command": "node",
++       "args": [
++         "alpha.js"
+-             "cwd": "/work/alpha",
+-             "env": {"API_KEY": "plain-dummy"},
++       ],
++       "cwd": "/work/alpha",
++       "env": {
++         "API_KEY": "plain-dummy"
+-             "x-note": "keep me"
+-         },
++       },
++       "x-note": "keep me"
++     },
+-         "gamma": {
+-             "url": "http://127.0.0.1:9/mcp",
+-             "transport_type": "streamable_http",
++     "gamma": {
++       "url": "http://127.0.0.1:9/mcp",
++       "transport_type": "streamable_http",
+-             "x-weight": 1.0
+-         }
+-     }
++       "x-weight": 1
++     }
++   }
+- }
++ }
+
+
+ ❯ tests/unit/mcp-server-management/file-provider.preserve.test.ts:105:30
+    103|   it("delete removes the member with its separator; the rest byte for …
+    104|     expect(await provider().deleteByServerId("beta")).toBe(true);
+    105|     expect(await readText()).toBe(FIXTURE.replace(`,${CRLF}        ${B…
+       |                              ^
+    106|     expect(await provider().deleteByServerId("nobody")).toBe(false);
+    107|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > the move to the vault changes only the moved entry and keeps its unknown keys
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/mcp-server-management/file-provider.preserve.test.ts:114:37
+    112|     const text = await readText();
+    113|     const { before, after } = around(FIXTURE, ALPHA_VALUE);
+    114|     expect(text.startsWith(before)).toBe(true);
+       |                                     ^
+    115|     expect(text.endsWith(after)).toBe(true);
+    116|     expect((await readJson()).mcpServers.alpha).toEqual({ command: "no…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > an update that changes nothing writes nothing (AC-003)
+AssertionError: expected '{\n  "mcpServers": {\n    "alpha": {\…' to be '{\r\n    "myNotes": {"owner": "test",…' // Object.is equality
+
+- Expected
++ Received
+
+- {
+-     "myNotes": {"owner": "test", "ratio": 1.0},
+-     "mcpServers": {
+-         "alpha": {
++ {
++   "mcpServers": {
++     "alpha": {
+-             "command": "node",
+-             "args": ["alpha.js"],
+-             "cwd": "/work/alpha",
++       "command": "node",
++       "args": [
++         "alpha.js"
+-             "env": {"API_KEY": "plain-dummy"},
++       ],
++       "env": {
++         "API_KEY": "plain-dummy"
+-             "x-note": "keep me"
+-         },
++       },
++       "cwd": "/work/alpha"
++     },
+-         "beta": {"command": "node", "args": ["beta.js"], "x-note": "beta note"},
++     "beta": {
++       "command": "node",
++       "args": [
++         "beta.js"
++       ],
++       "x-note": "beta note"
+-         "gamma": {
+-             "url": "http://127.0.0.1:9/mcp",
+-             "transport_type": "streamable_http",
+-             "x-weight": 1.0
+-         }
+-     }
++     },
++     "gamma": {
++       "url": "http://127.0.0.1:9/mcp",
++       "transport_type": "streamable_http",
++       "x-weight": 1
++     }
++   }
+- }
++ }
+
+
+ ❯ tests/unit/mcp-server-management/file-provider.preserve.test.ts:122:30
+    120|     const inode = (await fs.stat(filePath())).ino;
+    121|     await provider().update(alphaConfig());
+    122|     expect(await readText()).toBe(FIXTURE);
+       |                              ^
+    123|     expect((await fs.stat(filePath())).ino).toBe(inode);
+    124|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > a missing file is created as before; a missing mcpServers is added without changing the existing bytes (AC-003)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/mcp-server-management/file-provider.preserve.test.ts:135:59
+    133|     await provider().create(new StdioMcpServerConfig({ server_id: "fir…
+    134|     const text = await readText();
+    135|     expect(text.startsWith(`{${CRLF}    "myNotes": 1.0`)).toBe(true);
+       |                                                           ^
+    136|     expect(text.endsWith(`${CRLF}}${CRLF}`)).toBe(true);
+    137|     expect(JSON.parse(text)).toEqual({ myNotes: 1, mcpServers: { first…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > a file that is not JSON, or has the server or mcpServers twice, is not changed and the write fails with the reason (AC-003)
+AssertionError: expected [Function] to throw error matching /cannot be read as JSON/ but got 'Expected \',\' or \'}\' after propert…'
+
+- Expected:
+/cannot be read as JSON/
+
++ Received:
+"Expected ',' or '}' after property value in JSON at position 50 (line 1 column 51)"
+
+ ❯ tests/unit/mcp-server-management/file-provider.preserve.test.ts:142:98
+    140|   it("a file that is not JSON, or has the server or mcpServers twice, …
+    141|     await fs.writeFile(filePath(), `{ "mcpServers": { "alpha": { "comm…
+    142|     await expect(provider().create(new StdioMcpServerConfig({ server_i…
+       |                                                                                                  ^
+    143|     expect(await readText()).toBe(`{ "mcpServers": { "alpha": { "comma…
+    144|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > a tab-indented file keeps its tabs and LF line endings
+AssertionError: expected '{\n  "mcpServers": {\n    "one": {\n …' to be '{\n\t"mcpServers": {\n\t\t"one": {\n\…' // Object.is equality
+
+- Expected
++ Received
+
+  {
+- 	"mcpServers": {
++   "mcpServers": {
+- 		"one": {
++     "one": {
+- 			"command": "node"
++       "command": "node"
+- 		},
+- 		"two": {
++     },
++     "two": {
+- 			"command": "node"
++       "command": "node"
+- 		}
+- 	}
++     }
++   }
+  }
+
+
+ ❯ tests/unit/mcp-server-management/file-provider.preserve.test.ts:161:30
+    159|     await fs.writeFile(filePath(), tabs);
+    160|     await provider().create(new StdioMcpServerConfig({ server_id: "two…
+    161|     expect(await readText()).toBe(`{\n\t"mcpServers": {\n\t\t"one": {\…
+       |                              ^
+    162|   });
+    163| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed (10)
+   Start at  16:28:08
+   Duration  2.36s (transform 1.09s, setup 112ms, import 1.68s, tests 118ms, environment 0ms)
+
+exit 1

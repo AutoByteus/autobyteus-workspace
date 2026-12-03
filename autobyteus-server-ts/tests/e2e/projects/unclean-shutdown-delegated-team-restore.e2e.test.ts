@@ -14,6 +14,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // unclean-shutdown-delegated-run-restore AC-005 (REQ-001..REQ-004, QR-002) and AC-006 (REQ-005) through the built server
 // (`dist/app.js`) in separate processes on a test-owned data root, the Team stream, GraphQL and the AGY backend. Only the
 // external AGY CLI is scripted (tests/fixtures/agy-failure-cli.mjs, `linked_skills`): `CALL_TOOL:{...}` makes the agent call
@@ -76,7 +77,7 @@ suite("A delegated Team whose coordinator's log was damaged by an unclean shutdo
 
   const startServer = async (label: string) => {
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? "", HOME: path.join(root, "home"), TMPDIR: process.env.TMPDIR ?? os.tmpdir(),
-      USER: process.env.USER ?? "tester", DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, ANTIGRAVITY_CLI_COMMAND: cli,
+      USER: process.env.USER ?? "tester", ANTIGRAVITY_CLI_COMMAND: cli,
       AGY_FAKE_CASE: "linked_skills", AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
     const child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
@@ -127,8 +128,8 @@ suite("A delegated Team whose coordinator's log was damaged by an unclean shutdo
     socket.on("message", (raw: unknown) => frames.push(JSON.parse(String(raw))));
     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
     await until(() => frames.some((frame) => frame.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"), `${server.label}: team stream snapshot`, 30_000);
-    const conversationOf = async (agentRunId: string) => (await server.graphql(
-      `query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`, { id: teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation;
+    const conversationOf = async (agentRunId: string) => historyEntriesOfFrames((await server.graphql(
+      `query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`, { id: teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
     const send = (agentRunId: string, content: string) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content });
     const errorsFor = (agentRunId: string, from: number) => frames.slice(from).filter((frame) => frame.type === "ERROR" && frame.payload.agent_run_id === agentRunId);
     return { socket, frames, conversationOf, send, errorsFor, close: () => socket.terminate() };
@@ -141,7 +142,7 @@ suite("A delegated Team whose coordinator's log was damaged by an unclean shutdo
     socket.on("message", (raw: unknown) => frames.push(JSON.parse(String(raw))));
     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
     await until(() => frames.some((frame) => frame.type === "CONNECTED"), `${server.label}: agent stream of ${agentRunId}`, 30_000);
-    const conversation = async () => (await server.graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: agentRunId })).getRunProjection?.conversation;
+    const conversation = async () => historyEntriesOfFrames((await server.graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: agentRunId })).getRunProjection?.conversation ?? []);
     const send = (content: string) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content });
     return { socket, frames, conversation, send, close: () => socket.terminate() };
   };

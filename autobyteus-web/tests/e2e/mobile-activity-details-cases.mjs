@@ -29,6 +29,7 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { ownerSocketUrl } from './fixtures/probe-node-access.mjs';
+import { historyEntriesOfFrames } from './history-entries.mjs';
 
 const PHONE_HOST = '192.168.77.50';
 const MODEL = 'gemini-3.8-flash-low';
@@ -112,7 +113,8 @@ export const runActivityDetailsCases = async (probe) => {
       const created = (await node.gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}', { i: { agentDefinitionId: definition, workspaceRootPath: workspace, autoExecuteTools: true, ...launch } })).createAgentRun;
       assert(created.success, created.message);
       const run = created.runId;
-      const projection = async () => (await node.gql('query($id:String!){getRunProjection(runId:$id){conversation activities}}', { id: run })).getRunProjection ?? {};
+      // autobyteus-688 DEC-014: the run's stored rows (its history read).
+      const projection = async () => historyEntriesOfFrames((await node.gql('query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}', { id: run })).agentRunHistoryPage?.frames ?? []);
       const say = async (content) => {
         const socket = new WebSocket(ownerSocketUrl(`${node.baseUrl.replace(/^http/, 'ws')}/ws/agent/${run}`));
         await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });

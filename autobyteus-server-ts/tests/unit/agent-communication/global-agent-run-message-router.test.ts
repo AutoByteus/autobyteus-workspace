@@ -54,7 +54,7 @@ const createRouter = (targetRun: AgentRun | null) => {
 };
 
 describe("GlobalAgentRunMessageRouter", () => {
-  it("delivers to an active standalone run and emits a direct INTER_AGENT_MESSAGE without team projection fields", async () => {
+  it("delivers to an active standalone run as its input; the run, not the router, shows it (autobyteus-688 DEC-012)", async () => {
     const target = createTargetRun({ runId: "standalone-target" });
     const { router, agentRunManager } = createRouter(target.run);
 
@@ -69,7 +69,7 @@ describe("GlobalAgentRunMessageRouter", () => {
     expect(result).toMatchObject({ accepted: true, agentRunId: "standalone-target" });
     expect(agentRunManager.getActiveRun).toHaveBeenCalledWith("standalone-target");
     expect(target.postUserMessage).toHaveBeenCalledTimes(1);
-    const postedMessage = target.postUserMessage.mock.calls[0]?.[0] as { content?: string; metadata?: Record<string, unknown> };
+    const postedMessage = target.postUserMessage.mock.calls[0]?.[0] as unknown as { content?: string; metadata?: Record<string, unknown> };
     expect(postedMessage.content).toContain("Direct body.");
     expect(postedMessage.content).toContain("/tmp/direct.md");
     expect(postedMessage.metadata).toEqual(expect.objectContaining({
@@ -78,20 +78,8 @@ describe("GlobalAgentRunMessageRouter", () => {
       receiver_run_id: "standalone-target",
       reference_files: ["/tmp/direct.md"],
     }));
-    expect(target.emittedEvents).toHaveLength(1);
-    expect(target.emittedEvents[0]).toEqual(expect.objectContaining({
-      eventType: AgentRunEventType.INTER_AGENT_MESSAGE,
-      runId: "standalone-target",
-      payload: expect.objectContaining({
-        sender_agent_id: "sender-run",
-        receiver_run_id: "standalone-target",
-        content: "Direct body.",
-        message_type: "direct_note",
-        reference_files: ["/tmp/direct.md"],
-      }),
-    }));
-    expect(target.emittedEvents[0]!.payload).not.toHaveProperty("team_run_id");
-    expect(target.emittedEvents[0]!.payload).not.toHaveProperty("reference_file_entries");
+    // No delivery event: the run shows the message in the turn it enters; the lists get it at its commit.
+    expect(target.emittedEvents).toEqual([]);
   });
 
   it("delivers to an active team-member AgentRun as the same direct route without Team Communication fields", async () => {
@@ -105,11 +93,10 @@ describe("GlobalAgentRunMessageRouter", () => {
     });
 
     expect(result).toMatchObject({ accepted: true, agentRunId: "team-member-run" });
-    expect(target.emittedEvents[0]!.payload).toEqual(expect.objectContaining({
-      receiver_run_id: "team-member-run",
-      content: "Direct to member.",
-    }));
-    expect(target.emittedEvents[0]!.payload).not.toHaveProperty("team_run_id");
+    const posted = target.postUserMessage.mock.calls[0]?.[0] as unknown as { metadata?: Record<string, unknown> };
+    expect(posted.metadata).toEqual(expect.objectContaining({ input_origin: "inter_agent_delivery", receiver_run_id: "team-member-run" }));
+    expect(posted.metadata).not.toHaveProperty("team_run_id");
+    expect(target.emittedEvents).toEqual([]);
   });
 
   it("confirms the exact accepting AgentRun when same-root delivery uses the Team owner", async () => {
@@ -286,25 +273,6 @@ describe("GlobalAgentRunMessageRouter", () => {
     expect(result.message).toBe("The agent 'target-run' did not accept the message: busy");
     expect(result.agentRunId).toBeUndefined();
     expect(target.emittedEvents).toEqual([]);
-  });
-
-  it("reports publication failure without rolling back accepted runtime delivery", async () => {
-    const target = createTargetRun();
-    vi.mocked(target.run.publishEvent).mockRejectedValueOnce(new Error("listener path failed"));
-    const { router } = createRouter(target.run);
-
-    const result = await router.deliver({
-      sender,
-      targetAgentRunId: "target-run",
-      content: "Accepted body.",
-    });
-
-    expect(result).toMatchObject({
-      accepted: true,
-      code: "DELIVERED_EVENT_PUBLICATION_FAILED",
-      agentRunId: "target-run",
-    });
-    expect(target.postUserMessage).toHaveBeenCalledTimes(1);
   });
 
   it("autobyteus-492 (R-9 removed): an agent of a collaboration root that no live root runs is not running for a collaboration sender; nothing is posted", async () => {

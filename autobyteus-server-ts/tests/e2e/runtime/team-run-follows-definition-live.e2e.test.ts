@@ -14,6 +14,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 import { FILE_EVENT_TEST_TIMEOUT_MS, OS_FILE_EVENT_WAIT_MS } from "../../helpers/os-latency-under-load.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * team-run-follows-definition (Task autobyteus-22) with real runtimes: a running Team of real Codex members (the lead with
  * auto-execute on, the writer with auto-execute off: `workspace-write` + `on-request`) on the built server (`dist/app.js`),
@@ -81,8 +82,8 @@ suite("A running Team of real Codex and AutoByteus members follows its definitio
   };
   const members = () => (treeFile().rootTeam.members as Rec[]);
   const former = () => ((treeFile().rootTeam.formerMembers ?? []) as Rec[]);
-  const conversationOf = async (agentRunId: string) => (await graphql(
-    `query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`, { id: teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation;
+  const conversationOf = async (agentRunId: string) => historyEntriesOfFrames((await graphql(
+    `query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`, { id: teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
   const memoryOf = async (agentRunId: string) => JSON.stringify((await graphql(
     `query($t:String!,$a:String!){getTeamMemberRunMemoryView(teamRunId:$t,agentRunId:$a,includeRawTraces:true){runId rawTraces{ traceType content }}}`,
     { t: teamRunId, a: agentRunId })).getTeamMemberRunMemoryView);
@@ -126,7 +127,7 @@ suite("A running Team of real Codex and AutoByteus members follows its definitio
 
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? "", HOME: os.homedir(), USER: process.env.USER ?? "root", LOGNAME: process.env.LOGNAME ?? "root",
       TMPDIR: process.env.TMPDIR ?? os.tmpdir(), CODEX_HOME: codexHome, AUTOBYTEUS_TEST_VAULT: capturedTestVaultSetting()!,
-      DATABASE_URL: `file:${path.join(dataDir, "db", "production.db")}`, LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
+      LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
     child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", dataDir, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
     child.stdout!.on("data", (chunk) => { output += String(chunk); });

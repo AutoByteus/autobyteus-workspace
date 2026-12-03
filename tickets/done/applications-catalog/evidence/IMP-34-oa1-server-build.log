@@ -1,0 +1,18 @@
+Check: IMP-34 server build, and the default listing source read from the built module (supersedes IMP-21)
+Command: pnpm -C autobyteus-server-ts build; then node importing dist/application-packages/listing/application-listing-source.js and reading readApplicationListingSource({})
+Commit: 51d965bd84 (branch autobyteus-46-applications-catalog)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-03
+Note: exit 0; the built default source carries the key with the fingerprint the setup script printed.
+------------------------------------------------------------------------
+> autobyteus-server-ts@0.1.1 build:full /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:14812) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+built default source: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+key: ed25519 SHA256:691c15d153e0f7fc4bd6e20c357742fc5f7ec1b0a20f93cabba2111b6d30bd36

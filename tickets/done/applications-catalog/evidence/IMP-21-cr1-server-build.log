@@ -1,0 +1,13 @@
+Check: IMP-21 server build (the dist behind IMP-24 and IMP-25; supersedes IMP-08)
+Command: pnpm -C autobyteus-server-ts build
+Commit: 6114ffe9ae (branch autobyteus-46-applications-catalog)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: tail of the build output.
+------------------------------------------------------------------------
+AgentFactory (Singleton) initialized.
+(node:78294) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit=0

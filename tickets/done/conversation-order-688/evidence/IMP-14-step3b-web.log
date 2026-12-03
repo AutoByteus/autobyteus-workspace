@@ -1,0 +1,18 @@
+# IMP-14 Step 3b (web: members shown from their own streams): web typecheck, the wide web specs, the conversation-order harness
+# commit: 7d562acff6 + the uncommitted 3b tree (committed as 3b right after)
+# environment: env -i HOME PATH TMPDIR USER; --maxWorkers=2; synthesized data
+# date: 2026-12-01T21:56:56Z
+
+## pnpm -C autobyteus-web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+## web: test:nuxt --run --maxWorkers=2 services stores composables components demo
+ Test Files  651 passed (651)
+      Tests  5286 passed (5286)
+
+## pnpm test:conversation-order --maxWorkers=2 (F-2 now ordinary: H-mixed E4, E5)
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 222ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (33 tests) 3244ms
+ Test Files  2 passed (2)
+      Tests  44 passed (44)

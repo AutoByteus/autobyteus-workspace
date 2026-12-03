@@ -1,0 +1,6 @@
+ ✓ tests/e2e/runtime/agy-background-task-live.e2e.test.ts (3 tests) 525204ms
+     ✓ SCN-001: daemon then continued work completes; daemon card closes as background; no late event after result; next turn is clean; terminate stops the daemon  157883ms
+     ✓ SCN-002: a non-daemon background task running longer than five minutes keeps the silent turn alive until it completes  340927ms
+     ✓ Stop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success  25053ms
+      Tests  3 passed (3)
+   Duration  537.59s (transform 8.58s, setup 64ms, import 11.78s, tests 525.20s, environment 0ms)

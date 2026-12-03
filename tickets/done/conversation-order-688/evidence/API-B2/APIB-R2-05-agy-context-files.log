@@ -1,0 +1,411 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:21900) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/memory
+============================================================
+Initialized server settings service with 38 predefined settings
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+[2026-12-02T06:15:35.351Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Node access: local control socket not opened. The node's local control socket path is 116 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+AgentRunManager initialized.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Agent Definition created successfully with ID: agy-context-files-95656ab2-865c-434b-9cbd-a81b4cc27895
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-001/004: uploaded image, .txt and .pdf reach AGY as one text with absolute paths; a later plain message is unchanged
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-001/004: uploaded image, .txt and .pdf reach AGY as one text with absolute paths; a later plain message is unchanged
+Created and registered workspace ID: agent_ws_04577b83728606d47abcbc2e4f415485b1941f47c5063b2286e2e3a9efca8bc7
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-001/004: uploaded image, .txt and .pdf reach AGY as one text with absolute paths; a later plain message is unchanged
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-001/004: uploaded image, .txt and .pdf reach AGY as one text with absolute paths; a later plain message is unchanged
+Reusing registered workspace ID: agent_ws_04577b83728606d47abcbc2e4f415485b1941f47c5063b2286e2e3a9efca8bc7
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-001/004: uploaded image, .txt and .pdf reach AGY as one text with absolute paths; a later plain message is unchanged
+AGY compaction detection off for run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_01d9511d75ce4b23a87b38246873f9da: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-001/004: uploaded image, .txt and .pdf reach AGY as one text with absolute paths; a later plain message is unchanged
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/memory/agents/agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_01d9511d75ce4b23a87b38246873f9da/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-001/004: uploaded image, .txt and .pdf reach AGY as one text with absolute paths; a later plain message is unchanged
+Agent websocket attached for run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_01d9511d75ce4b23a87b38246873f9da
+Created agent session 2214cbf2-37df-4942-9ab2-5855335fac0f for run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_01d9511d75ce4b23a87b38246873f9da
+Agent WebSocket connected: session=2214cbf2-37df-4942-9ab2-5855335fac0f, run=agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_01d9511d75ce4b23a87b38246873f9da
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-001/004: uploaded image, .txt and .pdf reach AGY as one text with absolute paths; a later plain message is unchanged
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/memory/agents/agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_01d9511d75ce4b23a87b38246873f9da/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-001/004: uploaded image, .txt and .pdf reach AGY as one text with absolute paths; a later plain message is unchanged
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/memory/agents/agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_01d9511d75ce4b23a87b38246873f9da/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-002: sending requires text; an attachments-only send is rejected before AGY and the same image then goes with text
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-002: sending requires text; an attachments-only send is rejected before AGY and the same image then goes with text
+Reusing registered workspace ID: agent_ws_04577b83728606d47abcbc2e4f415485b1941f47c5063b2286e2e3a9efca8bc7
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-002: sending requires text; an attachments-only send is rejected before AGY and the same image then goes with text
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-002: sending requires text; an attachments-only send is rejected before AGY and the same image then goes with text
+Reusing registered workspace ID: agent_ws_04577b83728606d47abcbc2e4f415485b1941f47c5063b2286e2e3a9efca8bc7
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-002: sending requires text; an attachments-only send is rejected before AGY and the same image then goes with text
+AGY compaction detection off for run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_af83f4c0e85946488138f76fb4f3adbf: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-002: sending requires text; an attachments-only send is rejected before AGY and the same image then goes with text
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/memory/agents/agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_af83f4c0e85946488138f76fb4f3adbf/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-002: sending requires text; an attachments-only send is rejected before AGY and the same image then goes with text
+Agent websocket attached for run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_af83f4c0e85946488138f76fb4f3adbf
+Created agent session dda39392-b3be-439c-8a48-a4a2de22afc1 for run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_af83f4c0e85946488138f76fb4f3adbf
+Agent WebSocket connected: session=dda39392-b3be-439c-8a48-a4a2de22afc1, run=agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_af83f4c0e85946488138f76fb4f3adbf
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-002: sending requires text; an attachments-only send is rejected before AGY and the same image then goes with text
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/memory/agents/agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_af83f4c0e85946488138f76fb4f3adbf/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-002: sending requires text; an attachments-only send is rejected before AGY and the same image then goes with text
+SEND_MESSAGE command not accepted for agent run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_af83f4c0e85946488138f76fb4f3adbf: [RUNTIME_REJECTED] AgentRun input content must be a non-empty string.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-003: a remote image URL is named and a pasted absolute image path outside the workspace is listed as an image
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-003: a remote image URL is named and a pasted absolute image path outside the workspace is listed as an image
+Reusing registered workspace ID: agent_ws_04577b83728606d47abcbc2e4f415485b1941f47c5063b2286e2e3a9efca8bc7
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-003: a remote image URL is named and a pasted absolute image path outside the workspace is listed as an image
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-003: a remote image URL is named and a pasted absolute image path outside the workspace is listed as an image
+Reusing registered workspace ID: agent_ws_04577b83728606d47abcbc2e4f415485b1941f47c5063b2286e2e3a9efca8bc7
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-003: a remote image URL is named and a pasted absolute image path outside the workspace is listed as an image
+AGY compaction detection off for run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_d77bd69e13ce42c08fb74da2341ae07b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-003: a remote image URL is named and a pasted absolute image path outside the workspace is listed as an image
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/memory/agents/agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_d77bd69e13ce42c08fb74da2341ae07b/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-003: a remote image URL is named and a pasted absolute image path outside the workspace is listed as an image
+Agent websocket attached for run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_d77bd69e13ce42c08fb74da2341ae07b
+Created agent session 4cea5e80-e513-4573-94c2-5237d5c1f359 for run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_d77bd69e13ce42c08fb74da2341ae07b
+Agent WebSocket connected: session=4cea5e80-e513-4573-94c2-5237d5c1f359, run=agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_d77bd69e13ce42c08fb74da2341ae07b
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-003: a remote image URL is named and a pasted absolute image path outside the workspace is listed as an image
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/memory/agents/agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_d77bd69e13ce42c08fb74da2341ae07b/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+Agent Team Definition created successfully with ID: agy-context-files-team-f7f6cd56-4857-4cbf-919c-8bb8d3a2d2a2
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+Reusing registered workspace ID: agent_ws_04577b83728606d47abcbc2e4f415485b1941f47c5063b2286e2e3a9efca8bc7
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+Created agent session a40599d1-e22d-40b8-965d-b2e4b59b4d52 for run agy_context_files_team_f7f6cd56_4857_4cbf_919c_8_1e4976ad17084906b3c88654531ea1da
+Agent team websocket attached for team run agy_context_files_team_f7f6cd56_4857_4cbf_919c_8_1e4976ad17084906b3c88654531ea1da
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+Agent Team WebSocket connected: session=a40599d1-e22d-40b8-965d-b2e4b59b4d52, run=agy_context_files_team_f7f6cd56_4857_4cbf_919c_8_1e4976ad17084906b3c88654531ea1da
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+Agent websocket attached for run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_00e9f9fff11d44b482db3c8db37bdf54 (member of agent_team agy_context_files_team_f7f6cd56_4857_4cbf_919c_8_1e4976ad17084906b3c88654531ea1da)
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+Created agent session a4e80c76-2d43-4de4-b02f-e2c6aa86103d for run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_00e9f9fff11d44b482db3c8db37bdf54
+Agent WebSocket connected: session=a4e80c76-2d43-4de4-b02f-e2c6aa86103d, run=agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_00e9f9fff11d44b482db3c8db37bdf54
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/memory/agent_teams/agy_context_files_team_f7f6cd56_4857_4cbf_919c_8_1e4976ad17084906b3c88654531ea1da/agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_00e9f9fff11d44b482db3c8db37bdf54/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+Reusing registered workspace ID: agent_ws_04577b83728606d47abcbc2e4f415485b1941f47c5063b2286e2e3a9efca8bc7
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+AGY compaction detection off for run agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_00e9f9fff11d44b482db3c8db37bdf54: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/memory/agent_teams/agy_context_files_team_f7f6cd56_4857_4cbf_919c_8_1e4976ad17084906b3c88654531ea1da/agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_00e9f9fff11d44b482db3c8db37bdf54/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI) > E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-e2e-EuQjzD/memory/agent_teams/agy_context_files_team_f7f6cd56_4857_4cbf_919c_8_1e4976ad17084906b3c88654531ea1da/agy_context_files_95656ab2_865c_434b_9cbd_a81b4c_00e9f9fff11d44b482db3c8db37bdf54/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Closed agent session a40599d1-e22d-40b8-965d-b2e4b59b4d52
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Closed agent session 4cea5e80-e513-4573-94c2-5237d5c1f359
+Agent WebSocket disconnected: 4cea5e80-e513-4573-94c2-5237d5c1f359
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Closed agent session dda39392-b3be-439c-8a48-a4a2de22afc1
+Agent WebSocket disconnected: dda39392-b3be-439c-8a48-a4a2de22afc1
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Closed agent session 2214cbf2-37df-4942-9ab2-5855335fac0f
+Agent WebSocket disconnected: 2214cbf2-37df-4942-9ab2-5855335fac0f
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Closed agent session a4e80c76-2d43-4de4-b02f-e2c6aa86103d
+Agent WebSocket disconnected: a4e80c76-2d43-4de4-b02f-e2c6aa86103d
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Agent Team Definition with ID agy-context-files-team-f7f6cd56-4857-4cbf-919c-8bb8d3a2d2a2 deleted successfully.
+
+stdout | tests/e2e/runtime/agy-context-files-transport.e2e.test.ts > AGY receives app-attached context files as text through the real server (fake AGY CLI)
+Agent Definition with ID agy-context-files-95656ab2-865c-434b-9cbd-a81b4cc27895 deleted successfully.
+
+ ✓ tests/e2e/runtime/agy-context-files-transport.e2e.test.ts (4 tests) 2718ms
+     ✓ E2E-CF-001/004: uploaded image, .txt and .pdf reach AGY as one text with absolute paths; a later plain message is unchanged  682ms
+     ✓ E2E-CF-002: sending requires text; an attachments-only send is rejected before AGY and the same image then goes with text  652ms
+     ✓ E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket  448ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  07:15:21
+   Duration  16.57s (transform 9.68s, setup 71ms, import 13.23s, tests 2.72s, environment 0ms)
+

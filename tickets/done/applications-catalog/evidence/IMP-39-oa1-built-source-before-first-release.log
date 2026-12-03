@@ -1,0 +1,10 @@
+Check: IMP-39 what a built node reads from the built-in source today, before the first listing release (OA-002)
+Command: autobyteus-server-ts: node, importing dist/ SignedList and readApplicationListingSource({}) (no override) and calling fetch() once with the real fetch (a public, unauthenticated GET)
+Commit: 58f31aa251 (dist built at 0d5a69ced4, IMP-34)
+Environment: Linux arm64 container (uid 0), Node v22.23.5
+Date: 2026-12-03
+Note: the repository has no release yet, so the list is "unreachable" (HTTP 404), which is what the page shows until OA-002. It does not exercise signature verification of a real listing: that needs the release.
+------------------------------------------------------------------------
+APPLICATION_LISTING_UNREACHABLE: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json: Error: HTTP 404
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: unreachable entries: 0

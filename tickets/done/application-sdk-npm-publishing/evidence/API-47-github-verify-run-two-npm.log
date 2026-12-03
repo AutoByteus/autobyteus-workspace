@@ -1,0 +1,63 @@
+# API-47: the branch verify run of the two-npm wiring (autobyteus-45, round 7)
+# Commands: git push origin codex/application-sdk-npm-publishing (Secret Gate PASS, 11 commits); gh run view 47112787874 --json …; gh run view 47112787874 --log (gzipped in full beside this file)
+# Date: 2026-12-03 13:09-13:15 UTC
+# ----
+run 47112787874: status=completed conclusion=success event=push branch=codex/application-sdk-npm-publishing headSha=4699529d372afff5e3549260d3571b071f6f8c8c
+job Verify the four packages: success
+  step  1 Set up job: success
+  step  2 Run actions/checkout@v4: success
+  step  3 Setup pnpm: success
+  step  4 Setup Node: success
+  step  5 Test the publish step with the real npm: success
+  step  6 Install dependencies: success
+  step  7 Build the four packages: success
+  step  8 Test the four packages: success
+  step  9 Check the versions and, for a tag, the tag and the minimum AutoByteus version: success
+  step 10 Pack, inspect and install the packed packages from an empty folder: success
+  step 11 Dry-run npm publish for each tarball: success
+  step 12 Keep the verified tarballs: success
+  step 22 Post Setup Node: success
+  step 23 Post Setup pnpm: success
+  step 24 Post Run actions/checkout@v4: success
+  step 25 Complete job: success
+job Publish to npm: skipped
+credential-like lines in the 2150-line log: 0
+---- step 5 'Test the publish step with the real npm': the runner's npm run, the install, the publish job's npm run
+runner's npm: 10.9.9
+test_each_package_names_the_repository_the_provenance_statement_will_name ... ok
+test_a_failed_publish_stops_the_packages_that_depend_on_it ... ok
+test_a_package_already_on_npm_is_skipped ... ok
+test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order ... ok
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment ... ok
+test_publish_order_is_dependency_order ... ok
+test_the_check_also_runs_with_the_npm_the_publish_job_installs ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only ... ok
+test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags ... ok
+test_verify_runs_the_checks_and_publishes_nothing ... ok
+Ran 11 tests in 5.027s
+OK
+added 1 package in 3s
+the publish job's npm: 11.21.3
+test_each_package_names_the_repository_the_provenance_statement_will_name ... ok
+test_a_failed_publish_stops_the_packages_that_depend_on_it ... ok
+test_a_package_already_on_npm_is_skipped ... ok
+test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order ... ok
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment ... ok
+test_publish_order_is_dependency_order ... ok
+test_the_check_also_runs_with_the_npm_the_publish_job_installs ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only ... ok
+test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags ... ok
+test_verify_runs_the_checks_and_publishes_nothing ... ok
+Ran 11 tests in 5.145s
+OK
+---- step 8 'Test the four packages': node:test totals (contracts, frontend, backend, devkit)
+# tests 11	# pass 11	# fail 0
+# tests 12	# pass 12	# fail 0
+# tests 72	# pass 72	# fail 0
+# tests 13	# pass 13	# fail 0
+---- step 11 dry run and step 12 artifact
+4
+With the provided path, there will be 4 files uploaded
+Uploaded bytes 150578

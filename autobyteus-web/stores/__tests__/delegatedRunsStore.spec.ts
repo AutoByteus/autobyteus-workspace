@@ -19,7 +19,8 @@ const io = vi.hoisted(() => ({
 }))
 vi.mock('~/services/runOpen/agentRunOpenCoordinator', () => ({ openAgentRun: io.openAgentRun }))
 vi.mock('~/services/runOpen/teamRunOpenCoordinator', () => ({ openTeamRun: io.openTeamRun }))
-vi.mock('~/services/runHydration/teamMemberProjectionHydrationService', () => ({ ensureAuthoritativeTeamMemberProjection: io.ensureMember }))
+// A Team member shows from its own stream (autobyteus-688 C-6): the call is recorded.
+vi.mock('~/services/teamExecution/teamMemberStreams', () => ({ showTeamMember: io.ensureMember }))
 vi.mock('~/stores/agentContextsStore', () => ({ useAgentContextsStore: () => ({ getRun: (id: string) => io.agentContexts.get(id) }) }))
 vi.mock('~/stores/agentTeamContextsStore', () => ({ useAgentTeamContextsStore: () => ({ getTeamContextById: (id: string) => io.teams.get(id) }) }))
 vi.mock('~/stores/agentRunStore', () => ({ useAgentRunStore: () => io.agentRuns }))
@@ -96,7 +97,7 @@ describe('delegatedRunsStore', () => {
     store.ensureOpen(member); await flush()
     expect(store.errorFor(member)).toBeNull()
     expect(io.teamRuns.connectToTeamStream).toHaveBeenCalledWith('child-team')
-    expect(io.ensureMember).toHaveBeenCalledWith(expect.objectContaining({ agentRunId: 'reviewer-run' }))
+    expect(io.ensureMember).toHaveBeenCalledWith(expect.anything(), 'reviewer-run')
     expect(store.bindingOf(member)).not.toBeNull()
   })
 
@@ -116,13 +117,14 @@ describe('delegatedRunsStore', () => {
     const target = { teamRunId: 'child-team', agentRunId: 'reviewer-run' }
     expect(io.teamRuns.sendMessageToFocusedMember).toHaveBeenCalledWith('hello', [], { member: target })
     expect(io.teamRuns.interruptFocusedMemberGeneration).toHaveBeenCalledWith(target)
-    expect(io.teamRuns.postToolExecutionApproval).toHaveBeenCalledWith('invocation', false, 'no', null, 'child-team')
+    // The decision names the member this view shows (autobyteus-688 C-6).
+    expect(io.teamRuns.postToolExecutionApproval).toHaveBeenCalledWith('invocation', false, 'no', { agentRunId: 'reviewer-run' }, 'child-team')
     expect(io.teamRuns.terminateTeamRun).toHaveBeenCalledWith('child-team')
     // The Team open already connects its stream; another member of the open Team is read as its own view reads one.
     store.ensureOpen({ ...member, agentRunId: 'other-run' }); await flush()
     expect(io.openTeamRun).toHaveBeenCalledOnce()
     expect(io.teamRuns.connectToTeamStream).toHaveBeenCalledWith('child-team')
-    expect(io.ensureMember).toHaveBeenCalledWith(expect.objectContaining({ agentRunId: 'other-run' }))
+    expect(io.ensureMember).toHaveBeenCalledWith(expect.anything(), 'other-run')
   })
 
   it('a failed open is kept as the run\'s error, and selecting the row again retries', async () => {

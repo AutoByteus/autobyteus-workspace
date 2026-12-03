@@ -15,6 +15,7 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
+import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<absolute>/tests/fixtures/agy-failure-cli.mjs
 // Real Studio HTTP/WS/persistence/restore; only the external CLI/model is emulated.
 // Hoisting is essential: the production provider resolves HOME at module import.
@@ -52,8 +53,8 @@ suite("future native input capture across AGY CLI / server / saved history / act
     if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
     return body.data;
   };
-  const projection = async (runId: string): Promise<Projection> => (await graphql<{ getRunProjection: Projection }>(
-    "query($runId: String!) { getRunProjection(runId: $runId) { conversation activities } }", { runId })).getRunProjection;
+  const projection = async (runId: string): Promise<Projection> => historyViewOfFrames((await graphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
+    "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames } }", { runId })).getRunProjection.frames);
   const terminate = async (runId: string) => (await graphql<{ terminateAgentRun: { success: boolean } }>(
     "mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }",
     { agentRunId: runId })).terminateAgentRun.success;

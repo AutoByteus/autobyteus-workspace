@@ -300,7 +300,7 @@ const startAgentWsHarness = async (options: {
     projectionService,
     null,
     stream.sequences,
-    stream.readStored,
+    stream.readWindow,
   );
   const app = fastify();
   await app.register(websocket);

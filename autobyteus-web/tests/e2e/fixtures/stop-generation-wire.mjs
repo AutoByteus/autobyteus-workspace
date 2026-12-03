@@ -282,6 +282,31 @@ export const readStopTrace = (page, since = 0) => page.evaluate((from) => ({
   before: [...(window.__stopTrace?.button ?? [])].reverse().find(([at]) => at < from) ?? null,
 }), since);
 
+/**
+ * SGD-05 / SGD-06 (b), a Stop lost on the way (autobyteus-685 E-6, FU-C1): judges the button's states from the press on,
+ * as the recorder saw them (`[at, label, busy, enabled]`, `at` in ms from the press), not one sample at a fixed time. The
+ * product's sequence (AC-008, REQ-005): after the press "Stopping…" (busy, disabled) while the Stop is pending; once the
+ * connection dropped (`dropAt`, ms from the press) and the stream rebound, Stop is offered again (enabled). Between the two
+ * the button shows nothing else: no Send (the run still runs) and no Stop before the drop. Before "Stopping…" only the
+ * pressed Stop itself may be seen. Returns `{ ok, why, stoppingAt, offeredAt }`.
+ */
+export const lostStopSequence = (button, dropAt, labels = { stop: 'Stop generation', stopping: 'Stopping…' }) => {
+  const result = (ok, why, stoppingAt = null, offeredAt = null) => ({ ok, why, stoppingAt, offeredAt });
+  const stoppingIndex = button.findIndex(([, label, busy, enabled]) => label === labels.stopping && busy && !enabled);
+  if (stoppingIndex < 0) return result(false, 'never "Stopping…" (busy, disabled) after the press');
+  const early = button.slice(0, stoppingIndex).find(([, label]) => label !== labels.stop);
+  if (early) return result(false, `before "Stopping…" the button showed ${JSON.stringify(early)}`);
+  const stoppingAt = button[stoppingIndex][0];
+  const offeredIndex = button.findIndex(([, label, , enabled], index) => index > stoppingIndex && label === labels.stop && enabled);
+  if (offeredIndex < 0) return result(false, 'Stop was not offered again', stoppingAt);
+  const between = button.slice(stoppingIndex + 1, offeredIndex).find(([, label]) => label !== labels.stopping);
+  if (between) return result(false, `between "Stopping…" and Stop offered again the button showed ${JSON.stringify(between)}`, stoppingAt);
+  const offeredAt = button[offeredIndex][0];
+  if (typeof dropAt !== 'number') return result(false, 'the connection never dropped', stoppingAt, offeredAt);
+  if (offeredAt < dropAt) return result(false, `Stop was offered again at ${offeredAt} ms, before the drop at ${dropAt} ms`, stoppingAt, offeredAt);
+  return result(true, null, stoppingAt, offeredAt);
+};
+
 /** The primary button's current state, as the recorder reads it. */
 export const primaryButtonState = async (page) => {
   const trace = await page.evaluate(() => window.__stopTrace?.button?.at(-1) ?? null);

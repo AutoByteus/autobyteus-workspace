@@ -160,25 +160,12 @@ test('requires a non-negative safe-integer report generation', () => {
   assert.throws(() => tokenUsageRunSummaryDtoSchema.parse(summary({ usage_report_count: -1 })));
 });
 
-test('team stream carries background-task snapshots with execution identity and rejects to-do messages', () => {
+test('a Team stream carries no member conversation: a background task is its own stream\'s (autobyteus-688 C-6)', () => {
   const payload = {
-    task_id: 'task-1',
-    kind: 'subagent',
-    description: 'Review the diff',
-    command: null,
-    status: 'completed',
-    summary: 'Done',
-    end_reason: null,
-    exit_code: null,
-    started_at: '2026-09-29T16:48:20.000Z',
-    change_sequence: 3,
-    agent_run_id: 'member-run-1',
+    task_id: 'task-1', kind: 'subagent', description: 'Review the diff', command: null, status: 'completed', summary: 'Done',
+    end_reason: null, exit_code: null, started_at: '2026-09-29T16:48:20.000Z', change_sequence: 3, agent_run_id: 'member-run-1',
   };
-  assert.equal(parseTeamStreamServerMessage({ type: 'BACKGROUND_TASK_UPDATED', payload }).payload.task_id, 'task-1');
-  assert.equal(parseTeamStreamServerMessage({ type: 'BACKGROUND_TASK_UPDATED', payload: { ...payload, command: 'npm test' } }).payload.command, 'npm test');
-  assert.throws(() => parseTeamStreamServerMessage({ type: 'BACKGROUND_TASK_UPDATED', payload: { ...payload, command: undefined } }));
-  assert.throws(() => parseTeamStreamServerMessage({ type: 'BACKGROUND_TASK_UPDATED', payload: { ...payload, agent_run_id: undefined } }));
-  assert.equal(parseTeamStreamServerMessage({ type: 'BACKGROUND_TASK_UPDATED', payload: { ...payload, status: 'stopped', end_reason: 'run_ended' } }).payload.end_reason, 'run_ended');
-  assert.throws(() => parseTeamStreamServerMessage({ type: 'BACKGROUND_TASK_UPDATED', payload: { ...payload, exit_code: undefined } }));
+  assert.throws(() => parseTeamStreamServerMessage({ type: 'BACKGROUND_TASK_UPDATED', payload }));
+  assert.throws(() => parseTeamStreamServerMessage({ type: 'SEGMENT_CONTENT_BATCH', payload: { change_sequence: 1, change_sequence_through: 2, items: [] } }));
   assert.throws(() => parseTeamStreamServerMessage({ type: 'TODO_LIST_UPDATE', payload: { todos: [], change_sequence: 1, agent_run_id: 'member-run-1' } }));
 });

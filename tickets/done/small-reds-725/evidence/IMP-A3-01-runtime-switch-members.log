@@ -1,0 +1,31 @@
+# IMP-A3-01-runtime-switch-members
+# What: A3: runtime-switch-members-probe.mjs, all RSM cases (Org reads through units, turns waited by status); server dist has the log-only [725-DIAG] lines (Team idle only)
+# Command (cwd /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725): env -i PATH=/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.nvm/versions/node/v22.21.1/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/opt/homebrew/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin HOME=/tmp/t725/home-a3 USER=normy LOGNAME=normy TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ NO_COLOR=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-web test:e2e:runtime-switch-members --output-dir /tmp/t725/a3-out
+# Tree: 4a8c53c0f4 on codex/small-reds-725; changed files (tracked): autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts autobyteus-server-ts/src/agent-team-execution/services/delegated-team-idle-shutdown.ts autobyteus-server-ts/tests/agent-work-journal/services/work-journal-run-updater.test.ts autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts autobyteus-server-ts/tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts autobyteus-server-ts/tests/helpers/os-file-event-probe.ts autobyteus-server-ts/tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-background-task-status.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-event-time.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-input-preface.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/agent-run-event-pipeline.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/agent-segment-lifecycle-event-transformer.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/lifecycle-status-event-transformer.test.ts autobyteus-server-ts/tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts autobyteus-server-ts/tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts autobyteus-server-ts/tests/unit/application-agent-streaming/application-agent-stream-subscription.test.ts autobyteus-server-ts/tests/unit/e2e-helpers/os-file-event-probe.test.ts autobyteus-server-ts/tests/unit/restart-resume/restart-notice.test.ts autobyteus-server-ts/tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts autobyteus-server-ts/tests/unit/services/agent-streaming/agent-stream-handler.test.ts autobyteus-web/tests/e2e/runtime-switch-members-probe.mjs 
+# Environment: macOS 26.5.2, node v22.23.1, env -i allowlist; load limit 40
+# Date: 2026-12-03 18:22:39 CET
+# uptime before: 18:22  up 2 days, 46 mins, 10 users, load averages: 37.11 29.96 32.90
+# ----
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.15-beta.8 test:e2e:runtime-switch-members /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-web
+> node tests/e2e/runtime-switch-members-probe.mjs --output-dir /tmp/t725/a3-out
+
+  · Team: saved, the server holds the pending switch on the worker only
+  · Team: the first message switched the worker (one segment, committed); the lead never started
+  · Team: after the reload the chat shows the earlier turns and one marker; the settings show the worker on Antigravity
+RSM-01 Pass
+  · Org /direct: the server holds the pending switch on that member only
+  · Org /direct: the first message switched it (one segment, committed)
+RSM-02 Pass
+  · Org /crew/worker: the server holds the pending switch on that member only
+  · Org /crew/worker: the first message switched it (one segment, committed)
+RSM-03 Pass
+  · Delegated copy: saved in the host's Settings; the first message switched it (one segment)
+RSM-04 Pass
+RSM-05 Pass
+RSM-06 Pass
+RSM-07 Pass
+# ----
+# exit: 0
+# uptime after: 18:28  up 2 days, 52 mins, 10 users, load averages: 68.38 52.18 41.94

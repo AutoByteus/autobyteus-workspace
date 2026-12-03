@@ -5,7 +5,7 @@ import {
   createSanitizedTestEnvironment,
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -14,12 +14,12 @@ import { restoreByMemberMessage } from "../helpers/restore-by-member-message.js"
 type Json = Record<string, any>;
 type Server = Awaited<ReturnType<typeof startBuiltTestServer>>;
 const servers = new Set<Server>();
-const targets: Array<{ runtimeRoot: string; database: ReturnType<typeof resolveTestDatabaseLocation> }> = [];
+const targets: Array<{ runtimeRoot: string; database: ReturnType<typeof testRuntimeDatabase> }> = [];
 afterEach(async () => {
   try { for (const server of servers) await server.stop(); }
   finally {
     servers.clear();
-    for (const target of targets.splice(0)) await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    for (const target of targets.splice(0)) await removeOwnedTestRuntime(target.runtimeRoot);
   }
 });
 
@@ -38,14 +38,13 @@ describe("scoped Org history real HTTP lifecycle", () => {
   it("reads one admitted root with collection parity, distinguishes null from errors, and preserves unrelated stored bytes and identities across Stop/restore/restart", async () => {
     const suffix = `scoped-org-history-${process.pid}-${Date.now()}`;
     const target = { runtimeRoot: path.join(testRuntimeRoot, suffix),
-      database: resolveTestDatabaseLocation(`file:./db/${suffix}.db`) };
+      database: testRuntimeDatabase(path.join(testRuntimeRoot, suffix)) };
     targets.push(target);
     const home = path.join(target.runtimeRoot, "home");
     const workspace = path.join(target.runtimeRoot, "workspace");
     await Promise.all([home, workspace].map(dir => fs.mkdir(dir, { recursive: true, mode: 0o700 })));
     const start = async () => {
       const server = await startBuiltTestServer({ runtimeRoot: target.runtimeRoot,
-        databaseUrlOverride: target.database.databaseUrl,
         environment: createSanitizedTestEnvironment({ HOME: home }) });
       servers.add(server); return server;
     };

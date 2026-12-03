@@ -1,0 +1,5 @@
+start 05:44:36 { 32.69 32.73 31.36 }
+end 05:44:39 exit 0
+ ✓ tests/unit/remote-collaboration/peer-connector.test.ts (7 tests) 111ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)

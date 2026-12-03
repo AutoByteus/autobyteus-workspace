@@ -23,7 +23,6 @@ export const createStandaloneRootCommunicationPort = (input: Readonly<{
   receivedFilesFor: RootCommunicationPort["receivedFilesFor"];
   /** The node's message feed (SR-072): each committed message into the views of its runs and the runs above them. */
   messageFeed: Pick<RunMessagesFeed, "publish">;
-  presentCommittedMessage: RootCommunicationPort["presentRecipientInput"];
 }>): RootCommunicationPort => {
   const port: RootCommunicationPort = {
     root: input.root,
@@ -44,7 +43,9 @@ export const createStandaloneRootCommunicationPort = (input: Readonly<{
     logOwnersOf: (message) => messageLogOwners(message, (agentRunId) => input.messageLogOwnerOf(agentRunId)),
     commitMessageAppend: (append) => input.persistence.commitMessageAppend(append),
     publishMessage: (publication) => input.messageFeed.publish(publication),
-    presentRecipientInput: (message, recipientInput) => input.presentCommittedMessage(message, recipientInput),
+    // The run shows a delivered message in the turn it enters (its row step); the lists get it at its commit through the
+    // feed above (autobyteus-688 DEC-012). Nothing else is presented here.
+    presentRecipientInput: () => undefined,
   };
   return Object.freeze(port);
 };

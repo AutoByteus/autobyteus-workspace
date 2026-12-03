@@ -1,0 +1,12 @@
+API-006 — AC-004: the comment commit and TESTING.md
+7e56118ea8 docs(projects): the TaskRoot.topRun field comment names the Org case (autobyteus-703, 704 FU-002)
+
+ autobyteus-server-ts/src/api/graphql/types/project-tasks.ts | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+-  /** The run whose view lists its row, the top of its tree (SR-080); null when not known. */
++  /**
++   * The run whose view lists its row (SR-080): the top of its delegation tree, or, when that top is a unit run of an Org
++   * (CM-3), the Org run that holds the unit (`listedTopRunOf`, autobyteus-696). The Task page opens this run's view with
++   * the worker's row selected.
++   */
+git diff --name-only 251999bb7f 3113204da8 | grep -c TESTING.md: 0

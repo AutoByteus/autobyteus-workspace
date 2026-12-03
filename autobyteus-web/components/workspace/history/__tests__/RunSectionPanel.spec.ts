@@ -2160,7 +2160,7 @@ describe('RunSectionPanel', () => {
     };
     const openForInspection = vi.spyOn(orgContexts, 'openForInspection').mockImplementation(async () => { opened = true; });
     vi.spyOn(orgContexts, 'contextFor').mockImplementation(((id: string) => opened && id === 'org-run' ? inspected : null) as never);
-    const select = vi.spyOn(orgContexts, 'select').mockImplementation(() => undefined);
+    const select = vi.spyOn(orgContexts, 'select').mockResolvedValue('committed');
     // A delegated row opens as its own run, by the target its tree row carries (autobyteus-461 rule 2).
     const selectTreeRow = vi.spyOn(orgContexts, 'selectTreeRow').mockReturnValue(true);
     const wrapper = mountComponent();

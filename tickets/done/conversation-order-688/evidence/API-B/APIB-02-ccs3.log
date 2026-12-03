@@ -1,0 +1,6 @@
+ ✓ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests) 1244441ms
+     ✓ §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node  865538ms
+     ✓ §5.2 U0 … U11: a team the user starts delegates  371510ms
+     ✓ §5.3 O0 … O9: an org the user starts delegates  7297ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)

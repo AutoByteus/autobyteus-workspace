@@ -1,0 +1,83 @@
+{
+ "startedAt": "2026-12-02T13:26:55.568Z",
+ "cases": {
+  "LRL-002": {
+   "title": "AC-003, QR-005 (Org): opening a stopped Org run loads at most the focused member (none with no selection); another member loads when opened",
+   "result": "Fail",
+   "ms": 131663,
+   "error": "Timed out waiting for manager \u2192 /analyst: tool result in the conversation",
+   "details": {
+    "recorded": {
+     "names": {
+      "org": "LRL Org 371f"
+     },
+     "orgDefinitionId": "lrl-org-371f",
+     "orgRunId": "lrl_org_371f_ae7d0e517cc5464988210e2065dee6a6"
+    }
+   }
+  }
+ },
+ "cleanup": [
+  {
+   "pid": 66259,
+   "stop": "SIGTERM"
+  },
+  {
+   "pid": 65487,
+   "stop": "SIGTERM"
+  },
+  {
+   "removed": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-L55Uyg"
+  }
+ ],
+ "observations": [],
+ "ownedRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-L55Uyg",
+ "backendUrl": "http://127.0.0.1:51924",
+ "frontUrl": "http://127.0.0.1:51925",
+ "definitions": {
+  "ids": {
+   "manager": "manager-0e16",
+   "lead": "lead-e1f7",
+   "worker": "worker-9a2a",
+   "plain": "plain-9f81",
+   "engineer": "engineer-fceb",
+   "reviewer": "reviewer-1d64",
+   "writer": "writer-f130",
+   "offline": "offline-8acd",
+   "unoffered": "unoffered-8f3e",
+   "badsettings": "badsettings-e49a",
+   "incomplete": "incomplete-312e",
+   "build": "build-team-bd16",
+   "pair": "pair-team-b51c",
+   "squad": "squad-team-0ead",
+   "home": "home-team-66da",
+   "launchOrg": "launchorg-org-3b4b",
+   "hostOrg": "hostorg-org-97fc"
+  },
+  "names": {
+   "manager": "Manager 0e16",
+   "lead": "Lead e1f7",
+   "worker": "Worker 9a2a",
+   "plain": "Plain 9f81",
+   "engineer": "Engineer fceb",
+   "reviewer": "Reviewer 1d64",
+   "writer": "Writer f130",
+   "offline": "Offline 8acd",
+   "unoffered": "Unoffered 8f3e",
+   "badsettings": "Badsettings e49a",
+   "incomplete": "Incomplete 312e",
+   "build": "Build Team bd16",
+   "pair": "Pair Team b51c",
+   "squad": "Squad Team 0ead",
+   "home": "Home Team 66da",
+   "launchOrg": "LaunchOrg Org 3b4b",
+   "hostOrg": "HostOrg Org 97fc"
+  }
+ },
+ "browserErrors": [],
+ "summary": {
+  "pass": 0,
+  "fail": 1
+ },
+ "completedAt": "2026-12-02T13:29:50.969Z"
+}

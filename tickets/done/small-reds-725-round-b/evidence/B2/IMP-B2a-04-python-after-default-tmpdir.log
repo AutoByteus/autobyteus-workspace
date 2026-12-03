@@ -1,0 +1,6 @@
+# IMP-B2a-04 after the fix: python3 -m unittest discover -s scripts/tests -p 'test_desktop_release*.py', TMPDIR=default (/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/), 2026-12-03 20:00 CET
+........................
+----------------------------------------------------------------------
+Ran 24 tests in 37.979s
+
+OK

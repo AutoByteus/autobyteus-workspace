@@ -265,7 +265,7 @@ export const startStandaloneApplicationHost = async (
         // one input; autobyteus-599, DEC-007), then tool list updates, skill notices and background task notices.
         platformInputNotices: new AgentRunPlatformNotices([
           new RuntimeHandoverNoticeService({ journals: getWorkJournalService(), readPending: readPendingRuntimeHandover }),
-          ...platformNotices.sources,
+          ...platformNotices.sources, taskSide.agentActivity,
         ]),
         definitionChanges: hostDefinitionServices.agentDefinitionChanges, teamChangeNotices: platformNotices.teamChangeNotices,
         // The fresh-session steps of a session renewal. No switch is offered here: this host serves no run-selection surface.

@@ -1,3 +1,4 @@
+import { HISTORY_WINDOW_QUERY, historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import WebSocket from "ws";
@@ -19,13 +20,16 @@ export const ownRunOfAgent = async (memoryDir: string, agentRunId: string): Prom
   return null;
 };
 
-/** An agent's projection (`conversation activities`) read through its own run; `null` when no run holds it yet. */
+/**
+ * An agent's stored window read through its own run (autobyteus-688 DEC-014: `agentRunHistoryPage`, as a view reads it):
+ * its history `frames` and their `conversation` entries; `null` when no run holds it yet.
+ */
 export const projectionByOwnRun = async (gql: Gql, memoryDir: string, agentRunId: string): Promise<Record<string, any> | null> => {
   const run = await ownRunOfAgent(memoryDir, agentRunId);
   if (!run) return null;
-  if (run.kind === "agent") return (await gql(`query($id:String!){getRunProjection(runId:$id){conversation activities}}`, { id: agentRunId })).getRunProjection ?? null;
-  return (await gql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation activities}}`,
-    { id: run.teamRunId, a: agentRunId })).getTeamMemberRunProjection ?? null;
+  const root = run.kind === "agent" ? null : { kind: "agent_team", runId: run.teamRunId };
+  const frames = ((await gql(HISTORY_WINDOW_QUERY, { agentRunId, root })).agentRunHistoryPage?.frames ?? []) as HistoryFrame[];
+  return historyViewOfFrames(frames);
 };
 
 /**

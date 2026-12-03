@@ -27,10 +27,6 @@ export {
 } from './agentStatusHandler';
 
 export {
-  handleMemberInputMessage,
-} from './memberInputMessageHandler';
-
-export {
   handleBackgroundTaskUpdated,
 } from './backgroundTaskHandler';
 

@@ -13,6 +13,7 @@ import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability 
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { pickOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 // Live Work Journal through the real Studio server and each real runtime (REQ-W1, W4, W6, W7; SCN-W1).
 // Every runtime gets the same small task (a command, a read, a write, an edit). After its turn ends,
@@ -285,7 +286,8 @@ describe("Work Journal on each live runtime", () => {
   }, STEP_TIMEOUT_MS * 2);
 
   it.runIf(gate("RUN_AGY_E2E", "agy"))("Antigravity: journal current after the turn", async () => {
-    const model = await pickModel("antigravity_cli", [process.env.AGY_E2E_MODEL?.trim() || "flash-low", "flash"]);
+    // The shared live AGY model (`../helpers/agy-live-model.ts`, AGY_E2E_MODEL); not offered: the case fails.
+    const model = pickOfferedAgyModel(await models("antigravity_cli"));
     await runTask({ label: "antigravity", runtimeKind: "antigravity_cli", model });
   }, STEP_TIMEOUT_MS * 2);
 

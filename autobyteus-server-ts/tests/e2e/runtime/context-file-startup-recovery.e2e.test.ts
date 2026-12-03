@@ -3,7 +3,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ContextFileProcessFixture } from "../helpers/context-file-process-fixture.js";
+import { ContextFileProcessFixture, contextFileFixtureDatabasePath } from "../helpers/context-file-process-fixture.js";
 import { testAgentNode, testExecutionTree } from "../../fixtures/current-team-run-fixtures.js";
 import { writeAttachmentSidecars } from "../../fixtures/current-attachment-package-fixtures.js";
 import { restoreByMemberMessage } from "../helpers/restore-by-member-message.js";
@@ -31,7 +31,7 @@ async function residue(root: string) {
     '{"id":"retained","trace_type":"user","content":"Keep this historical data"}\n');
 }
 async function record(root: string) {
-  const db = new PrismaClient({ datasources: { db: { url: `file:${path.join(root, "db", "production.db")}` } } });
+  const db = new PrismaClient({ datasources: { db: { url: `file:${contextFileFixtureDatabasePath(root)}` } } });
   try { return (await db.$queryRawUnsafe<any[]>("SELECT status, attempts, summary, error_message, log_path FROM app_data_migration_records WHERE migration_id = ?", ID))[0]; }
   finally { await db.$disconnect(); }
 }
@@ -57,7 +57,7 @@ run("Scoped historical attachment recovery through actual startup entrypoints", 
   }
   async function unavailable(id: string) {
     expect((await fetch(f.origin + locator(id))).status).toBe(404);
-    await expect(f.gql(`query($id:String!,$agent:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$agent){conversation}}`, { id, agent: `${id}-agent` })).rejects.toThrow();
+    await expect(f.gql(`query($id:String!,$agent:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $agent, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`, { id, agent: `${id}-agent` })).rejects.toThrow();
     // The user's message to its member on its view does not restore it (autobyteus-461 CR-461-008: the product's only restore).
     await expect(restoreByMemberMessage({ url: f.origin, gql: (query, variables) => f.gql(query, variables), kind: "team", runId: id, memberRunId: `${id}-agent`, timeoutMs: 15_000 })).rejects.toThrow();
     expect((await f.gql(`query($id:String!){getTeamRunResumeConfig(teamRunId:$id){isActive}}`, { id }).catch(() => null))?.getTeamRunResumeConfig?.isActive ?? false).toBe(false);
@@ -65,7 +65,7 @@ run("Scoped historical attachment recovery through actual startup entrypoints", 
 
   async function readableHistory(id: string) {
     expect(await (await fetch(f.origin + locator(id))).text()).toBe(`${id} original bytes`);
-    const projection = await f.gql(`query($id:String!,$agent:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$agent){conversation}}`, { id, agent: `${id}-agent` });
+    const projection = await f.gql(`query($id:String!,$agent:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $agent, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`, { id, agent: `${id}-agent` });
     expect(JSON.stringify(projection)).toContain("Retained history");
     expect((await fetch(f.origin + locator("incomplete"))).status).toBe(404);
     expect((await fetch(f.origin + "/rest/team-runs/incomplete/members/worker/context-files/ctx_file__notes.txt")).status).toBe(404);

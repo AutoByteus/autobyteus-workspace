@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -22,6 +23,7 @@ import {
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { SERVER_OWN_PATHS, faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // The removed Skill Improvement feature's data through the actual built Studio startup (`dist/app.js`): the
 // retired settings at config initialization, the registered startup migration
 // `20261020_remove_skill_improvement_data`, the repository migration runner, the built-in bootstrap and GraphQL
@@ -69,8 +71,7 @@ const exists = (target: string) => fs.lstat(target).then(() => true, () => false
 const environment = (): NodeJS.ProcessEnv => {
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"]
     .flatMap(key => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  return Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`,
-    AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
+  return Object.assign(env, { HOME: path.join(root, "home"),     AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
 };
 
 const setupRoot = async (envLines: readonly string[]) => {
@@ -106,7 +107,11 @@ const studio = async () => {
     return groups.flatMap((group) => group.agentDefinitions.flatMap((definition: any) => definition.runs.map((run: any) => run.runId as string)));
   };
   const agentIds = async (): Promise<string[]> => ((await gql("{agentDefinitions{id}}")).agentDefinitions as Array<{ id: string }>).map((d) => d.id);
-  const openRun = async (runId: string) => (await gql("query($runId:String!){getRunProjection(runId:$runId){runId conversation}}", { runId })).getRunProjection;
+  // autobyteus-688 DEC-014: a run opens when its stored history reads (`agentRunHistoryPage`); its entries are the conversation.
+  const openRun = async (runId: string) => {
+    const read = (await gql("query($runId:String!){agentRunHistoryPage(agentRunId:$runId){frames}}", { runId })).agentRunHistoryPage;
+    return Array.isArray(read?.frames) ? { runId, conversation: historyEntriesOfFrames(read.frames) } : null;
+  };
   const settings = async (): Promise<string[]> => ((await gql("{getServerSettings{key}}")).getServerSettings as Array<{ key: string }>).map((s) => s.key);
   const migrationIds = async (): Promise<string[]> =>
     (await gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);
@@ -141,7 +146,7 @@ describe("Removal of the Skill Improvement feature's data on startup (built Stud
     // earlier migration recorded, this one and every later one not; made before the feature's data is placed. (SID-1 starts
     // on a new folder: a new install's ledger is empty.)
     await faithfulUpgradeLedger({
-      databaseFile: path.join(root, "db", "production.db"),
+      databaseFile: serverDatabasePath(root, "test"),
       firstStart: async () => { const fresh = await studio(); const ids = await fresh.migrationIds(); await stop(fresh.child); return ids; },
       neverRan: migrationsFrom(MIGRATION_ID),
     });

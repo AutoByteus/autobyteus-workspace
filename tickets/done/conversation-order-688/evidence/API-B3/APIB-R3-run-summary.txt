@@ -1,0 +1,43 @@
+default-collapse exit=0 secs=45 load-at-start=35 head=513d903416 dirty=1
+internal-agents exit=0 secs=130 load-at-start=35 head=513d903416 dirty=1
+read-budget-seed exit=0 start=12:47:35 secs=46 load1-at-start=51.33 head=513d903416
+large-hub-seed exit=0 start=12:48:21 secs=83 load1-at-start=59.78 head=513d903416
+model-routing exit=0 start=12:49:44 secs=119 load1-at-start=60.20 head=513d903416
+person-avatar exit=1 start=12:51:43 secs=1 load1-at-start=29.78 head=513d903416
+remote-run-title exit=0 start=12:51:44 secs=40 load1-at-start=29.78 head=513d903416
+standalone-messages exit=0 start=12:52:24 secs=48 load1-at-start=19.28 head=513d903416
+person-avatar exit=0 start=12:55:34 secs=53 load1-at-start=34.19 head=513d903416
+response-blocks exit=0 start=12:56:27 secs=104 load1-at-start=42.93 head=513d903416
+projects-left-nav exit=0 start=12:58:11 secs=293 load1-at-start=57.67 head=513d903416
+remote-runs-in-tree exit=0 start=13:03:04 secs=323 load1-at-start=52.91 head=513d903416
+stopped-delegator-views exit=1 start=13:08:36 secs=236 load1-at-start=57.74 head=513d903416
+read-budget exit=0 start=13:30:00 secs=31 load1-at-start=46.22 head=513d903416
+large-hub-timed exit=0 start=13:30:31 secs=75 load1-at-start=34.04 head=513d903416
+task-closure-timed exit=0 start=13:31:46 secs=78 load1-at-start=28.60 head=513d903416
+agy-delegated exit=1 start=13:33:04 load1-at-start=74.47
+agy-delegated-2 exit=1 start=13:38:59 load1-at-start=43.74
+agy-background-live exit=1 start=13:44:39 load1-at-start=23.69
+agy-background-live-2 exit=1 start=13:45:14 load1-at-start=33.38 model=gemini-4-hydrogen-low
+agy-background-live-3 (SCN-001) exit=0 start=13:54:42 load1-at-start=19.17
+task-closure-rest exit=1 start=13:59:16 secs=205 load1-at-start=37.80 head=a20161d394
+chat-entry-nomodel exit=1 start=14:02:41 secs=381 load1-at-start=73.03 head=a20161d394
+launch-defaults-cases exit=1 start=14:09:02 secs=746 load1-at-start=107.46 head=a20161d394
+large-hub-rest exit=1 start=14:21:28 secs=99 load1-at-start=55.42 head=a20161d394
+message-sender exit=1 start=14:23:07 secs=98 load1-at-start=93.01 head=a20161d394
+file-preview exit=1 start=14:24:45 secs=78 load1-at-start=59.68 head=a20161d394
+lrl002-alone exit=1 start=14:26:55
+lrl001-alone exit=1 start=14:31:16
+lrl001-alone-2 exit=0 start=14:33:03 load1-at-start=66.21
+message-sender exit=0 start=14:36:06 secs=81 load1-at-start=40.47 head=a936eb1f2e
+large-hub-rest exit=1 start=14:37:27 secs=115 load1-at-start=97.77 head=a936eb1f2e
+task-closure-br3-7 exit=0 start=14:39:22 secs=31 load1-at-start=58.53 head=a936eb1f2e
+dcr002-alone exit=1 start=14:39:53 secs=224 load1-at-start=61.00 head=a936eb1f2e
+l011-alone exit=1 start=14:44:17 load1-at-start=40.67
+l011-alone-2 exit=0 start=14:45:48 load1-at-start=51.03
+large-hub-last exit=1 start=14:46:36 load1-at-start=62.96
+large-hub-last-2 exit=0 start=14:47:40 load1-at-start=42.56
+file-preview-ci exit=1 start=14:48:45 load1-at-start=33.51
+file-preview-ci2 exit=0 start=14:57:25 load1-at-start=38.89
+mobile-shell exit=1 start=14:57:54 load1-at-start=32.88
+mobile-shell exit=1 start=14:58:54 load1-at-start=51.47
+mobile-21-23 exit=0 start=15:55:49 load1-at-start=13.49

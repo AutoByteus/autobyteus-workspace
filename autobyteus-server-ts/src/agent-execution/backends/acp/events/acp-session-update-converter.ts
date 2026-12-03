@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { SessionUpdate, ToolCallUpdate } from "@agentclientprotocol/sdk";
 import { AgentRunEventType, type AgentRunEvent, type AgentRunStatusHint } from "../../../domain/agent-run-event.js";
+import type { AgentRunTurnStartOrigin } from "../../../domain/agent-run-event-turn-id.js";
 import type {
   AcpAgentSessionProfile,
   AcpCompactionStatusInput,
@@ -77,14 +78,14 @@ export class AcpSessionUpdateConverter {
     return false;
   }
 
-  startTurn(turnId: string): AgentRunEvent[] {
+  startTurn(turnId: string, origin: AgentRunTurnStartOrigin): AgentRunEvent[] {
     if (this.turnId) throw new Error("ACP_TURN_ALREADY_ACTIVE");
     this.turnId = turnId;
     this.openSegment = null;
     this.segmentCounter = 0;
     this.toolCalls.clear();
     this.openCompaction = null;
-    return [this.event(AgentRunEventType.TURN_STARTED, { turn_id: turnId }, "ACTIVE")];
+    return [this.event(AgentRunEventType.TURN_STARTED, { turn_id: turnId, origin }, "ACTIVE")];
   }
 
   convertUpdate(update: SessionUpdate): AgentRunEvent[] {

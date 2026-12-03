@@ -53,6 +53,7 @@ export const readJournalHeaderTimeRange = (markdown: string): JournalTimeRange |
 
 const kindOf = (head: string): JournalEntryKind => {
   if (head === "User:" || head.startsWith("User: ") || head.startsWith("Message from ")) return "request";
+  if (head === "New task:" || head.startsWith("New task: ")) return "request";
   if (head === "Agent:" || head.startsWith("Agent: ")) return "reply";
   if (head === "Notice:" || head.startsWith("Notice: ")) return "notice";
   if (head.startsWith("Turn interrupted") || head.startsWith("Record (")) return "note";

@@ -1,0 +1,6 @@
+at c4fbff6be3
+start 06:18:23 { 29.87 32.37 29.81 }
+end 06:19:15 exit 0
+[typecheck] server tests (tsconfig.tests.json): 969 errors, exit 2, 32.9s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS

@@ -13,6 +13,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * Internal agents (autobyteus-308) through the real Studio HTTP/WebSocket server, GraphQL, the agent runs' scoped Agent
  * Tools MCP and the AGY backend. Only the external AGY CLI is scripted (tests/fixtures/agy-failure-cli.mjs,
@@ -112,7 +113,7 @@ suite("Internal agents: hidden unless \"Show internal agents\" is on (real HTTP/
     await until(() => frames.some((frame) => frame.type === "CONNECTED"), `run ${runId} stream ready`);
     return { socket, frames };
   };
-  const conversation = async (runId: string) => (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation;
+  const conversation = async (runId: string) => historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []);
   /** One message on a run; returns the SEND_MESSAGE acknowledgement. */
   const send = async (run: { socket: WebSocket; frames: Frame[] }, runId: string, content: string, mentions?: Array<{ kind: string; definition_id: string }>) => {
     const from = run.frames.length;
@@ -230,8 +231,8 @@ suite("Internal agents: hidden unless \"Show internal agents\" is on (real HTTP/
     expect(hiddenMemory.map((entry) => entry.agentDefinitionId), "not on the Memory page").not.toContain(INTERNAL_ID);
     expect(await memoryRunsOf("DEFINITION", INTERNAL_ID), "no run list for it").toEqual([]);
     expect(await memoryRunsOf("UNATTRIBUTED", null), "not moved under unattributed").not.toContain(internalRunId);
-    const projection = (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: internalRunId })).getRunProjection;
-    expect(assistantTexts(projection.conversation), "the run opens by ID while hidden, with the agent's reply").toEqual(expect.arrayContaining([expect.stringContaining("OK")]));
+    const projection = (await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: internalRunId })).getRunProjection;
+    expect(assistantTexts(historyEntriesOfFrames(projection.conversation)), "the run opens by ID while hidden, with the agent's reply").toEqual(expect.arrayContaining([expect.stringContaining("OK")]));
 
     await setShown("true");
     expect(await historyRunIds(), "in run history once shown").toContain(internalRunId);

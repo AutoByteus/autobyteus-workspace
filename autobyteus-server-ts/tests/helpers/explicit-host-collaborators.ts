@@ -74,7 +74,7 @@ export const NO_RUN_SIDE_TASK_PORTS: Readonly<{
   requestRelease: () => null,
   noticePeerRun: async () => undefined,
   workerStatus: () => null,
-  topRun: runIdentityOf,
+  topRun: async (run) => runIdentityOf(run),
   displayName: () => null,
   searchCleanup: Object.freeze({ forgetTask: () => undefined, forgetProject: () => undefined }),
 });

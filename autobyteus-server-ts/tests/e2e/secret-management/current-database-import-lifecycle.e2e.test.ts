@@ -15,7 +15,7 @@ import { LocalEnvironmentSecretImportService } from '../../../src/secret-managem
 import {
   readTrackedTestEnvironment,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
@@ -44,7 +44,7 @@ const targetEnvironmentKeys = [
 
 describe('explicit target database importer lifecycle', () => {
   let runtimeRoot: string | null = null;
-  let database: ReturnType<typeof resolveTestDatabaseLocation> | null = null;
+  let database: ReturnType<typeof testRuntimeDatabase> | null = null;
   const originalCwd = process.cwd();
   const originalEnvironment = new Map(
     targetEnvironmentKeys.map((key) => [key, process.env[key]]),
@@ -57,15 +57,15 @@ describe('explicit target database importer lifecycle', () => {
       else process.env[key] = value;
     }
     await shutdownPrisma();
-    if (runtimeRoot && database) await removeOwnedTestRuntime(runtimeRoot, database);
+    if (runtimeRoot && database) await removeOwnedTestRuntime(runtimeRoot);
     runtimeRoot = null;
     database = null;
   });
 
-  it('ignores every implicit redirect, previews read-only, imports transactionally, and reopens the explicit database', async () => {
+  it('ignores every implicit redirect, previews read-only, imports transactionally, reopens the explicit database, and a restarted server opens its data folder\'s own (autobyteus-623)', async () => {
     const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     runtimeRoot = path.join(testRuntimeRoot, `current-db-import-${suffix}`);
-    database = resolveTestDatabaseLocation(`file:./db/current-db-import-${suffix}.db`);
+    database = testRuntimeDatabase(runtimeRoot);
     const targetLocation = ApplicationDatabaseLocation.fromAbsoluteFileUrl(database.databaseUrl);
     const hostileCwd = path.join(runtimeRoot, 'hostile-cwd');
     const ambientDatabase = path.join(runtimeRoot, 'ambient-redirect.db');
@@ -87,7 +87,6 @@ describe('explicit target database importer lifecycle', () => {
 
     const initializer = await startBuiltTestServer({
       runtimeRoot,
-      databaseUrlOverride: database.databaseUrl,
     });
     await initializer.stop();
     fs.writeFileSync(sourcePath, source, { mode: 0o600 });
@@ -268,6 +267,19 @@ describe('explicit target database importer lifecycle', () => {
         await shutdownPrisma();
       }
     }
+
+    // autobyteus-623 (REQ-002): the server opens its data folder's own database whatever names another one. A database
+    // named in its environment and one in its data folder's .env are both ignored; the .env line is retired.
+    process.chdir(originalCwd);
+    const runtimeEnvironmentPath = path.join(runtimeRoot, '.env');
+    fs.appendFileSync(runtimeEnvironmentPath, `DATABASE_URL=${pathToFileURL(cwdEnvironmentDatabase).href}\n`);
+    const restarted = await startBuiltTestServer({
+      runtimeRoot,
+      environment: { DATABASE_URL: pathToFileURL(ambientDatabase).href },
+    });
+    await restarted.stop();
+    expect(restarted.output()).toContain(`DB DIRECTORY: ${path.dirname(database.databasePath)}`);
+    expect(fs.readFileSync(runtimeEnvironmentPath, 'utf8')).not.toMatch(/^DATABASE_URL=/m);
 
     expect(fs.readFileSync(sourcePath)).toEqual(source);
     expect(fs.readFileSync(failedSourcePath)).toEqual(failedSource);

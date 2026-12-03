@@ -156,7 +156,7 @@ class ScriptedAgentRunBackend implements AgentRunBackend {
     await this.emit([{
       runId: this.runId,
       eventType: AgentRunEventType.TURN_STARTED,
-      payload: { turn_id: turnId, turnId },
+      payload: { turn_id: turnId, turnId, origin: "input" },
       statusHint: "ACTIVE",
     }]);
   }
@@ -370,7 +370,7 @@ const startHarness = async (input: {
     projectionService,
     null,
     sequences,
-    async (runId) => ({ runId, conversation: [], activities: [], summary: null, lastActivityAt: null, hasEarlierActiveTraceEvents: false }),
+    async () => ({ replay: [], earlier: null }),
   );
 
   const app = fastify();

@@ -1,0 +1,125 @@
+# IMP-29 merge of origin/personal c91d5ce471 into codex/conversation-order-688 (delivery's fourth base refresh, Local Fix): the rerun plan (TESTING.md "Rerun by impact")
+# merge commit: 2ee980e082 (parents 7348dc081d, c91d5ce471; merge base f50a80e57e); then 93c0f97868 (the contract dist). Validated before it: 7348dc081d (code e8e815dce2, CRR-019)
+# sets: own = git diff --name-only f50a80e57e 7348dc081d (817 paths); incoming = 7348dc081d..2ee980e082 (1197 paths, 184 outside tickets/); both = 47 outside tickets/ plus the three resolved
+# environment: env -i HOME PATH TMPDIR USER (mktemp HOMEs for e2e and probes); --maxWorkers=2; synthesized data and scripted runtimes only; load 23-90
+# date: 2026-12-04; gitleaks protect --staged before each commit: no leaks
+
+## conflict 1 decided: autobyteus-695's rule carried into C-3's row step (see the handoff). Order gate (agent-run-input-row-order.test.ts), 44 passed;
+## with the four row-step files back at the ticket's 7348dc081d versions (the base changed none of them), the two new cases fail:
+     × a provider turn during the message's dispatch gets no row; the message's own turn shows it, right after its start 60ms
+     × a message the runtime joins to the turn it started itself shows its row at its forward, in that turn, after that turn's earlier output 53ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ { eventType: 'USER_MESSAGE', …(4) } ] to deeply equal []
+AssertionError: expected 1 to be greater than 2
+      Tests  2 failed | 42 passed (44)
+## history TURN_STARTED (no origin) reaches the mapper only: history-run-events -> historyFrames (history-frames.ts) -> mapper; the input lifecycle is observed only in AgentRun's backend path
+
+## 1. cheap gates
+frozen install: Done in 1.6s using pnpm v10.28.2
+server [typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+server [typecheck] PASS
+web [typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+web [typecheck] PASS
+codegen:check: autobyteus-web/generated/graphql.ts is current.
+check:contract-dist: FAIL on the merge (the ticket's own gap: step 4b changed the src comment of tool-summary-argument-keys without its dist); dist rebuilt and committed (93c0f97868):
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+server build: Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+build:mobile-web: [nitro] ✔ Generated public dist/public
+mobile-shell-case-ids.spec: 4 passed
+pnpm test:conversation-order (after the writer gate's Claude session events got their origin, as the session's turn tracker sends it):
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+fresh-start build (the ticket side holds build inputs: generated graphql, contract dist, the server baseline): clone --no-local of 93c0f97868, install --frozen-lockfile alone,
+  build:electron:mac -- --arm64 (personal), the job's two arm64 verify steps, the server typecheck in the clone:
+93c0f97868 fix(688): rebuild the agent presentation contract's dist after step 4b's doc comment (check:contract-dist)
+## pnpm install --frozen-lockfile
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 10.5s using pnpm v10.28.2
+## build:electron:mac -- --arm64
+electron build exit 0
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## Verify bundled Prisma ARM64 engine target
+prisma OK
+## Verify packaged terminal runtime ARM64
+[terminal-runtime] ok: node-pty spawn probe
+terminal runtime OK
+clone server [typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+clone server [typecheck] PASS
+  not tested: signing, notarization, other OSes, the Docker job (runner only)
+
+## 2. the tests of both
+the two live AGY suites: compile (server typecheck); their live run is API/E2E's (host agy login)
+delegated-launch-defaults-probe (all):
+Summary: 32 Pass, 0 Fail
+stopped-delegator-views-probe SDV-01..08 (SDV-08 is 704's Org lookups, the base-only case file): all Pass (evidence IMP-29-stopped-delegator-views-evidence.json)
+phone (mobile-shell-probe, three runs: the ticket's cases and the stopped-delegator file's; MSP-685-3 with its group; MSP-32 after MSP-13):
+[mobile-shell] MSP-685-1 Pass
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-688-2 Pass
+[mobile-shell] MSP-85 Pass
+[mobile-shell] MSP-86 Pass
+[mobile-shell] MSP-87 Pass
+[mobile-shell] MSP-88 Pass
+[mobile-shell] MSP-684-1 Pass
+[mobile-shell] MSP-21 Pass
+[mobile-shell] MSP-22 Pass
+[mobile-shell] MSP-23 Pass
+[mobile-shell] MSP-56 Pass
+[mobile-shell] MSP-57 Pass
+[mobile-shell] MSP-58 Pass
+[mobile-shell] MSP-704-1 Pass
+mobile-shell probe: Pass
+[mobile-shell] MSP-124 Pass
+[mobile-shell] MSP-685-2 Pass
+[mobile-shell] MSP-685-3 Pass
+mobile-shell probe: Pass
+[mobile-shell] MSP-13 Pass
+[mobile-shell] MSP-32 Pass
+mobile-shell probe: Pass
+
+## 3 + 4. own tests that exercise an incoming file, and incoming tests that exercise a ticket file
+server unit/integration: the ticket's 83 own files, the own and incoming unit/integration files of group3e/group4e, the preface and row-order suites (100 files).
+first run: 10 own files failed, each a run-event fixture of a message's turn without origin (695's lifecycle refuses it):
+⎯⎯⎯⎯⎯⎯ Failed Tests 24 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  10 failed | 86 passed | 4 skipped (100)
+      Tests  24 failed | 1028 passed | 6 skipped (1058)
+fixtures given origin: "input" (ten tests, tests/fixtures/accepted-attachment-message.ts); the ten files again:
+ Test Files  10 passed (10)
+      Tests  141 passed (141)
+the ticket's own server tests outside unit/integration (tests/agent-work-journal, one more such fixture): 3 files, 38 passed
+web: the ticket's own spec files:
+ Test Files  97 passed (97)
+      Tests  1041 passed (1041)
+server e2e of group3e/group4e (scripted AGY CLI; RUN_AGY_FAILURE_E2E, RUN_USAGE_LIMIT_PEER_E2E, RUN_PEER_BACKGROUND_STATUS_E2E, RUN_CONTEXT_FILE_PROCESS_E2E):
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (61 tests)
+ ✓ tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts (2 tests)
+ ↓ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/runtime/claude-self-turn-input.e2e.test.ts (9 tests | 9 skipped)
+ ✓ tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts (4 tests)
+ ✓ tests/e2e/remote-collaboration/peer-background-task-status.e2e.test.ts (1 test)
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts (3 tests)
+ ✓ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts (5 tests)
+ ✓ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts (2 tests)
+ ✓ tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts (2 tests)
+ ✓ tests/e2e/projects/project-mutation-node-locality.e2e.test.ts (1 test)
+ ✓ tests/e2e/runtime/agy-native-tool-arguments-transport.e2e.test.ts (4 tests)
+ ✓ tests/e2e/agent/agent-command-correlated-status.e2e.test.ts (1 test)
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts (12 tests)
+ ↓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts (12 tests | 12 skipped)
+ ↓ tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts (0 test)
+ ↓ tests/e2e/runtime/agy-native-image-codex-skill.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/deepseek-harness-collaboration-live.e2e.test.ts (3 tests | 3 skipped)
+ Test Files  12 passed | 6 skipped (18)
+      Tests  98 passed | 32 skipped (130)
+restart-reminder-built-server (RUN_RESTART_REMINDER_E2E): Tests  8 passed | 4 skipped (12)
+718's agy-failure-cli change adds only a gone:<id> line case; no ticket suite or probe writes one, so the web probes importing it stand where not rerun above
+not run (live): claude-self-turn-input.e2e (RUN_CLAUDE_E2E; exercises 695 with Part B's row step), the live AGY suites, codex-login-token-relay-docker, agy-native-image-codex-skill,
+  deepseek-harness-collaboration-live, agent-semantic-memory-live
+
+## 5. not triggered: tests/setup/prisma-test-config.ts returns the same db/test.db (serverDatabasePath = path.resolve(dataDir, "db", "test.db"));
+##    context-file-process-fixture keeps APP_ENV=test and names its database by the same rule (707; this resolves FU-005: the suite passes 4/4 above);
+##    agy-live-model, delegated-copy-live-gate, mixed-delegation-live serve live suites only
+## 6. lists: phone case IDs (the spec, above); released-migration-order.json and src/app-data-migrations unchanged on both sides
+## rule files: git diff c91d5ce471 2ee980e082 -- DESIGN.md TESTING.md RELEASE.md AGENTS.md is empty
+## stands: everything else, with the commit it passed on (IMP-25..28, API/E2E rounds 1-9, CRR-019)

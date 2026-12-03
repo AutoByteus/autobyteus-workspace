@@ -15,6 +15,7 @@ import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // Delegated Team copies start only the member that work reaches (delegated-team-member-lazy-activation SR-002:
 // REQ-001..REQ-006, AC-001..AC-005, QR-001) through the real Studio HTTP/WebSocket server, scoped MCP agent tools,
 // Task services, root lifecycle owners and the real AGY backend, for the standalone Agent, Agent Team and Agent Org
@@ -69,7 +70,7 @@ const MEMBERS = ["lead", "reviewer", "writer", "tester"] as const;
 const TREE_FILES = new Set(["collaboration_tree.json", "team_run_execution_tree.json", "agent_org_run_execution_tree.json"]);
 type Member = typeof MEMBERS[number];
 type Kind = "agent" | "team" | "org";
-type Frame = { type: string; payload: Record<string, any>; at: number };
+type Frame = { type: string; payload: Record<string, any>; at: number; sequence?: number };
 type Signal = { agentRunId: string; status: string; at: number };
 type Launch = { runId: string; cwd: string; resumed: boolean; conversation: string | null };
 
@@ -359,14 +360,14 @@ suite("Delegated Team copies start only the members that work reaches, in every 
       // A run this root (or one of its runs) delegated to is read by its own run (autobyteus-461 rule 2).
       const ownRead = await delegatedConversation(graphql, path.join(dataDir, "memory"), rootId, agentRunId);
       if (ownRead) return ownRead;
-      if (kind === "agent" && agentRunId === rootId) return (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`,
-        { id: agentRunId })).getRunProjection?.conversation;
+      if (kind === "agent" && agentRunId === rootId) return historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`,
+        { id: agentRunId })).getRunProjection?.conversation ?? []);
       // An agent root has no other agent of its own: the runs it delegated to are read by their own run (above).
       if (kind === "agent") throw new Error(`agent root ${rootId}: ${agentRunId} is neither the root nor a run it delegated to`);
-      if (kind === "team") return (await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-        { id: rootId, a: agentRunId })).getTeamMemberRunProjection?.conversation;
-      return (await graphql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-        { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation;
+      if (kind === "team") return historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+        { id: rootId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
+      return historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+        { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation ?? []);
     };
     const managerAddress = kind === "agent" ? "/" : "/manager";
     /** The scripted agent calls one actual agent tool (content sent by `send`); returns its tool result. */
@@ -455,6 +456,8 @@ suite("Delegated Team copies start only the members that work reaches, in every 
     evidence[kind] = record;
     const root = await startRoot(kind);
     const squad = kind === "org" ? "/squad" : `/${segment(names.squad)}`;
+    // Only the Org root places a copy member's configuration (agentOverrides); the Agent and Team roots' copies inherit
+    // theirs, so a member that cannot start is set up in the Org root (DEC-018 covers every root kind; the delivery is one).
     const brokenWriter = kind === "org";
     // REQ-004: a Project Task (task_id) in the Agent root, described work (an ad-hoc Task) in the Team and Org roots.
     let taskId: string;
@@ -511,25 +514,39 @@ suite("Delegated Team copies start only the members that work reaches, in every 
     if (brokenWriter) {
       // DTL-003 (AC-004): a member that cannot start fails the sender's delivery and shows error; the rest are unaffected.
       const failedFrom = (await launches()).length;
-      // SR-075 F-41 (rule 2): the member's error card is part of its own run's conversation, on the delegated team's own
-      // stream (what the view shows when its row is selected); the delegator's view carries its status only.
-      const own = await connect("agent-team", copy.teamRunId, (frames) => frames.some((f) => f.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"));
-      const ownCards = () => own.frames.flatMap((frame) => frame.type === "ERROR" && frame.payload?.agent_run_id === copy.members.writer.agentRunId ? [frame.payload]
+      // DEC-018 (autobyteus-688 SR-020): the member's failed-start card goes to the member's own stream (C-6), live and
+      // unnumbered while no run is bound; not to the copy's Team stream (members' statuses only), and not stored.
+      const writerStream = `${copy.members.writer.agentRunId}?root_kind=agent_team&root_run_id=${encodeURIComponent(copy.teamRunId)}`;
+      const memberReady = (frames: Frame[]) => frames.some((f) => f.type === "AGENT_STREAM_SNAPSHOT");
+      const own = await connect("agent", writerStream, memberReady);
+      const teamStream = await connect("agent-team", copy.teamRunId, (frames) => frames.some((f) => f.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"));
+      const ownCardFrames = () => own.frames.filter((frame) => frame.type === "ERROR");
+      const ownCards = () => ownCardFrames().map((frame) => frame.payload);
+      const teamCards = () => teamStream.frames.flatMap((frame) => frame.type === "ERROR" && frame.payload?.agent_run_id === copy.members.writer.agentRunId ? [frame.payload]
         : objectsIn(frame.payload).filter((record) => record.agent_run_id === copy.members.writer.agentRunId && record.message?.type === "ERROR").map((record) => record.message.payload));
       const failed = await memberCalls(root, copy, "lead", callTool("send_message_to", { recipient_address: copy.members.writer.address,
         content: "Please write. Marker WRITE-FIRST." }));
       expect(failed, `${kind} lead → writer ${JSON.stringify(failed)}`).toMatchObject({ accepted: false, code: "AGENT_RUN_ACTIVATION_FAILED" });
       expect(failed.message).toMatch(G5_REFUSAL);
       await root.signal("writer error", (e) => e.agentRunId === copy.members.writer.agentRunId && e.status === "error");
-      // The writer's conversation shows the failure once (SR-004: one error card per failed start).
-      // The writer's conversation shows the failure once (SR-004: one error card per failed start), on its own team's stream.
-      await until(() => ownCards().length > 0, `${kind}: writer error card on the team's own stream`, 15_000)
-        .catch((error) => { throw Object.assign(error, { message: `${error.message}; own-stream frames naming the writer: `
-          + JSON.stringify(own.frames.filter((f) => JSON.stringify(f).includes(copy.members.writer.agentRunId)).map((f) => f.type)).slice(0, 1_500) }); });
+      // The writer's conversation shows the failure once (SR-004: one error card per failed start), on its own stream.
+      await until(() => ownCards().length > 0, `${kind}: writer error card on the writer's own stream`, 15_000)
+        .catch((error) => { throw Object.assign(error, { message: `${error.message}; member-stream frames: `
+          + JSON.stringify(own.frames.map((f) => f.type)).slice(0, 1_500) }); });
       await wait(1_000);
       expect(ownCards(), JSON.stringify(ownCards())).toHaveLength(1);
       expect(JSON.stringify(ownCards()[0])).toMatch(G5_REFUSAL);
+      expect(ownCardFrames()[0]!.sequence, "the card is live and unnumbered (DEC-018)").toBeUndefined();
+      expect(teamCards(), "no card on the copy's Team stream (DEC-018)").toEqual([]);
       own.socket.close();
+      teamStream.socket.close();
+      // Not stored: a member stream opened after the failure shows no card, in its snapshot or after it.
+      const reopened = await connect("agent", writerStream, memberReady);
+      await wait(1_000);
+      const reopenedText = JSON.stringify(reopened.frames);
+      expect(reopenedText, "the failed start is not stored (DEC-018)").not.toMatch(G5_REFUSAL);
+      expect(reopened.frames.filter((frame) => frame.type === "ERROR")).toEqual([]);
+      reopened.socket.close();
       expect(await launchesFor(runIdsOf(copy), failedFrom)).toEqual([]);
       await expectStatuses(root, copy, { lead: "idle", reviewer: "idle", writer: "error", tester: "offline" });
       expect((await savedBindings(copy.teamRunId)).writer).toBeNull();
@@ -537,7 +554,8 @@ suite("Delegated Team copies start only the members that work reaches, in every 
         content: "Second review. Marker REVIEW-SECOND." }));
       expect(stillWorks, JSON.stringify(stillWorks)).toMatchObject({ accepted: true });
       await root.answered(copy.members.reviewer.agentRunId, copy.members.reviewer.address, "REVIEW-SECOND");
-      record.memberStartFailure = { result: failed, errorCard: ownCards()[0] ?? null };
+      record.memberStartFailure = { result: failed, errorCard: ownCards()[0] ?? null, memberStream: own.frames.map((f) => f.type),
+        reopenedMemberStream: reopened.frames.map((f) => f.type) };
     } else {
       // DTL-004 (AC-003, REQ-004): a copy member delegating its own Team is refused (collaboration-model-contract); it delegates
       // another catalog Team instead, and only that copy's coordinator starts.

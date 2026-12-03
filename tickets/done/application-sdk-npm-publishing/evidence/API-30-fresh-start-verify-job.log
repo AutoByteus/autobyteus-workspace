@@ -1,0 +1,50 @@
+# API-30 round 4 (AC-009): fresh-start proof of the verify job's build and test steps at the fix
+# Command / steps: scripts/api30-fresh-start.sh (kept as API-30-fresh-start.script.sh): git clone --no-local, pnpm install --frozen-lockfile alone, build the four packages, the job's test commands in order (the devkit suite runs its dev cases with the late watcher)
+# Commit: b5ed7b1d28 (fix 27d0c1a6f8, TESTING.md b5ed7b1d28; product source as at df62bd338f)
+# Environment: Linux aarch64 root container, 10 cores (shared with other agents; no load added by me); Node v22.23.5, pnpm 10.28.2; fake engine installation as the devkit's tests make it
+# Date: 2026-12-03
+
+=== STEP: checkout (git clone --no-local, full history and tags like fetch-depth: 0) (10:43:10; load 2.68)
+HEAD b5ed7b1d2889986782cc102591c714c02c453ea6; v* tags: 497; untracked build output: 0; node v22.23.5; pnpm 10.28.2
+
+=== STEP: Install dependencies: pnpm install --frozen-lockfile (10:44:59; load 5.23)
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 3s using pnpm v10.28.2
+exit 0
+
+=== STEP: Build the four packages (10:45:02; load 5.45)
+four packages built
+
+=== STEP: Test the four packages (10:45:07; load 5.33)
+
+--- pnpm -C autobyteus-application-sdk-contracts test
+# tests 11
+# pass 11
+# fail 0
+exit 0
+
+--- pnpm -C autobyteus-application-frontend-sdk test
+# tests 12
+# pass 12
+# fail 0
+exit 0
+
+--- pnpm -C autobyteus-application-backend-sdk test
+exit 0
+
+--- pnpm -C autobyteus-application-devkit test
+# tests 72
+# pass 72
+# fail 0
+exit 0
+
+--- node --test scripts/application-sdk/application-sdk-release.test.mjs
+# tests 13
+# pass 13
+# fail 0
+exit 0
+
+JOB STEPS DONE

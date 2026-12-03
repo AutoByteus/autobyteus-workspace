@@ -14,7 +14,7 @@ const mountFor = (target: Record<string, unknown>) => mount(AgentWorkspaceSurfac
     showHeaderActions: true,
     target: {
       context: { config: { agentDefinitionId: 'writer-def', agentDefinitionName: 'writer', agentAvatarUrl: null },
-        state: { runId: 'writer-run-e997', currentStatus: 'idle', conversation: { messages: [] }, eventMonitorPresentationRevision: 0, hasEarlierActiveTraceEvents: false } },
+        state: { runId: 'writer-run-e997', currentStatus: 'idle', conversation: { messages: [] }, eventMonitorPresentationRevision: 0 } },
       browse: { kind: 'run', runId: 'writer-run-e997' },
       ...target,
     } as never,

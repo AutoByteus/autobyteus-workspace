@@ -1,0 +1,19 @@
+DEL-02 — built-server E2E on the integrated state (commit 446166a202), per-case results
+Command (gate and prerequisites as the file's own header gives them; the ANTIGRAVITY_CLI_COMMAND gate was missing from delivery's first attempt, which SKIPPED all 10 cases (not a pass); attempt 1's skip is NOT evidence and is not kept):
+  pnpm -C autobyteus-server-ts build   # fresh dist from the merged source (DEL-01 step 5)
+  env -i PATH="$PATH" HOME=<resolved temp> TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs \
+    pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts --no-watch --reporter=verbose
+ ✓ RS-01: native -> Antigravity -> native on one run: each archived segment holds the previous agent's records only, the native candidate's own instruction opens the new file after the marker, the reopened chat shows everything 2878ms
+ ✓ RS-09 (autobyteus-440): Antigravity -> native -> Antigravity -> native -> Antigravity on one run: every hop completes, each archived segment holds only the previous agent's records, one marker per switch, and the earlier Antigravity capsule is replaced 4851ms
+ ✓ RS-02: settings of a stopped run: running refused, save a switch, undo it, switch again, model-only edit keeps the switch, first message makes it 2354ms
+ ✓ RS-03: a host with a delegated copy saves its own runtime and the copy's model in one Save; the copy, a run of its own, can switch its own runtime 2432ms
+ ✓ RS-04: a pending switch survives a server restart; an activated switch whose notice was not yet delivered still delivers it, once, after a restart 9015ms
+ ✓ RS-05: a failed switch attempt (the archive step fails after the native candidate wrote its instruction) leaves the previous agent's file as it was; the retry completes 2242ms
+ ✓ RS-06: Grok as the switch target: its captured instructions belong to the new file; a failed attempt leaves nothing behind and the retry completes 5438ms
+ ✓ RS-07: a Grok start that fails after the switch became durable (the Grok process ends before the run is published) leaves a completed switch; the retry restores the Grok session and still carries the notice 15045ms
+ ✓ RS-08: a model edit while a switch to the native runtime is pending is a fresh selection (the never-started candidate is not a current model), and the first message runs on it 1503ms
+ ✓ RS-10 (runtime-switch-delegated-restore, AC-003, AC-005, AC-007): a delegated copy whose first turn fails before any reply continues with its Task, on its own runtime and after a switch 17773ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  20:21:08
+   Duration  74.13s (transform 106ms, setup 117ms, import 118ms, tests 73.44s, environment 0ms)

@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
 // A standalone Codex run whose runtime stops by itself (its `codex app-server` crashes) is restarted by the next
 // message in the same Codex thread, through the real server, WebSocket and app server. Before the fix the run was
@@ -112,9 +113,8 @@ suite("Codex runtime exit followed by a new message through the app WebSocket", 
       socket.on("message", (raw: unknown) => {
         try {
           const parsed = JSON.parse(String(raw)) as { type?: unknown; payload?: unknown };
-          if (typeof parsed.type === "string") frames.push({ at: Date.now() - t0, type: parsed.type,
-            payload: parsed.payload && typeof parsed.payload === "object" && !Array.isArray(parsed.payload)
-              ? parsed.payload as Record<string, unknown> : {} });
+          // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+          for (const frame of agentStreamFramesOf(parsed)) frames.push({ at: Date.now() - t0, ...frame });
         } catch { /* Ignore only malformed diagnostic transport rows. */ }
       });
       await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });

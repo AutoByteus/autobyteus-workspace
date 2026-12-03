@@ -1,0 +1,1169 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:67447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW
+Updated config file path to /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/.env
+Loading environment from: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/.env
+◇ injected env (2) from ../../../../../../private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW
+DB DIRECTORY: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/db
+LOGS DIRECTORY: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/logs
+DOWNLOAD DIRECTORY: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/download
+MEMORY DIRECTORY: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39m[2026-12-02T22:21:42.324Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mCreating temp workspace at: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/temp_workspace.
+Initialized TempWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mAgent Definition created successfully with ID: pcf-manager-5dbec8
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mAgent Definition created successfully with ID: pcf-worker-5dbec8
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mAgent Definition created successfully with ID: pcf-helper-5dbec8
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mAgent Team Definition created successfully with ID: pcf-squad-5dbec8
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)
+[22m[39mAgent Team Definition created successfully with ID: pcf-team-5dbec8
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mfeed contract: `connected` first on every connection, no replay, remote-access rejection like the sibling sockets
+[22m[39mNode request refused NODE_CREDENTIAL_INVALID /ws/projects?access_token=%5BREDACTED%5D from 127.0.0.1
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mfeed contract: `connected` first on every connection, no replay, remote-access rejection like the sibling sockets
+[22m[39mNode request refused NODE_CREDENTIAL_INVALID /ws/file-explorer/17bf206f-d400-4375-bf4a-4d5ff03e719a?access_token=%5BREDACTED%5D from 127.0.0.1
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mCreated and registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mAGY compaction detection off for run pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mAgent websocket attached for run pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900
+Created agent session 90fdd859-1ce1-4e3d-a42e-978629f8a15e for run pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900
+Agent WebSocket connected: session=90fdd859-1ce1-4e3d-a42e-978629f8a15e, run=pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/missing #?雪
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/missing #?雪.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mCreated and registered workspace ID: agent_ws_1a97076e4121ba9a2077a6a80d410a940304c1c4225623dde0a3b8f9dd813735
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/missing #?雪
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/missing #?雪.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mReusing registered workspace ID: agent_ws_1a97076e4121ba9a2077a6a80d410a940304c1c4225623dde0a3b8f9dd813735
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mAGY compaction detection off for run pcf_worker_5dbec8_406c4522b36f4cc79e0c59deb21f35af: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_worker_5dbec8_406c4522b36f4cc79e0c59deb21f35af/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/missing #?雪
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/missing #?雪.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mReusing registered workspace ID: agent_ws_1a97076e4121ba9a2077a6a80d410a940304c1c4225623dde0a3b8f9dd813735
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/missing #?雪
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/missing #?雪.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mReusing registered workspace ID: agent_ws_1a97076e4121ba9a2077a6a80d410a940304c1c4225623dde0a3b8f9dd813735
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mAGY compaction detection off for run pcf_helper_5dbec8_85e0817e69a5419582044c93c4cacf47: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_helper_5dbec8_85e0817e69a5419582044c93c4cacf47/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/missing #?雪
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/missing #?雪.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mReusing registered workspace ID: agent_ws_1a97076e4121ba9a2077a6a80d410a940304c1c4225623dde0a3b8f9dd813735
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mAGY compaction detection off for run pcf_worker_5dbec8_406c4522b36f4cc79e0c59deb21f35af: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_worker_5dbec8_406c4522b36f4cc79e0c59deb21f35af/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_b572aaa9dad3448e8014f7964e7ae900/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mAgent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+[22m[39mClosed agent session 90fdd859-1ce1-4e3d-a42e-978629f8a15e
+Agent WebSocket disconnected: 90fdd859-1ce1-4e3d-a42e-978629f8a15e
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mCreated agent session 80ecaec5-e121-46b0-895a-ae710b380467 for run pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c
+Agent team websocket attached for team run pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mAgent Team WebSocket connected: session=80ecaec5-e121-46b0-895a-ae710b380467, run=pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mAGY compaction detection off for run pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mAGY compaction detection off for run pcf_worker_5dbec8_3f852cc2c84c4cdfbbfb5b3ffdf23221: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_worker_5dbec8_3f852cc2c84c4cdfbbfb5b3ffdf23221/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mAGY compaction detection off for run pcf_worker_5dbec8_cdfff3b0dcd94fe098d91bff321a23e3: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_squad_5dbec8_34e3d6fc7b004c1d9dffad110945aa51/pcf_worker_5dbec8_cdfff3b0dcd94fe098d91bff321a23e3/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_7f1615a71d0e4f1e9d94038d138b930c/pcf_manager_5dbec8_3fba5b46a55b49ce84d8d3785e731c6b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTeam root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+[22m[39mClosed agent session 80ecaec5-e121-46b0-895a-ae710b380467
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mAGY compaction detection off for run pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mAGY compaction detection off for run pcf_worker_5dbec8_3863c56a6d1645e38484e89a4e4c6980: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_worker_5dbec8_3863c56a6d1645e38484e89a4e4c6980/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg root: an Org-hosted root reports its worker's status and goes Offline at DONE
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_361d92da7c6344e197b71d68edcbe9bf/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mAGY compaction detection off for run pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mAGY compaction detection off for run pcf_worker_5dbec8_1037fc4f676041a89af04031213a19eb: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_worker_5dbec8_1037fc4f676041a89af04031213a19eb/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mOrg Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agent_teams/pcf_team_5dbec8_1bd3a36cf0c44435aeb9339aaad6a545/pcf_manager_5dbec8_f1bdf04421614d28a571a506ee0543b2/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mAGY compaction detection off for run pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mAgent websocket attached for run pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76
+Created agent session 28f30932-d50d-414f-8984-430bb1aa3ea6 for run pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76
+Agent WebSocket connected: session=28f30932-d50d-414f-8984-430bb1aa3ea6, run=pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mAGY compaction detection off for run pcf_worker_5dbec8_e957887522f14484a572014a25a93973: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_worker_5dbec8_e957887522f14484a572014a25a93973/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mAGY compaction detection off for run pcf_worker_5dbec8_e957887522f14484a572014a25a93973: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_worker_5dbec8_e957887522f14484a572014a25a93973/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mAGY compaction detection off for run pcf_helper_5dbec8_2d5ee3d51df2425eb5c141f4fa9850cc: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_helper_5dbec8_2d5ee3d51df2425eb5c141f4fa9850cc/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_be62e51f405d45819c89278b644d5f76/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mTemp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+[22m[39mClosed agent session 28f30932-d50d-414f-8984-430bb1aa3ea6
+Agent WebSocket disconnected: 28f30932-d50d-414f-8984-430bb1aa3ea6
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mAGY compaction detection off for run pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mAgent websocket attached for run pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483
+Created agent session 0f0aa6bc-d9a3-4781-8b69-578a54f2f874 for run pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483
+Agent WebSocket connected: session=0f0aa6bc-d9a3-4781-8b69-578a54f2f874, run=pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mCreating new workspace for rootPath: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/workspace.
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mReusing registered workspace ID: agent_ws_4b9c9417004d3d04e0157af6b0238e4077347309e61a37f1412f2e5593be7a75
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mAGY compaction detection off for run pcf_worker_5dbec8_53408daae88045119d4bb2748f694f5a: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_worker_5dbec8_53408daae88045119d4bb2748f694f5a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mMemory file missing: /private/tmp/dlv707/h.8THS/project-change-feed-e2e-ovzIoW/memory/agents/pcf_manager_5dbec8_96848fb7ad97498ebe3ccdce87b36483/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/project-change-feed.e2e.test.ts[2m > [22m[2mProjects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor)[2m > [22m[2mQR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+[22m[39mClosed agent session 0f0aa6bc-d9a3-4781-8b69-578a54f2f874
+Agent WebSocket disconnected: 0f0aa6bc-d9a3-4781-8b69-578a54f2f874
+
+ [32m✓[39m tests/e2e/projects/project-change-feed.e2e.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 11371[2mms[22m[39m
+     [33m[2m✓[22m[39m feed contract: `connected` first on every connection, no replay, remote-access rejection like the sibling sockets [33m 978[2mms[22m[39m
+     [33m[2m✓[22m[39m Agent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot [33m 2135[2mms[22m[39m
+     [33m[2m✓[22m[39m Team root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members [33m 1610[2mms[22m[39m
+     [33m[2m✓[22m[39m Org root: an Org-hosted root reports its worker's status and goes Offline at DONE [33m 925[2mms[22m[39m
+     [33m[2m✓[22m[39m Org Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run [33m 1009[2mms[22m[39m
+     [33m[2m✓[22m[39m Temp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks [33m 1654[2mms[22m[39m
+     [33m[2m✓[22m[39m QR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded [33m 2526[2mms[22m[39m
+ [32m✓[39m tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 210574[2mms[22m[39m
+     [33m[2m✓[22m[39m preserves incomplete roots while missing historical references fail only at requested access in both hosts [33m 99519[2mms[22m[39m
+     [33m[2m✓[22m[39m starts both hosts when all historical roots are excluded and executes genuinely new work [33m 67868[2mms[22m[39m
+     [33m[2m✓[22m[39m skips terminal SUCCEEDED without auditing historical references or hiding readable conversations [33m 36374[2mms[22m[39m
+     [33m[2m✓[22m[39m ignores and retains released journal residue without treating it as current startup authority [33m 6811[2mms[22m[39m
+(node:89608) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/e2e/startup/data-folder-state-locations.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2102[2mms[22m[39m
+     [33m[2m✓[22m[39m ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environment and its .env [33m 2101[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m   Start at [22m 23:21:29
+[2m   Duration [22m 237.63s[2m (transform 9.43s, setup 214ms, import 12.59s, tests 224.05s, environment 0ms)[22m
+
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+real	3m59.162s
+user	0m50.216s
+sys	0m13.848s
+exit 0

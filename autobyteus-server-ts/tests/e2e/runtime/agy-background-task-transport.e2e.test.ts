@@ -12,6 +12,7 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
+import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Deterministic AGY daemon stream through the real server (fake AGY transport: tests/fixtures/agy-failure-cli.mjs).
 // Run: RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs
 const fakeCommand = process.env["ANTIGRAVITY_CLI_COMMAND"] ?? "";
@@ -40,8 +41,8 @@ suite("AGY background (daemon) tool steps through app WebSocket and history", ()
     if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
     return body.data;
   };
-  const projection = async (runId: string): Promise<Projection> => (await graphql<{ getRunProjection: Projection }>(
-    "query($runId: String!) { getRunProjection(runId: $runId) { conversation activities } }", { runId })).getRunProjection;
+  const projection = async (runId: string): Promise<Projection> => historyViewOfFrames((await graphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
+    "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames } }", { runId })).getRunProjection.frames);
   const terminate = async (runId: string) => (await graphql<{ terminateAgentRun: { success: boolean } }>(
     "mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }",
     { agentRunId: runId })).terminateAgentRun.success;

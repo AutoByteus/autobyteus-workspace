@@ -1,0 +1,33 @@
+# IMP-I1-01 BTR-01 (blocked-team-root-reason-probe.mjs; autobyteus-697 I-1, FU-623-04), 2026-12-02, macOS (Darwin 25.5), Node, headless Chrome
+# Each point: the server built at that commit; a blocked root kept by that commit's own server test
+#   env -i PATH HOME=<temp> TMPDIR USER NO_COLOR=1 TEAM_RUN_V1_KEEP_BLOCKED=<dir> npx vitest run \
+#     tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts -t "keeps the server healthy" --no-watch
+# then that commit's own probe: env -i PATH HOME TMPDIR USER node autobyteus-web/tests/e2e/blocked-team-root-reason-probe.mjs --kept <dir> --output-dir <dir>
+# (script /tmp/697-bisect/run-point.sh; both points ran in throwaway worktrees /tmp/697-bisect/{after,before}, removed at the end)
+
+## The probe's first round: autobyteus-461 round 10 (2026-11-14, d3d2ebe4af added it): "Unclear", the same state
+tickets/done/delegated-copies-outlive-delegator-461/api-e2e-test-progress.md:185 (round 10, Rendered connect: Unclear)
+tickets/done/delegated-copies-outlive-delegator-461/api-e2e-revision-record.md:496 "| O-10a | rejected (CRR-039) |"
+tickets/done/delegated-copies-outlive-delegator-461/code-review-report.md, round 10: "| **O-10a** | `listWorkspaceRunHistory`
+  leaves out a root its admission refuses. The team history catalog lists only admitted packages
+  (`team-run-history-catalog-service.ts:71-72`, unchanged from base). The connect's answer is base's, at the one place it can
+  arrive | Reject (base's behavior) | — |"
+
+## d5d4fc7c81 (2026-11-17, Merge branch 'codex/delegated-copies-outlive-delegator-461' into personal): kept test 1 passed | 3 skipped
+probe exit 1: Fail "the run list does not offer the blocked root"
+  connect: closeCode 4004, ERROR TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED:
+    The token-usage history migration has not succeeded yet. Settings → Migrations shows its status and log."
+  listWorkspaceRunHistory: one workspace, teamDefinitions [] ; rowOffered false ; teamRowsShown []
+
+## cb5e1c80f3 (2026-11-22, docs(delivery): record restart-notice-continue finalization (autobyteus-585)): kept test 1 passed | 3 skipped
+probe exit 1: Fail "the run list does not offer the blocked root"
+  connect: closeCode 4004, ERROR TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED (the same text)
+  listWorkspaceRunHistory: one workspace, teamDefinitions [] ; rowOffered false ; teamRowsShown []
+
+## 9a77fba5bc (the base of this ticket), the probe unchanged: Fail "the run list does not offer the blocked root"
+  connect: closeCode 4004, ERROR TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED (the same text)
+  listWorkspaceRunHistory: one workspace, teamDefinitions [] ; rowOffered false ; teamRowsShown []
+
+Decision (Solution Designer, SR-002, option (a)): never green and decided behavior, not a regression. The probe now asserts
+the decided behavior: the connect's code and its text, close 4004; neither the listing nor the page offers the refused root;
+no schema error in the page. Listing a refused root with its reason (option (b)) is new product behavior, not built.

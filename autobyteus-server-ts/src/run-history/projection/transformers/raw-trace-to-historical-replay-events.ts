@@ -88,8 +88,9 @@ const createToolEvent = (
     media: terminal?.media ?? anchor.media ?? null,
     ts: terminal?.ts ?? anchor.ts ?? null,
     activityType: inferActivityType(toolName, toolArgs),
-    status: asRecord(interaction.result)?.status === "denied" &&
-      ["ERROR", "DONE"].includes(String(asRecord(interaction.result)?.provider_state))
+    // A denied call reads back "denied" for every runtime (autobyteus-688 V-4): the recorder stores `status: "denied"` only
+    // for a TOOL_DENIED. The provider_state condition was added with Antigravity's denial (d0ec1fc07c), not to exclude others.
+    status: asRecord(interaction.result)?.status === "denied"
       ? "denied"
       // A stored result of a call the user stopped (autobyteus-609 D-D2): "Stopped" read back, as it reads live.
       : terminal && isInterruptedToolResult({ sourceEvent: terminal.sourceEvent, error: interaction.error })
@@ -171,6 +172,10 @@ const orderPrefaceNoticesAfterTheirInput = (rawTraces: readonly MemoryTraceEvent
  * marker (`sourceEvent: "runtime_switch"`) already is that notice's row, so this second one is left out. Native ingest
  * no longer writes it; stored files are not changed.
  */
+/** The marker a runtime switch writes into the run's traces (`RuntimeSwitchRecorder`, `sourceEvent: "runtime_switch"`). */
+const isRuntimeSwitchMarker = (trace: MemoryTraceEvent): boolean =>
+  trace.traceType === "system_task_notification" && trace.sourceEvent === "runtime_switch";
+
 const isStoredNativeHandoverPreface = (trace: MemoryTraceEvent): boolean =>
   trace.traceType === "system_task_notification"
   && trace.senderId === RUNTIME_HANDOVER_NOTICE_SENDER_ID
@@ -241,8 +246,12 @@ export const buildHistoricalReplayEvents = (
     }
     if (trace.traceType === "system_task_notification") {
       if (trace.content?.trim()) {
+        const identity = resolveTraceReplayIdentity(trace, nextLegacyOccurrence);
         events.push({
-          ...resolveTraceReplayIdentity(trace, nextLegacyOccurrence),
+          // A runtime switch's marker belongs to no turn of either runtime (its recorder's `runtime_switch` turn id names
+          // none): it is its own unit in a window and a page, and an active run's snapshot keeps it as a stored row
+          // (autobyteus-688 C-1, C-4, C-5; F-API-2).
+          ...(isRuntimeSwitchMarker(trace) ? { ...identity, turnGroupId: buildReplayTurnGroupId(null, identity.eventId) } : identity),
           kind: "system_task_notification",
           senderId: trace.senderId ?? null,
           content: trace.content,

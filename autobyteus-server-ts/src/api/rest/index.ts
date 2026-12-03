@@ -26,8 +26,10 @@ import { registerNodeDesktopRoutes } from "./node-desktop.js";
 import { registerNodeAccessRoutes } from "./node-access.js";
 import { registerMcpGatewayTokenRoutes } from "./mcp-gateway-token.js";
 import { registerExtensionRoutes } from "./extensions.js";
+import { registerApplicationPackageFileRoutes } from "./application-package-files.js";
 import type { ApplicationPageTokens } from "../../application-platform/page-access/application-page-tokens.js";
 import type { ExtensionManager } from "../../extensions/services/extension-manager.js";
+import type { ApplicationPackageCommandService } from "../../application-packages/services/application-package-command-service.js";
 import type { NodeAccess } from "../../compositions/node-access-composition.js";
 import type { ApplicationPlatformLifecycleReadiness, ApplicationPlatformRestContracts } from "../../application-platform/runtime/application-platform-runtime-contracts.js";
 
@@ -47,6 +49,8 @@ export async function registerRestRoutes(
     providerRelayPeerHandler: ProviderRelayPeerHandler;
     /** The node's extensions, behind `/rest/extensions/*` (autobyteus-516). */
     extensions: ExtensionManager;
+    /** Install from a file, behind `/rest/application-package-files` (autobyteus-46). */
+    applicationPackages: Pick<ApplicationPackageCommandService, "installPackageFile">;
     /** The application page tokens: application pages and their backend routes live under each page path. */
     pageTokens: ApplicationPageTokens;
   },
@@ -61,6 +65,7 @@ export async function registerRestRoutes(
   await registerRemoteCollaborationRoutes(app, dependencies.remoteCollaboration, dependencies.providerRelayPeerHandler);
   if (dependencies.privateNetwork) await registerPrivateNetworkRoutes(app, dependencies.privateNetwork);
   await registerExtensionRoutes(app, { extensions: dependencies.extensions });
+  await registerApplicationPackageFileRoutes(app, { commands: dependencies.applicationPackages });
   await registerFileRoutes(app);
   await registerDefinitionAvatarRoutes(app);
   await registerMediaRoutes(app);

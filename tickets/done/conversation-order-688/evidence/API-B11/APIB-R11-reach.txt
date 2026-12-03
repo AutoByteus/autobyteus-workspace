@@ -1,0 +1,25 @@
+# API/E2E Part B round 11 (API-REV-012): what the last base refresh reaches of API/E2E's results
+# tree: my worktree, branch codex/conversation-order-688-api-e2e reset to d7df8e720e (merge 41dc2ade92 = origin/personal bade199959 into Part B),
+#       my commits re-applied but the superseded runtime-switch-members change (3bc865078f / 6a6e64239c): ec116054ec 0568b330fb fe15827105 171223fcd7 3dc639b42f d843199116 688c5b5c1c
+# date: 2026-12-03; load 24.59 at the typecheck
+
+## Part B sources the merge changed (7542ae019b..41dc2ade92)
+git diff --stat -- src/agent-execution src/services/agent-streaming src/run-history web stores/agent* services/agentStreaming: (empty)
+
+## the base's source changes and their reach
+applications catalog / application packages / extensions / distribution / MCP file provider / node route permissions: none is on the stream, row-step or member-stream path
+persistence/file/store-utils.ts: one new function (updateRawFile), nothing existing changed
+compositions/build-studio-server.ts: application-package wiring only (composeNodeApplicationPackages, applicationListing)
+web stores/extensionsStore.ts: the refusal test moved to utils/ownerRefusal; the GetExtensions query and types unchanged, so the probes' emulated GetExtensions answers (interrupt-result-presentation, composer-voice) stand
+
+## API/E2E's suites against the merged tree
+claude-self-turn-input, agy-background-task-live, agy-native-image-app-chat: test files byte-identical to round 10's (git diff ba177da1cc HEAD: none);
+  their only changed helper is tests/e2e/helpers/studio-application-api-services.ts (+ an applicationListing stub), which none of them imports
+runtime-switch-members-probe: 725's version (agent turn from /ws/run-status), supersedes API/E2E's; RSM-01..07 Pass in IMP-30
+whole-tree gates and the both-side e2e suites (remote-delegation-two-server, live-refresh, toolcalls): IMP-30
+
+## check run
+frozen install: Done in 1.3s using pnpm v10.28.2
+server typecheck (with API/E2E's re-applied test commits):
+[typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+[typecheck] PASS

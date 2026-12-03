@@ -4,7 +4,7 @@
 
 `src/agent-memory` owns server-side memory exploration, inspection views, and the raw-trace-only recorder used for Codex and Claude runs. Its read side can inspect the same run/member memory files that the native TypeScript memory module defines in `autobyteus-ts`; its external-runtime write side is limited to raw traces and their rotation metadata.
 
-This module is intentionally separate from run-history projection: agent-memory exposes persisted memory artifacts for exploration and inspection, while `src/run-history` converts runtime or local-memory sources into historical replay bundles. Run-history metadata is used only to enrich memory explorer summaries and to group memory-bearing runs by stable agent/team identity.
+This module is intentionally separate from run-history projection: agent-memory exposes persisted memory artifacts for exploration and inspection, while `src/run-history` converts a run's local-memory traces into historical replay events and sends them as history frames. Run-history metadata is used only to enrich memory explorer summaries and to group memory-bearing runs by stable agent/team identity.
 
 ## Native Accepted Input Recording And Projection
 
@@ -213,10 +213,14 @@ resolved run memory directory. It reads the active raw-trace file and each
 manifest-declared complete rotated segment with the shared memory JSONL line
 rule (`autobyteus-ts/src/memory/store/jsonl-log-file.ts`, see the
 [core memory design](../../../autobyteus-ts/docs/agent_memory_design.md)). It
-reports `present` when the complete records contain canonical prior activity
-and `none` when they do not. A damaged end of a log (what an unclean shutdown
-leaves after the last complete record: an unfinished record and/or zero bytes)
-is ignored, so a log whose complete records hold activity is `present`.
+reports `present` when the complete records contain canonical prior activity —
+a `user` record, an `assistant` record, or a delegation work packet (a
+`system_task_notification` whose `sender_id` is `TASK_DELEGATION_NOTICE_SENDER_ID`,
+`system.task_delegation`; `runtime-switch-delegated-restore`, D-1) — and `none`
+when they do not. Other notices, with or without a `sender_id`, do not count. A
+damaged end of a log (what an unclean shutdown leaves after the last complete
+record: an unfinished record and/or zero bytes) is ignored, so a log whose
+complete records hold activity is `present`.
 `indeterminate` is reported for any other damage or unreadable state, and its
 error message is a plain-words reason:
 
@@ -303,7 +307,7 @@ native rows for loaded contexts; it is not durable native cold replay. See
 Codex and Claude runs are recorded by the server as **raw-trace-only** local memory:
 
 1. `AgentRunManager` attaches `AgentRunMemoryRecorder` as an active-run sidecar when the run has a `memoryDir` and its runtime kind is explicitly Codex App Server or Claude Agent SDK.
-2. User messages are observed only when the `AgentRun` forwards an admitted input to the runtime, whether it entered through `postUserMessage(...)` or a committed `reserveUserMessage(...)` slot (teammate delivery). Both keep the raw-trace `sourceEvent: "AgentRun.postUserMessage"` literal. `RuntimeMemoryEventAccumulator.recordForwardedUserMessage` passes the forwarded message's `message_id` / `dedupe_key` (normalized by `normalizeAcceptedInputIdentity`) to the writer, which stores them on the user `RawTraceItem`. A client that loads the run during that message's own turn then matches the stored message to the one it already shows and does not show it twice. Older records without these keys still load, and no migration rewrites them.
+2. User messages are recorded from the input's row event (autobyteus-688 C-3): the `AgentRun` publishes `USER_MESSAGE` (or `INTER_AGENT_MESSAGE` for an agent's message) right after the start of the turn the input starts, whether it entered through `postUserMessage(...)` or a committed `reserveUserMessage(...)` slot (teammate delivery). `RuntimeMemoryEventAccumulator.recordInputRow` writes the user `RawTraceItem` with the row's event type as its `sourceEvent` and the row's `message_id` / `dedupe_key` (normalized by `normalizeAcceptedInputIdentity`). An input that only is a notice publishes no row and is recorded once, as its notice. A client that loads the run during that message's own turn then matches the stored message to the one it already shows and does not show it twice. Older records without these keys still load, and no migration rewrites them.
 3. Assistant text, reasoning, tool lifecycle outcomes, and normalized provider compaction-boundary payloads are captured from normalized `AgentRunEvent`s.
 4. `ExternalRuntimeMemoryWriter` writes shared `RawTraceItem` records through `RunMemoryFileStore`. It restores only sequence and tool-lifecycle state from active plus complete rotated raw traces; it never loads, constructs, or persists a `WorkingContext`.
 
@@ -421,7 +425,10 @@ Memory availability (`MemoryAvailabilitySummary`) is `latestMemoryAt`, `hasWorkJ
   service reaches the catalog through the process binding `getProcessEpisodicCatalog()`, which both composition roots
   set right after creating the catalog (before the HTTP server serves) and release at close; a missing binding throws
   `EPISODIC_CATALOG_NOT_COMPOSED` (no fallback). A run reaches the catalog after its journal's first write (the
-  catalog's 5 s quiet window), or at the next start.
+  catalog's 5 s quiet window), or at the next start. A journal change refreshes a run's entry exactly as the start
+  pass reports it (the catalog's "Journal change", [agent_episodic_catalog.md](agent_episodic_catalog.md)): an Org
+  unit's run stays its Org's member, so a card's recorded name and an episode's `subject` and `place` (read from
+  the entry's root) do not depend on which pass wrote last (autobyteus-703).
 - **Cards:** the shared (not team-local) agent definitions, with or without runs, and every definition the catalog
   holds runs of (team-local ones included), newest change first, then "Unattributed runs": the standalone runs with
   memory that no record attributes (a run's history row names its definition without a file read; its metadata is read

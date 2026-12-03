@@ -132,7 +132,7 @@ Unopened runs are never loaded; the view shows nothing of a selected run until i
 own run is open. This replaced the per-child loading inside the delegator's view
 (`buildAgentRunCollaborationContext` with one child context per child, and the
 delegator-scoped `agentRunCollaborationMemberFileChanges`).
-  A live event (single or an `agent_presentation_batch`) or a shown local message during
+  A live event or a shown local message during
   the fetch retries the load within the same context, at most three attempts. Live
   presentation reaches every child's context, loaded or not. A failure is logged with the host and child
   and leaves the child unloaded, so selecting it again retries.
@@ -192,8 +192,8 @@ for the user interaction contract.
     current service no longer needs one. A stopped Team's open view keeps its
     stream, so it is recovered too.
   - The verified replacement is the one a reselect always ran: a root execution
-    checkpoint, exact per-Agent conversation hydration for the focused member, and
-    a second checkpoint. It refuses to commit while the Team has open work
+    checkpoint, a second checkpoint, and then the focused member's own stream on the
+    committed context (autobyteus-688 C-6). It refuses to commit while the Team has open work
     (`TEAM_STREAM_RECOVERY_WAIT`, a wait, not a failure) or when the checkpoint changed
     (`TEAM_STREAM_RECOVERY_CHECKPOINT_CHANGED`, a failed attempt that tries again), so a
     gap in the middle of a long turn recovers only after the turn ends, and the
@@ -214,7 +214,7 @@ for the user interaction contract.
     tree, an execution link, a mounted Team's inspection), stays focused: the commit
     reads the focus from the context being replaced and
     `keepFocusAcrossRecovery` focuses that member on the recovered context once its
-    projection is loaded.
+    own stream's first snapshot is applied (DEC-016).
   - The page's own state survives the commit. In the same synchronous commit of
     `agentTeamRunStore.replaceFailedTeamStream`, for every member in both contexts
     (by agent run ID), `carryAgentContextPageState` moves the draft being typed
@@ -385,8 +385,8 @@ never back, until the view was reopened (autobyteus-684). Captured AgentContext/
 newer drafts are preserved across failure. Existing
 reopen-required copy takes priority over generic historical recovery text.
 Successful Stop keeps the same monitor, immediately publishes inactive activity,
-then stages final retained content. Exact Org history, inspection and member
-projection queries use scoped `queryDeduplication: false`; logical generation
+then stages final retained content. Exact Org history and inspection queries use
+scoped `queryDeduplication: false`; logical generation
 checks alone do not prove a response was acquired after Stop. Staged activity
 replacement remains guarded by current generation and activity revision, with
 no global client switch or new persistence/lifecycle owner.
@@ -404,7 +404,7 @@ shared stop-time cache or a provider restart merely to display history.
 Completed tool arguments/results and System instructions remain inspectable for
 the same selected run without Send, reload or refocus. Activity remains keyed by
 exact AgentRun identity: another member's entries must not fill an empty member's
-panel. Existing recent-window and projection-source limits still apply; this is
+panel. The view's window (autobyteus-688 C-5) still applies; this is
 not a new unlimited event journal or a promise to freeze all final event updates.
 A rejected/failed Stop preserves retained content and existing uncertainty/error
 handling; failure alone must not be presented as confirmed Offline.
@@ -431,11 +431,11 @@ principle, but the standalone runtime activation boundary is now the
 
 Tool approval controls use the selected active context only. Inline approval
 buttons route `APPROVE_TOOL` / `DENY_TOOL` through the appropriate streaming
-service. For Team streams, each tool event carries a strict `agent_execution`
-binding. `TeamToolApprovalTargetTracker` captures its exact
-`TeamExecutionAddress` by invocation id, and approval/denial serializes
-`{invocation_id, execution_address, reason}`. A focus change cannot retarget the
-command. Missing or malformed execution identity fails closed; the frontend does
+service. A Team or Org member's tool card is in the member's own view, folded
+from its own stream (autobyteus-688 C-6), so the decision names that member's
+AgentRun: approval/denial goes on the root's stream as
+`{invocation_id, agent_run_id, reason}` for the view that shows the card. A
+focus change cannot retarget the command. Missing or malformed execution identity fails closed; the frontend does
 not reconstruct it from member paths, route aliases, generated instance ids, or
 invocation ids. Authoritative lifecycle remains the backend's later
 `TOOL_APPROVED`, `TOOL_DENIED`, `TOOL_EXECUTION_*`, `ERROR`, and status events.
@@ -486,11 +486,12 @@ commands only after its `CONNECTED` (Team and Org: after their view snapshot), s
 an agent send (standalone, delegated, peer) waits for
 `AgentStreamingService.whenBound`, and every agent send resolves at the node's
 `AGENT_COMMAND_ACK` for it. A send waiting when its connection is lost is held
-and decided after the rebind's `AGENT_STREAM_SNAPSHOT` is applied: its stored
-part, then its `input_state` (the run's current queued and held input, which the
-node puts in an active run's snapshot; `null` for a stopped run and a peer's
-relay), then its turn frames. The message is found by its id (stored, live turn
-or queued) → delivered; missing with an input state → not sent; missing without
+and decided after the rebind's `AGENT_STREAM_SNAPSHOT` is applied: its `frames`
+(the stored window's history frames, then its unconfirmed turns' frames, folded
+by the stream handlers; autobyteus-688 C-1), then its `input_state` (the run's
+current queued and held input, which the node puts in an active run's snapshot;
+`null` for a stopped run and a peer's relay). The message is found by its id
+(stored, live turn or queued) → delivered; missing with an input state → not sent; missing without
 one → unknown. A final close settles held and waiting sends as unknown. Team and
 Org classify their own transport failures the same way (not ready, socket refused
 → not sent; lost before admission → unknown). Every route ends in
@@ -501,6 +502,19 @@ comes back when the box is empty; `context.messageNotDelivered` drives the plain
 notice above the box (`MessageNotDeliveredNotice.vue`, desktop and phone), which
 the next send or its dismiss clears; the run's status is left alone. A first
 message of a new run keeps its prepared run, so it can be sent again on it.
+
+A message not yet in a turn is not a row of the conversation (autobyteus-688
+C-3): it waits in the run's pending tray (`AgentRunState.pendingMessages`,
+`services/agentStreaming/pendingTray.ts`), which every feed shows after the rows
+(`buildRecentEventMonitorPresentation`), never among them. The tray holds the
+run's input state (queued, held, forwarded entries, each labelled) and this
+page's own sends the node has not shown yet. An input's `USER_MESSAGE` row takes
+its entry out (keeping what only the page knew, its mentions) and goes where the
+fold reaches it, at its turn's start. So a message typed while a turn runs never
+splits that turn's output, live as on a reload. A snapshot drops the own sends
+the node has not shown (the snapshot is the truth the held sends are decided
+from); its input state, when it has one, replaces the tray's entries. A failed
+send no turn takes becomes a row, with its error after it.
 
 ### Runtime Status And Interrupt Authority
 
@@ -752,28 +766,27 @@ not patch a second focus value. Stable and transient current rows expose the
 single `aria-current="true"` navigation state, while focus, hover, status, and
 transient presentation remain separate visual states.
 
-Mounted task contexts are not automatically retained-projection authority. A
-live activation may materialize the exact task AgentRun with default empty and
-`offline` presentation before its retained conversation and Activity are loaded.
-Selecting such a row keeps the previous coherent row current, shows row-scoped
-loading state, and single-flights `GetTeamMemberRunProjection` for the exact root
-TeamRun and AgentRun. The hydration service stages conversation and Activity,
-then applies them only when the root context, Agent context, event-monitor
-revision, and Activity revision still match. A conflict retries rather than
-overwriting newer live state; a terminal error keeps the prior focus and exposes
-a retry action. A successfully loaded zero-item projection is the only
-authoritative empty state.
+Mounted task contexts are not automatically retained history. A live activation
+may materialize the exact task AgentRun with default empty and `offline`
+presentation before its conversation and Activity are loaded. Selecting such a
+row keeps the previous coherent row current, shows row-scoped loading state, and
+opens that run's own stream, with its root for a Team or Org member
+(`/ws/agent/<run>?root_kind=...&root_run_id=...`, autobyteus-688 C-6). The
+selection commits at the stream's first applied snapshot (DEC-016): the
+snapshot's frames, folded, are the run's conversation and Activity. A refusal or a
+failure before that snapshot (`AGENT_NOT_FOUND`, an unavailable stream, a snapshot
+that cannot be applied) keeps the prior focus and exposes an error with a retry
+action; a lost connection after it is the stream's reconnection. A snapshot with
+no frames is the only authoritative empty state.
 
-Fresh Team open follows the same invariant: an explicitly requested focus must
-exist and its exact projection is fail-fast, while nonfocused projections remain
-best effort. The open coordinator commits the staged projection and Activity
-batch before mounting, selecting, or connecting the stream. Snapshot/reconnect
-processing invalidates retained-projection authority. Idle shutdown never
-removes delegated children from the tree, so it preserves focus (Task closure is
-the one case where they leave; see "Task closure" below); when focus repair chooses a
-different AgentRun,
-the stream path immediately reconciles that fallback's exact projection before
-its monitor is treated as authoritative.
+A fresh Team open commits the Team's context, and its focused member then shows
+from its own stream (`showFocusedTeamMember`). The focus is the view's own, not a
+new selection, so a failed open there is only reported; the member's stream
+retries when it is shown again. A member that is not focused has no stream and
+opens when it is selected. Idle shutdown never removes delegated children from the
+tree, so it preserves focus (Task closure is the one case where they leave; see
+"Task closure" below); when focus repair chooses a different AgentRun, that run
+shows from its own stream.
 
 A newly delegated run reaches an open view as its tree's next change (a numbered
 `RUN_TREE_CHANGED`, see [Run trees](#run-trees-autobyteus-461)); it replaced
@@ -999,11 +1012,13 @@ not split; execution starts a new visual boundary after the preceding tool
 block. Terminal rows may remain visible, with failure details or neutral Stopped
 presentation as appropriate.
 
-Historical conversation content is sourced from the backend replay bundle. Event
-Monitor reads the active-raw recent window (newest 100 canonical replay events)
-and does not page archives. Hydration may retain uncovered terminal native
-Activity already loaded in memory under guarded replacement; it must not invent
-native compaction cards on cold reopen from Offline or latest status alone.
+Historical conversation content is the run's stored history, sent as frames
+(autobyteus-688). The Event Monitor shows the newest whole turns holding at least
+100 rows and reads earlier turns by page ([Event Monitor Window And Earlier
+History](#event-monitor-window-and-earlier-history)); the history is the chat's
+records (the runtime-switch segments, then the active file), and compaction
+archives are not paged. A snapshot never invents native compaction cards on cold
+reopen from Offline or latest status alone.
 Provider compaction-boundary traces remain their separate durable evidence family.
 See [Run-Level Compaction Activity](#run-level-compaction-activity) for identity,
 termination, retention and recovery rules.
@@ -1039,29 +1054,30 @@ Native AutoByteus memory ingestion persists every non-empty completed reasoning
 value as a distinct replay-authoritative `reasoning` raw trace immediately
 before its ordinary assistant trace. The pair shares turn, source-event, and
 timestamp identity while retaining unique trace IDs and monotonic sequence
-order; working-context provenance references both. The existing standalone and
-team replay transformers therefore hydrate reasoning and assistant rows in
-order, allowing Thinking to survive history reopen, hard reload, and member
+order; working-context provenance references both. The history converter
+therefore replays reasoning and assistant rows in order, as the frames a live run
+sends, allowing Thinking to survive history reopen, hard reload, and member
 reselection. Pre-contract raw traces that omitted reasoning remain readable but
 incomplete; the product does not rewrite them, infer reasoning from ordinary
 assistant narration, or fall back to working-context snapshots.
 
-### Run Reopen Projection Hydration
+### Run Reopen
 
-Run-history reopen consumes a backend replay bundle with sibling
-`conversation` and `activities` projections. Frontend open coordinators must
-apply those siblings together when replacing from projection, or preserve both
-existing live surfaces when an already-subscribed live context is kept. They
-must not hydrate projected Activity rows into a context whose live conversation
-is being preserved, because that can create right-pane-only tool entries after
-restart. For active team reopen, projected Activity hydration is limited to
-newly materialized member contexts whose projected conversation is also being
-applied.
+A run reopens from its own stream's snapshot (autobyteus-688 C-1): its `frames`
+are the stored window's history frames, then the frames of the turns not yet
+confirmed, and `applyAgentStreamSnapshot` folds them by the same handlers as live
+frames. The conversation and the Activity list come from that one fold, so a
+reopen has no second set of rows to apply beside it. A view is replaced as a
+whole by a snapshot (an open, a reconnect, a restart, the run starting) and is
+never patched from stored rows, so a live conversation cannot be kept while its
+Activity is replaced, and the other way round. A reopened active Team shows its
+focused member from that member's own stream; the Team's other members have no
+stream until one is selected.
 
 One agent response is one block, live and after a load (autobyteus-681). A
 block continues while the output is the same turn: an agent block remembers the
-turn of its latest output (`AIMessage.turnId`, from a live event's `turn_id` or
-the stored projection's `turnId`; never stored), and `findOrCreateAIMessage`
+turn of its latest output (`AIMessage.turnId`, from its frames' `turn_id`; never
+stored), and `findOrCreateAIMessage`
 continues the last block when it is still open or holds the event's turn. So a
 run opened mid-turn, whose loaded blocks are complete, continues its last block
 with the rest of that turn. Another turn, a notice, a person's message, or an
@@ -1073,81 +1089,83 @@ evicted it). The stored history keeps it (`applyPendingUserMessage`). A
 live member load never makes a block of one tool call: see
 [Historical Content And Current Tool Decisions](agent_teams.md#historical-content-and-current-tool-decisions).
 
-### Bounded Recent Event Monitor Window
+### Event Monitor Window And Earlier History
 
-The Event Monitor is a recent operational view rather than a complete run
-archive. The backend projection keeps the existing GraphQL bundle shape, but
-`LocalMemoryRunViewProjectionProvider` reads the run's chat traces: its
-runtime-switch segments and then `raw_traces_active.jsonl`
-(`memory-file-store.ts` `readChatRawTraces`; compaction segments are not
-read). It normalizes their complete lifecycle, and then applies
-`RECENT_RUN_PROJECTION_EVENT_LIMIT` (`100`) before building conversation and
-Activity projections. Selection must happen after lifecycle reconstruction;
-raw-record tail slicing can separate related tool-call and result evidence.
+The Event Monitor shows a window of the run's conversation, and scrolling up reads
+the history before it (autobyteus-688 C-4, C-5, DEC-006, DEC-015).
 
-When the active trace contains earlier events, the normal projection exposes
-only availability and does not expand its latest-100 payload. Earlier paging is
-feed-native rather than a visible load control: one fresh bounded direct-input
-session that crosses the top threshold may request one server-fixed page. Wheel,
+**The window.** A view holds its newest whole turns that together hold at least
+`HISTORY_WINDOW_ROWS` (`100`) rows. A row is a person's message or one segment of
+the agent's (text, thinking, a tool card, a notice). A turn is never split, and a
+row with no turn is its own unit. The node cuts the agent stream snapshot by this
+rule (`readHistoryByTurns`, `history-window.ts` on the server), and the view trims
+itself live by the same rule (`trimToHistoryWindow`,
+`services/agentStreaming/historyWindow.ts`), so a reopened view and a live one
+show the same rows. The run's system instructions are run-scoped and always in
+the window.
+
+**Earlier history.** The snapshot carries `earlier`, an opaque cursor of what lies
+before its window (`null`: the run's beginning). The cursor binds the run (named
+with its Team or Org for a member) and the stored trace it was made on; it
+expires when the trace is rewritten or compacted. Scrolling up to the top reads
+`agentRunHistoryPage(agentRunId, root, before, beforeTurnId)`, where
+`beforeTurnId` is the view's first shown turn, so a page after the view's own
+live trim has no gap. The answer is the whole earlier turns' history frames and
+the cursor before them. `useEarlierHistory` (`services/agentStreaming/earlierHistory.ts`)
+folds the page into a fresh view of the run by the same handlers as a snapshot,
+then puts its rows and Activity before the view's. A first row with no turn is
+named by the next turn, so a page may repeat it: the view drops a row it already
+shows, by its identity. A run on a peer node keeps its trace there and has no
+earlier pages here. A stored platform notice (a delegation's "New task", a
+background-task notice) reaches an earlier page as its history frame, so it shows
+as the same notice row as the latest feed, labelled by the same sender rule: a
+delegated run whose first turn is on an earlier page still shows its "New task"
+there (autobyteus-685 D1).
+
+While earlier pages are loaded the view does not trim (rows or Activity). It keeps
+them until it returns to its latest edge with the arrow, is reopened, or gets an
+in-band snapshot (reconnect, restart, the run starting), which gives it its window
+only. When the node answers that the cursor expired (`HISTORY_PAGE_EXPIRED`: the
+run's stored history changed since the view read it, as a runtime switch or a
+compaction does), the view takes a new snapshot: the stream that folds into it
+drops and opens again (`renewViewSnapshot`), the loading dots show meanwhile, and
+the snapshot gives the view its window and a fresh cursor, so scrolling up reads on.
+Another failure shows the retry control.
+
+Paging is feed-native rather than a visible load control: one fresh bounded
+direct-input session that crosses the top threshold may request one page. Wheel,
 touch, keyboard, and an actually exposed native scrollbar are supported input
 sources; mount, selection, automatic bottom-follow, anchor restoration, queued
 scroll delivery, layout reflow, continued momentum, or remaining near the top
 cannot request or chain another page. A 24 px entry / 96 px exit hysteresis,
-input-quiet period, and two stable frames keep each session single-use. The
-internal page size remains 50 but is not rendered or exposed through visible or
-accessibility copy.
+input-quiet period, and two stable frames keep each session single-use. The rows
+are keyed by their own identity (a person's message by its id, a segment by its
+stream or tool identity), so a row keeps its key and its component when earlier
+rows are put before it or older rows are trimmed, and the scroll anchor holds the
+row the person was reading in place. Paging states consume no normal-flow height:
+a delayed three-dot loading indicator and compact retry affordance occupy one
+absolute top overlay slot, and the run's beginning is silent.
 
-The first page response establishes one consistent snapshot containing the
-current latest 100 plus at most 50 immediately preceding canonical events, and
-each opaque-cursor continuation prepends at most 50 more. Standalone and
-team-member queries use a dedicated central-only typed projection; raw tool
-results, logs, Activity detail, and generic payload objects are not transported.
-A platform notice (a delegation's "New task", a background-task notice) is a
-central visual of its own: its sender, content and message ID travel
-(`EventMonitorNoticeVisual`), and the browse feed draws it as the same notice
-row as the latest feed, labelled by the same sender rule, so a delegated run
-whose first turn is on an earlier page still shows its "New task" there
-(autobyteus-685 D1).
-Cursors are bound to the authorized subject and active-trace generation, remain
-valid across ordinary appends, and expire on rewrite or compaction instead of
-falling back to an archive.
-
-Browse presentation remains separate from canonical live conversation and
-Activity state while live updates continue independently. It retains and mounts
-at most 300 central visual events, releases the farthest newer page block when
-necessary, and uses stable event/subvisual identities for scroll anchors, Vue
-keys, and disclosure ownership. Paging states consume no normal-flow height: a
-delayed three-dot loading indicator and compact retry affordance occupy one
-absolute top overlay slot, the active-trace beginning is silent, and expiry
-keeps retained content while offering the same return-to-latest affordance.
-
-One icon-only downward arrow is the only persistent recovery overlay when an
-ordinary unseen update or frozen/released/expired browse state requires an
-explicit return to live truth. It is centered against the feed at an 8 px bottom
-inset, with a minimum 44 px target, a quiet neutral 36 px white circular surface,
-and a simple dark 16 px glyph. Ordinary, browse, released, and expired states
-share the same treatment: no visible label, tooltip, badge, count, pulse,
-warning color, or right-side fallback. The button keeps a localized non-visual
+One icon-only downward arrow is the only persistent recovery overlay: it shows for
+ordinary unseen updates, and while earlier pages are loaded and the view is away
+from its latest edge. It is centered against the feed at an 8 px bottom inset,
+with a minimum 44 px target, a quiet neutral 36 px white circular surface, and a
+simple dark 16 px glyph. Every state shares the same treatment: no visible label,
+tooltip, badge, count, pulse, warning color, or right-side fallback. The button keeps a localized non-visual
 accessible name and visible keyboard focus. It remains independent from the
 right-aligned conditional **improve skills** composer action and the two must not
 overlap or create horizontal overflow at wide or narrow widths.
 
-The frontend defensively applies the same `100`-visual-event bound during
-historical hydration and every standalone, team, or local-submission mutation.
-A user message is one visual event, each assistant segment or tool card is one,
-and each center compaction row is one. Eviction removes the oldest completed
-candidate before a mutable candidate. If more than 100 candidates remain
-mutable, the hard-cap fallback removes the oldest mutable candidate and a later
-stable-identity update may re-enter only once at the newest edge. Per-run
-Activity state is independently capped at 100 with the same completion rules.
+Per-run Activity state is capped at 100 with its completion rules (the oldest
+completed record first) while the view shows its latest edge.
 
 `eventMonitorPresentationRevision` describes the final bounded center
 presentation, not transport traffic. The shared stream projector receives an
 explicit `NONE`, `PRESENTATION`, or `STRUCTURAL` Event Monitor effect from the
 handler transaction. `NONE` performs no witness or window work;
 `PRESENTATION` compares the final display against the cached baseline; and
-`STRUCTURAL` first enforces the latest-100 window, then compares the final
-display. The coordinator increments the revision once only when the final
+`STRUCTURAL` first trims the view to its window (only while no earlier page is
+loaded), then compares the final display. The coordinator increments the revision once only when the final
 lightweight ordered witness differs. The witness uses shallow rendered and
 retained-interaction values such as content, attachment identity and preview
 inputs, displayed usage text, and tool name/summary/status/error/action state.
@@ -1165,16 +1183,15 @@ prime owner; already-subscribed live contexts preserve their final baseline.
 This prevents a partial hydration witness and removes the former full
 before/after rebuild from every background message.
 
-When pinned, a real presentation change follows the bottom. In latest mode,
-manual return to the bottom clears ordinary unseen state. A frozen browse
-snapshot remains separate even if the user scrolls to its bottom; only explicit
-arrow activation discards its pages/cursors and restores the current live
-latest-100 presentation. Net no-op protocol traffic does not show the arrow,
-and streaming tokens are not exposed through a feed-wide live region. Thinking
-and tool disclosures remain collapsed by default. The former conversation-copy
-control and its eager full-conversation string were removed without a
-replacement export action, and usage totals shown in this surface describe only
-the retained recent window.
+When pinned, a real presentation change follows the bottom, and your own send
+follows its new row from anywhere (DC-007). Manual return to the bottom clears
+ordinary unseen state. With earlier pages loaded, scrolling to the bottom keeps
+them; the arrow drops them and trims the view to its window. Net no-op protocol
+traffic does not show the arrow, and streaming tokens are not exposed through a
+feed-wide live region. Thinking and tool disclosures remain collapsed by default.
+The former conversation-copy control and its eager full-conversation string were
+removed without a replacement export action, and usage totals shown in this
+surface describe only the rows the view holds.
 
 ### Workspace History Row Titles
 
@@ -1440,8 +1457,8 @@ Core `RawTraceItem.file_attachments` retains immutable non-media URI/type/name
 facts on the existing user trace. External observer/FIFO input and native
 triggering-message recording use the original accepted input, not a provider's
 working-context copy or a fabricated second user row. Media and TOOL semantics
-are unchanged. Conversation, replay and typed active-page projections share
-these facts through hydration and identity-aware recent-event witnesses.
+are unchanged. The history frames and the live conversation share
+these facts through the snapshot's fold and identity-aware recent-event witnesses.
 Complete raw-trace archive segments preserve the same associations; historical
 missing associations are not synthesized on read or repaired by backfill.
 
@@ -1860,7 +1877,9 @@ The service layer bridges the gap between the WebSocket transport and the applic
   1.  Maintains the WebSocket connection (`transport/WebSocketClient`).
   2.  Parses raw JSON messages into typed `ServerMessage` objects (`protocol/messageTypes`).
   3.  Passes generic standalone messages to the shared
-      `dispatchAgentStreamMessage(...)` projector. Team routing resolves exact
+      `applyLiveAgentFrame(...)` projector: the fold (`foldAgentFrame`, which a
+      snapshot's frames also go through) plus the live-only effects (browser
+      focus on an `open_tab` success, the run list's row). Team routing resolves exact
       task/member identity and required task-navigation mutation first, then
       uses the same projector for the resolved context.
   4.  Applies each `SEGMENT_CONTENT` message once and immediately because the
@@ -1902,7 +1921,7 @@ decides how it connects, what counts as success, and how it catches up.
 
   | Stream | An attempt | Success | Re-synchronize |
   | --- | --- | --- | --- |
-  | Agent run (`AgentRunStreamReconnection`) | Reads the run's stored state (`runHydration/runStoredStateLoader.ts`), commits it into the live context while the socket is closed, then opens the socket | The socket is open | `dropConnection()`, then attempt |
+  | Agent run (`AgentRunStreamReconnection`) | Opens the socket; its snapshot is the catch-up (autobyteus-688 C-1), nothing is read beside it | The socket is open | `dropConnection()`, then attempt |
   | Team (`TeamStreamingService`) | Reconnects the transport | The snapshot is accepted | Quiet close, then attempt |
   | Org (`AgentOrgStreamingService`) | Transparent recovery | The snapshot is accepted | Retires the generation (pending commands are rejected with "re-synchronizing"), then attempt |
   | Collaboration (`AgentRunCollaborationStreamingService`) | Opens the socket | The snapshot is accepted | Closes the socket, then attempt |
@@ -1965,17 +1984,14 @@ Claude, a particular provider, or a particular model.
   the mapped identity and does not guess frontend context.
 - The Team, Org and delegated-agent streams are sequenced: the client needs
   every root `change_sequence` after its snapshot exactly once and in order, and
-  reopens on a gap. Their reply text therefore arrives only as a content batch
-  (`SEGMENT_CONTENT_BATCH` on Team; a `ROOT_EXECUTION_EVENT` whose event is
-  `agent_presentation_batch` on Org and delegated agents). One batch covers the
-  contiguous sequences `[change_sequence, change_sequence_through]`, including
-  absorbed identical status repeats, and may hold items of several agents in
-  order. `sequencedStreamRange.ts` (`advanceSequencedStream`) accepts a frame
-  only when its first sequence is the next expected one and continues after its
-  last; the Team view state, `agentOrgExecutionContext` and
-  `agentRunCollaborationContext` then apply each item as one `SEGMENT_CONTENT`
-  through the normal handler. Every other frame covers its one sequence. The
-  server rules are in `autobyteus-server-ts/docs/design/agent_websocket_streaming_protocol.md`
+  reopens on a gap (`sequencedStreamRange.ts`, `advanceSequencedStream`). They carry
+  no agent's conversation (autobyteus-688 C-6): a Team's member frames are its
+  `AGENT_STATUS` (folded into the member's context) and its `TOKEN_USAGE_UPDATED`
+  (the Team meter only), its `MEMBER_INPUT_MESSAGE` settles a send, and an Org's
+  `agent_presentation` is an agent's status or token usage. So no content batch
+  reaches them; each frame covers its one sequence. An agent's own stream keeps its
+  `SEGMENT_CONTENT_BATCH`. The server rules are in
+  `autobyteus-server-ts/docs/design/agent_websocket_streaming_protocol.md`
   (Client-Bound Content Cadence).
 
 The standalone payload type and the final content remain unchanged. Raw runtime
@@ -1993,8 +2009,11 @@ reports actual effects instead of relying on message type alone:
 - `conversationChanged` controls the one authoritative `conversation.updatedAt`
   assignment;
 - Event Monitor work is `NONE`, `PRESENTATION`, or `STRUCTURAL`; and
-- run-history work is `NONE`, minute-bucketed `ACTIVITY`, or exact
-  `PRESENTATION`.
+- run-history work is `NONE` or `PRESENTATION` (the row's status and title). The
+  row's time is never a frame's: it is the node's `lastActivityAt` on
+  `/ws/run-status` (autobyteus-688 C-8), which `runStatusStore` hands to
+  `runHistoryStore.applyRunActivity`; the row keeps the later minute
+  (`isLaterRunActivity`). The run list holds every listed run's state for it.
 
 The projector commits those effects once after the handler transaction.
 Duplicate, invalid, final-equal, Activity-only-detail, or other unrepresented
@@ -2055,7 +2074,6 @@ Incoming events are routed based on their `type`:
 | `TOOL_LOG`                | `toolLifecycleHandler.handleToolLog`               | Appends diagnostic execution logs only.                         |
 | `ARTIFACT_PERSISTED`      | inline no-op compatibility                         | Ignored by the current client; published artifacts are not displayed in the current web UI. |
 | `FILE_CHANGE`             | `fileChangeHandler.handleFileChange`        | Syncs touched files and generated outputs into the run-scoped Agent Artifact store. |
-| `MEMBER_INPUT_MESSAGE`    | `memberInputMessageHandler.handleMemberInputMessage` | Inserts or updates an accepted team/member input row by backend `message_id` / `dedupe_key`, including local team sends and agent-to-agent deliveries (shown as "From <Sender>:") in the target member's transcript before assistant output. Deduped local submissions preserve existing non-empty `contextFilePaths` when a lower-fidelity echo omits attachments, while incoming non-empty context-file locators update the row. |
 | `SYSTEM_TASK_NOTIFICATION` | `systemTaskNotificationHandler.handleSystemTaskNotification` | Appends backend-provided system-task notification content as a `system_task_notification` AI message segment without rewriting the display text; a notice whose `message_id` the conversation already shows (a snapshot's stored copy, a replayed frame) adds nothing (autobyteus-526: one card per notice). The feed draws each notice as its own labelled row, never inside the agent's message (autobyteus-585). The restart reminder's card shows the stored UTC restart time in the viewer's own time zone (`utils/restartReminderLocalTime.ts`); the stored and model-facing text stay UTC. |
 | `INTER_AGENT_MESSAGE`      | `teamHandler.handleInterAgentMessage`       | Preserves existing conversation rendering only. |
 | `TEAM_COMMUNICATION_MESSAGE`| `teamHandler.handleTeamCommunicationMessage` | Upserts normalized Team Communication messages and child reference files into the Team Communication store. |
@@ -2089,8 +2107,9 @@ These handlers are pure functions that take a payload and an `AgentContext`, and
 Reasoning/Thinking rendering follows the same generic identity contract. Live
 `SEGMENT_CONTENT(segment_type=reasoning)` events with the same backend-provided
 id append to one `ThinkSegment`, while a different id creates a distinct
-Thinking block in stream order. Run-projection hydration likewise creates one
-`ThinkSegment` per projected reasoning row. Runtime adapters therefore own
+Thinking block in stream order. A stored run's history frames carry the same
+segment ids, so the snapshot's fold likewise creates one `ThinkSegment` per
+stored reasoning row. Runtime adapters therefore own
 contiguous reasoning-block identity and semantic boundaries; the frontend must
 not parse Codex provider item ids, infer adjacency, merge neighboring reasoning
 rows, or repair pre-fix history. For Codex, allocator-owned ids let consecutive
@@ -2203,7 +2222,7 @@ A key architectural pattern is the **Sidecar Store Pattern** for runtime data. I
       - `components/workspace/agent/CompactionStatusRow.vue` renders compact compaction rows inside the event monitor feed.
       - `components/progress/ToolActivityItem.vue` renders the right-side tool activity row, including the textual status chip and short invocation id.
       - `components/progress/CompactionActivityItem.vue` renders the right-side compaction activity row without pretending it is a tool invocation.
-      - `components/mobile/views/MobileRunActivityItem.vue` renders the phone's Activity rows (a tool row's name, shared summary and status; a compaction row) and `MobileActivityDetail.vue` one row's details, full screen over the list, read live from the run's activities (autobyteus-590). The phone and the desktop read the same builders, one owner per derived fact: `utils/toolDisplaySummary.ts` (the one-line summary of a call's arguments: the phone's rows and details, and the inline `ToolCallIndicator.vue` through `utils/toolCardPresentation.ts`; it reads the summary argument keys from `TOOL_SUMMARY_ARGUMENT_KEYS` in `@autobyteus/agent-presentation-contracts`, the one list the node's earlier-trace page cards also read, so a page card and a live card show the same summary, autobyteus-609), `utils/activity/toolActivityPresentation.ts` (the status label, tone and icon, and the details sections Arguments, Logs, Result and Error: the phone's rows and details and the right-side `ToolActivityItem.vue`; a call the user stopped has the status `interrupted`, "Stopped" with a stop icon, which the conversation card shows too) and `utils/compactionActivityPresentation.ts` (a compaction's phase and detail rows: the phone and `CompactionActivityItem.vue`). Each surface maps the tone to its own classes and derives none of these facts itself; the right-side `ToolActivityItem.vue` shows no summary line (name, status and the sections), and the activity row carries no precomputed `contextText`. A stopped call reads "Stopped" live and after the run is read back from the node: the node decides it from what its writers stored (`isInterruptedToolResult`, [Run History](../../autobyteus-server-ts/docs/modules/run_history.md)) and sends it as the Activity entry's `status`, the conversation tool entry's `toolStatus` (`runProjectionConversation.ts` takes the card's status from it) and the earlier-trace page card's `statusKey`; a Team member's tool state is reconciled with the stored one (`teamMemberToolStateReconciliation.ts`).
+      - `components/mobile/views/MobileRunActivityItem.vue` renders the phone's Activity rows (a tool row's name, shared summary and status; a compaction row) and `MobileActivityDetail.vue` one row's details, full screen over the list, read live from the run's activities (autobyteus-590). The phone and the desktop read the same builders, one owner per derived fact: `utils/toolDisplaySummary.ts` (the one-line summary of a call's arguments: the phone's rows and details, and the inline `ToolCallIndicator.vue` through `utils/toolCardPresentation.ts`; it reads the summary argument keys from `TOOL_SUMMARY_ARGUMENT_KEYS` in `@autobyteus/agent-presentation-contracts`, the one list the node's earlier-trace page cards also read, so a page card and a live card show the same summary, autobyteus-609), `utils/activity/toolActivityPresentation.ts` (the status label, tone and icon, and the details sections Arguments, Logs, Result and Error: the phone's rows and details and the right-side `ToolActivityItem.vue`; a call the user stopped has the status `interrupted`, "Stopped" with a stop icon, which the conversation card shows too) and `utils/compactionActivityPresentation.ts` (a compaction's phase and detail rows: the phone and `CompactionActivityItem.vue`). Each surface maps the tone to its own classes and derives none of these facts itself; the right-side `ToolActivityItem.vue` shows no summary line (name, status and the sections), and the activity row carries no precomputed `contextText`. A stopped call reads "Stopped" live and after the run is read back from the node: the node decides it from what its writers stored (`isInterruptedToolResult`, [Run History](../../autobyteus-server-ts/docs/modules/run_history.md)) and sends it as the outcome of the call's history frame (autobyteus-688 C-2: a stopped call's `TOOL_EXECUTION_INTERRUPTED`), which the one fold shows as the card's status, live, on a reload and on an earlier page alike; a Team member's view is folded from its own stream (C-6), so no stored tool state is reconciled into it.
     - Failed-tool `error` is already the canonical diagnostic string, but the
       two UI surfaces intentionally use progressive disclosure. The inline
       `ToolCallIndicator` renders only the compact failed state, tool name, and

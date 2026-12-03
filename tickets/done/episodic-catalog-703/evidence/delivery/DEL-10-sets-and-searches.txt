@@ -1,0 +1,142 @@
+### DEL-10 the sets and searches of the rerun plan (delivery, 2026-12-03)
+merge commit 2b03967ce7; parents c64885427e (ticket head) and d3205f3ec9 (origin/personal)
+merge base with origin/personal: 251999bb7f
+
+## own set: git diff --name-only 251999bb7f c64885427e -- . ':!tickets'  (9 files)
+autobyteus-server-ts/docs/modules/agent_episodic_catalog.md
+autobyteus-server-ts/src/agent-episodic-catalog/services/episodic-catalog.ts
+autobyteus-server-ts/src/agent-memory/services/run-folder-discovery.ts
+autobyteus-server-ts/src/api/graphql/types/project-tasks.ts
+autobyteus-server-ts/tests/e2e/memory/episodic-catalog.e2e.test.ts
+autobyteus-server-ts/tests/unit/agent-episodic-catalog/episodic-catalog-org-unit-refresh.test.ts
+autobyteus-server-ts/tests/unit/agent-episodic-catalog/episodic-catalog.test.ts
+autobyteus-server-ts/tests/unit/agent-memory/run-folder-discovery-root-of.test.ts
+autobyteus-server-ts/tests/unit/agent-memory/run-folder-discovery.test.ts
+
+## incoming set: git diff --name-only c64885427e 2b03967ce7 -- . ':!tickets'  (103 files)
+.github/workflows/docker-launcher-windows.yml
+.github/workflows/private-network-windows.yml
+GLOSSARY.md
+RELEASE.md
+TESTING.md
+autobyteus-application-devkit/src/engine/minimum-autobyteus-version.ts
+autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs
+autobyteus-application-devkit/tests/helpers/slow-watcher-hooks.mjs
+autobyteus-application-devkit/tests/helpers/slow-watcher.mjs
+autobyteus-server-ts/docs/modules/agent_execution.md
+autobyteus-server-ts/docs/modules/antigravity_cli_runtime.md
+autobyteus-server-ts/docs/modules/codex_integration.md
+autobyteus-server-ts/docs/modules/credential_proxy.md
+autobyteus-server-ts/docs/modules/grok_build_runtime.md
+autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts
+autobyteus-server-ts/src/agent-execution/backends/acp/events/acp-session-update-converter.ts
+autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts
+autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts
+autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-startup-refused-error.ts
+autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-stream-event-converter.ts
+autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-stream-process.ts
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/events/autobyteus-stream-event-converter.ts
+autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
+autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
+autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
+autobyteus-server-ts/src/agent-execution/backends/codex/events/codex-turn-event-converter.ts
+autobyteus-server-ts/src/agent-execution/domain/agent-run-event-turn-id.ts
+autobyteus-server-ts/src/agent-execution/input/agent-run-input-admission-state.ts
+autobyteus-server-ts/src/agent-execution/input/agent-run-input-contract.ts
+autobyteus-server-ts/src/agent-execution/input/agent-run-input-lifecycle.ts
+autobyteus-server-ts/src/credential-proxy/credential-proxy-host.ts
+autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts
+autobyteus-server-ts/src/credential-proxy/provider-relay-peer/relay-login-token-reader.ts
+autobyteus-server-ts/src/credential-proxy/provider-relay-peer/relay-offer.ts
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-proxy-routes.ts
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts
+autobyteus-server-ts/src/runtime-management/codex/client/codex-app-server-launch-config.ts
+autobyteus-server-ts/src/services/server-settings-service.ts
+autobyteus-server-ts/tests/e2e/agent/agent-command-correlated-status.e2e.test.ts
+autobyteus-server-ts/tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts
+autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts
+autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts
+autobyteus-server-ts/tests/e2e/helpers/delegated-copy-live-gate.ts
+autobyteus-server-ts/tests/e2e/runtime/agent-initiated-collaborators.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-background-task-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-background-task-updates-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-capsule-tool-registry.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-compaction-rotation-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-context-files-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-native-image-app-chat.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-native-image-codex-skill.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-native-tool-result-content-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-runtime-stop-recovery-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-switch-back-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-team-inter-agent-roundtrip.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/available-agent-runtimes-live-agents.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/claude-self-turn-input.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/grok-build-live-runtime.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/long-command-time-limits-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/lost-session-renewal-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/token-meter-tps-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/work-journal-live-runtimes.e2e.test.ts
+autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+autobyteus-server-ts/tests/helpers/session-renewal-wiring.ts
+autobyteus-server-ts/tests/integration/agent-collaboration/team-member-reopen-failure.integration.test.ts
+autobyteus-server-ts/tests/integration/agent-execution/single-run-unsent-input-failure.integration.test.ts
+autobyteus-server-ts/tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts
+autobyteus-server-ts/tests/integration/agent/agent-status-websocket.integration.test.ts
+autobyteus-server-ts/tests/integration/credential-proxy/provider-relay-peer.integration.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/agent-run.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/acp/acp-provider-started-turns.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/acp/acp-session-update-converter.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-agent-run-backend-factory.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-image-input-live.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-mcp-team-live.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-production-live.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stream-event-converter.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stream-process.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/events/autobyteus-stream-event-converter.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/claude/events/claude-session-event-converter.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/codex/events/codex-thread-event-converter.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/input/agent-run-input-admission-state.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/input/claude-self-started-turn-input.test.ts
+autobyteus-server-ts/tests/unit/credential-proxy/provider-relays.test.ts
+autobyteus-server-ts/tests/unit/credential-proxy/relay-login-token-reader.test.ts
+autobyteus-server-ts/tests/unit/credential-proxy/relayed-launch-shapes.test.ts
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts
+autobyteus-server-ts/tests/unit/secret-management/live-e2e-harness.test.ts
+autobyteus-web/localization/messages/en/serverSettingDescriptions.ts
+autobyteus-web/localization/messages/zh-CN/serverSettingDescriptions.ts
+docs/custom-application-development.md
+docs/design-cases.md
+scripts/desktop-package/check-release-trust.mjs
+scripts/desktop-package/desktop-signing-witness.test.mjs
+
+## both: comm -12 own incoming
+(none above this line)
+
+## incoming server src/ and tests/ files naming a ticket symbol
+(grep -lwE 'rootOf|findRunsOfRoot|RunFolderDiscovery|EpisodicCatalog|episodic-catalog|run-folder-discovery|topRun|listedTopRunOf|journalChanged')
+(grep exit 1; 1 = no file matched; 83 files searched)
+
+## callers in src (git grep): discovery's rootOf has one, the catalog; the others are RunningAgents.rootOf
+src/agent-collaboration/communication/cross-run-message-delivery.ts:248:    const running = this.dependencies.runningAgents.rootOf(input.targetAgentRunId);
+src/agent-episodic-catalog/services/episodic-catalog.ts:132:    void this.discovery.rootOf(change.memoryDir)
+src/agent-episodic-catalog/services/episodic-catalog.ts:185:        const runs = action === "refresh" ? await this.discovery.findRunsOfRoot(root) : [];
+src/agent-memory/services/run-folder-discovery.ts:112:  findRunsOfRoot(root: RootExecutionIdentity): Promise<DiscoveredRun[]> {
+src/agent-memory/services/run-folder-discovery.ts:117:   * The root the full pass (`findRuns()`) reports a run folder under, so that `findRunsOfRoot(rootOf(folder))` give
+src/remote-collaboration/inbound/remote-message-receiver.ts:104:    const running = this.running.rootOf(target);
+src/restart-resume/running-run-restorer.ts:81:      if (root.rootSubjectKind === "agent" && this.dependencies.running.rootOf(root.rootRunId)) return skip("it is already r
+src/restart-resume/running-run-restorer.ts:94:      if (this.dependencies.running.rootOf(coordinator)) return skip("it is already running");
+
+## the workflows a push of this range can trigger (read from each workflow's on: block)
+docker-launcher-windows.yml: push branch personal, paths scripts/public/docker/**, scripts/tests/windows/**, scripts/tests/test_public_docker_launcher_access_code.py, the workflow file: no file of this range matches
+release-application-sdk.yml: push (branches **) paths autobyteus-application-*/**, scripts/application-sdk/**, pnpm-lock.yaml, the workflow file: no file of this range matches
+release-android.yml, release-desktop.yml, release-ios.yml, release-server-docker.yml: push tags v* only
+private-network-windows.yml: pull_request and workflow_dispatch only

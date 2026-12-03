@@ -1,0 +1,24 @@
+{
+  "MN-E3-2": {
+    "result": "Pass",
+    "ms": 113,
+    "failedExpectations": [],
+    "beta": "Server 9.9.9-probe",
+    "gamma": "Server version unknown",
+    "betaUpdateButton": 0
+  },
+  "MN-06": {
+    "result": "Pass",
+    "ms": 1077,
+    "failedExpectations": [],
+    "dialogText": "Remove gamma from this AutoByteus? This AutoByteus gives up control of it (its access is revoked on the node). To control it again, paste a new access code. It is unpaired first. The node and its data are not touched. Cancel Remove",
+    "after": {
+      "alphaHasGamma": false,
+      "gammaHasAlpha": false,
+      "alphaRecordOfGamma": false,
+      "gammaRecordOfAlpha": false,
+      "entry": false,
+      "failedSummary": null
+    }
+  }
+}

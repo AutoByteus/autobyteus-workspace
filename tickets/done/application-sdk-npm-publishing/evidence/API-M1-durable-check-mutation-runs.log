@@ -1,0 +1,38 @@
+# API-M1 (QR-003; the durable check for AC-001/AC-010): can verify-packed-packages.mjs fail? My own mutation runs on hard-link copies of the fresh clone of accb11f6c3 (the originals are never edited)
+# Command / steps: scripts/api-m1-mutations.sh (M1, M2) and scripts/api-m3-only.sh (M3), kept as API-M1-mutations.script.sh; each runs `node scripts/application-sdk/verify-packed-packages.mjs` in the mutated copy. The unmutated control is API-01 round 2 (JOB EXIT 0).
+# Commit: accb11f6c396d413d155f0841d03488063ccb610 (code commit 469f029b11)
+# Environment: Linux aarch64 root container; Node v22.23.5; pnpm 10.28.2 (repository pin), 11.29.0 and 12.25.1 through corepack
+# Date: 2026-12-02
+===== M1, M2
+
+=== M1: delete templates/basic/pnpm-workspace.yaml (the CR-005 remedy removed)
+mutation applied; files that differ from the original clone: Only in /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-devkit/templates/basic: pnpm-workspace.yaml;
+verify-packed-packages.mjs exit code: 1
+verify-packed: @autobyteus/application-devkit: the tarball has no package/templates/basic/pnpm-workspace.yaml.
+
+=== M2: templates/basic/gitignore renamed back to .gitignore (the CR-006 defect restored)
+mutation applied; files that differ from the original clone: Only in /root/.autobyteus-e2e/ab45-api/clone-M2/autobyteus-application-devkit/templates/basic: .gitignore;Only in /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-devkit/templates/basic: gitignore;
+verify-packed-packages.mjs exit code: 1
+verify-packed: @autobyteus/application-devkit: the tarball has no package/templates/basic/gitignore.
+script exit 0
+
+===== M3 (the dynamic pnpm legs alone)
+
+=== M3: no pnpm-workspace.yaml in the starter AND the static checks switched off in the copy (only the pnpm 11 / latest install legs remain)
+script lines changed in the copy: 3
+verify-packed-packages.mjs exit code: 1
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.0: installing the starter
+[ERR_PNPM_IGNORED_BUILDS] Ignored build scripts: esbuild@0.27.7
+script exit 0

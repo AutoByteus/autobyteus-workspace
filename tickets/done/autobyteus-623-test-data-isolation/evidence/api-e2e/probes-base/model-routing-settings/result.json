@@ -1,0 +1,105 @@
+{
+  "startedAt": "2026-12-02T09:34:45.121Z",
+  "result": "Fail",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "MRP-01-menu": [
+      "Back to Workspace",
+      "Profile",
+      "Agent Runtimes",
+      "Model Routing",
+      "Display",
+      "Language",
+      "Application Packages",
+      "Agent Packages",
+      "Server Settings",
+      "Extensions",
+      "Updates"
+    ],
+    "MRP-01": {
+      "title": "Open from the Settings menu: every runtime row, limits and reset times, blocked models, the limits note, provider sub-rows; the same data as the node's answer; no polling (AC-010, REQ-009)",
+      "result": "Fail",
+      "ms": 30779,
+      "error": "Timed out waiting for rows"
+    },
+    "MRP-02": {
+      "title": "Check again: rows kept and the button busy while reading, then sign-in not checked, limits unknown, models unknown, a provider's limits unknown, and the checked announcement (AC-010, REQ-007 UI states)",
+      "result": "Fail",
+      "ms": 47,
+      "error": "rows kept while reading"
+    },
+    "MRP-03-layout": {
+      "windowWidth": 420,
+      "gridColumns": [
+        1
+      ],
+      "pageOverflowX": false,
+      "sectionOverflowX": false
+    },
+    "MRP-03": {
+      "title": "Narrow window (420 px): limits above models, nothing overflows",
+      "result": "Pass",
+      "ms": 468
+    },
+    "MRP-04": {
+      "title": "zh-CN: section texts, limits, models and providers in Chinese",
+      "result": "Fail",
+      "ms": 30718,
+      "error": "Timed out waiting for rows"
+    },
+    "MRP-05": {
+      "title": "A remote node window shows that node: all CLIs signed out or missing and no key → AutoByteus without providers; rebinding back re-reads (AC-010 remote)",
+      "result": "Fail",
+      "ms": 30844,
+      "error": "Timed out waiting for rows"
+    },
+    "MRP-06": {
+      "title": "A node that can't be read: the load error with Check again",
+      "result": "Fail",
+      "ms": 40418,
+      "error": "Timed out waiting for own rows again"
+    },
+    "MRP-07-scan": {
+      "secrets": 20,
+      "graphqlResponses": 302,
+      "dataFiles": 2339,
+      "hits": [],
+      "providerRequests": [
+        "REFUSED GET https://github.com/AutoByteus/autobyteus-extensions/releases/download/catalog/extensions-catalog.json",
+        "REFUSED GET https://github.com/AutoByteus/autobyteus-extensions/releases/download/catalog/extensions-catalog.json.sig",
+        "REFUSED GET http://lmstudio.probe.test:1234/api/v1/models",
+        "POST https://api.anthropic.com/v1/messages/count_tokens",
+        "GET https://api.deepseek.com/user/balance",
+        "GET https://api.x.ai/v1/api-key",
+        "GET https://api.moonshot.ai/v1/users/me/balance",
+        "GET https://gateway.probe.test/v1/models",
+        "GET http://lmstudio.probe.test:1234/api/v1/models"
+      ]
+    },
+    "MRP-07": {
+      "title": "No key, e-mail or account value in the page, its GraphQL responses, the nodes' output, logs or data files; providers asked only at their usage endpoints (REQ-008)",
+      "result": "Pass",
+      "ms": 596
+    }
+  },
+  "observations": {},
+  "browserErrors": [],
+  "cleanup": {
+    "browser": "closed",
+    "frontend": "terminated:87036",
+    "backend": "terminated:86844",
+    "remoteBackend": "terminated:86961",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+    "tempRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-model-routing-e2e-cvsY4n",
+    "backend": "http://127.0.0.1:54428",
+    "remoteBackend": "http://127.0.0.1:54455",
+    "frontend": "http://127.0.0.1:54427"
+  },
+  "browserVersion": "158.0.8127.89",
+  "finishedAt": "2026-12-02T09:37:24.297Z"
+}

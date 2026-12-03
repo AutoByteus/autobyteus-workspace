@@ -1,0 +1,418 @@
+TAP version 13
+# Subtest: direct adapter spawns the exact artifact in a controllable process tree
+ok 1 - direct adapter spawns the exact artifact in a controllable process tree
+  ---
+  duration_ms: 10.632791
+  type: 'test'
+  ...
+# Subtest: direct launch failure preserves its primary error and retains the root when tree completion fails
+ok 2 - direct launch failure preserves its primary error and retains the root when tree completion fails
+  ---
+  duration_ms: 0.413166
+  type: 'test'
+  ...
+# Subtest: maps each host platform to its own build script, never the all-platform one
+ok 3 - maps each host platform to its own build script, never the all-platform one
+  ---
+  duration_ms: 0.423209
+  type: 'test'
+  ...
+# Subtest: refuses a platform without a build script and names it
+ok 4 - refuses a platform without a build script and names it
+  ---
+  duration_ms: 0.261542
+  type: 'test'
+  ...
+# Subtest: every mapped script exists in package.json
+ok 5 - every mapped script exists in package.json
+  ---
+  duration_ms: 5.478625
+  type: 'test'
+  ...
+# Subtest: builds with the script of the requested platform before preparing the launch
+ok 6 - builds with the script of the requested platform before preparing the launch
+  ---
+  duration_ms: 325.661083
+  type: 'test'
+  ...
+# Subtest: skips the build when build is false
+ok 7 - skips the build when build is false
+  ---
+  duration_ms: 1.160292
+  type: 'test'
+  ...
+# Subtest: refuses a data root under the account home's app folder while HOME is a scratch folder; accepts a fresh one
+ok 8 - refuses a data root under the account home's app folder while HOME is a scratch folder; accepts a fresh one
+  ---
+  duration_ms: 154.617041
+  type: 'test'
+  ...
+# Subtest: session disposes its owned root only after affirmative whole-tree completion
+ok 9 - session disposes its owned root only after affirmative whole-tree completion
+  ---
+  duration_ms: 9.36825
+  type: 'test'
+  ...
+# Subtest: session retains the root and fails when whole-tree completion is unconfirmed
+ok 10 - session retains the root and fails when whole-tree completion is unconfirmed
+  ---
+  duration_ms: 0.299084
+  type: 'test'
+  ...
+# Subtest: session rejects a non-affirmative controller result without disposing the root
+ok 11 - session rejects a non-affirmative controller result without disposing the root
+  ---
+  duration_ms: 0.105042
+  type: 'test'
+  ...
+# Subtest: foreign port occupancy is diagnostic and cannot veto owned-root disposal
+ok 12 - foreign port occupancy is diagnostic and cannot veto owned-root disposal
+  ---
+  duration_ms: 2.174291
+  type: 'test'
+  ...
+# Subtest: Playwright adapter lets Playwright own launch and exposes its application
+ok 13 - Playwright adapter lets Playwright own launch and exposes its application
+  ---
+  duration_ms: 1.297834
+  type: 'test'
+  ...
+# Subtest: verified Playwright launch rejection disposes an owned root and preserves the primary error
+ok 14 - verified Playwright launch rejection disposes an owned root and preserves the primary error
+  ---
+  duration_ms: 0.158
+  type: 'test'
+  ...
+# Subtest: Playwright rejection retains caller-owned roots
+ok 15 - Playwright rejection retains caller-owned roots
+  ---
+  duration_ms: 0.275042
+  type: 'test'
+  ...
+# Subtest: Playwright rejection never replaces its primary error with disposal failure
+ok 16 - Playwright rejection never replaces its primary error with disposal failure
+  ---
+  duration_ms: 0.124417
+  type: 'test'
+  ...
+# Subtest: explicit executable file and macOS .app bundle both resolve to the binary
+ok 17 - explicit executable file and macOS .app bundle both resolve to the binary
+  ---
+  duration_ms: 6.910166
+  type: 'test'
+  ...
+# Subtest: explicit application errors carry APP_NOT_FOUND
+ok 18 - explicit application errors carry APP_NOT_FOUND
+  ---
+  duration_ms: 2.727584
+  type: 'test'
+  ...
+# Subtest: installed application has no default location on Linux
+ok 19 - installed application has no default location on Linux
+  ---
+  duration_ms: 0.142625
+  type: 'test'
+  ...
+# Subtest: installed application resolves from ~/Applications on macOS when present
+ok 20 - installed application resolves from ~/Applications on macOS when present
+  ---
+  duration_ms: 4.212208
+  type: 'test'
+  ...
+# Subtest: worktree discovery requires exactly one packaged executable
+ok 21 - worktree discovery requires exactly one packaged executable
+  ---
+  duration_ms: 2.684375
+  type: 'test'
+  ...
+# Subtest: resources directory follows the macOS bundle and Linux unpacked layouts
+ok 22 - resources directory follows the macOS bundle and Linux unpacked layouts
+  ---
+  duration_ms: 0.398292
+  type: 'test'
+  ...
+# Subtest: isolated-launch gate accepts the required contract and newer ones
+ok 23 - isolated-launch gate accepts the required contract and newer ones
+  ---
+  duration_ms: 4.562208
+  type: 'test'
+  ...
+# Subtest: isolated-launch gate refuses missing, malformed, non-integer and lower contracts
+ok 24 - isolated-launch gate refuses missing, malformed, non-integer and lower contracts
+  ---
+  duration_ms: 7.707333
+  type: 'test'
+  ...
+# Subtest: packed AppImages are detected by magic or suffix without being executed
+ok 25 - packed AppImages are detected by magic or suffix without being executed
+  ---
+  duration_ms: 2.369542
+  type: 'test'
+  ...
+# Subtest: an extracted AppImage layout goes through the normal marker gate
+ok 26 - an extracted AppImage layout goes through the normal marker gate
+  ---
+  duration_ms: 2.686375
+  type: 'test'
+  ...
+# Subtest: isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623)
+ok 27 - isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623)
+  ---
+  duration_ms: 0.972666
+  type: 'test'
+  ...
+# Subtest: the test update feed reaches the app only through an explicit launch opt-in
+ok 28 - the test update feed reaches the app only through an explicit launch opt-in
+  ---
+  duration_ms: 2.218541
+  type: 'test'
+  ...
+# Subtest: a loopback-only listener makes the port unavailable
+ok 29 - a loopback-only listener makes the port unavailable
+  ---
+  duration_ms: 11.591083
+  type: 'test'
+  ...
+# Subtest: selectListenerPort rejects the production port and honours exclusions
+ok 30 - selectListenerPort rejects the production port and honours exclusions
+  ---
+  duration_ms: 0.644541
+  type: 'test'
+  ...
+# Subtest: whole-tree controller waits for a delayed descendant after the root has exited
+ok 31 - whole-tree controller waits for a delayed descendant after the root has exited
+  ---
+  duration_ms: 103.190666
+  type: 'test'
+  ...
+# Subtest: whole-tree controller force-escalates the same owned tree when a descendant ignores graceful close
+ok 32 - whole-tree controller force-escalates the same owned tree when a descendant ignores graceful close
+  ---
+  duration_ms: 6.2705
+  type: 'test'
+  ...
+# Subtest: whole-tree controller fails when absence cannot be confirmed
+ok 33 - whole-tree controller fails when absence cannot be confirmed
+  ---
+  duration_ms: 3.123042
+  type: 'test'
+  ...
+# Subtest: POSIX process-group controller closes a detached group owned by an earlier invocation
+ok 34 - POSIX process-group controller closes a detached group owned by an earlier invocation
+  ---
+  duration_ms: 102.075875
+  type: 'test'
+  ...
+# Subtest: Windows cleanup fails closed when a late child remains after the root exits
+ok 35 - Windows cleanup fails closed when a late child remains after the root exits
+  ---
+  duration_ms: 7.335917
+  type: 'test'
+  ...
+# Subtest: Windows cleanup never targets a reused root PID with another creation identity
+ok 36 - Windows cleanup never targets a reused root PID with another creation identity
+  ---
+  duration_ms: 0.285666
+  type: 'test'
+  ...
+# Subtest: Windows cleanup accepts root absence only after targeting the captured creation identity
+ok 37 - Windows cleanup accepts root absence only after targeting the captured creation identity
+  ---
+  duration_ms: 0.219833
+  type: 'test'
+  ...
+# Subtest: relative paths resolve against INIT_CWD and are rejected without it
+ok 38 - relative paths resolve against INIT_CWD and are rejected without it
+  ---
+  duration_ms: 0.875916
+  type: 'test'
+  ...
+# Subtest: options are validated per command
+ok 39 - options are validated per command
+  ---
+  duration_ms: 0.5455
+  type: 'test'
+  ...
+# Subtest: start has no default control port in the parser or usage text
+ok 40 - start has no default control port in the parser or usage text
+  ---
+  duration_ms: 0.123208
+  type: 'test'
+  ...
+# Subtest: runCli prints one schema-v1 JSON value and maps error categories to exit codes
+ok 41 - runCli prints one schema-v1 JSON value and maps error categories to exit codes
+  ---
+  duration_ms: 0.379334
+  type: 'test'
+  ...
+# Subtest: start launches detached with the isolated overlay, records the instance and reports its facts
+ok 42 - start launches detached with the isolated overlay, records the instance and reports its facts
+  ---
+  duration_ms: 15.024375
+  type: 'test'
+  ...
+# Subtest: start without --control-port skips a busy candidate and uses the next free port
+ok 43 - start without --control-port skips a busy candidate and uses the next free port
+  ---
+  duration_ms: 4.094792
+  type: 'test'
+  ...
+# Subtest: start without --control-port fails cleanly when no free candidate is found
+ok 44 - start without --control-port fails cleanly when no free candidate is found
+  ---
+  duration_ms: 2.749
+  type: 'test'
+  ...
+# Subtest: parallel default starts get distinct control ports
+ok 45 - parallel default starts get distinct control ports
+  ---
+  duration_ms: 4.162
+  type: 'test'
+  ...
+# Subtest: start without --control-port never picks an explicitly requested server port
+ok 46 - start without --control-port never picks an explicitly requested server port
+  ---
+  duration_ms: 3.199
+  type: 'test'
+  ...
+# Subtest: start honors an explicit --control-port
+ok 47 - start honors an explicit --control-port
+  ---
+  duration_ms: 3.251
+  type: 'test'
+  ...
+# Subtest: start refuses a busy explicit control port and names the owning instance
+ok 48 - start refuses a busy explicit control port and names the owning instance
+  ---
+  duration_ms: 6.496208
+  type: 'test'
+  ...
+# Subtest: readiness failure closes the group, removes the owned root and record, and reports the log tail
+ok 49 - readiness failure closes the group, removes the owned root and record, and reports the log tail
+  ---
+  duration_ms: 3.642916
+  type: 'test'
+  ...
+# Subtest: usage and environment errors happen before anything is launched
+ok 50 - usage and environment errors happen before anything is launched
+  ---
+  duration_ms: 3.494375
+  type: 'test'
+  ...
+# Subtest: Linux has no default installed app
+ok 51 - Linux has no default installed app
+  ---
+  duration_ms: 0.710375
+  type: 'test'
+  ...
+# Subtest: stop ends the group, deletes an owned root and removes the record
+ok 52 - stop ends the group, deletes an owned root and removes the record
+  ---
+  duration_ms: 3.371166
+  type: 'test'
+  ...
+# Subtest: stop of an instance whose app already quit sends no signal and still applies root disposal
+ok 53 - stop of an instance whose app already quit sends no signal and still applies root disposal
+  ---
+  duration_ms: 3.627958
+  type: 'test'
+  ...
+# Subtest: caller-provided roots are never deleted and --keep retains owned roots
+ok 54 - caller-provided roots are never deleted and --keep retains owned roots
+  ---
+  duration_ms: 6.27075
+  type: 'test'
+  ...
+# Subtest: restart keeps id, ports, data root and ownership flags
+ok 55 - restart keeps id, ports, data root and ownership flags
+  ---
+  duration_ms: 3.539083
+  type: 'test'
+  ...
+# Subtest: list reports liveness per record
+ok 56 - list reports liveness per record
+  ---
+  duration_ms: 11.320834
+  type: 'test'
+  ...
+# Subtest: --build builds the worktree before resolving its executable
+ok 57 - --build builds the worktree before resolving its executable
+  ---
+  duration_ms: 1.665458
+  type: 'test'
+  ...
+# Subtest: start refuses an app without isolated-launch support before any port, root or spawn work
+ok 58 - start refuses an app without isolated-launch support before any port, root or spawn work
+  ---
+  duration_ms: 4.235417
+  type: 'test'
+  ...
+# Subtest: start refuses a packed AppImage with extraction guidance as a usage error
+ok 59 - start refuses a packed AppImage with extraction guidance as a usage error
+  ---
+  duration_ms: 1.9065
+  type: 'test'
+  ...
+# Subtest: restart re-checks isolated-launch support and leaves the instance running when refused
+ok 60 - restart re-checks isolated-launch support and leaves the instance running when refused
+  ---
+  duration_ms: 4.599542
+  type: 'test'
+  ...
+# Subtest: --from-worktree launches the worktree build when it carries the marker
+ok 61 - --from-worktree launches the worktree build when it carries the marker
+  ---
+  duration_ms: 9.797292
+  type: 'test'
+  ...
+# Subtest: instance args carry the control port, occlusion switches and identity marker
+ok 62 - instance args carry the control port, occlusion switches and identity marker
+  ---
+  duration_ms: 1.883334
+  type: 'test'
+  ...
+# Subtest: identity guard: absent group, reused pid, marked leader and leaderless live group
+ok 63 - identity guard: absent group, reused pid, marked leader and leaderless live group
+  ---
+  duration_ms: 0.184875
+  type: 'test'
+  ...
+# Subtest: readiness waits for backend health and the renderer main page
+ok 64 - readiness waits for backend health and the renderer main page
+  ---
+  duration_ms: 3.736041
+  type: 'test'
+  ...
+# Subtest: readiness reports an early exit and a timeout
+ok 65 - readiness reports an early exit and a timeout
+  ---
+  duration_ms: 20.12075
+  type: 'test'
+  ...
+# Subtest: records round-trip atomically and ignore unrelated or invalid files
+ok 66 - records round-trip atomically and ignore unrelated or invalid files
+  ---
+  duration_ms: 3.058583
+  type: 'test'
+  ...
+# Subtest: ids encode the control port and are unique
+ok 67 - ids encode the control port and are unique
+  ---
+  duration_ms: 0.974583
+  type: 'test'
+  ...
+# Subtest: default id resolution requires exactly one record
+ok 68 - default id resolution requires exactly one record
+  ---
+  duration_ms: 9.904958
+  type: 'test'
+  ...
+1..68
+# tests 68
+# suites 0
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 563.870667

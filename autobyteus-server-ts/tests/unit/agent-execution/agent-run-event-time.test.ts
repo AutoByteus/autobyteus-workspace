@@ -2,7 +2,7 @@
 // it delivers once (the processed events, the input state, the canonical status, the subscribe snapshot); every timed
 // message on the three streams (`/ws/agent`, `/ws/agent-team`, the Org presentation) carries that time as `occurred_at`;
 // an input entry carries `accepted_at`. Production: AgentRun, AgentRunEventMessageMapper, TeamAgentEventAdapter +
-// projectTeamAgentEventMessage, AgentRunPresentationAdapter + projectAgentPresentationMessage. The backend is a double.
+// AgentRunPresentationAdapter + projectAgentPresentationMessage. The backend is a double.
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -21,7 +21,6 @@ import { AgentRunEventMessageMapper } from "../../../src/services/agent-streamin
 import { createTeamRootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import { createTeamAgentExecutionBinding } from "../../../src/agent-team-execution/domain/team-agent-execution-binding.js";
 import { TeamAgentEventAdapter } from "../../../src/agent-team-execution/services/team-agent-event-adapter.js";
-import { projectTeamAgentEventMessage } from "../../../src/services/agent-streaming/team-agent-event-websocket-projector.js";
 import { createAgentTeamAddress } from "../../../src/agent-collaboration/domain/agent-team-address.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { AgentRunPresentationAdapter } from "../../../src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.js";
@@ -58,7 +57,7 @@ const createRun = () => {
     dispatchUserInput: vi.fn().mockResolvedValue({ forwarded: true, turnId: null }),
     approveToolInvocation: vi.fn(), interrupt: vi.fn(), terminate: vi.fn(),
   };
-  const run = new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch: never) => dispatch }, context, backend: backend as never, commandObservers: [] });
+  const run = new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch: never) => dispatch }, context, backend: backend as never });
   return { run, emit: async (events: AgentRunEvent[]) => { await source?.(events); } };
 };
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -108,7 +107,7 @@ describe("the run's one time for each event it delivers (autobyteus-628 D-3)", (
     expect(seen.find((item) => item.eventType === AgentRunEventType.SEGMENT_START)?.occurredAt).toBe(1795452909697);
   });
 
-  it("every timed message on /ws/agent, the Team stream and the Org presentation carries the run's time as occurred_at", async () => {
+  it("every timed message on /ws/agent (a member's own stream too) and the Org presentation carries the run's time as occurred_at", async () => {
     const { run, emit } = createRun();
     const delivered: AgentRunEvent[] = [];
     run.subscribeToEvents((item) => delivered.push(item));
@@ -126,9 +125,10 @@ describe("the run's one time for each event it delivers (autobyteus-628 D-3)", (
     for (const [index, item] of timed.entries()) {
       const time = new Date(item.occurredAt!).toISOString();
       expect(mapper.map(item).payload.occurred_at, `/ws/agent ${item.eventType}`).toBe(time);
+      // The Team admits it with the run's time for its own readers; its view leaves it to the member's stream (autobyteus-688 C-6).
       const teamEvent = team.adapt(item);
       if (teamEvent.kind !== "publish") throw new Error(`Team refused ${item.eventType}: ${JSON.stringify(teamEvent)}`);
-      expect((projectTeamAgentEventMessage(execution, teamEvent.event, index + 1).payload as { occurred_at?: string }).occurred_at, `Team ${item.eventType}`).toBe(time);
+      expect(teamEvent.event.occurredAt, `Team ${item.eventType} (event ${index})`).toBe(item.occurredAt);
       const orgEvent = org.adapt(item);
       if (orgEvent.kind !== "publish") throw new Error(`Org refused ${item.eventType}`);
       expect((projectAgentPresentationMessage(orgEvent.event).payload as { occurred_at?: string }).occurred_at, `Org ${item.eventType}`).toBe(time);
@@ -152,7 +152,7 @@ describe("the run's one time for each event it delivers (autobyteus-628 D-3)", (
       const accumulator = new RuntimeMemoryEventAccumulator({ runId: RUN, writer, toolTraceLifecycleGroups: writer.readToolTraceLifecycleGroups() });
       const notice = (occurredAt?: number) => accumulator.recordRunEvent({ ...event(AgentRunEventType.SYSTEM_TASK_NOTIFICATION, {
         sender_id: SKILL_UPDATE_NOTICE_SENDER_ID, content: "[Platform notice — skill updated]", turn_id: "turn-1" }), occurredAt });
-      accumulator.recordRunEvent({ ...event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-1" }), occurredAt: 1795452909000 });
+      accumulator.recordRunEvent({ ...event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-1", origin: "input" }), occurredAt: 1795452909000 });
       // Delivered a minute before it is written: stored at its write time.
       vi.setSystemTime(1795452969697);
       notice(1795452909697);

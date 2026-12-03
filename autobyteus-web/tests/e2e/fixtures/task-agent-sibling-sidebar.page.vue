@@ -26,7 +26,6 @@ import type { TeamMemberTreeRow } from '~/stores/runHistoryTypes';
 import { buildTestTeamContext, testAgentNode } from '~/test-support/currentTeamTestFixtures';
 import { useRunTreeStore } from '~/stores/runTreeStore';
 import type { RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts';
-import { isTeamMemberProjectionAuthoritative } from '~/services/runHydration/teamMemberProjectionHydrationService';
 
 definePageMeta({ layout: false });
 const ROOT = 'sibling-root';
@@ -112,12 +111,13 @@ const probe = {
   state: () => ({
     mode: retained ? 'retained' : empty ? 'empty' : 'live',
     focus: context.view.getFocusedAgentRunId(),
+    // A delegated row is shown in its delegator's view, opened as its own run (autobyteus-461 SR-084, rule 2).
+    delegated: teamStore.delegatedRows[ROOT]?.target?.agentRunId ?? null,
     rows: historyTeams.value[0]?.executionRows.map(row => ({ key: row.rowKey, depth: row.depth,
       children: row.hasChildren, agent: row.agentRunId })),
     ancestors: runHistoryStore.getTeamMemberNavigationAncestorRowKeys(ROOT, NESTED),
     taskAncestors: runHistoryStore.getTeamMemberNavigationAncestorRowKeys(ROOT, TASK_A),
     attempts: Object.fromEntries([TASK_A, TASK_B, WORKER, NESTED].map(id => [id, runHistoryStore.getTeamMemberInspectionAttempt(ROOT, id)])),
-    authoritative: Object.fromEntries([TASK_A, TASK_B, WORKER, NESTED].map(id => [id, isTeamMemberProjectionAuthoritative(context, id)])),
   }),
 };
 onMounted(() => { (window as any).__siblingSidebarProbe = probe; });

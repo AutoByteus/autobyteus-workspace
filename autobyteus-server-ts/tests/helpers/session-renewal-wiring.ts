@@ -41,7 +41,9 @@ export const lostSessionClaudeFactory = (options: { restoresBeforeLoss?: number 
         let active = true;
         const listeners = new Set<(events: AgentRunEvent[]) => unknown>();
         const emit = (eventType: AgentRunEventType, turnId: string) => {
-          for (const listener of listeners) void listener([{ eventType, runId: context.runId, payload: { turn_id: turnId }, statusHint: null }]);
+          // autobyteus-695: every TURN_STARTED says who started the turn; these are input turns.
+          const origin = eventType === AgentRunEventType.TURN_STARTED ? { origin: "input" } : {};
+          for (const listener of listeners) void listener([{ eventType, runId: context.runId, payload: { turn_id: turnId, ...origin }, statusHint: null }]);
         };
         stops.push(() => { active = false; });
         return {

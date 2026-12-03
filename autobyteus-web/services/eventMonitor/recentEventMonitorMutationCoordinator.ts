@@ -1,27 +1,21 @@
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { RecentEventMonitorEffect } from '~/services/agentStreaming/agentStreamMutationEffects';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
-import {
-  buildRecentEventMonitorPresentation,
-  enforceRecentConversationWindow,
-  type RecentEventMonitorEnforcementResult,
-} from './recentEventMonitorWindow';
+import { buildRecentEventMonitorPresentation } from './recentEventMonitorWindow';
+import { trimToHistoryWindow } from '~/services/agentStreaming/historyWindow';
 import {
   areRecentEventMonitorPresentationWitnessesEqual,
   buildRecentEventMonitorPresentationWitness,
   type RecentEventMonitorPresentationWitness,
 } from './recentEventMonitorPresentationWitness';
 
-export interface RecentEventMonitorMutationCommitResult extends RecentEventMonitorEnforcementResult {
+/** What a committed effect did: whether the view trimmed to its window (C-5), and whether what it shows changed. */
+export interface RecentEventMonitorMutationCommitResult {
+  retentionChanged: boolean;
   presentationChanged: boolean;
 }
 
 const baselineByContext = new WeakMap<AgentContext, RecentEventMonitorPresentationWitness>();
-const NO_ENFORCEMENT: RecentEventMonitorEnforcementResult = Object.freeze({
-  retentionChanged: false,
-  completedEvictions: 0,
-  forcedMutableEvictions: 0,
-});
 
 const capturePresentationWitness = (
   context: AgentContext,
@@ -31,7 +25,7 @@ const capturePresentationWitness = (
     context.state.runId ?? conversation.id,
   );
   return buildRecentEventMonitorPresentationWitness(
-    buildRecentEventMonitorPresentation(conversation, compactions),
+    buildRecentEventMonitorPresentation(conversation, compactions, context.state.pendingMessages),
   );
 };
 
@@ -48,15 +42,13 @@ export const commitRecentEventMonitorEffect = (
   effect: RecentEventMonitorEffect,
 ): RecentEventMonitorMutationCommitResult => {
   if (effect === 'NONE') {
-    return { ...NO_ENFORCEMENT, presentationChanged: false };
+    return { retentionChanged: false, presentationChanged: false };
   }
 
-  const enforcement = effect === 'STRUCTURAL'
-    ? enforceRecentConversationWindow(context.conversation)
-    : NO_ENFORCEMENT;
-  if (enforcement.retentionChanged) {
-    context.state.hasEarlierActiveTraceEvents = true;
-  }
+  // With no earlier page loaded, the view keeps its window by whole turns (autobyteus-688 C-5), wherever it is scrolled
+  // within it, as the live trim always did; its cursor still reads before its first shown turn (DEC-015).
+  const retentionChanged = effect === 'STRUCTURAL' && !context.state.earlierPagesLoaded
+    && trimToHistoryWindow(context.conversation);
   const previous = baselineByContext.get(context);
   const finalWitness = capturePresentationWitness(context);
   baselineByContext.set(context, finalWitness);
@@ -65,5 +57,5 @@ export const commitRecentEventMonitorEffect = (
   if (presentationChanged) {
     context.state.markEventMonitorPresentationChanged();
   }
-  return { ...enforcement, presentationChanged };
+  return { retentionChanged, presentationChanged };
 };

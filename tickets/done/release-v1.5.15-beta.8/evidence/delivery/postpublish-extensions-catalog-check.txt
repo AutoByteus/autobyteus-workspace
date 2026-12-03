@@ -1,0 +1,7 @@
+catalog check 3-post-publish: source ref v1.5.15-beta.8, 2026-12-03T07:47:04Z
+built-in key equals the extensions repository catalog-public-key.pem
+catalog signature verifies with the built-in key (Ed25519); one-byte-longer negative rejected
+entry voice-input 1.0.0 57e0a541be18f3af12b0b18c177dfe98f29b63952dfed5dcef8903670a8caf8d
+entry private-network 1.0.0 4d30c2b6257636f04a55384c78fe0b85724cfba21eaf086ef381a4508dc4dd2b
+catalog sha256 c9dcaf977928168f89620f5dddbdd12e9a186625834fce6b2ab27a5007c7ba48
+PASS

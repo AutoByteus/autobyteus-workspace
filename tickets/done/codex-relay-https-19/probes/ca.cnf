@@ -1,0 +1,10 @@
+[req]
+distinguished_name=dn
+prompt=no
+[dn]
+CN=AutoByteus relay probe CA (autobyteus-19)
+[v3_ca]
+basicConstraints=critical,CA:TRUE,pathlen:0
+keyUsage=critical,keyCertSign,cRLSign
+nameConstraints=critical,permitted;IP:127.0.0.1/255.255.255.255,permitted;DNS:localhost
+subjectKeyIdentifier=hash

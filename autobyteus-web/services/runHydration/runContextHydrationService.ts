@@ -1,16 +1,13 @@
 import { getApolloClient } from '~/utils/apolloClient';
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
-import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { GetAgentRunResumeConfig } from '~/graphql/queries/runHistoryQueries';
 import { DEFAULT_AGENT_RUNTIME_KIND, type AgentRunConfig } from '~/types/agent/AgentRunConfig';
 import type { RunResumeConfigPayload } from '~/stores/runHistoryTypes';
 import { normalizeAgentRuntimeStatus } from './runtimeStatusNormalization';
-import { hydrateRunFileChanges } from './runFileChangeHydrationService';
-import { buildRunStoredState, readRunStoredState, type RunStoredState } from './runStoredStateLoader';
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
+import type { Conversation } from '~/types/conversation';
 import { createWorkspaceMetadata } from '~/utils/workspaceMetadata';
-import { primeRecentEventMonitorBaseline } from '~/services/eventMonitor/recentEventMonitorMutationCoordinator';
 
 interface GetAgentRunResumeConfigQueryData {
   getAgentRunResumeConfig: RunResumeConfigPayload;
@@ -23,23 +20,31 @@ export interface LoadRunContextHydrationInput {
   ensureWorkspaceByRootPath?: (rootPath: string) => Promise<string | null>;
 }
 
-export interface RunContextHydrationCandidate extends RunStoredState {
+/**
+ * A run's config and resume facts, read to open it. Its conversation is not read here: the run's own stream's snapshot
+ * gives it (autobyteus-688 C-1), for an active and a stopped run alike.
+ */
+export interface RunContextHydrationCandidate {
   runId: string;
   resumeConfig: RunResumeConfigPayload;
   config: AgentRunConfig;
 }
 
+/** A run's view before its stream's snapshot folds into it. */
+export const emptyRunConversation = (runId: string, config: AgentRunConfig): Conversation => {
+  const now = new Date().toISOString();
+  return { id: runId, messages: [], createdAt: now, updatedAt: now, agentDefinitionId: config.agentDefinitionId,
+    agentName: config.agentDefinitionName, llmModelIdentifier: config.llmModelIdentifier };
+};
+
 export const loadRunContextHydrationCandidate = async (
   input: LoadRunContextHydrationInput,
 ): Promise<RunContextHydrationCandidate> => {
-  const [stored, resumeResponse] = await Promise.all([
-    readRunStoredState(input.runId),
-    getApolloClient().query<GetAgentRunResumeConfigQueryData>({
-      query: GetAgentRunResumeConfig,
-      variables: { runId: input.runId },
-      fetchPolicy: 'network-only',
-    }),
-  ]);
+  const resumeResponse = await getApolloClient().query<GetAgentRunResumeConfigQueryData>({
+    query: GetAgentRunResumeConfig,
+    variables: { runId: input.runId },
+    fetchPolicy: 'network-only',
+  });
 
   const resumeErrors = resumeResponse.errors || [];
   if (resumeErrors.length > 0) {
@@ -97,16 +102,7 @@ export const loadRunContextHydrationCandidate = async (
     isLocked: resumeConfig.isActive,
   };
 
-  return {
-    runId: input.runId,
-    resumeConfig,
-    config,
-    ...buildRunStoredState(stored, {
-      agentDefinitionId: resumeConfig.metadataConfig.agentDefinitionId,
-      agentName: resolvedAgentName,
-      llmModelIdentifier: resumeConfig.metadataConfig.llmModelIdentifier,
-    }),
-  };
+  return { runId: input.runId, resumeConfig, config };
 };
 
 export const hydrateLiveRunContext = async (
@@ -120,23 +116,12 @@ export const hydrateLiveRunContext = async (
   if (contexts.getRun(input.runId)) {
     throw new Error(`Agent run '${input.runId}' changed before background hydration commit.`);
   }
-  const activities = useAgentActivityStore();
-  const activityResult = activities.replaceProjectionActivitiesIfRevisions([{
-    runId: candidate.runId,
-    expectedRevision: candidate.expectedActivityRevision,
-    activities: candidate.activities,
-  }]);
-  if (activityResult === 'conflict') {
-    throw new Error(`Agent activity for '${input.runId}' changed before background hydration commit.`);
-  }
-  const context = contexts.upsertProjectionContext({
+  // Its view comes from its stream's snapshot, which the caller connects next.
+  contexts.upsertProjectionContext({
     runId: candidate.runId,
     config: candidate.config,
-    conversation: candidate.conversation,
+    conversation: emptyRunConversation(candidate.runId, candidate.config),
     status: normalizeAgentRuntimeStatus(input.currentStatus),
-    hasEarlierActiveTraceEvents: candidate.hasEarlierActiveTraceEvents,
   });
-  primeRecentEventMonitorBaseline(context);
-  hydrateRunFileChanges(candidate.runId, candidate.fileChanges);
   return candidate;
 };

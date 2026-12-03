@@ -1,0 +1,17 @@
+{
+  "startedAt": "2026-12-03T20:46:53.783Z",
+  "commit": "0b95f30d008479ca5fcaa502a9def07a64db2d49",
+  "environment": {
+    "packageRoot": "/Users/normy/autobyteus_org/autobyteus-agents"
+  },
+  "cases": {},
+  "failures": [
+    {
+      "message": "ENOENT: no such file or directory, lstat '/Users/normy/autobyteus_org/autobyteus-agents/agent-teams/software-engineering-team/agents/solution-designer/skills/solution-designer/design-examples.md'",
+      "stack": "Error: ENOENT: no such file or directory, lstat '/Users/normy/autobyteus_org/autobyteus-agents/agent-teams/software-engineering-team/agents/solution-designer/skills/solution-designer/design-examples.md'\n    at async Object.lstat (node:internal/fs/promises:1028:18)\n    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/tests/e2e/agy-actual-solution-designer-skill-org-probe.mjs:51:125"
+    }
+  ],
+  "cleanup": {},
+  "result": "Fail",
+  "endedAt": "2026-12-03T20:46:53.801Z"
+}

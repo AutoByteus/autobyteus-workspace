@@ -1,0 +1,4 @@
+# DEL-C-19 stopped-delegator-views-probe, all cases (SDV-01..08; SDV-06 was FU-003, SDV-08 is autobyteus-704's) on 8cf669241c
+# date: 2026-12-03T18:43:50Z  load: 9.89 24.33 37.40
+Stopped delegator views probe: Pass. Evidence: /tmp/del688b/run5/sdv-out/evidence.json
+## exit: 0

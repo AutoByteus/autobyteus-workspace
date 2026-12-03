@@ -50,6 +50,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 import { readRunTree, delegatedNodes } from './fixtures/run-tree.mjs';
+import { historyEntriesOfFrames } from './history-entries.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -113,9 +114,9 @@ const spawnLogged = (cmd, args, cwd, env, name) => {
 /** The caller's environment without AutoByteus settings or provider credentials (keys never come from the environment). */
 const callerEnv = () => Object.fromEntries(Object.entries(process.env)
   .filter(([k]) => !k.startsWith('AUTOBYTEUS_') && !/(_API_KEY|_TOKEN|_SECRET|_ACCESS_KEY)$/i.test(k) && !/^(ANTHROPIC|OPENAI|GEMINI|AWS|AZURE)_/i.test(k)));
-const backendEnv = () => ({ APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: `file:${path.join(stack.dataRoot, 'db', 'development.db')}`,
-  AUTOBYTEUS_SERVER_HOST: stack.backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl, AUTOBYTEUS_LOG_DIR: path.join(stack.dataRoot, 'logs'),
-  AUTOBYTEUS_MEMORY_DIR: path.join(stack.dataRoot, 'memory'), AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(stack.dataRoot, 'temp_workspace') });
+const backendEnv = () => ({ APP_ENV: 'development',
+  AUTOBYTEUS_SERVER_HOST: stack.backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl,
+  AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(stack.dataRoot, 'temp_workspace') });
 const startBackend = async (port) => {
   stack.backendStarts += 1;
   const env = { ...callerEnv(), ...backendEnv(),
@@ -284,7 +285,7 @@ const taskNodes = (tree) => {
 };
 // autobyteus-461 SR-084: an Agent run's delegated runs are its tree's rows (`runTree`); each marked listed for `taskNodes`.
 const storedTree = async (runId) => ({ taskExecutions: delegatedNodes(await readRunTree(gql, 'agent', runId)).map((node) => ({ ...node, startedAt: 'listed' })) });
-const conversationText = async (runId) => JSON.stringify((await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: runId })).getRunProjection?.conversation ?? []);
+const conversationText = async (runId) => JSON.stringify(historyEntriesOfFrames((await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: runId })).getRunProjection?.conversation ?? []) ?? []);
 const sockets = [];
 /** The run's own input channel (what its composer sends): a user message to the agent. */
 const runInput = async (runId) => {
@@ -726,8 +727,8 @@ const closureAndReopen = async () => {
     await until('the Task root is closed', async () => ((await gql('query($id:String!){projectTasks(projectId:$id){taskId root{closed teamRunId}}}', { id: s.projects.P.projectId }))
       .projectTasks.find((t) => t.taskId === s.tasks.P1)?.root?.closed) === true, 30000);
     // autobyteus-461 rule 2: a delegated team's member is read through its own team.
-    const memberConversation = (await gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}',
-      { t: squad.teamRunId, a: squad.members[0].agentRunId })).getTeamMemberRunProjection?.conversation;
+    const memberConversation = historyEntriesOfFrames((await gql('query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $t }) { conversation: frames }}',
+      { t: squad.teamRunId, a: squad.members[0].agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
     assert(Array.isArray(memberConversation) && memberConversation.length > 0, 'closed member conversation not kept');
     await shot(page, 'PLN-06-after-done');
     await agentCalls(A, 'update_task', { task_id: s.tasks.P1, status: 'IN_PROGRESS' });

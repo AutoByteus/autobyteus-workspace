@@ -1,0 +1,40 @@
+Check: IMP-13 web whole suite and guards
+Command: pnpm -C autobyteus-web test:nuxt; guard:web-boundary; guard:localization-boundary; audit:localization-literals
+Commit: 8f5eef3dc8 plus the then-uncommitted demo operation list (committed in 406726eca5)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: run before the SR-005 delta; the delta changed no web file except the demo list, whose check is IMP-12. Excerpt: totals and the failing lines (none).
+------------------------------------------------------------------------
+EXTENSION_FAILED: voice-input: server/index.mjs could not be loaded: Cannot find module '/tmp/voice-input-extension-integration-qeq28i/extensions/voice-input/package/server/index.mjs?load=3' imported from '/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-server-ts/src/extensions/server-parts/server-part-host.ts'
+ Test Files  854 passed | 1 skipped (855)
+      Tests  6656 passed | 3 skipped (6659)
+   Duration  1195.78s (transform 78.96s, setup 7316.86s, collect 308.26s, tests 125.71s, environment 1965.50s, prepare 714.23s)
+exit 0
+
+== web-guard-boundary: pnpm -C autobyteus-web guard:web-boundary
+
+> autobyteus@1.5.15-beta.7 guard:web-boundary /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+exit 0
+
+== web-guard-localization: pnpm -C autobyteus-web guard:localization-boundary
+
+> autobyteus@1.5.15-beta.7 guard:localization-boundary /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+exit 0
+
+== web-audit-localization: pnpm -C autobyteus-web audit:localization-literals
+
+> autobyteus@1.5.15-beta.7 audit:localization-literals /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:65906) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit 0

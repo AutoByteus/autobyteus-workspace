@@ -11,12 +11,13 @@
 // that address to 127.0.0.1, paired through Phone Access (390×844).
 //
 // Cases:
-//   RB-001 (DEC-004)  The stored projections carry `turnId` on agent output: a standalone run, a Team member and an Org
-//                  member (each read through its own GraphQL query).
+//   RB-001 (DEC-004)  The stored history carries `turnId` on agent output: a standalone run, a Team member and an Org
+//                  member (each read through the one history read, `agentRunHistoryPage`, a member with its root; autobyteus-688).
 //   RB-002 AC-001, AC-003, AC-005 (W-1)  A Team whose member /worker reads 130 notes in one turn, 13 batches of ten calls with a
 //                  line of text before each, then the model holds its next answer (the turn is still running). The desktop
-//                  has the Team open (focused on /lead) the whole time, so the worker's live Activity holds its last 100
-//                  calls. The worker is then opened (a live member load): its feed shows one agent block. The phone opens
+//                  has the Team open (focused on /lead) the whole time; since autobyteus-688 C-6 its Team stream carries the
+//                  worker's status only, so nothing of the worker's calls is held before it is shown. The worker is then opened
+//                  (its own stream: the window, then the running turn's frames): its feed shows one agent block. The phone opens
 //                  the worker too, and a second desktop window opens the Team directly on the running worker (the stream
 //                  snapshot's path, S-6). Released, the turn's last batch and its closing line join that block on all three.
 //                  Reloaded, the desktop still shows one block.
@@ -46,6 +47,7 @@ import { attachToBrowserContext, attachToProbeProcess, ownerHeaders, ownerSocket
 import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
 import { prepareOutputDir, probeOutputDir } from './fixtures/probe-output-dir.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 attachToProbeProcess();
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
@@ -212,18 +214,19 @@ const stopGroup = async (child) => {
 const refuseUserData = (env) => {
   const userData = path.join(os.homedir(), '.autobyteus');
   const under = (p) => { const r = path.relative(userData, fs.existsSync(p) ? fs.realpathSync(p) : path.resolve(p)); return !r.startsWith('..') && !path.isAbsolute(r); };
-  const database = String(env.DATABASE_URL ?? '').replace(/^file:/, '');
-  assert(database && !under(database) && !under(stack.dataDir), 'Refusing to start a server on data under ~/.autobyteus', { dataDir: stack.dataDir, database });
+  // The server's database is its data folder's own: <data dir>/db/<APP_ENV>.db (autobyteus-623).
+  const database = path.join(stack.dataDir, 'db', `${env.APP_ENV}.db`);
+  assert(!under(database) && !under(stack.dataDir), 'Refusing to start a server on data under ~/.autobyteus', { dataDir: stack.dataDir, database });
   const inherited = Object.keys(env).filter((k) => /^ENABLE_|_API_KEY$/.test(k));
   assert(inherited.length === 0, 'Refusing to start a server with inherited ENABLE_* or *_API_KEY', inherited);
 };
 const startBackend = async () => {
   // An explicit allowlist (the probe itself runs under `env -i`): nothing else of the caller's environment reaches the node.
   const env = withNodeCredential({ PATH: process.env.PATH, HOME: stack.home, TMPDIR: process.env.TMPDIR ?? os.tmpdir(), APP_ENV: 'production',
-    DB_TYPE: 'sqlite', DATABASE_URL: `file:${path.join(stack.dataDir, 'db', 'production.db')}`, AUTOBYTEUS_SERVER_HOST: stack.baseUrl,
+    AUTOBYTEUS_SERVER_HOST: stack.baseUrl,
     AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl, LMSTUDIO_HOSTS: model.origin });
   refuseUserData(env);
-  const fileEnv = ['APP_ENV', 'DB_TYPE', 'DATABASE_URL', 'AUTOBYTEUS_SERVER_HOST', 'AUTOBYTEUS_ALLOWED_ORIGINS', 'LMSTUDIO_HOSTS'].map((k) => `${k}=${env[k]}`).join('\n');
+  const fileEnv = ['APP_ENV', 'AUTOBYTEUS_SERVER_HOST', 'AUTOBYTEUS_ALLOWED_ORIGINS', 'LMSTUDIO_HOSTS'].map((k) => `${k}=${env[k]}`).join('\n');
   await fsp.writeFile(path.join(stack.dataDir, '.env'), `${fileEnv}\n`, { mode: 0o600 });
   stack.backend = spawnLogged(process.execPath, [appEntry, '--host', '127.0.0.1', '--port', String(stack.port), '--data-dir', stack.dataDir], serverDir, env, 'backend');
   await waitFor('backend health', async () => { if (exited(stack.backend)) throw new Error('backend exited'); return (await fetch(`${stack.baseUrl}/rest/health`)).ok; }, 300_000);
@@ -321,7 +324,8 @@ const storeConversation = (page, kind, rootRunId, agentRunId) => page.evaluate((
   const agent = k === 'team' ? stores.get('agentTeamContexts')?.getTeamContextById(rootId)?.view.getAgentContext(runId) : stores.get('agentContexts')?.getRun(runId);
   const messages = agent?.state.conversation.messages ?? [];
   return { activities: stores.get('agentActivity')?.getActivities(runId)?.filter((a) => a.kind === 'tool').length ?? null,
-    hasEarlier: agent?.state.hasEarlierActiveTraceEvents ?? null,
+    // autobyteus-688 C-4: the view's cursor of the history before its window (null: it shows the run's beginning).
+    hasEarlier: agent ? agent.state.historyCursor !== null : null,
     messages: messages.map((m) => m.type === 'ai' ? { type: 'ai', tools: m.segments.filter((s) => s.invocationId).length, texts: m.segments.filter((s) => s.type === 'text').length, turnId: m.turnId ?? null, complete: m.isComplete } : { type: m.type }) };
 }, [kind, rootRunId, agentRunId]);
 const scrollFeedToEnd = (page) => page.evaluate((shown) => {
@@ -414,21 +418,24 @@ const main = async () => {
     const tree = await waitFor('the Team\'s execution tree', async () => JSON.parse(await fsp.readFile(treeFile, 'utf8')));
     const runOf = (address) => tree.rootTeam.members.find((m) => m.address === address).agentRunId;
     team.lead = runOf('/lead'); team.worker = runOf('/worker');
-    // The desktop opens the Team (focused on /lead) before the worker starts: its live stream carries the worker's events.
+    // The desktop opens the Team (focused on /lead) before the worker starts. Since autobyteus-688 C-6 the Team's stream carries
+    // a member's status only: the worker's conversation comes from its own stream once it is shown.
     await desk.goto(`${stack.frontendUrl}/workspace?workspaceExecutionKind=team&workspaceExecutionRunId=${team.id}&workspaceExecutionAgentRunId=${team.lead}`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
     await nuxtReady(desk);
     await waitFor('the desktop\'s Team stream ready', () => desk.evaluate((id) => document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia._s.get('agentTeamRun')?.isTeamStreamReady(id), team.id), 60_000);
     await sendOver(`agent-team/${team.id}`, { agent_run_id: team.worker, content: 'CASE:TEAM Read the notes, ten at a time.' });
     await waitFor('the worker\'s 13 batches, then the held answer', () => model.isHolding('TEAM'), 240_000);
-    const stored = await waitFor('the worker\'s stored window has earlier events', async () => {
-      const p = (await gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation hasEarlierActiveTraceEvents}}', { t: team.id, a: team.worker })).getTeamMemberRunProjection;
-      return p.hasEarlierActiveTraceEvents && p.conversation.filter((e) => e.kind === 'tool_call').length > 0 ? p : null;
+    const stored = await waitFor('the worker\'s stored window holds its whole running turn', async () => {
+      // The worker's stored window through its Team (autobyteus-688 C-4, C-5): whole turns only, so its one running turn is
+      // in it with every call stored so far, and no earlier page lies before it (the pre-688 read trimmed inside the turn).
+      const read = (await gql('query($t:String!,$a:String!){agentRunHistoryPage(agentRunId:$a,root:{kind:"agent_team",runId:$t}){frames earlier}}', { t: team.id, a: team.worker })).agentRunHistoryPage;
+      const p = { conversation: historyEntriesOfFrames(read.frames), hasEarlierActiveTraceEvents: read.earlier !== null };
+      return !p.hasEarlierActiveTraceEvents && p.conversation.filter((e) => e.kind === 'tool_call').length === TEAM_BATCHES * BATCH ? p : null;
     }, 60_000);
     d.stored = { entries: stored.conversation.length, toolCalls: stored.conversation.filter((e) => e.kind === 'tool_call').length, hasEarlier: stored.hasEarlierActiveTraceEvents,
       kinds: [...new Set(stored.conversation.map((e) => e.kind))] };
-    d.liveActivityBeforeOpen = await waitFor('the desktop\'s live Activity holds the worker\'s recent calls', async () => {
-      const n = (await storeConversation(desk, 'team', team.id, team.worker)).activities; return n >= 100 ? n : null;
-    }, 60_000);
+    // C-6: nothing of the unfocused worker's turn reached the desktop (no Activity of its calls before it is shown).
+    d.liveActivityBeforeOpen = (await storeConversation(desk, 'team', team.id, team.worker)).activities;
     // The live member load: the worker is selected in the open, running Team.
     await desk.evaluate(([t, a]) => document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia._s.get('runHistory').inspectTeamMember(t, a), [team.id, team.worker]);
     await waitFor('the worker\'s feed', async () => (await feedRows(desk))?.length > 0, 60_000);
@@ -492,6 +499,7 @@ const main = async () => {
       assert(feed.oneToolBlocks === 0, `${where}: ${feed.oneToolBlocks} blocks of one tool call`, feed);
     }
     assert(d.desktopOpened.store.messages.filter((m) => m.type === 'ai').length === 1, 'desktop opened: the store holds one agent block', d.desktopOpened.store);
+    assert(!d.liveActivityBeforeOpen, 'C-6: the Team stream gave the desktop none of the unfocused worker\'s calls before it was shown', { liveActivityBeforeOpen: d.liveActivityBeforeOpen });
   });
 
   // ---------------------------------------------------------------- RB-003: a standalone run opened mid-turn (W-2)
@@ -629,8 +637,8 @@ const main = async () => {
     await sendOver(`agent-team/${teamId}`, { agent_run_id: worker, content: 'CASE:APPR Check note 1.' });
     await waitFor('the worker asked for the call', () => (model.served.get('APPR') ?? 0) >= 1, 120_000);
     await sleep(3_000); // the call reaches its approval wait
-    d.storedBeforeOpen = (await gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}', { t: teamId, a: worker }))
-      .getTeamMemberRunProjection.conversation.map((e) => ({ kind: e.kind, status: e.toolStatus ?? e.status ?? null }));
+    d.storedBeforeOpen = historyEntriesOfFrames((await gql('query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $t }) { conversation: frames }}', { t: teamId, a: worker }))
+      .getTeamMemberRunProjection.conversation ?? []).map((e) => ({ kind: e.kind, status: e.toolStatus ?? e.status ?? null }));
     await desk.evaluate(([t, a]) => document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia._s.get('runHistory').inspectTeamMember(t, a), [teamId, worker]);
     await waitFor('the worker\'s feed with the pending call', async () => feedHas(desk, 'Checking note 1 first.'), 60_000);
     const approveIn = () => desk.evaluate((shown) => { const feed = (0, eval)(shown);
@@ -668,12 +676,12 @@ const main = async () => {
         others: conversation.filter((e) => !output.includes(e)).map((e) => ({ kind: e.kind, role: e.role ?? null, turnId: e.turnId ?? null })) };
     };
     const org = await waitFor('the Org member\'s stored reply', async () => {
-      const p = (await gql('query($o:String!,$m:String!,$a:String!){getAgentOrgMemberRunProjection(orgRunId:$o,memberAddress:$m,agentRunId:$a){conversation}}', { o: orgId, m: scanner.address, a: scanner.agentRunId })).getAgentOrgMemberRunProjection;
+      const p = { conversation: historyEntriesOfFrames((await gql('query($o:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $o }) { conversation: frames }}', { o: orgId, a: scanner.agentRunId })).getAgentOrgMemberRunProjection.conversation) };
       return p.conversation.some((e) => e.kind === 'message' && e.role === 'assistant' && String(e.content).includes('Note read.')) ? p : null;
     }, 120_000);
     d.org = withTurns(org.conversation);
-    d.standalone = withTurns((await gql('query($r:String!){getRunProjection(runId:$r){conversation}}', { r: solo.id })).getRunProjection.conversation);
-    d.teamMember = withTurns((await gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}', { t: team.id, a: team.worker })).getTeamMemberRunProjection.conversation);
+    d.standalone = withTurns(historyEntriesOfFrames((await gql('query($r:String!){getRunProjection: agentRunHistoryPage(agentRunId: $r) { conversation: frames }}', { r: solo.id })).getRunProjection.conversation ?? []));
+    d.teamMember = withTurns(historyEntriesOfFrames((await gql('query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $t }) { conversation: frames }}', { t: team.id, a: team.worker })).getTeamMemberRunProjection.conversation ?? []));
     for (const where of ['standalone', 'teamMember', 'org']) {
       assert(d[where].agentOutput > 0 && d[where].withTurnId === d[where].agentOutput, `${where}: agent output without turnId`, d[where]);
     }

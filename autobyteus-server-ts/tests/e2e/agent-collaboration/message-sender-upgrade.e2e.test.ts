@@ -1,5 +1,6 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -12,7 +13,9 @@ import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
+import { builtFileSetting } from "../helpers/released-build-gate.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // The upgrade of real data (autobyteus-677 REQ-004, AC-004; API/E2E). A RELEASED build writes the runs: two paired nodes,
 // each `dist/app.js` of the released build as a child process on its own data root, the model scripted (a test-owned LM
 // Studio stand-in, as message-sender-built-server.e2e.test.ts). On "beta" (the upgraded node):
@@ -39,11 +42,9 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts --no-watch
 // Optional: MESSAGE_SENDER_E2E_EVIDENCE_DIR=<dir> keeps a JSON receipt; MESSAGE_SENDER_UPGRADE_KEEP=1 keeps the data roots.
 
-// Real paths: a build's app.js starts only when its `import.meta.url` equals `process.argv[1]` (on macOS `/tmp` is
-// `/private/tmp`), so the path given to node must be the file's real path.
-const realOrEmpty = (file: string) => { try { return realpathSync(file); } catch { return ""; } };
-const BASE_APP = realOrEmpty(process.env.MESSAGE_SENDER_UPGRADE_BASE_APP?.trim() || "");
-const THIS_APP = realOrEmpty(path.resolve("dist/app.js"));
+// Real paths, and an unset setting is no build (autobyteus-697 I-4, FU-623-03): see builtFileSetting.
+const BASE_APP = builtFileSetting(process.env.MESSAGE_SENDER_UPGRADE_BASE_APP);
+const THIS_APP = builtFileSetting(path.resolve("dist/app.js"));
 const ENABLED = Boolean(BASE_APP) && Boolean(THIS_APP);
 const EVIDENCE_DIR = process.env.MESSAGE_SENDER_E2E_EVIDENCE_DIR?.trim() || "";
 const NATIVE = "autobyteus";
@@ -121,14 +122,14 @@ class Node {
   constructor(readonly label: string, public root: string, private readonly lm: FakeModel, public app: string) {}
   get memory() { return path.join(this.root, "memory"); }
   get url() { return `http://127.0.0.1:${this.port}`; }
-  get database() { return path.join(this.root, "db", "production.db"); }
+  get database() { return serverDatabasePath(this.root, "test"); }
   async start(): Promise<void> {
     await this.stop(); // a case that failed may have left this node running on its port
     if (!this.port) this.port = await freePort();
     await fs.mkdir(path.join(this.root, "home"), { recursive: true });
     await fs.writeFile(path.join(this.root, ".env"), `APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=${this.url}\n`);
     const env = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-    Object.assign(env, { HOME: path.join(this.root, "home"), DATABASE_URL: `file:${this.database}`, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: this.lm.origin });
+    Object.assign(env, { HOME: path.join(this.root, "home"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: this.lm.origin });
     this.logs = "";
     this.child = spawn(process.execPath, [this.app, "--data-dir", this.root, "--host", "127.0.0.1", "--port", String(this.port)],
       { cwd: path.dirname(path.dirname(this.app)), env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
@@ -248,10 +249,10 @@ describe.runIf(ENABLED)("an upgrade of runs a released build stored (autobyteus-
     await until(() => stream.frames.slice(mark).some((frame) => frame.type === "TURN_COMPLETED" || frame.type === "ERROR"), `turn: ${content.slice(0, 50)}`, 120_000);
   };
   const conversation = async (node: Node, runId: string) =>
-    (await node.gql<{ getRunProjection: { conversation: Json[] } }>("query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId })).getRunProjection.conversation;
+    historyEntriesOfFrames((await node.gql<{ getRunProjection: { conversation: HistoryFrame[] } }>("query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId })).getRunProjection.conversation ?? []);
   const memberConversation = async (node: Node, teamRunId: string, agentRunId: string) =>
-    (await node.gql<{ getTeamMemberRunProjection: { conversation: Json[] } }>("query($t: String!, $a: String!) { getTeamMemberRunProjection(teamRunId: $t, agentRunId: $a) { conversation } }",
-      { t: teamRunId, a: agentRunId })).getTeamMemberRunProjection.conversation;
+    historyEntriesOfFrames((await node.gql<{ getTeamMemberRunProjection: { conversation: HistoryFrame[] } }>("query($t: String!, $a: String!) { getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: \"agent_team\", runId: $t }) { conversation: frames } }",
+      { t: teamRunId, a: agentRunId })).getTeamMemberRunProjection.conversation ?? []);
   /** The trace file holding `marker`, apart from the delegator's own. */
   const delegatedTrace = async (node: Node, marker: string, exclude: string) => {
     await until(() => traceFilesHolding(node.memory, marker).some((file) => !file.includes(exclude)), `the run holding ${marker}`, 120_000);
@@ -405,7 +406,7 @@ describe.runIf(ENABLED)("an upgrade of runs a released build stored (autobyteus-
     }
     const alphaAfter = snapshot(path.join(alphaCopy, "memory"));
     const alphaChanged = [...alphaBefore].filter(([relative, bytes]) => !alphaAfter.get(relative)?.equals(bytes)).map(([relative]) => relative);
-    const readBack = {
+    const readBack: Record<string, Json[]> = {
       agent: await conversation(beta, path.basename(path.dirname(ids.agentTrace))),
       teamCoordinator: await memberConversation(beta, path.basename(path.dirname(path.dirname(ids.teamTrace))), path.basename(path.dirname(ids.teamTrace))),
       orgTaskAgent: await conversation(beta, path.basename(path.dirname(ids.orgTrace))).catch((error: Error) => [{ error: error.message }]),

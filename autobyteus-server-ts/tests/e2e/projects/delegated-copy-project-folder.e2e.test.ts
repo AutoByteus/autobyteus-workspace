@@ -16,6 +16,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 import { restoreAgentRunByMessage } from "../helpers/restore-agent-run.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // delegated-copy-project-workspace (autobyteus-97): a new local copy runs in its Task's Project's first linked folder.
 // Real Studio HTTP/WebSocket/GraphQL server, scoped MCP agent tools, Project/Task services, AGY backend. The external AGY CLI
 // is scripted (tests/fixtures/agy-failure-cli.mjs, `linked_skills`): `CALL_TOOL:{...}` makes an agent call the real tool; a
@@ -246,7 +247,7 @@ suite("Copies keep their folders across a real process restart (built server, sc
 
   const startServer = async (label: string) => {
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? "", HOME: path.join(root, "home"), TMPDIR: process.env.TMPDIR ?? os.tmpdir(),
-      USER: process.env.USER ?? "tester", DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, ANTIGRAVITY_CLI_COMMAND: cli,
+      USER: process.env.USER ?? "tester", ANTIGRAVITY_CLI_COMMAND: cli,
       AGY_FAKE_CASE: "linked_skills", AGY_FAKE_ARGV_LOG: argvLog, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
     const child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
@@ -282,7 +283,7 @@ suite("Copies keep their folders across a real process restart (built server, sc
   };
   /** One scripted tool call, as a user message to the manager; returns the tool's result. */
   const managerCalls = async (server: Server, runId: string, content: string): Promise<Rec> => {
-    const conversation = async () => (await server.graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation;
+    const conversation = async () => historyEntriesOfFrames((await server.graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []);
     const before = calledResults(await conversation()).length;
     const socket = new WebSocket(`ws://${new URL(server.url).host}/ws/agent/${runId}`);
     sockets.push(socket);

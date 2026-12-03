@@ -1,0 +1,30 @@
+ ↓ tests/e2e/runtime/agy-native-image-app-chat.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/runtime/agy-native-image-step-output.e2e.test.ts (4 tests) 2715ms
+     ✓ publishes the AGY-reported image path, output text, one previewable Artifacts entry and replayable history  546ms
+     ✓ keeps DONE successful with output null when AGY's step output is missing  500ms
+     ✓ ignores a reported image outside the conversation brain directory  488ms
+     ✓ ignores a symlinked reported image inside the conversation brain directory  476ms
+ ✓ tests/e2e/runtime/agy-native-tool-arguments-transport.e2e.test.ts (4 tests) 5817ms
+     ✓ E-001 captures complete typed first STARTED before terminal, then reopens without provider evidence  1360ms
+     ✓ E-002 retains the truthful summary and completion when the transcript holds no detail  867ms
+     ✓ E-002b records the full arguments of a step of a two-call planner response by its position  836ms
+     ✓ E-003 actually restores the bound conversation, captures future calls, and leaves old summary bytes unchanged  2332ms
+ ✓ tests/e2e/runtime/agy-skill-update-notice-roots.e2e.test.ts (3 tests) 77504ms
+     ✓ SUN-E2E-001 (AC-007, REQ-002, REQ-011): a Team member, an Org member and a delegated copy that use the skill each get one notice with their next input; a member that does not use it gets none  4968ms
+     ✓ SUN-E2E-002 (AC-003, REQ-006, QR-003): a delegated copy shut down after idle is not restored by a skill change; the Manager's message restores it with one combined notice  65088ms
+     ✓ SUN-E2E-003 (AC-005b, REQ-009): a GitHub skill-source Update publishes a new generation; the run is told the skill was updated, with the new path, and the new folder is watched  6471ms
+ ✓ tests/e2e/runtime/agy-skill-update-notice-transport.e2e.test.ts (2 tests) 24661ms
+     ✓ a busy run gets the notice as its next turn; a stopped turn keeps it pending; an idle run gets it with its next message  18170ms
+     ✓ AC-003: a stopped run is not woken by a change; continued later, its first turn carries one notice  6044ms
+ ↓ tests/e2e/runtime/agy-team-inter-agent-roundtrip.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/claude-team-inter-agent-roundtrip.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/runtime/codex-single-agent-history-title.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/codex-team-inter-agent-roundtrip.e2e.test.ts (5 tests | 5 skipped)
+ ✓ tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts (4 tests) 209200ms
+     ✓ preserves incomplete roots while missing historical references fail only at requested access in both hosts  98589ms
+     ✓ starts both hosts when all historical roots are excluded and executes genuinely new work  66582ms
+     ✓ skips terminal SUCCEEDED without auditing historical references or hiding readable conversations  37217ms
+     ✓ ignores and retains released journal residue without treating it as current startup authority  6810ms
+ Test Files  5 passed | 5 skipped (10)
+      Tests  17 passed | 15 skipped (32)
+   Duration  349.32s (transform 8.42s, setup 287ms, import 27.63s, tests 319.90s, environment 1ms)

@@ -9,6 +9,7 @@
     <AgentConversationFeed
       class="min-h-0 flex-1"
       :conversation="conversation"
+      :pending-messages="historyContext?.state.pendingMessages ?? []"
       :run-id="effectiveRunId"
       :agent-name="agentName"
       :agent-avatar-url="agentAvatarUrl"
@@ -17,15 +18,13 @@
       :inter-agent-sender-name-by-id="interAgentSenderNameById"
       :compaction-activities="compactionActivities"
       :presentation-revision="presentationRevision"
-      :browse-items="browse.presentation.value"
-      :browse-state="browse.state.value"
-      :can-load-earlier="browse.canLoadEarlier.value"
-      :newer-browse-content-released="browse.newerBrowseContentReleased.value"
-      :browse-has-newer-live-activity="browse.hasNewerLiveActivity.value"
+      :history-state="earlier.state.value"
+      :can-load-earlier="earlier.canLoadEarlier.value"
+      :earlier-pages-loaded="historyContext?.state.earlierPagesLoaded === true"
       :enable-event-monitor-file-actions="true"
       @file-path-action="handleFilePathAction"
-      @load-earlier="browse.loadEarlier"
-      @jump-to-latest="browse.jumpToLatest"
+      @load-earlier="earlier.loadEarlier"
+      @back-to-latest="earlier.backToLatest"
     />
 
     <!-- Why a file link did not open: on read-only conversations too (autobyteus-426 REQ-019). -->
@@ -53,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, provide, ref, toRef, watch } from 'vue';
+import { computed, onBeforeUnmount, provide, ref, watch } from 'vue';
 import { useWorkspaceToolReveal } from '~/composables/layout/useWorkspaceToolReveal';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
@@ -66,9 +65,8 @@ import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTa
 import AgentConversationFeed from '~/components/workspace/agent/AgentConversationFeed.vue';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
-import {
-  useEventMonitorActiveTraceBrowse,
-} from '~/services/eventMonitor/eventMonitorActiveTraceBrowse';
+import { useEarlierHistory } from '~/services/agentStreaming/earlierHistory';
+import type { AgentContext } from '~/types/agent/AgentContext';
 import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject';
 import { FILE_ON_OTHER_NODE_MESSAGE_KEY, RUN_VIEW_FILES_KEY, remoteRunFileNode } from '~/composables/remoteRuns/remoteRunFile';
 import { useLocalization } from '~/composables/useLocalization';
@@ -83,7 +81,8 @@ const props = defineProps<{
   interAgentSenderNameById?: Record<string, string>;
   beforeSend?: () => void | Promise<void>;
   presentationRevision?: number;
-  hasEarlierActiveTraceEvents?: boolean;
+  /** The view whose earlier history scrolling up reads (autobyteus-688 C-4); none: no earlier history here. */
+  historyContext?: AgentContext | null;
   browseSubject: AgentRunReadSubject;
   /** `/` skill tags in the box; standalone agent runs only. */
   skillTagging?: SkillTaggingCapability | null;
@@ -112,11 +111,7 @@ const mobileNavigation = isMobileRemoteAccessRuntime() ? useMobileNavigation() :
 const phoneConversation = isMobileRemoteAccessRuntime();
 let isLive = true;
 onBeforeUnmount(() => { isLive = false; });
-const browse = useEventMonitorActiveTraceBrowse({
-  subject: toRef(props, 'browseSubject'),
-  hasEarlierAvailable: () => props.hasEarlierActiveTraceEvents === true,
-  presentationRevision: () => props.presentationRevision ?? 0,
-});
+const earlier = useEarlierHistory({ context: () => props.historyContext ?? null, subject: () => props.browseSubject });
 
 const { t } = useLocalization();
 // A path attachment of a message in a remote run is on that run's node: this status line says so and nothing is read

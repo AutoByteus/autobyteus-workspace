@@ -1,0 +1,140 @@
+--- the extracted step with the fix C1 (diff against the verbatim step):
+7c7
+<   tarball="$(ls tarballs/${base}-*.tgz)"
+---
+>   tarball="./$(ls tarballs/${base}-*.tgz)"
+--- and the variant without --provenance (diff against C1):
+16c16
+<   npm publish "${tarball}" --access public --provenance
+---
+>   npm publish "${tarball}" --access public
+node v22.23.5; npm 11.21.3; repository visibility: PUBLIC private=false
+
+=== 1. the fixed step, real publish, outside GitHub (no CI variables): --provenance (11:57:47)
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access
+npm error code EUSAGE
+npm error Automatic provenance generation not supported for provider: null
+npm error A complete log of this run can be found in: /root/.autobyteus-e2e/ab45-api5/r35/chain/home/.npm/_logs/2026-12-03T11_57_47_250Z-debug-0.log
+step exit 1
+registry requests (method, name, access/versions for a PUT):
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+oidc endpoint requests:
+
+=== 2. as 1, GITHUB_ACTIONS=true and no ACTIONS_ID_TOKEN_* variables (a job without 'id-token: write') (11:57:47)
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access
+npm error code EUSAGE
+npm error Provenance generation in GitHub Actions requires "write" access to the "id-token" permission
+npm error A complete log of this run can be found in: /root/.autobyteus-e2e/ab45-api5/r35/chain/home/.npm/_logs/2026-12-03T11_57_47_771Z-debug-0.log
+step exit 1
+registry requests (method, name, access/versions for a PUT):
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+oidc endpoint requests:
+
+=== 3. as 1, GITHUB_ACTIONS=true and the ID-token variables a job with 'id-token: write' has, pointing at a stand-in that refuses (11:57:48)
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access
+npm error code IDENTITY_TOKEN_PARSE_ERROR
+npm error invalid identity token: undefined
+npm error cause Cannot read properties of undefined (reading 'split')
+npm error A complete log of this run can be found in: /root/.autobyteus-e2e/ab45-api5/r35/chain/home/.npm/_logs/2026-12-03T11_57_48_347Z-debug-0.log
+step exit 1
+registry requests (method, name, access/versions for a PUT):
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+oidc endpoint requests:
+  {"method":"GET","path":"/token","audience":"npm:127.0.0.1","bearerMatchesRequestToken":true}
+  {"method":"GET","path":"/token","audience":"npm:127.0.0.1","bearerMatchesRequestToken":true}
+  {"method":"GET","path":"/token","audience":"npm:127.0.0.1","bearerMatchesRequestToken":true}
+  {"method":"GET","path":"/token","audience":"sigstore","bearerMatchesRequestToken":true}
+  {"method":"GET","path":"/token","audience":"sigstore","bearerMatchesRequestToken":true}
+  {"method":"GET","path":"/token","audience":"sigstore","bearerMatchesRequestToken":true}
+
+=== 4. the verify job's situation with the step's own command: GITHUB_ACTIONS=true, no ID-token variables, --provenance and NPM_CONFIG_DRY_RUN=true, npm 11.21.3 (the registry is still empty) (11:59:01)
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access (dry-run)
++ @autobyteus/application-sdk-contracts@0.1.0
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access (dry-run)
++ @autobyteus/application-frontend-sdk@0.1.0
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access (dry-run)
++ @autobyteus/application-backend-sdk@0.1.0
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access (dry-run)
++ @autobyteus/application-devkit@0.1.0
+step exit 0
+registry requests (method, name, access/versions for a PUT):
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-frontend-sdk auth=Bearer <token>
+  GET @autobyteus/application-frontend-sdk auth=Bearer <token>
+  GET @autobyteus/application-frontend-sdk auth=Bearer <token>
+  GET @autobyteus/application-backend-sdk auth=Bearer <token>
+  GET @autobyteus/application-backend-sdk auth=Bearer <token>
+  GET @autobyteus/application-backend-sdk auth=Bearer <token>
+  GET @autobyteus/application-devkit auth=Bearer <token>
+  GET @autobyteus/application-devkit auth=Bearer <token>
+  GET @autobyteus/application-devkit auth=Bearer <token>
+oidc endpoint requests:
+
+=== 5. the same with npm 10.9.9, the npm of the verify job (11:59:04)
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access (dry-run)
++ @autobyteus/application-sdk-contracts@0.1.0
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access (dry-run)
++ @autobyteus/application-frontend-sdk@0.1.0
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access (dry-run)
++ @autobyteus/application-backend-sdk@0.1.0
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access (dry-run)
++ @autobyteus/application-devkit@0.1.0
+step exit 0
+registry requests (method, name, access/versions for a PUT):
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-frontend-sdk auth=Bearer <token>
+  GET @autobyteus/application-backend-sdk auth=Bearer <token>
+  GET @autobyteus/application-devkit auth=Bearer <token>
+oidc endpoint requests:
+
+=== 6. the fixed step without --provenance, real publish to the stand-in registry (first run) (11:59:06)
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access
++ @autobyteus/application-sdk-contracts@0.1.0
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access
++ @autobyteus/application-frontend-sdk@0.1.0
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access
++ @autobyteus/application-backend-sdk@0.1.0
+npm notice Publishing to http://127.0.0.1:18936/ with tag latest and public access
++ @autobyteus/application-devkit@0.1.0
+step exit 0
+registry requests (method, name, access/versions for a PUT):
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  PUT @autobyteus/application-sdk-contracts auth=Bearer <token> access=public tags={'latest': '0.1.0'} versions=['0.1.0'] attachments=['@autobyteus/application-sdk-contracts-0.1.0.tgz']
+  GET @autobyteus/application-frontend-sdk auth=Bearer <token>
+  GET @autobyteus/application-frontend-sdk auth=Bearer <token>
+  GET @autobyteus/application-frontend-sdk auth=Bearer <token>
+  PUT @autobyteus/application-frontend-sdk auth=Bearer <token> access=public tags={'latest': '0.1.0'} versions=['0.1.0'] attachments=['@autobyteus/application-frontend-sdk-0.1.0.tgz']
+  GET @autobyteus/application-backend-sdk auth=Bearer <token>
+  GET @autobyteus/application-backend-sdk auth=Bearer <token>
+  GET @autobyteus/application-backend-sdk auth=Bearer <token>
+  PUT @autobyteus/application-backend-sdk auth=Bearer <token> access=public tags={'latest': '0.1.0'} versions=['0.1.0'] attachments=['@autobyteus/application-backend-sdk-0.1.0.tgz']
+  GET @autobyteus/application-devkit auth=Bearer <token>
+  GET @autobyteus/application-devkit auth=Bearer <token>
+  GET @autobyteus/application-devkit auth=Bearer <token>
+  PUT @autobyteus/application-devkit auth=Bearer <token> access=public tags={'latest': '0.1.0'} versions=['0.1.0'] attachments=['@autobyteus/application-devkit-0.1.0.tgz']
+oidc endpoint requests:
+
+=== 7. the same step again: a rerun after a complete or partial publish (11:59:08)
+@autobyteus/application-sdk-contracts@0.1.0 is already published; skipping.
+@autobyteus/application-frontend-sdk@0.1.0 is already published; skipping.
+@autobyteus/application-backend-sdk@0.1.0 is already published; skipping.
+@autobyteus/application-devkit@0.1.0 is already published; skipping.
+step exit 0
+registry requests (method, name, access/versions for a PUT):
+  GET @autobyteus/application-sdk-contracts auth=Bearer <token>
+  GET @autobyteus/application-frontend-sdk auth=Bearer <token>
+  GET @autobyteus/application-backend-sdk auth=Bearer <token>
+  GET @autobyteus/application-devkit auth=Bearer <token>
+oidc endpoint requests:
+
+CHAIN PROBES DONE

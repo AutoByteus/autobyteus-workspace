@@ -132,7 +132,7 @@ const diagnosticEvents = (events: readonly AgentRunEvent[]): AgentRunEvent[] =>
   );
 
 describe("AgentRun-owned Team segment lifecycle", () => {
-  it("transports a canonical provider error through standalone, Team, wire, and application projections", async () => {
+  it("transports a canonical provider error through standalone, Team admission, and application projections (the Team view leaves it to the member)", async () => {
     const { backend, observed } = createRunHarness();
     await backend.emit([sourceEvent(AgentRunEventType.ERROR, {
       turn_id: "turn-error",
@@ -168,31 +168,14 @@ describe("AgentRun-owned Team segment lifecycle", () => {
       },
     });
 
-    const wire = projectTeamAgentEventMessage(execution, adapted.event, 1);
-    expect(wire).toEqual({
-      type: "ERROR",
-      payload: {
-        change_sequence: 1,
-        agent_run_id: runId,
-        code: "LLM_PROVIDER_ERROR",
-        message: "The provider rejected the request.",
-        details: "safe provider details",
-        provider_status: 402,
-        provider_code: "balance_required",
-        provider_request_id: "provider-request-456",
-        error_scope: "turn",
-        error_effect: "terminal",
-        turn_id: "turn-error",
-        // The run's one time for the event (autobyteus-628 D-3).
-        occurred_at: new Date(canonical!.occurredAt!).toISOString(),
-      },
-    });
+    // The member's error is its own stream's; the Team's view does not carry it (autobyteus-688 C-6).
+    expect(() => projectTeamAgentEventMessage(execution, adapted.event, 1)).toThrow("not a Team view frame");
 
     expect(new ApplicationAgentStreamEventProjector().projectTeam(adapted.event)).toEqual({
       type: "ERROR",
       message: "The provider rejected the request.",
     });
-    expect(JSON.stringify(wire)).not.toContain("raw-provider-secret");
+    expect(JSON.stringify(adapted.event)).not.toContain("raw-provider-secret");
   });
 
   it("correlates a real AutoByteus native sequence before Team, standalone, and application projection", async () => {
@@ -292,12 +275,8 @@ describe("AgentRun-owned Team segment lifecycle", () => {
       },
     ]);
 
-    const teamWire = teamEvents.map((event, index) => projectTeamAgentEventMessage(execution, event, index + 1));
-    expect(teamWire.map((message) => message.payload)).toEqual([
-      expect.objectContaining({ segment_id: "segment-1", turn_id: "turn-1", segment_type: "text" }),
-      expect.objectContaining({ segment_id: "segment-1", turn_id: "turn-1", segment_type: "text", delta: "visible content" }),
-      expect.objectContaining({ segment_id: "segment-1", turn_id: "turn-1" }),
-    ]);
+    // A member's segments are its own stream's (the standalone wire below); the Team's view carries none (autobyteus-688 C-6).
+    for (const event of teamEvents) expect(() => projectTeamAgentEventMessage(execution, event, 1)).toThrow("not a Team view frame");
 
     const standalone = JSON.parse(
       new AgentRunEventMessageMapper().map(canonical[1]!).toJson(),
@@ -547,7 +526,7 @@ describe("AgentRun-owned Team segment lifecycle", () => {
 
     backend.setTurn("turn-2");
     await backend.emit([
-      sourceEvent(AgentRunEventType.TURN_STARTED, { turn_id: "turn-2" }),
+      sourceEvent(AgentRunEventType.TURN_STARTED, { turn_id: "turn-2", origin: "input" }),
       sourceEvent(AgentRunEventType.SEGMENT_START, {
         id: "segment-turn-2",
         turn_id: "turn-2",

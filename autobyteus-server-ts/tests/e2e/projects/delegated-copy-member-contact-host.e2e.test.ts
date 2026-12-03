@@ -15,6 +15,7 @@ import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { readParticipantMessages } from "../../helpers/collaboration-participant-messages.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // Members of a delegated copy contact the standalone Agent-run host that delegated the work
 // (delegated-copy-member-contact-delegator SR-005/SR-006: REQ-001..REQ-004, REQ-006; AC-001..AC-003, AC-006, AC-009)
 // through the real Studio HTTP/WebSocket server, GraphQL, the Agent-root stream, scoped MCP agent tools and the AGY backend.
@@ -195,8 +196,8 @@ suite("Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/s
     const view = await connect("agent-collaboration", agentRunId, (frames) => frames.some((frame) => frame.type === "ROOT_EXECUTION_VIEW_SNAPSHOT"));
     // autobyteus-461 SR-084: the host's delegated runs, from its tree (its view carries its own parts only).
     const liveTree = async () => delegatedRunsTree(graphql, "agent", agentRunId);
-    const hostConversation = async () => (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`,
-      { id: agentRunId })).getRunProjection?.conversation;
+    const hostConversation = async () => historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`,
+      { id: agentRunId })).getRunProjection?.conversation ?? []);
     // A copy is a run of its own (autobyteus-461 rule 2): read by its own run, never through the host.
     const memberConversation = async (_address: string, agentRunId: string) =>
       (await projectionByOwnRun(graphql, path.join(dataDir, "memory"), agentRunId))?.conversation;

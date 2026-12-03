@@ -1,0 +1,6 @@
+# DEL-C-23 LRL-001 then LRL-002 together (their order in the full run), after LRL-002 timed out once in DEL-C-21 and passed alone in DEL-C-22. Tree 8cf669241c
+# date: 2026-12-03T19:21:12Z  load: 32.74 40.72 47.19
+LRL-001 Pass AC-003, QR-005 (Team): opening a stopped six-member Team run loads only the focused member; another member loads when opened; the Team tab asks onc
+LRL-002 Pass AC-003, QR-005 (Org): opening a stopped Org run loads at most the focused member (none with no selection); another member loads when opened
+Summary: 2 Pass, 0 Fail
+## exit: 0

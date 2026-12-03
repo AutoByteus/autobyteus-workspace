@@ -8,11 +8,12 @@ import { afterAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { pickOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 // The capsule tool allowlist against the CLI's registry on the BUILT server (agy-capsule-tools-and-spill-shapes, autobyteus-588, AC-002, AC-003).
 // The capsule's `tools:` allowlist stays the CLI's eight registry names; a start whose `init.tools` lacks one of them logs one
@@ -52,11 +53,11 @@ type Started = Awaited<ReturnType<typeof startBuiltTestServer>>;
 const session = async (environment: Record<string, string | undefined>, label: string, model: (ids: string[]) => string) => {
   const suffix = `agy-capsule-${label}-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const workspace = path.join(runtimeRoot, "workspace");
   await fs.mkdir(path.join(runtimeRoot, "isolated-home"), { recursive: true });
   await fs.mkdir(workspace, { recursive: true });
-  const server: Started = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl, environment });
+  const server: Started = await startBuiltTestServer({ runtimeRoot, environment });
   const gql = async <T = any>(query: string, variables: Record<string, unknown> = {}): Promise<T> => executeGraphql<T>(server.serverUrl, query, variables);
   const models = (await gql<{ providerModelCatalogSnapshots: Array<{ llmModels: Array<{ modelIdentifier: string }> }> }>(
     "query($r: String) { providerModelCatalogSnapshots(runtimeKind: $r) { llmModels { modelIdentifier } } }", { r: AGY }))
@@ -87,7 +88,7 @@ const session = async (environment: Record<string, string | undefined>, label: s
   const warnings = () => (server.output().match(/AGY_CAPSULE_TOOL_NOT_IN_REGISTRY[^\n]*/g) ?? []);
   const stop = async () => {
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
-    try { await server.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot, database); }
+    try { await server.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot); }
   };
   return { run, turn, warnings, stop, workspace, runtimeRoot };
 };
@@ -118,7 +119,7 @@ describe.runIf(SCRIPTED)("the capsule allowlist against the CLI's registry (scri
 
 describe.runIf(LIVE)("the capsule the server writes starts the real agy with its tools (live)", () => {
   it("CR-04: no warning; the agent reads, writes, edits and runs a command", async () => {
-    const s = await session({ HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.LOGNAME }, "live", (ids) => ids.find((id) => /low/.test(id)) ?? ids[0]!);
+    const s = await session({ HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.LOGNAME }, "live", (ids) => pickOfferedAgyModel(ids)); // the shared live AGY model (`../helpers/agy-live-model.ts`, AGY_E2E_MODEL)
     try {
       await fs.writeFile(path.join(s.workspace, "a.txt"), "alpha\nbeta\n");
       const runId = await s.run();

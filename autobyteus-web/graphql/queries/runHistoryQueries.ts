@@ -109,19 +109,6 @@ export const GetWorkspaceRunHistory = gql`
   }
 `;
 
-export const GetRunProjection = gql`
-  query GetRunProjection($runId: String!) {
-    getRunProjection(runId: $runId) {
-      runId
-      summary
-      lastActivityAt
-      conversation
-      activities
-      hasEarlierActiveTraceEvents
-    }
-  }
-`;
-
 export const GetRunFileChanges = gql`
   query GetRunFileChanges($runId: String!) {
     getRunFileChanges(runId: $runId) {
@@ -173,81 +160,6 @@ export const GetAgentOrgMemberFileChanges = gql`
   }
 `;
 
-const activeTracePageFields = gql`
-  fragment EventMonitorActiveTracePageFields on EventMonitorActiveTracePage {
-    beforeCursor
-    hasEarlier
-    loadedEarlierCount
-    activeGeneration
-    cursorStatus
-    events {
-      eventId
-      turnGroupId
-      occurredAtMs
-      visuals {
-        ... on EventMonitorUserVisual {
-          kind visualId eventId kindOrdinal text peerOwnerNode
-          attachments { attachmentId fileType fileName locator }
-        }
-        ... on EventMonitorInterAgentVisual {
-          kind visualId eventId kindOrdinal senderAgentRunId senderAddress text
-          attachments { attachmentId fileType fileName locator }
-        }
-        ... on EventMonitorAssistantTextVisual { kind visualId eventId kindOrdinal content }
-        ... on EventMonitorThinkingVisual { kind visualId eventId kindOrdinal content }
-        ... on EventMonitorToolCardVisual {
-          kind visualId eventId kindOrdinal invocationId cardKind toolName statusKey errorMessage
-          summaryArgs
-          approvalTarget {
-            agentRunId
-          }
-        }
-        ... on EventMonitorMediaVisual { kind visualId eventId kindOrdinal mediaType urls }
-        ... on EventMonitorCompactionVisual {
-          kind visualId eventId kindOrdinal activityId phase message turnId rawTraceCount semanticFactCount provider
-        }
-        ... on EventMonitorNoticeVisual { kind visualId eventId kindOrdinal senderId content messageId }
-      }
-    }
-  }
-`;
-
-export const GetRunEventMonitorActiveTracePage = gql`
-  query GetRunEventMonitorActiveTracePage($runId: String!, $beforeCursor: String) {
-    getRunEventMonitorActiveTracePage(runId: $runId, beforeCursor: $beforeCursor) {
-      ...EventMonitorActiveTracePageFields
-    }
-  }
-  ${activeTracePageFields}
-`;
-
-export const GetTeamMemberEventMonitorActiveTracePage = gql`
-  query GetTeamMemberEventMonitorActiveTracePage(
-    $teamRunId: String!, $agentRunId: String!, $beforeCursor: String
-  ) {
-    getTeamMemberEventMonitorActiveTracePage(
-      teamRunId: $teamRunId, agentRunId: $agentRunId, beforeCursor: $beforeCursor
-    ) {
-      ...EventMonitorActiveTracePageFields
-    }
-  }
-  ${activeTracePageFields}
-`;
-
-export const GetAgentOrgMemberEventMonitorActiveTracePage = gql`
-  query GetAgentOrgMemberEventMonitorActiveTracePage(
-    $orgRunId: String!, $memberAddress: String!, $agentRunId: String!, $beforeCursor: String
-  ) {
-    getAgentOrgMemberEventMonitorActiveTracePage(
-      orgRunId: $orgRunId, memberAddress: $memberAddress,
-      agentRunId: $agentRunId, beforeCursor: $beforeCursor
-    ) {
-      ...EventMonitorActiveTracePageFields
-    }
-  }
-  ${activeTracePageFields}
-`;
-
 export const GetTeamRunResumeConfig = gql`
   query GetTeamRunResumeConfig($teamRunId: String!) {
     getTeamRunResumeConfig(teamRunId: $teamRunId) {
@@ -272,37 +184,6 @@ export const GetTeamRunExecutionCheckpoint = gql`
       rootTeamRunId
       changeSequence
       hasOpenExecutionWork
-    }
-  }
-`;
-
-export const GetTeamMemberRunProjection = gql`
-  query GetTeamMemberRunProjection($teamRunId: String!, $agentRunId: String!) {
-    getTeamMemberRunProjection(teamRunId: $teamRunId, agentRunId: $agentRunId) {
-      agentRunId
-      summary
-      lastActivityAt
-      conversation
-      activities
-      hasEarlierActiveTraceEvents
-    }
-  }
-`;
-
-export const GetAgentOrgMemberRunProjection = gql`
-  query GetAgentOrgMemberRunProjection(
-    $orgRunId: String!, $memberAddress: String!, $agentRunId: String!
-  ) {
-    getAgentOrgMemberRunProjection(
-      orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId
-    ) {
-      agentRunId
-      memberAddress
-      summary
-      lastActivityAt
-      conversation
-      activities
-      hasEarlierActiveTraceEvents
     }
   }
 `;
@@ -352,5 +233,18 @@ export const GetAgentRunResumeConfig = gql`
 export const GetAgentOrgRunInspection = gql`
   query GetAgentOrgRunInspection($orgRunId: String!) {
     getAgentOrgRunInspection(orgRunId: $orgRunId)
+  }
+`;
+
+/**
+ * The one read of a run's stored history (autobyteus-688 C-4, DEC-014, DEC-015): no cursor reads its window; a page
+ * names its cursor (`before`) and the view's first shown turn (`beforeTurnId`). `root` names a member's Team or Org.
+ */
+export const AgentRunHistoryPage = gql`
+  query AgentRunHistoryPage($agentRunId: String!, $root: AgentRunHistoryRoot, $before: String, $beforeTurnId: String) {
+    agentRunHistoryPage(agentRunId: $agentRunId, root: $root, before: $before, beforeTurnId: $beforeTurnId) {
+      frames
+      earlier
+    }
   }
 `;

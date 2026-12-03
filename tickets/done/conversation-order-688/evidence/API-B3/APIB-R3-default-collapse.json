@@ -1,0 +1,1566 @@
+{
+ "startedAt": "2026-12-02T11:32:57.057Z",
+ "cases": {
+  "B-001": {
+   "result": "Pass",
+   "description": "Fresh stored manager: seven collapsed Teams, 42 child identities (details load when opened)",
+   "details": {
+    "selected": "project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+    "child": null,
+    "target": "project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+    "conversationId": "project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+    "messageCount": 18,
+    "error": null,
+    "phase": "live",
+    "teams": [
+     {
+      "id": "software_engineering_team_probe_2daa707825a94207b6a9c6a4b65695bb",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_97f50e34d12b43aab2e4e0ab72278bd7",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_56e39f4776f6440f9cc4ec1d9ad28614",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_d95188e7e1354563b5630882049b0b18",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_9bb9f3111a8646ea883b9a52bb24a404",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_882f6ba35a8141ea9f4c65dede5626f4",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_285b1199e9d94cb480fea2d435c80db5",
+      "expanded": false
+     }
+    ],
+    "children": [
+     {
+      "id": "solution_designer_85a796277faa41ed951576f4aaf0e643"
+     },
+     {
+      "id": "architecture_reviewer_912b8803df3c43159bacefe1b9e8a351"
+     },
+     {
+      "id": "implementation_engineer_f434025333e345ba9f385cbebb2900c5"
+     },
+     {
+      "id": "code_reviewer_22c4e42cb6984d038d238676968b0bcf"
+     },
+     {
+      "id": "api_e2e_engineer_3d7cfd7faf774b4bb9c0f35c9bac2d7f"
+     },
+     {
+      "id": "delivery_engineer_a31f594873e84033acf1511e112b1d18"
+     },
+     {
+      "id": "solution_designer_3cb266559ffe4cbd955e32cf9e7c1455"
+     },
+     {
+      "id": "architecture_reviewer_c2ce99944707446ea8d61a6289524f9f"
+     },
+     {
+      "id": "implementation_engineer_f3e5187e2b7a40a4a1c10465c993fc0a"
+     },
+     {
+      "id": "code_reviewer_22eae55d017f4f278080c15e6257e8d2"
+     },
+     {
+      "id": "api_e2e_engineer_5f80200cae3f4dc4aa2781737f764fbf"
+     },
+     {
+      "id": "delivery_engineer_0cd2cb830d854dd683cda5fbf57bd57d"
+     },
+     {
+      "id": "solution_designer_5727a9e0d67b41a780b52bc82e339645"
+     },
+     {
+      "id": "architecture_reviewer_c8e41746283a4529aaa3ed0a2665e2a9"
+     },
+     {
+      "id": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9"
+     },
+     {
+      "id": "code_reviewer_1315cb0252154f9ba523b57bd1d6e39b"
+     },
+     {
+      "id": "api_e2e_engineer_5fdfdd77561b4673861571d7490cb3fb"
+     },
+     {
+      "id": "delivery_engineer_bd7f1b7a3c094b758807691a7889b8bc"
+     },
+     {
+      "id": "solution_designer_7970afeab5ba4df2a9c2f48544951237"
+     },
+     {
+      "id": "architecture_reviewer_3c4fb6b6c5ba4ecf85e4bc8305d35738"
+     },
+     {
+      "id": "implementation_engineer_f7218dbd0ec3432eb2773084dccfe58e"
+     },
+     {
+      "id": "code_reviewer_15ebddec377148ad9a505917745a6fcc"
+     },
+     {
+      "id": "api_e2e_engineer_6aee12580f4043029d81e152b531a8d5"
+     },
+     {
+      "id": "delivery_engineer_63c718f06e234e65ba83848f56937355"
+     },
+     {
+      "id": "solution_designer_ba5273a0f5f44ff8b3e98aee96a573e9"
+     },
+     {
+      "id": "architecture_reviewer_4e361d7de99241288adfc37fe75fc1ef"
+     },
+     {
+      "id": "implementation_engineer_34d5cbfeb64a4693bf39aba4971d6c55"
+     },
+     {
+      "id": "code_reviewer_3a2ddf1546e04985b33bfb8e40708384"
+     },
+     {
+      "id": "api_e2e_engineer_6b63ebd2d467404eae641346482bf3a2"
+     },
+     {
+      "id": "delivery_engineer_95552aaeb59b4757b668fab0a91686f3"
+     },
+     {
+      "id": "solution_designer_e07fc3e0eef3449abd1a9923437a1c05"
+     },
+     {
+      "id": "architecture_reviewer_7b6e66d6760d4df1825ce1152b9bc44e"
+     },
+     {
+      "id": "implementation_engineer_10cd34c85c394c23ae5efaa5534db188"
+     },
+     {
+      "id": "code_reviewer_5d18831e1fbb4badba596b9a9faac8a2"
+     },
+     {
+      "id": "api_e2e_engineer_78d271d7e92f42b5950c4963f7597a68"
+     },
+     {
+      "id": "delivery_engineer_91c633906399422ab9c488b044fa1e8c"
+     },
+     {
+      "id": "solution_designer_c995afa6a62b4a5aa3658b6cff4d5ec4"
+     },
+     {
+      "id": "architecture_reviewer_f509bbfcc152472a83ac9091c4e241fe"
+     },
+     {
+      "id": "implementation_engineer_831bc03c5c51410c94f370fde32635b1"
+     },
+     {
+      "id": "code_reviewer_6a00314f72014f81817c10e147d4179e"
+     },
+     {
+      "id": "api_e2e_engineer_077acf1f33444144b42e67b954f2105b"
+     },
+     {
+      "id": "delivery_engineer_4689f87bf9dd4e199671af537d4b3b1d"
+     }
+    ],
+    "rows": 7
+   }
+  },
+  "P-001": {
+   "result": "Pass",
+   "description": "Cold frontend-store and warm reselection three-stage readiness",
+   "details": {
+    "samples": [
+     {
+      "cold": {
+       "label": "cold-frontend-store-1",
+       "start": 1567.3999999985099,
+       "host": 43.20000000298023,
+       "rows": 14.200000002980232,
+       "rowsPreloaded": true,
+       "member": 30.69999999552965,
+       "rowReadyMs": 14.200000002980232,
+       "initialRows": 7,
+       "selectedMember": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+       "visibleRowsAfterMemberSelection": 13,
+       "requests": {
+        "GetAgentTeamDefinitionAvatars": 1,
+        "GetTaskWorkerTasks": 3,
+        "GetAgentRunResumeConfig": 2,
+        "GetExtensions": 3,
+        "GetSkills": 2,
+        "GetPersonProfile": 1,
+        "GetRunFileChanges": 1,
+        "GetTeamRunResumeConfig": 1,
+        "GetTeamMemberFileChanges": 1
+       },
+       "roleRevealRequests": 0,
+       "roleRevealArtifactReads": 0
+      },
+      "warm": {
+       "label": "warm-reselection-1",
+       "start": 2035.3999999985099,
+       "host": 13.5,
+       "rows": 13.600000001490116,
+       "rowsPreloaded": true,
+       "member": 13.699999995529652,
+       "rowReadyMs": 13.600000001490116,
+       "initialRows": 7,
+       "selectedMember": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+       "visibleRowsAfterMemberSelection": 13,
+       "requests": {
+        "GetAgentRunResumeConfig": 2
+       }
+      }
+     },
+     {
+      "cold": {
+       "label": "cold-frontend-store-2",
+       "start": 1541.7000000029802,
+       "host": 30.69999999552965,
+       "rows": 14.199999995529652,
+       "rowsPreloaded": true,
+       "member": 30.399999998509884,
+       "rowReadyMs": 14.199999995529652,
+       "initialRows": 7,
+       "selectedMember": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+       "visibleRowsAfterMemberSelection": 13,
+       "requests": {
+        "GetAgentTeamDefinitionAvatars": 1,
+        "GetTaskWorkerTasks": 3,
+        "GetAgentRunResumeConfig": 2,
+        "GetExtensions": 3,
+        "GetSkills": 2,
+        "GetPersonProfile": 1,
+        "GetRunFileChanges": 1,
+        "GetTeamRunResumeConfig": 1,
+        "GetTeamMemberFileChanges": 1
+       },
+       "roleRevealRequests": 0,
+       "roleRevealArtifactReads": 0
+      },
+      "warm": {
+       "label": "warm-reselection-2",
+       "start": 2010.2999999970198,
+       "host": 12.800000004470348,
+       "rows": 12.800000004470348,
+       "rowsPreloaded": true,
+       "member": 10.700000002980232,
+       "rowReadyMs": 12.800000004470348,
+       "initialRows": 7,
+       "selectedMember": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+       "visibleRowsAfterMemberSelection": 13,
+       "requests": {
+        "GetAgentRunResumeConfig": 2
+       }
+      }
+     },
+     {
+      "cold": {
+       "label": "cold-frontend-store-3",
+       "start": 1621.3999999985099,
+       "host": 30.80000000447035,
+       "rows": 14.100000001490116,
+       "rowsPreloaded": true,
+       "member": 30.80000000447035,
+       "rowReadyMs": 14.100000001490116,
+       "initialRows": 7,
+       "selectedMember": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+       "visibleRowsAfterMemberSelection": 13,
+       "requests": {
+        "GetAgentTeamDefinitionAvatars": 1,
+        "GetTaskWorkerTasks": 3,
+        "GetAgentRunResumeConfig": 2,
+        "GetExtensions": 3,
+        "GetSkills": 2,
+        "GetPersonProfile": 1,
+        "GetRunFileChanges": 1,
+        "GetTeamRunResumeConfig": 1,
+        "GetTeamMemberFileChanges": 1
+       },
+       "roleRevealRequests": 0,
+       "roleRevealArtifactReads": 0
+      },
+      "warm": {
+       "label": "warm-reselection-3",
+       "start": 2089.39999999851,
+       "host": 13.399999998509884,
+       "rows": 13.600000001490116,
+       "rowsPreloaded": true,
+       "member": 13.200000002980232,
+       "rowReadyMs": 13.600000001490116,
+       "initialRows": 7,
+       "selectedMember": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+       "visibleRowsAfterMemberSelection": 13,
+       "requests": {
+        "GetAgentRunResumeConfig": 2
+       }
+      }
+     }
+    ],
+    "limits": "Capture-phase trusted click \u2192 per-frame host/rows/target observer; collaboration may preload at role reveal, rowsPreloaded reported. Cold is fresh frontend store, not OS cache or full app launch. No user latency claim."
+   }
+  },
+  "B-002": {
+   "result": "Pass",
+   "description": "Independent disclosure button, exact copy/member, body and Enter/Space coordinator",
+   "details": {
+    "selected": "project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+    "child": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+    "target": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+    "conversationId": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+    "messageCount": 1,
+    "error": null,
+    "phase": "live",
+    "teams": [
+     {
+      "id": "software_engineering_team_probe_2daa707825a94207b6a9c6a4b65695bb",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_97f50e34d12b43aab2e4e0ab72278bd7",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_56e39f4776f6440f9cc4ec1d9ad28614",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_d95188e7e1354563b5630882049b0b18",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_9bb9f3111a8646ea883b9a52bb24a404",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_882f6ba35a8141ea9f4c65dede5626f4",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_285b1199e9d94cb480fea2d435c80db5",
+      "expanded": false
+     }
+    ],
+    "children": [
+     {
+      "id": "solution_designer_85a796277faa41ed951576f4aaf0e643"
+     },
+     {
+      "id": "architecture_reviewer_912b8803df3c43159bacefe1b9e8a351"
+     },
+     {
+      "id": "implementation_engineer_f434025333e345ba9f385cbebb2900c5"
+     },
+     {
+      "id": "code_reviewer_22c4e42cb6984d038d238676968b0bcf"
+     },
+     {
+      "id": "api_e2e_engineer_3d7cfd7faf774b4bb9c0f35c9bac2d7f"
+     },
+     {
+      "id": "delivery_engineer_a31f594873e84033acf1511e112b1d18"
+     },
+     {
+      "id": "solution_designer_3cb266559ffe4cbd955e32cf9e7c1455"
+     },
+     {
+      "id": "architecture_reviewer_c2ce99944707446ea8d61a6289524f9f"
+     },
+     {
+      "id": "implementation_engineer_f3e5187e2b7a40a4a1c10465c993fc0a"
+     },
+     {
+      "id": "code_reviewer_22eae55d017f4f278080c15e6257e8d2"
+     },
+     {
+      "id": "api_e2e_engineer_5f80200cae3f4dc4aa2781737f764fbf"
+     },
+     {
+      "id": "delivery_engineer_0cd2cb830d854dd683cda5fbf57bd57d"
+     },
+     {
+      "id": "solution_designer_5727a9e0d67b41a780b52bc82e339645",
+      "status": "idle",
+      "messageCount": 1
+     },
+     {
+      "id": "architecture_reviewer_c8e41746283a4529aaa3ed0a2665e2a9",
+      "status": "offline",
+      "messageCount": 0
+     },
+     {
+      "id": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+      "status": "idle",
+      "messageCount": 1
+     },
+     {
+      "id": "code_reviewer_1315cb0252154f9ba523b57bd1d6e39b",
+      "status": "offline",
+      "messageCount": 0
+     },
+     {
+      "id": "api_e2e_engineer_5fdfdd77561b4673861571d7490cb3fb",
+      "status": "offline",
+      "messageCount": 0
+     },
+     {
+      "id": "delivery_engineer_bd7f1b7a3c094b758807691a7889b8bc",
+      "status": "offline",
+      "messageCount": 0
+     },
+     {
+      "id": "solution_designer_7970afeab5ba4df2a9c2f48544951237"
+     },
+     {
+      "id": "architecture_reviewer_3c4fb6b6c5ba4ecf85e4bc8305d35738"
+     },
+     {
+      "id": "implementation_engineer_f7218dbd0ec3432eb2773084dccfe58e"
+     },
+     {
+      "id": "code_reviewer_15ebddec377148ad9a505917745a6fcc"
+     },
+     {
+      "id": "api_e2e_engineer_6aee12580f4043029d81e152b531a8d5"
+     },
+     {
+      "id": "delivery_engineer_63c718f06e234e65ba83848f56937355"
+     },
+     {
+      "id": "solution_designer_ba5273a0f5f44ff8b3e98aee96a573e9"
+     },
+     {
+      "id": "architecture_reviewer_4e361d7de99241288adfc37fe75fc1ef"
+     },
+     {
+      "id": "implementation_engineer_34d5cbfeb64a4693bf39aba4971d6c55"
+     },
+     {
+      "id": "code_reviewer_3a2ddf1546e04985b33bfb8e40708384"
+     },
+     {
+      "id": "api_e2e_engineer_6b63ebd2d467404eae641346482bf3a2"
+     },
+     {
+      "id": "delivery_engineer_95552aaeb59b4757b668fab0a91686f3"
+     },
+     {
+      "id": "solution_designer_e07fc3e0eef3449abd1a9923437a1c05"
+     },
+     {
+      "id": "architecture_reviewer_7b6e66d6760d4df1825ce1152b9bc44e"
+     },
+     {
+      "id": "implementation_engineer_10cd34c85c394c23ae5efaa5534db188"
+     },
+     {
+      "id": "code_reviewer_5d18831e1fbb4badba596b9a9faac8a2"
+     },
+     {
+      "id": "api_e2e_engineer_78d271d7e92f42b5950c4963f7597a68"
+     },
+     {
+      "id": "delivery_engineer_91c633906399422ab9c488b044fa1e8c"
+     },
+     {
+      "id": "solution_designer_c995afa6a62b4a5aa3658b6cff4d5ec4"
+     },
+     {
+      "id": "architecture_reviewer_f509bbfcc152472a83ac9091c4e241fe"
+     },
+     {
+      "id": "implementation_engineer_831bc03c5c51410c94f370fde32635b1"
+     },
+     {
+      "id": "code_reviewer_6a00314f72014f81817c10e147d4179e"
+     },
+     {
+      "id": "api_e2e_engineer_077acf1f33444144b42e67b954f2105b"
+     },
+     {
+      "id": "delivery_engineer_4689f87bf9dd4e199671af537d4b3b1d"
+     }
+    ],
+    "rows": 7
+   }
+  },
+  "B-003": {
+   "result": "Pass",
+   "description": "Host reselection preserves manual choices; second same-address host isolated; fresh page restart resets",
+   "details": {
+    "selected": null,
+    "child": null,
+    "error": null,
+    "phase": "live",
+    "teams": [
+     {
+      "id": "software_engineering_team_probe_2daa707825a94207b6a9c6a4b65695bb",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_97f50e34d12b43aab2e4e0ab72278bd7",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_56e39f4776f6440f9cc4ec1d9ad28614",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_d95188e7e1354563b5630882049b0b18",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_9bb9f3111a8646ea883b9a52bb24a404",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_882f6ba35a8141ea9f4c65dede5626f4",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_285b1199e9d94cb480fea2d435c80db5",
+      "expanded": false
+     }
+    ],
+    "children": [
+     {
+      "id": "solution_designer_85a796277faa41ed951576f4aaf0e643"
+     },
+     {
+      "id": "architecture_reviewer_912b8803df3c43159bacefe1b9e8a351"
+     },
+     {
+      "id": "implementation_engineer_f434025333e345ba9f385cbebb2900c5"
+     },
+     {
+      "id": "code_reviewer_22c4e42cb6984d038d238676968b0bcf"
+     },
+     {
+      "id": "api_e2e_engineer_3d7cfd7faf774b4bb9c0f35c9bac2d7f"
+     },
+     {
+      "id": "delivery_engineer_a31f594873e84033acf1511e112b1d18"
+     },
+     {
+      "id": "solution_designer_3cb266559ffe4cbd955e32cf9e7c1455"
+     },
+     {
+      "id": "architecture_reviewer_c2ce99944707446ea8d61a6289524f9f"
+     },
+     {
+      "id": "implementation_engineer_f3e5187e2b7a40a4a1c10465c993fc0a"
+     },
+     {
+      "id": "code_reviewer_22eae55d017f4f278080c15e6257e8d2"
+     },
+     {
+      "id": "api_e2e_engineer_5f80200cae3f4dc4aa2781737f764fbf"
+     },
+     {
+      "id": "delivery_engineer_0cd2cb830d854dd683cda5fbf57bd57d"
+     },
+     {
+      "id": "solution_designer_5727a9e0d67b41a780b52bc82e339645"
+     },
+     {
+      "id": "architecture_reviewer_c8e41746283a4529aaa3ed0a2665e2a9"
+     },
+     {
+      "id": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9"
+     },
+     {
+      "id": "code_reviewer_1315cb0252154f9ba523b57bd1d6e39b"
+     },
+     {
+      "id": "api_e2e_engineer_5fdfdd77561b4673861571d7490cb3fb"
+     },
+     {
+      "id": "delivery_engineer_bd7f1b7a3c094b758807691a7889b8bc"
+     },
+     {
+      "id": "solution_designer_7970afeab5ba4df2a9c2f48544951237"
+     },
+     {
+      "id": "architecture_reviewer_3c4fb6b6c5ba4ecf85e4bc8305d35738"
+     },
+     {
+      "id": "implementation_engineer_f7218dbd0ec3432eb2773084dccfe58e"
+     },
+     {
+      "id": "code_reviewer_15ebddec377148ad9a505917745a6fcc"
+     },
+     {
+      "id": "api_e2e_engineer_6aee12580f4043029d81e152b531a8d5"
+     },
+     {
+      "id": "delivery_engineer_63c718f06e234e65ba83848f56937355"
+     },
+     {
+      "id": "solution_designer_ba5273a0f5f44ff8b3e98aee96a573e9"
+     },
+     {
+      "id": "architecture_reviewer_4e361d7de99241288adfc37fe75fc1ef"
+     },
+     {
+      "id": "implementation_engineer_34d5cbfeb64a4693bf39aba4971d6c55"
+     },
+     {
+      "id": "code_reviewer_3a2ddf1546e04985b33bfb8e40708384"
+     },
+     {
+      "id": "api_e2e_engineer_6b63ebd2d467404eae641346482bf3a2"
+     },
+     {
+      "id": "delivery_engineer_95552aaeb59b4757b668fab0a91686f3"
+     },
+     {
+      "id": "solution_designer_e07fc3e0eef3449abd1a9923437a1c05"
+     },
+     {
+      "id": "architecture_reviewer_7b6e66d6760d4df1825ce1152b9bc44e"
+     },
+     {
+      "id": "implementation_engineer_10cd34c85c394c23ae5efaa5534db188"
+     },
+     {
+      "id": "code_reviewer_5d18831e1fbb4badba596b9a9faac8a2"
+     },
+     {
+      "id": "api_e2e_engineer_78d271d7e92f42b5950c4963f7597a68"
+     },
+     {
+      "id": "delivery_engineer_91c633906399422ab9c488b044fa1e8c"
+     },
+     {
+      "id": "solution_designer_c995afa6a62b4a5aa3658b6cff4d5ec4"
+     },
+     {
+      "id": "architecture_reviewer_f509bbfcc152472a83ac9091c4e241fe"
+     },
+     {
+      "id": "implementation_engineer_831bc03c5c51410c94f370fde32635b1"
+     },
+     {
+      "id": "code_reviewer_6a00314f72014f81817c10e147d4179e"
+     },
+     {
+      "id": "api_e2e_engineer_077acf1f33444144b42e67b954f2105b"
+     },
+     {
+      "id": "delivery_engineer_4689f87bf9dd4e199671af537d4b3b1d"
+     }
+    ],
+    "rows": 7
+   }
+  },
+  "B-004": {
+   "result": "Pass",
+   "description": "Actual Project Task-root click reveals only requested Team and selects its coordinator",
+   "details": {
+    "selected": "project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+    "child": "solution_designer_5727a9e0d67b41a780b52bc82e339645",
+    "target": "solution_designer_5727a9e0d67b41a780b52bc82e339645",
+    "conversationId": "solution_designer_5727a9e0d67b41a780b52bc82e339645",
+    "messageCount": 1,
+    "error": null,
+    "phase": "live",
+    "teams": [
+     {
+      "id": "software_engineering_team_probe_2daa707825a94207b6a9c6a4b65695bb",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_97f50e34d12b43aab2e4e0ab72278bd7",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_56e39f4776f6440f9cc4ec1d9ad28614",
+      "expanded": true
+     },
+     {
+      "id": "software_engineering_team_probe_d95188e7e1354563b5630882049b0b18",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_9bb9f3111a8646ea883b9a52bb24a404",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_882f6ba35a8141ea9f4c65dede5626f4",
+      "expanded": false
+     },
+     {
+      "id": "software_engineering_team_probe_285b1199e9d94cb480fea2d435c80db5",
+      "expanded": false
+     }
+    ],
+    "children": [
+     {
+      "id": "solution_designer_85a796277faa41ed951576f4aaf0e643"
+     },
+     {
+      "id": "architecture_reviewer_912b8803df3c43159bacefe1b9e8a351"
+     },
+     {
+      "id": "implementation_engineer_f434025333e345ba9f385cbebb2900c5"
+     },
+     {
+      "id": "code_reviewer_22c4e42cb6984d038d238676968b0bcf"
+     },
+     {
+      "id": "api_e2e_engineer_3d7cfd7faf774b4bb9c0f35c9bac2d7f"
+     },
+     {
+      "id": "delivery_engineer_a31f594873e84033acf1511e112b1d18"
+     },
+     {
+      "id": "solution_designer_3cb266559ffe4cbd955e32cf9e7c1455"
+     },
+     {
+      "id": "architecture_reviewer_c2ce99944707446ea8d61a6289524f9f"
+     },
+     {
+      "id": "implementation_engineer_f3e5187e2b7a40a4a1c10465c993fc0a"
+     },
+     {
+      "id": "code_reviewer_22eae55d017f4f278080c15e6257e8d2"
+     },
+     {
+      "id": "api_e2e_engineer_5f80200cae3f4dc4aa2781737f764fbf"
+     },
+     {
+      "id": "delivery_engineer_0cd2cb830d854dd683cda5fbf57bd57d"
+     },
+     {
+      "id": "solution_designer_5727a9e0d67b41a780b52bc82e339645",
+      "status": "idle",
+      "messageCount": 1
+     },
+     {
+      "id": "architecture_reviewer_c8e41746283a4529aaa3ed0a2665e2a9",
+      "status": "offline",
+      "messageCount": 0
+     },
+     {
+      "id": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+      "status": "idle",
+      "messageCount": 0
+     },
+     {
+      "id": "code_reviewer_1315cb0252154f9ba523b57bd1d6e39b",
+      "status": "offline",
+      "messageCount": 0
+     },
+     {
+      "id": "api_e2e_engineer_5fdfdd77561b4673861571d7490cb3fb",
+      "status": "offline",
+      "messageCount": 0
+     },
+     {
+      "id": "delivery_engineer_bd7f1b7a3c094b758807691a7889b8bc",
+      "status": "offline",
+      "messageCount": 0
+     },
+     {
+      "id": "solution_designer_7970afeab5ba4df2a9c2f48544951237"
+     },
+     {
+      "id": "architecture_reviewer_3c4fb6b6c5ba4ecf85e4bc8305d35738"
+     },
+     {
+      "id": "implementation_engineer_f7218dbd0ec3432eb2773084dccfe58e"
+     },
+     {
+      "id": "code_reviewer_15ebddec377148ad9a505917745a6fcc"
+     },
+     {
+      "id": "api_e2e_engineer_6aee12580f4043029d81e152b531a8d5"
+     },
+     {
+      "id": "delivery_engineer_63c718f06e234e65ba83848f56937355"
+     },
+     {
+      "id": "solution_designer_ba5273a0f5f44ff8b3e98aee96a573e9"
+     },
+     {
+      "id": "architecture_reviewer_4e361d7de99241288adfc37fe75fc1ef"
+     },
+     {
+      "id": "implementation_engineer_34d5cbfeb64a4693bf39aba4971d6c55"
+     },
+     {
+      "id": "code_reviewer_3a2ddf1546e04985b33bfb8e40708384"
+     },
+     {
+      "id": "api_e2e_engineer_6b63ebd2d467404eae641346482bf3a2"
+     },
+     {
+      "id": "delivery_engineer_95552aaeb59b4757b668fab0a91686f3"
+     },
+     {
+      "id": "solution_designer_e07fc3e0eef3449abd1a9923437a1c05"
+     },
+     {
+      "id": "architecture_reviewer_7b6e66d6760d4df1825ce1152b9bc44e"
+     },
+     {
+      "id": "implementation_engineer_10cd34c85c394c23ae5efaa5534db188"
+     },
+     {
+      "id": "code_reviewer_5d18831e1fbb4badba596b9a9faac8a2"
+     },
+     {
+      "id": "api_e2e_engineer_78d271d7e92f42b5950c4963f7597a68"
+     },
+     {
+      "id": "delivery_engineer_91c633906399422ab9c488b044fa1e8c"
+     },
+     {
+      "id": "solution_designer_c995afa6a62b4a5aa3658b6cff4d5ec4"
+     },
+     {
+      "id": "architecture_reviewer_f509bbfcc152472a83ac9091c4e241fe"
+     },
+     {
+      "id": "implementation_engineer_831bc03c5c51410c94f370fde32635b1"
+     },
+     {
+      "id": "code_reviewer_6a00314f72014f81817c10e147d4179e"
+     },
+     {
+      "id": "api_e2e_engineer_077acf1f33444144b42e67b954f2105b"
+     },
+     {
+      "id": "delivery_engineer_4689f87bf9dd4e199671af537d4b3b1d"
+     }
+    ],
+    "rows": 13
+   }
+  },
+  "B-006": {
+   "result": "Pass",
+   "description": "Disclosure writes no persistent data or stop/cancel commands; Tasks/conversations unchanged",
+   "details": {
+    "mutations": 0,
+    "streamCommands": 0,
+    "tasks": [
+     {
+      "id": "project_task_cab4be10-535e-4b16-9756-fad54f2dffc5",
+      "status": "TODO"
+     },
+     {
+      "id": "project_task_33cac912-0708-4e1e-a0e0-b7e98a6c82f7",
+      "status": "TODO"
+     },
+     {
+      "id": "project_task_5f4eb703-6f9f-466c-ab58-82ae3906d7de",
+      "status": "TODO"
+     },
+     {
+      "id": "project_task_00cebf19-7379-4af0-8404-12c39b2294b9",
+      "status": "TODO"
+     },
+     {
+      "id": "project_task_4076f4f2-c9e0-40db-90d7-74084b2a8b43",
+      "status": "TODO"
+     },
+     {
+      "id": "project_task_049293e5-758d-4e27-b8ee-da7049c1b5a9",
+      "status": "TODO"
+     },
+     {
+      "id": "project_task_6e0e734e-fd5f-4fe1-972c-fd3d68d55c05",
+      "status": "TODO"
+     },
+     {
+      "id": "project_task_c7b3fce5-5f30-4867-a25c-7a6e03945247",
+      "status": "TODO"
+     }
+    ],
+    "conversationEntries": 18
+   }
+  },
+  "B-005": {
+   "result": "Pass",
+   "description": "Real live Task checkpoint, a late delegated Team, reconnect and closure preserve choices/status/conversation",
+   "details": {
+    "beforeReconnect": {
+     "selected": "project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+     "child": null,
+     "target": "project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+     "conversationId": "project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+     "messageCount": 23,
+     "error": null,
+     "phase": "live",
+     "teams": [
+      {
+       "id": "software_engineering_team_probe_2daa707825a94207b6a9c6a4b65695bb",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_97f50e34d12b43aab2e4e0ab72278bd7",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_56e39f4776f6440f9cc4ec1d9ad28614",
+       "expanded": true
+      },
+      {
+       "id": "software_engineering_team_probe_d95188e7e1354563b5630882049b0b18",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_9bb9f3111a8646ea883b9a52bb24a404",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_882f6ba35a8141ea9f4c65dede5626f4",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_285b1199e9d94cb480fea2d435c80db5",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_2a6b8e72cf04497bb0ee6377880235a3",
+       "expanded": false
+      },
+      {
+       "id": "late_engineering_team_probe_ced5ef78e20b45f59b7ce0fe5244dad6",
+       "expanded": false
+      }
+     ],
+     "children": [
+      {
+       "id": "solution_designer_85a796277faa41ed951576f4aaf0e643"
+      },
+      {
+       "id": "architecture_reviewer_912b8803df3c43159bacefe1b9e8a351"
+      },
+      {
+       "id": "implementation_engineer_f434025333e345ba9f385cbebb2900c5"
+      },
+      {
+       "id": "code_reviewer_22c4e42cb6984d038d238676968b0bcf"
+      },
+      {
+       "id": "api_e2e_engineer_3d7cfd7faf774b4bb9c0f35c9bac2d7f"
+      },
+      {
+       "id": "delivery_engineer_a31f594873e84033acf1511e112b1d18"
+      },
+      {
+       "id": "solution_designer_3cb266559ffe4cbd955e32cf9e7c1455"
+      },
+      {
+       "id": "architecture_reviewer_c2ce99944707446ea8d61a6289524f9f"
+      },
+      {
+       "id": "implementation_engineer_f3e5187e2b7a40a4a1c10465c993fc0a"
+      },
+      {
+       "id": "code_reviewer_22eae55d017f4f278080c15e6257e8d2"
+      },
+      {
+       "id": "api_e2e_engineer_5f80200cae3f4dc4aa2781737f764fbf"
+      },
+      {
+       "id": "delivery_engineer_0cd2cb830d854dd683cda5fbf57bd57d"
+      },
+      {
+       "id": "solution_designer_5727a9e0d67b41a780b52bc82e339645",
+       "status": "idle",
+       "messageCount": 1
+      },
+      {
+       "id": "architecture_reviewer_c8e41746283a4529aaa3ed0a2665e2a9",
+       "status": "offline",
+       "messageCount": 0
+      },
+      {
+       "id": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+       "status": "idle",
+       "messageCount": 1
+      },
+      {
+       "id": "code_reviewer_1315cb0252154f9ba523b57bd1d6e39b",
+       "status": "offline",
+       "messageCount": 0
+      },
+      {
+       "id": "api_e2e_engineer_5fdfdd77561b4673861571d7490cb3fb",
+       "status": "offline",
+       "messageCount": 0
+      },
+      {
+       "id": "delivery_engineer_bd7f1b7a3c094b758807691a7889b8bc",
+       "status": "offline",
+       "messageCount": 0
+      },
+      {
+       "id": "solution_designer_7970afeab5ba4df2a9c2f48544951237"
+      },
+      {
+       "id": "architecture_reviewer_3c4fb6b6c5ba4ecf85e4bc8305d35738"
+      },
+      {
+       "id": "implementation_engineer_f7218dbd0ec3432eb2773084dccfe58e"
+      },
+      {
+       "id": "code_reviewer_15ebddec377148ad9a505917745a6fcc"
+      },
+      {
+       "id": "api_e2e_engineer_6aee12580f4043029d81e152b531a8d5"
+      },
+      {
+       "id": "delivery_engineer_63c718f06e234e65ba83848f56937355"
+      },
+      {
+       "id": "solution_designer_ba5273a0f5f44ff8b3e98aee96a573e9"
+      },
+      {
+       "id": "architecture_reviewer_4e361d7de99241288adfc37fe75fc1ef"
+      },
+      {
+       "id": "implementation_engineer_34d5cbfeb64a4693bf39aba4971d6c55"
+      },
+      {
+       "id": "code_reviewer_3a2ddf1546e04985b33bfb8e40708384"
+      },
+      {
+       "id": "api_e2e_engineer_6b63ebd2d467404eae641346482bf3a2"
+      },
+      {
+       "id": "delivery_engineer_95552aaeb59b4757b668fab0a91686f3"
+      },
+      {
+       "id": "solution_designer_e07fc3e0eef3449abd1a9923437a1c05"
+      },
+      {
+       "id": "architecture_reviewer_7b6e66d6760d4df1825ce1152b9bc44e"
+      },
+      {
+       "id": "implementation_engineer_10cd34c85c394c23ae5efaa5534db188"
+      },
+      {
+       "id": "code_reviewer_5d18831e1fbb4badba596b9a9faac8a2"
+      },
+      {
+       "id": "api_e2e_engineer_78d271d7e92f42b5950c4963f7597a68"
+      },
+      {
+       "id": "delivery_engineer_91c633906399422ab9c488b044fa1e8c"
+      },
+      {
+       "id": "solution_designer_c995afa6a62b4a5aa3658b6cff4d5ec4"
+      },
+      {
+       "id": "architecture_reviewer_f509bbfcc152472a83ac9091c4e241fe"
+      },
+      {
+       "id": "implementation_engineer_831bc03c5c51410c94f370fde32635b1"
+      },
+      {
+       "id": "code_reviewer_6a00314f72014f81817c10e147d4179e"
+      },
+      {
+       "id": "api_e2e_engineer_077acf1f33444144b42e67b954f2105b"
+      },
+      {
+       "id": "delivery_engineer_4689f87bf9dd4e199671af537d4b3b1d"
+      },
+      {
+       "id": "solution_designer_8d5aaa0986dc439996342b32749f2ede"
+      },
+      {
+       "id": "architecture_reviewer_c6e364828b0a4cf0a8450d3df5aab18a"
+      },
+      {
+       "id": "implementation_engineer_74614b5eb3ad43a9850afd8d5446d8c3"
+      },
+      {
+       "id": "code_reviewer_317ac1987d23400eac44cf5009bfe677"
+      },
+      {
+       "id": "api_e2e_engineer_199981de8713486da3a16c8d3c081c73"
+      },
+      {
+       "id": "delivery_engineer_2e0f3712d058479a973b45c5ec726f80"
+      },
+      {
+       "id": "solution_designer_995dfd433170492d9569285b9eb1b54b"
+      },
+      {
+       "id": "architecture_reviewer_188e1d74812140959220075b6e38b0da"
+      },
+      {
+       "id": "implementation_engineer_9f686a53391448c2b87283a8cf26885f"
+      },
+      {
+       "id": "code_reviewer_a3f178d081fc4e6a8456b2d67009c5c0"
+      },
+      {
+       "id": "api_e2e_engineer_0d665529c23a40799c2a26251b328e43"
+      },
+      {
+       "id": "delivery_engineer_bb991ab3ca5a4759ad1491214e3e982a"
+      }
+     ],
+     "rows": 15
+    },
+    "liveMember": {
+     "selected": "project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+     "child": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+     "target": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+     "conversationId": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+     "messageCount": 2,
+     "error": null,
+     "phase": "live",
+     "teams": [
+      {
+       "id": "software_engineering_team_probe_2daa707825a94207b6a9c6a4b65695bb",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_97f50e34d12b43aab2e4e0ab72278bd7",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_56e39f4776f6440f9cc4ec1d9ad28614",
+       "expanded": true
+      },
+      {
+       "id": "software_engineering_team_probe_d95188e7e1354563b5630882049b0b18",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_9bb9f3111a8646ea883b9a52bb24a404",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_882f6ba35a8141ea9f4c65dede5626f4",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_285b1199e9d94cb480fea2d435c80db5",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_2a6b8e72cf04497bb0ee6377880235a3",
+       "expanded": false
+      },
+      {
+       "id": "late_engineering_team_probe_ced5ef78e20b45f59b7ce0fe5244dad6",
+       "expanded": false
+      }
+     ],
+     "children": [
+      {
+       "id": "solution_designer_85a796277faa41ed951576f4aaf0e643"
+      },
+      {
+       "id": "architecture_reviewer_912b8803df3c43159bacefe1b9e8a351"
+      },
+      {
+       "id": "implementation_engineer_f434025333e345ba9f385cbebb2900c5"
+      },
+      {
+       "id": "code_reviewer_22c4e42cb6984d038d238676968b0bcf"
+      },
+      {
+       "id": "api_e2e_engineer_3d7cfd7faf774b4bb9c0f35c9bac2d7f"
+      },
+      {
+       "id": "delivery_engineer_a31f594873e84033acf1511e112b1d18"
+      },
+      {
+       "id": "solution_designer_3cb266559ffe4cbd955e32cf9e7c1455"
+      },
+      {
+       "id": "architecture_reviewer_c2ce99944707446ea8d61a6289524f9f"
+      },
+      {
+       "id": "implementation_engineer_f3e5187e2b7a40a4a1c10465c993fc0a"
+      },
+      {
+       "id": "code_reviewer_22eae55d017f4f278080c15e6257e8d2"
+      },
+      {
+       "id": "api_e2e_engineer_5f80200cae3f4dc4aa2781737f764fbf"
+      },
+      {
+       "id": "delivery_engineer_0cd2cb830d854dd683cda5fbf57bd57d"
+      },
+      {
+       "id": "solution_designer_5727a9e0d67b41a780b52bc82e339645",
+       "status": "idle",
+       "messageCount": 1
+      },
+      {
+       "id": "architecture_reviewer_c8e41746283a4529aaa3ed0a2665e2a9",
+       "status": "offline",
+       "messageCount": 0
+      },
+      {
+       "id": "implementation_engineer_53afa98d740e464e9397d0c9d25ee2d9",
+       "status": "idle",
+       "messageCount": 2
+      },
+      {
+       "id": "code_reviewer_1315cb0252154f9ba523b57bd1d6e39b",
+       "status": "offline",
+       "messageCount": 0
+      },
+      {
+       "id": "api_e2e_engineer_5fdfdd77561b4673861571d7490cb3fb",
+       "status": "offline",
+       "messageCount": 0
+      },
+      {
+       "id": "delivery_engineer_bd7f1b7a3c094b758807691a7889b8bc",
+       "status": "offline",
+       "messageCount": 0
+      },
+      {
+       "id": "solution_designer_7970afeab5ba4df2a9c2f48544951237"
+      },
+      {
+       "id": "architecture_reviewer_3c4fb6b6c5ba4ecf85e4bc8305d35738"
+      },
+      {
+       "id": "implementation_engineer_f7218dbd0ec3432eb2773084dccfe58e"
+      },
+      {
+       "id": "code_reviewer_15ebddec377148ad9a505917745a6fcc"
+      },
+      {
+       "id": "api_e2e_engineer_6aee12580f4043029d81e152b531a8d5"
+      },
+      {
+       "id": "delivery_engineer_63c718f06e234e65ba83848f56937355"
+      },
+      {
+       "id": "solution_designer_ba5273a0f5f44ff8b3e98aee96a573e9"
+      },
+      {
+       "id": "architecture_reviewer_4e361d7de99241288adfc37fe75fc1ef"
+      },
+      {
+       "id": "implementation_engineer_34d5cbfeb64a4693bf39aba4971d6c55"
+      },
+      {
+       "id": "code_reviewer_3a2ddf1546e04985b33bfb8e40708384"
+      },
+      {
+       "id": "api_e2e_engineer_6b63ebd2d467404eae641346482bf3a2"
+      },
+      {
+       "id": "delivery_engineer_95552aaeb59b4757b668fab0a91686f3"
+      },
+      {
+       "id": "solution_designer_e07fc3e0eef3449abd1a9923437a1c05"
+      },
+      {
+       "id": "architecture_reviewer_7b6e66d6760d4df1825ce1152b9bc44e"
+      },
+      {
+       "id": "implementation_engineer_10cd34c85c394c23ae5efaa5534db188"
+      },
+      {
+       "id": "code_reviewer_5d18831e1fbb4badba596b9a9faac8a2"
+      },
+      {
+       "id": "api_e2e_engineer_78d271d7e92f42b5950c4963f7597a68"
+      },
+      {
+       "id": "delivery_engineer_91c633906399422ab9c488b044fa1e8c"
+      },
+      {
+       "id": "solution_designer_c995afa6a62b4a5aa3658b6cff4d5ec4"
+      },
+      {
+       "id": "architecture_reviewer_f509bbfcc152472a83ac9091c4e241fe"
+      },
+      {
+       "id": "implementation_engineer_831bc03c5c51410c94f370fde32635b1"
+      },
+      {
+       "id": "code_reviewer_6a00314f72014f81817c10e147d4179e"
+      },
+      {
+       "id": "api_e2e_engineer_077acf1f33444144b42e67b954f2105b"
+      },
+      {
+       "id": "delivery_engineer_4689f87bf9dd4e199671af537d4b3b1d"
+      },
+      {
+       "id": "solution_designer_8d5aaa0986dc439996342b32749f2ede"
+      },
+      {
+       "id": "architecture_reviewer_c6e364828b0a4cf0a8450d3df5aab18a"
+      },
+      {
+       "id": "implementation_engineer_74614b5eb3ad43a9850afd8d5446d8c3"
+      },
+      {
+       "id": "code_reviewer_317ac1987d23400eac44cf5009bfe677"
+      },
+      {
+       "id": "api_e2e_engineer_199981de8713486da3a16c8d3c081c73"
+      },
+      {
+       "id": "delivery_engineer_2e0f3712d058479a973b45c5ec726f80"
+      },
+      {
+       "id": "solution_designer_995dfd433170492d9569285b9eb1b54b"
+      },
+      {
+       "id": "architecture_reviewer_188e1d74812140959220075b6e38b0da"
+      },
+      {
+       "id": "implementation_engineer_9f686a53391448c2b87283a8cf26885f"
+      },
+      {
+       "id": "code_reviewer_a3f178d081fc4e6a8456b2d67009c5c0"
+      },
+      {
+       "id": "api_e2e_engineer_0d665529c23a40799c2a26251b328e43"
+      },
+      {
+       "id": "delivery_engineer_bb991ab3ca5a4759ad1491214e3e982a"
+      }
+     ],
+     "rows": 15
+    },
+    "afterClosure": {
+     "selected": "project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+     "child": null,
+     "target": "project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+     "conversationId": "project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+     "messageCount": 28,
+     "error": null,
+     "phase": "live",
+     "teams": [
+      {
+       "id": "software_engineering_team_probe_2daa707825a94207b6a9c6a4b65695bb",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_97f50e34d12b43aab2e4e0ab72278bd7",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_d95188e7e1354563b5630882049b0b18",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_9bb9f3111a8646ea883b9a52bb24a404",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_882f6ba35a8141ea9f4c65dede5626f4",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_285b1199e9d94cb480fea2d435c80db5",
+       "expanded": false
+      },
+      {
+       "id": "software_engineering_team_probe_2a6b8e72cf04497bb0ee6377880235a3",
+       "expanded": false
+      },
+      {
+       "id": "late_engineering_team_probe_ced5ef78e20b45f59b7ce0fe5244dad6",
+       "expanded": false
+      }
+     ],
+     "children": [
+      {
+       "id": "solution_designer_85a796277faa41ed951576f4aaf0e643"
+      },
+      {
+       "id": "architecture_reviewer_912b8803df3c43159bacefe1b9e8a351"
+      },
+      {
+       "id": "implementation_engineer_f434025333e345ba9f385cbebb2900c5"
+      },
+      {
+       "id": "code_reviewer_22c4e42cb6984d038d238676968b0bcf"
+      },
+      {
+       "id": "api_e2e_engineer_3d7cfd7faf774b4bb9c0f35c9bac2d7f"
+      },
+      {
+       "id": "delivery_engineer_a31f594873e84033acf1511e112b1d18"
+      },
+      {
+       "id": "solution_designer_3cb266559ffe4cbd955e32cf9e7c1455"
+      },
+      {
+       "id": "architecture_reviewer_c2ce99944707446ea8d61a6289524f9f"
+      },
+      {
+       "id": "implementation_engineer_f3e5187e2b7a40a4a1c10465c993fc0a"
+      },
+      {
+       "id": "code_reviewer_22eae55d017f4f278080c15e6257e8d2"
+      },
+      {
+       "id": "api_e2e_engineer_5f80200cae3f4dc4aa2781737f764fbf"
+      },
+      {
+       "id": "delivery_engineer_0cd2cb830d854dd683cda5fbf57bd57d"
+      },
+      {
+       "id": "solution_designer_7970afeab5ba4df2a9c2f48544951237"
+      },
+      {
+       "id": "architecture_reviewer_3c4fb6b6c5ba4ecf85e4bc8305d35738"
+      },
+      {
+       "id": "implementation_engineer_f7218dbd0ec3432eb2773084dccfe58e"
+      },
+      {
+       "id": "code_reviewer_15ebddec377148ad9a505917745a6fcc"
+      },
+      {
+       "id": "api_e2e_engineer_6aee12580f4043029d81e152b531a8d5"
+      },
+      {
+       "id": "delivery_engineer_63c718f06e234e65ba83848f56937355"
+      },
+      {
+       "id": "solution_designer_ba5273a0f5f44ff8b3e98aee96a573e9"
+      },
+      {
+       "id": "architecture_reviewer_4e361d7de99241288adfc37fe75fc1ef"
+      },
+      {
+       "id": "implementation_engineer_34d5cbfeb64a4693bf39aba4971d6c55"
+      },
+      {
+       "id": "code_reviewer_3a2ddf1546e04985b33bfb8e40708384"
+      },
+      {
+       "id": "api_e2e_engineer_6b63ebd2d467404eae641346482bf3a2"
+      },
+      {
+       "id": "delivery_engineer_95552aaeb59b4757b668fab0a91686f3"
+      },
+      {
+       "id": "solution_designer_e07fc3e0eef3449abd1a9923437a1c05"
+      },
+      {
+       "id": "architecture_reviewer_7b6e66d6760d4df1825ce1152b9bc44e"
+      },
+      {
+       "id": "implementation_engineer_10cd34c85c394c23ae5efaa5534db188"
+      },
+      {
+       "id": "code_reviewer_5d18831e1fbb4badba596b9a9faac8a2"
+      },
+      {
+       "id": "api_e2e_engineer_78d271d7e92f42b5950c4963f7597a68"
+      },
+      {
+       "id": "delivery_engineer_91c633906399422ab9c488b044fa1e8c"
+      },
+      {
+       "id": "solution_designer_c995afa6a62b4a5aa3658b6cff4d5ec4"
+      },
+      {
+       "id": "architecture_reviewer_f509bbfcc152472a83ac9091c4e241fe"
+      },
+      {
+       "id": "implementation_engineer_831bc03c5c51410c94f370fde32635b1"
+      },
+      {
+       "id": "code_reviewer_6a00314f72014f81817c10e147d4179e"
+      },
+      {
+       "id": "api_e2e_engineer_077acf1f33444144b42e67b954f2105b"
+      },
+      {
+       "id": "delivery_engineer_4689f87bf9dd4e199671af537d4b3b1d"
+      },
+      {
+       "id": "solution_designer_8d5aaa0986dc439996342b32749f2ede"
+      },
+      {
+       "id": "architecture_reviewer_c6e364828b0a4cf0a8450d3df5aab18a"
+      },
+      {
+       "id": "implementation_engineer_74614b5eb3ad43a9850afd8d5446d8c3"
+      },
+      {
+       "id": "code_reviewer_317ac1987d23400eac44cf5009bfe677"
+      },
+      {
+       "id": "api_e2e_engineer_199981de8713486da3a16c8d3c081c73"
+      },
+      {
+       "id": "delivery_engineer_2e0f3712d058479a973b45c5ec726f80"
+      },
+      {
+       "id": "solution_designer_995dfd433170492d9569285b9eb1b54b"
+      },
+      {
+       "id": "architecture_reviewer_188e1d74812140959220075b6e38b0da"
+      },
+      {
+       "id": "implementation_engineer_9f686a53391448c2b87283a8cf26885f"
+      },
+      {
+       "id": "code_reviewer_a3f178d081fc4e6a8456b2d67009c5c0"
+      },
+      {
+       "id": "api_e2e_engineer_0d665529c23a40799c2a26251b328e43"
+      },
+      {
+       "id": "delivery_engineer_bb991ab3ca5a4759ad1491214e3e982a"
+      }
+     ],
+     "rows": 8
+    },
+    "events": [
+     {
+      "url": "ws://127.0.0.1:62513/ws/agent-collaboration/project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+      "type": "ROOT_EXECUTION_EVENT",
+      "kind": "run_tree_changed"
+     },
+     {
+      "url": "ws://127.0.0.1:62513/ws/agent-collaboration/project_task_manager_probe_dd4a66ff13034826b55017bcb758bc12",
+      "type": "ROOT_EXECUTION_EVENT",
+      "kind": "run_tree_changed"
+     }
+    ]
+   }
+  }
+ },
+ "cleanup": {
+  "browserClosed": true,
+  "frontend": {
+   "pid": 83118,
+   "status": "terminated",
+   "exit": "SIGTERM"
+  },
+  "backend": {
+   "pid": 82766,
+   "status": "terminated",
+   "exit": 0
+  },
+  "dataRootRemoved": true,
+  "backendPortClosed": true,
+  "frontendPortClosed": true
+ },
+ "failures": [],
+ "result": "Pass"
+}

@@ -12,7 +12,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -27,7 +27,7 @@ const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle
 describe("Integrations GraphQL (built server)", () => {
   const suffix = `${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, `integrations-graphql-${suffix}`);
-  const database = resolveTestDatabaseLocation(`file:./db/integrations-graphql-${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const folders = path.join(testRuntimeRoot, `integrations-graphql-folders-${suffix}`);
   const integrationFolder = path.join(folders, "my-integrations");
   const plainFolder = path.join(folders, "plain-skills");
@@ -55,12 +55,12 @@ describe("Integrations GraphQL (built server)", () => {
     fs.writeFileSync(path.join(integrationFolder, "notes", "SKILL.md"), "---\nname: plain-notes-337\ndescription: Notes.\n---\n\nBody.\n");
     fs.mkdirSync(path.join(plainFolder, "only"), { recursive: true });
     fs.writeFileSync(path.join(plainFolder, "only", "SKILL.md"), "---\nname: only-a-skill-337\ndescription: Only.\n---\n\nBody.\n");
-    server = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl });
+    server = await startBuiltTestServer({ runtimeRoot});
   }, 180_000);
 
   afterAll(async () => {
     if (server?.child.exitCode === null) await server.stop();
-    await removeOwnedTestRuntime(runtimeRoot, database);
+    await removeOwnedTestRuntime(runtimeRoot);
     fs.rmSync(folders, { recursive: true, force: true });
   }, 60_000);
 

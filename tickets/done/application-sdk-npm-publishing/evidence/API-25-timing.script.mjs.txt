@@ -1,0 +1,15 @@
+import { register } from 'node:module';
+register('./timing-hooks.mjs', import.meta.url);
+// ---- timing-hooks.mjs
+// Probe only: report when the project watcher is asked for and when it is up (no delay added).
+const M = '/dist/development/application-project-watch.js';
+export async function resolve(s, c, next) { const r = await next(s, c); return r.url.endsWith(M) ? { ...r, url: `${r.url}?timed`, shortCircuit: true } : r; }
+export async function load(url, c, next) {
+  if (!url.endsWith(`${M}?timed`)) return next(url, c);
+  const o = JSON.stringify(url.replace('?timed', '?unwrapped'));
+  return { format: 'module', shortCircuit: true, source: `
+    import { watchApplicationProject as start } from ${o};
+    export * from ${o};
+    export const watchApplicationProject = async (input) => { const w = await start(input); process.stdout.write('[probe] watcher up\\n'); return w; };
+  ` };
+}

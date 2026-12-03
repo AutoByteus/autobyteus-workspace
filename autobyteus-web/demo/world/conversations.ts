@@ -1,10 +1,11 @@
 /**
- * Each agent's conversation and Activity in the demo (autobyteus-279), as the node's run projection carries them: built
- * once from the content when first read, then kept by the world, so a send in the demo appends to it.
+ * Each agent's stored conversation in the demo (autobyteus-279): built once from the content when first read, then kept
+ * by the world, so a send in the demo appends to it. Its stream's snapshot gives it as history frames (autobyteus-688 C-1),
+ * and the view folds its Activity from their tool calls.
  */
-import type { RunProjectionConversationEntry } from '~/services/runHydration/runProjectionConversation';
-import { asActivities, demoAgentActivities, demoAgentEntries, demoMemberActivities, demoMemberEntries, type Entry } from './content/agentWork';
-import { showcaseActivities, showcaseEntries } from './content/showcase';
+import { demoAgentEntries, demoMemberEntries, type Entry } from './content/agentWork';
+import { showcaseEntries } from './content/showcase';
+import type { DemoStoredEntry } from './historyFrames';
 import type { DemoAgent, DemoRun, DemoWorld } from './DemoWorld';
 import { delegatedAddressOf } from './runTree';
 
@@ -62,41 +63,20 @@ const sampleEntries = (world: DemoWorld, agent: DemoAgent): Entry[] => {
     ?? demoMemberEntries({ id: agent.key, name: agent.agentName }, null, at);
 };
 
-const initialActivities = (world: DemoWorld, agent: DemoAgent): Entry[] => {
-  if (agent.run.startedInDemo) return [];
-  // A stopped run keeps its Activity, as the node's run history does (REQ-004: Activity on every run).
-  if (agent.run === world.showcaseRun) return showcaseActivities(startOf(agent, 90_000));
-  if (agent.key === 'project-task-manager-1') return asActivities(projectTaskManagerEntries(startOf(agent, 60_000), agent));
-  const at = startOf(agent, 5 * 60_000);
-  const node = { id: agent.key, name: agent.memberName ?? agent.agentName, summary: agent.run.summary };
-  return agent.memberName ? demoMemberActivities(node, at, teamOf(agent)) : demoAgentActivities(node, at) ?? demoMemberActivities(node, at);
-};
-
-/** The ported content's entries as the projection's: each names its kind, or the content is wrong. */
-const asConversation = (entries: Entry[]): RunProjectionConversationEntry[] => entries.map((entry) => {
+/** The ported content's entries as stored rows: each names its kind, or the content is wrong. */
+const asConversation = (entries: Entry[]): DemoStoredEntry[] => entries.map((entry) => {
   if (typeof entry.kind !== 'string') throw new Error(`[demo] a conversation entry has no kind: ${JSON.stringify(entry).slice(0, 120)}`);
-  return entry as Entry & RunProjectionConversationEntry;
+  return entry as Entry & DemoStoredEntry;
 });
 
-const conversations = new WeakMap<DemoAgent, RunProjectionConversationEntry[]>();
-const activities = new WeakMap<DemoAgent, Entry[]>();
+const conversations = new WeakMap<DemoAgent, DemoStoredEntry[]>();
 
 /** The agent's conversation (mutable: the demo's runtime appends each turn). */
-export const conversationOf = (world: DemoWorld, agent: DemoAgent): RunProjectionConversationEntry[] => {
+export const conversationOf = (world: DemoWorld, agent: DemoAgent): DemoStoredEntry[] => {
   let entries = conversations.get(agent);
   if (!entries) {
     entries = asConversation(initialEntries(world, agent));
     conversations.set(agent, entries);
-  }
-  return entries;
-};
-
-/** The agent's Activity entries (mutable, as its conversation). */
-export const activitiesOf = (world: DemoWorld, agent: DemoAgent): Entry[] => {
-  let entries = activities.get(agent);
-  if (!entries) {
-    entries = initialActivities(world, agent);
-    activities.set(agent, entries);
   }
   return entries;
 };

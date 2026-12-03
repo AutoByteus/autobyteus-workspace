@@ -26,7 +26,7 @@ import {
 } from "./application-reentry-service.js";
 
 export type ApplicationPackageCatalogMutation<T> = Readonly<{
-  kind: "import" | "reload" | "remove";
+  kind: "import" | "update" | "reload" | "remove";
   packageId: string;
   applyBeforeStage: () => Promise<T>;
   finalizeAfterCommit?: (value: T) => Promise<void>;

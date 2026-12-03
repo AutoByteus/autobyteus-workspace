@@ -1,0 +1,5 @@
+== raw_traces_active.jsonl
+{"id":"retained","trace_type":"user","content":"Preserved","media":{"images":["/rest/team-runs/attachment_fixture_team_a66d0ff37a124157a1c3d90a85343353/agent-runs/attachment_fixture_worker_3c5b167e86424daeb22f1dc220fd1a7f/context-files/ctx_4a23d16b2585__image.png"]}}
+{"id":"later-current","trace_type":"user","content":"Preserve newer current write"}
+== raw_traces_000001.jsonl
+{"id":"retained","trace_type":"user","content":"Preserved","media":{"images":["/rest/team-runs/attachment_fixture_team_a66d0ff37a124157a1c3d90a85343353/members/%2Fworker/context-files/ctx_4a23d16b2585__image.png"]}}

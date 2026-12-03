@@ -1,14 +1,13 @@
 import { normalizeAcceptedInputIdentity } from "@autobyteus/agent-presentation-contracts";
-import type { AgentRunUserMessageForwardedPayload } from "../../agent-execution/domain/agent-run-command-observer.js";
-import { resolveInterAgentSenderId } from "autobyteus-ts/agent/message/inter-agent-sender.js";
 import type { AgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
 import { AgentRunEventType } from "../../agent-execution/domain/agent-run-event.js";
 import type { ExternalRuntimeMemoryWriter } from "../store/external-runtime-memory-writer.js";
 import type { ToolTraceLifecycleGroup } from "autobyteus-ts/memory/tool-trace-lifecycle-index.js";
+import { partitionRawTraceAttachments } from "autobyteus-ts/memory/models/raw-trace-attachments.js";
+import type { ContextFileType } from "autobyteus-ts/agent/message/context-file-type.js";
 import { ProviderCompactionBoundaryRecorder } from "./provider-compaction-boundary-recorder.js";
 import {
   asString,
-  extractForwardedMessageAttachments,
   extractContentDelta,
   extractTimestamp,
   extractTurnId,
@@ -26,9 +25,6 @@ import {
   TOOL_LIST_UPDATE_NOTICE_SENDER_ID,
   USAGE_LIMIT_NOTICE_SENDER_ID,
 } from "../../agent-execution/domain/system-task-notification-senders.js";
-import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
-import { readPresentAsNotice } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
-import { readPeerOwnerNode } from "autobyteus-ts/agent/message/peer-owner-metadata.js";
 
 /** Producers whose system notices are recorded (other producers keep their history behavior). */
 const RECORDED_SYSTEM_NOTICE_SENDER_IDS: ReadonlySet<string> = new Set([
@@ -79,31 +75,30 @@ export class RuntimeMemoryEventAccumulator {
     });
   }
 
-  recordForwardedUserMessage(payload: AgentRunUserMessageForwardedPayload): void {
-    const turnId = asString(payload.result.turnId);
+  /**
+   * autobyteus-688 C-3: an input's user trace, written from its row event (`USER_MESSAGE`, or `INTER_AGENT_MESSAGE` for an
+   * agent's input), so the stored order is the order the run published. An input that only is a notice, or is presented
+   * as one, publishes no row: it is recorded once, as its notice.
+   */
+  private recordInputRow(event: AgentRunEvent): void {
+    const turnId = asString(event.payload.turn_id);
     if (!turnId) return;
-    // A message that is only a platform notice is recorded once, as the system notice the run
-    // publishes for it, never as a user message.
-    if (readPlatformInputPreface(payload.message.metadata)?.originalContent === null) return;
-    // autobyteus-646 R-10: an input presented as a notice is recorded once, as the notice the run publishes for it.
-    if (readPresentAsNotice(payload.message.metadata)) return;
-    const { media, fileAttachments } = extractForwardedMessageAttachments(payload.message);
+    const agent = event.eventType === AgentRunEventType.INTER_AGENT_MESSAGE;
+    const files = Array.isArray(event.payload.context_file_paths) ? event.payload.context_file_paths as Record<string, unknown>[] : [];
+    const { media, fileAttachments } = partitionRawTraceAttachments(files.flatMap((file) => typeof file.uri === "string"
+      ? [{ uri: file.uri, fileType: file.file_type as ContextFileType, fileName: typeof file.file_name === "string" ? file.file_name : null }] : []));
     this.input.writer.appendRawTrace({
       traceType: "user",
       turnId,
-      content: payload.message.content,
-      sourceEvent: "AgentRun.postUserMessage",
-      // The input's admission time (autobyteus-628 SR-006): before its notice's write, so it never sorts after it.
-      ts: payload.acceptedAt.getTime() / 1000,
+      // An agent's message is stored as the runtime read it (the platform's delivery envelope), which the journal reads.
+      content: String((agent ? event.payload.recorded_content : null) ?? event.payload.content ?? ""),
+      sourceEvent: event.eventType,
       media,
       fileAttachments,
-      senderId: resolveInterAgentSenderId(payload.message.metadata),
+      senderId: agent ? asString(event.payload.sender_agent_id) : null,
       // autobyteus-677 S-5: another node's owner wrote it; the user trace keeps whose message it is.
-      peerOwnerNode: readPeerOwnerNode(payload.message.metadata),
-      ...normalizeAcceptedInputIdentity({
-        messageId: payload.message.metadata?.message_id,
-        dedupeKey: payload.message.metadata?.dedupe_key,
-      }),
+      peerOwnerNode: agent ? null : asString(event.payload.sender_peer_node),
+      ...normalizeAcceptedInputIdentity({ messageId: event.payload.message_id, dedupeKey: event.payload.dedupe_key }),
     });
   }
 
@@ -114,6 +109,10 @@ export class RuntimeMemoryEventAccumulator {
         return;
       case AgentRunEventType.TURN_STARTED:
         this.activeTurnId = extractTurnId(event.payload);
+        return;
+      case AgentRunEventType.USER_MESSAGE:
+      case AgentRunEventType.INTER_AGENT_MESSAGE:
+        this.recordInputRow(event);
         return;
       case AgentRunEventType.SEGMENT_START:
         this.startSegment(event);

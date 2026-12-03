@@ -1,0 +1,58 @@
+API-004b — tests/agent-work-journal/services/work-journal-run-updater.test.ts N1: red on the base; bisect (command in autobyteus-server-ts, env -i: pnpm exec vitest run tests/agent-work-journal/services/work-journal-run-updater.test.ts --no-watch --maxWorkers=2; my checkout moved to each commit, then back to 15036e3b0e)
+git diff --stat c91d5ce471 15036e3b0e -- src/agent-execution src/agent-work-journal tests/agent-work-journal: empty
+
+## in the whole unit run at 15036e3b0e
+ FAIL  tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > N1: attached after the recorder, the journal includes the assistant text the recorder flushes on TURN_COMPLETED
+Error: TURN_STARTED has no valid turn origin (origin: null).
+ ❯ resolveAgentRunTurnStartOrigin src/agent-execution/domain/agent-run-event-turn-id.ts:29:9
+     27|   const origin = event.payload.origin;
+     28|   if (origin === "input" || origin === "provider") return origin;
+     29|   throw new Error(`${event.eventType} has no valid turn origin (origin…
+       |         ^
+     30| };
+     31|
+ ❯ observeAgentRunInputEvents src/agent-execution/input/agent-run-input-lifecycle.ts:16:74
+ ❯ Object.onCanonicalEventsDispatched src/agent-execution/domain/agent-run.ts:348:9
+ ❯ src/agent-execution/events/dispatch-processed-agent-run-events.ts:42:13
+
+### wj1
+start 16:57:11 { 76.33 79.84 76.68 }
+end 16:57:18 exit 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Error: TURN_STARTED has no valid turn origin (origin: null).
+### wj2
+start 16:57:18 { 75.75 79.66 76.64 }
+end 16:57:23 exit 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Error: TURN_STARTED has no valid turn origin (origin: null).
+### wj3
+start 16:57:23 { 73.04 79.04 76.43 }
+end 16:57:28 exit 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Error: TURN_STARTED has no valid turn origin (origin: null).
+### wj-base
+start 16:57:38 { 87.44 81.88 77.51 }
+end 16:57:44 exit 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Error: TURN_STARTED has no valid turn origin (origin: null).
+### wj-cc7f17cfce
+start 16:57:52 { 78.13 80.09 76.92 }
+end 16:57:58 exit 0
+      Tests  6 passed (6)
+### wj-4ee91427f6
+start 16:57:58 { 74.60 79.32 76.67 }
+end 16:58:03 exit 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Error: TURN_STARTED has no valid turn origin (origin: null).
+### wj-482beaab02
+start 16:58:04 { 67.24 77.61 76.10 }
+end 16:58:09 exit 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Error: TURN_STARTED has no valid turn origin (origin: null).
+### wj-1c5bb8da07
+start 16:58:09 { 63.46 76.65 75.77 }
+end 16:58:14 exit 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Error: TURN_STARTED has no valid turn origin (origin: null).
+
+wj1-3: 15036e3b0e alone x3; wj-base: c91d5ce471; cc7f17cfce = 4ee91427f6^ (green); 4ee91427f6 'fix(agent-execution): a turn the runtime started on its own is never a message's turn (autobyteus-695)' (red); 482beaab02, 1c5bb8da07 (red)

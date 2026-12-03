@@ -1,0 +1,16 @@
+GATE-01 repository gates (api e2e engineer, 2026-12-03T11:57:10Z, head c6b8810bc5)
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9216
+exit=0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 109496
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+$ scripts/check_secrets.sh 8c81c0bd0e..HEAD
+secret gate: gitleaks is not installed (brew install gitleaks)
+(Not Tested: gitleaks is not installed here)
+$ own pattern scan of the added lines of git diff 8c81c0bd0e..HEAD: private-key blocks, ghp_/sk-/AKIA/xox prefixes, bearer values, credential/pairingCode values
+0
+(count of matching added lines; 0 = none. Before the final commit of this round; the later commit is scanned again below)

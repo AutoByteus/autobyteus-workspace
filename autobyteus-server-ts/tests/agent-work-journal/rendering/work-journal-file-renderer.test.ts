@@ -114,11 +114,13 @@ describe("REQ-W2 nothing lost silently (AC-W2)", () => {
     ]);
   });
 
-  it("a teammate's message names its sender (address, else run id, else name) and lists reference files", () => {
+  it("a teammate's message names its sender (address, else run id, else name) and lists reference files; a peer node's too", () => {
     const builder = new RecordBuilder();
     const records = [
       builder.user("You received a message from the agent with sender address \"/code_reviewer\" and sender run id \"run_9\".\nmessage:\nPlease fix F-001.\n\nReference files:\n- /w/review.md\n- /w/log.txt"),
       builder.user("You received a message from the agent with sender run id \"run_7\".\nmessage:\nDone"),
+      // A sender on a peer node (autobyteus-688 DEC-013): read as from its run id, not as the person's message.
+      builder.user("You received a message from the agent with sender run id \"remote_3\" on node \"node-b\".\nmessage:\nFrom afar\n\nReference files:\n- /in/a.md"),
       builder.user("You received a message from sender name: Reviewer, sender id: abc\nmessage:\nOlder\nform"),
       builder.user("You received a message from sender name: Reviewer, sender address: /team/rev, sender id: abc\nmessage:\nWith address"),
     ];
@@ -126,6 +128,8 @@ describe("REQ-W2 nothing lost silently (AC-W2)", () => {
       "Message from /code_reviewer: Please fix F-001.",
       "           Files: /w/review.md, /w/log.txt",
       "Message from run_7: Done",
+      "Message from remote_3: From afar",
+      "           Files: /in/a.md",
       "Message from Reviewer:",
       "           Older",
       "           form",
@@ -160,6 +164,25 @@ describe("REQ-W2 nothing lost silently (AC-W2)", () => {
     expect(rendering.omittedRecordCount).toBe(5);
     expect(rendering.renderedRecordCount + rendering.omittedRecordCount).toBe(records.length);
     expect(rendering.markdown).not.toMatch(/compact|System instructions|model request|output limit/i);
+  });
+
+  it("a delegation work packet renders as the agent's request, 'New task:', not a notice (D-2)", () => {
+    const builder = new RecordBuilder();
+    const records = [
+      builder.record("system_task_notification", {
+        content: "You have a new task from the agent with sender address \"/project_task_manager\" ...\nTask: deutch-lernproject-439 ...",
+        senderId: "system.task_delegation",
+      }),
+      builder.record("system_task_notification", { content: "Background task b1 completed (exit 0)", senderId: "system.background_task_notifier" }),
+      builder.record("system_task_notification", { content: "Your team changed." }),
+    ];
+    expect(comparableLines(render(RuntimeKind.CLAUDE_AGENT_SDK, records).markdown)).toEqual([
+      "New task:",
+      "           You have a new task from the agent with sender address \"/project_task_manager\" ...",
+      "           Task: deutch-lernproject-439 ...",
+      "Notice: Background task b1 completed (exit 0)",
+      "Notice: Your team changed.",
+    ]);
   });
 
   it("AutoByteus agent text keeps its prose without tool markup; the requirement banner is removed", () => {

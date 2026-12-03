@@ -2,7 +2,7 @@ import { AgentRunEventPipeline } from "./agent-run-event-pipeline.js";
 import { FileChangeEventProcessor } from "./processors/file-change/file-change-event-processor.js";
 import { LifecycleStatusEventTransformer } from "./processors/lifecycle-status/lifecycle-status-event-transformer.js";
 import { AgentSegmentLifecycleEventTransformer } from "./processors/segment-lifecycle/agent-segment-lifecycle-event-transformer.js";
-import { TeamCommunicationMessageProcessor } from "./processors/team-communication/team-communication-message-event-processor.js";
+import { AgentRunInputRowEventTransformer } from "./processors/input-rows/agent-run-input-row-event-transformer.js";
 import { TokenUsageEventEnrichmentTransformer } from "./processors/token-usage/token-usage-event-enrichment-transformer.js";
 import { TokenUsageRunPersistenceTransformer } from "./processors/token-usage/token-usage-run-persistence-transformer.js";
 
@@ -21,9 +21,10 @@ export const getDefaultAgentRunEventPipeline = (): AgentRunEventPipeline => {
       : null;
     cachedDefaultAgentRunEventPipeline = new AgentRunEventPipeline([
       new FileChangeEventProcessor(),
-      new TeamCommunicationMessageProcessor(),
     ], [
       new AgentSegmentLifecycleEventTransformer(),
+      // autobyteus-688 C-3: an input's row right after its turn's start, before the turn's output.
+      new AgentRunInputRowEventTransformer(),
       ...(cachedTokenUsageEnrichmentTransformer
         ? [cachedTokenUsageEnrichmentTransformer]
         : []),

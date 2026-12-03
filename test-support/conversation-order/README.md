@@ -13,7 +13,8 @@ opening a conversation fitting partial copies of the history together differentl
 ## What runs
 
 - **The histories** (`syntheticRunHistory.ts`, invented content only): the run's timeline as its `AgentRun` delivers
-  it, each step at its node time.
+  it, each step at its node time. Each input's row events follow its turn's start, as the run's row step publishes them
+  (`inputRowEvents`, autobyteus-688 C-3).
   - **H-long:** 45 ordinary turns, more than three stored windows.
   - **H-handover:** the founder's shape: a runtime switch (its marker, its hand-over notice as the next input's preface),
     one turn of eleven `run_bash` journal reads, then later turns that push it out of the stored window.
@@ -22,13 +23,23 @@ opening a conversation fitting partial copies of the history together differentl
 - **The node** is real: the external runtime's memory recorder (`RuntimeMemoryEventAccumulator`,
   `ExternalRuntimeMemoryWriter`, `RuntimeSwitchRecorder`) writes a temporary memory folder; the stored window
   (`LocalMemoryRunViewProjectionProvider`), the run's stream sequence and snapshot (`AgentStreamSequence`,
-  `activeRunSnapshot`, `storedRunSnapshot`), the earlier pages, and the Team and Org presentation adapters read it.
+  `activeRunSnapshot`, `storedRunSnapshot`), the earlier pages (`readHistory` with a cursor, as `agentRunHistoryPage`
+  answers it), and the Team and Org presentation adapters read it.
 - **The view** is real: the frames are sent as JSON and parsed by the web's own parsers, then applied by the stream
-  handlers, the snapshot application, the member loader and the feed builder (`buildRecentEventMonitorPresentation`,
-  as `AgentConversationFeed` shows it; earlier pages through the browse presentation).
-- **Between them** there is no HTTP and no socket. Two GraphQL layers are restated in the harness because there is no
-  GraphQL server: the page visuals' `__typename` (the union's `resolveType`), and the member projection, which is the
-  provider's projection passed through as the query returns it.
+  handlers, the snapshot application and the feed builder (`buildRecentEventMonitorPresentation`,
+  as `AgentConversationFeed` shows it; earlier pages put into the one conversation by `applyEarlierHistoryPage`). The
+  run-list store is the web's own (AR-002); only the GraphQL client is replaced, answering empty results.
+- **Between them** there is no HTTP and no socket. One GraphQL layer is restated in the harness because there is no
+  GraphQL server: `agentRunHistoryPage`'s answer, the page's history frames (`historyFrames`) as JSON and its cursor.
+
+## The Step 1 writer gate
+
+`history-frames-writers.integration.test.ts` (autobyteus-688 Part B, Step 1, SR-013): for each runtime with a recorded
+converter fixture (Codex, Claude, Grok/ACP, Antigravity) and for native, the runtime's real event converter output goes
+through the run's row-shaping pipeline (file changes, segment lifecycle, the input row step, status) into its memory
+writer, and the same events through the node's live mapper. The stored history as history frames (`historyFrames`),
+folded by the web's stream handlers, must give the rows the live frames give, each tool row with its card kind and
+arguments. DeepSeek has no converter fixture and is not covered.
 
 ## Entry points
 
@@ -37,16 +48,16 @@ opening a conversation fitting partial copies of the history together differentl
 | E1 | Live from the start | a page on the run's own stream from step 0; it reconnects at a runtime switch (a new activation) |
 | E2 | Stopped run, opened or reloaded | `storedRunSnapshot`, then `applyAgentStreamSnapshot`: the reference |
 | E3 | Active run opened at a turn boundary, and mid-turn | the same page, connected at step k |
-| E4 | Team member opened while its Team runs | the Team's frames into the member since step 0; `memberLoader.ensure` at step k with live tool authority |
-| E5 | Org member | E4 through the Org's presentation adapter |
-| E6 | Earlier pages | every page, browsed from the newest back: its newest rows are E2's window, and it holds every input and tool call |
+| E4 | Team member opened while its Team runs | its own stream named with its root (autobyteus-688 C-6), connected at step k: its snapshot, then its own frames |
+| E5 | Org member | as E4, named with its Org |
+| E6 | Earlier pages | E2 scrolled up to the beginning, each page read before the view's first shown turn: its newest rows are E2's window, and it holds every input, tool call and notice |
 
-Today's windows are cut differently (the node counts 100 stored events, the view 100 visual rows), so a comparison
-starts at the first row both show, and the only difference allowed is rows missing at the oldest edge.
+Every window is cut by one rule (autobyteus-688 C-5: the newest whole turns holding at least 100 rows, on the node and
+in the view), so every way of opening shows exactly E2's rows (full equality).
 
 ## Rules
 
 - Synthesized data only; temporary folders are removed after each case.
 - No production hook: every path is driven through code the app runs.
 - Run it under `env -i` with an allowlist: it imports server code.
-- A case that fails for a reason other than the window difference is a product defect: report it with its cause.
+- A failing case is a product defect: report it with its cause.

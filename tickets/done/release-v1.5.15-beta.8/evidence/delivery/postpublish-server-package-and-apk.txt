@@ -1,0 +1,2 @@
+autobyteus-server-1.5.15-beta.8-linux-arm64.json {'version': '1.5.15-beta.8', 'arch': 'arm64', 'systemLevel': 2}
+autobyteus-server-1.5.15-beta.8-linux-x64.json {'version': '1.5.15-beta.8', 'arch': 'x64', 'systemLevel': 2}

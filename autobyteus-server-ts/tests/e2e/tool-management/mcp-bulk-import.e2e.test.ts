@@ -20,7 +20,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -43,7 +43,7 @@ const DUMMY_SECRET = /test-dummy-[a-z]+-secret/;
 describe("MCP bulk import through GraphQL", () => {
   const suffix = `${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, `mcp-bulk-import-${suffix}`);
-  const database = resolveTestDatabaseLocation(`file:./db/mcp-bulk-import-${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   let server: RunningTestServer | null = null;
 
   const gql = async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
@@ -62,7 +62,7 @@ describe("MCP bulk import through GraphQL", () => {
     gql("mutation($id: String!) { deleteMcpServer(serverId: $id) { success } }", { id: serverId });
 
   beforeAll(async () => {
-    server = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl });
+    server = await startBuiltTestServer({ runtimeRoot});
   }, 180_000);
 
   afterAll(async () => {
@@ -71,7 +71,7 @@ describe("MCP bulk import through GraphQL", () => {
       // No value reaches the server's own output.
       expect(server.output()).not.toMatch(DUMMY_SECRET);
     }
-    await removeOwnedTestRuntime(runtimeRoot, database);
+    await removeOwnedTestRuntime(runtimeRoot);
   }, 60_000);
 
   it("reports each failed entry with its reason, without any secret value, and stores rule matches in the vault", async () => {

@@ -1,0 +1,20 @@
+# F-API-10 (intermittent): a send to a resumed Org's agent is reported lost ("The connection to the node was lost while sending")
+
+Probe: autobyteus-web/tests/e2e/delegated-launch-defaults-probe.mjs DCR-002 (Org root): after the stopped Org's slots are
+edited, the manager is selected again and, from the composer, messages its copies by run id ("Continue CW-RESUME-DCR2" to
+the writer copy is answered; then "Continue CP-RESUME-DCR2" to the Team copy's lead).
+
+Observed in the failing runs: the second send ends with the notice "The connection to the node was lost while sending.
+Your message is back in the message box; if it does not appear in the conversation, send it again." The text is back in
+the box; no turn for it follows within 120 s. No browser error; nothing about a closed stream in the logs.
+
+Runs of DCR-002 on the ticket's trees:
+- round 3, c9572600a4: Fail (load 107, with F-API-8's empty view), Fail alone (load 61, the same notice);
+- round 4, 605a13ff9d: Pass (load 41);
+- round 5, 012a434a38: Fail in DCR-002 + LRL-002 (load 30; screenshot F-API-10-DCR-002-send-lost-after-resume.png: the
+  manager's earlier turns are kept, F-API-8's view part holds); Pass alone right after (load 17).
+
+Cause: not found here. Candidates read: the notice is the 540 D-3 outcome of a send whose connection was lost and that the
+next snapshot does not show; IR-011 (CR-688-05) makes every snapshot drop own sends the node has not shown yet, which
+decides such a send lost if the snapshot is taken before the node records it. What drops the Org root stream after the
+resume is not seen in the logs.

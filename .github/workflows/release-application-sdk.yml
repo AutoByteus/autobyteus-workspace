@@ -1,0 +1,180 @@
+name: Application SDK Release
+
+# Publishes the four application SDK packages to npm (RELEASE.md, "Application SDK packages (npm)").
+# It is separate from the `v*` app releases: its own tag prefix, its own credential.
+#
+#   push of a tag application-sdk-v*   verify, then publish (the only run that sees the credential)
+#   push of a branch (path filtered)    verify only: the dry run before merging a change to the packages
+#   workflow_dispatch                   verify only: the dry run on the chosen ref after merge
+#
+# GitHub ignores `paths` for a tag push, so a tag always runs.
+on:
+  push:
+    tags:
+      - "application-sdk-v*"
+    branches:
+      - "**"
+    paths:
+      - "autobyteus-application-sdk-contracts/**"
+      - "autobyteus-application-frontend-sdk/**"
+      - "autobyteus-application-backend-sdk/**"
+      - "autobyteus-application-devkit/**"
+      - "scripts/application-sdk/**"
+      - "scripts/tests/test_application_sdk_release_workflow.py"
+      - ".github/workflows/release-application-sdk.yml"
+      - "pnpm-lock.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: application-sdk-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify the four packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Tags and history: the minimum AutoByteus version is computed from the `v*` release tags.
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # The publish step, run as the publish job runs it but with the real npm and a stand-in registry
+      # (TESTING.md rule 14): a change to the step that npm reads differently fails here, before a tag.
+      # Run twice: with the runner's npm, and with the npm the publish job installs (the same spec: the
+      # spec floats, so a new minor that reads the step differently must fail here, not in a tag run).
+      - name: Test the publish step with the real npm
+        run: |
+          set -euo pipefail
+          echo "runner's npm: $(npm --version)"
+          python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+          mkdir -p "${RUNNER_TEMP}/publish-job-npm"
+          npm install --prefix "${RUNNER_TEMP}/publish-job-npm" --no-audit --no-fund npm@^11.5.1
+          export PATH="${RUNNER_TEMP}/publish-job-npm/node_modules/.bin:${PATH}"
+          test "$(command -v npm)" = "${RUNNER_TEMP}/publish-job-npm/node_modules/.bin/npm"
+          echo "the publish job's npm: $(npm --version)"
+          python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the four packages
+        run: |
+          set -euo pipefail
+          pnpm -C autobyteus-application-sdk-contracts build
+          pnpm -C autobyteus-application-frontend-sdk build
+          pnpm -C autobyteus-application-backend-sdk build
+          pnpm -C autobyteus-application-devkit build
+
+      - name: Test the four packages
+        run: |
+          set -euo pipefail
+          pnpm -C autobyteus-application-sdk-contracts test
+          pnpm -C autobyteus-application-frontend-sdk test
+          pnpm -C autobyteus-application-backend-sdk test
+          pnpm -C autobyteus-application-devkit test
+          node --test scripts/application-sdk/application-sdk-release.test.mjs
+
+      - name: Check the versions and, for a tag, the tag and the minimum AutoByteus version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ "${REF_TYPE}" == "tag" ]]; then
+            pnpm application-sdk:verify --tag "${REF_NAME}"
+          else
+            pnpm application-sdk:verify
+          fi
+
+      - name: Pack, inspect and install the packed packages from an empty folder
+        run: pnpm application-sdk:verify-packed --keep "${RUNNER_TEMP}/application-sdk-tarballs"
+
+      # npm reads a path with a slash and no leading `./` or `/` (`tarballs/x.tgz`) as a GitHub
+      # `user/repo` and clones it over ssh. The publish job passes npm the same absolute path
+      # form, in the same folder, so this dry run reads the argument the way the publish step does.
+      - name: Dry-run npm publish for each tarball
+        run: |
+          set -euo pipefail
+          for tarball in "${RUNNER_TEMP}"/application-sdk-tarballs/*.tgz; do
+            npm publish "${tarball}" --access public --dry-run
+          done
+
+      - name: Keep the verified tarballs
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-sdk-tarballs
+          path: ${{ runner.temp }}/application-sdk-tarballs/*.tgz
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish to npm
+    # Only a tag push publishes. A branch push or a dispatch stops after `verify`.
+    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'application-sdk-v') }}
+    needs: verify
+    runs-on: ubuntu-latest
+    # The credential lives only in this environment (deployment tags: application-sdk-v*).
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Use npm 11.5.1 or later
+        run: |
+          set -euo pipefail
+          npm install --global npm@^11.5.1
+          npm --version
+
+      # The folder `verify` made them in: the publish step reads the same absolute paths its dry run did.
+      - name: Download the verified tarballs
+        uses: actions/download-artifact@v4
+        with:
+          name: application-sdk-tarballs
+          path: ${{ runner.temp }}/application-sdk-tarballs
+
+      - name: Publish the four packages in dependency order
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          # An absolute path: npm would read `tarballs/x.tgz` as a GitHub `user/repo` (see the dry run).
+          directory="${RUNNER_TEMP}/application-sdk-tarballs"
+          for base in \
+            autobyteus-application-sdk-contracts \
+            autobyteus-application-frontend-sdk \
+            autobyteus-application-backend-sdk \
+            autobyteus-application-devkit; do
+            tarball="$(ls "${directory}/${base}"-*.tgz)"
+            manifest="$(tar -xzOf "${tarball}" package/package.json)"
+            name="$(node -p 'JSON.parse(process.argv[1]).name' "${manifest}")"
+            version="$(node -p 'JSON.parse(process.argv[1]).version' "${manifest}")"
+            # A rerun after a partial publish skips what is already on npm.
+            if npm view "${name}@${version}" version >/dev/null 2>&1; then
+              echo "${name}@${version} is already published; skipping."
+              continue
+            fi
+            npm publish "${tarball}" --access public --provenance
+          done

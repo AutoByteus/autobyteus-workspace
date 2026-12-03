@@ -6,8 +6,9 @@ import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { AgentRunInputPrefaceDispatch } from "../../../src/agent-execution/domain/agent-run-input-preface-dispatch.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
@@ -15,6 +16,7 @@ import { isE2eTeamCommunicationMessage } from "../helpers/team-communication-mes
 import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Live Grok Build parity checks through the real Studio server and the host's own `grok` CLI
 // (paid inference on the user's Grok plan). Gated: RUN_GROK_E2E=1 and a working Grok command
 // (`GROK_BUILD_COMMAND` or `grok`). Reasoning effort defaults to `low` to keep the cost small.
@@ -263,9 +265,9 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     // Grok replays the session on `session/load`; none of it may reach the live stream.
     expect(messages.filter((m) => ["SEGMENT_START", "SEGMENT_CONTENT", "TOOL_EXECUTION_STARTED", "TOKEN_USAGE_UPDATED"]
       .includes(m.type))).toEqual([]);
-    const projection = await graphql<{ getRunProjection: { conversation: unknown[] } }>(
-      "query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId });
-    const history = JSON.stringify(projection.getRunProjection.conversation);
+    const projection = await graphql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+      "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId });
+    const history = JSON.stringify(historyEntriesOfFrames(projection.getRunProjection.conversation ?? []));
     expect(history.split(`Remember this marker: ${marker}`).length - 1).toBe(1);
     expect(history).toContain("list_dir");
     expect(history).toContain("DONE-A");
@@ -333,10 +335,116 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     expect(messages.some((m) => m.type === "ERROR")).toBe(false);
     await waitFor(messages, messages.indexOf(end), (m) => m.type === "AGENT_STATUS" && m.payload.status === "idle", "idle after");
 
-    const projection = await graphql<{ getRunProjection: { conversation: unknown[] } }>(
-      "query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId });
-    expect(projection.getRunProjection.conversation).toEqual(expect.arrayContaining([expect.objectContaining({
+    const projection = await graphql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+      "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId });
+    expect(historyEntriesOfFrames(projection.getRunProjection.conversation ?? [])).toEqual(expect.arrayContaining([expect.objectContaining({
       kind: "system_task_notification", senderId: "system.grok_provider_turn" })]));
+  }, 600_000);
+
+  it("keeps messages sent during the turn Grok starts itself queued in order, sends them when it ends and answers both (autobyteus-695 AC-005)", async () => {
+    const tag = `GRK695_${randomUUID().slice(0, 8)}`;
+    const workspace = await fs.mkdtemp(path.join(dataDir, "provider-turn-input-ws-"));
+    await fs.writeFile(path.join(workspace, "job.sh"), `sleep 8\necho ${tag}_JOB\n`);
+    const definitionId = await createDefinition("grok-live-provider-turn-input",
+      "You are a concise test agent. Follow the user's instructions exactly and keep replies short.", []);
+    const created = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string | null } }>(
+      "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
+      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: modelIdentifier,
+        llmConfig: { reasoning_effort: REASONING_EFFORT }, autoExecuteTools: true, runtimeKind: "grok_build" } });
+    expect(created.createAgentRun.success, created.createAgentRun.message).toBe(true);
+    const runId = created.createAgentRun.runId!;
+    cleanup.push(() => graphql("mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }",
+      { agentRunId: runId }));
+    const { socket, messages } = await openSocket(`/ws/agent/${runId}`);
+    sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: "Run the shell command `bash job.sh` in the "
+      + "background (block_until_ms 0) and then end your turn immediately with the single word STARTED. When the job "
+      + "finishes later, reply with the job's output line." });
+    const inputStart = await waitFor(messages, 0, (m) => m.type === "TURN_STARTED", "input TURN_STARTED");
+    const inputTurnId = inputStart.payload.turn_id;
+    await waitFor(messages, 0, (m) => m.type === "TURN_COMPLETED" && m.payload.turn_id === inputTurnId, "input TURN_COMPLETED");
+    const providerStart = await waitFor(messages, 0, (m) => m.type === "TURN_STARTED" && m.payload.turn_id !== inputTurnId,
+      "Grok's own TURN_STARTED");
+    const turnId = providerStart.payload.turn_id;
+    // Two messages the moment Grok runs its own turn: ACP cannot add them to it, so they wait, in order.
+    const providerStartIndex = messages.indexOf(providerStart);
+    sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: `Reply with exactly ${tag}_ONE and nothing else.` });
+    sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: `Reply with exactly ${tag}_TWO and nothing else.` });
+    const ownEnd = await waitFor(messages, providerStartIndex, (m) => (m.type === "TURN_COMPLETED" || m.type === "TURN_INTERRUPTED")
+      && m.payload.turn_id === turnId, "Grok's own turn end");
+    const text = () => messages.filter((m) => m.type === "SEGMENT_CONTENT" || m.type === "SEGMENT_CONTENT_BATCH")
+      .flatMap((m) => m.type === "SEGMENT_CONTENT_BATCH" && Array.isArray(m.payload.items) ? m.payload.items as Array<Record<string, unknown>> : [m.payload])
+      .filter((item) => item.turn_id !== turnId && item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
+    const ownEndIndex = messages.indexOf(ownEnd);
+    await waitFor(messages, ownEndIndex, () => text().includes(`${tag}_ONE`) && text().includes(`${tag}_TWO`), "both replies (text segments)");
+    // Both message turns end, then the run is idle.
+    const messageEnds = () => messages.slice(ownEndIndex + 1).filter((m) => m.type === "TURN_COMPLETED" && m.payload.turn_id !== turnId);
+    await waitFor(messages, ownEndIndex, () => messageEnds().length >= 2, "both message turns ended");
+    await waitFor(messages, messages.indexOf(messageEnds()[1]!), (m) => m.type === "AGENT_STATUS" && m.payload.status === "idle", "idle after");
+    const startsAfter = messages.slice(providerStartIndex + 1).filter((m) => m.type === "TURN_STARTED").map((m) => m.payload.turn_id);
+    const failed = messages.filter((m) => /RUNTIME_REJECTED|AGENT_RUN_INPUT_[A-Z_]+|AGENT_RUN_NOT_ACCEPTING|"kind":"failed"/u.test(JSON.stringify(m.payload)));
+    console.info("GROK_LIVE_PROVIDER_TURN_INPUT", JSON.stringify({ runId, providerTurn: turnId, ownEndIndex,
+      turns: messages.slice(providerStartIndex).filter((m) => /^TURN_|^AGENT_COMMAND_ACK$/u.test(m.type)).map((m) => `${m.type}:${String(m.payload.turn_id ?? "")}`),
+      errors: messages.filter((m) => m.type === "ERROR").map((m) => m.payload), failed: failed.map((m) => m.type), text: text().slice(-300) }));
+    expect(messages.filter((m) => m.type === "ERROR").map((m) => m.payload)).toEqual([]);
+    expect(failed.map((m) => m.type)).toEqual([]);
+    // Sent as new turns after Grok's own turn ended, the first message first: each message's turn carries its reply.
+    expect(startsAfter.every((id) => id !== turnId)).toBe(true);
+    const [firstTurn, secondTurn] = messageEnds().map((m) => m.payload.turn_id);
+    const textOfTurn = (id: unknown) => messages.filter((m) => m.type === "SEGMENT_CONTENT" || m.type === "SEGMENT_CONTENT_BATCH")
+      .flatMap((m) => m.type === "SEGMENT_CONTENT_BATCH" && Array.isArray(m.payload.items) ? m.payload.items as Array<Record<string, unknown>> : [m.payload])
+      .filter((item) => item.turn_id === id && item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
+    expect(textOfTurn(firstTurn), "the first message's turn answers it").toContain(`${tag}_ONE`);
+    expect(textOfTurn(secondTurn), "the second message's turn answers it").toContain(`${tag}_TWO`);
+  }, 600_000);
+
+  it("answers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)", async () => {
+    const tag = `GRK695L_${randomUUID().slice(0, 8)}`;
+    const workspace = await fs.mkdtemp(path.join(dataDir, "provider-turn-late-ws-"));
+    await fs.writeFile(path.join(workspace, "job.sh"), `sleep 5\necho ${tag}_JOB\n`);
+    const definitionId = await createDefinition("grok-live-provider-turn-late",
+      "You are a concise test agent. Follow the user's instructions exactly and keep replies short.", []);
+    const created = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string | null } }>(
+      "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
+      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: modelIdentifier,
+        llmConfig: { reasoning_effort: REASONING_EFFORT }, autoExecuteTools: true, runtimeKind: "grok_build" } });
+    expect(created.createAgentRun.success, created.createAgentRun.message).toBe(true);
+    const runId = created.createAgentRun.runId!;
+    cleanup.push(() => graphql("mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }",
+      { agentRunId: runId }));
+    const { socket, messages } = await openSocket(`/ws/agent/${runId}`);
+    sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: "Run the shell command `bash job.sh` in the "
+      + "background (block_until_ms 0) and then end your turn immediately with the single word STARTED. When the job "
+      + "finishes later, reply with the job's output line." });
+    const inputStart = await waitFor(messages, 0, (m) => m.type === "TURN_STARTED", "input TURN_STARTED");
+    const inputTurnId = inputStart.payload.turn_id;
+    const inputEnd = await waitFor(messages, 0, (m) => m.type === "TURN_COMPLETED" && m.payload.turn_id === inputTurnId, "input TURN_COMPLETED");
+    // From now on a new-turn claim waits 6 s for its preface (as on a busy node): the message below is claimed while the
+    // run looks idle, and Grok starts its own turn (the job ends) during that claim.
+    const take = AgentRunInputPrefaceDispatch.prototype.take;
+    const spy = vi.spyOn(AgentRunInputPrefaceDispatch.prototype, "take").mockImplementation(async function (this: AgentRunInputPrefaceDispatch, kind) {
+      if (kind === "start_turn") await new Promise((resolve) => setTimeout(resolve, 6_000));
+      return take.call(this, kind);
+    });
+    cleanup.push(async () => spy.mockRestore());
+    const sentIndex = messages.length;
+    sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: `Reply with exactly ${tag}_ONE and nothing else.` });
+    const providerStart = await waitFor(messages, messages.indexOf(inputEnd), (m) => m.type === "TURN_STARTED" && m.payload.turn_id !== inputTurnId,
+      "Grok's own TURN_STARTED");
+    const text = () => messages.filter((m) => m.type === "SEGMENT_CONTENT" || m.type === "SEGMENT_CONTENT_BATCH")
+      .flatMap((m) => m.type === "SEGMENT_CONTENT_BATCH" && Array.isArray(m.payload.items) ? m.payload.items as Array<Record<string, unknown>> : [m.payload])
+      .filter((item) => item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
+    await waitFor(messages, sentIndex, () => text().includes(`${tag}_ONE`), "the reply to the message");
+    const replyEnd = await waitFor(messages, sentIndex, (m) => m.type === "TURN_COMPLETED" && m.payload.turn_id !== providerStart.payload.turn_id
+      && m.payload.turn_id !== inputTurnId, "the message's turn end");
+    await waitFor(messages, messages.indexOf(replyEnd), (m) => m.type === "AGENT_STATUS" && m.payload.status === "idle", "idle after");
+    const failed = messages.filter((m) => /RUNTIME_REJECTED|AGENT_RUN_INPUT_[A-Z_]+|AGENT_RUN_NOT_ACCEPTING|"kind":"failed"/u.test(JSON.stringify(m.payload)));
+    const providerStartedDuringClaim = messages.indexOf(providerStart) > sentIndex;
+    console.info("GROK_LIVE_PROVIDER_TURN_LATE", JSON.stringify({ runId, providerStartedDuringClaim,
+      turns: messages.slice(sentIndex).filter((m) => /^TURN_|^AGENT_COMMAND_ACK$/u.test(m.type)).map((m) => `${m.type}:${String(m.payload.turn_id ?? "")}`),
+      errors: messages.filter((m) => m.type === "ERROR").map((m) => m.payload), failed: failed.map((m) => m.type), text: text().slice(-200) }));
+    expect(providerStartedDuringClaim, "setup: Grok started its own turn after the message was sent").toBe(true);
+    expect(messages.filter((m) => m.type === "ERROR").map((m) => m.payload)).toEqual([]);
+    expect(failed.map((m) => m.type)).toEqual([]);
   }, 600_000);
 
   it("delivers a Grok member's canonical get_handoff_rules/send_message_to to a Claude member and restores the mixed team (AC-005)", async () => {
@@ -511,11 +619,11 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
       { agentOrgRunId: orgRunId });
     expect(stopped.terminateAgentOrgRun.success, stopped.terminateAgentOrgRun.message).toBe(true);
     // The stopped run's view serves it from its stored file; the next message to one of its members on it restores the run (autobyteus-461 CR-461-008).
-    const projection = await graphql<{ getAgentOrgMemberRunProjection: { conversation: unknown[] } }>(
-      `query($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
-        getAgentOrgMemberRunProjection(orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId) { conversation }
+    const projection = await graphql<{ getAgentOrgMemberRunProjection: { conversation: HistoryFrame[] } }>(
+      `query($orgRunId: String!, $agentRunId: String!) {
+        getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $agentRunId, root: { kind: "agent_org", runId: $orgRunId }) { conversation: frames }
       }`, { orgRunId, memberAddress: "/team/worker", agentRunId: worker.agentRunId });
-    expect(JSON.stringify(projection.getAgentOrgMemberRunProjection.conversation)).toContain(relayContent);
+    expect(JSON.stringify(historyEntriesOfFrames(projection.getAgentOrgMemberRunProjection.conversation ?? []))).toContain(relayContent);
     console.info("GROK_LIVE_ORG", JSON.stringify({ orgRunId }));
   }, 900_000);
 });

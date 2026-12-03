@@ -1,0 +1,36 @@
+# IMP-02 AC-002 through the real composition and the /ws/projects feed: project-change-feed.e2e.test.ts -t "Org"
+## red: the resolver as on the base (DelegationIndex.topOf alone), load averages: 59.30 66.18 71.45
+     ↓ feed contract: `connected` first on every connection, no replay, remote-access rejection like the sibling sockets
+     ↓ Agent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot
+     ↓ Team root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members
+     × Org root: an Org-hosted root reports its worker's status and goes Offline at DONE 1128ms
+     × Org Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run 892ms
+     ↓ Temp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks
+     ↓ QR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded
+     ↓ every frame received in this run is a valid message of the strict server schema
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { kind: 'agent', …(1) } to deeply equal { kind: 'agent_org', …(1) }
+- Expected
++ Received
+AssertionError: expected { kind: 'agent', …(11) } to match object { kind: 'agent', …(5) }
+- Expected
++ Received
+      Tests  2 failed | 6 skipped (8)
+
+
+## green: with the fix (listedTopRunOf in composeCollaboration), load averages: 28.40 55.88 67.20
+ ✓ tests/e2e/projects/project-change-feed.e2e.test.ts (8 tests | 6 skipped) 2566ms
+     ✓ Org root: an Org-hosted root reports its worker's status and goes Offline at DONE  1015ms
+     ✓ Org Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run  1058ms
+      Tests  2 passed | 6 skipped (8)
+
+## the whole file with the fix (Agent and Team tops unchanged), load averages: 38.15 56.23 67.06
+ ✓ tests/e2e/projects/project-change-feed.e2e.test.ts (8 tests) 12167ms
+     ✓ feed contract: `connected` first on every connection, no replay, remote-access rejection like the sibling sockets  939ms
+     ✓ Agent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot  2468ms
+     ✓ Team root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members  1565ms
+     ✓ Org root: an Org-hosted root reports its worker's status and goes Offline at DONE  1011ms
+     ✓ Org Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run  1150ms
+     ✓ Temp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks  1810ms
+     ✓ QR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded  2629ms
+      Tests  8 passed (8)

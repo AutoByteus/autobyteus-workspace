@@ -42,6 +42,7 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY } from "../../../src/config/task-execution-idle-shutdown-setting.js";
 import { NativeRuntimeLiveHarness, isRecord, wait, type Json, type RunSession } from "../helpers/native-runtime-live-harness.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
 const ENABLED = process.env.RUN_NATIVE_BACKGROUND_TASK_E2E === "1" && process.platform !== "win32";
 const describeGated = ENABLED ? describe : describe.skip;
@@ -178,7 +179,8 @@ const timeline = (session: RunSession): Timed[] => {
   session.socket.on("message", (raw) => {
     try {
       const parsed = JSON.parse(raw.toString()) as { type?: unknown; payload?: unknown };
-      if (typeof parsed.type === "string") frames.push({ type: parsed.type, payload: isRecord(parsed.payload) ? parsed.payload : {}, at: Date.now() });
+      // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+      for (const frame of agentStreamFramesOf(parsed)) frames.push({ ...frame, at: Date.now() });
     } catch { /* ignore */ }
   });
   return frames;

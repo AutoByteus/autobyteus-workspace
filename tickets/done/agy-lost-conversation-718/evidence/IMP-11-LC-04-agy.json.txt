@@ -1,0 +1,41 @@
+# IMP-11-LC-04-agy
+# What: LC-04's evidence JSON (LOST_SESSION_LIVE_E2E_EVIDENCE_DIR=/tmp/t718/ev-IMP-11) of evidence/IMP-11-lc04-agy-live.log; fix build 9402a94e93, agy 1.5.22, host login; runtime root shown as <RUNTIME_ROOT>
+# Date: 2026-12-03
+# ----
+{
+  "runId": "lc04_fdd77e_ef7e031e99394d9f806a7dbf09932fbf",
+  "saved": "b94f5f0d-23a0-4003-8c8a-250b479320aa",
+  "lost": "617d8ace-9be0-4d84-8a2c-57bca3576eb3",
+  "fresh": "8b280204-64ca-4503-a52a-19f3f2868127",
+  "model": "gemini-4-hydrogen-medium",
+  "answerAfterLoss": "I have read the work journal and am ready to continue.\n",
+  "triedLostArgv": [
+    [
+      "--conversation",
+      "617d8ace-9be0-4d84-8a2c-57bca3576eb3",
+      "--agent",
+      "autobyteus-18164a670cc4b916",
+      "--add-dir",
+      "--model",
+      "gemini-4-hydrogen-medium",
+      "--input-format",
+      "stream-json",
+      "--output-format",
+      "stream-json",
+      "--dangerously-skip-permissions"
+    ]
+  ],
+  "firstInputStart": "{\"event\":\"user\",\"message\":{\"content\":\"[System: runtime hand-over]\\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\\n\\nThe journals are in <RUNTIME_ROOT>/memory/agents/lc04_fdd77e_ef7e031e99394d9f806a7dbf09932fbf/w",
+  "marker": {
+    "id": "rt_runtime_switch_63abdc99176eb4176c2646a1",
+    "ts": 1796279649.347,
+    "turn_id": "runtime_switch",
+    "seq": 1,
+    "trace_type": "system_task_notification",
+    "content": "The saved Antigravity CLI session of this run was no longer available, so a new session continues from the work journal.",
+    "source_event": "runtime_switch",
+    "correlation_id": "session_renewal:lc04_fdd77e_ef7e031e99394d9f806a7dbf09932fbf:617d8ace-9be0-4d84-8a2c-57bca3576eb3",
+    "sender_id": "system.runtime_handover"
+  },
+  "warning": " {\n  runId: 'lc04_fdd77e_ef7e031e99394d9f806a7dbf09932fbf',\n  runtimeKind: 'antigravity_cli',\n  lostPlatformAgentRunId: '617d8ace-9be0-4d84-8a2c-57bca3576eb3'\n}\nCreating new workspace for rootPath: <RUNTIME_ROOT>/workspace-lc04\nCreated metadata-only FileSystemWorkspace at <RUNTIME_ROOT>/workspace-lc04.\nReusing registered workspace"
+}

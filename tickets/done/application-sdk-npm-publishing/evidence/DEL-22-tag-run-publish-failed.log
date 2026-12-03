@@ -1,0 +1,57 @@
+# Delivery check DEL-22: the tag run application-sdk-v0.1.0, the publish job FAILED (autobyteus-45, DR-003)
+# Commands: git tag -a application-sdk-v0.1.0 (on the merge commit c7810e742c) and git push origin application-sdk-v0.1.0; gh run watch 47093203881 --exit-status; gh run view 47093203881 --json …; gh run view 47093203881 --log-failed; npm view for the four packages; npm-package-arg on three spellings of the tarball path (script: spec.cjs below)
+# Date: 2026-12-03 11:09-11:13 UTC
+# ----
+== the tag
+86d6aad0173a8f68e86ad0878ec0c1746cf2bc5d	refs/tags/application-sdk-v0.1.0
+c7810e742c6f5e8bd30cc1c6dcb8d8831448f580	refs/tags/application-sdk-v0.1.0^{}
+== the run
+{"conclusion":"failure","event":"push","headBranch":"application-sdk-v0.1.0","headSha":"c7810e742c6f5e8bd30cc1c6dcb8d8831448f580","jobs":[{"conclusion":"success","failed_steps":[],"name":"Verify the four packages"},{"conclusion":"failure","failed_steps":["Publish the four packages in dependency order"],"name":"Publish to npm"}],"status":"completed"}
+== the failed step's log (gh run view --log-failed, 34 lines; GitHub masks the secret: the one line that names it is the env block, shown as ***)
+2026-12-03T11:12:47.1768057Z ##[group]Run set -euo pipefail
+2026-12-03T11:12:47.1768349Z set -euo pipefail
+2026-12-03T11:12:47.1768556Z for base in \
+2026-12-03T11:12:47.1768813Z   autobyteus-application-sdk-contracts \
+2026-12-03T11:12:47.1836008Z   autobyteus-application-frontend-sdk \
+2026-12-03T11:12:47.1836370Z   autobyteus-application-backend-sdk \
+2026-12-03T11:12:47.1836659Z   autobyteus-application-devkit; do
+2026-12-03T11:12:47.1836977Z   tarball="$(ls tarballs/${base}-*.tgz)"
+2026-12-03T11:12:47.1837343Z   manifest="$(tar -xzOf "${tarball}" package/package.json)"
+2026-12-03T11:12:47.1837798Z   name="$(node -p 'JSON.parse(process.argv[1]).name' "${manifest}")"
+2026-12-03T11:12:47.1838218Z   version="$(node -p 'JSON.parse(process.argv[1]).version' "${manifest}")"
+2026-12-03T11:12:47.1838621Z   # A rerun after a partial publish skips what is already on npm.
+2026-12-03T11:12:47.1838986Z   if npm view "${name}@${version}" version >/dev/null 2>&1; then
+2026-12-03T11:12:47.1839392Z     echo "${name}@${version} is already published; skipping."
+2026-12-03T11:12:47.1839700Z     continue
+2026-12-03T11:12:47.1839900Z   fi
+2026-12-03T11:12:47.1840139Z   npm publish "${tarball}" --access public --provenance
+2026-12-03T11:12:47.1840417Z done
+2026-12-03T11:12:47.1870355Z shell: /usr/bin/bash -e {0}
+2026-12-03T11:12:47.1870595Z env:
+2026-12-03T11:12:47.1870839Z   NPM_CONFIG_USERCONFIG: /home/runner/work/_temp/.npmrc
+2026-12-03T11:12:47.1871548Z   NODE_AUTH_TOKEN: ***
+2026-12-03T11:12:47.1871756Z ##[endgroup]
+2026-12-03T11:12:47.7568245Z npm warn Unknown user config "always-auth". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+2026-12-03T11:12:48.3446374Z npm error code 128
+2026-12-03T11:12:48.3446898Z npm error An unknown git error occurred
+2026-12-03T11:12:48.3456649Z npm error command git --no-replace-objects ls-remote ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git
+2026-12-03T11:12:48.3466102Z npm error git@github.com: Permission denied (publickey).
+2026-12-03T11:12:48.3466558Z npm error fatal: Could not read from remote repository.
+2026-12-03T11:12:48.3466839Z npm error
+2026-12-03T11:12:48.3467223Z npm error Please make sure you have the correct access rights
+2026-12-03T11:12:48.3467748Z npm error and the repository exists.
+2026-12-03T11:12:48.3468297Z npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-03T11_12_47_595Z-debug-0.log
+2026-12-03T11:12:48.3621552Z ##[error]Process completed with exit code 128.
+== the registry after the run
+@autobyteus/application-sdk-contracts: npm error code E404
+@autobyteus/application-frontend-sdk: npm error code E404
+@autobyteus/application-backend-sdk: npm error code E404
+@autobyteus/application-devkit: npm error code E404
+== the cause, from npm's own parser (npm 10.9.9, npm-package-arg; the workflow uses npm 11.5.1 or later, the rule is the same)
+"tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz" -> git (hosted github: tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz) github:tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz
+"./tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz" -> file  file:tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz
+"/tmp/x/autobyteus-application-sdk-contracts-0.1.0.tgz" -> file  file:/tmp/x/autobyteus-application-sdk-contracts-0.1.0.tgz
+== the two calls in the workflow (.github/workflows/release-application-sdk.yml at c7810e742c)
+verify job, dry run (passes):  for tarball in "${RUNNER_TEMP}"/application-sdk-tarballs/*.tgz; do npm publish "${tarball}" --access public --dry-run
+publish job (fails):           tarball="$(ls tarballs/${base}-*.tgz)"   then   npm publish "${tarball}" --access public --provenance
+workflow test that passes with the wrong call (scripts/tests/test_application_sdk_release_workflow.py, a fake npm): assertRegex(call, r"^publish tarballs/{base}-0\.1\.0\.tgz --access public --provenance$")

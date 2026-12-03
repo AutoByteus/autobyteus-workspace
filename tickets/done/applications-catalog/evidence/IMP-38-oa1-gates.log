@@ -1,0 +1,28 @@
+Check: IMP-38 repository gates over the whole ticket branch with the built-in key (supersedes IMP-30)
+Command: python3 scripts/check_licensing.py; bash scripts/check_secrets.sh origin/personal..HEAD (gitleaks from /root/.local/bin); gitleaks on a throwaway repository with another URL password and another digest in the allowlisted places; python3 scripts/check_repository_artifact_hygiene.py
+Commit: 58f31aa251 (code 1c296cbb7b + 0d5a69ced4; later commits add records and evidence only)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, Python 3, gitleaks 8.30.1
+Date: 2026-12-03
+Note: the secret gate passes. It was BLOCKED before this round on three false positives (the probe token in 3b6e586f66, its redacted quote in IMP-31 at fcbe8db4ef, the public key fingerprint in 813d605216); .gitleaks.toml now allows exactly those, and the negative check shows another value in the same places is still found.
+------------------------------------------------------------------------
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9213
+
+== bash scripts/check_secrets.sh origin/personal..HEAD (origin/personal = 3d819c6cb4)
+secret gate: scanning 39 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+
+== negative check: another URL password in the probe path and another digest in the fingerprint's sentence (expected: 2 findings)
+RuleID:      password-in-url
+File:        tickets/in-progress/applications-catalog/probes/founder-setup-stub-validation.sh
+RuleID:      generic-api-key
+File:        solution-revision-record.md
+WRN leaks found: 2
+
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 109453
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0

@@ -9,13 +9,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { readOrgRunTree } from "../helpers/org-run-tree.js";
+import { shownText } from "../helpers/agent-stream-frames.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Agent runtime switch of a TEAM member and of ORG members (a direct Agent and an Agent of a mounted Team) on the BUILT server
 // (autobyteus-348: REQ-001..REQ-004, AC-001..AC-007; invariants I-3, I-5, I-7, I-8, I-10). The server is `dist/app.js` on a
 // test-owned data root with a private HOME and database. Only models are scripted, as in runtime-switch-native-built-server:
@@ -102,7 +104,7 @@ const startFakeLmStudio = async () => {
 describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the built server", () => {
   const suffix = `runtime-switch-members-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
   let lm: Awaited<ReturnType<typeof startFakeLmStudio>>;
   let nativeModel = "";
@@ -112,7 +114,7 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
   const gql = async <T = any>(query: string, variables: Record<string, unknown> = {}): Promise<T> => executeGraphql<T>(server.serverUrl, query, variables);
   const launch = async () => {
     server = await startBuiltTestServer({
-      runtimeRoot, databaseUrlOverride: database.databaseUrl,
+      runtimeRoot,
       environment: { HOME: path.join(runtimeRoot, "isolated-home"), LMSTUDIO_HOSTS: lm.origin, ANTIGRAVITY_CLI_COMMAND: FAKE_AGY, AGY_FAKE_CASE: "linked_skills" },
     });
     await gql("mutation($providerId: String!, $runtimeKind: String) { reloadProviderModelCatalog(providerId: $providerId, runtimeKind: $runtimeKind) { llmModels { modelIdentifier } } }", { providerId: "LMSTUDIO", runtimeKind: NATIVE });
@@ -141,12 +143,21 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
   const orgAgents = (tree: Json): Json[] => tree.rootOrg.members.flatMap((member: Json) => "agentRunId" in member ? [member] : member.members);
   const orgAgent = (tree: Json, address: string): Json => orgAgents(tree).find((member) => member.address === address)!;
 
-  /** The conversation stream of a Team or an Org run, and the command that sends one member a message (the two envelopes differ). */
-  type Stream = Readonly<{ path: string; send(socket: WebSocket, agentRunId: string, content: string): void; turnEnded(message: Wire, agentRunId: string): boolean; failed(message: Wire): boolean }>;
+  /**
+   * The stream of a Team or an Org run, and the command that sends one member a message (the two envelopes differ). The
+   * root stream carries a member's status, not its conversation (autobyteus-688 C-6): its turn ended when its status went to
+   * running and later back to idle.
+   */
+  type Stream = Readonly<{ path: string; send(socket: WebSocket, agentRunId: string, content: string): void; statusOf(message: Wire, agentRunId: string): string | null; failed(message: Wire): boolean }>;
+  const turnEnded = (stream: Stream, messages: Wire[], agentRunId: string): boolean => {
+    const statuses = messages.map((message) => stream.statusOf(message, agentRunId));
+    const running = statuses.indexOf("running");
+    return running >= 0 && statuses.slice(running + 1).includes("idle");
+  };
   const teamStream = (teamRunId: string): Stream => ({
     path: `/ws/agent-team/${teamRunId}`,
     send: (socket, agentRunId, content) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content }),
-    turnEnded: (message, agentRunId) => message.payload.agent_run_id === agentRunId && (message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED"),
+    statusOf: (message, agentRunId) => message.type === "AGENT_STATUS" && message.payload.agent_run_id === agentRunId ? String(message.payload.status) : null,
     failed: (message) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted"),
   });
   const orgStream = (orgRunId: string): Stream => ({
@@ -156,7 +167,11 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
       socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId, target_agent_run_id: agentRunId,
         command_id: id, content, context_file_paths: [], image_urls: [], message_id: id, dedupe_key: `agent_run_input:e2e:${id}` } }));
     },
-    turnEnded: (message, agentRunId) => message.type === "ROOT_EXECUTION_EVENT" && /turn_(completed|interrupted)/i.test(JSON.stringify(message.payload)) && JSON.stringify(message.payload).includes(agentRunId),
+    statusOf: (message, agentRunId) => {
+      const event = message.type === "ROOT_EXECUTION_EVENT" ? message.payload.event as Json | undefined : undefined;
+      return event?.kind === "agent_presentation" && event.agent_run_id === agentRunId && event.message?.type === "AGENT_STATUS"
+        ? String(event.message.payload?.status) : null;
+    },
     failed: (message) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted"),
   });
 
@@ -174,7 +189,7 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
     await until(() => messages.some((m) => m.type === "CONNECTED"), `${label}: CONNECTED`, 120_000);
     stream.send(socket, agentRunId, content);
-    await until(() => messages.some((m) => stream.turnEnded(m, agentRunId) || stream.failed(m)), `${label}: turn end`, 120_000);
+    await until(() => turnEnded(stream, messages, agentRunId) || messages.some((m) => stream.failed(m)), `${label}: turn end`, 120_000);
     expect(messages.filter(stream.failed).map((m) => m.payload), `${label}: errors`).toEqual([]);
     await wait(300);
     socket.close();
@@ -196,9 +211,9 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
     await until(() => messages.some((m) => m.type === "CONNECTED" || m.type === "ERROR") || closed, "attempt: connected, refused or closed", 90_000);
     if (messages.some((m) => m.type === "CONNECTED") && !messages.some((m) => m.type === "ERROR")) stream.send(socket, agentRunId, content);
-    await until(() => messages.some((m) => stream.turnEnded(m, agentRunId) || stream.failed(m)) || closed, "attempt: outcome", 60_000);
+    await until(() => turnEnded(stream, messages, agentRunId) || messages.some((m) => stream.failed(m)) || closed, "attempt: outcome", 60_000);
     await wait(500);
-    const completed = messages.some((m) => stream.turnEnded(m, agentRunId));
+    const completed = turnEnded(stream, messages, agentRunId);
     socket.close();
     return { messages, completed };
   };
@@ -227,7 +242,7 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
   afterAll(async () => {
     try { if (server) await stop(); } finally {
       if (lm) await lm.close();
-      await removeOwnedTestRuntime(runtimeRoot, database);
+      await removeOwnedTestRuntime(runtimeRoot);
     }
   }, 120_000);
 
@@ -279,6 +294,14 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
 
     // --- the first message makes the switch real
     const turn = await talk(teamSocket(), team.worker, "ECHO_INPUT", "worker antigravity first turn");
+    // The worker's conversation is on its own stream (autobyteus-688 C-6); the restored Team's view opens it again (the web's
+    // showFocusedTeamMember on the Team's fresh snapshot): its view of the run now.
+    const memberView = new WebSocket(`ws://127.0.0.1:${new URL(server.serverUrl).port}/ws/agent/${team.worker}?root_kind=agent_team&root_run_id=${team.teamRunId}`);
+    sockets.push(memberView);
+    const memberFrames: Wire[] = [];
+    memberView.on("message", (raw: unknown) => { try { const parsed = JSON.parse(String(raw)) as Wire; if (typeof parsed.type === "string") memberFrames.push(parsed); } catch { /* diagnostic */ } });
+    await new Promise<void>((resolve, reject) => { memberView.once("open", () => resolve()); memberView.once("error", reject); });
+    await until(() => memberFrames.some((m) => m.type === "AGENT_STREAM_SNAPSHOT"), "the worker's own stream snapshot", 30_000);
     const archived = segments(workerDir());
     expect(archived).toHaveLength(1);
     expect(archived[0], "the segment carries the switch and the previous runtime").toMatchObject({ boundary_type: "runtime_switch", boundary_key: team.keyOne, runtime_kind: NATIVE });
@@ -296,8 +319,9 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
     expect(received, "the notice names the previous agent's journal").toContain(`The previous agent's most recent work is in ${segmentJournal}.`);
     expect(received).toContain(`/${segmentJournal} completely, from its first line to its last.`);
     expect(received).toContain("work_journal_active.md starts with this hand-over");
-    expect(turn.some((m) => JSON.stringify(m.payload).includes("Agent runtime changed from")),
-      `the live chat shows the marker (saw ${[...new Set(turn.map((m) => m.type))].join(", ")})`).toBe(true);
+    expect((shownText(memberFrames).match(/Agent runtime changed from/g) ?? []).length,
+      `the worker's view (its own stream, reopened on the restored Team) shows the marker once (saw ${JSON.stringify(memberFrames.map((m) => m.type === "AGENT_STREAM_SNAPSHOT" ? (m.payload.frames as Wire[]).map((f) => f.type) : m.type))})`).toBe(1);
+    memberView.close();
     const doneTree = await treeOf(teamTreeFile(team.teamRunId));
     expect(teamMember(doneTree, "/worker"), "the commit set the session and removed the pending field").toMatchObject({ platformAgentRunId: expect.any(String) });
     expect(Object.hasOwn(teamMember(doneTree, "/worker"), "pendingRuntimeSwitch")).toBe(false);
@@ -310,9 +334,9 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
     expect(active(workerDir()).filter((record) => record.sender_id === "system.runtime_handover")).toHaveLength(1);
 
     // --- the reopened chat (I-10): the earlier conversation and the marker
-    const projection = (await gql(`query($teamRunId: String!, $agentRunId: String!) { getTeamMemberRunProjection(teamRunId: $teamRunId, agentRunId: $agentRunId) { conversation } }`,
-      { teamRunId: team.teamRunId, agentRunId: team.worker })).getTeamMemberRunProjection as { conversation: Json[] };
-    const chat = JSON.stringify(projection.conversation);
+    const projection = (await gql(`query($teamRunId: String!, $agentRunId: String!) { getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $agentRunId, root: { kind: "agent_team", runId: $teamRunId }) { conversation: frames } }`,
+      { teamRunId: team.teamRunId, agentRunId: team.worker })).getTeamMemberRunProjection as { conversation: HistoryFrame[] };
+    const chat = JSON.stringify(historyEntriesOfFrames(projection.conversation));
     expect(chat).toContain("NATIVE-TURN-ONE");
     expect(chat).toContain("Agent runtime changed from");
     expect(chat).toContain("ECHO_INPUT");

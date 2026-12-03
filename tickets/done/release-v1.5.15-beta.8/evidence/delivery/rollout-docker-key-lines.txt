@@ -1,0 +1,9 @@
+Build Server Image (linux/amd64) | UNKNOWN STEP | 2026-12-03T06:54:45.7497200Z System level 2: the system part is unchanged (61cd87f9a8cca3c3df207db0d7b36807f3dace192b9288b00102ff9c809725b7)
+Build Server Image (linux/amd64) | UNKNOWN STEP | 2026-12-03T06:58:19.2821424Z #46 20.45 Wrote server-package.json: 1.5.15-beta.8 linux-x64, Node modules 127, system level 2, 68 migrations
+Build Server Image (linux/arm64) | UNKNOWN STEP | 2026-12-03T06:58:12.9566655Z System level 2: the system part is unchanged (61cd87f9a8cca3c3df207db0d7b36807f3dace192b9288b00102ff9c809725b7)
+Build Server Image (linux/arm64) | UNKNOWN STEP | 2026-12-03T07:01:11.1651934Z #46 21.75 Wrote server-package.json: 1.5.15-beta.8 linux-arm64, Node modules 127, system level 2, 68 migrations
+Publish Server Image | Create and check the multi-arch image | 2026-12-03T07:02:55.0079620Z The dry-run index lists linux/amd64 sha256:4379acb73aeabc240b255ded9fb2b7b466d1bc0dcf272dccb279b0045d24b50a and linux/arm64 sha256:92eb94187185431df2aa5d682ca038d8d4c82f7d98f031b0404ced5b1fda6ffe.
+Publish Server Image | Create and check the multi-arch image | 2026-12-03T07:02:57.4419665Z The pushed ***/***-server:1.5.15-beta.8 index lists linux/amd64 sha256:4379acb73aeabc240b255ded9fb2b7b466d1bc0dcf272dccb279b0045d24b50a and linux/arm64 sha256:92eb94187185431df2aa5d682ca038d8d4c82f7d98f031b0404ced5b1fda6ffe.
+Publish Server Image | Move beta tag | 2026-12-03T07:03:02.5353818Z Moved `***/***-server:beta` to `***/***-server:1.5.15-beta.8`.
+index entry linux/amd64 sha256:4379acb73aeabc240b255ded9fb2b7b466d1bc0dcf272dccb279b0045d24b50a
+index entry linux/arm64 sha256:92eb94187185431df2aa5d682ca038d8d4c82f7d98f031b0404ced5b1fda6ffe

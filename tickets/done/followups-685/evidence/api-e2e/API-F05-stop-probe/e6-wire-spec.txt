@@ -1,0 +1,4 @@
+start 05:20:38 { 26.87 28.75 23.35 }
+end 05:20:51 exit 0
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts (12 tests) 6ms
+      Tests  12 passed (12)

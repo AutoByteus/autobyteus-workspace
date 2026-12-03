@@ -13,7 +13,7 @@ import {
   createSanitizedTestEnvironment,
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   serverRoot,
   startBuiltTestServer,
   testRuntimeRoot,
@@ -21,7 +21,7 @@ import {
 import { restoreByMemberMessage } from "../helpers/restore-by-member-message.js";
 
 type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
-type DatabaseLocation = ReturnType<typeof resolveTestDatabaseLocation>;
+type DatabaseLocation = ReturnType<typeof testRuntimeDatabase>;
 
 type MigrationStatus = {
   migrationId: string;
@@ -107,7 +107,7 @@ const productionProfileMetadata = (): Record<string, number | boolean> => {
 const makeTarget = (label: string) => {
   const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const runtimeRoot = path.join(testRuntimeRoot, `${label}-${suffix}`);
-  const database = resolveTestDatabaseLocation(`file:./db/${label}-${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const isolatedHome = path.join(runtimeRoot, "isolated-home");
   const resolvedRuntime = path.resolve(runtimeRoot);
   expect(resolvedRuntime).not.toBe(PRODUCTION_PROFILE);
@@ -1157,7 +1157,7 @@ const exerciseHistoryAndNewWork = async (
   expect(JSON.stringify(history.getAgentOrgRootHistory), "the run with no Task record is in no tree").not.toContain(scenario.supported.taskAgentRunId);
 
   const memberReads = await executeGraphql<{
-    getAgentOrgMemberRunProjection: { agentRunId: string; memberAddress: string };
+    memberHistory: { frames: unknown[] };
     getAgentOrgMemberTokenUsageSummary: {
       runId: string;
       rootTeamRunId: string | null;
@@ -1167,18 +1167,16 @@ const exerciseHistoryAndNewWork = async (
     };
   }>(serverUrl, `
     query MigratedAgentOrgLead($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
-      getAgentOrgMemberRunProjection(orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId) {
-        agentRunId memberAddress
+      memberHistory: agentRunHistoryPage(agentRunId: $agentRunId, root: { kind: "agent_org", runId: $orgRunId }) {
+        frames
       }
       getAgentOrgMemberTokenUsageSummary(orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId) {
         runId rootTeamRunId grossInputTokens outputTokens totalTokens
       }
     }
   `, { orgRunId, memberAddress: "/lead", agentRunId: `${orgRunId}-lead-run` });
-  expect(memberReads.getAgentOrgMemberRunProjection).toEqual({
-    agentRunId: `${orgRunId}-lead-run`,
-    memberAddress: "/lead",
-  });
+  // autobyteus-688 DEC-014: the migrated lead's history reads through its Org (the one history read; the member projection is gone).
+  expect(Array.isArray(memberReads.memberHistory.frames), "the migrated Org lead's history reads through its Org").toBe(true);
   // An Org member's tokens keep their exact accounting and claim no Team root.
   expect(memberReads.getAgentOrgMemberTokenUsageSummary).toEqual({
     runId: `${orgRunId}-lead-run`,
@@ -1340,7 +1338,6 @@ const exerciseHistoryAndNewWork = async (
 const startScenarioServer = async (target: ReturnType<typeof makeTarget>): Promise<RunningTestServer> => {
   const server = await startBuiltTestServer({
     runtimeRoot: target.runtimeRoot,
-    databaseUrlOverride: target.database.databaseUrl,
     environment: createSanitizedTestEnvironment({ HOME: target.isolatedHome }),
   });
   ownedServers.add(server);
@@ -1355,7 +1352,7 @@ afterEach(async () => {
     ownedServers.delete(server);
   }
   for (const target of ownedTargets.splice(0)) {
-    await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    await removeOwnedTestRuntime(target.runtimeRoot);
   }
 });
 

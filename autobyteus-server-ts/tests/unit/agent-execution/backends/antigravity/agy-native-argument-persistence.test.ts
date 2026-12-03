@@ -8,7 +8,7 @@ import { RuntimeToolTraceSequencer } from "../../../../../src/agent-memory/servi
 import { ExternalRuntimeMemoryWriter } from "../../../../../src/agent-memory/store/external-runtime-memory-writer.js";
 import { normalizeRawTraceRecords } from "../../../../../src/agent-memory/services/raw-trace-record-normalizer.js";
 import { buildHistoricalReplayEvents } from "../../../../../src/run-history/projection/transformers/raw-trace-to-historical-replay-events.js";
-import { buildRunProjectionActivities } from "../../../../../src/run-history/projection/transformers/historical-replay-events-to-activities.js";
+import { historyEntries } from "../../../../helpers/history-entries.js";
 import { AgentRunEventType, stampForDelivery } from "../../../../../src/agent-execution/domain/agent-run-event.js";
 import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-store.js";
 
@@ -61,11 +61,12 @@ describe("native first-input snapshot through the existing saved-history boundar
     sequencer.recordTerminal(stampForDelivery(terminal), "new-turn");
     const diskBytes = fs.readFileSync(memoryFile, "utf8"); expect(diskBytes.startsWith(oldBytes)).toBe(true);
     const rawRecords = diskBytes.trim().split("\n").map((line) => JSON.parse(line));
-    const activities = buildRunProjectionActivities(buildHistoricalReplayEvents(normalizeRawTraceRecords(rawRecords, null)));
-    const saved = activities.find((activity) => activity.kind === "tool" && activity.invocationId === "agy-tool-new-turn-2");
-    expect(saved).toMatchObject({ toolName: "write_to_file", arguments: args, status: "success",
-      result: { provider_state: "DONE", output: "unchanged result" } });
-    if (resumed) expect(activities.find((activity) => activity.kind === "tool" && activity.invocationId === "agy-tool-old-turn-2"))
-      .toMatchObject({ arguments: summary, status: "success" });
+    // Read back as every view reads it: its history frames (autobyteus-688 C-2).
+    const entries = historyEntries(conversationId, buildHistoricalReplayEvents(normalizeRawTraceRecords(rawRecords, null)));
+    const saved = entries.find((entry) => entry.kind === "tool_call" && entry.invocationId === "agy-tool-new-turn-2");
+    expect(saved).toMatchObject({ toolName: "write_to_file", toolArgs: args, toolStatus: "success",
+      toolResult: { provider_state: "DONE", output: "unchanged result" } });
+    if (resumed) expect(entries.find((entry) => entry.kind === "tool_call" && entry.invocationId === "agy-tool-old-turn-2"))
+      .toMatchObject({ toolArgs: summary, toolStatus: "success" });
   });
 });

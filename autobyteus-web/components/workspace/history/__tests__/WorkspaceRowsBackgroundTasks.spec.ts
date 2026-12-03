@@ -32,7 +32,7 @@ describe('rows with background tasks running (autobyteus-448)', () => {
 
   it('a Team row with one member in "background" while another is idle shows "Background task running" with the active dot', async () => {
     // The Team's node answers each member and the Team's own state: idle, with its agents' sum (1).
-    useRunStatusStore().apply({ type: 'RUN_STATUS_SNAPSHOT', payload: { runs: [{ kind: 'agent_team', runId: 'squad', answer: 'ok', node: null,
+    useRunStatusStore().apply({ type: 'RUN_STATUS_SNAPSHOT', payload: { runs: [{ kind: 'agent_team', runId: 'squad', answer: 'ok', lastActivityAt: null, node: null,
       status: 'idle', backgroundTasksRunning: 1, agents: [
         { agentRunId: 'lead', status: 'idle', backgroundTasksRunning: 1 }, { agentRunId: 'dev', status: 'idle', backgroundTasksRunning: 0 }] }] } });
     const wrapper = mount(WorkspaceDelegatedRunRow, { props: { row: teamRow, teamStatus: AgentStatus.Idle, hasChildren: true } });
@@ -43,7 +43,7 @@ describe('rows with background tasks running (autobyteus-448)', () => {
     expect(dot.find('.animate-pulse').exists()).toBe(false);
 
     // The task ends: the Team is idle again.
-    useRunStatusStore().apply({ type: 'RUN_STATE_CHANGED', payload: { kind: 'agent_team', runId: 'squad', answer: 'ok', node: null, status: 'idle', backgroundTasksRunning: 0 } });
+    useRunStatusStore().apply({ type: 'RUN_STATE_CHANGED', payload: { kind: 'agent_team', runId: 'squad', answer: 'ok', lastActivityAt: null, node: null, status: 'idle', backgroundTasksRunning: 0 } });
     await wrapper.vm.$nextTick();
     expect(wrapper.get('[data-test="team-aggregate-status-dot"]').attributes('data-status')).toBe('idle');
   });

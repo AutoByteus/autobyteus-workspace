@@ -14,6 +14,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 import { FILE_EVENT_TEST_TIMEOUT_MS, OS_FILE_EVENT_WAIT_MS } from "../../helpers/os-latency-under-load.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * org-teams-follow-definition (Task autobyteus-29) with real runtimes: an Org of a local package on the built server
  * (`dist/app.js`): a direct agent `/concierge` on Codex (auto-execute on) and a Team `/team` whose lead runs on native
@@ -85,9 +86,9 @@ suite("An Org of real Codex and AutoByteus units messages across its unit runs a
     fs.readFileSync(path.join(dir, name), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Rec));
   const agentAt = (address: string) => address === "/concierge" ? unitRun("/concierge")
     : teamMembers().find((entry) => `/team${entry.address}` === address)!.agentRunId as string;
-  const conversationOf = async (address: string, agentRunId: string) => (await graphql(
-    `query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-    { id: orgRunId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation;
+  const conversationOf = async (address: string, agentRunId: string) => historyEntriesOfFrames((await graphql(
+    `query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+    { id: orgRunId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation ?? []);
   const command = (type: string, agentRunId: string, extra: Rec) => socket.send(JSON.stringify({ type, payload: { root_subject_kind: "agent_org", root_run_id: orgRunId,
     target_agent_run_id: agentRunId, command_id: randomUUID(), ...extra } }));
   const send = (agentRunId: string, content: string) => command("SEND_MESSAGE", agentRunId, { message_id: randomUUID(), dedupe_key: randomUUID(), content,
@@ -138,7 +139,7 @@ suite("An Org of real Codex and AutoByteus units messages across its unit runs a
 
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? "", HOME: os.homedir(), USER: process.env.USER ?? "root", LOGNAME: process.env.LOGNAME ?? "root",
       TMPDIR: process.env.TMPDIR ?? os.tmpdir(), CODEX_HOME: codexHome, AUTOBYTEUS_TEST_VAULT: capturedTestVaultSetting()!,
-      DATABASE_URL: `file:${path.join(dataDir, "db", "production.db")}`, LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
+      LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
     child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", dataDir, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
     child.stdout!.on("data", (chunk) => { output += String(chunk); });

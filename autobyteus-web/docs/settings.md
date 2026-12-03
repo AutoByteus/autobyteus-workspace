@@ -428,8 +428,12 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
     happen." with the node's own reason, in English as the node sends it. A
     `NEEDS_NEW_IMAGE` refusal adds a Copy command button for
     `autobyteus-docker upgrade --all --tag <version>`.
-  - A node whose server has no starter shows "Server version unknown" without a button. When
-    its starter does not answer, the cell shows that version text, and a notice shows the server's message.
+  - A node whose server has no starter cannot update in place, so it shows no button. A
+    desktop app's node shows "Server `<version>`": the app starts its server with its own
+    release (`AUTOBYTEUS_RELEASE_VERSION`), which `GET /rest/node-update` answers as `version`
+    (autobyteus-685 E3-2). A server with no version given (a development server) shows "Server
+    version unknown". When a Docker node's starter does not answer, the cell shows "Server
+    version unknown", and a notice shows the server's message.
   - A node that cannot update in place shows its version, no button, and the node's reason
     (`updateBlocker`). For example, a node made by an older launcher has no server-packages
     volume: "Reinstall the launcher, then run: autobyteus-docker upgrade --all".
@@ -500,13 +504,24 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   and lists its steps only when one fails. `services/nodeCollaboration/nodeCollaborationConnector.ts`
   plans only the needed steps (Pair: remove a pair left on one side only, then one `pair` step
   that stores both records, each with the other's node key; Unpair and Remove: remove here,
-  remove there, remove from the list) and runs them: this node through its own stores, the
-  other node through its settings API, the desktop's list through `nodeStore`. The `pair` step
+  remove there, remove from the list, and for Remove in the desktop app, revoke this app's
+  access) and runs them: this node through its own stores, the other node through its settings
+  API, the desktop's list through `nodeStore`. The `pair` step
   has the other node make a grant and this node pair with it at the address this window reaches
   it at (or, when both are joined to one private network, at its machine through the network
   relay). Names follow the peer name rule and get " 2", " 3" when taken there. Pair stops at
   the first failure and keeps what was done (Try again runs what is left); Unpair and Remove
   carry on and say what could not be removed.
+  A removal step means "the record is absent" (autobyteus-685 E3-1). A node answering that it
+  has no such peer (`PEER_NOT_FOUND`) has it already: this node's unpair tells the other node,
+  which removes this node first, so "remove there" then finds nothing. That step is done. A
+  failed step says what happened: "<node> refused the change: <reason>" when the node answered,
+  the cause ("No answer…") only when it did not. The summary under a failed "remove there" says
+  so: "refused to remove this node (<reason>)", or "could not be reached" for no answer only. In
+  the desktop app Remove ends with "Revoke this app's access on <node>". The registry IPC
+  (`upsert-node-registry`) removes the entry first, then waits for the revocation and answers its
+  outcome (`NodeRegistryChangeResult.revocation`). Revoked, or no credential held, is done;
+  otherwise the step fails with the node's words or its cause. The list change stands either way.
   Rename (no dialog) renames the peer, then the desktop entry, and stops on a refused name.
 - **Causes and the Docker hint** (`utils/nodeConnectionErrorText.ts`): refused, timed out,
   name not found (from here or from the other node), not an AutoByteus node, a different
@@ -916,6 +931,13 @@ the opt-in agent tool
   (`tests/e2e/fixtures/model-routing-provider-usage.mjs`).
 
 Server side: [Agent Runtimes](../../autobyteus-server-ts/docs/modules/agent_runtimes.md#available-agent-runtimes).
+
+## Settings: Applications
+
+Settings → **Applications** installs, updates and removes the applications of a node from AutoByteus's signed list, and
+installs one from a folder or a file; the owner of the node does it, and nothing else in Settings changes
+(autobyteus-46). It replaced the old *Application Packages* box and its GitHub link import. See
+[Applications](./applications.md#settings--applications).
 
 ## Settings: Agent Packages And Private GitHub Repositories
 

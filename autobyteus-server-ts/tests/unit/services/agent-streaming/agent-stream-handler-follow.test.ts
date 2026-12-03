@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentRunEventType, isAgentRunEvent } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import { AgentStreamSequence } from "../../../../src/services/agent-streaming/agent-stream-sequence.js";
-import { buildRunProjectionBundle } from "../../../../src/run-history/projection/run-projection-utils.js";
 import { AgentStreamHandler } from "../../../../src/services/agent-streaming/agent-stream-handler.js";
 import { getAgentRunEventMessageMapper } from "../../../../src/services/agent-streaming/agent-run-event-message-mapper.js";
 import { AgentSessionManager } from "../../../../src/services/agent-streaming/agent-session-manager.js";
@@ -99,8 +98,9 @@ const setup = () => {
     // A run still in the run manager answers its live status; a stopped one its stored offline (as the projection does).
     undefined, coordinator as never, { getRunStatusProjection: vi.fn(async () => (live
       ? { ...stopped, status: "idle", statusPayload: { status: "idle", agent_id: RUN } } : stopped)) } as never,
-    { registrations, roots: { getActive: (id: string) => (registered && id === RUN ? root : null) } },
-    sequences, async (runId: string) => buildRunProjectionBundle(runId, [], []));
+    { registrations, roots: { getActive: (id: string) => (registered && id === RUN ? root : null) },
+      teams: { getActive: () => null }, runs: { getActive: () => null } },
+    sequences, async () => ({ replay: [], earlier: null }));
   const connection = { send: vi.fn(), close: vi.fn() };
   const wire = () => connection.send.mock.calls.map(([raw]) => JSON.parse(raw));
   // Coalesced content leaves as numbered batches (SR-087).

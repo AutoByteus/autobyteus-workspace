@@ -8,11 +8,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { pickOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 // LIVE: the real content of Antigravity's native tool results on the BUILT server (agy-tool-result-content, autobyteus-377, AC-012, API/E2E).
 // The real `agy` (signed-in host login; it needs the real HOME, USER and LOGNAME, TESTING.md) runs on a synthetic scratch workspace; the server,
@@ -61,7 +62,7 @@ const MANY = 30;
 describe.runIf(ENABLED)("LIVE Antigravity native tool results recovered from the CLI's transcript", () => {
   const suffix = `atrc-live-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const workspace = path.join(runtimeRoot, "workspace");
   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
   let runId = "";
@@ -98,13 +99,13 @@ describe.runIf(ENABLED)("LIVE Antigravity native tool results recovered from the
     await fs.writeFile(path.join(workspace, "notes.txt"), NOTES);
     await fs.writeFile(path.join(workspace, "big.txt"), Array.from({ length: 2400 }, (_, i) => `big line ${i + 1} ${"x".repeat(40)}`).join("\n") + "\n");
     for (let i = 1; i <= MANY; i += 1) await fs.writeFile(path.join(workspace, `f${String(i).padStart(2, "0")}.txt`), `file ${i}\n${"data ".repeat(i)}\nend ${i}\n`);
-    server = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl,
+    server = await startBuiltTestServer({ runtimeRoot,
       environment: { HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.LOGNAME } });
     const models = (await gql<{ providerModelCatalogSnapshots: Array<{ llmModels: Array<{ modelIdentifier: string }> }> }>(
       "query($r: String) { providerModelCatalogSnapshots(runtimeKind: $r) { llmModels { modelIdentifier } } }", { r: AGY }))
       .providerModelCatalogSnapshots.flatMap((s) => s.llmModels.map((m) => m.modelIdentifier));
-    const model = models.find((id) => /low/.test(id)) ?? models[0]!;
-    expect(model, `agy models: ${models.join(", ")}`).toBeTruthy();
+    // The shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); not offered: fails.
+    const model = pickOfferedAgyModel(models);
     const definition = (await gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }", { input: {
       name: `atrc-live ${randomUUID().slice(0, 6)}`, role: "assistant", description: "live native tool result content", category: "runtime-e2e", toolNames: [],
       instructions: "Do exactly what the user asks with your own file and shell tools in the workspace. Do not use AutoByteus MCP tools. Keep replies to one word." } })).createAgentDefinition.id as string;
@@ -116,7 +117,7 @@ describe.runIf(ENABLED)("LIVE Antigravity native tool results recovered from the
 
   afterAll(async () => {
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
-    try { if (server) await server.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot, database); }
+    try { if (server) await server.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot); }
   }, 120_000);
 
   const save = async (label: string) => {

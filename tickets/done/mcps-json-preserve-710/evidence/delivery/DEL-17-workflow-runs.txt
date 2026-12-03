@@ -1,0 +1,11 @@
+### DEL-17 workflow runs after the two pushes (delivery, 2026-12-03)
+pushes: ticket branch codex/mcps-json-preserve-710 672d728198..d317e7265f; personal 4a8c53c0f4..1120803a6b
+paths of the ticket-branch push range (672d728198..d317e7265f) matching release-application-sdk.yml's filters (autobyteus-application-*/**, scripts/application-sdk/**, scripts/tests/test_application_sdk_release_workflow.py, pnpm-lock.yaml, the workflow file): none
+docker-launcher-windows.yml (push to personal, paths scripts/public/docker/**, scripts/tests/windows/**, scripts/tests/test_public_docker_launcher_access_code.py, the workflow file): none in the personal push (5 product files and the ticket folder)
+
+gh run list --limit 3 at 2026-12-03T17:55:49Z (the pushes were about 17:53Z to 17:54Z); the newest run is older than both pushes:
+47135270308 Application SDK Release autobyteus-46-applications-catalog a5922cedf4 push completed success 2026-12-03T15:10:09Z
+47125562452 Application SDK Release codex/episodic-catalog-703 1a5e36cf7b push completed success 2026-12-03T14:20:35Z
+47123092185 Application SDK Release application-sdk-v0.1.1 d05a365fff push completed success 2026-12-03T14:07:23Z
+
+result: no workflow run was triggered by either push.

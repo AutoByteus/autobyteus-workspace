@@ -1,7 +1,6 @@
 import * as path from 'path'
 import * as fs from 'fs'
 import { logger as rootLogger } from '../../logger'
-import { toPrismaSqliteUrl } from '../prismaSqliteUrl'
 
 const logger = rootLogger.child('server.app-data')
 
@@ -190,14 +189,11 @@ export class AppDataService {
     }
   }
 
+  /** A new data folder's `.env`. Its database, memory and logs are the folder's own; no location is written (autobyteus-623). */
   private buildDefaultEnvFileContents(): string {
-    const dbPath = path.join(this.appDataDir, 'db', 'production.db')
-
     const lines = [
       'APP_ENV=production',
       'LOG_LEVEL=INFO',
-      'DB_TYPE=sqlite',
-      `DATABASE_URL=${toPrismaSqliteUrl(dbPath)}`,
       `AUTOBYTEUS_SERVER_HOST=${this.publicServerUrl}`
     ]
 

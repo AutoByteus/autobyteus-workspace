@@ -9,13 +9,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { shownText } from "../helpers/agent-stream-frames.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Native model hand-over of a stopped run on the BUILT server (autobyteus-53 `stopped-run-unavailable-model`: REQ-001..REQ-006,
 // AC-001..AC-003, AC-006 (a)-(d), AC-008, AC-010 (the Save message); DEC-003, DEC-005, DEC-007, DEC-008, DEC-009). The server is `dist/app.js` on a test-owned
 // data root with a private HOME and database. Only models are scripted: the native runtime talks to a test-owned HTTP endpoint that
@@ -125,7 +126,7 @@ const startFakeLmStudio = async () => {
 describe.runIf(ENABLED)("native model hand-over of a stopped run on the built server", () => {
   const suffix = `native-model-handover-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
   let lm: Awaited<ReturnType<typeof startFakeLmStudio>>;
   const model: Record<string, string> = {};
@@ -154,19 +155,28 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
       nodes: ["lead", "worker"].map((memberName) => ({ memberName, ref: agentId, refScope: "SHARED" })) } })).createAgentTeamDefinition.id as string;
   const nativeLaunch = (llmModelIdentifier: string) => ({ runtimeKind: NATIVE, llmModelIdentifier, llmConfig: null, autoExecuteTools: true, workspaceRootPath: workspace() });
 
-  /** The conversation stream of a standalone run, a Team or an Org (the envelopes differ). */
-  type Stream = Readonly<{ path: string; send(socket: WebSocket, agentRunId: string, content: string): void; turnEnded(message: Wire, agentRunId: string): boolean; failed(message: Wire): boolean }>;
+  /**
+   * The stream of a standalone run, a Team or an Org (the envelopes differ). A Team's or Org's stream carries a member's
+   * status, not its conversation (autobyteus-688 C-6): a member's turn ended when its status went to running and later back
+   * to idle; a standalone run's stream has the turn's own frames.
+   */
+  type Stream = Readonly<{ path: string; send(socket: WebSocket, agentRunId: string, content: string): void; turnEnded(messages: Wire[], agentRunId: string): boolean; failed(message: Wire): boolean }>;
+  const memberTurnEnded = (statusOf: (message: Wire, agentRunId: string) => string | null) => (messages: Wire[], agentRunId: string): boolean => {
+    const statuses = messages.map((message) => statusOf(message, agentRunId));
+    const running = statuses.indexOf("running");
+    return running >= 0 && statuses.slice(running + 1).includes("idle");
+  };
   const failedMessage = (message: Wire) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted");
   const agentStream = (runId: string): Stream => ({
     path: `/ws/agent/${runId}`,
     send: (socket, agentRunId, content) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content }),
-    turnEnded: (message) => message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED",
+    turnEnded: (messages) => messages.some((message) => message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED"),
     failed: failedMessage,
   });
   const teamStream = (teamRunId: string): Stream => ({
     path: `/ws/agent-team/${teamRunId}`,
     send: (socket, agentRunId, content) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content }),
-    turnEnded: (message, agentRunId) => message.payload.agent_run_id === agentRunId && (message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED"),
+    turnEnded: memberTurnEnded((message, agentRunId) => message.type === "AGENT_STATUS" && message.payload.agent_run_id === agentRunId ? String(message.payload.status) : null),
     failed: failedMessage,
   });
   const orgStream = (orgRunId: string): Stream => ({
@@ -176,7 +186,11 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
       socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId, target_agent_run_id: agentRunId,
         command_id: id, content, context_file_paths: [], image_urls: [], message_id: id, dedupe_key: `agent_run_input:e2e:${id}` } }));
     },
-    turnEnded: (message, agentRunId) => message.type === "ROOT_EXECUTION_EVENT" && /turn_(completed|interrupted)/i.test(JSON.stringify(message.payload)) && JSON.stringify(message.payload).includes(agentRunId),
+    turnEnded: memberTurnEnded((message, agentRunId) => {
+      const event = message.type === "ROOT_EXECUTION_EVENT" ? message.payload.event as Json | undefined : undefined;
+      return event?.kind === "agent_presentation" && event.agent_run_id === agentRunId && event.message?.type === "AGENT_STATUS"
+        ? String(event.message.payload?.status) : null;
+    }),
     failed: failedMessage,
   });
   /** One conversation connection; a message to a stopped run restores it first and activates a pending hand-over. */
@@ -193,7 +207,7 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
     await until(() => messages.some((m) => m.type === "CONNECTED"), `${label}: CONNECTED`, 120_000);
     stream.send(socket, agentRunId, content);
-    await until(() => messages.some((m) => stream.turnEnded(m, agentRunId) || stream.failed(m)), `${label}: turn end`, 120_000);
+    await until(() => stream.turnEnded(messages, agentRunId) || messages.some((m) => stream.failed(m)), `${label}: turn end`, 120_000);
     expect(messages.filter(stream.failed).map((m) => m.payload), `${label}: errors`).toEqual([]);
     await wait(300);
     socket.close();
@@ -245,7 +259,7 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
 
   const launch = async () => {
     server = await startBuiltTestServer({
-      runtimeRoot, databaseUrlOverride: database.databaseUrl,
+      runtimeRoot,
       environment: { HOME: path.join(runtimeRoot, "isolated-home"), LMSTUDIO_HOSTS: lm.origin, ANTIGRAVITY_CLI_COMMAND: FAKE_AGY, AGY_FAKE_CASE: "linked_skills" },
     });
     await reloadCatalog();
@@ -272,9 +286,9 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
     await until(() => messages.some((m) => m.type === "CONNECTED" || m.type === "ERROR") || closed, "attempt: connected, refused or closed", 90_000);
     if (messages.some((m) => m.type === "CONNECTED") && !messages.some((m) => m.type === "ERROR")) stream.send(socket, agentRunId, content);
-    await until(() => messages.some((m) => stream.turnEnded(m, agentRunId) || stream.failed(m)) || closed, "attempt: outcome", 60_000);
+    await until(() => stream.turnEnded(messages, agentRunId) || messages.some((m) => stream.failed(m)) || closed, "attempt: outcome", 60_000);
     await wait(500);
-    const completed = messages.some((m) => stream.turnEnded(m, agentRunId));
+    const completed = stream.turnEnded(messages, agentRunId);
     socket.close();
     return { completed, acks: messages.filter((m) => m.type === "AGENT_COMMAND_ACK").map((m) => m.payload), errors: messages.filter((m) => m.type === "ERROR").map((m) => m.payload) };
   };
@@ -312,7 +326,7 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
       if (server) await server.stop();
     } finally {
       if (lm) await lm.close();
-      await removeOwnedTestRuntime(runtimeRoot, database);
+      await removeOwnedTestRuntime(runtimeRoot);
     }
   }, 120_000);
 
@@ -380,7 +394,7 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
     expect(markers(runDir(runId))).toHaveLength(1);
     expect(notices(runDir(runId))).toEqual([]);
     // The reopened chat keeps the earlier conversation and shows the marker, once (autobyteus-654 I1).
-    const chat = JSON.stringify(((await gql("query($id: String!) { getRunProjection(runId: $id) { conversation } }", { id: runId })).getRunProjection as { conversation: Json[] }).conversation);
+    const chat = JSON.stringify(historyEntriesOfFrames(((await gql("query($id: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames } }", { id: runId })).getRunProjection as { conversation: HistoryFrame[] }).conversation));
     expect(chat).toContain("NATIVE-TURN-ONE");
     expect(chat.split(`Model changed from ${model["mh-gone-solo"]} to ${model["mh-small"]}.`), "one Model changed row").toHaveLength(2);
     expect(chat, "the hand-over text is not a row").not.toContain(NOTICE);
@@ -516,7 +530,7 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
     expect(Object.hasOwn(teamMember(doneTree, "/worker"), "pendingRuntimeSwitch")).toBe(false);
     expect(readFileSync(path.join(dir(lead), "raw_traces_active.jsonl"), "utf8"), "the other member's file never moved").toBe(leadBefore);
     expect(segments(dir(lead))).toEqual([]);
-    const chat = JSON.stringify(((await gql("query($t: String!, $a: String!) { getTeamMemberRunProjection(teamRunId: $t, agentRunId: $a) { conversation } }", { t: teamRunId, a: worker })).getTeamMemberRunProjection as { conversation: Json[] }).conversation);
+    const chat = JSON.stringify(historyEntriesOfFrames(((await gql("query($t: String!, $a: String!) { getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: \"agent_team\", runId: $t }) { conversation: frames } }", { t: teamRunId, a: worker })).getTeamMemberRunProjection as { conversation: HistoryFrame[] }).conversation));
     expect(chat).toContain("NATIVE-TEAM-WORKER");
     expect(chat).toContain(`Model changed from ${model["mh-gone-team"]} to ${model["mh-small"]}.`);
   }, 600_000);

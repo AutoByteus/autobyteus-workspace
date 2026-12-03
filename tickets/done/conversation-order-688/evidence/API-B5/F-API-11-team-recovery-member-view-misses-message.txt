@@ -1,0 +1,19 @@
+# F-API-11 (intermittent): after a Team stream's exhausted recovery succeeds, the member's view lacks the other window's message (SDD-15)
+
+Probe: autobyteus-web/tests/e2e/send-delivery-probe.mjs SDD-15 (autobyteus-541 AC-002): another window's message to the
+Team's lead while the wire withholds a Team-stream frame (a gap) and the node refuses the recovery's reads; the fifth
+failed attempt shows the notice; once the reads pass, the next attempt recovers and the notice goes, and the member's view
+shows the other window's message.
+
+Full run (012a434a38 + my commits, start load 42): Fail on 'once the reads pass, the recovery succeeds and the notice goes':
+the recovery succeeded (recoveredAfterMs 31082, failedAttempts 5) and the notice went, but the view showed the message 0 times
+(expected at least once). Every other step of the case held (text (a) for the send during the recovery, the notice after
+the fifth attempt, the last known status kept).
+Rerun with SDD-10 (start load 20): Pass. SDD-14 (the same gap without refused reads) passed in the full run.
+
+Details: {"refusedReads": 5, "failuresAtNotice": 5, "noticeAfterGapMs": 15084, "shownStatus": "Idle", "sendable": {"label": "Send message", "enabled": true}, "noticeAfterMs": 10021, "during": {"status": "Idle", "notice": {"certainty": "not_sent", "text": "Your message was not sent: not connected to the node. It is back in the message box; send it again."}, "draft": "PLAIN during-exhausted-8777", "count": 0}, "recovery": {"withheld": {"type": "AGENT_STATUS", "seq": 169}, "recoveredAfterMs": 31082, "gapSeen": true, "failedAttempts": 5, "replacementLink": 561}, "after": {"status": "Idle", "notice": {"certainty": "not_sent", "text": "Your message was not sent: not connected to the node. It is back in the message box; send it again."}, "count": 0}, "noticeAfterRecovery": 0}
+
+Cause: not found. Under C-6 the member's conversation is on its own stream; the recovery rebuilds the Team's view, whose
+focused member's stream reopens at the rebuilt view (IR-008: replaced at its first snapshot); the message the gap
+withheld belongs to the member's stream, so a rebuilt view that keeps the earlier context, or a snapshot taken before the
+node recorded the message, would show exactly this.

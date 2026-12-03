@@ -1,0 +1,97 @@
+ ❯ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (62 tests | 62 skipped) 1077ms
+ ✓ tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts (9 tests | 2 skipped) 213454ms
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts (4 tests) 75647ms
+ ❯ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests | 3 failed) 226964ms
+ ✓ tests/e2e/agent-org-runs/org-container-package.e2e.test.ts (14 tests) 30307ms
+ ↓ tests/e2e/runtime/codex-team-inter-agent-roundtrip.e2e.test.ts (5 tests | 5 skipped)
+ ✓ tests/e2e/projects/task-reactivation-root-visibility.e2e.test.ts (7 tests | 1 skipped) 35338ms
+ ↓ tests/e2e/runtime/claude-team-inter-agent-roundtrip.e2e.test.ts (5 tests | 5 skipped)
+ ✓ tests/e2e/projects/delegated-copy-model-change.e2e.test.ts (11 tests) 45081ms
+ ✓ tests/e2e/agent-team-runs/team-run-follows-definition.e2e.test.ts (12 tests) 40269ms
+ ✓ tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts (10 tests) 13570ms
+ ❯ tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts (9 tests | 1 failed) 47561ms
+ ❯ tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts (6 tests | 3 failed) 249856ms
+ ✓ tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts (2 tests) 19685ms
+ ❯ tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts (3 tests | 1 failed | 1 skipped) 91021ms
+ ✓ tests/e2e/projects/delegated-launch-config-defaults.e2e.test.ts (3 tests) 56885ms
+ ↓ tests/e2e/runtime/agy-team-inter-agent-roundtrip.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts (6 tests) 249ms
+ ✓ tests/e2e/projects/task-copy-idle-lifetime.e2e.test.ts (1 test) 167359ms
+ ✓ tests/e2e/projects/project-change-feed.e2e.test.ts (7 tests) 9392ms
+ ✓ tests/e2e/projects/teammate-delivery-task-closure-race.e2e.test.ts (3 tests) 49741ms
+ ✓ tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts (3 tests) 11411ms
+ ✓ tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts (9 tests) 742ms
+ ❯ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts (2 tests | 2 failed) 7692ms
+ ✓ tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts (8 tests) 16101ms
+ ❯ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests | 2 skipped) 1154ms
+ ✓ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (9 tests) 400057ms
+ ❯ tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts (5 tests | 5 failed) 242693ms
+ ✓ tests/e2e/projects/get-project-task-worker-scope.e2e.test.ts (6 tests) 15104ms
+ ✓ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts (5 tests) 14581ms
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts (3 tests) 21808ms
+ ✓ tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts (1 test) 3336ms
+ ✓ tests/e2e/projects/task-closure-root-visibility.e2e.test.ts (3 tests) 9560ms
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts (8 tests) 4596ms
+ ✓ tests/e2e/runtime/agy-skill-update-notice-roots.e2e.test.ts (3 tests) 76981ms
+ ✓ tests/e2e/projects/task-agent-several-tasks.e2e.test.ts (4 tests) 80425ms
+ ✓ tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts (8 tests) 12697ms
+ ✓ tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts (2 tests) 12267ms
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts (4 tests) 22774ms
+ ✓ tests/e2e/projects/project-task-parts-live.e2e.test.ts (3 tests) 7299ms
+ ✓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts (3 tests) 20137ms
+ ✓ tests/e2e/projects/project-run-history.e2e.test.ts (9 tests) 9586ms
+ ✓ tests/e2e/projects/collaboration-model-contract.e2e.test.ts (3 tests) 4605ms
+ ✓ tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts (6 tests) 4793ms
+ ❯ tests/e2e/agent-definitions/internal-agents.e2e.test.ts (5 tests | 1 failed) 1962ms
+ ❯ tests/e2e/runtime/platform-notice-identity.e2e.test.ts (4 tests | 2 failed | 1 skipped) 194480ms
+ ✓ tests/e2e/personal-settings/personal-tools-in-runs.e2e.test.ts (7 tests) 4881ms
+ ❯ tests/e2e/runtime/agy-context-files-transport.e2e.test.ts (4 tests | 1 failed) 22237ms
+ ✓ tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts (2 tests) 7803ms
+ ✓ tests/e2e/projects/project-task-context-files-delegation.e2e.test.ts (1 test) 2000ms
+ ✓ tests/e2e/projects/owner-scoped-member-file-changes.e2e.test.ts (2 tests) 5000ms
+ ↓ tests/e2e/runtime/agy-background-task-live.e2e.test.ts (3 tests | 3 skipped)
+ ✓ tests/e2e/projects/project-task-comments-live.e2e.test.ts (4 tests) 2770ms
+ ↓ tests/e2e/runtime/codex-single-agent-history-title.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts (3 tests) 11268ms
+ ↓ tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/agy-native-image-app-chat.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/runtime/agy-native-tool-arguments-transport.e2e.test.ts (4 tests) 5776ms
+ ❯ tests/e2e/runtime/agy-mcp-tool-call-transport.e2e.test.ts (1 test | 1 failed) 902ms
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts (3 tests) 11227ms
+ ✓ tests/e2e/projects/closed-task-input-fence.e2e.test.ts (3 tests) 10036ms
+ ✓ tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts (2 tests) 4584ms
+ ✓ tests/e2e/remote-collaboration/peer-background-task-status.e2e.test.ts (1 test) 29752ms
+ ✓ tests/e2e/runtime/agy-skill-update-notice-transport.e2e.test.ts (2 tests) 24644ms
+ ✓ tests/e2e/runtime/tool-list-reopen-failure.e2e.test.ts (1 test) 7316ms
+ ✓ tests/e2e/runtime/agy-native-image-step-output.e2e.test.ts (4 tests) 2509ms
+ ↓ tests/e2e/runtime/agy-compaction-rotation-live.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/runtime/agy-background-task-transport.e2e.test.ts (2 tests) 1484ms
+ ✓ tests/e2e/runtime/agy-compaction-rotation-transport.e2e.test.ts (1 test) 757ms
+ ✓ tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts (4 tests) 203963ms
+ ✓ tests/e2e/runtime/agy-compaction-gate-off-transport.e2e.test.ts (1 test) 1145ms
+ ❯ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts:140:48
+ ❯ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts:271:5
+ ❯ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:873:13
+ ❯ tests/e2e/agent-definitions/internal-agents.e2e.test.ts:235:113
+ ❯ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts:656:5
+ ❯ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts:804:5
+ ❯ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts:882:5
+ ❯ tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts:640:22
+ ❯ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts:339:82
+ ❯ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts:430:21
+ ❯ tests/e2e/runtime/agy-context-files-transport.e2e.test.ts:326:17
+ ❯ tests/e2e/runtime/agy-mcp-tool-call-transport.e2e.test.ts:202:91
+ ❯ tests/e2e/runtime/agy-mcp-tool-call-transport.e2e.test.ts:211:5
+ ❯ tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts:372:103
+ ❯ tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts:466:5
+ ❯ tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts:544:5
+ ❯ tests/e2e/runtime/platform-notice-identity.e2e.test.ts:189:18
+ ❯ tests/e2e/runtime/platform-notice-identity.e2e.test.ts:225:18
+ ❯ tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts:258:5
+ ❯ tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts:325:81
+ ❯ tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts:364:159
+ ❯ tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts:379:79
+ ❯ tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts:428:5
+ ❯ tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts:318:124
+ Test Files  12 failed | 51 passed | 8 skipped (71)
+      Tests  20 failed | 253 passed | 89 skipped (362)

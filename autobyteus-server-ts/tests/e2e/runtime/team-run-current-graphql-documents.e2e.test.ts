@@ -6,12 +6,12 @@ import type { GraphQLError, GraphQLSchema } from "graphql";
 import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
 import {
   E2E_TEAM_MEMBER_RUN_MEMORY_VIEW_DOCUMENT,
-  E2E_TEAM_MEMBER_RUN_PROJECTION_DOCUMENT,
+  E2E_AGENT_RUN_HISTORY_WINDOW_DOCUMENT,
   E2E_TEAM_RUN_RESUME_CONFIG_DOCUMENT,
 } from "../helpers/team-run-graphql-documents.js";
 
 describe("current Team runtime GraphQL document contracts", () => {
-  it("validates the provider-gated live Team resume and member projection documents", async () => {
+  it("validates the provider-gated live Team resume, history window and member memory documents", async () => {
     const require = createRequire(import.meta.url);
     const typeGraphqlRoot = path.dirname(require.resolve("type-graphql"));
     const graphqlPath = require.resolve("graphql", {
@@ -25,7 +25,7 @@ describe("current Team runtime GraphQL document contracts", () => {
 
     for (const source of [
       E2E_TEAM_RUN_RESUME_CONFIG_DOCUMENT,
-      E2E_TEAM_MEMBER_RUN_PROJECTION_DOCUMENT,
+      E2E_AGENT_RUN_HISTORY_WINDOW_DOCUMENT,
       E2E_TEAM_MEMBER_RUN_MEMORY_VIEW_DOCUMENT,
     ]) {
       expect(graphqlModule.validate(schema, graphqlModule.parse(source))).toEqual([]);

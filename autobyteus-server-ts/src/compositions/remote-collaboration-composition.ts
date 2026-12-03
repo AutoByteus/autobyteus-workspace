@@ -125,16 +125,9 @@ export const composeStudioRemoteCollaboration = (input: Readonly<{
         runTitle: (run) => run.kind === "agent" ? input.agentRuns.readRunTitle(run.runId) : input.teamRuns.readRunTitle(run.runId),
         ...((launches) => ({ runLaunches: (run: Parameters<typeof launches.of>[0]) => launches.of(run),
           runTeam: (run: Parameters<typeof launches.team>[0]) => launches.team(run) }))(new PeerStartedRunLaunches(input.memoryDir)),
-        agentProjection: async (run, agentRunId) => {
-          const projection = run.kind === "agent"
-            ? await getAgentRunViewProjectionService().getProjection(agentRunId)
-            : await getTeamMemberRunViewProjectionService().getProjection(run.runId, agentRunId);
-          return Object.freeze({
-            agentRunId: run.kind === "agent" ? (projection as { runId: string }).runId : (projection as { agentRunId: string }).agentRunId,
-            conversation: projection.conversation, activities: projection.activities, summary: projection.summary ?? null,
-            lastActivityAt: projection.lastActivityAt ?? null, hasEarlierActiveTraceEvents: projection.hasEarlierActiveTraceEvents,
-          });
-        },
+        agentHistoryWindow: (run, agentRunId) => run.kind === "agent"
+          ? getAgentRunViewProjectionService().getHistory(agentRunId)
+          : getTeamMemberRunViewProjectionService().getHistory(run.runId, agentRunId),
       }),
     }),
   });

@@ -28,6 +28,8 @@
 //          as at base (`returnToHostWhenUnlisted`), page B's view returns to the delegator, so the web offers no view of the closed
 //          run to send from (C15-03 is not applicable in the rendered layer; proven at the server: the DS-15 suite, DRO-3). The
 //          closed run's row stays gone from the delegator's view (page A) and the delegator's row keeps its status.
+//   SDV-08 autobyteus-704 (696 FU-001): an Org's lookups of its member's and workers' runs (L-2, L-3, L-1):
+//          `stopped-delegator-org-lookups-cases.mjs`.
 // In each case the stopped root's own row in the run list is sampled while its view is open and for 15 s after the child
 // command (past the history poll): it must show stopped (code review O-1, CRR-008).
 // The probe owns a private data root, free ports, the backend and Nuxt process groups and Chrome, and removes them in
@@ -44,6 +46,7 @@ import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 import { waitRunSocketReady } from './fixtures/run-socket-ready.mjs';
 import { readRunTree, asTaskExecutions } from './fixtures/run-tree.mjs';
+import { orgLookupsCase } from './stopped-delegator-org-lookups-cases.mjs';
 attachToProbeProcess();
 
 const require = createRequire(import.meta.url);
@@ -61,7 +64,7 @@ const outputDir = path.resolve(webDir, getArg('output-dir', 'test-results/stoppe
 const executablePath = getArg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH)
   || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']
     .find((candidate) => fs.existsSync(candidate));
-const ALL_CASES = ['SDV-01', 'SDV-02', 'SDV-03', 'SDV-04', 'SDV-05', 'SDV-06', 'SDV-07'];
+const ALL_CASES = ['SDV-01', 'SDV-02', 'SDV-03', 'SDV-04', 'SDV-05', 'SDV-06', 'SDV-07', 'SDV-08'];
 const selectedCases = (getArg('cases') ?? ALL_CASES.join(',')).split(',').map((c) => c.trim()).filter(Boolean);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -103,9 +106,9 @@ const spawnLogged = (cmd, args, cwd, env, name) => {
   child.once('close', () => log.end());
   return child;
 };
-const backendEnv = () => ({ APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: `file:${path.join(stack.dataRoot, 'db', 'development.db')}`,
-  AUTOBYTEUS_SERVER_HOST: stack.backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl, AUTOBYTEUS_LOG_DIR: path.join(stack.dataRoot, 'logs'),
-  AUTOBYTEUS_MEMORY_DIR: path.join(stack.dataRoot, 'memory'), AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(stack.dataRoot, 'temp_workspace'),
+const backendEnv = () => ({ APP_ENV: 'development',
+  AUTOBYTEUS_SERVER_HOST: stack.backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl,
+  AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(stack.dataRoot, 'temp_workspace'),
   // A long idle grace: a quiet worker is not shut down while a case watches it (idle shutdown has its own tests).
   AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS: '3600000' });
 const startStack = async () => {
@@ -331,7 +334,7 @@ const childWhileStopped = async (s, page, out) => {
   await send(page, `Status of the notes? Marker STOPPED-${root.kind}`);
   await until('worker reply live', async () => { const t = await centerText(page); return t.includes(`STOPPED-${root.kind}`) && okCount(t) > before; }, 60000)
     .catch(async (error) => {
-      const workerConv = JSON.stringify(await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: s.worker }).catch((e) => ({ error: String(e) })));
+      const workerConv = JSON.stringify(await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: s.worker }).catch((e) => ({ error: String(e) })));
       error.details = { sentMessages: s.sentMessages?.slice(-3) ?? null, markerInWorkerRun: workerConv.includes(`STOPPED-${root.kind}`),
         pageErrors: s.errors?.slice(-10) ?? null, sockets: s.viewSockets?.map((w) => ({ url: w.url.replace(/^.*\/ws\//, '/ws/'), closed: w.closedAt !== null, frames: w.frames })) ?? null,
         rootActive: await isActive(root), center: (await centerText(page)).slice(-600) };
@@ -359,7 +362,7 @@ const childWhileStopped = async (s, page, out) => {
   } else out.workerTeamTab = 'no Team tab for the selected worker';
   if (await isActive(root)) {
     // Which run received the marker (the worker's own run and the root's agent that should stay stopped).
-    const workerConv = JSON.stringify((await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: s.worker }).catch((e) => ({ error: String(e) }))));
+    const workerConv = JSON.stringify((await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: s.worker }).catch((e) => ({ error: String(e) }))));
     out.markerInWorkerRun = workerConv.includes(`STOPPED-${root.kind}`);
   }
   assert(!(await isActive(root)), `${root.kind}: the stopped root was started by a message to its worker`, out);
@@ -375,7 +378,7 @@ const childWhileStopped = async (s, page, out) => {
   out.helperRunId = helperId;
   if (!helperId) {
     // The worker's delegation must happen: a missing helper fails the case with what the worker received.
-    const workerConv = (await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: s.worker }).catch((e) => ({ error: String(e) })));
+    const workerConv = (await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: s.worker }).catch((e) => ({ error: String(e) })));
     out.workerConversationTail = JSON.stringify(workerConv).slice(-1500);
     out.sentMessages = s.sentMessages?.slice(-3) ?? null;
     await shot(page, `sdv-${root.kind}-helper-not-delegated`);
@@ -674,6 +677,8 @@ const CASES = {
   'SDV-03': ['Org view: stored mode while stopped; the worker answers live; the org stays stopped; it starts on its first input', () => caseStoppedRoot('org')],
   'SDV-04': ["Agent-run view: the worker's row leaves at DONE and is listed again, live, after the Manager reopens and continues it (CR-461-042)", caseReopenedRow],
   'SDV-06': ["CR-461-076 / SR-080: a worker opens from its Task's card for every delegator kind × worker kind", caseTaskCardMatrix],
+  'SDV-08': ['autobyteus-704: an Org\'s lookups (L-2 no stray top-level row, L-3 Show Task in Projects, L-1 Projects after the Org stops and is deleted)', orgLookupsCase({ definitions, gql, createTask, createRoot, managerInput, callTool, segment, until, taskRootOf, newPage, sleep, stack,
+    centerText, openRoot, childRow, shot, isActive, assert, config })],
   'SDV-07': ["CR-461-076, SR-083 (FU-031): a running delegated Team opens from its own row, at its coordinator, in Agent, Team and Org delegators", caseRunningTeamRow],
   'SDV-05': ["C15-03: with the closed run's view open when its Task closes, the view returns to the delegator as at base (no rendered path to message a closed run); its row stays gone and the delegator's row keeps its status", caseClosedRunInput],
 };

@@ -72,7 +72,10 @@ const createRun = (input: {
     terminate: vi.fn(async () => ({ accepted: true })),
   };
   return {
-    run: new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch }, context, backend, commandObservers: [input.recorder] }),
+    run: new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch }, context, backend }),
+    /** A batch of the runtime's events, as the backend publishes it to the run. */
+    emit: (events: unknown[]) => { for (const listener of listeners) listener(events); },
+    dispatched: backend.dispatchUserInput as ReturnType<typeof vi.fn>,
   };
 };
 
@@ -90,15 +93,17 @@ const readView = (memoryDir: string) =>
     });
 
 describe("AgentRunMemoryRecorder", () => {
-  it("records forwarded commands and normalized events without a stream subscriber", async () => {
+  it("records an input's row and normalized events without a stream subscriber", async () => {
     const memoryDir = await mkTempDir();
     const recorder = new AgentRunMemoryRecorder();
-    const onUserMessageForwarded = vi.spyOn(recorder, "onUserMessageForwarded");
-    const { run } = createRun({ runtimeKind: RuntimeKind.CODEX_APP_SERVER, memoryDir, recorder });
+    const { run, emit, dispatched } = createRun({ runtimeKind: RuntimeKind.CODEX_APP_SERVER, memoryDir, recorder });
     recorder.attachToRun(run);
 
     await run.postUserMessage(new AgentInputUserMessage("hello"));
-    await vi.waitFor(() => expect(onUserMessageForwarded).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(dispatched).toHaveBeenCalledOnce());
+    // The input's turn starts: the run publishes its row right after (autobyteus-688 C-3), which the recorder keeps.
+    emit([event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", turn_id: "turn-1", origin: "input" })]);
+    await vi.waitFor(() => expect(readView(memoryDir).rawTraces?.length).toBe(1));
     await run.publishEvent(event(AgentRunEventType.ASSISTANT_COMPLETE, {
       turn_id: "turn-1",
       content: "hi there",

@@ -14,6 +14,7 @@ import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.j
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Context files attached in the app reach an Antigravity (AGY) agent as text (agy-image-context-input), through
 // the real server: files are uploaded as drafts and finalized over REST exactly as the web stores do, the
 // finalized `/rest/...` locators are sent over the app WebSocket (images as `image_urls`, other files as
@@ -240,9 +241,9 @@ suite("AGY receives app-attached context files as text through the real server (
 
     // REQ-006: the stored/displayed user message is what the user typed; the path text went to AGY only.
     await wait(300);
-    const conversation = (await graphql<{ getRunProjection: { conversation: unknown } }>(
-      "query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId: run.runId }))
-      .getRunProjection.conversation;
+    const conversation = historyEntriesOfFrames((await graphql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+      "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId: run.runId }))
+      .getRunProjection.conversation ?? []);
     const stored = stringsIn(conversation);
     expect(stored).toContain("What is in these?");
     expect(stored.some((s) => s.includes(IMAGE_HEADING)), JSON.stringify(conversation)).toBe(false);
@@ -320,17 +321,19 @@ suite("AGY receives app-attached context files as text through the real server (
     expect(image.locator).toMatch(/^\/rest\/team-runs\//);
 
     const team = await connect("agent-team", teamRunId);
+    // The member's tool calls are on its own stream, named with its Team (autobyteus-688 C-6); the message goes through the Team.
+    const member = await connect("agent", `${alpha}?root_kind=agent_team&root_run_id=${teamRunId}`);
     const before = inputs().length;
     sendMessage(team.socket, alpha, "her", [image.locator], [notes.locator]);
-    const row = await nextInput(before, team, alpha);
+    const row = await nextInput(before, member);
     const text = row.line.message.content as string;
     const [imagePath] = listedUnder(text, IMAGE_HEADING);
     const [notesPath] = listedUnder(text, "Reference files:");
     expectStoredPath(imagePath!, image);
     expectStoredPath(notesPath!, notes);
     expect(text).toBe(["her", "", IMAGE_HEADING, `- ${imagePath}`, "", "Reference files:", `- ${notesPath}`].join("\n"));
-    await team.until(() => viewed(team.frames, alpha).size === 2);
-    expect(Object.fromEntries(viewed(team.frames, alpha))).toEqual({ [imagePath!]: sha256(PNG), [notesPath!]: sha256(TXT) });
+    await member.until(() => viewed(member.frames).size === 2);
+    expect(Object.fromEntries(viewed(member.frames))).toEqual({ [imagePath!]: sha256(PNG), [notesPath!]: sha256(TXT) });
     expect(team.frames.some((f) => f.type === "AGENT_COMMAND_ACK" && (f.payload["state"] === "rejected"
       || f.payload["accepted"] === false)), JSON.stringify(team.frames)).toBe(false);
   }, 60_000);

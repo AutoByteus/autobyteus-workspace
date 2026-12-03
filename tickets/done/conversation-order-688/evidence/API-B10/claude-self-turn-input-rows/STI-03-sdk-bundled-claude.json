@@ -1,0 +1,109 @@
+{
+  "tag": "STI3_6ff8b967",
+  "claimDelayMs": 2500,
+  "sent": [
+    {
+      "n": 1,
+      "at": 7740,
+      "selfTurnsStartedWhileWaiting": 0
+    },
+    {
+      "n": 2,
+      "at": 12309,
+      "selfTurnsStartedWhileWaiting": 0
+    },
+    {
+      "n": 3,
+      "at": 16822,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 4,
+      "at": 20806,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 5,
+      "at": 24955,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 6,
+      "at": 28736,
+      "selfTurnsStartedWhileWaiting": 1
+    }
+  ],
+  "turns": [
+    "start:input@2650",
+    "end:-@7705",
+    "start:input@10249",
+    "end:-@11230",
+    "start:provider@11230",
+    "end:-@12305",
+    "start:input@14816",
+    "end:-@15860",
+    "start:provider@15860",
+    "end:-@16798",
+    "start:provider@19148",
+    "end:-@20782",
+    "start:provider@23123",
+    "end:-@24914",
+    "start:provider@27171",
+    "end:-@28700",
+    "start:provider@31153",
+    "end:-@32823"
+  ],
+  "errors": [],
+  "failed": [],
+  "rows": [
+    {
+      "message": "Use the Monitor tool (not Bash) to watch the output of this ",
+      "turnId": "sti3_agent_a6bbe5a8_09ced27e94b04769a24d7d941e244acd:turn:4b5b80ea-38aa-4056-81cf-a9c87c1e5040",
+      "origin": "input",
+      "place": "own turn, right after its start",
+      "outputBefore": 0
+    },
+    {
+      "message": "Reply with exactly STI3_6ff8b967_M1 and nothing else.",
+      "turnId": "sti3_agent_a6bbe5a8_09ced27e94b04769a24d7d941e244acd:turn:dcd23bfe-e442-4447-912c-0052b8b7e368",
+      "origin": "input",
+      "place": "own turn, right after its start",
+      "outputBefore": 0
+    },
+    {
+      "message": "Reply with exactly STI3_6ff8b967_M2 and nothing else.",
+      "turnId": "sti3_agent_a6bbe5a8_09ced27e94b04769a24d7d941e244acd:turn:98b24d59-a118-4b18-a2a9-007a16108761",
+      "origin": "input",
+      "place": "own turn, right after its start",
+      "outputBefore": 0
+    },
+    {
+      "message": "Reply with exactly STI3_6ff8b967_M3 and nothing else.",
+      "turnId": "sti3_agent_a6bbe5a8_09ced27e94b04769a24d7d941e244acd:turn:3cdb0bc1-c76a-4935-8213-fd4ca2154681",
+      "origin": "provider",
+      "place": "joined to an open turn",
+      "outputBefore": 0
+    },
+    {
+      "message": "Reply with exactly STI3_6ff8b967_M4 and nothing else.",
+      "turnId": "sti3_agent_a6bbe5a8_09ced27e94b04769a24d7d941e244acd:turn:9003d014-4396-41f3-8a5d-bc6d5fb50c3e",
+      "origin": "provider",
+      "place": "joined to an open turn",
+      "outputBefore": 0
+    },
+    {
+      "message": "Reply with exactly STI3_6ff8b967_M5 and nothing else.",
+      "turnId": "sti3_agent_a6bbe5a8_09ced27e94b04769a24d7d941e244acd:turn:19af4ec4-aee5-4ea2-abae-4def9f12e64b",
+      "origin": "provider",
+      "place": "joined to an open turn",
+      "outputBefore": 0
+    },
+    {
+      "message": "Reply with exactly STI3_6ff8b967_M6 and nothing else.",
+      "turnId": "sti3_agent_a6bbe5a8_09ced27e94b04769a24d7d941e244acd:turn:f3258c17-0632-4630-8705-bfbddb4f890f",
+      "origin": "provider",
+      "place": "joined to an open turn",
+      "outputBefore": 0
+    }
+  ]
+}

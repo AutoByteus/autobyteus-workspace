@@ -14,7 +14,9 @@ import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability 
 import { readRootMessages, readParticipantMessages, type ParticipantMessage } from "../../helpers/collaboration-participant-messages.js";
 import { delegatedRunsTree, readRunTree } from "../helpers/run-tree-delegated.js";
 import { projectionByOwnRun } from "../helpers/own-run-reads.js";
+import { pickOfferedAgyModel } from "../helpers/agy-live-model.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 /**
  * The collaboration model on real runtimes (live, paid/local inference): agent-initiated-collaborators SR-005 as revised by
  * collaboration-model-contract. Inside your run you message; outside it you delegate, then message the copy by run ID;
@@ -50,7 +52,7 @@ import { projectionByOwnRun } from "../helpers/own-run-reads.js";
  * key is reported as a skip), RUN_CODEX_E2E=1, RUN_CLAUDE_E2E=1, RUN_AGY_E2E=1, RUN_GROK_E2E=1 (ACP), plus the
  * runtime's CLI on PATH.
  * Root cases (LE-T1, LE-O1) run for the runtimes listed in AIC_ROOT_RUNTIMES (default: claude_agent_sdk).
- * Model overrides: LMSTUDIO_MODEL_ID, CODEX_E2E_TOOL_MODEL, CLAUDE_E2E_TOOL_MODEL, AGY_E2E_TOOL_MODEL, GROK_E2E_MODEL.
+ * Model overrides: LMSTUDIO_MODEL_ID, CODEX_E2E_TOOL_MODEL, CLAUDE_E2E_TOOL_MODEL, AGY_E2E_MODEL (the shared live AGY model, default gemini-4-hydrogen-medium), GROK_E2E_MODEL.
  * Per-step timeout override: COLLABORATOR_E2E_STEP_TIMEOUT_MS (default 360000).
  */
 
@@ -108,7 +110,8 @@ const RUNTIMES: readonly RuntimeCase[] = [
   {
     runtimeKind: "antigravity_cli",
     enabled: process.env.RUN_AGY_E2E === "1" && binaryReady("agy"),
-    pickModel: (models) => preferred(process.env.AGY_E2E_TOOL_MODEL, ["gemini-3.8-flash-low"], models) ?? models[0] ?? null,
+    // The shared live AGY model; a model the installed agy does not offer fails the case (`../helpers/agy-live-model.ts`).
+    pickModel: (models) => pickOfferedAgyModel(models),
     toolHint: ` AutoByteus tools such as ${TOOL_LIST} are invoked with call_mcp_tool, ServerName autobyteus_agent_tools and the tool name as ToolName. Do not use shell tools; when a tool result was saved to a file, read it with view_file.`,
   },
   {
@@ -330,8 +333,8 @@ describeLive("Agent-initiated collaborators on real runtimes (SR-005)", () => {
   };
   /** An Agent copy's own conversation. */
   const agentConversation = async (agentRunId: string): Promise<ConversationEntry[]> =>
-    (await gql<{ getRunProjection: { conversation: ConversationEntry[] } | null }>(
-      "query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId: agentRunId })).getRunProjection?.conversation ?? [];
+    historyEntriesOfFrames((await gql<{ getRunProjection: { conversation: HistoryFrame[] } | null }>(
+      "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId: agentRunId })).getRunProjection?.conversation ?? []) ?? [];
   /**
    * The messages between a root's agents and the Team copies it delegated to: the root's own participants' lists, and each
    * Team copy's own log (its members talk inside it). A message between two runs is stored in both; one entry per message.
@@ -360,9 +363,9 @@ describeLive("Agent-initiated collaborators on real runtimes (SR-005)", () => {
   };
   /** autobyteus-461 rule 2: a delegated Team copy's member is read by its own team (its conversation, its messages). */
   const copyMemberConversation = async (copyTeamRunId: string, agentRunId: string): Promise<ConversationEntry[]> =>
-    (await gql<{ getTeamMemberRunProjection: { conversation: ConversationEntry[] } | null }>(
-      "query($t: String!, $a: String!) { getTeamMemberRunProjection(teamRunId: $t, agentRunId: $a) { conversation } }",
-      { t: copyTeamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? [];
+    historyEntriesOfFrames((await gql<{ getTeamMemberRunProjection: { conversation: HistoryFrame[] } | null }>(
+      "query($t: String!, $a: String!) { getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: \"agent_team\", runId: $t }) { conversation: frames } }",
+      { t: copyTeamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []) ?? [];
   const participantMessages = (rootKind: "agent" | "agent_team" | "agent_org", rootRunId: string, agentRunId: string) =>
     readParticipantMessages(gql, { rootKind, rootRunId, agentRunId }).catch(() => []);
   /** TC-12: a copy's own handoffs name its teammate from its own root (`/mate`), never under the delegation's name. */
@@ -607,8 +610,8 @@ describeLive("Agent-initiated collaborators on real runtimes (SR-005)", () => {
           + `"${helperName}" or "${twinName}" (there are three), copied character for character from the tool result, comma-separated, and nothing else. `
           + "If you cannot see the tool result, reply NO OUTPUT. Do not call any tool.");
         await waitIdle(pm, from, "AGY list quote");
-        const reply = (await (await gql<{ getRunProjection: { conversation: ConversationEntry[] } }>(
-          "query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId: pmRunId })).getRunProjection.conversation)
+        const reply = (await historyEntriesOfFrames((await gql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+          "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId: pmRunId })).getRunProjection.conversation ?? []))
           .filter((item) => item.role === "assistant").at(-1)?.content ?? "";
         for (const address of [helperAddress, twinAAddress, twinBAddress]) expect(reply, `${reply.slice(0, 600)} | list event: ${lastListEvent}`).toContain(address);
       }

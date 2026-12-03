@@ -1,6 +1,5 @@
 import { NodeIdentityNotMigratedError, NODE_IDENTITY_NOT_MIGRATED_TEXT } from "../../remote-access/services/node-identity-service.js";
 import type {
-  RemoteAgentProjectionAnswer,
   RemoteAgentStreamObserver,
   RemoteAgentStreamSnapshotAnswer,
   RemoteDeliveryReceipt,
@@ -19,7 +18,7 @@ import type {
   RemoteStartedRunRef,
   RemoteTargetRoot,
 } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
-import { remoteAgentLaunchesOf as launchesOf, remoteAgentProjectionOf, remoteRunSummariesOf } from "./peer-run-view-answers.js";
+import { remoteAgentLaunchesOf as launchesOf, remoteRunSummariesOf } from "./peer-run-view-answers.js";
 import { runningAgentsOf } from "./peer-running-agents-answer.js";
 import type { RunningAgentEntry } from "../../agent-collaboration/running/running-agent-entry.js";
 import { openPeerRunObservation, type OpenWebSocket } from "./peer-run-observation-client.js";
@@ -30,7 +29,6 @@ import { RemoteCollaborationSettingsError } from "../domain/remote-collaboration
 import { localRefusalText, peerRefusalText, REMOTE_REFUSAL, type PeerRefusalRouting } from "../domain/remote-refusals.js";
 import type { DelegationWork } from "../../model-routing/domain/model-routing-types.js";
 import {
-  REMOTE_AGENT_PROJECTION_PATH,
   REMOTE_AGENT_STREAM_SNAPSHOT_PATH,
   REMOTE_AVAILABILITY_PATH,
   REMOTE_AVAILABLE_AGENTS_PATH,
@@ -285,17 +283,6 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
       const summaries = remoteRunSummariesOf(answer);
       return summaries ? Object.freeze({ accepted: true as const, runs: summaries })
         : refusal(REMOTE_REFUSAL.PEER_UNREACHABLE, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_UNREACHABLE, "it answered without the runs"));
-    });
-  }
-
-  /** autobyteus-278: one agent's stored conversation in a run this node's delegation started. */
-  agentProjection(nodeId: string, targetRoot: RemoteTargetRoot, agentRunId: string): Promise<RemoteAgentProjectionAnswer> {
-    return this.call(nodeId, REMOTE_AGENT_PROJECTION_PATH, (envelope): AgentProjectionRequest => ({
-      ...envelope, targetRoot: { kind: targetRoot.kind, runId: targetRoot.runId }, agentRunId,
-    }), "did not answer in time", (answer, peer) => {
-      const projection = remoteAgentProjectionOf(answer.projection);
-      return projection ? Object.freeze({ accepted: true as const, projection })
-        : refusal(REMOTE_REFUSAL.PEER_UNREACHABLE, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_UNREACHABLE, "it answered without the conversation"));
     });
   }
 

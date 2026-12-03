@@ -33,8 +33,9 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { createRequire } from 'node:module'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { attachToBrowserContext, attachToProbeProcess, ownerSocketUrl, withNodeCredential } from './fixtures/probe-node-access.mjs'
+import { openRunStatus } from './fixtures/run-status-client.mjs'
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess()
@@ -134,24 +135,54 @@ const pageText = (page) => page.locator('main').innerText()
 
 
 const WS_TIMEOUT = 120000
-/** The user (or an agent) acts over the run's backend WebSocket; used to seed history and to wake a copy through its host. */
+/**
+ * An agent's turn read from its own run's statuses on `/ws/run-status` (running, then idle), as the window reads them
+ * (autobyteus-725 A3). It does not depend on which stream carries a Team or Org member's turn frames (688 C-6 moves them to
+ * the member's own stream). `since`: the feed's message count before the message was sent.
+ */
+const turnByStatus = async (feed, { kind, runId, agentRunId }, since) => {
+  const seen = () => feed.messages.slice(since).filter((m) => m.type === 'RUN_STATUS_CHANGED' && m.payload.kind === kind
+    && m.payload.runId === runId && m.payload.agentRunId === agentRunId).map((m) => m.payload.status)
+  const deadline = Date.now() + WS_TIMEOUT
+  while (Date.now() < deadline) {
+    const statuses = seen(); const after = statuses.slice(statuses.indexOf('running') + 1)
+    if (statuses.includes('running') && after.includes('error')) throw Object.assign(new Error(`${agentRunId}'s turn ended in error`), { details: { statuses } })
+    if (statuses.includes('running') && after.includes('idle')) return statuses
+    await delay(300)
+  }
+  throw Object.assign(new Error(`Timed out waiting for ${agentRunId}'s turn by its status`), { details: { statuses: seen() } })
+}
+/**
+ * The user (or an agent) acts over the run's backend WebSocket; used to seed history and to wake a copy through its host.
+ * `until`: a frame predicate on the root's stream, or `{ turnOf: { kind, runId, agentRunId } }` (the agent's turn by status).
+ */
 const socketSend = async (route, rootId, payload, until = null) => {
-  const socket = new WebSocket(ownerSocketUrl(`${backendUrl.replace('http', 'ws')}/ws/${route}/${rootId}`))
-  const frames = []
-  socket.addEventListener('message', (event) => { try { frames.push(JSON.parse(event.data)) } catch {} })
-  await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }) })
-  await waitFor(`${route} socket ready`, () => frames.some((f) => f.type === 'CONNECTED') || frames.length > 0, 30000, 200)
-  const messageId = `probe-${Math.random().toString(16).slice(2)}`
-  socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { message_id: messageId, dedupe_key: `agent_run_input:probe:${messageId}`, context_file_paths: [], image_urls: [], ...payload } }))
-  if (until) await waitFor(`${route} turn end`, () => frames.some(until), WS_TIMEOUT, 300)
-  else await delay(1500)
-  await delay(500); socket.close()
-  return frames
+  const feed = until?.turnOf ? await openRunStatus(backendUrl) : null
+  try {
+    if (feed) await feed.subscribe([{ kind: until.turnOf.kind, runId: until.turnOf.runId }])
+    const since = feed?.messages.length ?? 0
+    const socket = new WebSocket(ownerSocketUrl(`${backendUrl.replace('http', 'ws')}/ws/${route}/${rootId}`))
+    const frames = []
+    socket.addEventListener('message', (event) => { try { frames.push(JSON.parse(event.data)) } catch {} })
+    await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }) })
+    await waitFor(`${route} socket ready`, () => frames.some((f) => f.type === 'CONNECTED') || frames.length > 0, 30000, 200)
+    const messageId = `probe-${Math.random().toString(16).slice(2)}`
+    socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { message_id: messageId, dedupe_key: `agent_run_input:probe:${messageId}`, context_file_paths: [], image_urls: [], ...payload } }))
+    if (feed) await turnByStatus(feed, until.turnOf, since)
+    else if (until) await waitFor(`${route} turn end`, () => frames.some(until), WS_TIMEOUT, 300)
+    else await delay(1500)
+    await delay(500); socket.close()
+    return frames
+  } finally { feed?.close() }
 }
 const turnEnded = (frame) => /TURN_COMPLETED|TURN_INTERRUPTED/.test(frame.type) || (frame.type === 'ROOT_EXECUTION_EVENT' && /turn_(completed|interrupted)/i.test(JSON.stringify(frame.payload)))
 const talkAgent = (runId, content) => socketSend('agent', runId, { agent_run_id: runId, content }, turnEnded)
-const talkTeam = (teamRunId, agentRunId, content) => socketSend('agent-team', teamRunId, { agent_run_id: agentRunId, content }, turnEnded)
-const talkOrg = (orgRunId, agentRunId, content) => socketSend('agent-org', orgRunId, { root_subject_kind: 'agent_org', root_run_id: orgRunId, target_agent_run_id: agentRunId, command_id: `probe-${Math.random().toString(16).slice(2)}`, content }, turnEnded)
+const talkTeam = (teamRunId, agentRunId, content) => socketSend('agent-team', teamRunId, { agent_run_id: agentRunId, content },
+  { turnOf: { kind: 'agent_team', runId: teamRunId, agentRunId } })
+/** `member`: an Org member as `orgMembers` reads it; its turn is read from its unit's own run (an agent run, or the Team unit's run). */
+const talkOrg = (orgRunId, member, content) => socketSend('agent-org', orgRunId, { root_subject_kind: 'agent_org', root_run_id: orgRunId,
+  target_agent_run_id: member.agentRunId, command_id: `probe-${Math.random().toString(16).slice(2)}`, content },
+  { turnOf: { kind: member.unit.kind === 'agent' ? 'agent' : 'agent_team', runId: member.unit.runId, agentRunId: member.agentRunId } })
 
 const definitions = {}
 /** Agent, Team and Org definitions, all native by default; a Writer whose default launch is native for the delegated copy. */
@@ -178,7 +209,33 @@ const walkAgents = (node, out = []) => {
   for (const value of Object.values(node)) walkAgents(value, out)
   return out
 }
-const memberNode = async (kind, runId, address) => walkAgents(await readJson(treeFile(kind, runId))).find((m) => m.address === address && m.launchConfiguration)
+/**
+ * An Org's agents (autobyteus-725 A3). The Org file holds `units` (since org-teams-follow-definition, 1c77d18f56): an agent unit is
+ * its own run (`memory/agents/<runId>/run_metadata.json`), a Team unit is its own Team run (its members in its Team file). Each is
+ * read as a Team member node: `agentRunId`, `address` (the Org address), `launchConfiguration`, `platformAgentRunId`,
+ * `pendingRuntimeSwitch` when present, and its `unit`.
+ */
+const orgMembers = async (orgRunId) => {
+  const members = []
+  for (const unit of (await readJson(treeFile('org', orgRunId))).rootOrg.units) {
+    if (unit.kind === 'agent') {
+      const m = await readJson(path.join(runFolder(unit.runId), 'run_metadata.json'))
+      members.push({ agentRunId: unit.runId, address: unit.address, unit, platformAgentRunId: m.platformAgentRunId ?? null,
+        launchConfiguration: { runtimeKind: m.runtimeKind, llmModelIdentifier: m.llmModelIdentifier },
+        ...(m.pendingRuntimeSwitch ? { pendingRuntimeSwitch: m.pendingRuntimeSwitch } : {}) })
+    } else {
+      for (const member of walkAgents(await readJson(treeFile('team', unit.runId))).filter((x) => x.launchConfiguration)) {
+        members.push({ ...member, address: `${unit.address}${member.address}`, unit })
+      }
+    }
+  }
+  return members
+}
+const memberNode = async (kind, runId, address) => kind === 'org'
+  ? (await orgMembers(runId)).find((m) => m.address === address)
+  : walkAgents(await readJson(treeFile(kind, runId))).find((m) => m.address === address && m.launchConfiguration)
+/** Where every run's memory folder is (an Org member's is its unit's: an agent run's, or its Team run's member folder). */
+const memoryRoot = () => path.join(dataRoot, 'memory')
 const findFolder = async (base, name, depth = 0) => {
   if (depth > 6) return null
   for (const entry of await fs.readdir(base, { withFileTypes: true }).catch(() => [])) {
@@ -409,11 +466,11 @@ const orgMemberJourney = async (page, ctx, address, name) => {
   const findings = []
   const check = (ok, text) => { if (!ok) findings.push(text); return ok }
   const orgRunId = await createOrg(ctx); r.orgRunId = orgRunId
-  const orgDir = path.join(dataRoot, 'memory', 'agent_orgs', orgRunId)
-  const memberId = (await memberNode('org', orgRunId, address)).agentRunId
+  const member = await memberNode('org', orgRunId, address)
+  const memberId = member.agentRunId
   const lead = (await memberNode('org', orgRunId, '/crew/lead')).agentRunId
   const earlier = `NATIVE-${name.toUpperCase()}-ONE`
-  await talkOrg(orgRunId, memberId, `${earlier} please answer`)
+  await talkOrg(orgRunId, member, `${earlier} please answer`)
   await gql('mutation($id:String!){terminateAgentOrgRun(agentOrgRunId:$id){success}}', { id: orgRunId })
   const openMemberChat = async () => {
     if (address.startsWith('/crew/')) {
@@ -441,7 +498,7 @@ const orgMemberJourney = async (page, ctx, address, name) => {
   r.saveNote = await saveAndWait(page, view)
   check(!r.saveNote, `saving the switch shows an error in the Settings: ${String(r.saveNote).replace(/\s+/g, ' ').slice(0, 200)}`)
   await shot(page, `${name}-saved`)
-  const nodes = walkAgents(await readJson(path.join(orgDir, 'agent_org_run_execution_tree.json'))).filter((m) => m.launchConfiguration)
+  const nodes = await orgMembers(orgRunId)
   const node = nodes.find((m) => m.address === address)
   r.pending = { runtime: node.launchConfiguration.runtimeKind, pendingFrom: node.pendingRuntimeSwitch?.from?.runtimeKind ?? null }
   assert(r.pending.runtime === AGY && r.pending.pendingFrom === NATIVE, 'the server did not record the pending switch', r.pending)
@@ -454,14 +511,14 @@ const orgMemberJourney = async (page, ctx, address, name) => {
   await sendFromComposer(page, 'ECHO_INPUT')
   await waitFor('marker in the chat', async () => /Agent runtime changed from AutoByteus/.test(await pageText(page)), 180000, 1000)
   await shot(page, `${name}-after-switch-live`)
-  const folder = await findFolder(orgDir, memberId)
+  const folder = await findFolder(memoryRoot(), memberId)
   const manifest = await readJson(path.join(folder, 'raw_traces_manifest.json'))
   r.segments = manifest.segments.map((x) => ({ runtime: x.runtime_kind, type: x.boundary_type, status: x.status }))
   assert(r.segments.length === 1 && r.segments[0].runtime === NATIVE, 'one segment holding the native agent', r.segments)
-  const done = walkAgents(await readJson(path.join(orgDir, 'agent_org_run_execution_tree.json'))).filter((m) => m.launchConfiguration)
+  const done = await orgMembers(orgRunId)
   check(done.every((m) => !m.pendingRuntimeSwitch), 'a pending switch is left after the first message')
   check(done.find((m) => m.address === address).launchConfiguration.runtimeKind === AGY, 'the member is not on Antigravity after the switch')
-  check(address === '/crew/worker' ? (await findFolder(orgDir, lead)) === null : true, 'the unrelated Team member started')
+  check(address === '/crew/worker' ? (await findFolder(memoryRoot(), lead)) === null : true, 'the unrelated Team member started')
   step(`Org ${address}: the first message switched it (one segment, committed)`)
 
   // Reopen: the earlier turn, one marker and the answer.
@@ -646,11 +703,9 @@ defineCase('RSM-07', 'Org undo: an Org member that ran on Antigravity (original 
     agentOrgDefinitionId: definitions.org.id, rootConfiguration: { ...nativeLaunch(ctx.nativeModel, ctx.workspace), runtimeKind: AGY, llmModelIdentifier: AGY_MODEL }, agentOverrides: [] } })).createAgentOrgRun
   assert(created.success, created.message)
   const orgRunId = created.agentOrgRunId; r.orgRunId = orgRunId
-  const orgDir = path.join(dataRoot, 'memory', 'agent_orgs', orgRunId)
-  const treeFile = path.join(orgDir, 'agent_org_run_execution_tree.json')
-  const nodeNow = async () => walkAgents(await readJson(treeFile)).find((m) => m.address === '/direct' && m.launchConfiguration)
+  const nodeNow = () => memberNode('org', orgRunId, '/direct')
   const memberId = (await nodeNow()).agentRunId
-  await talkOrg(orgRunId, memberId, 'ECHO_INPUT')
+  await talkOrg(orgRunId, await nodeNow(), 'ECHO_INPUT')
   const original = await nodeNow()
   r.originalSession = original.platformAgentRunId
   assert(original.launchConfiguration.runtimeKind === AGY && typeof r.originalSession === 'string' && r.originalSession.length > 0, 'the original run has no external session', original)
@@ -685,9 +740,9 @@ defineCase('RSM-07', 'Org undo: an Org member that ran on Antigravity (original 
   await openOrgRun(page, orgRunId)
   await page.locator(sel(`agent-org-agent-row-${memberId}`)).click(); await page.locator(sel('workspace-header-edit-config')).waitFor({ timeout: 60000 }); await settle(page, 1500)
   await sendFromComposer(page, 'ECHO_INPUT')
-  await waitFor('the answer', async () => ((await readJson(path.join(await findFolder(orgDir, memberId), 'raw_traces_manifest.json')).catch(() => ({ segments: [] })), (await rawRecords(await findFolder(orgDir, memberId))).filter((x) => x.trace_type === 'user' && x.content === 'ECHO_INPUT').length >= 2)), 120000, 1000)
+  await waitFor('the answer', async () => (await rawRecords(await findFolder(memoryRoot(), memberId))).filter((x) => x.trace_type === 'user' && x.content === 'ECHO_INPUT').length >= 2, 120000, 1000)
   await delay(2000)
-  const dir = await findFolder(orgDir, memberId)
+  const dir = await findFolder(memoryRoot(), memberId)
   const records = await rawRecords(dir)
   check(!records.some((x) => String(x.correlation_id ?? '').startsWith('runtime_switch:')), 'a marker was written after the undo')
   const manifest = await readJson(path.join(dir, 'raw_traces_manifest.json')).catch(() => ({ segments: [] }))
@@ -715,17 +770,12 @@ try {
     ownedRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'runtime-switch-members-probe-'))
     dataRoot = path.join(ownedRoot, 'server-data')
     await fs.mkdir(path.join(dataRoot, 'db'), { recursive: true }); await fs.mkdir(path.join(ownedRoot, 'home'), { recursive: true })
-    const dbUrl = pathToFileURL(path.join(dataRoot, 'db', 'probe.db')).href
     const backendPort = await freePort(); const frontendPort = await freePort()
     backendUrl = `http://127.0.0.1:${backendPort}`; frontUrl = `http://127.0.0.1:${frontendPort}`
     Object.assign(evidence, { ownedRoot, backendUrl, frontUrl })
-    await fs.writeFile(path.join(dataRoot, '.env'), `APP_ENV=development\nDB_TYPE=sqlite\nDATABASE_URL=${dbUrl}\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`)
-    await new Promise((resolve, reject) => {
-      const child = spawn('pnpm', ['exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], { cwd: serverDir, env: { ...baseEnv(), DATABASE_URL: dbUrl, DB_TYPE: 'sqlite', APP_ENV: 'development' }, stdio: 'ignore' })
-      child.once('exit', (code) => (code === 0 ? resolve() : reject(new Error(`prisma migrate deploy exited ${code}`))))
-    })
+    await fs.writeFile(path.join(dataRoot, '.env'), `APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`)
     fake = await startFakeLmStudio()
-    const env = { ...baseEnv(), HOME: path.join(ownedRoot, 'home'), APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: dbUrl, AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontUrl, DISABLE_HTTP_REQUEST_LOGS: 'true',
+    const env = { ...baseEnv(), HOME: path.join(ownedRoot, 'home'), APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontUrl, DISABLE_HTTP_REQUEST_LOGS: 'true',
       AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', LMSTUDIO_HOSTS: fake.origin, ANTIGRAVITY_CLI_COMMAND: fakeAgy, AGY_FAKE_CASE: 'linked_skills', AGY_FAKE_EXTRA_MODELS: 'rsw-alt-model' }
     backend = spawnOwned('backend', process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot], serverDir, withNodeCredential(env))
     await waitFor('backend health', async () => { assert(backend.exitCode === null, 'backend exited'); return (await fetch(`${backendUrl}/rest/health`, { signal: AbortSignal.timeout(2000) })).ok }, 120000, 1000)

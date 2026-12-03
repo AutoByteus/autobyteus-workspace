@@ -1,0 +1,7 @@
+     × in every root, a delegated copy starts only its coordinator; other members start on first work, through idle shutdown, DONE/reopen and a stopped root with a pre-fix saved tree 88318ms
+     ✓ Org root: a coordinator that cannot start fails delegate_task and starts no member (AC-004)  2748ms
+     ↓ Org root, real Claude Agent SDK members: delegation starts only the coordinator's Claude session (QR-001)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 1 skipped (3)

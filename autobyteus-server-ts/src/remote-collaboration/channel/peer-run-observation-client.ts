@@ -20,7 +20,7 @@ export type PeerWebSocket = {
 };
 /**
  * Opens a WebSocket with the upgrade request's headers (the peer signature), carried by the target's dispatcher
- * (`null`: directly; otherwise through this node's network relay, `PeerConnector`).
+ * (`PeerConnector`: directly, or through this node's network relay; `null` only where a caller has none).
  */
 export type OpenWebSocket = (url: string, headers: Readonly<Record<string, string>>, dispatcher: Dispatcher | null) => PeerWebSocket;
 

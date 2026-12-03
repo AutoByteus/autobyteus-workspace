@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import net from "node:net";
@@ -14,6 +15,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { pairNodes } from "../helpers/pair-nodes.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Who wrote each message, on the BUILT server (autobyteus-677: REQ-001 … REQ-004; AC-001, AC-003, AC-004). Each node is
 // `dist/app.js` as a child process on a synthesized data root with a private HOME and database. Only the model is
 // scripted: a test-owned HTTP endpoint answers LM Studio's model list and chat completions for the native runtime
@@ -73,7 +75,12 @@ const filesUnder = (dir: string): string[] => {
   const walk = (current: string) => {
     let names: string[] = [];
     try { names = readdirSync(current); } catch { return; }
-    for (const name of names) { const full = path.join(current, name); if (statSync(full).isDirectory()) walk(full); else found.push(full); }
+    // A live node writes its folder meanwhile: an atomic write's temporary file can be renamed away after it was listed.
+    for (const name of names) {
+      const full = path.join(current, name);
+      const entry = statSync(full, { throwIfNoEntry: false });
+      if (entry?.isDirectory()) walk(full); else if (entry) found.push(full);
+    }
   };
   walk(dir);
   return found;
@@ -128,13 +135,13 @@ class Node {
   constructor(readonly label: string, base: string, private readonly lm: FakeModel) { this.root = path.join(base, label); }
   get memory() { return path.join(this.root, "memory"); }
   get url() { return `http://127.0.0.1:${this.port}`; }
-  get database() { return path.join(this.root, "db", "production.db"); }
+  get database() { return serverDatabasePath(this.root, "test"); }
   async start(): Promise<void> {
     if (!this.port) this.port = await freePort();
     await fs.mkdir(path.join(this.root, "home"), { recursive: true });
     await fs.writeFile(path.join(this.root, ".env"), `APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=${this.url}\n`);
     const env = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-    Object.assign(env, { HOME: path.join(this.root, "home"), DATABASE_URL: `file:${this.database}`, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: this.lm.origin,
+    Object.assign(env, { HOME: path.join(this.root, "home"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: this.lm.origin,
       ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills" });
     this.logs = "";
     this.child = spawn(process.execPath, [path.resolve("dist/app.js"), "--data-dir", this.root, "--host", "127.0.0.1", "--port", String(this.port)],
@@ -193,10 +200,10 @@ describe.runIf(ENABLED)("who wrote each message, on built nodes (autobyteus-677)
     return created.runId;
   };
   const conversation = async (node: Node, runId: string) =>
-    (await node.gql<{ getRunProjection: { conversation: Json[] } }>("query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId })).getRunProjection.conversation;
+    historyEntriesOfFrames((await node.gql<{ getRunProjection: { conversation: HistoryFrame[] } }>("query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId })).getRunProjection.conversation ?? []);
   const memberConversation = async (node: Node, teamRunId: string, agentRunId: string) =>
-    (await node.gql<{ getTeamMemberRunProjection: { conversation: Json[] } }>("query($t: String!, $a: String!) { getTeamMemberRunProjection(teamRunId: $t, agentRunId: $a) { conversation } }",
-      { t: teamRunId, a: agentRunId })).getTeamMemberRunProjection.conversation;
+    historyEntriesOfFrames((await node.gql<{ getTeamMemberRunProjection: { conversation: HistoryFrame[] } }>("query($t: String!, $a: String!) { getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: \"agent_team\", runId: $t }) { conversation: frames } }",
+      { t: teamRunId, a: agentRunId })).getTeamMemberRunProjection.conversation ?? []);
   /** One turn of a run's agent: the message on its stream, until the turn ends. */
   const turn = async (stream: Awaited<ReturnType<Node["open"]>>, agentRunId: string, content: string) => {
     const mark = stream.frames.length;

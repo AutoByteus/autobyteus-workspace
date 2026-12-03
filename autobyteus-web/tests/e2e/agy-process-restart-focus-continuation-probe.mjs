@@ -10,8 +10,17 @@ import process from 'node:process';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { AGY_MODEL_CATALOG_QUERY, AGY_MODEL_CATALOG_VARIABLES, agyModelsOfCatalog, pickOfferedAgyModel } from '../../../test-support/live-e2e/agy-live-model.mjs';
+// The model: the shared live AGY model (test-support/live-e2e/agy-live-model.mjs: AGY_E2E_MODEL, default gemini-4-hydrogen-medium);
+// the probe fails before any AGY turn when the installed agy does not offer it (autobyteus-706, 725 B3b).
+import { historyEntriesOfFrames } from './history-entries.mjs';
+
+/** A member's stored history through its Team or Org (autobyteus-688 C-4, DEC-014): the read by its run and root; its rows. */
+const memberHistory = async (base, kind, rootRunId, agentRunId) => ({ agentRunId, conversation: historyEntriesOfFrames((await gql(base,
+  'query($a:String!,$k:String!,$r:String!){agentRunHistoryPage(agentRunId:$a,root:{kind:$k,runId:$r}){frames}}', { a: agentRunId, k: kind, r: rootRunId })).agentRunHistoryPage.frames) });
+
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -38,7 +47,7 @@ const run = (cmd,args,cwd,env,log) => new Promise((resolve,reject)=>{const c=spa
 const gql = async (base,query,variables={}) => {const r=await fetch(`${base}/graphql`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query,variables}),signal:AbortSignal.timeout(30000)});const j=await r.json();if(!r.ok||j.errors?.length||!j.data)throw new Error(`GraphQL ${r.status}: ${JSON.stringify(j.errors||j)}`);return j.data;};
 const wsOpen = async url => {const socket=new WebSocket(url);const frames=[];socket.on('message',raw=>{try{frames.push(JSON.parse(String(raw)));}catch{}});await new Promise((resolve,reject)=>{socket.once('open',resolve);socket.once('error',reject);});return {socket,frames};};
 const wsClose = ({socket}) => new Promise(resolve=>{if(socket.readyState===WebSocket.CLOSED)return resolve();const timer=setTimeout(resolve,2000);socket.once('close',()=>{clearTimeout(timer);resolve();});socket.close();});
-const model = async base => {const r=await gql(base,'query($runtimeKind: String){providerModelCatalogSnapshots(runtimeKind:$runtimeKind){llmModels{modelIdentifier}}}',{runtimeKind:'antigravity_cli'});const xs=r.providerModelCatalogSnapshots.flatMap(x=>x.llmModels.map(m=>m.modelIdentifier));const preferred=process.env.AGY_E2E_TOOL_MODEL;if(preferred&&xs.includes(preferred))return preferred;return xs.includes('gemini-3.8-flash-low')?'gemini-3.8-flash-low':xs[0];};
+const model = async base => pickOfferedAgyModel(agyModelsOfCatalog(await gql(base,AGY_MODEL_CATALOG_QUERY,{...AGY_MODEL_CATALOG_VARIABLES})));
 const agent = async (base,name,instructions) => (await gql(base,'mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}',{input:{name,role:'assistant',description:'AGY process restart browser E2E',instructions,toolNames:[]}})).createAgentDefinition.id;
 const browserOpen = async (page, frontend, workspace) => {await page.goto(`${frontend}/workspace`,{waitUntil:'domcontentloaded'});await page.locator('[data-test="app-left-panel-run-history"]').waitFor({timeout:30000});const row=page.locator(`[data-test="workspace-row"][data-workspace-root="${workspace}"]`);// The folder is listed by its Team and Org runs (workspace-tree-vs-chooser: the run section has no add form).
 await wait('workspace row',()=>row.count());if(await row.getAttribute('aria-expanded')!=='true')await row.locator('button').first().click();};
@@ -78,17 +87,17 @@ try {
   await fs.mkdir(outDir,{recursive:true});
   ownedRoot=await fs.mkdtemp(path.join(os.tmpdir(),'agy-r5-process-browser-'));
   const dataRoot=path.join(ownedRoot,'server-data'),workspace=path.join(ownedRoot,'workspace');
-  await fs.mkdir(path.join(dataRoot,'db'),{recursive:true});await fs.mkdir(workspace,{recursive:true});
-  const db=path.join(dataRoot,'db','r5.db'),dbUrl=pathToFileURL(db).href;
+  await fs.mkdir(workspace,{recursive:true});
   const backendPort=await port(),frontendPort=await port();
   const base=`http://127.0.0.1:${backendPort}`,front=`http://127.0.0.1:${frontendPort}`;
   evidence.runtime={dataRoot,workspace,backendUrl:base,frontendUrl:front};
-  const env={...process.env,APP_ENV:'development',DB_TYPE:'sqlite',DATABASE_URL:dbUrl,AUTOBYTEUS_SERVER_HOST:base,AUTOBYTEUS_ALLOWED_ORIGINS:front,DISABLE_HTTP_REQUEST_LOGS:'true'};
-  await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nDB_TYPE=sqlite\nDATABASE_URL=${dbUrl}\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
-  await run('corepack',['pnpm','-C',serverDir,'exec','prisma','migrate','deploy','--schema','./prisma/schema.prisma'],rootDir,env,path.join(outDir,'migrate.log'));
+  const env={...process.env,APP_ENV:'development',AUTOBYTEUS_SERVER_HOST:base,AUTOBYTEUS_ALLOWED_ORIGINS:front,DISABLE_HTTP_REQUEST_LOGS:'true'};
+  // The server creates and migrates its own <data dir>/db/<APP_ENV>.db; the probe only makes the data folder and its .env
+  // (as autobyteus-623 CR-003 did for the other probes; 725 B3b: these three still wrote .env into a missing folder).
+  await fs.mkdir(dataRoot,{recursive:true});await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
   const startBackend=async label=>{const child=spawnOwned(process.execPath,[path.join(serverDir,'dist/app.js'),'--host','127.0.0.1','--port',String(backendPort),'--data-dir',dataRoot],serverDir,withNodeCredential(env),path.join(outDir,`${label}.log`));await wait(`${label} health`,async()=>{assert(child.exitCode===null&&child.signalCode===null,`${label} exited before ready`);try{return (await fetch(`${base}/rest/health`,{signal:AbortSignal.timeout(2000)})).ok;}catch{return false;}},90000);evidence.processes.push({label,pid:child.pid,readyAt:new Date().toISOString()});return child;};
   backend=await startBackend('backend-A');
-  const m=await model(base);assert(m,'No AGY model in real catalog');const id=randomUUID();evidence.runtime.model=m;
+  const m=await model(base);const id=randomUUID();evidence.runtime.model=m;
   const instructions='On a user request for a marker, reply with that exact marker only. Do not use tools, shell, files, or diagnostics.';
   const a=await agent(base,`agy-r5-team-a-${id}`,instructions),b=await agent(base,`agy-r5-team-b-${id}`,instructions);
   const td=(await gql(base,'mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}',{input:{name:`agy-r5-team-${id}`,description:'AGY restart browser Team',instructions,coordinatorMemberName:'first',nodes:[{memberName:'first',ref:a,refScope:'SHARED'},{memberName:'second',ref:b,refScope:'SHARED'}]}})).createAgentTeamDefinition.id;
@@ -137,7 +146,7 @@ try {
   await wait('Team same member selected',async()=>await memberRow.getAttribute('aria-selected')==='true');
   const teamAfterText=`AFTER-TEAM-${id}`;const teamUi=await sendBrowser(page,`Reply with exactly ${teamAfterText}.`,firstTeam,teamAfterText);
   evidence.cases.teamBrowser={result:'Pass',selectedMemberRunId:second.agentRunId,selectedAddress:'/second',...teamUi};await page.screenshot({path:path.join(outDir,'team-after-restart.png')});
-  const teamProjection=(await gql(base,'query($teamRunId:String!,$agentRunId:String!){getTeamMemberRunProjection(teamRunId:$teamRunId,agentRunId:$agentRunId){agentRunId conversation}}',{teamRunId:teamId,agentRunId:second.agentRunId})).getTeamMemberRunProjection;
+  const teamProjection=(await memberHistory(base,'agent_team',teamId,second.agentRunId));
   assert(teamProjection.agentRunId===second.agentRunId&&JSON.stringify(teamProjection.conversation).includes(firstTeam)&&JSON.stringify(teamProjection.conversation).includes(teamAfterText),'Team old/new persisted projection missing after browser continuation');
   evidence.cases.teamPersistence={result:'Pass',oldAndNewMarkers:true};
   // Org: click persisted direct member, then send a new turn after backend restart.
@@ -150,10 +159,9 @@ try {
   if(await nestedTeamRow.getAttribute('aria-expanded')!=='true')await nestedTeamRow.click();
   const workerRow=page.locator(`[data-test="agent-org-agent-row-${nodes.worker.agentRunId}"]`);await workerRow.waitFor();await workerRow.click();await wait('Org same nested worker selected',async()=>await workerRow.getAttribute('aria-selected')==='true');
   const workerAfterText=`AFTER-WORKER-${id}`;const workerUi=await sendBrowser(page,`Reply with exactly ${workerAfterText}.`,firstWorker,workerAfterText);evidence.cases.orgNestedBrowser={result:'Pass',selectedMemberRunId:nodes.worker.agentRunId,selectedAddress:'/team/worker',...workerUi};await page.screenshot({path:path.join(outDir,'org-worker-after-restart.png')});
-  const orgProjectionQuery='query($orgRunId:String!,$memberAddress:String!,$agentRunId:String!){getAgentOrgMemberRunProjection(orgRunId:$orgRunId,memberAddress:$memberAddress,agentRunId:$agentRunId){agentRunId memberAddress conversation}}';
-  const orgProjection=(await gql(base,orgProjectionQuery,{orgRunId:orgId,memberAddress:'/director',agentRunId:nodes.direct.agentRunId})).getAgentOrgMemberRunProjection;
+    const orgProjection=(await memberHistory(base,'agent_org',orgId,nodes.direct.agentRunId));
   assert(orgProjection.agentRunId===nodes.direct.agentRunId,'Org projection member ID mismatch');assert(JSON.stringify(orgProjection.conversation).includes(firstOrg)&&JSON.stringify(orgProjection.conversation).includes(orgAfterText),'Org old/new turns missing after browser continuation');
-  const workerProjection=(await gql(base,orgProjectionQuery,{orgRunId:orgId,memberAddress:'/team/worker',agentRunId:nodes.worker.agentRunId})).getAgentOrgMemberRunProjection;
+  const workerProjection=(await memberHistory(base,'agent_org',orgId,nodes.worker.agentRunId));
   assert(workerProjection.agentRunId===nodes.worker.agentRunId&&JSON.stringify(workerProjection.conversation).includes(firstWorker)&&JSON.stringify(workerProjection.conversation).includes(workerAfterText),'Nested Org old/new turns missing after browser continuation');
   evidence.cases.orgPersistence={result:'Pass',directAndNestedOldAndNewMarkers:true};
   evidence.result='Pass';

@@ -1,0 +1,12 @@
+# IMP-E2-2-01 the liveness check under a minimal PATH (autobyteus-685 E2-2)
+## red: the old helper on a live process, PATH=/usr/bin:/bin (macOS keeps lsof in /usr/sbin)
+pgrep found 1 process(es); the old helper reports 0 folder(s) -> processLive: false
+## the old helper with the full PATH (control)
+pgrep found 1 process(es); the old helper reports 1 folder(s) -> processLive: true
+## green: tests/unit/e2e-helpers/process-liveness.test.ts with PATH=/usr/bin:/bin
+✓ tests/unit/e2e-helpers/process-liveness.test.ts > process liveness check > finds a live process's working folder, by the tools' absolute paths 102ms
+✓ tests/unit/e2e-helpers/process-liveness.test.ts > process liveness check > no matching process is no process (pgrep exit 1) 30ms
+✓ tests/unit/e2e-helpers/process-liveness.test.ts > process liveness check > a missing `lsof` fails with the tool named, also when nothing matches 1ms
+✓ tests/unit/e2e-helpers/process-liveness.test.ts > process liveness check > a missing `pgrep` fails with the tool named 0ms
+✓ tests/unit/e2e-helpers/process-liveness.test.ts > process liveness check > a tool that does not run is a failure, never "no process" 154ms
+Tests  5 passed (5)

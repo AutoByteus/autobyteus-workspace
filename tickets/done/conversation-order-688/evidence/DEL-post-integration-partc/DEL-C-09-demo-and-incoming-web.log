@@ -1,0 +1,5 @@
+# DEL-C-09 the demo's operation coverage (GraphQL changed on both sides) and the base's incoming web specs that import a ticket-changed file
+# date: 2026-12-03T18:21:38Z  load: 51.96 45.89 41.08
+ Test Files  7 passed (7)
+      Tests  76 passed (76)
+## exit: 0

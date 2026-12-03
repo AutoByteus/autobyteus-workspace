@@ -73,9 +73,16 @@ describe('NodeServerUpdate', () => {
     expect(find(wrapper, 'node-server-update').exists()).toBe(false)
   })
 
-  it('no starter (an embedded or development server): "Server version unknown", no button', async () => {
+  it('no starter and no version (a development server): "Server version unknown", no button', async () => {
     const wrapper = await mountLine({ inPlaceUpdate: 'unavailable', version: null })
     expect(text(wrapper)).toBe('Server version unknown')
+  })
+
+  // autobyteus-685 E3-2: a desktop app's embedded server answers its version; it still cannot update in place.
+  it('a desktop app\'s node (no starter, its version): "Server <version>", no button and no update hint', async () => {
+    const wrapper = await mountLine({ inPlaceUpdate: 'unavailable', version: '1.5.11-beta.4' })
+    expect(text(wrapper)).toBe('Server 1.5.11-beta.4')
+    expect(find(wrapper, 'node-server-update').exists()).toBe(false)
   })
 
   it('N-4: a starter that does not answer: "Server version unknown" and the message, no button', async () => {

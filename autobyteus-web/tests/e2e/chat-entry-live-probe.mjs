@@ -24,8 +24,9 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { createRequire } from 'node:module'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs'
+import { historyEntriesOfFrames } from './history-entries.mjs'
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess()
@@ -105,7 +106,7 @@ const stopOwned = async (child) => {
 }
 
 let ownedCodexHome = null
-let ownedRoot, dataRoot, backend, frontend, browser, backendPort, frontendPort, backendUrl, frontUrl, dbUrl
+let ownedRoot, dataRoot, backend, frontend, browser, backendPort, frontendPort, backendUrl, frontUrl
 const gql = async (query, variables = {}) => {
   const res = await fetch(`${backendUrl}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(30000) })
   const json = await res.json()
@@ -113,7 +114,7 @@ const gql = async (query, variables = {}) => {
   return json.data
 }
 const startBackend = async (label) => {
-  const env = { ...baseEnv(), ...(ownedCodexHome ? { CODEX_HOME: ownedCodexHome } : {}), APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: dbUrl, AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontUrl, DISABLE_HTTP_REQUEST_LOGS: 'true' }
+  const env = { ...baseEnv(), ...(ownedCodexHome ? { CODEX_HOME: ownedCodexHome } : {}), APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontUrl, DISABLE_HTTP_REQUEST_LOGS: 'true' }
   const child = spawnOwned(label, process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot], serverDir, withNodeCredential(env))
   await waitFor(`${label} health`, async () => { assert(child.exitCode === null, `${label} exited`); return (await fetch(`${backendUrl}/rest/health`, { signal: AbortSignal.timeout(2000) })).ok }, 120000, 500)
   return child
@@ -322,7 +323,7 @@ defineCase('C04', 'Send with two skill tags: D-13 permanent URL, server content,
   const exposure = SKILL_WORKSPACE_DIR ? await waitFor('workspace skill exposure', async () => { const l = await listDir(path.join(dataRoot, 'temp_workspace', SKILL_WORKSPACE_DIR, 'skills')); return l.includes('probe-bundled') ? l : null }, 60000).catch(async () => listDir(path.join(dataRoot, 'temp_workspace', SKILL_WORKSPACE_DIR, 'skills'))) : null
   if (exposure) assert(exposure.includes('probe-bundled') && !exposure.includes('probe-disabled'), 'ALL_INSTALLED exposure wrong', exposure)
   await page.waitForFunction(() => /ALPHA-OK/.test(document.querySelector('[data-testid="agent-workspace-surface"]')?.innerText ?? '') && /BUNDLED-OK/.test(document.querySelector('[data-testid="agent-workspace-surface"]')?.innerText ?? ''), null, { timeout: 300000 })
-  const projection = (await gql('query($runId:String!){getRunProjection(runId:$runId){conversation}}', { runId })).getRunProjection
+  const projection = { conversation: historyEntriesOfFrames((await gql('query($runId:String!){getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames }}', { runId })).getRunProjection.conversation) }
   const firstUser = projection.conversation.find((e) => e.role === 'user')?.content
   assert(firstUser?.startsWith('Use these skills for this request: probe-alpha, probe-bundled.\n\nReply with the two markers'), 'Composed content wrong', firstUser)
   const history = await gql('{ listWorkspaceRunHistory(limitPerAgent: 20) { agentDefinitions { runs { runId summary } } } }')
@@ -1286,7 +1287,6 @@ try {
   dataRoot = path.join(ownedRoot, 'server-data')
   if (useOwnedCodexHome) { ownedCodexHome = path.join(await fs.realpath(ownedRoot), 'home', '.codex'); await fs.mkdir(path.join(ownedCodexHome, 'skills'), { recursive: true }) }
   await fs.mkdir(path.join(dataRoot, 'db'), { recursive: true })
-  dbUrl = pathToFileURL(path.join(dataRoot, 'db', 'probe.db')).href
   backendPort = await freePort(); frontendPort = await freePort()
   backendUrl = `http://127.0.0.1:${backendPort}`; frontUrl = `http://127.0.0.1:${frontendPort}`
   Object.assign(evidence, { ownedRoot, backendUrl, frontUrl })
@@ -1304,11 +1304,7 @@ try {
   await writeAgent('probe-shadow-owner', 'Probe Shadow Owner', ['probe-alpha'])
   await writeSkill(path.join(dataRoot, 'agents', 'probe-shadow-owner', 'skills', 'probe-alpha'), 'probe-alpha', 'Configured private copy', 'SHADOW-OK')
   await writeProbeOrg()
-  await fs.writeFile(path.join(dataRoot, '.env'), `APP_ENV=development\nDB_TYPE=sqlite\nDATABASE_URL=${dbUrl}\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`)
-  await new Promise((resolve, reject) => {
-    const child = spawn('pnpm', ['exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], { cwd: serverDir, env: { ...baseEnv(), DATABASE_URL: dbUrl, DB_TYPE: 'sqlite', APP_ENV: 'development' }, stdio: 'ignore' })
-    child.once('exit', (code) => (code === 0 ? resolve() : reject(new Error(`prisma migrate deploy exited ${code}`))))
-  })
+  await fs.writeFile(path.join(dataRoot, '.env'), `APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`)
   backend = await startBackend('backend')
   await gql('mutation { disableSkill(name: "probe-disabled") { isDisabled } }')
   await gql('mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}', { input: { name: 'Probe Team', description: 'Chat quick path', instructions: 'Coordinate briefly.', coordinatorMemberName: 'lead', nodes: [{ memberName: 'lead', ref: 'probe-legacy', refScope: 'SHARED' }, { memberName: 'helper', ref: 'probe-bundle-owner', refScope: 'SHARED' }] } })

@@ -96,7 +96,7 @@ const agentEntries = (sources: RunListSources): RunListEntry[] => {
     const conversation = context.state.conversation;
     const currentStatus = normalizeAgentRuntimeStatus(context.state.currentStatus);
     const run: RunTreeRow = {
-      runId, summary: localRunSummary(conversation, name), ...runStatusOf(currentStatus), currentStatus,
+      runId, summary: localRunSummary(context.state, name), ...runStatusOf(currentStatus), currentStatus,
       // Not in the history yet: its creation, until the next read gives the server's last activity.
       lastActivityAt: conversation.createdAt || new Date().toISOString(), source: 'local', isDraft: false,
     };

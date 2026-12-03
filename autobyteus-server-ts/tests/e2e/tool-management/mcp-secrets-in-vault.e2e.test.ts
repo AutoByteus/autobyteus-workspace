@@ -24,7 +24,7 @@ import type { Client } from "@modelcontextprotocol/client";
 import {
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -54,7 +54,7 @@ const DISCOVER = `mutation($id: String!) { discoverAndRegisterMcpServerTools(ser
 describe("MCP server secrets in the vault through the built server", () => {
   const suffix = `${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, `mcp-secrets-${suffix}`);
-  const database = resolveTestDatabaseLocation(`file:./db/mcp-secrets-${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const outputs: string[] = [];
   let port = 0;
   let server: RunningTestServer | null = null;
@@ -99,7 +99,7 @@ describe("MCP server secrets in the vault through the built server", () => {
   const reportedEnv = (text: string) => JSON.parse(text).value as string | null;
 
   const start = async () => {
-    server = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl, port });
+    server = await startBuiltTestServer({ runtimeRoot, port });
   };
   const stop = async () => {
     if (!server) return;
@@ -125,7 +125,7 @@ describe("MCP server secrets in the vault through the built server", () => {
   afterAll(async () => {
     if (server && server.child.exitCode === null) server.child.kill("SIGKILL");
     await http?.close();
-    await removeOwnedTestRuntime(runtimeRoot, database);
+    await removeOwnedTestRuntime(runtimeRoot);
   }, 60_000);
 
   it("loads the plain file, offers its secrets for the move, and moves them with a backup", async () => {

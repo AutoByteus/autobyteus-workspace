@@ -1,0 +1,36 @@
+Fetched with gh api at AutoByteus/autobyteus-network@25f22aa and tailscale/tailscale@v1.106.1 (2026-12-02); each cited line:
+== AutoByteus_autobyteus-network_internal_relay_relay.go:104
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+== AutoByteus_autobyteus-network_internal_program_program.go:59
+	listener, err := network.Listen(config.ListenPort)
+== AutoByteus_autobyteus-network_internal_membership_network.go:133
+	return n.server.Listen("tcp", fmt.Sprintf(":%d", port))
+== AutoByteus_autobyteus-network_internal_membership_network.go:107
+	server := &tsnet.Server{
+== AutoByteus_autobyteus-network_internal_membership_network.go:311
+	prefs.ControlURL = n.opts.ControlURL
+== AutoByteus_autobyteus-network_internal_handover_handover.go:51
+func Serve(ctx context.Context, listener net.Listener, whois WhoIs, dial DialNode, logf func(string, ...any)) error {
+7:	tailscale.com v1.106.1
+== tailscale_tailscale_tsnet_tsnet.go:1349
+// Listen announces only on the Tailscale network.
+== tailscale_tailscale_tsnet_tsnet.go:344
+	// Port is the UDP port to listen on for WireGuard and peer-to-peer
+== tailscale_tailscale_net_sockopts_reuseport.go:73
+	pconn, err := lc.ListenPacket(ctx, network, fmt.Sprintf(":%d", port))
+== tailscale_tailscale_wgengine_magicsock_magicsock.go:3957
+func (c *Conn) bindSocket(ruc *RebindingUDPConn, network string, curPortFate currentPortFate) error {
+== tailscale_tailscale_wgengine_magicsock_magicsock.go:1937
+func (c *Conn) receiveIP(b []byte, ipp netip.AddrPort, cache *epAddrEndpointCache, rp *conn.ReceivedPacket) (isGeneveEncap bool, ok bool) {
+== tailscale_tailscale_wgengine_magicsock_magicsock.go:2354
+	payload, ok := di.sharedKey.Open(sealedBox)
+== tailscale_tailscale_wgengine_magicsock_magicsock.go:2367
+			c.logf("magicsock: disco: failed to open naclbox from %v (wrong rcpt?) via %s", sender, via)
+== tailscale_tailscale_wgengine_magicsock_magicsock.go:1965
+	case packetLooksLikeSTUNBinding:
+== tailscale_tailscale_net_netcheck_netcheck.go:345
+	onDone, ok := rs.inFlight[tx]
+== tailscale_tailscale_ipn_prefs.go:42
+const DefaultControlURL = "https://controlplane.tailscale.com"
+== tailscale_tailscale_derp_derphttp_derphttp_client.go:285
+	proto := "https"

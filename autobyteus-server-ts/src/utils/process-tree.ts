@@ -18,18 +18,29 @@ export const parseProcessTable = (output: string): ProcessRow[] => output.split(
 });
 
 /**
- * Reads the whole process table through one bounded `ps` call. Throws when it cannot be read. The
- * `ps` reader lists itself as a child of the caller; its row is dropped, so no caller ever selects
- * (or signals) the reader as one of its own processes.
+ * Reads the whole process table through one bounded `ps` call. Throws when it cannot be read, naming
+ * why (autobyteus-685 E-2): `ps` did not answer within the limit, exited with a code or signal, or
+ * could not start; the underlying error is the thrown error's `cause`. The `ps` reader lists itself
+ * as a child of the caller; its row is dropped, so no caller ever selects (or signals) the reader as
+ * one of its own processes.
  */
 export const readProcessTable = (): ProcessRow[] => {
   const result = spawnSync("ps", ["-A", "-o", "pid=,ppid=,pgid="], {
     encoding: "utf8", timeout: PS_TIMEOUT_MS, stdio: ["ignore", "pipe", "ignore"],
   });
-  if (result.error) throw result.error;
+  if (result.error) {
+    const code = (result.error as NodeJS.ErrnoException).code;
+    throw new Error(code === "ETIMEDOUT"
+      ? `ps did not answer within ${PS_TIMEOUT_MS / 1000} s`
+      : `ps could not start (${code ?? result.error.message})`, { cause: result.error });
+  }
   if (result.status !== 0) throw new Error(`ps exited with ${result.status ?? result.signal}`);
   return parseProcessTable(result.stdout).filter((row) => row.pid !== result.pid);
 };
+
+/** Whether `readProcessTable` failed because `ps` did not answer within its limit (not an exit or a spawn error). */
+export const processTableTimedOut = (error: unknown): boolean =>
+  ((error as { cause?: NodeJS.ErrnoException } | null)?.cause?.code) === "ETIMEDOUT";
 
 const selectDescendants = (rows: readonly ProcessRow[], rootPid: number): ProcessRow[] => {
   const children = new Map<number, ProcessRow[]>();

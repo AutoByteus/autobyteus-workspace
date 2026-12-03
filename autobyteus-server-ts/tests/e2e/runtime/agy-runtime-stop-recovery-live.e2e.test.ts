@@ -11,19 +11,22 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { restoreByMemberMessage } from "../helpers/restore-by-member-message.js";
+import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 // Real AGY: AutoByteus-initiated stops also stop AGY's background process groups, and Agent Org / Agent Team
 // roots recover from a member whose AGY runtime died (crash via kill -9, or user Stop). A standalone run and a
 // Team member interrupted mid-turn answer the next message at once (LIVE-STANDALONE-INT, LIVE-TEAM-INT).
-// Opt-in (about 4 minutes; uses the local `agy` login):
+// Opt-in (about 4 minutes; uses the local `agy` login). Model: the shared live AGY model (`../helpers/agy-live-model.ts`:
+// AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite fails before any run when the installed agy does not offer it,
+// and the standalone run and the Team members must launch on it.
 //   RUN_AGY_RECOVERY_E2E=1 [AGY_RECOVERY_EVIDENCE_DIR=<dir>] vitest run tests/e2e/runtime/agy-runtime-stop-recovery-live.e2e.test.ts
 const live = process.env["RUN_AGY_RECOVERY_E2E"] === "1" &&
   spawnSync("agy", ["--version"], { stdio: "ignore" })["status"] === 0;
 const suite = live ? describe : describe.skip;
 const evidenceDir = path.resolve(process.env["AGY_RECOVERY_EVIDENCE_DIR"] ?? path.join(os.tmpdir(), "agy-recovery-e2e-evidence"));
-const MODEL = "gemini-3.8-flash-high";
 const INSTRUCTIONS = "Follow the user's instructions exactly. When asked to remember a code, reply with exactly OK. "
   + "When asked which code you were asked to remember, reply with that code only. Use your own run_command tool "
   + "for shell commands. Do not use AutoByteus MCP tools.";
@@ -156,7 +159,7 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
     const created = await graphql<{ createAgentOrgRun: { success: boolean; message: string; agentOrgRunId: string | null } }>(
       "mutation($input: CreateAgentOrgRunInput!) { createAgentOrgRun(input: $input) { success message agentOrgRunId } }",
       { input: { agentOrgDefinitionId: orgDefinitionId, agentOverrides: [], teamOverrides: [],
-        rootConfiguration: { runtimeKind: "antigravity_cli", llmModelIdentifier: MODEL, llmConfig: null,
+        rootConfiguration: { runtimeKind: "antigravity_cli", llmModelIdentifier: AGY_LIVE_MODEL, llmConfig: null,
           autoExecuteTools: true, workspaceRootPath: workspace } } });
     expect(created.createAgentOrgRun.success, created.createAgentOrgRun.message).toBe(true);
     const orgRunId = created.createAgentOrgRun.agentOrgRunId!;
@@ -174,7 +177,13 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
     socket.on("message", (raw: unknown) => {
       try {
         const parsed = JSON.parse(String(raw)) as { type: string; payload: Json };
-        frames.push({ at: Date.now() - t0, type: parsed.type, payload: parsed.payload ?? {} });
+        // Org content arrives as an `agent_presentation_batch` event (autobyteus-461 SR-087): read as one
+        // `agent_presentation` event per item, as the client does (725 B1).
+        const event = parsed.payload?.["event"] as Json | undefined;
+        const events = parsed.type === "ROOT_EXECUTION_EVENT" && event?.["kind"] === "agent_presentation_batch"
+          ? (event["items"] as Json[]).map((item) => ({ ...parsed.payload, event: { kind: "agent_presentation", ...item } }))
+          : [parsed.payload ?? {}];
+        for (const payload of events) frames.push({ at: Date.now() - t0, type: parsed.type, payload });
       } catch { /* ignore malformed diagnostic frames */ }
     });
     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
@@ -245,6 +254,7 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;
+    await requireOfferedAgyModel(graphql);
     const unique = randomUUID();
     const createAgent = async (name: string) => {
       const id = (await graphql<{ createAgentDefinition: { id: string } }>(
@@ -301,7 +311,7 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
   }, 180_000);
 
   it("LIVE-ORG-B1: Org Terminate succeeds after a root member's AGY crashed; the Org restores and the member resumes its conversation", async () => {
-    const evidence: Json = { case: "LIVE-ORG-B1", model: MODEL };
+    const evidence: Json = { case: "LIVE-ORG-B1", model: AGY_LIVE_MODEL };
     try {
       const org = await createOrg();
       Object.assign(evidence, org);
@@ -350,7 +360,7 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
   }, 600_000);
 
   it("LIVE-ORG-B3 + LIVE-ORG-A2: a crashed Team member inside an active Org resumes by message; other members untouched; Org Terminate stops a member daemon", async () => {
-    const evidence: Json = { case: "LIVE-ORG-B3+A2", model: MODEL };
+    const evidence: Json = { case: "LIVE-ORG-B3+A2", model: AGY_LIVE_MODEL };
     const port = await freePort(); ports.push(port);
     try {
       const org = await createOrg();
@@ -398,7 +408,7 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
   }, 600_000);
 
   it("LIVE-ORG-R7: user Stop as the cause of a dead member (root agent and Team member): message resumes; Org Terminate succeeds and restore resumes", async () => {
-    const evidence: Json = { case: "LIVE-ORG-R7", model: MODEL };
+    const evidence: Json = { case: "LIVE-ORG-R7", model: AGY_LIVE_MODEL };
     try {
       const org = await createOrg();
       Object.assign(evidence, org);
@@ -457,10 +467,10 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
   }, 900_000);
 
   it("LIVE-TEAM-D4: standalone Team with a crashed member terminates (daemon of the live member stopped), restores without 'already managed', and the crashed member resumes", async () => {
-    const evidence: Json = { case: "LIVE-TEAM-D4", model: MODEL };
+    const evidence: Json = { case: "LIVE-TEAM-D4", model: AGY_LIVE_MODEL };
     const port = await freePort(); ports.push(port);
     try {
-      const memberConfig = (memberAddress: string) => ({ memberAddress, llmModelIdentifier: MODEL, llmConfig: {},
+      const memberConfig = (memberAddress: string) => ({ memberAddress, llmModelIdentifier: AGY_LIVE_MODEL, llmConfig: {},
         autoExecuteTools: true, runtimeKind: "antigravity_cli", workspaceRootPath: workspace });
       const definition = (await graphql<{ agentTeamDefinition: { nodes: Array<{ memberName: string; ref: string }> } }>(
         "query($id: String!) { agentTeamDefinition(id: $id) { nodes { memberName ref } } }", { id: pairTeamDefinitionId })).agentTeamDefinition;
@@ -468,7 +478,7 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
       const created = await graphql<{ createAgentTeamRun: { success: boolean; message: string; teamRunId: string | null } }>(
         "mutation($input: CreateAgentTeamRunInput!) { createAgentTeamRun(input: $input) { success message teamRunId } }",
         { input: { teamDefinitionId: pairTeamDefinitionId,
-          teamConfigs: [{ teamAddress: "/", llmModelIdentifier: MODEL, llmConfig: {}, autoExecuteTools: true,
+          teamConfigs: [{ teamAddress: "/", llmModelIdentifier: AGY_LIVE_MODEL, llmConfig: {}, autoExecuteTools: true,
             runtimeKind: "antigravity_cli", workspaceRootPath: workspace }],
           memberConfigs: [{ ...memberConfig("/alpha"), agentDefinitionId: refOf("alpha") },
             { ...memberConfig("/beta"), agentDefinitionId: refOf("beta") }] } });
@@ -477,8 +487,9 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
       teamRuns.add(teamRunId);
       const teamConfig = async () => (await graphql<{ getTeamRunResumeConfig: { isActive: boolean; executionTree: Json } }>(
         "query($id: String!) { getTeamRunResumeConfig(teamRunId: $id) { isActive executionTree } }", { id: teamRunId })).getTeamRunResumeConfig;
-      const runIdOf = new Map(flattenE2eConfiguredAgentExecutions((await teamConfig()).executionTree)
-        .map((member) => [member.memberName, member.agentRunId]));
+      const members = flattenE2eConfiguredAgentExecutions((await teamConfig()).executionTree);
+      for (const member of members) expectAgyLaunch(member, `the Team member ${member.memberAddress}`);
+      const runIdOf = new Map(members.map((member) => [member.memberName, member.agentRunId]));
       const alpha = runIdOf.get("alpha")!;
       const beta = runIdOf.get("beta")!;
       Object.assign(evidence, { teamRunId, alpha, beta, port });
@@ -487,8 +498,9 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
         const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent-team/${teamRunId}`);
         sockets.push(socket);
         const frames: Frame[] = [];
+        // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
         socket.on("message", (raw: unknown) => {
-          try { const parsed = JSON.parse(String(raw)) as { type: string; payload: Json }; frames.push({ at: Date.now(), type: parsed.type, payload: parsed.payload ?? {} }); }
+          try { for (const frame of agentStreamFramesOf(JSON.parse(String(raw)))) frames.push({ at: Date.now(), ...frame }); }
           catch { /* ignore */ }
         });
         await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
@@ -577,22 +589,24 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
   const recallPrompt = "Which code did I ask you to remember earlier in this conversation? Reply with the code only.";
 
   it("LIVE-STANDALONE-INT: a standalone AGY run interrupted mid-turn answers messages sent at once and later, in the same conversation", async () => {
-    const evidence: Json = { case: "LIVE-STANDALONE-INT", model: MODEL };
+    const evidence: Json = { case: "LIVE-STANDALONE-INT", model: AGY_LIVE_MODEL };
     try {
       const created = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string | null } }>(
         "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
-        { input: { agentDefinitionId: directorDefinitionId, workspaceRootPath: workspace, llmModelIdentifier: MODEL,
+        { input: { agentDefinitionId: directorDefinitionId, workspaceRootPath: workspace, llmModelIdentifier: AGY_LIVE_MODEL,
           llmConfig: {}, autoExecuteTools: true, runtimeKind: "antigravity_cli" } });
       expect(created.createAgentRun.success, created.createAgentRun.message).toBe(true);
       const runId = created.createAgentRun.runId!;
       agentRuns.add(runId);
+      expectAgyLaunch(await agentRunLaunch(graphql, runId), `the run ${runId}`);
       evidence.runId = runId;
       const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent/${runId}`);
       sockets.push(socket);
       const t0 = Date.now();
       const frames: Frame[] = [];
+      // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
       socket.on("message", (raw: unknown) => {
-        try { const parsed = JSON.parse(String(raw)) as { type: string; payload: Json }; frames.push({ at: Date.now() - t0, type: parsed.type, payload: parsed.payload ?? {} }); }
+        try { for (const frame of agentStreamFramesOf(JSON.parse(String(raw)))) frames.push({ at: Date.now() - t0, ...frame }); }
         catch { /* ignore malformed diagnostic frames */ }
       });
       await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
@@ -684,17 +698,17 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
   }, 900_000);
 
   it("LIVE-TEAM-INT: a Team member interrupted on AGY receives new work at once and keeps its conversation", async () => {
-    const evidence: Json = { case: "LIVE-TEAM-INT", model: MODEL };
+    const evidence: Json = { case: "LIVE-TEAM-INT", model: AGY_LIVE_MODEL };
     try {
       const definition = (await graphql<{ agentTeamDefinition: { nodes: Array<{ memberName: string; ref: string }> } }>(
         "query($id: String!) { agentTeamDefinition(id: $id) { nodes { memberName ref } } }", { id: pairTeamDefinitionId })).agentTeamDefinition;
       const refOf = (name: string) => definition.nodes.find((node) => node.memberName === name)!.ref;
       const memberConfig = (memberAddress: string, name: string) => ({ memberAddress, agentDefinitionId: refOf(name),
-        llmModelIdentifier: MODEL, llmConfig: {}, autoExecuteTools: true, runtimeKind: "antigravity_cli", workspaceRootPath: workspace });
+        llmModelIdentifier: AGY_LIVE_MODEL, llmConfig: {}, autoExecuteTools: true, runtimeKind: "antigravity_cli", workspaceRootPath: workspace });
       const created = await graphql<{ createAgentTeamRun: { success: boolean; message: string; teamRunId: string | null } }>(
         "mutation($input: CreateAgentTeamRunInput!) { createAgentTeamRun(input: $input) { success message teamRunId } }",
         { input: { teamDefinitionId: pairTeamDefinitionId,
-          teamConfigs: [{ teamAddress: "/", llmModelIdentifier: MODEL, llmConfig: {}, autoExecuteTools: true,
+          teamConfigs: [{ teamAddress: "/", llmModelIdentifier: AGY_LIVE_MODEL, llmConfig: {}, autoExecuteTools: true,
             runtimeKind: "antigravity_cli", workspaceRootPath: workspace }],
           memberConfigs: [memberConfig("/alpha", "alpha"), memberConfig("/beta", "beta")] } });
       expect(created.createAgentTeamRun.success, created.createAgentTeamRun.message).toBe(true);
@@ -707,8 +721,9 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
       const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent-team/${teamRunId}`);
       sockets.push(socket);
       const frames: Frame[] = [];
+      // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
       socket.on("message", (raw: unknown) => {
-        try { const parsed = JSON.parse(String(raw)) as { type: string; payload: Json }; frames.push({ at: Date.now(), type: parsed.type, payload: parsed.payload ?? {} }); }
+        try { for (const frame of agentStreamFramesOf(JSON.parse(String(raw)))) frames.push({ at: Date.now(), ...frame }); }
         catch { /* ignore */ }
       });
       await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
@@ -758,13 +773,13 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
   }, 900_000);
 
   it("LIVE-SHUTDOWN-A2: graceful server shutdown stops daemons of an idle standalone AGY run and of an Org member", async () => {
-    const evidence: Json = { case: "LIVE-SHUTDOWN-A2", model: MODEL };
+    const evidence: Json = { case: "LIVE-SHUTDOWN-A2", model: AGY_LIVE_MODEL };
     const runPort = await freePort(); ports.push(runPort);
     const orgPort = await freePort(); ports.push(orgPort);
     try {
       const created = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string | null } }>(
         "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
-        { input: { agentDefinitionId: directorDefinitionId, workspaceRootPath: workspace, llmModelIdentifier: MODEL,
+        { input: { agentDefinitionId: directorDefinitionId, workspaceRootPath: workspace, llmModelIdentifier: AGY_LIVE_MODEL,
           llmConfig: {}, autoExecuteTools: true, runtimeKind: "antigravity_cli" } });
       expect(created.createAgentRun.success, created.createAgentRun.message).toBe(true);
       const runId = created.createAgentRun.runId!;
@@ -772,8 +787,9 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
       const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent/${runId}`);
       sockets.push(socket);
       const frames: Frame[] = [];
+      // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
       socket.on("message", (raw: unknown) => {
-        try { const parsed = JSON.parse(String(raw)) as { type: string; payload: Json }; frames.push({ at: Date.now(), type: parsed.type, payload: parsed.payload ?? {} }); }
+        try { for (const frame of agentStreamFramesOf(JSON.parse(String(raw)))) frames.push({ at: Date.now(), ...frame }); }
         catch { /* ignore */ }
       });
       await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });

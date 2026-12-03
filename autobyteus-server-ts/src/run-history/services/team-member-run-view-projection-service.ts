@@ -1,13 +1,8 @@
-import { conversationSenders, receivedSenderAddresses, tracePageSenders } from "./received-sender-addresses.js";
-import type { DelegationIndex } from "../../agent-collaboration/delegation/delegation-index.js";
-import { peerMemberProjection } from "../../agent-collaboration/execution/remote/remote-child-commands.js";
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
 import { appConfigProvider } from "../../config/app-config-provider.js";
-import { resolveActiveTracePageSenderAddresses } from "../projection/event-monitor-active-trace-page-projection.js";
-import { resolveInterAgentSenderAddresses } from "../projection/run-projection-types.js";
+import type { HistoryPageAt, HistoryRead } from "../projection/history-window.js";
 import type { AgentRunMetadata } from "../store/agent-run-metadata-types.js";
-import type { EventMonitorActiveTracePage } from "../projection/event-monitor-active-trace-page-types.js";
-import { AgentRunViewProjectionService, type RunProjection } from "./agent-run-view-projection-service.js";
+import { AgentRunViewProjectionService } from "./agent-run-view-projection-service.js";
 import { TeamRunExecutionTreeLocationService } from "./team-run-execution-tree-location-service.js";
 import {
   RunFileChangeProjectionService,
@@ -20,8 +15,6 @@ import {
   type LocatedTeamCollaborationAgentExecution,
 } from "../../agent-collaboration/execution/services/collaboration-execution-location-service.js";
 import { CollaborationMemberNotFoundError } from "../../agent-collaboration/execution/domain/collaboration-member-not-found-error.js";
-import { TeamExecutionIndex } from "../../agent-team-execution/services/team-execution-index.js";
-import { ContainedTeamAddressSpace } from "../../agent-team-execution/container/contained-team-address-space.js";
 
 const required = (value: string, field: string): string => {
   const normalized = value.trim();
@@ -29,28 +22,13 @@ const required = (value: string, field: string): string => {
   return normalized;
 };
 
-export interface TeamMemberRunProjection {
-  agentRunId: string;
-  conversation: RunProjection["conversation"];
-  activities: RunProjection["activities"];
-  summary: string | null;
-  lastActivityAt: string | null;
-  hasEarlierActiveTraceEvents: boolean;
-}
-
 export class TeamMemberRunViewProjectionService {
-  private readonly tree: Pick<DelegationIndex, "agentOf" | "collaborationTreeOf">;
   private readonly peerRunOf: PeerRunOf;
   private readonly agentViews: AgentRunViewProjectionService;
   private readonly locations: TeamRunExecutionTreeLocationService;
   private readonly injectedFileChanges: RunFileChangeProjectionService | null;
 
   constructor(options: {
-    /**
-     * The relationships between runs, from the Task entries (SR-047): the runs this team delegated to peers. A run it
-     * delegated to on this node is not one of its members; it is read by its own identity (CR-461-014).
-     */
-    tree: Pick<DelegationIndex, "agentOf" | "collaborationTreeOf">;
     /** A run on a peer node, by its own identity (SR-066), from the composition. */
     peerRunOf: PeerRunOf;
     memoryDir?: string;
@@ -59,58 +37,29 @@ export class TeamMemberRunViewProjectionService {
     runFileChangeProjectionService?: RunFileChangeProjectionService;
   }) {
     const memoryDir = options.memoryDir ?? appConfigProvider.config.getMemoryDir();
-    this.tree = options.tree;
     this.peerRunOf = options.peerRunOf;
     this.agentViews = options.agentRunViewProjectionService ?? new AgentRunViewProjectionService(memoryDir);
     this.locations = options.locations ?? new TeamRunExecutionTreeLocationService({ memoryDir });
     this.injectedFileChanges = options.runFileChangeProjectionService ?? null;
   }
 
-  async getProjection(rootTeamRunId: string, agentRunId: string): Promise<TeamMemberRunProjection> {
-    // N-403, SR-066: an agent of a peer run is read from its node through the run's handle (autobyteus-278).
-    const peer = this.peerRunOf(agentRunId.trim());
-    if (peer) {
-      const { memberAddress: _address, ...projection } = await peerMemberProjection(peer, agentRunId.trim(), null);
-      return projection as TeamMemberRunProjection;
-    }
-    const location = await this.requireLocation(rootTeamRunId, agentRunId);
-    const projection = await this.agentViews.getProjectionFromMetadata({
-      runId: location.agentRunId,
-      metadata: metadataFor(location),
+  /** Whether the root TeamRun holds this local member (its own stream's admission, autobyteus-688 C-6). */
+  async hasMember(rootTeamRunId: string, agentRunId: string): Promise<boolean> {
+    if (this.peerRunOf(agentRunId.trim())) return false;
+    return this.requireLocation(rootTeamRunId, agentRunId).then(() => true, (error: unknown) => {
+      if (error instanceof CollaborationMemberNotFoundError) return false;
+      throw error;
     });
-    return {
-      agentRunId: projection.runId,
-      conversation: resolveInterAgentSenderAddresses(projection.conversation, await this.senderAddresses(location.tree, conversationSenders(projection.conversation))),
-      activities: projection.activities,
-      summary: projection.summary,
-      lastActivityAt: projection.lastActivityAt,
-      hasEarlierActiveTraceEvents: projection.hasEarlierActiveTraceEvents,
-    };
   }
 
-  async getActiveTracePage(
-    rootTeamRunId: string,
-    agentRunId: string,
-    beforeCursor?: string | null,
-  ): Promise<EventMonitorActiveTracePage> {
+  /**
+   * A local member's history, read at its location and named with its Team (autobyteus-688 C-4, C-6): its window (no
+   * `page`), or the whole turns before the page's turn.
+   */
+  async getHistory(rootTeamRunId: string, agentRunId: string, page: HistoryPageAt | null = null): Promise<HistoryRead> {
     const location = await this.requireLocation(rootTeamRunId, agentRunId);
-    const page = await this.agentViews.getActiveTracePageFromMetadata({
-      runId: location.agentRunId,
-      metadata: metadataFor(location),
-      beforeCursor,
-      canonicalSubject: `team:${location.rootTeamRunId}:agent:${location.agentRunId}`,
-    });
-    return resolveActiveTracePageSenderAddresses(page, await this.senderAddresses(location.tree, tracePageSenders(page)));
-  }
-
-  /** The senders' addresses as the member got them (contract §2.5, SR-060). */
-  private senderAddresses(tree: TeamExecutionIndex["tree"], senders: readonly string[]) {
-    const index = new TeamExecutionIndex(tree);
-    // A Team unit's teammates as its members are shown them: at `P/x` (its address boundary, design R-1'', MP-06).
-    const space = ContainedTeamAddressSpace.of(tree.containedIn);
-    const ownAddressOf = (runId: string) => { const own = index.getAgent(runId)?.address ?? null; return own && space ? space.toOrg(own) : own; };
-    return receivedSenderAddresses({ receiverRun: { rootSubjectKind: "agent_team", rootRunId: tree.rootTeam.teamRunId }, tree: this.tree,
-      ownAddressOf, senderAgentRunIds: senders });
+    return this.agentViews.getHistoryFromMetadata({ runId: location.agentRunId, metadata: metadataFor(location), page,
+      subject: { agentRunId: location.agentRunId, root: { kind: "agent_team", runId: location.rootTeamRunId } } });
   }
 
   /** The member's artifacts: live while the team runs, else its stored file changes. */

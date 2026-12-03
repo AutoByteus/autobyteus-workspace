@@ -77,8 +77,8 @@ suite("An unreadable delegated run's own file is contained to that run (rule 7; 
     const body = await response.json() as { data?: Rec; errors?: unknown[] };
     return body.errors?.length || !body.data ? { data: null, error: JSON.stringify(body.errors ?? body) } : { data: body.data, error: null as string | null };
   };
-  /** A delegated run read by its own path (rule 2). */
-  const ownRead = (runId: string) => query(`query($r:String!){getRunProjection(runId:$r){runId conversation}}`, { r: runId });
+  /** A delegated run read by its own path (rule 2): its history read (autobyteus-688 DEC-014, `agentRunHistoryPage`). */
+  const ownRead = (runId: string) => query(`query($r:String!){getRunProjection: agentRunHistoryPage(agentRunId:$r){frames}}`, { r: runId });
   const tokenSummary = (runId: string) => query(`query($r:String!){getStandaloneRunTokenUsageSummary(runId:$r){runId}}`, { r: runId });
   // A delegator's view and its tree (autobyteus-461 SR-084: its delegated rows are the tree's; the view carries its own parts).
   const collaboration = (runId: string) => query(`query($r:String!){agentRunCollaboration(runId:$r) runTree(kind:"agent",runId:$r)}`, { r: runId });
@@ -132,7 +132,7 @@ suite("An unreadable delegated run's own file is contained to that run (rule 7; 
     for (const run of runs.slice(1)) {
       const read = await ownRead(run.child);
       expect(read.error, `${label}: ${run.child} read by its own path: ${read.error}`).toBeNull();
-      expect((read.data as Rec).getRunProjection.runId, label).toBe(run.child);
+      expect(Array.isArray((read.data as Rec).getRunProjection.frames), `${label}: ${run.child}'s history frames`).toBe(true);
     }
     // The bad run's own delegator last, so every other delegator is checked first.
     for (const run of [...runs.slice(1), bad]) {
@@ -171,7 +171,7 @@ suite("An unreadable delegated run's own file is contained to that run (rule 7; 
     const serverDir = path.resolve(__dirname, "../../..");
     const child: ChildProcess = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", h.dataDir, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", TMPDIR: process.env.TMPDIR ?? "/tmp", USER: process.env.USER ?? "tester",
-        DATABASE_URL: process.env.DATABASE_URL ?? "", ANTIGRAVITY_CLI_COMMAND: cli, AGY_FAKE_CASE: "linked_skills", ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
+        ANTIGRAVITY_CLI_COMMAND: cli, AGY_FAKE_CASE: "linked_skills", ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
     let output = "";
     child.stdout!.on("data", (chunk) => { output += String(chunk); });
     child.stderr!.on("data", (chunk) => { output += String(chunk); });

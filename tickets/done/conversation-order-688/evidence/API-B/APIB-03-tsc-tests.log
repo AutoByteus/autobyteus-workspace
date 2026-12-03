@@ -1,0 +1,3 @@
+../test-support/test-vault/live-provider-test.ts(77,45): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../test-support/test-vault/live-server-vault.ts(1,34): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+../test-support/test-vault/live-test-secret.ts(1,34): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.

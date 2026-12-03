@@ -16,6 +16,7 @@ import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { grokAcpFixturePath } from "../helpers/grok-fake-cli.js";
 import { readRunTree } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * Model Routing for delegated work (autobyteus-32) through the real Studio HTTP/GraphQL/WebSocket server, the agents'
  * scoped Agent Tools MCP, the real launch usability check (the autobyteus-303 report of this node's runtimes), the
@@ -146,7 +147,7 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     socket.on("message", (raw: unknown) => frames.push(JSON.parse(String(raw))));
     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
     await until(() => frames.some((frame) => frame.type === "CONNECTED"), "delegator stream ready");
-    const conversation = async () => (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation;
+    const conversation = async () => historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []);
     const calls = async (content: string, ms = 90_000) => {
       const before = calledResults(await conversation()).length;
       const started = Date.now();
@@ -399,7 +400,7 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     });
     const hidden = await listed();
     expect(hidden, "hidden while internal agents are hidden").toEqual({ definition: false, run: false, workspace: false });
-    expect(JSON.stringify((await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: routerRunId })).getRunProjection),
+    expect(JSON.stringify((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: routerRunId })).getRunProjection),
       "its run opens by ID with the routing requests").toContain("Routing request");
     await graphql(`mutation{updateServerSetting(key:"AUTOBYTEUS_SHOW_INTERNAL_AGENTS", value:"true")}`);
     const shown = await listed();
@@ -419,7 +420,7 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     sendE2eSendMessageCommand(socket, { agent_run_id: routerRunId, content: "LIST_TOOLS" });
     let tools: string[] = [];
     await until(async () => {
-      const conversation = (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: routerRunId })).getRunProjection?.conversation;
+      const conversation = historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: routerRunId })).getRunProjection?.conversation ?? []);
       const text = objectsIn(conversation).flatMap((record) => Object.values(record)).find((value) => typeof value === "string" && value.startsWith("TOOLS:")) as string | undefined;
       if (text) tools = (JSON.parse(text.slice("TOOLS:".length)) as Rec[]).map((tool) => tool.name as string);
       return tools.length > 0;

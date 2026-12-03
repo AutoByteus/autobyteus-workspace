@@ -11,7 +11,6 @@ import type { ClientIdentity } from "../../node-access/domain/client-identity.js
 import type { PeerNode } from "../domain/peer-node.js";
 import { REMOTE_REFUSAL } from "../domain/remote-refusals.js";
 import type {
-  AgentProjectionAnswer,
   AgentProjectionRequest,
   AvailabilityAnswer,
   AvailableAgentsAnswer,
@@ -40,7 +39,7 @@ import type {
 } from "../domain/remote-requests.js";
 import type { AvailableCollaboratorEntry } from "../../agent-collaboration/collaborators/available-collaborator-entry.js";
 import type { RunningAgentEntry } from "../../agent-collaboration/running/running-agent-entry.js";
-import type { RemoteAgentLaunch, RemoteAgentProjection, RemoteOwnerCommand, RemoteRunSummary } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
+import type { RemoteAgentLaunch, RemoteOwnerCommand, RemoteRunSummary } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import type { RunAgentObservation } from "../../agent-collaboration/execution/remote/run-agent-access.js";
 import type { RunObservationSink } from "../inbound/remote-run-view-provider.js";
 import type { ReceivedFiles } from "../inbound/received-files.js";
@@ -100,7 +99,6 @@ export type ReceivedFilesHandler = Pick<ReceivedFiles, "status" | "appendPiece">
  */
 export type RemoteRunViewHandler = Readonly<{
   summaries(request: RunSummariesRequest, from: PeerNode): Promise<Readonly<{ accepted: true; runs: readonly RemoteRunSummary[] }> | PeerHandlerRefusal>;
-  projection(request: AgentProjectionRequest, from: PeerNode): Promise<Readonly<{ accepted: true; projection: RemoteAgentProjection }> | PeerHandlerRefusal>;
   command(request: OwnerCommandRequest, from: PeerNode): Promise<Readonly<{ accepted: true }> | PeerHandlerRefusal>;
   observe(opening: RunObservationOpening, from: PeerNode, sink: RunObservationSink): Promise<Readonly<{ accepted: true; observation: RunAgentObservation }> | PeerHandlerRefusal>;
   /** autobyteus-461 SR-088: one agent's own stream snapshot, and its numbered frames. */
@@ -381,11 +379,6 @@ export class PeerGateway {
   /** autobyteus-278: the titles and statuses of runs the caller's delegation started (read-only). */
   runSummaries(body: unknown, caller: ClientIdentity | null): Promise<PeerGatewayResponse<RunSummariesAnswer>> {
     return this.admit(body, caller, parseRunSummariesRequest, (request, peer) => this.dependencies.runViews.summaries(request, peer));
-  }
-
-  /** autobyteus-278: one agent's stored conversation in such a run (read-only). */
-  agentProjection(body: unknown, caller: ClientIdentity | null): Promise<PeerGatewayResponse<AgentProjectionAnswer>> {
-    return this.admit(body, caller, parseAgentProjectionRequest, (request, peer) => this.dependencies.runViews.projection(request, peer));
   }
 
   /** autobyteus-278: a command of the caller's owner for one agent of such a run. */

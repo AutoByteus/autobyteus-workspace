@@ -15,6 +15,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { removedRunIdsIn } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // task-part-of AC-018, AC-008, AC-007 (live), AC-003 / AC-014 (Temp tasks) and AC-006 through the real Studio HTTP/WebSocket
 // server, the Manager's scoped Agent Tools MCP session, the Project/Task services, live delegated task agents and the
 // `/ws/projects` feed. Only the external AGY CLI is scripted (tests/fixtures/agy-failure-cli.mjs): `CALL_TOOL:{...}` makes the
@@ -151,7 +152,7 @@ suite("Project Task parts: a parent's close stops its parts' live task agents; t
     const input = await connect("agent", rootId, (frames) => frames.some((f) => f.type === "CONNECTED"));
     const view = await connect("agent-collaboration", rootId, (frames) => frames.some((f) => f.type === "ROOT_EXECUTION_VIEW_SNAPSHOT"));
     const conversationOf = async (agentRunId: string, address: string) => agentRunId === rootId
-      ? (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: agentRunId })).getRunProjection?.conversation
+      ? historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: agentRunId })).getRunProjection?.conversation ?? [])
       // Any other agent is in a run this root delegated to: read by its own run (autobyteus-461 rule 2).
       : (await projectionByOwnRun(graphql, path.join(dataDir, "memory"), agentRunId))?.conversation;
     const calls = async (content: string) => {

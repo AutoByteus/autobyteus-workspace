@@ -1,0 +1,23 @@
+Check: IMP-15 the catalog repository scripts and the rebuilt node agree
+Command: node tickets/in-progress/applications-catalog/probes/catalog-repository-contract.mjs <worktree>; node --test applications-repository/tests/*.test.mjs
+Commit: 406726eca5 (branch autobyteus-46-applications-catalog; SR-005 code)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: repository check-listing and sign-listing against the node's SignedList, entry reader and archive installer from dist; the S6 repository tests (14 pass, 1 skipped by design).
+------------------------------------------------------------------------
+node supports                                                  {"manifestVersion":"5","frontendSdkContractVersion":"6","backendDefinitionContractVersion":"7"}
+repository check-listing problems                              []
+node entry reader reads it; runnable here                      acme/configuration-probe; true
+first archive member                                           ./
+node installer stages it as application                        configuration-probe
+node SignedList on the repository-signed listing               verified; acme/configuration-probe
+APPLICATIONS_LISTING_UNVERIFIED: https://example.test/applications-listing.json: its signature does not verify with this AutoByteus's public key
+node SignedList after one flipped byte                         unverified
+node SignedList on the starting empty listing                  verified; 0 entries
+check-listing on requires that differ from the package         acme/configuration-probe: its requires says manifestVersion 99, but its package declares 5
+node on that entry                                             runnable here: false
+exit=0
+# tests 15
+# pass 14
+# fail 0
+# skipped 1

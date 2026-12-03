@@ -70,8 +70,9 @@ export class WebSocketClient implements IWebSocketClient {
       if (this.ws !== socket) return;
       this.ws = null;
       this.setState(ConnectionState.DISCONNECTED);
-      const retryable = !NON_RETRYABLE_CLOSE_CODES.has(event.code) && !isCredentialRefusalClose(event.code, event.reason);
-      this.emit('onDisconnect', event.reason || undefined, retryable);
+      const credentialRefused = isCredentialRefusalClose(event.code, event.reason);
+      const retryable = !NON_RETRYABLE_CLOSE_CODES.has(event.code) && !credentialRefused;
+      this.emit('onDisconnect', event.reason || undefined, retryable, credentialRefused);
     };
 
     socket.onmessage = (event) => {

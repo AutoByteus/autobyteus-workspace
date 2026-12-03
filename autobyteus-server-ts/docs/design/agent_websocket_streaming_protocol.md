@@ -92,15 +92,29 @@ execution-kind aliases, generated identity, or name targets.
 `@autobyteus/team-stream-contracts` is the strict DTO authority. Server messages
 include:
 
-- Agent events: system instructions, turn, segment, Agent status, compaction,
-  input state, token usage, assistant completion, tool lifecycle/log, background
-  task, task notification, artifact, and file change, each the root-neutral Agent
-  payload plus `change_sequence` and the member's `agent_run_id`; reply text
-  leaves as `SEGMENT_CONTENT_BATCH` (see Segment Contract);
+- a member's frames (autobyteus-688 C-6): its `AGENT_STATUS` (folded into the member's
+  view) and its `TOKEN_USAGE_UPDATED` (the Team meter), each the root-neutral Agent
+  payload plus `change_sequence` and the member's `agent_run_id`. A member's
+  conversation (turns, segments, tools, notices, input state, background tasks, file
+  changes, errors) is its own stream's: `/ws/agent/:agentRunId?root_kind=agent_team&root_run_id=…`.
+  A Team-hosted member's stream follows the member through its Team root (`followTeamMember`): it binds the member's
+  run when one is published, an idle shutdown and a restore follow the root, and while no run of the member is bound
+  its failed start's error card (the root's `readiness_failure` `ERROR`) is relayed to it, live only and unnumbered
+  (DEC-018). Once a run is bound, the run is the only source; the card is not stored, so a reopen does not show it.
+  The Team's view stream numbers only the frames it shows (`isTeamRunViewEvent`), so
+  its sequence has no gap; the node's own readers of the Team (its lifecycle, idle
+  shutdown, run status, an Org holding it, an application's stream) observe every
+  event (`RunViewStream.observe`). An event with no frame is not numbered either
+  (autobyteus-688 F-API-10): a membership change, which the view session observes and
+  answers with a new live snapshot. The Org's view does the same (`isAgentOrgViewEvent`:
+  an agent's `agent_presentation` is its status or its token usage only; the Org's
+  `lifecycle` and a `composition_changed` are not numbered, and the session observes a
+  composition change and answers with an in-band snapshot);
 - Team-only events: `TEAM_COMMUNICATION_MESSAGE` (a message between members, by
   `sender_agent_run_id` and `receiver_agent_run_id`) and `MEMBER_INPUT_MESSAGE` (an
   input a member received, by `recipient_agent_run_id` and nullable
-  `sender_agent_run_id`);
+  `sender_agent_run_id`; its one reader is the send's settlement: the member's row is
+  its own stream's `USER_MESSAGE`);
 - the view: `TEAM_EXECUTION_VIEW_SNAPSHOT` (`root_team_run_id`,
   `base_change_sequence`, `live_sequence_id`, `last_message_change_sequence`,
   `execution_tree`, `agent_statuses`, `agent_input_states`; no message log,
@@ -143,7 +157,11 @@ and commands (rule 2). The tree replaced the views' `task_executions` /
   shows (`statusIds`); each run's status is its own, on `/ws/run-status`
   (`RUN_STATUS_SNAPSHOT`, `RUN_STATE_CHANGED`, `RUN_STATUS_CHANGED`). Each agent
   entry carries its running background task count (`backgroundTasksRunning`); a
-  run state carries the sum over its own agents (autobyteus-448).
+  run state carries the sum over its own agents (autobyteus-448), and its
+  `lastActivityAt` (autobyteus-688 C-8): the node's time of its own agents' latest
+  event (`AgentRunActivity`, every agent run's events on the node), told at most
+  once a minute and never back in time; `null` until one has an event while the run
+  is held. The run list keeps the later of it and its own time.
 - **On an open view's stream.** The session takes its snapshot's base and the
   tree's delegated rows in one step (`RunTreeView.readAtBase`), then sends the view
   snapshot and `RUN_TREE_SNAPSHOT` with the same `base_change_sequence`. A change
@@ -216,30 +234,10 @@ The finite segment type vocabulary is:
 text | tool_call | write_file | edit_file | run_bash | reasoning | media
 ```
 
-Team segment events carry the member's `change_sequence` and `agent_run_id`:
-
-```text
-SEGMENT_START   { change_sequence, agent_run_id, segment_id, turn_id, segment_type, metadata }
-SEGMENT_CONTENT { change_sequence, agent_run_id, segment_id, turn_id, segment_type, delta }
-SEGMENT_END     { change_sequence, agent_run_id, segment_id, turn_id, metadata,
-                  interrupted, reason, failed, error }
-```
-
-`SEGMENT_CONTENT` is what the Team socket's egress receives. On the wire, reply
-text of the sequenced streams leaves only as a content batch (see Client-Bound
-Content Cadence):
-
-```text
-Team:          SEGMENT_CONTENT_BATCH { change_sequence, change_sequence_through,
-                                       items: [{ agent_run_id, segment_id, turn_id, segment_type, delta }] }
-Org, agents:   ROOT_EXECUTION_EVENT  { root_subject_kind, root_run_id, change_sequence, change_sequence_through,
-                                       event: { kind: "agent_presentation_batch",
-                                                items: [{ member_address, agent_run_id, message: SEGMENT_CONTENT }] } }
-```
-
-A batch covers the contiguous root sequences `[change_sequence,
-change_sequence_through]` and has at least one item. `change_sequence_through`
-exists only on batches; every other frame covers its one sequence.
+Segments are an agent's own stream's (`/ws/agent`, a Team or Org member's too, named
+with its root: autobyteus-688 C-6). A root's view (Team, Org, Agent collaboration)
+carries none, so it has no content batch: each of its frames covers its one sequence,
+and its egress forwards them as published (`createRootViewStreamEgressControlComposition`).
 
 Standalone transport exposes the equivalent canonical Agent payload. A turn is
 required for every segment event. Type is required on start and content but is
@@ -365,13 +363,13 @@ whose clock is behind still draws the user's message above the agent's reply.
 - **`occurred_at`** (ISO 8601 UTC, `serverTimeSchema` in
   `@autobyteus/agent-presentation-contracts`) is the time the run's node recorded
   the event. It is required on the messages a client turns into a row:
-  `SEGMENT_START`, `SEGMENT_CONTENT` (and each item of a Team `SEGMENT_CONTENT_BATCH`),
+  `SEGMENT_START`, `SEGMENT_CONTENT` (and each item of a `SEGMENT_CONTENT_BATCH`),
   `TOOL_APPROVAL_REQUESTED`, `TOOL_APPROVED`, `TOOL_DENIED`,
   `TOOL_EXECUTION_STARTED`, `TOOL_EXECUTION_SUCCEEDED`, `TOOL_EXECUTION_FAILED`,
   `TOOL_EXECUTION_INTERRUPTED`, `TOOL_LOG`, `SYSTEM_TASK_NOTIFICATION`, `INTER_AGENT_MESSAGE`, `ERROR` and
-  `COMPACTION_STATUS`, on `/ws/agent` (including the snapshot's `turn_frames`),
+  `COMPACTION_STATUS`, on `/ws/agent` (including the snapshot's `frames`),
   `/ws/agent-team` and the Org and collaboration streams, which share the per-type
-  payload schemas. A timed message a stream handler builds itself, without an
+  payload schemas (a root's view carries an agent's status and token usage only, C-6). A timed message a stream handler builds itself, without an
   `AgentRunEvent` (a stream's own `ERROR`, such as `createErrorMessage`'s), is stamped by
   that producer with the node's time when it builds it.
 - **`accepted_at`** (ISO 8601 UTC) on each entry of an `AGENT_INPUT_STATE` is the
@@ -413,8 +411,9 @@ run's current input state, which includes a message the run holds until its
 running turn ends (queued, forwarded or held input stays in it until that turn's
 end); `null` for a stopped run and for a peer's relay of the run, which cannot
 tell. A client whose send lost its answer with the connection reads the
-snapshot's stored part, its `input_state` and its turn frames: a message found
-in any of them was delivered; a message missing from a snapshot that has an
+snapshot's `frames` (the stored window's history frames, then its unconfirmed
+turns' frames; autobyteus-688 C-1) and its `input_state`: a message found in any
+of them was delivered; a message missing from a snapshot that has an
 `input_state` was not; a missing message with `input_state: null` is unknown.
 
 Manager lookup distinguishes a command-**active** root from a **managed** root
@@ -453,16 +452,16 @@ Standalone `/ws/agent` (unsequenced):
 received (its subscribe snapshot counts), so routine event batches do not end a
 window early; a new revision is a boundary that flushes earlier content first.
 
-Team, Org and delegated agents (sequenced). Nothing may leave a sequence
-uncovered or overtake earlier sequences, so the rules differ:
+An agent's own sequenced stream (`/ws/agent`, numbered by `AgentStreamSequence`).
+Nothing may leave a sequence uncovered or overtake earlier sequences, so the rules
+differ:
 
-- while a window is open, content of any agents and segments joins one pending
-  batch with one ordered item per content identity (agent run, turn, segment,
-  type), in order of first appearance; each item's text stays in order;
-- a status identical to the last status this connection forwarded or absorbed
-  for the same agent run (the routine "running" before every delta) is
-  absorbed into the batch's range while a batch is pending; with no pending
-  batch, or with no earlier status on this connection, it is forwarded;
+- while a window is open, content of its segments joins one pending batch
+  (`SEGMENT_CONTENT_BATCH`) with one ordered item per content identity (turn,
+  segment, type), in order of first appearance; each item's text stays in order;
+- a status identical to the last status this connection forwarded or absorbed is
+  absorbed into the batch's range while a batch is pending; with no pending batch,
+  or with no earlier status on this connection, it is forwarded;
 - at the window's end, or when any other sequenced message or a sequence that
   does not continue the range arrives, the batch leaves as one frame covering
   everything it absorbed; the other message follows it;
@@ -471,6 +470,10 @@ uncovered or overtake earlier sequences, so the rules differ:
   message flush it first; and
 - clients apply a frame only when its first sequence is the next expected one,
   then continue after its last.
+
+A root's view (Team, Org, Agent collaboration) carries no agent content
+(autobyteus-688 C-6): its frames leave as published, each covering its one
+sequence.
 
 This cadence does not affect runtime listeners, memory, history, file-change
 projection, application output, the Team lifecycle observer, inspections, or

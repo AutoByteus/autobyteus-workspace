@@ -14,6 +14,7 @@ const RELEASED = JSON.parse(fs.readFileSync(new URL("../../../src/app-data-migra
 
 const dateOf = (id: string) => id.slice(0, 8);
 
+
 /** The order rule (D-1): the registry starts with the released order; later entries are dated after it, in date order. */
 const orderProblems = (released: readonly string[], ids: readonly string[]): string[] => {
   const problems: string[] = [];
@@ -49,12 +50,16 @@ describe("app-data migration registry order (CR-461-048)", () => {
   });
 
   it("AC-009: moving a released entry, inserting one before it, or appending one dated earlier breaks the rule", () => {
-    const moved = [...RELEASED]; [moved[3], moved[4]] = [moved[4]!, moved[3]!];
-    expect(orderProblems(RELEASED, moved)).toContain("a released entry moved");
-    expect(orderProblems(RELEASED, ["20261116_inserted", ...RELEASED])).toContain("a released entry moved");
-    expect(orderProblems(RELEASED, [...RELEASED, "20250101_dated_earlier"])).toContain("a new entry is dated before the newest released one");
-    expect(orderProblems(RELEASED, [...RELEASED, "20261201_b", "20261130_a"])).toContain("new entries are not in date order");
-    expect(orderProblems(RELEASED, [...RELEASED, "20261130_a", "20261201_b"])).toEqual([]);
+    // The rule is checked on a released list defined here, so no release can make these cases stale (autobyteus-685
+    // E2-5, SR-017: beta.7's released `20261201_…` had overtaken a hard-coded `20261130_a`). The real registry and the
+    // real released order are checked by the cases above.
+    const released = ["20200101_a", "20200102_b", "20200103_c", "20200104_d", "20200105_e"];
+    const moved = [...released]; [moved[3], moved[4]] = [moved[4]!, moved[3]!];
+    expect(orderProblems(released, moved)).toContain("a released entry moved");
+    expect(orderProblems(released, ["20200106_inserted", ...released])).toContain("a released entry moved");
+    expect(orderProblems(released, [...released, "20200104_dated_earlier"])).toContain("a new entry is dated before the newest released one");
+    expect(orderProblems(released, [...released, "20200107_b", "20200106_a"])).toContain("new entries are not in date order");
+    expect(orderProblems(released, [...released, "20200106_a", "20200107_b"])).toEqual([]);
   });
 
   it("autobyteus-461's migration runs after the Skill Improvement removal, which deletes the improver's helper runs first", () => {

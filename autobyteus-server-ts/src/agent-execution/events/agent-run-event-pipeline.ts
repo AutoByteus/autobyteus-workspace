@@ -1,3 +1,4 @@
+import type { AgentRunInputRowSource } from "../input/agent-run-input-rows.js";
 import type { AgentRunContext, RuntimeAgentRunContext } from "../domain/agent-run-context.js";
 import type { AgentRunEvent } from "../domain/agent-run-event.js";
 import type { AgentRuntimeLifecycleSnapshot } from "../domain/agent-runtime-lifecycle-snapshot.js";
@@ -19,6 +20,7 @@ export class AgentRunEventPipeline {
     lifecycleState?: AgentTurnLifecycleState;
     segmentLifecycleState?: AgentSegmentLifecycleState;
     runtimeLifecycleSnapshot?: AgentRuntimeLifecycleSnapshot;
+    inputRows?: AgentRunInputRowSource;
   }): Promise<AgentRunEvent[]> {
     let accumulated = [...input.events];
 
@@ -29,6 +31,7 @@ export class AgentRunEventPipeline {
         lifecycleState: input.lifecycleState,
         segmentLifecycleState: input.segmentLifecycleState,
         runtimeLifecycleSnapshot: input.runtimeLifecycleSnapshot,
+        inputRows: input.inputRows,
       });
     }
 

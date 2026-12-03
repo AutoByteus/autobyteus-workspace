@@ -1,0 +1,8 @@
+# DEL-C-00 pnpm install --frozen-lockfile on the fifth-refresh tree 8cf669241c
+# date: 2026-12-03T18:11:56Z  load: 30.62 23.63 33.95
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰─────────────────────────────────────────────────────────────────�
+Done in 1.3s using pnpm v10.28.2
+## exit: 0

@@ -25,6 +25,8 @@ vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: async 
 // Every delegated row is on a Task; the composable is what asks for the Task answers (one ask per mount).
 const tasks = vi.hoisted(() => ({ use: vi.fn() }));
 vi.mock('~/composables/projects/useTaskWorkerTasks', () => ({ useTaskWorkerTasks: tasks.use }));
+// A listed run's own state on `/ws/run-status` (autobyteus-688 C-8) is not this spec's subject: no feed is opened.
+vi.mock('~/composables/useHeldRunStates', () => ({ useHeldRunStates: vi.fn() }));
 const TASK = { taskId: 'task-1', projectId: 'project-1', title: 'Ship the release notes', description: 'Ship the release notes', status: 'IN_PROGRESS' };
 
 import RunListRow from '../RunListRow.vue';

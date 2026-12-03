@@ -1,0 +1,20 @@
+# IMP-01-typecheck
+# Command: pnpm -C autobyteus-server-ts typecheck
+# Tree: c85c60874a (clean: git diff -- autobyteus-server-ts empty)
+# Environment: macOS (Darwin 25.5.0), node 22.21.1
+# Date: 2026-12-03
+# uptime before:  1:33  up 1 day,  7:57, 10 users, load averages: 26.45 27.97 38.04
+# ----
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 119ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.8s
+[typecheck] server tests (tsconfig.tests.json): 965 errors, exit 2, 32.5s
+[typecheck] production errors: 0; test-file errors: 965 in 296 files (baseline 965 in 296 files)
+[typecheck] PASS
+# uptime after:  1:33  up 1 day,  7:58, 10 users, load averages: 40.08 31.14 38.62

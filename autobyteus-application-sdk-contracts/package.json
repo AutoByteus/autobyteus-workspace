@@ -1,6 +1,6 @@
 {
   "name": "@autobyteus/application-sdk-contracts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -18,6 +18,18 @@
     "typescript": "^5.9.3"
   },
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AutoByteus/autobyteus-workspace.git",
+    "directory": "autobyteus-application-sdk-contracts"
+  },
+  "homepage": "https://github.com/AutoByteus/autobyteus-workspace/tree/personal/autobyteus-application-sdk-contracts#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "exports": {
     ".": {
       "import": "./dist/index.js",

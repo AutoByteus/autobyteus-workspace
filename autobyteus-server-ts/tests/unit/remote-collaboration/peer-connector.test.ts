@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { WebSocketServer } from "ws";
 import { NodeKeyPeerVerifier } from "../../../src/remote-collaboration/channel/node-key-peer-verifier.js";
 import { PeerClient } from "../../../src/remote-collaboration/channel/peer-client.js";
-import { PeerConnector } from "../../../src/remote-collaboration/channel/peer-connector.js";
+import { fetchOptionsOf, PeerConnector } from "../../../src/remote-collaboration/channel/peer-connector.js";
+import { Agent } from "undici";
 import { PeerPairingClient } from "../../../src/remote-collaboration/channel/peer-pairing-client.js";
 import { openPeerRunObservation } from "../../../src/remote-collaboration/channel/peer-run-observation-client.js";
 import type { PeerNode } from "../../../src/remote-collaboration/domain/peer-node.js";
@@ -119,8 +120,9 @@ describe("PeerConnector", () => {
     expect(relay.refusedCredentials()).toBe(1);
     expect(peer.received).toEqual([]);
 
-    await expect(connector.target({ address: "http://192.168.2.124:29695", machine: null }, "/rest/remote/availability?x=1")).resolves.toMatchObject({
-      kind: "direct", dispatcher: null, pathWithQuery: "/rest/remote/availability?x=1" });
+    const direct = await connector.target({ address: "http://192.168.2.124:29695", machine: null }, "/rest/remote/availability?x=1");
+    expect(direct).toMatchObject({ kind: "direct", pathWithQuery: "/rest/remote/availability?x=1" });
+    expect((direct as { dispatcher: unknown }).dispatcher).not.toBe((stale as { dispatcher: unknown }).dispatcher);
   });
 
   it("without the relay a private-network peer is unavailable with the reason, never reached directly", async () => {
@@ -131,5 +133,71 @@ describe("PeerConnector", () => {
       kind: "unavailable", detail: "it is on the private network, and this node's Private Network is not on" });
     await expect(connectorWith(async () => { throw new Error("the program is not running"); }).target(PEER, "/rest/remote/availability")).resolves.toEqual({
       kind: "unavailable", detail: "this node's network relay is not available (the program is not running)" });
+  });
+});
+
+/**
+ * autobyteus-685 E-9 (FU-A4): a peer paired by plain address is reached with one dispatcher without keep-alive, so every
+ * direct request opens its own connection and none reuses a pooled socket to a peer process restarted on the same port.
+ */
+describe("direct peers' dispatcher", () => {
+  /** A local keep-alive server that counts the connections its requests came on. */
+  const countingServer = async () => {
+    const sockets = new Set<net.Socket>();
+    const server = http.createServer((request, response) => { sockets.add(request.socket); response.setHeader("content-type", "application/json"); response.end("{}"); });
+    server.keepAliveTimeout = 60_000;
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    cleanups.push(() => new Promise<void>((resolve) => { server.closeAllConnections(); server.close(() => resolve()); }));
+    return { address: `http://127.0.0.1:${(server.address() as net.AddressInfo).port}`, connections: () => sockets.size };
+  };
+
+  /** A direct target (a peer paired by plain address); anything else fails the case. */
+  const directTarget = async (connector: PeerConnector, address: string, routePath: string, options: Readonly<{ webSocket?: boolean }> = {}) => {
+    const target = await connector.target({ address, machine: null }, routePath, options);
+    if (target.kind !== "direct") throw new Error(`expected a direct target, got ${target.kind}`);
+    return target;
+  };
+
+  it("a direct target's fetch options carry one no-keep-alive dispatcher, the same for every direct target, never a relay's", async () => {
+    const connector = new PeerConnector();
+    cleanups.push(() => connector.close());
+    const first = await directTarget(connector, "http://192.168.2.124:29695", "/rest/remote/messages");
+    const second = await directTarget(connector, "http://10.0.0.7:8000", "/rest/remote/availability");
+    const options = fetchOptionsOf(first) as { dispatcher?: unknown };
+    expect(options.dispatcher).toBeInstanceOf(Agent);
+    expect(second.dispatcher).toBe(options.dispatcher);
+  });
+
+  it("each direct request opens its own connection; Node's shared dispatcher reuses one (the control)", async () => {
+    const connector = new PeerConnector();
+    cleanups.push(() => connector.close());
+    const direct = await countingServer();
+    const target = await directTarget(connector, direct.address, "/rest/remote/availability");
+    for (let i = 0; i < 3; i += 1) await (await fetch(target.url, { ...fetchOptionsOf(target), method: "POST", body: "{}" })).text();
+    expect(direct.connections()).toBe(3);
+    const pooled = await countingServer();
+    for (let i = 0; i < 3; i += 1) await (await fetch(`${pooled.address}/rest/remote/availability`, { method: "POST", body: "{}" })).text();
+    expect(pooled.connections(), "the shared dispatcher reuses a pooled connection").toBeLessThan(3);
+  });
+
+  it("a peer WebSocket still opens directly through it", async () => {
+    const connector = new PeerConnector();
+    cleanups.push(() => connector.close());
+    const peer = await startPeer();
+    const target = await directTarget(connector, `http://127.0.0.1:${peer.port}`, "/rest/remote/run-observations", { webSocket: true });
+    const opened = await new Promise<string>((resolve, reject) => {
+      const socket = new WebSocket(target.url.toString(), { dispatcher: target.dispatcher } as unknown as string[]);
+      socket.onmessage = (event) => { resolve(String(event.data)); socket.close(); };
+      socket.onerror = () => reject(new Error("the WebSocket did not open"));
+    });
+    expect(JSON.parse(opened)).toMatchObject({ nodeId: PEER.nodeId });
+  });
+
+  it("closes with the connector", async () => {
+    const connector = new PeerConnector();
+    const direct = await countingServer();
+    const target = await directTarget(connector, direct.address, "/rest/remote/availability");
+    await connector.close();
+    await expect(fetch(target.url, { ...fetchOptionsOf(target), method: "POST", body: "{}" })).rejects.toThrow();
   });
 });

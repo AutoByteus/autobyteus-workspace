@@ -38,6 +38,7 @@ import path from 'node:path';
 import { attachToBrowserContext } from './fixtures/probe-node-access.mjs';
 import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const PHONE_HOST = '192.168.77.23';
 const DIR = 'code-wrap-23';
 const FILE = 'code-wrap-23.md';
@@ -302,7 +303,7 @@ export const runCodeWrapCases = async (probe) => {
   const talkRun = /target_agent_run_id\W+(\w+)/.exec(JSON.stringify(delegated))?.[1];
   assert(talkRun, 'the task agent of the Markdown message', { delegated });
   await stack.agentCall(host.runId, 'send_message_to', { target_agent_run_id: talkRun, content: text });
-  const taskAgentConversation = async () => JSON.stringify((await alpha.gql('query($a:String!){getRunProjection(runId:$a){conversation}}', { a: talkRun })).getRunProjection?.conversation ?? []);
+  const taskAgentConversation = async () => JSON.stringify(historyEntriesOfFrames((await alpha.gql('query($a:String!){getRunProjection: agentRunHistoryPage(agentRunId: $a) { conversation: frames }}', { a: talkRun })).getRunProjection?.conversation ?? []) ?? []);
   await waitFor('the Markdown message in the task agent\'s conversation', async () => (await taskAgentConversation()).includes(`End of ${MARKER}.`), 60_000);
   evidence.codeWrap = { replyRun, host: host.runId, talkRun, file: filePath };
 

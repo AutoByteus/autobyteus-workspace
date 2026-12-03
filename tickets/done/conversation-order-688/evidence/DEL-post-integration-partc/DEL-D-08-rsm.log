@@ -1,0 +1,10 @@
+# DEL-D-08 runtime-switch-members-probe, all cases on the final tree 66048fe83e (725's version of the probe; RSM Org cases were FU-006 / autobyteus-711)
+# date: 2026-12-03T20:59:57Z  load: 45.48 40.55 36.67
+RSM-01 Pass
+RSM-02 Pass
+RSM-03 Pass
+RSM-04 Pass
+RSM-05 Pass
+RSM-06 Pass
+RSM-07 Pass
+## exit: 0

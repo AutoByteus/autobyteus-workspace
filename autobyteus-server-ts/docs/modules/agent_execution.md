@@ -243,8 +243,14 @@ The local AgentRun ID is never a Codex/Claude provider binding or placeholder.
 A restore whose saved session the runtime reports as not existing throws
 `SavedRuntimeSessionMissingError` from the backend that knows the answer
 (autobyteus-599): Codex `no rollout found for thread id <id>` on `thread/resume`;
-Antigravity's `conversation "<id>" not found` warning when it opens another
-conversation (any other mismatch stays `AGY_CONVERSATION_ID_CONFLICT`); Grok's
+Antigravity's `conversation "<id>" not found`, in either shape the CLI answers it:
+agy 1.5.14 warns on stderr and opens another conversation (any other mismatch
+stays `AGY_CONVERSATION_ID_CONFLICT`); agy 1.5.22 refuses before `init` with a
+`result` ERROR naming the conversation and exits 1 (autobyteus-718). Any `result`
+before `init` fails the start as `AgyStartupRefusedError`
+(`AGY_STARTUP_REFUSED: <the CLI's reason>`, e.g. an unknown model or agent), and
+only a refusal of exactly the restored conversation is a missing session; any
+other event before `init` stays `AGY_STREAM_BEFORE_INIT`; Grok's
 `FS_NOT_FOUND` and DeepSeek Harness's `session is not resumable: <id>` through
 the ACP profile's `isMissingSession`; Claude through `verifyResumable`, which
 opens a restored session's process at activation and awaits the SDK's
@@ -544,6 +550,23 @@ IDENTIFIED active turn and `activeTurnAppend: "supported"` it becomes
 `append_to_active_turn(T)`. Otherwise it waits. So a message posted while an
 earlier message's turn is still running is delivered into that turn.
 
+Which turn a message belongs to (autobyteus-695). Every `TURN_STARTED` carries a
+required `origin`: `"input"`, the turn was opened for a message the platform
+sent, or `"provider"`, the runtime started it on its own (Claude after a
+background task or a Monitor event, Grok Build after a background command).
+`resolveAgentRunTurnStartOrigin` (`domain/agent-run-event-turn-id.ts`) reads it
+and throws on a missing or unknown value: every producer sets it. Claude takes it
+from its turn tracker, ACP from the session's prompt origin; Codex, Antigravity
+and native AutoByteus start turns only for input. The admission never takes a
+provider-origin start as a message's turn: the backend's dispatch result
+(`turnId`) decides, as its turn owner reported it, so a message sent while or
+right after Claude ran a turn of its own joins that turn or opens a new one
+without an error. An input-origin start during a `start_turn` claim is the
+claim's turn and must equal the result's `turnId`; a difference still fails the
+message with `AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION` "Provider input result
+conflicted with the canonical turn identity.". A provider-origin start does not
+associate a forwarded, still-unassociated entry either.
+
 Codex and Claude declare exact active-turn append support. Codex maps the
 dispatch to `turn/steer(expectedTurnId=T)`; Claude writes the message into its
 live streaming session. A successful append preserves T without a new
@@ -555,7 +578,20 @@ entry then returns to its FIFO position, marked as never to be appended into T
 again. It starts the next turn after T's terminal, or appends into a different
 later turn. An RPC-level steer rejection or a post-RPC steer id mismatch stays a
 visible failure. Native AutoByteus declares append unsupported, so its input
-waits for the canonical terminal and becomes one later `start_turn`. The
+waits for the canonical terminal and becomes one later `start_turn`.
+
+A runtime that cannot take a message into a running turn (ACP, Grok Build)
+refuses a `start_turn` that meets a turn it started on its own as undelivered:
+`undeliveredRetryAsStart` (autobyteus-695). The entry returns to its FIFO place,
+only when the claim saw no input-origin start of its own (otherwise the input
+fails as a protocol violation). What holds it until that turn ends is AgentRun's
+lifecycle: `claimNextInput` reconciles it from the backend's live snapshot before
+every claim, the ACP snapshot reports the session's active turn (the same fact
+that caused the refusal), and the lifecycle keeps that turn running until its
+terminal, so `claimNext` claims nothing on a runtime without append. The message
+is therefore refused at most once per such turn, whenever AgentRun learns of the
+turn from its events, and starts its turn once it has ended. Any other ACP
+refusal (an inactive session, a running input turn) fails as before. The
 `turnId` returned by `postUserMessage` for an append is only a claim-time hint;
 consumers observe input lifecycle facts instead. Provider I/O stays outside
 the serialized critical section, while admission, claims, result application,
@@ -607,12 +643,11 @@ below. A live row's time (the stream's `occurred_at`) and a reloaded row's time 
 Admission has its own time. `postUserMessage` admits an input (`admit`), then claims it and
 takes the platform preface for that dispatch (`claimNextInput`, `startInputDispatch`), so the
 admission time (`acceptedAt`, the pending entry's `accepted_at`) is earlier than the
-notice's delivery time. The forwarding observers receive `acceptedAt`
-(`AgentRunUserMessageForwardedPayload`), and `recordForwardedUserMessage` stores an external
-runtime's user trace at that time, not at the time the runtime accepted it. That keeps the
-stored order the live one (the user's message, then its platform notice) when a reload sorts by
-`ts`. It is the only stored trace that takes an admission time: every other trace keeps its
-write time (above), and the notice, written after the input was claimed, is later than it.
+notice's delivery time. An external runtime's user trace is written from the input's row event
+(autobyteus-688 C-3: `USER_MESSAGE`, or `INTER_AGENT_MESSAGE` for an agent's message, published
+right after its turn's start and before the notice it carried; `RuntimeMemoryEventAccumulator`'s
+`recordInputRow`), so the stored order is the order the run published, the user's message then
+its platform notice. It keeps its write time, as every other trace does (above).
 
 ### Platform Input Preface And Run Lifecycle Observer
 
@@ -991,6 +1026,10 @@ Canonical turns are derived from the stream by `ClaudeTurnTracker`, the single
 owner of Claude turn identity. Turn ids are `${runId}:turn:${uuid}`.
 - A turn opens on a `start_turn` input, or on `system/init` while idle: that is
   a turn the CLI starts itself, for example after a background task completes.
+  The tracker knows which (`origin`), and `TURN_STARTED` carries it (`"input"` or
+  `"provider"`; autobyteus-695): a message whose start was on its way meanwhile
+  joins the turn the tracker reports for it, never one of Claude's own turns by
+  guess (see input admission above).
 - Every input is an `SDKUserMessage` with its own uuid. A canonical turn may span
   several CLI turns and settles only when no CLI turn is open and every written
   uuid is listed in a `result.user_message_uuids` or cancelled.

@@ -14,6 +14,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { delegatedRunsTree, readRunTree } from "../helpers/run-tree-delegated.js";
 import { FILE_EVENT_TEST_TIMEOUT_MS, OS_FILE_EVENT_WAIT_MS } from "../../helpers/os-latency-under-load.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * team-run-follows-definition (Task autobyteus-22) through the built server (`dist/app.js`) in its own process on a
  * test-owned data root: a local agent package imported through the package API, whose Team's `team-config.json` is edited
@@ -100,7 +101,7 @@ suite("A Team run follows its Team definition (built server, scripted AGY)", () 
 
   const startServer = async (label: string) => {
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? "", HOME: path.join(root, "home"), TMPDIR: process.env.TMPDIR ?? os.tmpdir(),
-      USER: process.env.USER ?? "tester", DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, ANTIGRAVITY_CLI_COMMAND: cli,
+      USER: process.env.USER ?? "tester", ANTIGRAVITY_CLI_COMMAND: cli,
       AGY_FAKE_CASE: "linked_skills", LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
     const child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
@@ -151,8 +152,8 @@ suite("A Team run follows its Team definition (built server, scripted AGY)", () 
     socket.on("message", (raw: unknown) => frames.push(JSON.parse(String(raw))));
     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
     await until(() => frames.some((frame) => frame.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"), `team stream snapshot of ${id}`, 30_000);
-    const conversationOf = async (agentRunId: string) => (await server.graphql(
-      `query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`, { id, a: agentRunId })).getTeamMemberRunProjection?.conversation;
+    const conversationOf = async (agentRunId: string) => historyEntriesOfFrames((await server.graphql(
+      `query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`, { id, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
     const send = (agentRunId: string, content: string) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content });
     const interrupt = (agentRunId: string) => socket.send(JSON.stringify({ type: "INTERRUPT_GENERATION", payload: { agent_run_id: agentRunId, command_id: randomUUID() } }));
     const acks = (from = 0) => frames.slice(from).filter((frame) => frame.type === "AGENT_COMMAND_ACK");
@@ -617,7 +618,7 @@ suite("A Team run follows its Team definition (built server, scripted AGY)", () 
     expect(host.success, host.message).toBe(true);
     const hostSocket = new WebSocket(`ws://${new URL(server.url).host}/ws/agent/${host.runId}`);
     await new Promise<void>((resolve, reject) => { hostSocket.once("open", resolve); hostSocket.once("error", reject); });
-    const hostConversation = async () => (await server.graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: host.runId })).getRunProjection?.conversation;
+    const hostConversation = async () => historyEntriesOfFrames((await server.graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: host.runId })).getRunProjection?.conversation ?? []);
     const before = calledResults(await hostConversation()).length;
     sendE2eSendMessageCommand(hostSocket, { agent_run_id: host.runId, content: callTool("delegate_task", { recipient_address: `/${segment(teamName)}`, description: "Draft the launch post." }) });
     let results: string[] = [];
