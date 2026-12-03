@@ -114,7 +114,7 @@ Manifest (exact shape, no generation time, no paths):
 ```json
 {
   "run_id": "run_…",
-  "renderer_revision": 5,
+  "renderer_revision": 6,
   "files": [
     { "journal_file": "work_journal_000001.md", "source_file": "raw_traces_000001.jsonl",
       "source_record_count": 141, "state": "closed", "content_sha256": "…", "runtime_kind": "claude_agent_sdk" },
@@ -155,7 +155,10 @@ Markdown. No clock and no filesystem; times come from the records.
 - **Pairing:** a call pairs with its result by (turn, call id) within the file. A result whose
   call is in the previous file is `Tool result (call not in this file): <name>`.
 - **Other records:** `User:`, `Message from <sender>:` (teammate envelopes, with `Files:`),
-  `Agent:`, `Notice:`, and `Turn interrupted by the user.` (another reason:
+  `Agent:`, `New task:` (a delegation's work packet — a `system_task_notification` whose
+  `sender_id` is `TASK_DELEGATION_NOTICE_SENDER_ID`; it is the agent's request, like `User:`, not
+  a notice: `runtime-switch-delegated-restore`, D-2), `Notice:` (every other `system_task_notification`),
+  and `Turn interrupted by the user.` (another reason:
   `Turn interrupted (<reason>).`). The journal holds what was said to the agent, what it said
   and what it did, so these are omitted on purpose: model reasoning, bookkeeping records, and
   runtime machinery (system instructions, compaction boundaries, model-request and output-limit

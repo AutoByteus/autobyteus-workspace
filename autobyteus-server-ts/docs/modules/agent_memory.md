@@ -213,10 +213,14 @@ resolved run memory directory. It reads the active raw-trace file and each
 manifest-declared complete rotated segment with the shared memory JSONL line
 rule (`autobyteus-ts/src/memory/store/jsonl-log-file.ts`, see the
 [core memory design](../../../autobyteus-ts/docs/agent_memory_design.md)). It
-reports `present` when the complete records contain canonical prior activity
-and `none` when they do not. A damaged end of a log (what an unclean shutdown
-leaves after the last complete record: an unfinished record and/or zero bytes)
-is ignored, so a log whose complete records hold activity is `present`.
+reports `present` when the complete records contain canonical prior activity —
+a `user` record, an `assistant` record, or a delegation work packet (a
+`system_task_notification` whose `sender_id` is `TASK_DELEGATION_NOTICE_SENDER_ID`,
+`system.task_delegation`; `runtime-switch-delegated-restore`, D-1) — and `none`
+when they do not. Other notices, with or without a `sender_id`, do not count. A
+damaged end of a log (what an unclean shutdown leaves after the last complete
+record: an unfinished record and/or zero bytes) is ignored, so a log whose
+complete records hold activity is `present`.
 `indeterminate` is reported for any other damage or unreadable state, and its
 error message is a plain-words reason:
 
