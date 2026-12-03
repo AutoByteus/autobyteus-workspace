@@ -13,6 +13,7 @@ The latest `code-review-report.md` is authoritative for its current result.
 | CRR-005 | `code-review-report.md` | Implementation Review, round 5, Targeted Delta (IR-005, code `3cd635773a`) | Fail | Fail | CR-004 resolved; CR-005 (Low, Local Fix) |
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6, Targeted Delta (IR-006, code `3c29decadd`) | Fail | Pass | CR-005 resolved |
 | CRR-007 | `api-e2e-test-review-report.md` | API/E2E test-code review, round 1 (API-REV-002 Pass, `e389447f84`) | N/A | Pass | None |
+| CRR-008 | `code-review-report.md` | Implementation Review, round 7, Targeted Delta (IR-007 for delivery DR-001, `65664eb1c3`) | Pass | Pass | None (DR-001 resolved) |
 
 ## Revision Entries
 
@@ -203,3 +204,30 @@ None (no test-review findings before).
 - Material score or classification changes: none (test review has no scorecard)
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: as the API/E2E report lists: post-OA-002 real listing, origin/personal merge, gitleaks on a machine that has it, DOC-01 wording; not tested on macOS, Windows, x64 or Docker.
+
+### CRR-008 — DR-001: the harness on the base's test-runtime API; Pass
+
+- Canonical review report updated: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/code-review-report.md`
+- Review entry point and round: Implementation Review, round 7
+- Review scope: `Targeted Delta Review` (4 test or probe files; no product source)
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` (IR-007); Delivery Engineer, `delivery-revision-record.md` DR-001 (DEL-02, DEL-12…14)
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: `Pass` (CRR-006 source; CRR-007 tests)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: the base merge removed the test-runtime database API the ticket's harness used. The fix uses `testRuntimeDatabase(runtimeRoot)` and no override, as the base's own E2E files and its `a28445e787` probe change do. The vault read now goes to the node's own database, and IMP-51's vault assertions pass. Typecheck is at baseline and the three E2E files and the probe pass (IMP-50…54). Nothing outside the ticket still uses the removed API.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| DR-001 (delivery) | Blocked | Resolved | IR-007, `65664eb1c3` | diff against `test-runtime-bootstrap.mjs` l.149/389; IMP-50…54 |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: none
+- Recommended recipient: `/api_e2e_engineer`; informational to `/implementation_engineer`
+- Remaining risks or uncertainty: MUT-01, REL-01, DSK-01 and DSK-02 not yet rerun on the merged state; the test-code review needs an update for the harness and probe changes after that.
