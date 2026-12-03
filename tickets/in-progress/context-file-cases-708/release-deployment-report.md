@@ -117,3 +117,19 @@ Revert the finalization merge on `personal`: the two test files return to their 
 - Successful terminal package eligible for return: `Yes` (for Round 1)
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Round 1 Finalization Record
+
+Written after the push of the merge, the way earlier rounds of a multi-round ticket recorded theirs. This is Round 1's finalization; the ticket continues with Round 2 and stays in `tickets/in-progress/`.
+
+- Bootstrap context source: the Solution Designer's bootstrap and `RELEASE.md` "Finalization Target" (`origin` / `personal`; ticket branch `codex/context-file-cases-708`).
+- Ticket branch: delivery pushed nothing to `codex/context-file-cases-708` and never wrote to it (its history differs from the cherry-picked delivery branch; Round 2's work continues there). Its remote tip was `b416176c4f` when delivery started, and its local tip `e56d372ecc` (SR-005) had landed by then; API/E2E's `d911dfdaf0` is on its local branch, unpushed. Round 1's content reached `personal` as `2602a6c26b`, `b69a848afb`, `b1af849640` and `d92e73f865`, then delivery's documents `011faa27d7`.
+- Secret Gate (`scripts/check_secrets.sh origin/personal..HEAD`) of the delivery branch (5 commits): `PASS`; on the merged state (6 commits): `PASS`. `python3 scripts/check_repository_artifact_hygiene.py`: exit 0 on both (after the seven renames; before them it exited 1).
+- Target refreshed before the merge: `git fetch origin personal` showed `b8dc529f70` at the start, after the delivery commit, after the merge and before the push; it had not moved.
+- Merge: on `finalize/context-file-cases-708-round-1` (from `origin/personal` `b8dc529f70`), `git merge --no-ff delivery/context-file-cases-708-round-1` = `a56ce89e71` (parents `b8dc529f70` and `011faa27d7`; the merged tree equals the delivery branch's tree, `4806c5f488`). The diff outside `tickets/` is 2 files (`+22 −8`): the two test files.
+- Push: `git push origin HEAD:personal` `b8dc529f70..a56ce89e71` at 01:26:07 UTC; `origin/personal` = `a56ce89e71` afterwards.
+- **The pipelines my pushes triggered:** none. `gh run list` shows no run for `a56ce89e71` or `011faa27d7`; none of Round 1's paths (two test files and the ticket folder) matches a workflow's filter, and the release workflows run only on tags.
+- Release: none (no tag, no version bump, no pipeline of a release). No release notes for Round 1.
+- This record: committed on `finalize/context-file-cases-708-round-1` and pushed to `origin/personal` as the commit that follows `a56ce89e71`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: only delivery's own: `git worktree remove --force` of `/Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708-delivery`, `git worktree prune`, the local branches `finalize/context-file-cases-708-round-1` and `delivery/context-file-cases-708-round-1`, and `/tmp/del708` (by that exact name). **Kept**, for Round 2: the ticket's worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708` (its two untracked architecture-review documents are Round 2's and are not touched), its local branch `codex/context-file-cases-708` and the remote branch `origin/codex/context-file-cases-708`. API/E2E's `/tmp/api708` is theirs and is left alone.
