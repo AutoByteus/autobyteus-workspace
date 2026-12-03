@@ -125,3 +125,7 @@ None.
 ### API-REV-010 — Part B round 9: the base's probes on the merged tree; Pass
 
 - Trigger: delivery's request (seven probes). Six pass as they are; `runtime-switch-members` needed a C-6 test fix for its Team cases (`3bc865078f`); its Org cases are FU-006 (stale since 1c77d18f56, failing on the base). SDV-06 passes: FU-003 can close.
+
+### API-REV-011 — Part B round 10: the fourth base refresh's live suites; Pass
+
+- Trigger: CRR-020 (merge `2ee980e082`, `93c0f97868`, IMP-29). `claude-self-turn-input`'s Team cases were stale since C-6 (they read the lead's turn on the Team stream) → fixed to its own stream (`7ae1e5b8aa`); the suite now asserts 695's row placement in C-3's row step (`ba177da1cc`). Whole suite Pass 9/9; the two live AGY suites Pass (host login, real HOME).

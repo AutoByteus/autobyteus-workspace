@@ -136,3 +136,9 @@
 - Tree: my own worktree on `c9572600a4` with my test commits (the report lists them); nothing runs in the ticket worktree.
 - Rerun plan: the server is unchanged since `dcd3419f89` (round 2's server results stand); every IMP-19 web probe and the whole phone probe rerun; the timed probes in the PM's quiet window; DEC-017's live suites.
 - Coverage changes (durable), beyond round 2's: SIBLING-003's level; the emulated refusal's `occurred_at`; LRL-001's going-back loads (the member's file-change read); large-hub L-004 (input state on the member's stream) and L-011 (its route set before the page loads); message-sender's Team turn end; file-preview's renderer reload after the route; the phone live-reconnect cases' lead stream; the live AGY suites (current model, content batches, coordinator steps).
+
+# Part B — API/E2E round 10 (API-REV-011)
+
+- Basis: CRR-020 (the fourth base refresh: merge `2ee980e082` of `origin/personal` `c91d5ce471`, the contract dist `93c0f97868`, IMP-29). The merge carries autobyteus-695's turn origin into C-3's row step: a turn the runtime starts on its own (origin `provider`) gets no input row; a message's own turn shows its row right after its start; a message joined to an open turn shows it at its forward, in that turn.
+- Rerun plan (CRR-020): the live suites the merge reaches, `claude-self-turn-input` (real Claude, test vault), `agy-background-task-live` and `agy-native-image-app-chat` (host `agy` login); IMP-29 covers the rest.
+- Coverage changes (durable): `claude-self-turn-input`'s Team cases (STI-02 idle/loaded, STI-03 team) read the lead's own stream (C-6) and send on the Team stream; the wake turn must be origin `provider` in every case; every case now asserts where the input rows land (one per message, in order, no other; own turn right after its start; a joined message inside the open turn before its reply) and records each row's place.

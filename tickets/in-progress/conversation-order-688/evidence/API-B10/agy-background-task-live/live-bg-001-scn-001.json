@@ -1,0 +1,515 @@
+{
+  "case": "LIVE-BG-001",
+  "runId": "agy_background_live_b4d5a180_4a6b_41c6_aed4_53a5_5069ec6a18c64e418a5a0074cad71185",
+  "port": 55932,
+  "model": "gemini-4-hydrogen-medium",
+  "turn": [
+    {
+      "at_ms": 7,
+      "type": "AGENT_STREAM_SNAPSHOT",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 16,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 16,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 16,
+      "type": "AGENT_COMMAND_ACK",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 16,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 16,
+      "type": "TURN_STARTED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 16,
+      "type": "USER_MESSAGE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 16,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 16,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 5485,
+      "type": "TOKEN_USAGE_UPDATED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 5488,
+      "type": "TOOL_EXECUTION_STARTED",
+      "tool_name": "run_command",
+      "invocation_id": "agy-tool-a014143e-c3e2-49ae-aa2c-a950d7e4dc28-2",
+      "command": "python3 -m http.server 55932 --bind 127.0.0.1",
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21689,
+      "type": "TOKEN_USAGE_UPDATED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21692,
+      "type": "TOOL_EXECUTION_STARTED",
+      "tool_name": "run_command",
+      "invocation_id": "agy-tool-a014143e-c3e2-49ae-aa2c-a950d7e4dc28-4",
+      "command": "echo AFTER_ONE",
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21692,
+      "type": "TOOL_EXECUTION_SUCCEEDED",
+      "tool_name": "run_command",
+      "invocation_id": "agy-tool-a014143e-c3e2-49ae-aa2c-a950d7e4dc28-4",
+      "command": "echo AFTER_ONE",
+      "result": {
+        "provider_state": "DONE",
+        "output": "Created At: 2026-12-03T18:58:53+01:00\nCompleted At: 2026-12-03T18:58:53+01:00\nCommand exited with code 0.\n\nCommand output:\nAFTER_ONE\r\n"
+      },
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21698,
+      "type": "TOKEN_USAGE_UPDATED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21700,
+      "type": "TOOL_EXECUTION_STARTED",
+      "tool_name": "run_command",
+      "invocation_id": "agy-tool-a014143e-c3e2-49ae-aa2c-a950d7e4dc28-6",
+      "command": "sleep 5 && echo AFTER_TWO",
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21700,
+      "type": "TOOL_EXECUTION_SUCCEEDED",
+      "tool_name": "run_command",
+      "invocation_id": "agy-tool-a014143e-c3e2-49ae-aa2c-a950d7e4dc28-6",
+      "command": "sleep 5 && echo AFTER_TWO",
+      "result": {
+        "provider_state": "DONE",
+        "output": "Created At: 2026-12-03T18:58:55+01:00\nCompleted At: 2026-12-03T18:59:02+01:00\nCommand exited with code 0.\n\nCommand output:\nAFTER_TWO\r\n"
+      },
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21705,
+      "type": "TOKEN_USAGE_UPDATED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21707,
+      "type": "TOOL_EXECUTION_STARTED",
+      "tool_name": "run_command",
+      "invocation_id": "agy-tool-a014143e-c3e2-49ae-aa2c-a950d7e4dc28-8",
+      "command": "echo OK > done.txt",
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21707,
+      "type": "TOOL_EXECUTION_SUCCEEDED",
+      "tool_name": "run_command",
+      "invocation_id": "agy-tool-a014143e-c3e2-49ae-aa2c-a950d7e4dc28-8",
+      "command": "echo OK > done.txt",
+      "result": {
+        "provider_state": "DONE",
+        "output": "Created At: 2026-12-03T18:59:03+01:00\nCompleted At: 2026-12-03T18:59:04+01:00\nCommand exited with code 0.\n\nNo output from the command."
+      },
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21714,
+      "type": "SEGMENT_START",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21714,
+      "type": "SEGMENT_CONTENT",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": "DONE\n"
+    },
+    {
+      "at_ms": 21715,
+      "type": "SEGMENT_END",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21715,
+      "type": "TOKEN_USAGE_UPDATED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21715,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21715,
+      "type": "TOOL_EXECUTION_SUCCEEDED",
+      "tool_name": "run_command",
+      "invocation_id": "agy-tool-a014143e-c3e2-49ae-aa2c-a950d7e4dc28-2",
+      "command": "python3 -m http.server 55932 --bind 127.0.0.1",
+      "result": {
+        "provider_state": "RUNNING",
+        "output": "Started as a background task; still running when the turn ended."
+      },
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21715,
+      "type": "TURN_COMPLETED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21715,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21715,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 21715,
+      "type": "BACKGROUND_TASK_UPDATED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    }
+  ],
+  "turnEnd": "TURN_COMPLETED",
+  "runRecord": {
+    "runtimeKind": "antigravity_cli",
+    "llmModelIdentifier": "gemini-4-hydrogen-medium",
+    "runtimeReference": {
+      "runtimeKind": "antigravity_cli",
+      "sessionId": null,
+      "threadId": null
+    },
+    "isActive": true,
+    "agyProcessesForRun": 1
+  },
+  "quietWindow": {
+    "ms": 130000,
+    "events": []
+  },
+  "nextTurn": [
+    {
+      "at_ms": 152195,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 152195,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 152195,
+      "type": "AGENT_COMMAND_ACK",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 152195,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 152195,
+      "type": "TURN_STARTED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 152195,
+      "type": "USER_MESSAGE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 152195,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 152195,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 153994,
+      "type": "SEGMENT_START",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 154053,
+      "type": "SEGMENT_CONTENT",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": "NEXT_TURN_OK"
+    },
+    {
+      "at_ms": 154053,
+      "type": "SEGMENT_END",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 154053,
+      "type": "TOKEN_USAGE_UPDATED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 154131,
+      "type": "TURN_COMPLETED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 154131,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 154131,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    }
+  ],
+  "historyDaemonRow": {
+    "kind": "tool_call",
+    "role": null,
+    "content": null,
+    "invocationId": "agy-tool-a014143e-c3e2-49ae-aa2c-a950d7e4dc28-2",
+    "toolName": "run_command",
+    "toolArgs": {
+      "CommandLine": "python3 -m http.server 55932 --bind 127.0.0.1",
+      "IsDaemon": true,
+      "WaitMsBeforeAsync": 500,
+      "toolSummary": "HTTP server daemon startup"
+    },
+    "toolResult": {
+      "provider_state": "RUNNING",
+      "output": "Started as a background task; still running when the turn ended."
+    },
+    "toolError": null,
+    "toolStatus": "success",
+    "turnId": "a014143e-c3e2-49ae-aa2c-a950d7e4dc28"
+  },
+  "daemonOwnerBeforeTerminate": {
+    "pid": 85667,
+    "ppid": 85649,
+    "pgid": 85667
+  },
+  "daemonClosedAfterTerminateMs": 1,
+  "result": "Pass"
+}

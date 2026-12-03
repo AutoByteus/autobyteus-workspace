@@ -100,3 +100,12 @@
 | Order | Case ID | Event | Result | Note |
 | --- | --- | --- | --- | --- |
 | 1 | APIB-R9-01 … 07 | Completed | Pass except RSM-02/03/07 (FU-006) | RSM-01/05 fixed (C-6) |
+
+## Part B round 10 (API-REV-011), my worktree on `7542ae019b` (code `93c0f97868`)
+
+| Order | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1 | — | Setup | Done | reset; round 7–9 commits cherry-picked; frozen install; server build |
+| 2 | APIB-R10-01 | Failed | Fail (test) | Team cases read the Team stream (stale since C-6) |
+| 3 | APIB-R10-02, 03 | Completed | Pass | own-stream fix; the row check; 9/9 |
+| 4 | APIB-R10-04, 05 | Completed | Pass | AGY background (3/3), AGY native image (1/1) |

@@ -1,0 +1,55 @@
+{
+  "tag": "STI_d1f392cd",
+  "selfTurnId": "sti_lead_a7c71bda_f2176d98d2034ba982d5470d46ca2717:turn:e2257a14-9756-4827-80c6-42f3a3aeffbb",
+  "sentDuringMs": 10557,
+  "selfTurnEndMs": 11542,
+  "sentAfterMs": 11575,
+  "turns": [
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_a7c71bda_f2176d98d2034ba982d5470d46ca2717:turn:eeddffd3-13dd-4124-8fb6-827031b5887a",
+      "origin": "input",
+      "ms": 602
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_a7c71bda_f2176d98d2034ba982d5470d46ca2717:turn:eeddffd3-13dd-4124-8fb6-827031b5887a",
+      "origin": null,
+      "ms": 2984
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_a7c71bda_f2176d98d2034ba982d5470d46ca2717:turn:e2257a14-9756-4827-80c6-42f3a3aeffbb",
+      "origin": "provider",
+      "ms": 10509
+    },
+    {
+      "type": "SYSTEM_TASK_NOTIFICATION",
+      "turnId": "sti_lead_a7c71bda_f2176d98d2034ba982d5470d46ca2717:turn:e2257a14-9756-4827-80c6-42f3a3aeffbb",
+      "origin": null,
+      "ms": 10509,
+      "note": "Background task completed: Sleep 8 seconds then echo marker (completed)"
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_a7c71bda_f2176d98d2034ba982d5470d46ca2717:turn:e2257a14-9756-4827-80c6-42f3a3aeffbb",
+      "origin": null,
+      "ms": 11542
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_a7c71bda_f2176d98d2034ba982d5470d46ca2717:turn:4478ebf1-9b2e-4885-9d85-ab350e7732f1",
+      "origin": "input",
+      "ms": 11581
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_a7c71bda_f2176d98d2034ba982d5470d46ca2717:turn:4478ebf1-9b2e-4885-9d85-ab350e7732f1",
+      "origin": null,
+      "ms": 12113
+    }
+  ],
+  "errors": [],
+  "failed": [],
+  "repliesAfterDuring": "WOKESTI_d1f392cd_DURINGSTI_d1f392cd_AFTER"
+}

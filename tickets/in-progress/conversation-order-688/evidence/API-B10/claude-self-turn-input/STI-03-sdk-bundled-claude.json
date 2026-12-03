@@ -1,0 +1,60 @@
+{
+  "tag": "STI3_bb3be886",
+  "claimDelayMs": 2500,
+  "sent": [
+    {
+      "n": 1,
+      "at": 8636,
+      "selfTurnsStartedWhileWaiting": 0
+    },
+    {
+      "n": 2,
+      "at": 13540,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 3,
+      "at": 17516,
+      "selfTurnsStartedWhileWaiting": 0
+    },
+    {
+      "n": 4,
+      "at": 21542,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 5,
+      "at": 25369,
+      "selfTurnsStartedWhileWaiting": 0
+    },
+    {
+      "n": 6,
+      "at": 29380,
+      "selfTurnsStartedWhileWaiting": 0
+    }
+  ],
+  "turns": [
+    "start:input@2616",
+    "end:-@8602",
+    "start:input@11141",
+    "end:-@12319",
+    "start:provider@12319",
+    "end:-@13492",
+    "start:provider@15933",
+    "end:-@17508",
+    "start:input@20021",
+    "end:-@21535",
+    "start:provider@24004",
+    "end:-@25340",
+    "start:input@27873",
+    "end:-@28738",
+    "start:provider@28738",
+    "end:-@29367",
+    "start:input@31885",
+    "end:-@32664",
+    "start:provider@32664",
+    "end:-@33313"
+  ],
+  "errors": [],
+  "failed": []
+}

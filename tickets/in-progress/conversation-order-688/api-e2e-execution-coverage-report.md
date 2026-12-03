@@ -533,3 +533,41 @@ FU-006: `runtime-switch-members-probe`'s Org cases read Org members from the Org
 - Result: `Pass` (with FU-006, not this ticket's). Next: `/code_reviewer` (the test change `3bc865078f`), then delivery.
 - Test commit: `3bc865078f`. Report commit: the one carrying this section, `follow-ups.md` FU-006 and `evidence/API-B9`.
 - Every run started from my worktree; no background task left running; the one kept data root (RSM-02's, for the inspection) removed by its exact name.
+
+---
+
+# Part B — API/E2E round 10 (API-REV-011)
+
+## Round
+
+- Trigger: CRR-020 Pass (round 15; review commits `0e954a7262`, `b798b1322c`): the fourth base refresh, merge `2ee980e082` (`origin/personal` `c91d5ce471`), the contract dist rebuild `93c0f97868`, implementation's documents `7542ae019b` (IMP-29).
+- Tree: my worktree, branch reset to `7542ae019b` (it contains `93c0f97868`; documents only on top), my round 7–9 commits cherry-picked (not on the ticket branch: the round 7–9 reports, `follow-ups.md` FU-006 and the runtime-switch-members test change `3bc865078f`, now `6a6e64239c`). Frozen install (no change), server build. Every run under `env -i`, one at a time, the load at each start in `evidence/API-B10/*.log` (first line).
+- Base merged since the prior round: Yes. Plan: CRR-020's, the three live suites the merge reaches; IMP-29 covers the rest; everything else stands.
+- Isolation (TESTING.md): Claude with a throwaway `HOME` and `CLAUDE_CONFIG_DIR`, `CLAUDE_AGENT_SDK_AUTH_MODE=api-key` and the test vault (`provider.anthropic.api-key`, state READY), the throwaway home removed after by its exact name. AGY on the host login with the **real `HOME`**: the installed `agy` 1.5.23 keeps no `antigravity-oauth-token` file, so a throwaway home would be signed out; these runs added their conversations to the user's `agy` history. Model `gemini-4-hydrogen-medium` (the suite default, offered: `agy-models.txt`); every AGY run stored `runtimeKind` `antigravity_cli` and that model.
+
+## Cases (round 10)
+
+| Case ID | Suite | Start load | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| APIB-R10-01 | `claude-self-turn-input` as reviewed | 25 | STI-01 ×4, STI-03 ×2 standalone Pass; **STI-02 idle/loaded and STI-03 team Fail** (240 s timeout waiting for the first turn's end: the Team stream showed only AGENT_STATUS and TOKEN_USAGE_UPDATED for the lead) | `claude-self-turn-input.log`, `claude-self-turn-input/` |
+| APIB-R10-02 | the Team cases after the test fix `7ae1e5b8aa` | 38 | Pass 3/3; origins input, provider, input | `claude-self-turn-input-team-rerun.log` |
+| APIB-R10-03 | the whole suite with the row check `ba177da1cc` | 34 | **Pass 9/9**; every row placed by the rule (below) | `claude-self-turn-input-rows.log`, `claude-self-turn-input-rows/` |
+| APIB-R10-04 | `agy-background-task-live` | 28 | Pass 3/3 (SCN-001, SCN-002, Stop), 8.8 min | `agy-background-task-live.log`, `agy-background-task-live/` |
+| APIB-R10-05 | `agy-native-image-app-chat` | 11 | Pass 1/1 (native `generate_image`); the imported Codex package case skipped (`AGY_CODEX_PACKAGE_ROOT` not set; nothing in this ticket reaches it) | `agy-native-image-app-chat.log`, `agy-native-image-app-chat/` |
+
+APIB-R10-01's cause (TESTING.md Rule 9): the test. Its Team cases read the lead's turn frames on the Team stream, which since C-6 carries only its members' AGENT_STATUS, TOKEN_USAGE_UPDATED and ERROR; the product did what C-6 decides. Fixed in the test (`7ae1e5b8aa`): the lead's own stream `/ws/agent/<lead>?root_kind=agent_team&root_run_id=<team>`, messages sent on the Team stream as the app sends them. That stream carries the turn origin, so the Team cases now also assert the wake turn is origin `provider` (skipped before for lack of it). Not loosened.
+
+The decided behavior with a real Claude (APIB-R10-03, from the recorded `rows` of each case):
+
+| Case | Rows (origin of the row's turn, place) |
+| --- | --- |
+| STI-01 ×4, STI-02 ×2 | setup: input, own turn right after its start; DURING (sent the moment Claude's own turn started): provider, **joined to that turn**, before its reply; AFTER: input, own turn right after its start |
+| STI-03 path-claude, team | six own turns right after their start, one message joined to a provider turn |
+| STI-03 sdk-bundled-claude | three own turns, four messages joined to provider turns |
+
+No provider turn got a row of its own in any case (one row per message sent, in order, and no other). Residual: every joined message reached its turn before that turn's first output (`outputBefore` 0), so "after that turn's earlier output" was not seen live; the order gate's unit case (`agent-run-input-row-order.test.ts`, IMP-29) covers that order.
+
+## Latest Authoritative Result (round 10)
+
+- Result: `Pass`. Next: `/code_reviewer` (the test changes `7ae1e5b8aa`, `ba177da1cc`).
+- Report commit: the one carrying this section and `evidence/API-B10`. Every run started from my worktree; no background task left running.
