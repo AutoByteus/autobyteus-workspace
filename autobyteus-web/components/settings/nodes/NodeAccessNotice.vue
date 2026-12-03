@@ -8,7 +8,7 @@
       <NodeNoticeIcon class="mt-0.5" tone="warn" />
       <p class="min-w-0 flex-1 leading-5">
         <span class="font-medium">{{ t(k('access.needsConnecting')) }}</span>
-        {{ ' ' }}{{ t('nodes.nodeCode.needsText', { name: row.name }) }}
+        {{ ' ' }}{{ t('nodes.nodeCode.needsText', { name: row.name, port }) }}
       </p>
     </div>
     <form class="mt-2 flex flex-wrap items-center gap-2 pl-6" @submit.prevent="connect">
@@ -46,6 +46,7 @@ import type { NodeRow } from '~/stores/nodeRowStatus'
 import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 import { checkAccessCode, looksLikeAccessCode, readAccessCode, type AccessCodeRefusal } from '~/utils/accessCode'
 import { connectRefusalText, NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
+import { portOfBaseUrl } from '~/utils/phoneAccess/phoneConnectionWays'
 
 /**
  * A remote or Docker node this desktop holds no credential for (autobyteus-437 NAS-02, NAS-30): "Needs connecting",
@@ -64,6 +65,8 @@ const list = useNodeListStore()
 
 const entryId = computed(() => (props.row.isEmbedded ? null : props.row.entryIds[0] ?? null))
 const state = computed(() => (entryId.value ? access.stateOf(entryId.value) : null))
+/** autobyteus-22 D.1: the port of the node's address, by which `autobyteus-docker status` tells its node name. */
+const port = computed(() => (props.row.windowAddress ? portOfBaseUrl(props.row.windowAddress) : ''))
 const code = ref('')
 const busy = ref(false)
 const error = ref('')

@@ -73,7 +73,7 @@ const privateNetworkNodesMessages = {
   'nodes.controlledBy.revoke': "撤销",
   'nodes.controlledBy.revoking': "正在撤销…",
   'nodes.controlledBy.confirm': "{{name}} 将失去对此节点的控制；只有使用新的访问码才能再次控制它。",
-  'nodes.nodeCode.needsText': "此 AutoByteus 尚未控制 {{name}}。请在 {{name}} 所在的电脑上运行访问码命令：“autobyteus-docker access-code {{name}}”（Docker 节点）或“node dist/node-access-cli.js access-code --data-dir <数据文件夹>”（服务器安装）。也可以在已控制它的 AutoByteus 中创建：本节点 → 创建访问码。然后粘贴到这里。",
+  'nodes.nodeCode.needsText': "此 AutoByteus 尚未控制 {{name}}。请在它所在的电脑上运行“autobyteus-docker status”，找到它的节点名（端口为 {{port}} 的那个），然后运行“autobyteus-docker access-code --name <node>”（Docker 节点），或“node dist/node-access-cli.js access-code --data-dir <数据文件夹>”（服务器安装）。也可以在已控制它的 AutoByteus 中创建：本节点 → 创建访问码。然后粘贴到这里。",
   'nodes.dockerGuide.connectTitle': "把新节点连接到 AutoByteus",
   'nodes.dockerGuide.connectStep1': "new-container 最后会打印访问码（或运行 autobyteus-docker access-code <node-name> 创建新的）。",
   'nodes.dockerGuide.connectStep2': "在 AutoByteus 中：管理节点 → 添加节点 → 粘贴到“访问码”（会自动填入地址）→ 添加节点。此 AutoByteus 将控制该节点。",

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { reactive } from 'vue'
 import type { NodeRow as Row } from '~/stores/nodeRowStatus'
@@ -8,6 +8,7 @@ vi.mock('~/stores/nodeListStore', () => ({ useNodeListStore: () => h.list }))
 
 import NodeAccessNotice from '../NodeAccessNotice.vue'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 
 /**
  * autobyteus-437 NAS-02/NAS-03, autobyteus-661 REQ-021: "Needs connecting" takes the access code the node's computer
@@ -44,10 +45,32 @@ describe('NodeAccessNotice', () => {
 
   it('names the access-code commands and exchanges the setup code inside the access code', async () => {
     const wrapper = await submit(row(), `  ${code()}  `)
-    expect(wrapper.text()).toContain('“autobyteus-docker access-code studio” (Docker node)')
+    expect(wrapper.text()).toContain('“autobyteus-docker access-code --name <node>” (Docker node)')
     expect(wrapper.text()).toContain('This node → Create access code')
     expect(connect).toHaveBeenCalledWith('remote-1', 'made-up-setup-code')
     expect(h.list.askAgain).toHaveBeenCalledWith(B)
+  })
+
+  describe('autobyteus-22 D.1: the launcher command and how to find the node name', () => {
+    afterEach(async () => { await localizationRuntime.setPreference('en') })
+    const docker = row({ windowAddress: 'http://localhost:8002', name: 'Docker 8002' })
+    const hint = () => mount(NodeAccessNotice, { props: { row: docker } }).get(`[data-testid="node-access-${B}"] p`).text().replace(/\s+/g, ' ')
+
+    it('en: names autobyteus-docker status with the node\'s port, then access-code --name <node>', () => {
+      expect(hint()).toBe('Needs connecting. This AutoByteus does not control Docker 8002 yet. On the computer it runs on, run “autobyteus-docker status” to find its node name (the one with port 8002), then “autobyteus-docker access-code --name <node>” (Docker node), or “node dist/node-access-cli.js access-code --data-dir <data folder>” (server install). Or create one in an AutoByteus that controls it: This node → Create access code. Then paste it here.')
+      expect(hint()).not.toContain('access-code Docker 8002')
+    })
+
+    it('zh-CN: the same steps, with the node\'s port', async () => {
+      await localizationRuntime.setPreference('zh-CN')
+      expect(hint()).toContain('运行“autobyteus-docker status”，找到它的节点名（端口为 8002 的那个）')
+      expect(hint()).toContain('“autobyteus-docker access-code --name <node>”（Docker 节点）')
+    })
+
+    it('the port is the scheme\'s default when the address has none', () => {
+      const https = mount(NodeAccessNotice, { props: { row: row({ windowAddress: 'https://studio.example.com' }) } })
+      expect(https.text()).toContain('(the one with port 443)')
+    })
   })
 
   it('refuses a malformed, an expired or another node\'s code without connecting', async () => {
