@@ -46,6 +46,24 @@ access.
 - `src/mcp-server-management/domain/mcp-server-draft.ts`: the server draft every
   save and preview starts from.
 
+## What the app changes in `mcps.json`
+
+Adding, editing or removing a server (in Settings or by import), and moving its
+secrets to the vault, change **only that server's entry** in `mcps.json`
+(`providers/file-provider.ts`, autobyteus-710):
+
+- Every other byte stays as it was: the user's other top-level keys, the other
+  servers' entries as written, the file's indentation, line endings and final
+  newline. A new entry is added after the last one in the file's own layout
+  (`providers/mcps-json-text.ts` edits the text; nothing re-encodes the file).
+- An edit sets the fields the app knows (`command`, `args`, `env`, `cwd`, `url`,
+  `token`, `headers`, `enabled`, `tool_name_prefix`) or removes them, and keeps
+  the entry's other fields. An explicit `transport_type`/`transportType` is set
+  to the new transport. A save that changes nothing writes nothing.
+- A file that is not JSON, or has the server or `mcpServers` twice, is not
+  changed: the save fails with the reason. A missing file is created as before.
+- An import stores the fields the app knows for each new server, as before.
+
 ## Remote (Streamable HTTP) Server Credentials
 
 A streamable HTTP server entry in `<appDataDir>/mcps.json` may carry two
@@ -115,8 +133,10 @@ they are settings until the user locks or moves them.
   part of one is returned). The move saves each selected value that is still
   plain as a new MCP secret, then the provider, in one locked write, writes the
   backup `mcps.json.backup-before-vault-move-<timestamp>` (mode 0600, next to
-  `mcps.json`; it holds the plain values) and rewrites the file with the
-  references; the cache follows. If that write fails, the new entries are
+  `mcps.json`; it holds the plain values) and replaces only each changed
+  server's entry with the references (the rest of the file stays as it was,
+  see "What the app changes in `mcps.json`"); the cache follows. If that
+  write fails, the new entries are
   removed and the file is unchanged. After the service lock is released, each
   changed server is added again and its tools are re-registered. The result
   names the backup path, the moved and skipped fields, and servers whose tools

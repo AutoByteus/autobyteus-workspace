@@ -1,0 +1,50 @@
+API-003 — the implementer's AC-004 harness (evidence/implementation/IMP-AC004-built-server.mjs) on my built server at 15036e3b0e: node <harness> /private/tmp/api710/data-ac004, from autobyteus-server-ts, env -i
+start 16:40:07 { 84.11 75.22 60.36 }
+end 16:40:10 exit 0
+{
+  "create delta": {
+    "checks": {
+      "myNotes kept, byte for byte": true,
+      "alpha kept, byte for byte": true,
+      "beta kept, byte for byte (compact)": true,
+      "gamma kept, byte for byte (1.0)": true,
+      "delta stored": true
+    },
+    "crlfKept": true,
+    "servers": [
+      "alpha",
+      "beta",
+      "gamma",
+      "delta"
+    ]
+  },
+  "update alpha": {
+    "checks": {
+      "myNotes kept, byte for byte": true,
+      "beta kept, byte for byte (compact)": true,
+      "gamma kept, byte for byte (1.0)": true,
+      "alpha's unknown field kept": true,
+      "alpha updated": true
+    },
+    "crlfKept": true,
+    "servers": [
+      "alpha",
+      "beta",
+      "gamma",
+      "delta"
+    ]
+  },
+  "delete beta": {
+    "checks": {
+      "myNotes kept, byte for byte": true,
+      "gamma kept, byte for byte (1.0)": true,
+      "beta gone": true
+    },
+    "crlfKept": true,
+    "servers": [
+      "alpha",
+      "gamma",
+      "delta"
+    ]
+  }
+}

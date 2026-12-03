@@ -1,0 +1,23 @@
+API-002 — tests/unit/mcp-server-management/file-provider.preserve.test.ts on the fix, then with the base's (c91d5ce471) file-provider.ts and store-utils.ts checked out (restored afterwards; git status clean)
+### spec-fix
+start 16:36:42 { 92.96 72.56 55.59 }
+end 16:36:45 exit 0
+ ✓ tests/unit/mcp-server-management/file-provider.preserve.test.ts (10 tests) 182ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+### spec-base
+start 16:36:46 { 94.25 73.17 55.90 }
+end 16:36:49 exit 1
+     × create adds the entry after the last one, in the file's layout; every existing byte stays 36ms
+     × update changes only that entry: known keys set or removed, unknown keys kept; the rest byte for byte 8ms
+     × update clears cwd, switches transport with transport_type present, disables and enables (AC-002) 10ms
+     × an update of a compact entry keeps it on one line 18ms
+     × delete removes the member with its separator; the rest byte for byte 9ms
+     × the move to the vault changes only the moved entry and keeps its unknown keys 9ms
+     × an update that changes nothing writes nothing (AC-003) 9ms
+     × a missing file is created as before; a missing mcpServers is added without changing the existing bytes (AC-003) 13ms
+     × a file that is not JSON, or has the server or mcpServers twice, is not changed and the write fails with the reason (AC-003) 8ms
+     × a tab-indented file keeps its tabs and LF line endings 8ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  10 failed (10)
