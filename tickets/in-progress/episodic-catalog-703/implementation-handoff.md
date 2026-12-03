@@ -2,9 +2,9 @@
 
 ## Upstream Artifact Package
 
-- Route: direct (`Small` / `Low`), scope SR-002. This round ends with a **Design Impact** for EC-05 (below), so it goes to `/solution_designer`.
-- Requirements doc: `tickets/in-progress/episodic-catalog-703/requirements-doc.md` (REQ-001…003, AC-001…005; SR-002: no TESTING.md change).
-- Investigation notes: `investigation-notes.md`. Design spec: `design-spec.md`. Solution revision record: `solution-revision-record.md` (SR-001, SR-002).
+- Route: direct, now `Medium` / `Low` (SR-003), scope SR-002 and SR-003. IR-001 sent EC-05 to the Solution Designer as a Design Impact. SR-003 answered it, and this round (IR-002) implements that answer. The package goes to `/api_e2e_engineer`.
+- Requirements doc: `tickets/in-progress/episodic-catalog-703/requirements-doc.md` (REQ-001…004, AC-001…006; SR-002: no TESTING.md change; SR-003: REQ-004, AC-006).
+- Investigation notes: `investigation-notes.md`. Design spec: `design-spec.md`. Solution revision record: `solution-revision-record.md` (SR-001…SR-003).
 - Supplemental: `source-696-follow-ups.md` (FU-003: EC-06 deterministic, EC-05 once).
 
 ## Current Implementation Summary
@@ -33,38 +33,41 @@
 - **The contract doc** gained one sentence: an Org container's unreadable tree leaves no run out today; an Org agent unit is hidden by its own unreadable metadata.
 - **IMP-04:** the whole file passes 7/7 alone, and the O3 warning names the unit's `run_metadata.json`.
 
-### EC-05: its own cause, a product-side one → Design Impact (REQ-001)
+### EC-05: its own cause, fixed under SR-003 (REQ-001, REQ-004, AC-006)
 
-**What changes.** At the built server's first start, EC-05 sometimes finds one extra catalog written: H's.
-- The probe (IMP-03) caught three failures in six runs, and IMP-02b one at 29's merge.
-- In every failure **the only change is H's title line**: `# Episodic catalog: ec-host-<suffix>` became `# Episodic catalog: manager`.
+**The cause** (IR-001's evidence IMP-03; the Solution Designer's reading in SR-003; reproduced red by the new tests):
+- An Org's direct-agent unit lives in `agents/<unit>/` and a Team unit in `agent_teams/<unit>/`.
+- So `RunFolderDiscovery.rootOf` mapped a unit's journal change to an agent or team root, and the catalog's refresh (`findRunsOfRoot` of that root) named the run by its definition, with subject AGENT.
+- The start pass (`findRuns()`, Org members first) names the same run as its Org's member (`manager`).
+- So a catalog's title flipped with whichever pass wrote last. EC-05 saw it only when that unit was the newest run, because of the same-minute tie.
+- An Org delete also missed entries that a refresh had re-rooted.
 
-**Why** (IMP-03, runs c1–c3, with H's runs and the run-history index):
-- **The title rule:** the title is the newest run's agent name as discovery reports it (contract "Header name"; `catalog-markdown-renderer.ts` `agentNameOf`).
-- **The tie:** H's four runs start within the same minute, so which one is newest changes from run to run.
-  - c1: the newest is `T1manager`, a Team member, named `manager` both times;
-  - c2: the newest is `H`, a standalone run, named by its history row `EC Host …` both times;
-  - c3: the newest is `O1manager`, an **Org agent unit**.
-- **What flips the name in c3:**
-  - Before the start, in the test's server process, `O1manager` was reported through the `agents/` path. It had no history row, so it was named by its definition id, `ec-host-<suffix>`.
-  - After the built server's start, it was reported through its Org's tree (`discover()` takes Org members first), so it was named by its member address, `manager`.
-  - Same run, no data change: the catalog is rewritten.
-- **The tie only decides whether the unit is the newest run.** The fault is that an Org agent unit is named two ways, depending on whether discovery locates it through its Org at that moment.
-  - In c3 the index after the start had history rows for `O1manager` and `O3manager` (`EC Host …`) that it lacked before. So the run-history index also differs between the test's server and the built server's first start.
-- **Since when:** this exists only since autobyteus-29, when Org agent units became runs in `agents/`. It failed at `dc9df13941` (IMP-02b) and passed once at its first parent (IMP-02a; one run, so that pass doesn't prove it).
+**The fix** (`74bf2a3a59`, `d4bf21186d`):
+- `rootOf` (now async; its one caller is the catalog) returns the root the full pass reports the folder under.
+  - For an Org's unit run, that is the Org, when the run's own record names it (`containedIn`: the agent run's metadata, or the Team tree for a Team unit's member), the Org is admitted and its tree lists the run.
+  - Otherwise it is the family root, which covers a damaged or unadmitted Org (EC-06 unchanged).
+  - A record read that fails also falls back to the family root, as the full pass's guarded sources do.
+- `EpisodicCatalog.journalChanged` awaits it. A failure there is logged as `EPISODIC_CATALOG_REFRESH_FAILED`, and the change waits for the next one.
+- The start pass, the Memory page and memory search are unchanged; they use `findRuns()` only. Delegated runs need nothing: today's trees list only configured members (`executionKind` is `"configured"`), so a delegated run is an agent run in both passes.
+- The contract doc gained one sentence under "Journal change".
 
-**Why it's a Design Impact, not a test change:**
-- **The claim at stake:** EC-05 proves AC-007 b, "exactly those catalogs are brought up to date". A catalog rewritten at a start with no data change breaks that claim; it isn't test drift.
-- **What a fix must decide:** which name an Org agent unit's run carries (its member name, as an Org member, or its history row or definition id, as an agent run), and that discovery reports it the same way in every server process. That's a decision about discovery and the run-history index, beyond a small fix.
-- **Not yet found:** why the test's server process didn't locate `O1manager` through its Org. O1 was archived in EC-03; the Org's package admission or location index in that process is a likely candidate, but I didn't check it.
-- **No product code was changed.**
+**Proof:**
+- **Red on the base code (IMP-05):**
+  - `run-folder-discovery-root-of.test.ts`: for each fixture folder, `findRunsOfRoot(rootOf(f))` gives `f` the full pass's record. The fixtures are an agent run; a delegated run; a Team member; an Org's direct unit and Team unit's member with the Org active and archived; a damaged Org container; an unadmitted Org (real stores). The test also checks the family-root fallback.
+  - `episodic-catalog-org-unit-refresh.test.ts`: a unit's journal change keeps its catalog as the start pass wrote it. On the base, the title became `org_one-analyst-def` instead of `analyst`. After that refresh, an Org delete removes the units' entries.
+- **Green:** both pass after the fix, and the three unit suites they belong to pass 272/272 (IMP-09).
+- **EC-05:**
+  - before the fix it failed 3 of 6 at the base (IMP-03);
+  - after the fix the whole file passed 7/7 four times (IMP-07 runs 1–3 at `74bf2a3a59`, IMP-08 at `d4bf21186d`), each with EC-05 writing exactly the expected catalogs.
+  - H's title is still `manager` in some runs and `EC Host …` in others, because H's runs tie in the same minute. That is the contract's rule ("the newest run's name"), and it no longer changes within a run.
 
 ### 527 (REQ-002, AC-003)
 
+- **Since SR-003**, a catalog's title no longer changes across a start or a refresh without a data change. It still follows the newest run's name: when an agent's runs start in the same minute, its name may be its Org member name or its definition's name.
 - **The feature isn't built:** autobyteus-527 ("agents and the memory maintenance team use the episodic catalog", part of 530) is still a TODO Task, and no code in the repository reads the catalogs; agents read them as files.
 - **When built, it will see two things:**
   - each agent's catalog now lists that agent's Org agent unit runs, as the contract says;
-  - EC-05's cause can flip a catalog's title, and its `index.md` name, between an Org member name (`manager`) and the agent's definition name or id across a restart. A maintainer should therefore identify an agent by its catalog folder (the definition id), not by the title.
+  - A maintainer should identify an agent by its catalog folder (the definition id), not by its title.
 - **This needs to reach 527's owner** through the PM (REQ-002).
 
 ### The comment (REQ-003, AC-004; SR-002)
@@ -74,16 +77,21 @@
 
 ## Routing Classification (Mandatory)
 
-- Task size: `Small`; architecture risk: `Low`. Confirmed for EC-06 and the comment.
-- New design impact or escalation trigger: **EC-05**, a product-side inconsistency since autobyteus-29 (above).
-- Route: `Design Impact` to `/solution_designer`.
+- Task size: `Medium` (SR-003); architecture risk: `Low`. Confirmed: one owner pair (discovery and the catalog), no stored data, one consumer of the scoped path.
+- New design impact or escalation trigger: none open. `rootOf` needed no new store or index, and the full pass names a unit the same way in every fixture state.
+- Lightweight self-review (direct route), done:
+  - one behavior change, which I fixed in `d4bf21186d`: `rootOf` could newly fail, which would have dropped a refresh, so it now falls back to the family root;
+  - the error path of the fire-and-forget handler is kept;
+  - no other caller of discovery's `rootOf`; the other `rootOf` calls belong to the running-agents registry;
+  - no dead code.
+- Route: `/api_e2e_engineer`.
 
 ## Reviewed Behavior Implementation Trace
 
 | Behavior ID | Change / Preserved Outcome | Path / Key Files | Result |
 | --- | --- | --- | --- |
 | REQ-001 EC-06 | The claim kept: a damaged record that hides a run leaves it out with a warning, using what hides an Org unit today | `tests/e2e/memory/episodic-catalog.e2e.test.ts` (EC-06), `docs/modules/agent_episodic_catalog.md` | 7/7 (IMP-04); red commit `dc9df13941` (IMP-02a/b) |
-| REQ-001 EC-05 | Cause named | — | Design Impact (IMP-03) |
+| REQ-001 / REQ-004 EC-05 | A refresh names a run as the start pass does | `src/agent-memory/services/run-folder-discovery.ts` (`rootOf`, `containingOrgOf`, `familyRootOf`), `src/agent-episodic-catalog/services/episodic-catalog.ts` (`journalChanged`), contract doc | AC-006 tests red (IMP-05), then green (IMP-09); EC-05 4/4 (IMP-07, IMP-08) |
 | REQ-002 | 527 stated | — | above |
 | REQ-003 / AC-004 | The `topRun` comment; no TESTING.md | `src/api/graphql/types/project-tasks.ts` | `7e56118ea8` |
 
@@ -98,8 +106,14 @@
 | IMP-02c | EC-01…EC-05 at 29's merge with a throwaway probe (not committed) | `dc9df13941` | env -i | EC-05 Pass that run | `IMP-02c-ec05-at-29-probe.txt` |
 | IMP-03 | EC-01…EC-05 at the base, six times, with a throwaway probe (not committed) | `251999bb7f` | env -i | EC-05 failed 3 of 6; each failure is H's title | `IMP-03-ec05-probe.txt` |
 | IMP-04 | the whole file, alone | `aca4db437e` (server built at `251999bb7f`, the same source) | env -i | 7/7 Pass | `IMP-04-fixed.txt`, `IMP-04-fixed/` |
+| IMP-05 | the two AC-006 tests on the base code | `251999bb7f` source + the new tests | macOS | 2 Fail (expected red) | `IMP-05-ac006-red.txt` |
+| IMP-06 | the server's build | `74bf2a3a59` | macOS | Pass | `IMP-06-build.log` |
+| IMP-07 | the whole file, three times in a row | `74bf2a3a59` | env -i | 7/7 each | `IMP-07-run1…3.txt`, `IMP-07-run1…3/` |
+| IMP-08 | the build, then the whole file | `d4bf21186d` | env -i | 7/7 | `IMP-08-build.log`, `IMP-08-final.txt`, `IMP-08-final/` |
+| IMP-09 | unit suites agent-memory, agent-episodic-catalog, memory-search (the AC-006 tests included); narrow tsc of the changed files | `d4bf21186d` | macOS | 272/272; tsc exit 0 | `IMP-09-unit.txt` |
 
-- Not run: the whole server E2E run (API/E2E's, AC-002's first half). EC-05 can still fail there by chance until the Design Impact is decided.
+- Not run: the whole server E2E run and the whole unit suite (API/E2E's, AC-002's first half).
+- IMP-04 (EC-06, at `aca4db437e`) is superseded by IMP-07 and IMP-08, which ran the whole file, EC-06 included, on the fix.
 - Load: one run at a time; the 1-minute load was 13–54 from other work.
 - No Docker; synthetic data only; the probes were removed (`git status` clean before each commit).
 
@@ -107,4 +121,5 @@
 
 - `aca4db437e`: test and contract doc (EC-06).
 - `7e56118ea8`: the `topRun` comment, alone.
+- `74bf2a3a59`: SR-003's fix with its tests and the contract sentence; `d4bf21186d`: the family-root fallback and its test.
 - The evidence is committed with these documents.
