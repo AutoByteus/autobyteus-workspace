@@ -42,6 +42,7 @@ BASES = [
     "autobyteus-application-devkit",
 ]
 PUBLISH_STEP = "Publish the four packages in dependency order"
+WIRING_STEP = "Test the publish step with the real npm"
 TOKEN = "test-token-never-printed"
 # npm's registry compares `repository.url` with the repository the provenance statement names (the
 # GitHub repository of the run); a mismatch is E422 at the first real publish.
@@ -98,6 +99,7 @@ class ApplicationSdkWorkflowStructureTest(unittest.TestCase):
             "autobyteus-application-backend-sdk/**",
             "autobyteus-application-devkit/**",
             "scripts/application-sdk/**",
+            "scripts/tests/test_application_sdk_release_workflow.py",
             ".github/workflows/release-application-sdk.yml",
             "pnpm-lock.yaml",
         ):
@@ -164,6 +166,29 @@ class ApplicationSdkWorkflowStructureTest(unittest.TestCase):
         self.assertIsNotNone(uploaded)
         self.assertIsNotNone(downloaded)
         self.assertEqual(downloaded.group(1), uploaded.group(1))
+
+    def test_the_check_also_runs_with_the_npm_the_publish_job_installs(self) -> None:
+        # The publish job installs `npm@^11.5.1` and publishes with it; the spec floats. The verify job must
+        # run this check with that npm too (and with the same spec), or a new minor that reads the step
+        # differently is first met by a tag run.
+        installed = re.findall(r"npm install --global (npm@\S+)", job_text("publish"))
+        self.assertEqual(len(installed), 1, "the publish job installs one npm")
+        wiring = step_run("verify", WIRING_STEP)
+        wiring_installs = re.findall(r"npm install\b[^\n]*?(npm@\S+)", wiring)
+        self.assertEqual(wiring_installs, installed, "the wiring installs the npm spec the publish job installs")
+        run_check = "python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py"
+        self.assertEqual(wiring.count(run_check), 2, "the check runs once per npm")
+        bin_path = '${RUNNER_TEMP}/publish-job-npm/node_modules/.bin'
+        first, install, put_first, second = (
+            wiring.index(run_check),
+            wiring.index("npm install --prefix"),
+            wiring.index(f'export PATH="{bin_path}:${{PATH}}"'),
+            wiring.rindex(run_check),
+        )
+        self.assertLess(first, install)
+        self.assertLess(install, put_first)
+        self.assertLess(put_first, second)
+        self.assertIn(f'test "$(command -v npm)" = "{bin_path}/npm"', wiring)
 
     def test_publish_order_is_dependency_order(self) -> None:
         run = step_run("publish", PUBLISH_STEP)
