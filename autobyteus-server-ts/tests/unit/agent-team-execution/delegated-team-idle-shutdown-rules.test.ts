@@ -11,7 +11,8 @@ import { TeamRunEventSourceType, type TeamRunEvent } from "../../../src/agent-te
  *   2. a background task's end arms (one grace period after the task's end, AC-004);
  *   3. a fire that finds the Team NOT quiet (`shutDownIfQuiet()` answers false) arms one more grace period;
  *   4. a fire whose shutdown was attempted and failed (`shutDownIfQuiet()` rejects) does not arm.
- * Written red first: rules 1 and 3 differ from today's code (quiet after quiet re-arms; a not-quiet fire does nothing,
+ * The two red cases are marked `it.fails` (expected red until C1 is built; rule 3 is the candidate RC-12 cause, not
+ * proven: DEC-C8). Written red first: rules 1 and 3 differ from today's code (quiet after quiet re-arms; a not-quiet fire does nothing,
  * which leaves a quiet Team up until some later quiet signal: the candidate cause of RC-12). Phase C-2 makes them green.
  */
 
@@ -89,7 +90,9 @@ describe("DelegatedTeamIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () =>
     expect(clock.deadlines()).toEqual([500 + GRACE_MS]);
   });
 
-  it("rule 1: a member's quiet after its own quiet does not restart the grace period", () => {
+  // Expected red until C1 is built (autobyteus-725 Round C, DEC-C1/DEC-C8): `it.fails` keeps it running and the suite green;
+  // it turns red the moment the owner follows the rule. Then C-2 changes `it.fails` back to `it`.
+  it.fails("rule 1: a member's quiet after its own quiet does not restart the grace period", () => {
     const { clock, status } = setup();
     status("lead", "running");
     status("lead", "idle");
@@ -120,7 +123,9 @@ describe("DelegatedTeamIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () =>
     expect(clock.deadlines()).toEqual([600 + GRACE_MS]);
   });
 
-  it("rule 3: a fire that finds the Team not quiet arms one more grace period, and a later fire shuts it down", async () => {
+  // Expected red until C1 is built (autobyteus-725 Round C, DEC-C1/DEC-C8): `it.fails` keeps it running and the suite green;
+  // it turns red the moment the owner follows the rule. Then C-2 changes `it.fails` back to `it`.
+  it.fails("rule 3: a fire that finds the Team not quiet arms one more grace period, and a later fire shuts it down", async () => {
     const { clock, shutDownIfQuiet } = setup(["not_quiet", "not_quiet", "shut_down"]);
     clock.advance(GRACE_MS);
     await settle();

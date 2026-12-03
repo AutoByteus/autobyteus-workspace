@@ -1,8 +1,54 @@
 # Implementation handoff: autobyteus-725 Round C
 
-Author: implementation engineer. Branch `codex/small-reds-725-round-c`, base `origin/personal` @ `464bda0e9b`.
+Author: implementation engineer. Branch `codex/small-reds-725-round-c`. Base `origin/personal` @ `464bda0e9b`, refreshed
+onto `76049d5fe1` (688 Part B).
 
-## Phase C-1 (design-side, no product change): ready, except the diagnostics build
+## Round C result (2026-12-03): closed without R2 (DEC-C8)
+
+- **Product source:** no change. The tree holds tests, probe and doc edits only. The RC-12 diagnostics are reverted, and
+  `dist` was rebuilt clean (0 `[725-RC12]` in dist).
+- **C1 rule tests:** in the tree, and **expected red until C1 is built**. See "How the red rule tests stay out of the way"
+  below.
+- **RC-12 (DEC-C8):**
+  - Status: "passes at low load (R1 61/61, RC-12 152 s at 15.58; Round A at 11); fails in 219's runs at loads 12-80
+    (cause unseen)".
+  - C1's rule 3 is the **candidate cause, not proven**.
+  - The console.warn diagnostics patch stays in `evidence/RC12/` for a later C1 validation run that meets the (20, 40]
+    band naturally.
+- **D1 live PASS, D3 live PASS** (below). The four headers and the FU-002 note are done.
+- **Next:** C1's product change goes to design review and the founder before any build (the SD).
+
+### How the red rule tests stay out of the way (personal stays green)
+
+- Both rule files are in the default server unit suites: `pnpm -C autobyteus-server-ts test:unit` (`tests/unit`), and
+  `vitest.config.ts` includes `tests/**/*.test.ts`.
+- The four red cases are marked **`it.fails`** (vitest 4.1.12), each with a comment:
+  - agent owner: "rule 1: quiet after quiet …" and "rule 3: a fire that finds the copy not quiet …";
+  - Team owner: "rule 1: a member's quiet after its own quiet …" and "rule 3: a fire that finds the Team not quiet …".
+- `it.fails` runs the case and passes while its assertion fails. Today's run: **16 passed | 4 expected fail, exit 0**
+  (`evidence/C1/IMP-C1-03-rules-marked-expected-fail.log`).
+- The moment an owner follows the rule, the case turns red. So C-2 must change `it.fails` back to `it`, and nothing goes
+  green silently.
+- No skip, no env gate. The other 12 rule cases are plain `it` and green today.
+
+### RC-12 window runs
+
+- **R1** (GO from the PM): started 23:10:00 at a 1-minute load of **15.58** (my check at 23:09:54: 15.98). The result was
+  **61/61 PASS** in 13.5 min, and RC-12 passed in 152 s (`evidence/RC12/IMP-RC12-04-R1-*`).
+  - The file has grown to 61 cases, so the ~6-7 min estimate was low.
+  - **Beta printed no diagnostics.** The two-server file starts beta with `LOG_LEVEL=WARN` (its L290/L296; only alpha gets
+    INFO, L919), so console.info never reached beta's log.
+  - Alpha's lines show the patch works on the agent owner (FIRE → QUIET-GUARD quiet → FIRE-RESULT prepared=true →
+    FIRE-FINISH accepted).
+- **The patch now logs with console.warn.** It was re-applied (no anchor moved) and rebuilt
+  (`IMP-RC12-05-rebuild-warn-diagnostics.log`).
+- **R2 (DEC-C7, one catch attempt at a natural load in (20, 40]):** never started. My readings were 60.74 (23:27),
+  16.25 (23:32) and 9.24 (23:42), none in the band. The SD closed without R2 (DEC-C8).
+- Two earlier GOs were not started, because my own reading was above 20: 25.06 at 22:47:20 and 20.07 at 23:08:48.
+- **Afterwards:** diagnostics reverted (src clean). Clean rebuild PASS (`IMP-RC12-06-clean-rebuild.log`). No process
+  left. The test's temp root was already removed.
+
+## Phase C-1 (design-side, no product change)
 
 The diagnostics build waits for the 688 Part B merge freeze to end (the SD, 2026-12-03), then a refresh onto the new head.
 
@@ -142,14 +188,15 @@ The diagnostics build waits for the 688 Part B merge freeze to end (the SD, 2026
 | Margin (reading the logs, load checks) | ~5 |
 | **Total** | **~12-20** (D1 already ran) |
 
+(Superseded: the window ran R1 only. See "RC-12 window runs" at the top.)
+
 ### Not done, and why
 
-- RC-12's two-server run (R1, and R2 if needed) waits for the quiet window (load ≤ 20) that the SD relays.
-- (The build, typecheck and integration prepare, held by the freeze at first, are done above.)
+- R2: no natural load in (20, 40] was found. Closed by DEC-C8.
+- C1's product change: it goes to design review and the founder first.
 
 ### Left in the worktree, not committed
 
-- `autobyteus-application-backend-sdk/dist/`, `autobyteus-application-sdk-contracts/dist/` and
-  `applications/brief-studio/dist/` are build output.
-- The 8 src files with RC-12's diagnostics are applied, never committed, and reverted after the window.
-- `/tmp/impl-725c/` (my guard runner and dry-apply output) is kept for the window. I delete it by exact name at the round's end.
+- Build output (untracked `dist/` folders of the application SDKs and `applications/brief-studio/dist/`).
+- src is clean.
+- `/tmp/impl-725c/` is deleted by exact name. The guard runner is kept as `evidence/setup/guard-runner-run.sh`.

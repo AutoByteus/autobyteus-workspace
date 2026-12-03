@@ -10,7 +10,8 @@ import { DelegatedRunIdleShutdown } from "../../../src/standalone-agent-run-root
  *   2. a background task's end arms (one grace period after the task's end, AC-004);
  *   3. a fire that finds the copy NOT quiet arms one more grace period;
  *   4. a fire whose shutdown was attempted and failed does not arm.
- * Written red first: rules 1 and 3 differ from today's code (quiet after quiet re-arms; a not-quiet fire does nothing).
+ * The two red cases are marked `it.fails` (expected red until C1 is built; rule 3 is the candidate RC-12 cause, not
+ * proven: DEC-C8). Written red first: rules 1 and 3 differ from today's code (quiet after quiet re-arms; a not-quiet fire does nothing).
  * Phase C-2 makes them green. The clock is the owner's injectable timer seam with a time-aware fake.
  */
 
@@ -107,7 +108,9 @@ describe("DelegatedRunIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () => 
     expect(clock.deadlines()).toEqual([500 + GRACE_MS]);
   });
 
-  it("rule 1: quiet after quiet does not restart the grace period (the canonical idle before every backend event)", () => {
+  // Expected red until C1 is built (autobyteus-725 Round C, DEC-C1/DEC-C8): `it.fails` keeps it running and the suite green;
+  // it turns red the moment the owner follows the rule. Then C-2 changes `it.fails` back to `it`.
+  it.fails("rule 1: quiet after quiet does not restart the grace period (the canonical idle before every backend event)", () => {
     const { clock, status } = setup();
     status("running");
     status("idle");
@@ -128,7 +131,9 @@ describe("DelegatedRunIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () => 
     expect(clock.deadlines()).toEqual([600 + GRACE_MS]);
   });
 
-  it("rule 3: a fire that finds the copy not quiet arms one more grace period, and a later fire shuts it down", async () => {
+  // Expected red until C1 is built (autobyteus-725 Round C, DEC-C1/DEC-C8): `it.fails` keeps it running and the suite green;
+  // it turns red the moment the owner follows the rule. Then C-2 changes `it.fails` back to `it`.
+  it.fails("rule 3: a fire that finds the copy not quiet arms one more grace period, and a later fire shuts it down", async () => {
     const { clock, tryPrepare, finish } = setup(["not_quiet", "not_quiet", "shut_down"]);
     clock.advance(GRACE_MS);
     await settle();
