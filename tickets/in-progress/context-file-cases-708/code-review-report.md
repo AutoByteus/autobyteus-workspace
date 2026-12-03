@@ -16,11 +16,12 @@
 - Implementation Revision Record Reviewed As Context: IR-001…IR-003
 - Relevant Implementation Revision IDs: IR-002, IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-005`. Round 5 is a `Targeted Delta Review` of IR-005 (`182ddfc860`, one E2E file, no source), the fix for CR-002.
+- Current Code Review Revision ID: `CRR-007`. Round 6 is a `Targeted Delta Review` of IR-006 (`de4503a0af`, K5; delivery's DEL-O05). CRR-006 was the test-code review (`api-e2e-test-review-report.md`).
+- Round 5 (`CRR-005`) was a `Targeted Delta Review` of IR-005 (`182ddfc860`, one E2E file, no source), the fix for CR-002.
 - Round 4 (`CRR-004`) was the `API/E2E Failure-Origin Review` of API-R2-09 (API-REV-003, evidence commit `1d1ee5139a`; code tested `0bc3bd009f`).
 - Round 3 (`CRR-003`) was a `Targeted Delta Review` of IR-004 (`0bc3bd009f`, tests only), the fix for CR-001.
 - Round 2 (`CRR-002`) was the `API/E2E Failure-Origin Review` of API-R2-06 (API/E2E evidence commit `6c9257fceb`; code tested `04a9ab356e`). Round 1 (`CRR-001`, below) stays as recorded.
-- Current Review Round: `5` (round 1 was the first code review on 708; the ticket's Round 1 went the direct route)
+- Current Review Round: `6` (round 1 was the first code review on 708; the ticket's Round 1 went the direct route)
 - Review Scope: `Full Review` of Round 2's code: `git diff 76954a6776 04a9ab356e`, where `76954a6776` is the base merged at `5e3c05c0a9`. The branch head `307cb1fd0d` changes only ticket documents after `04a9ab356e`.
 - Trigger: implementation engineer, IR-003, Large / High
 - Prior Review Round Reviewed: N/A
@@ -231,9 +232,46 @@ None. `isCurrentlyRunning`, `DEFAULT_STALE_RUNNING_MS`, the `staleRunningMs` opt
 - **Checks:** reused. IMP-R2-17 ran the file alone under `env -i` on the server built from the same source: 5/5, and `tsc` of the file exits 0. Every other suite stands as CRR-004 recorded.
 - **Result:** CR-002 resolved. No new findings. The scorecard is restored (9.5 / 10).
 
+## Round 6 Targeted Delta Review (CRR-007): IR-006, K5
+
+- **Delta read:** `git diff 182ddfc860 de4503a0af` outside `tickets/` lists six files. The 23 unrelated files that a replace briefly touched are not in it.
+  - `old-member-link-conversion.ts`: `COLLABORATION_ROUTE` matches the Team or the Org route, and `convertOwnCollaborationRouteLink` applies to a run of its own whose link names that run, with K2's proof.
+  - The predecessors file and the main file change only comments and texts.
+  - Tests: a K5 spec, the audit's `20261017` world, and a new E2E case.
+- **Evidence read:** IMP-R2-18, the probe on the built server:
+  - Org-route links of an Org member's delegated runs (`c5-analyst`, `c6-helper`, in `agents/`) answer 404;
+  - an Org agent unit (`director-o`, in `agents/`) answers 200 at the Org route and at `/rest/runs/`;
+  - a Team unit's member (`eng-lead-o`) answers 200 at the Org route.
+  - IMP-R2-24 (10/10) and IMP-R2-25 (151/151) are reused.
+- **What is right:** converting a delegated run's own Org-route link, which today answers 404, with K2's proof, fixes a real lost-attachment case. The code is a small, consistent extension of K4.
+
+### CR-003: K5 rewrites the Org-route links of Org agent units, the form today's app still writes for them
+
+- **Supported scenario:** in today's app, a user messages an Org agent unit with an attachment.
+  - The web finalizes it with `buildOrgMemberFinalContextFileOwner` (`autobyteus-web/stores/agentOrgContextsStore.ts:338`).
+  - The server builds `/rest/agent-org-runs/<org>/agent-runs/<unit>/context-files/<file>` (`context-file-owner-types.ts:162`).
+  - The unit's folder is `memory/agents/<unit>/`, which IMP-R2-18 shows for `director-o`.
+- **Forward path:** `listOldLinkOwnerFolders` lists the unit as `own_run`. `mayHoldConvertibleLink` matches `/agent-runs/`, and `COLLABORATION_ROUTE` matches its own link. Its file is in its `context_files`, so the trace is backed up and rewritten to `/rest/runs/<unit>/…`. The E2E asserts exactly this for `director-o`.
+- **Consequence:** on every install whose Org agents received an attachment, even an install with no defect:
+  - The repair rewrites, with a backup, user data that is current and served. That breaks REQ-R2-2 ("it changes nothing else"; it converts links not served) and REQ-R2-3. A fully migrated install is no longer byte-identical; AC-R2-3's fixture holds no Org-route link, so it cannot show this.
+  - The unit's trace then mixes two forms, because the app keeps writing the Org-route form for the same run.
+  - Start-up rewrites grow with Org use.
+  - Files still open, so this is not data loss, but it is a rewrite the approved behavior excludes.
+- **The rule it breaks:** SR-006 settled K4 by "if it is not served, add K4; if it is served, K4 is not needed". The design's data contract names an Org unit's target as autobyteus-29's form, which is the Org route.
+- **Why it is not a Local Fix:** K5 itself has no recorded design basis.
+  - No SR entry or design-spec section covers it. IR-006 cites SR-006, which approved K4 only.
+  - The fix needs an owner rule the design must set: how the frozen repair tells an Org agent unit, which stays, from an Org member's delegated run, which converts. Candidates are `run_metadata.json`'s `containedIn` (a unit) against `delegatedFrom` (a delegated run), as `agent-run-metadata-store.ts:41-47` distinguishes them, or the Org's tree.
+  - The implementer asked for this choice to be weighed.
+- **Classification:** `Design Impact`, for `/solution_designer`:
+  - record K5's behavior and its owner rule (an SR entry and the design spec);
+  - leave Org units' served Org-route links unchanged;
+  - extend AC-R2-3's untouched-install proof with an Org agent unit holding a current Org-route link.
+  - Then a targeted delta review, and API/E2E.
+- **Minor, for the same revision:** the migration's `description` now says "a moved task run's Team or Org route", but K5's runs are an Org member's delegated runs, not task runs.
+
 ## Findings
 
-Round 1: none. Round 2: CR-001. Round 3: CR-001 resolved. Round 4: CR-002 (above). Round 5: CR-002 resolved; none new.
+Round 1: none. Round 2: CR-001. Round 3: CR-001 resolved. Round 4: CR-002. Round 5: CR-002 resolved. Round 6: CR-003 (above).
 
 ## Follow-ups
 
@@ -245,7 +283,7 @@ N/A (Pass).
 
 ## Recommended Recipient
 
-Round 5: `/api_e2e_engineer` (rerun the custom-provider E2E file; then the test-code review). Round 4 was `/implementation_engineer` (CR-002); round 3 was `/api_e2e_engineer`; round 2 was `/implementation_engineer` (CR-001); round 1 was `/api_e2e_engineer`.
+Round 6: `/solution_designer` (CR-003, `Design Impact`). Round 5 was `/api_e2e_engineer`; round 4 was `/implementation_engineer` (CR-002); round 3 was `/api_e2e_engineer`; round 2 was `/implementation_engineer` (CR-001); round 1 was `/api_e2e_engineer`.
 
 ## Residual Risks
 
@@ -260,10 +298,11 @@ Round 5: `/api_e2e_engineer` (rerun the custom-provider E2E file; then the test-
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 5, CRR-005: Targeted Delta of IR-005; CR-002 resolved)
+- Review Decision: `Fail` (round 6, CRR-007: Targeted Delta of IR-006). CR-003, `Design Impact`: K5 has no recorded design basis, and it rewrites Org agent units' current, served Org-route links.
 - Review Entry Point: `Implementation Review`
-- Score Summary: 9.5 / 10 (restored)
-- Recommended Recipient: `/api_e2e_engineer`
+- Score Summary: Runtime Correctness And Behavioral Fidelity 8.6 (CR-003); the other categories are as CRR-001.
+- Recommended Recipient: `/solution_designer`. Then implementation, a targeted delta review, API/E2E, the test-code review and delivery.
+- Round 5 result (CRR-005, superseded): `Pass`, 9.5 / 10, to `/api_e2e_engineer`.
 - Round 4 result (CRR-004, superseded): `Fail`, CR-002, `Local Fix`, to `/implementation_engineer`.
 - Round 3 result (CRR-003, superseded): `Pass`, 9.5 / 10, to `/api_e2e_engineer`.
 - Round 2 result (CRR-002, superseded): `Fail`, CR-001, `Local Fix`, to `/implementation_engineer`.

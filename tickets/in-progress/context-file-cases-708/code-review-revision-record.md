@@ -10,6 +10,7 @@
 | CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review, round 4 (API-R2-09) | Pass | Fail: implementation Local Fix | CR-002 (new) |
 | CRR-005 | `code-review-report.md` | Implementation Review, Targeted Delta, round 5 (IR-005) | Fail | Pass | CR-002 (resolved) |
 | CRR-006 | `api-e2e-test-review-report.md` | API/E2E Test Review, round 1 (API-REV-004) | N/A | Not Applicable (no durable test changed in API/E2E) | None |
+| CRR-007 | `code-review-report.md` | Implementation Review, Targeted Delta, round 6 (IR-006, K5) | Pass | Fail: Design Impact | CR-003 (new) |
 
 ## Revision Entries
 
@@ -188,3 +189,32 @@ None (no prior test-review findings).
 - Material score or classification changes: N/A
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: as CRR-001; EC-06, DCF-E2E-007 and RC-13 are not this change.
+
+### CRR-007: targeted delta review of IR-006, K5 (Fail, Design Impact)
+
+- Canonical review report updated: `tickets/in-progress/context-file-cases-708/code-review-report.md` ("Round 6 Targeted Delta Review")
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Targeted Delta Review` of `182ddfc860..de4503a0af` (the conversion file, two comment and text changes, the tests). The scope stays within the repair's conversion. No runner or registry change.
+- Triggering role, report path, and finding or scenario IDs: implementation engineer, `implementation-handoff.md` (IR-006): DEL-O05, K5
+- Relevant solution revision IDs: SR-006. No SR covers K5.
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: DEL-O05 (delivery's observation)
+- Prior authoritative result: Pass (CRR-005)
+- Current authoritative result: Fail, CR-003, `Design Impact`, to `/solution_designer`
+- What changed in the review result and why:
+  - K5 rightly fixes delegated runs' Org-route links, which answer 404. But it also rewrites Org agent units' links, which are served, current, and still written by today's web (`agentOrgContextsStore.ts:338`, `context-file-owner-types.ts:162`). That breaks REQ-R2-2 and REQ-R2-3 on ordinary installs.
+  - K5 has no recorded design basis, and leaving Org units unchanged needs an owner rule the design must set.
+- Supported product scenario / material-premise basis changes: a new scenario, S-5: an Org member's delegated run after an ordinary upgrade (DEL-O05). It is to be recorded by the designer.
+
+#### Prior Finding Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| CR-001, CR-002 | Still resolved | unchanged |
+
+- New or remaining finding IDs: CR-003
+- Material score or classification changes: Runtime Correctness And Behavioral Fidelity 8.6.
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: as CRR-001.
