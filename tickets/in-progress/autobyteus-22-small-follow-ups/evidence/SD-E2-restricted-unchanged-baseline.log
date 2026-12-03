@@ -1,0 +1,29 @@
+# SD-E2 run B: restricted context (systemd-run --user), unchanged isolated baseline, CHROME_DEVEL_SANDBOX set, 2026-12-03T18:00:42+01:00
+label: unconfined
+CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox
+start exit 5
+  "ok": false,
+    "code": "APP_EXITED_BEFORE_READY",
+    "message": "The app exited before it became ready.\nLast log lines (/tmp/autobyteus-isolated-app/iso-46031-3774.log):\n[789217:1203/180042.647387:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:166] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need to make sure that /tmp/ab22-e/squashfs-root/chrome-sandbox is owned by root and has mode 4755.",
+      "logPath": "/tmp/autobyteus-isolated-app/iso-46031-3774.log"
+## log lines (sandbox/namespace/FATAL)
+[789217:1203/180042.647387:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:166] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need to make sure that /tmp/ab22-e/squashfs-root/chrome-sandbox is owned by root and has mode 4755.
+pid 789180 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789182 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789183 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+
+
+# SD-E2 run B0: restricted context, unchanged baseline, no variable
+label: unconfined
+CHROME_DEVEL_SANDBOX=<unset>
+start exit 5
+  "ok": false,
+    "code": "APP_EXITED_BEFORE_READY",
+    "message": "The app exited before it became ready.\nLast log lines (/tmp/autobyteus-isolated-app/iso-32883-d3d3.log):\n[789314:1203/180043.371817:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:166] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need to make sure that /tmp/ab22-e/squashfs-root/chrome-sandbox is owned by root and has mode 4755.",
+      "logPath": "/tmp/autobyteus-isolated-app/iso-32883-d3d3.log"
+## log lines (sandbox/namespace/FATAL)
+[789314:1203/180043.371817:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:166] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need to make sure that /tmp/ab22-e/squashfs-root/chrome-sandbox is owned by root and has mode 4755.
+pid 789180 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789278 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789279 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+
