@@ -16,10 +16,11 @@
 - Implementation Revision Record Reviewed As Context: IR-001…IR-003
 - Relevant Implementation Revision IDs: IR-002, IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-004`. Round 4 is the `API/E2E Failure-Origin Review` of API-R2-09 (API-REV-003, evidence commit `1d1ee5139a`; code tested `0bc3bd009f`).
+- Current Code Review Revision ID: `CRR-005`. Round 5 is a `Targeted Delta Review` of IR-005 (`182ddfc860`, one E2E file, no source), the fix for CR-002.
+- Round 4 (`CRR-004`) was the `API/E2E Failure-Origin Review` of API-R2-09 (API-REV-003, evidence commit `1d1ee5139a`; code tested `0bc3bd009f`).
 - Round 3 (`CRR-003`) was a `Targeted Delta Review` of IR-004 (`0bc3bd009f`, tests only), the fix for CR-001.
 - Round 2 (`CRR-002`) was the `API/E2E Failure-Origin Review` of API-R2-06 (API/E2E evidence commit `6c9257fceb`; code tested `04a9ab356e`). Round 1 (`CRR-001`, below) stays as recorded.
-- Current Review Round: `4` (round 1 was the first code review on 708; the ticket's Round 1 went the direct route)
+- Current Review Round: `5` (round 1 was the first code review on 708; the ticket's Round 1 went the direct route)
 - Review Scope: `Full Review` of Round 2's code: `git diff 76954a6776 04a9ab356e`, where `76954a6776` is the base merged at `5e3c05c0a9`. The branch head `307cb1fd0d` changes only ticket documents after `04a9ab356e`.
 - Trigger: implementation engineer, IR-003, Large / High
 - Prior Review Round Reviewed: N/A
@@ -216,9 +217,23 @@ None. `isCurrentlyRunning`, `DEFAULT_STALE_RUNNING_MS`, the `staleRunningMs` opt
   - DCF-E2E-007 is an FSEvents environment timeout that passes alone;
   - RC-13's file passes whole alone (61/61).
 
+## Round 5 Targeted Delta Review (CRR-005): IR-005
+
+- **Delta read:** `182ddfc860` changes only `custom-provider-readable-id-startup-migration.e2e.test.ts`. `git diff --name-only 0bc3bd009f ec0796f2a1` outside `tickets/` lists only that file.
+- **The rewritten case (`:835`)** stages the released V2 file, the selector fixture and a `RUNNING` record (attempts 1, `startedAt` now). One start must show:
+  - health 200;
+  - no `CUSTOM_PROVIDER_READABLE_ID_STARTUP_BLOCKED`;
+  - `SUCCEEDED` with attempts 2;
+  - `{ version: 3, providers: [] }`;
+  - the selector restored to `READABLE_IDENTIFIER`.
+- **Removed:** the backdating and the second start. The "held at start-up" half is gone, with a one-line reason pointing to the `FAILED` gate case. The case's name says what it proves.
+- **Rule 11:** the case is rewritten to the approved rule, not loosened. Its helpers (`expectCustomProvidersPending`, `OLD_IDENTIFIER`, `PrismaClient`) are still used elsewhere in the file, so nothing is left dead.
+- **Checks:** reused. IMP-R2-17 ran the file alone under `env -i` on the server built from the same source: 5/5, and `tsc` of the file exits 0. Every other suite stands as CRR-004 recorded.
+- **Result:** CR-002 resolved. No new findings. The scorecard is restored (9.5 / 10).
+
 ## Findings
 
-Round 1: none. Round 2: CR-001. Round 3: CR-001 resolved. Round 4: CR-002 (above).
+Round 1: none. Round 2: CR-001. Round 3: CR-001 resolved. Round 4: CR-002 (above). Round 5: CR-002 resolved; none new.
 
 ## Follow-ups
 
@@ -230,7 +245,7 @@ N/A (Pass).
 
 ## Recommended Recipient
 
-Round 4: `/implementation_engineer` (CR-002). Round 3 was `/api_e2e_engineer`; round 2 was `/implementation_engineer` (CR-001); round 1 was `/api_e2e_engineer`.
+Round 5: `/api_e2e_engineer` (rerun the custom-provider E2E file; then the test-code review). Round 4 was `/implementation_engineer` (CR-002); round 3 was `/api_e2e_engineer`; round 2 was `/implementation_engineer` (CR-001); round 1 was `/api_e2e_engineer`.
 
 ## Residual Risks
 
@@ -245,10 +260,11 @@ Round 4: `/implementation_engineer` (CR-002). Round 3 was `/api_e2e_engineer`; r
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (round 4, CRR-004). The origin is implementation: CR-002, `Local Fix` (one stale E2E case of the removed window).
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Failure Origin: implementation (a test of the removed behavior was not rewritten)
-- Recommended Recipient: `/implementation_engineer`. Then a targeted delta review, then API/E2E (this file only; every other suite stands), then the test-code review.
-- Round 3 result (CRR-003, superseded): `Pass`, 9.5 / 10, to `/api_e2e_engineer`. Cleanup completeness falls below 9.2 until CR-002 is fixed.
+- Review Decision: `Pass` (round 5, CRR-005: Targeted Delta of IR-005; CR-002 resolved)
+- Review Entry Point: `Implementation Review`
+- Score Summary: 9.5 / 10 (restored)
+- Recommended Recipient: `/api_e2e_engineer`
+- Round 4 result (CRR-004, superseded): `Fail`, CR-002, `Local Fix`, to `/implementation_engineer`.
+- Round 3 result (CRR-003, superseded): `Pass`, 9.5 / 10, to `/api_e2e_engineer`.
 - Round 2 result (CRR-002, superseded): `Fail`, CR-001, `Local Fix`, to `/implementation_engineer`.
 - Round 1 result (CRR-001, superseded): `Pass`, `Implementation Review`, 9.5 / 10, to `/api_e2e_engineer`. Its cleanup-completeness score falls below 9.2 until CR-001 is fixed.

@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-R2-06) | Pass | Fail: implementation Local Fix | CR-001 (new) |
 | CRR-003 | `code-review-report.md` | Implementation Review, Targeted Delta, round 3 (IR-004) | Fail | Pass | CR-001 (resolved) |
 | CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review, round 4 (API-R2-09) | Pass | Fail: implementation Local Fix | CR-002 (new) |
+| CRR-005 | `code-review-report.md` | Implementation Review, Targeted Delta, round 5 (IR-005) | Fail | Pass | CR-002 (resolved) |
 
 ## Revision Entries
 
@@ -129,3 +130,33 @@ None (CRR-001 had no findings).
 - Material score or classification changes: cleanup completeness falls below 9.2 until CR-002 is fixed.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: as CRR-001. EC-06, DCF-E2E-007 and RC-13 are not this change (API-REV-003).
+
+### CRR-005: targeted delta review of IR-005 (Pass)
+
+- Canonical review report updated: `tickets/in-progress/context-file-cases-708/code-review-report.md` ("Round 5 Targeted Delta Review")
+- Review entry point and round: Implementation Review, round 5
+- Review scope: `Targeted Delta Review` of `182ddfc860` (one E2E file, no source)
+- Triggering role, report path, and finding or scenario IDs: implementation engineer, `implementation-handoff.md` (IR-005, IMP-R2-17): CR-002
+- Relevant solution revision IDs: SR-004, SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-004, IR-005
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-004)
+- Current authoritative result: Pass, 9.5 / 10
+- What changed in the review result and why:
+  - The case asserts the resume rule in one start; the backdating and the held half are removed with a reason.
+  - IMP-R2-17 shows the file at 5/5. I re-ran nothing.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| CR-002 | Resolved | `182ddfc860`; `evidence/implementation-r2/IMP-R2-17-custom-provider-e2e.txt` (5 passed, exit 0) |
+| CR-001 | Still resolved | API-R2-08 |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: cleanup completeness restored; overall 9.5.
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: as CRR-001.
