@@ -6,8 +6,8 @@
 - Date: `2026-12-03`
 - Classification: `task_size: Small`, `architectural_risk: Low`.
 - Route: direct (implementation IR-001 → API/E2E API-REV-001 `Pass` 95.3% → delivery DR-001). Architecture review, source review and test-code review: `Not Applicable`.
-- Current Status: `Verified from evidence; held before the merge by the release freeze for beta v1.5.15-beta.8; merges after autobyteus-706; not finalized; no release for this ticket`.
-- Branch: `codex/agy-lost-conversation-718`, on 706's held branch (`156d677c8e`). Commits: `849850edb1` (red-first tests), `9402a94e93` (the fix), `a8deb3315d` (documents), `5985753ba0` (API/E2E), then delivery's base refresh `4ada3c8a8c` (`origin/personal` @ `0aa999bdc2`).
+- Current Status: `Verified from evidence / finalized on personal after autobyteus-706 and the beta.8 release freeze; no release for this ticket` (the commits are in `release-deployment-report.md`). It is not in beta.8.
+- Branch: `codex/agy-lost-conversation-718`, on 706's held branch (`156d677c8e`). Commits: `849850edb1` (red-first tests), `9402a94e93` (the fix), `a8deb3315d` (documents), `5985753ba0` (API/E2E), then delivery's base refreshes `4ada3c8a8c` (`origin/personal` @ `0aa999bdc2`) and `bd0bcdc674` (`76205fcfb3`, with 706 merged).
 
 ## Delivery Summary
 

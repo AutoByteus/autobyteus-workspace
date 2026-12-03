@@ -1,6 +1,6 @@
 # Delivery / Release / Deployment Report — agy-lost-conversation-718 (autobyteus-718)
 
-Status: **Verified from evidence; HELD before the merge by a release freeze.** The Project Task Manager's freeze, relayed by the Solution Designer on 2026-12-03, covers this ticket: nothing is merged into or pushed to `origin/personal` until the beta.8 release is done and the Solution Designer relays it. **Nothing of this ticket is pushed.** It also merges only after autobyteus-706, whose branch it sits on. No release was requested for this ticket.
+Status: **Verified from evidence; held by the beta.8 release freeze and then resumed; finalization in progress** (this version is committed with the merge; the record commit that follows replaces the pending lines with the finalization facts). No release was requested for this ticket.
 
 ## Release / Publication / Deployment Scope
 
@@ -14,16 +14,16 @@ Status: **Verified from evidence; HELD before the merge by a release freeze.** T
 
 ## Handoff Summary
 
-- Handoff summary artifact: `tickets/in-progress/agy-lost-conversation-718/handoff-summary.md`
+- Handoff summary artifact: `tickets/done/agy-lost-conversation-718/handoff-summary.md`
 - Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-001`
-- Notes: the ticket folder stays under `tickets/in-progress/` until finalization.
+- Current delivery revision ID: `DR-002`
+- Notes: the ticket was held under `tickets/in-progress/` during the freeze and archived at finalization.
 
 ## Initial Delivery Integration Refresh
 
 - Bootstrap base reference: autobyteus-706's held branch `codex/agy-live-model-706` @ `156d677c8e` (on `origin/personal` @ `ca6f2adb64`)
-- Latest tracked remote base reference checked: `origin/personal` @ `0aa999bdc2` (`git fetch origin personal`, 2026-12-03 ~06:41Z)
+- Latest tracked remote base reference checked: `origin/personal` @ `0aa999bdc2` at the start of delivery (2026-12-03 ~06:41Z); `76205fcfb3` on resume, with autobyteus-706 merged (~07:57Z)
 - Base advanced since bootstrap or previous refresh: `Yes` (one commit: `chore(release): bump workspace release version to 1.5.15-beta.8`)
 - New base commits integrated into the ticket branch: `Yes`
 - Local checkpoint commit result: `Not needed`
@@ -37,8 +37,9 @@ Status: **Verified from evidence; HELD before the merge by a release freeze.** T
   - **What stands:** every implementation and API/E2E result.
 - Post-integration verification result: `Passed`
 - Delivery edits started only after integrated state was current: `Yes` (the documents below were written on `4ada3c8a8c`)
-- Handoff state current with latest tracked remote base: `Yes` at the time of the hold; the release's record commit will move `personal`, so it is refreshed again on resume
-- Blocker (if applicable): the release freeze (finalization only)
+- Second refresh (on resume): `origin/personal` @ `76205fcfb3` merged as `bd0bcdc674` (0 conflicts). Against the branch's own tip it changes only ticket documents (706's finalization records and the beta.8 release record); the code tree is identical to the one checked at `4ada3c8a8c`. Rerun, as RELEASE.md names when new base commits come in: both typechecks PASS at baseline (965 in 296; 85 in 35) and the two AGY unit files of the fix, `Tests 56 passed` (`evidence/delivery/dr002-*.log`). Everything else stands.
+- Handoff state current with latest tracked remote base: `Yes` (`76205fcfb3`); the last fetch before the push is pending, recorded in the record commit that follows
+- Blocker (if applicable): `None` (the release freeze ended)
 
 ## Verification
 
@@ -60,7 +61,7 @@ Status: **Verified from evidence; HELD before the merge by a release freeze.** T
 - More evidence requested (from whom, what, result): `None`
 - User check needed: `No`
 - User check reference, when needed: `N/A`
-- Re-verification after later re-integration: required on resume, for the newly integrated commits only
+- Re-verification after later re-integration: done on resume (`bd0bcdc674`): typechecks at baseline and 56 AGY unit tests; the live results and the verdicts above are unchanged
 - One unrelated failure seen during implementation (`os-file-event-probe`, a 5 s timeout under a parallel run, 4/4 alone): not this change; recorded as FU-001.
 - Accepted unverified risks (`DEC-*`): none.
 
@@ -78,8 +79,8 @@ Status: **Verified from evidence; HELD before the merge by a release freeze.** T
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/<ticket-name>`: `No` (it moves at finalization)
-- Archived ticket path: not yet
+- Ticket moved to `tickets/done/agy-lost-conversation-718`: `Yes`
+- Archived ticket path: `tickets/done/agy-lost-conversation-718`
 
 ## Version / Tag / Release Commit
 
@@ -87,11 +88,8 @@ Status: **Verified from evidence; HELD before the merge by a release freeze.** T
 
 ## Repository Finalization
 
-- Repository finalization status: **Held (release freeze); not started on the remote.**
-- Done locally: the base refresh `4ada3c8a8c` and the delivery documents committed on `codex/agy-lost-conversation-718`. No finalize branch was made.
-- **Order on resume:** autobyteus-706 first (its branch gets the new `personal` head, its rerun plan and its merge), then 718: fetch, merge the new head into this branch, run the rerun plan for the new commits only, archive the ticket, Secret Gate, `finalize/` branch, `--no-ff` merge, gates, push, the user's checkout, the record copy, cleanup.
-- User's checkout of the target branch: not touched.
-- Blocker: the release freeze
+- Hold: from the freeze until the Solution Designer relayed its end on the Project Task Manager's word; nothing was pushed meanwhile. autobyteus-706 was finalized first (merge `91e9773c05`, record `76205fcfb3`).
+- Pending: recorded in the record commit that follows the merge.
 
 ## Release / Publication / Deployment
 
@@ -101,12 +99,12 @@ Status: **Verified from evidence; HELD before the merge by a release freeze.** T
 
 ## Post-Finalization Cleanup
 
-- Not started: the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/agy-lost-conversation-718` and the branch stay until finalization.
+- Pending: recorded in the record commit that follows the merge.
 
 ## Release Notes Summary
 
 - Release notes artifact created before verification / acceptance: `release-notes.md` (written after verification, before finalization)
-- Archived release notes artifact used for release/publication: not yet
+- Archived release notes artifact used for release/publication: none yet; `tickets/done/agy-lost-conversation-718/release-notes.md` is for the release that includes the change
 - Release notes status: `Updated`
 
 ## Deployment Steps
@@ -121,7 +119,7 @@ None.
 
 ## Verification Checks
 
-- Secret Gate, artifact hygiene and licensing: run at finalization on the commits to be pushed.
+- Secret Gate over the ticket's commits and over the merged state, and the artifact hygiene and licensing checks on the merged state: Pending: recorded in the record commit that follows the merge.
 
 ## Rollback Criteria
 
@@ -130,10 +128,10 @@ None.
 ## Final Status
 
 - Verification complete (from the evidence, or the user's check where needed): `Yes`
-- Repository finalization complete: `No` (held)
+- Repository finalization complete: `Pending`
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: `No` (after finalization)
-- Unresolved blocker: the release freeze for beta `v1.5.15-beta.8`
-- Successful terminal package eligible for return: `No`
+- Applicable safe cleanup complete or not required: `Pending`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `No` (not until the finalization facts, the checkout update, the cleanup and the record copy are done)
 - Terminal package sent to the Solution Designer: `No`
-- Terminal message/reference: the hold notice of 2026-12-03
+- Terminal message/reference: `None yet` (the hold notice of 2026-12-03 preceded it)

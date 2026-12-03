@@ -6,7 +6,7 @@
 - Trigger: API/E2E `Pass` (API-REV-001, 95.3%), sent to delivery on 2026-12-03 during the beta.8 merge freeze.
 - Bootstrap base reference: autobyteus-706's held branch `codex/agy-live-model-706` @ `156d677c8e` (on `origin/personal` @ `ca6f2adb64`).
 - Integrated base reference used for docs sync: `origin/personal` @ `0aa999bdc2` (the beta.8 release commit, a version bump), merged into the ticket branch as `4ada3c8a8c`; 706's commits are already in the branch.
-- Post-integration verification reference: `evidence/delivery/dr001-typecheck-*.log`.
+- Post-integration verification reference: `evidence/delivery/dr001-typecheck-*.log`; on resume `evidence/delivery/dr002-*.log` after merging `76205fcfb3` (ticket documents only: no docs impact).
 
 ## Why Docs Were Updated
 
@@ -53,5 +53,5 @@ Not used.
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: hold until the freeze ends; then finalize after 706 (see `release-deployment-report.md`).
+- Next delivery action: done: finalized after 706 once the freeze ended (see `release-deployment-report.md`).
 - Notes: release notes are in `release-notes.md` for whichever later release includes the change.
