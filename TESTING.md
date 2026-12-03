@@ -270,6 +270,15 @@ or because Gradle's cache already holds a dependency the runner must download.
   `buildStudioServer` or a gateway client opened outside these helpers. Nodes are paired
   with a grant, as the app pairs your own nodes (`tests/e2e/helpers/pair-nodes.ts`). Never print
   or store a credential, gateway token, setup code, pairing grant or node key in evidence.
+- **A node that reads a signed list** (the application listing, the extension catalog).
+  `autobyteus-server-ts/tests/e2e/applications/helpers/listing-harness.ts`: `Publisher` is a loopback HTTPS
+  server (throwaway certificate, handed to the node as `NODE_EXTRA_CA_CERTS`) that serves a list signed with a
+  test key and the package files it names; `Studio.start` runs a built node on its own runtime root that reads
+  it through the developer overrides (`AUTOBYTEUS_APPLICATIONS_LISTING_URL` / `_PUBLIC_KEY`; the extension
+  catalog's `AUTOBYTEUS_EXTENSIONS_CATALOG_URL` / `_PUBLIC_KEY` go in `extraEnvironment`), with `restart()`, a
+  paired phone's credential and the file-upload call. `application-listing*.e2e.test.ts` and
+  `tests/e2e/extensions/extension-signed-catalog.e2e.test.ts` use it. Build first, run each file in a clean
+  environment and one at a time (each starts several nodes).
 - **Gates.** Live and costly tests stay skipped unless their gate is set. A skip is not a
   pass. Real-provider runs spend the user's credits: run them only when the change needs
   real-provider proof. A skipped file never fails, so when a change alters what test clients

@@ -150,7 +150,7 @@ Reuse analysis (`git diff --name-only 0d5a69ced4 HEAD -- . ':!tickets'` is empty
 | RU-08 | AC-001, 004…007, 009, 011, 013, 015 | browser probe LST-01…08c on a real node | Reused | IMP-25 (the probe sets its own listing URL and key; no web/server file reached since but the constant) | the probe stays; BRW cases below add what it lacks |
 | RU-09 | REQ-002, 013 | built-in key | Reused | IMP-34/35/39 and CRR-003's own key comparison | |
 | WEB-01 | all web | web typecheck | Durable (existing script) | `pnpm -C autobyteus-web typecheck` | IMP-20 predates `ApplicationsManager.spec.ts` change |
-| WEB-02 | AC-001, 006, 009, 011, 013, 015, CR-001 | web specs of the section | Existing Test | the IMP-22 command (`NUXT_TEST=true pnpm -C autobyteus-web exec vitest run …`) | rerun after the spec change |
+| WEB-02 | AC-001, 006, 009, 011, 013, 015, CR-001 | web specs of the section | Reused (decided during execution) | IMP-22: it ran at 94ca435779, the commit that changed `ApplicationsManager.spec.ts`; no web file changed since | IMP-22's evidence names the spec files and counts, so a second identical run adds nothing |
 | SRV-01 | AC-001…007, 012, 015 | built server, listing + file | Existing Test | `application-listing.e2e.test.ts` (API-46-01…09) on the current build | confirms the harness before extension |
 | API-46-10 | AC-008, REQ-010, NAS-60/61 | real node + real phone pairing | Durable | phone credential and a made-up bearer on each listing/package GraphQL operation and on `POST /rest/application-package-files`; nothing changed; the owner still works (`NODE_ROUTE_NOT_PERMITTED`) | residual 2 |
 | API-46-11 | AC-004, AC-005, REQ-006, 007 | data survival | Durable | write app data via the app's backend, save configuration + secret, Update → data, value and secret remain; Remove → app gone, vault entry gone, data kept; Install again → data and `NOT_SET` secret | the one place no existing test reads app data |
@@ -159,6 +159,8 @@ Reuse analysis (`git diff --name-only 0d5a69ced4 HEAD -- . ':!tickets'` is empty
 | API-46-14 | AC-003, QR-001 | first install refusals leave nothing | Durable | checksum mismatch, wrong application id inside, invalid bundle, `..` and absolute entry paths on first install; `.staging` empty, no package folder, no record | existing cases only cover update and file |
 | API-46-15 | AC-009, AC-005 | folder install | Durable | `importApplicationPackage(LOCAL_PATH)` with secret saved; Reload re-reads; Remove clears vault, folder untouched; the GraphQL enum has no GitHub value | REQ-011 |
 | API-46-16 | AC-006, QR-003, QR-002 | no internet | Durable | listing 503 and then hanging: view returns `UNREACHABLE` in ≤ ~12 s; installed list-app opens (backend query); folder and file installs still work | |
+| API-46-18 | DEC-010, REQ-016 | same application from the list and from a file | Durable | the same application installed from the list and from a file is two installs, each with its own configuration | added during execution (DEC-010 had no real-node case) |
+| API-46-19 | persisted data (`Directly Usable — No Migration`), REQ-006, REQ-011 | registry as the released version wrote it | Durable | rows with the released extra fields and a GitHub-era row, written while the node is stopped: the folder install, its configuration, secret and data are used as they are; the GitHub row is not read, named in the log (`APPLICATION_PACKAGE_RECORD_NOT_READ`) and dropped by the next write | replaces the planned UPG-01 journey |
 | API-46-17 | QR-004, REQ-016 | upload limit | Durable | > 100 MiB body → 413 `APPLICATION_PACKAGE_REFUSED` with the size message; nothing installed; the node still answers | |
 | BRW-01 | AC-002, SCN-001 | browser | Durable (probe extension) | after Install the application is in Applications and its setup page opens; the installed card offers Open | F-1 candidate (see Ambiguities) |
 | BRW-02 | AC-015, QR-004 | browser | Durable (probe extension) | file of > 100 MiB is chosen: the section shows the refusal reason, not a generic network failure | hypothesis from reading the client |
@@ -166,9 +168,9 @@ Reuse analysis (`git diff --name-only 0d5a69ced4 HEAD -- . ':!tickets'` is empty
 | BRW-04 | REQ-001, 008 | browser | Durable (probe extension) | zh-CN locale: cards/states/dialog in Chinese, no raw keys; off link opens Server Settings → Basics | LST-01 `opensBasics` not asserted |
 | DSK-01 | AC-015, SCN-008 | isolated Electron | Journey | install a file from the desktop window, replace, Remove; data kept; credential attached by the shell | handoff "Not run": file picker in Electron |
 | DSK-02 | AC-015 "Docker node window" | isolated Electron + second node | Journey | a second test-owned node as the window's node; upload and listing there | time-boxed |
-| UPG-01 | persisted data | built server on synthesized released data | Journey | see Persisted Data section | |
+| UPG-01 | persisted data | built server on synthesized released data | Journey, merged into API-46-19 | see Persisted Data section | the durable case replaces the journey |
 | REL-01 | AC-014, AC-012, SCN-007, RS-5/6 | devkit pack → repository scripts → node | Journey | `autobyteus-app pack` of `applications/brief-studio`, documented tar command, `check-listing`, `sign-listing` (throwaway key), serve assets exactly as `gh release upload` names them; node with override lists, installs; same package as a file; then the built-in source on a node without override = `UNREACHABLE` (HTTP 404 today) | residual 1 |
-| EXT-01 | AC-010, REQ-012 | built node + real published Extensions catalog | Journey | node with no override: `extensions` catalog status; install/update/remove of the smallest published extension on Linux | shared distribution code |
+| EXT-01 | AC-010, REQ-012 | built node + dev extension catalog over loopback HTTPS | Durable (approach changed) | `tests/e2e/extensions/extension-signed-catalog.e2e.test.ts`: unreachable and unverifiable catalogs, a verified list with platform and contract markers, Install, Update, restart, checksum and `..` refusals with the messages the page shows, Remove | shared distribution code; the real published catalog's only Linux-arm64 extension (private-network) changes the machine's networking, so it is not installed here; the dev-catalog override (REQ-013) takes the same code path without side effects |
 | FSB-01 | build parity | release job in a fresh clone | Journey | clone `--no-local` the commit, `pnpm install --frozen-lockfile`, job steps in order (`build-linux-arm64`) | web `package.json` and `generated/graphql.ts` changed |
 | BASE-01 | FU-004, FU-005, FU-007 | environment failures | Existing Test | classify their cause (root, `chmod`, missing `sqlite3`…) and confirm identical on the base commit | residual 3 |
 | DOC-01 | AC-014, REQ-015 | docs | Journey | read `docs/custom-application-development.md`, the repository README and `applications-repository/README.md` against the commands actually run | |
@@ -178,8 +180,10 @@ Reuse analysis (`git diff --name-only 0d5a69ced4 HEAD -- . ':!tickets'` is empty
 
 | Case ID | Planned Test Path | Why Durable Coverage Is Needed |
 | --- | --- | --- |
-| API-46-10…17 | `autobyteus-server-ts/tests/e2e/applications/application-listing-lifecycle.e2e.test.ts` (new) with the shared harness in `tests/e2e/applications/helpers/listing-harness.ts` | real-node owner gate, data survival, restart, busy, refusals, offline, upload limit: none exists against a real node |
+| API-46-10…19 | `autobyteus-server-ts/tests/e2e/applications/application-listing-lifecycle.e2e.test.ts` (new) with the shared harness in `tests/e2e/applications/helpers/listing-harness.ts` | real-node owner gate, data survival, restart, busy, refusals, offline, upload limit, two installs of one application, a registry as the released version wrote it: none exists against a real node |
+| EXT-01 | `autobyteus-server-ts/tests/e2e/extensions/extension-signed-catalog.e2e.test.ts` (new) | no extension test reaches the shared distribution code on a built node |
 | BRW-01…04 | `autobyteus-web/tests/e2e/application-listing-probe.mjs` (cases added) | rendered paths the probe lacks |
+| REL-01 | `tickets/in-progress/applications-catalog/probes/api-release-emulation.mjs` (a ticket probe, not repository coverage) | the release path of the applications repository, run once for this ticket; `applications-repository/tests/` already holds its durable checks |
 
 ## Durable Coverage To Update
 
@@ -212,6 +216,13 @@ None.
 - Requirement-linked journeys or scenarios: SCN-001…008
 - DOM, screenshot, log, API, process, or other evidence to capture: probe `result.json` + screenshots; server test output; node log excerpts (`APPLICATIONS_LISTING_*`); registry/vault listing (ids only)
 - Owned processes and temporary state to clean up: all servers, Nuxt, chromium, Electron, Xvnc, temp roots; `*/dist/` untracked folders already present are not mine
+
+## Investigation Updates During Execution
+
+- WEB-02 became `Reused` (IMP-22); UPG-01 merged into API-46-19; EXT-01 changed from the real published catalog to a built node with the dev-catalog override (reason in its row); API-46-18 and -19 added.
+- `rawArchive` (a hand-made tar that can hold the entry names a tar tool refuses to write) moved from the lifecycle test into the shared harness so the extension test uses it too.
+- REL-01 found one documentation mismatch, no defect: the documented command `tar -C dist/importable-package -czf <id>-<version>.tar.gz .` on real devkit output also packs `./README.md` at the package root, while `docs/custom-application-development.md` says the file "holds exactly one folder". The node and `check-listing` both accept it (REL-01a/b/e/f). Reported to delivery as a wording check (DOC-01).
+- FSB-01 is triggered by the changed build inputs `autobyteus-web/generated/graphql.ts` and `autobyteus-web/package.json` (TESTING.md, Fresh-start build).
 
 ## Not Tested / Infeasible / Deferred
 
