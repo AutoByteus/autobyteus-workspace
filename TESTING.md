@@ -707,8 +707,9 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     prints before that ("ready", a crash report) is not that proof, and a watcher never
     reports what was written before it started. Where only the speed of a start decides a
     case, make that start late on purpose in the test, so the mistake fails every time: the
-    application devkit's `dev` cases run with `tests/helpers/slow-watcher.mjs`, and each
-    asserts the line that shows the late watcher was applied. Load changes when things happen,
+    application devkit's `dev` cases run with `tests/helpers/slow-watcher.mjs`, which starts
+    the watcher late and prints a line when it is up: each case asserts the first line and
+    waits for the second before its first edit. Load changes when things happen,
     not what happens: a failure that only a slow machine causes is the test's to fix (Rule 9:
     find the cause first), not one to rerun until it passes.
 
