@@ -1,6 +1,8 @@
 # D3 (REQ-C6): the probe's capsule assertions predate AGY's skill links. A proposal for the SD's decision.
 
-Author: implementation engineer, 2026-12-03. A proposal only; the probe keeps these assertions until the SD decides.
+Author: implementation engineer, 2026-12-03.
+
+**Decided: option (a)** (the SD's DEC-C6 / SR-004, 2026-12-03). It is built on the branch.
 
 ## What I found
 

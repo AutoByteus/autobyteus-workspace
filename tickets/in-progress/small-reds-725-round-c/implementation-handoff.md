@@ -76,9 +76,16 @@ The diagnostics build waits for the 688 Part B merge freeze to end (the SD, 2026
   - The Team lookup now uses "Product Team", the package's rename (`autobyteus-agents` `a3f0699`). Counts are still
     6, 2, 6.
   - `node --check` passes.
-- **Open, asked of the SD:** the capsule assertions (L80, L98) expect a copied snapshot, but AGY has linked skill folders
-  since `e5edfafdfd`. They fail right after the precondition. See `evidence/proposals/D3-capsule-assertions.md`, option
-  (a) or (b).
+- The capsule assertions now follow the link design (the SD's DEC-C6 / SR-004, option (a) of
+  `evidence/proposals/D3-capsule-assertions.md`). One helper, `linkedSkill(label)`, runs after the first turn and again
+  after the restore. It checks:
+  - the capsule's `skills/solution-designer` is a directory link whose realpath is the source skill folder;
+  - both principle files read through it match the source sha256;
+  - the source links are still links.
+- The manifest and workspace checks are unchanged. Evidence fields: `firstTurn.linkedSkill`, `restore.linkedSkill`,
+  `restore.sameLink`.
+- An offline simulation passed: a directory link to today's skill folder satisfied the helper, and the simulation folder
+  was then removed.
 - The live run comes after the freeze, at load ≤ 40, with the shared AGY model, outside RC-12's window. It uses the host
   AGY login and adds to the agy history. About 5-8 minutes: a backend, a Nuxt dev server, one AGY turn, a restart, and a
   second turn.
