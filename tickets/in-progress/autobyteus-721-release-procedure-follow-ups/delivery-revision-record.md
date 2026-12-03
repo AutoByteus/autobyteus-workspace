@@ -17,7 +17,7 @@
 - Docs sync report: `docs-sync-report.md` (no new edits; TESTING.md row and Case 38 delivered; RELEASE.md needs follow-up, held).
 - Handoff summary: `handoff-summary.md`.
 - Release/publication/deployment report: `release-deployment-report.md` (no release).
-- Integration and post-integration verification: base `251999bb7f` → `8e1609ec00` (47 commits, 71 files, all in `autobyteus-server-ts`, none in the ticket's paths). The five round-one commits were cherry-picked onto `origin/personal` in a separate delivery worktree (clean). Rerun plan, in the report.
+- Integration and post-integration verification: base `251999bb7f` → `8e1609ec00` (47 commits, 71 files, all in `autobyteus-server-ts`, none in the ticket's paths) → `c7810e742c` (autobyteus-45, merged during delivery: 7 files, none in the ticket's paths). The five round-one commits were cherry-picked onto `origin/personal` in a separate delivery worktree (clean) and merged `--no-ff` into `finalize/autobyteus-721-round-1` from `c7810e742c` (clean). Rerun plan for both moves, in the report.
 - Verification (evidence judgement or user check) and finalization state: evidence judged sufficient for AC-001…006, 010; AC-008 proven by delivery after the merge (report). No user check. No `DEC-*` accepted risk.
 - Terminal return to the Solution Designer: see the report's Final Status.
 - Terminal return message/reference: see the report.
@@ -26,6 +26,6 @@
 - Remaining blockers, rollback concerns, or untested scope:
   - round 2 waits for the founder's yes;
   - the ticket worktree and its branch must stay until round 2 (the held commits exist only there);
-  - FU-721-01, urgent: a base red;
+  - FU-721-01 and FU-721-02, urgent: base rereds (macOS default `TMPDIR`);
   - the gate's refusal on a real tag is proven on a scratch commit and by tests only, since no tag was made;
   - rollback: revert the merge commit; the previous gate then returns (it passes on the old witness).

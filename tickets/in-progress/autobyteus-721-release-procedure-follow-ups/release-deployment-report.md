@@ -7,7 +7,7 @@
 
 ## Project Release Guide
 
-- Release guide: `RELEASE.md` at `origin/personal` `8e1609ec00` (this ticket's three changes to it are held, not applied).
+- Release guide: `RELEASE.md` at `origin/personal` `c7810e742c` (this ticket's three changes to it are held, not applied).
 - Deviations from the guide and why: none. The guide's finalization rules were followed (secret gate and hygiene check before each push; finalize on a `finalize/` branch; the user's checkout fast-forwarded).
 - Proposed guide fixes, and whether the user agreed: the three changes of `2280db8890` (the asset count 27; the reviewed-versions sentence; the hand-start and close-PR bullet) are the ticket's own proposals; the founder has not answered. Two wording nits from the code review are in the docs-sync report.
 
@@ -19,12 +19,12 @@
 ## Initial Delivery Integration Refresh
 
 - Bootstrap base reference: `origin/personal` @ `251999bb7f`.
-- Latest tracked remote base reference checked: `origin/personal` @ `8e1609ec00` (the PM's named head, confirmed by `git fetch`).
-- Base advanced since bootstrap: `Yes` (47 commits, 40 non-merge; 71 changed files outside `tickets/`: 52 server tests, 16 server source files, 3 server docs).
+- Latest tracked remote base reference checked: `origin/personal` @ `c7810e742c` (autobyteus-45 merged during delivery, after the PM named `8e1609ec00`; confirmed by `git fetch` at the start of delivery, again after the checks, and right before the push). The first plan ran on `8e1609ec00`; the second base move is recorded below.
+- Base advanced since bootstrap: `Yes`, twice. (1) `251999bb7f` → `8e1609ec00`: 47 commits, 40 non-merge; 71 changed files outside `tickets/`: 52 server tests, 16 server source files, 3 server docs. (2) `8e1609ec00` → `c7810e742c` (autobyteus-45, the application SDK publishing): 7 files outside `tickets/`: `RELEASE.md` (one sentence removed near L570), `TESTING.md` (a paragraph in rule 12 about the devkit watcher), `docs/custom-application-development.md`, and four files in `autobyteus-application-devkit/` (one source line, one test, two test helpers).
 - New base commits integrated into the ticket branch: `No`. The ticket branch is the implementer's and is not touched. The round's five commits (`9a68c5a725`, `394f4eaf76`, `d4bd1b5970`, `362c25e0cb`, `4dad9d417c`) were cherry-picked onto `origin/personal` in a separate delivery worktree (`autobyteus-721-delivery`, branch `delivery/autobyteus-721-round-1`), without the two held commits.
 - Local checkpoint commit result: `Not needed`.
-- Integration method: cherry-pick of the round's commits onto the latest base (equivalent to a rebase of those commits). Integration result: `Completed`, no conflicts.
-- Rerun plan for the integrated base commits (merged commit: the delivery tree on `8e1609ec00`; validated before: `362c25e0cb` on `251999bb7f`):
+- Integration method: cherry-pick of the round's commits onto the latest base (equivalent to a rebase of those commits), then a `--no-ff` merge of that delivery branch into `finalize/autobyteus-721-round-1` made from `origin/personal` `c7810e742c`. Integration result: `Completed`, no conflicts, on both bases.
+- Rerun plan for the integrated base commits (merged commit: the delivery tree on `8e1609ec00`; validated before: `362c25e0cb` on `251999bb7f`). The second base move is in "Second base move" after this table:
 
 | Group | What the plan says | What ran, and the result |
 | --- | --- | --- |
@@ -35,8 +35,21 @@
 | 4. Incoming tests that exercise code the ticket changed | Search of the 71 incoming files for `check-release-trust`, `codePins`, `reviewedSigningCode`, the two workflow names, `desktop-package/`, `workflow_dispatch`, `autobyteus-661-**` | **None.** Also, the existing script tests that run the real checker, which no earlier stage had run (AC-010 had been "existing tests; read"): `python3 -m unittest discover -s scripts/tests -p 'test_desktop_release*.py'` under `env -i`: 24 tests, OK (`test_desktop_release_trust_boundary.py` refuses on the origin URL before the new check; `test_desktop_release_beta.py` uses a stand-in checker) |
 | Stands | Every other result: the implementation checks (IMP-01 to 07), API/E2E's cases and the code reviews were run on the same five files, unchanged by the base. The whole server and web suites are not placed here by TESTING.md ("Cheap gates and whole suites": no server source, web source or contract changed by this ticket) | — |
 
+### Second base move (`8e1609ec00` → `c7810e742c`, autobyteus-45), and what was rerun
+
+| Group | What the plan says | What ran, and the result |
+| --- | --- | --- |
+| Where the two sides meet | The ticket changed 6 files outside `tickets/`; the new base commits changed 7, none of them the same (`RELEASE.md` and `TESTING.md` are named on both sides, but in different hunks: the ticket's `TESTING.md` change is the table row at L44 and the base's is in rule 12, near L710; the ticket changes `RELEASE.md` not at all in round 1). No workflow, `scripts/desktop-package/` or pinned signing file on the base side | Search of the base's changed file list for `.github/`, `scripts/desktop-package`, `validate_linux_updater`: none |
+| 1. Cheap whole-tree checks | Both typechecks on the finalize head | Server: production errors 0, test-file errors 965 in 296 files (baseline 965 in 296). Web: production errors 0, test-file errors 85 in 35 files (baseline 85 in 35). Both `PASS` (`evidence/delivery/typechecks-on-c7810e742c-tree.txt`) |
+| 2. Files resolved by hand | None (the merge was clean) | `TESTING.md` read for meaning on the merged head: row L44 carries the new trigger text; rule 12's devkit-watcher paragraph is intact; `RELEASE.md` on the merged head equals the base's (round 1 does not touch it) |
+| 3. The ticket's own tests whose data the base changed | The base changed none of their files | Ran anyway on the finalize head under `env -i` with a resolved `TMPDIR`: `node --test scripts/desktop-package/*.test.mjs` 84/84 (`desktop-tests-on-c7810e742c-tree.log`); the release script tests 24 OK (`release-script-tests-on-c7810e742c-tree.log`); the real gate exit 0, code to tag `7ad305aeb0`, witness v1.5.15-beta.8, run 47051619179 (`gate-on-c7810e742c-tree.txt`); `actionlint` on both workflows exit 0 |
+| 4. Incoming tests that exercise code the ticket changed | The base's changed tests and helpers searched for `check-release-trust`, `reviewedSigningCode`, `desktop-package`, the two workflow names, `workflow_dispatch` | None found (`autobyteus-cli-engine.test.mjs`, `slow-watcher-hooks.mjs`, `slow-watcher.mjs`). The devkit tests were not run: nothing of the ticket reaches them |
+| Stands | Everything else, as in the first table | — |
+
+- Found while running the release script tests: with the default macOS `TMPDIR`, 2 subtests of `test_desktop_release_clean_image_step.py` fail (`/var/folders` vs `/private/var/folders`); under `env -i` with a resolved `TMPDIR` all 24 pass. Not this ticket's file; recorded as FU-721-02 (same cause as FU-721-01).
+
 - Post-integration verification result: `Passed`. Delivery edits started only after the integrated state was current: `Yes`.
-- Handoff state current with latest tracked remote base: `Yes` (re-checked right before the push; see Repository Finalization).
+- Handoff state current with latest tracked remote base: `Yes` for `c7810e742c` (re-checked right before the push; see the Finalization Record).
 
 ## Verification
 
@@ -98,4 +111,5 @@
 ## Follow-ups
 
 - **FU-721-01 (urgent: fails on the base):** the 27 provisioning cases on macOS with the default `TMPDIR`: in `follow-ups.md`, sent with this result.
+- **FU-721-02 (urgent: fails on the base; found by delivery):** 2 subtests of `scripts/tests/test_desktop_release_clean_image_step.py`, same cause; in `follow-ups.md`, sent with this result (best done in the same Task as FU-721-01).
 - autobyteus-708 Round 2 must use design **Case 39** (Case 38 is now this ticket's).

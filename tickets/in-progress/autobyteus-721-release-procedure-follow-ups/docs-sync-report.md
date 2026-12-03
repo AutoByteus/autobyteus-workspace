@@ -5,7 +5,7 @@
 - Ticket: autobyteus-721 (the beta.8 release-procedure follow-ups FU-719-01…04). Round 1 of 2: everything except the two held rule-file changes (below).
 - Trigger: the code reviewer's `Pass` after API/E2E round 1 (CRR-002), `task_size` Medium, `architectural_risk` High, route: architecture review → source review → API/E2E → test-code review → delivery.
 - Bootstrap base reference: `origin/personal` @ `251999bb7f`.
-- Integrated base reference used for docs sync: `origin/personal` @ `8e1609ec00` (the PM named it; 47 commits, 71 files, all in `autobyteus-server-ts`).
+- Integrated base reference used for docs sync: `origin/personal` @ `c7810e742c` (the PM named `8e1609ec00`: 47 commits, 71 files, all in `autobyteus-server-ts`; autobyteus-45 then merged: `RELEASE.md` loses one sentence near L570, `TESTING.md` gains a rule-12 paragraph about the devkit watcher; neither is in a hunk this ticket edits).
 - Post-integration verification reference: the delivery tree (`origin/personal` + the five round-one commits), checks in `release-deployment-report.md`, "Initial Delivery Integration Refresh".
 
 ## Why Docs Were Updated
@@ -19,7 +19,7 @@
 | --- | --- | --- | --- |
 | `DESIGN.md` | Required reading; the gate anti-pattern and rule 12 | No change | Names none of the changed files (`git grep` of `check-release-trust`, `codePins`, the two workflows: no hit) |
 | `TESTING.md` | The Docker-launcher-on-Windows row; the signing-file row; Rule 11 | Updated (row L44, delivered) | Rule 11 says only that a launcher change is proven by the Windows run: no trigger text, no change. The new "Choosing the path" signing-file row (`8fdbab7fcc`) is **held** (below) |
-| `RELEASE.md` | The release guide: the asset count, the signing paragraph, Finalization | Needs follow-up | Three changes are written (`2280db8890`) and **held for the founder's yes** (SR-002; the PM's ruling, 2026-12-03). Until they merge, the guide says "23" assets (wrong already today: 27) and describes "hash pins in the checker" (still true: the checker holds reviewed versions), and has no hand-start line (TESTING.md's row names the command) |
+| `RELEASE.md` (as of `c7810e742c`) | The release guide: the asset count, the signing paragraph, Finalization | Needs follow-up | Three changes are written (`2280db8890`) and **held for the founder's yes** (SR-002; the PM's ruling, 2026-12-03). Until they merge, the guide says "23" assets (wrong already today: 27) and describes "hash pins in the checker" (still true: the checker holds reviewed versions), and has no hand-start line (TESTING.md's row names the command) |
 | `docs/design-cases.md` | Case 38, written by the Solution Designer | No change by delivery | Delivered as written. **Number conflict:** the held autobyteus-708 Round 2 also uses "Case 38" (its delivery branch `79395ea203`, line 523). 721 merges first, so 708 takes 39 when it merges |
 | `autobyteus-server-ts/docs/modules/private_network.md` L101 | Names `private-network-windows.yml` | No change | It says the workflow runs the listener test on Windows; still true, no trigger named |
 | `autobyteus-web/docs/electron_packaging.md`, `github-actions-tag-build.md` | Desktop release docs | No change | Do not mention the signing gate or the two workflows |

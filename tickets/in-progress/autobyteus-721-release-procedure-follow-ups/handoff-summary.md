@@ -33,6 +33,7 @@ The held commits exist on the ticket branch `codex/autobyteus-721-release-proced
 ## Follow-ups
 
 - **FU-721-01 (urgent: fails on the base):** 27 cases of `desktop-trust-provision.test.mjs` fail on macOS with the default `TMPDIR` (`/var/folders/…` resolves to `/private/var`), also on the base. Sent to the Solution Designer with this result, per the PM's rule.
+- **FU-721-02 (urgent: fails on the base; found by delivery):** 2 subtests of `scripts/tests/test_desktop_release_clean_image_step.py` fail on macOS with the default `TMPDIR` (same cause); sent with this result, best done in the same Task as FU-721-01.
 - Design case number: autobyteus-708 Round 2 (held) must take **Case 39** when it merges.
 
 ## Paths
