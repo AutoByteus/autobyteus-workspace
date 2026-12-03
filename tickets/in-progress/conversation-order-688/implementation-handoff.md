@@ -1,5 +1,56 @@
 # Implementation Handoff — autobyteus-688
 
+## Merge of origin/personal bade199959 (IR-015), delivery's last base refresh
+
+`origin/personal` `bade199959` is merged as commit `41dc2ade92` (parents `dab2ea9243`, `bade199959`; merge base `c91d5ce471`).
+- Validated before it: `dab2ea9243` (code `93c0f97868`, CRR-021).
+- New on the base: autobyteus-46 and 710, which merged cleanly; delivery's plan for them on `8cf669241c` stands. And 725 Round A, test code only, which this plan reruns.
+- Evidence: IMP-30, [evidence/IMP-30-merge-personal-bade199959.log](evidence/IMP-30-merge-personal-bade199959.log).
+- No push and no release.
+
+**The conflicts and what they decided:**
+- **Four test files (725 A4)** keep Part B's input-row events and add 725's `origin: "input"` to each `TURN_STARTED`. They are `work-journal-run-updater`, `runtime-memory-event-accumulator`, `runtime-memory-system-task-notification` (two hunks) and `restart-notice`.
+  - Under C-3 an input's row is a run event right after its turn's start, and the recorder writes the user trace from it.
+  - `recordForwardedUserMessage` no longer exists, so the base's forwarded-message calls are not taken.
+  - No product behavior changes.
+- **`runtime-switch-members-probe.mjs`** did not conflict on this branch. The ticket's CRR-019 change to it is an API/E2E commit (`d1b88c1375`, cherry-picked onto the delivery and API/E2E branches), not on the ticket branch, so the merge took 725's version. I keep it, for C-6 and C-8:
+  - It waits for an agent's turn by its own run's statuses on `/ws/run-status` (running, then idle; an error end fails at once), the node's status feed that the window reads.
+  - It does so the same way for a Team member and for an Org member through its unit.
+  - It does not depend on which stream carries the member's turn frames.
+  - API/E2E's version read only the Team root stream's `AGENT_STATUS`, and its Org talk still waited for turn frames that C-6 moved off the Org stream.
+  - **For delivery's rebuild:** where API/E2E's commit meets this file again, take it as this merge has it.
+- **RSM:** all seven cases pass, including the Org cases RSM-02/03/07 (autobyteus-711, FU-006), now that 725 reads Org members through their units. This is reported as it is; FU-006 is the Solution Designer's to judge.
+- **SDV:** 725 does not reach it. Delivery's SDV-01..08 Pass on `8cf669241c` and IMP-29's stand.
+- **Docs:** `agent_execution.md` and `agent_memory.md` still named `recordForwardedUserMessage`, stale since C-3. They now say the user trace is written from the input's row event (`recordInputRow`). The message-sender fixtures README keeps it: it records how frozen fixtures were made by a released recorder.
+- **gitleaks** on the merge: one finding, in the base's `tickets/done/applications-catalog` evidence. The line is a recorded gitleaks finding whose value is ANSI codes around `REDACTED`, so it is a false positive, and the file is already on `origin/personal`.
+
+**The rerun plan (IMP-30):**
+1. **Cheap gates:**
+   - frozen install: OK;
+   - both typechecks: at their baselines (server 925 in 291, web 85 in 35);
+   - `codegen:check` and `check:contract-dist`: PASS;
+   - case-ID spec: 4/4;
+   - harness: 52/52;
+   - server build: OK;
+   - fresh-start build of `41dc2ade92`: PASS.
+2. **The tests of both:**
+   - the 14 files all pass (the e2e three: `remote-delegation-two-server` 61, `agent-package-definitions-live-refresh` 10, `run-projection-toolcalls-graphql` 6);
+   - RSM-01..07: Pass.
+3. **The ticket's own tests:**
+   - server unit, integration and work-journal tests counted from the fork: 90 + 96 files, 813 + 899 passed, with live skips;
+   - web specs: 137 files, 1345 tests.
+4. **The incoming tests that reach ticket files:** 725's pipeline, segment-lifecycle, lifecycle-status and stream-subscription tests, in the server run above.
+5. **Not triggered:** `os-file-event-probe` (its user passes) and 46's helpers; nothing under `tests/setup`.
+6. **Lists:** none involved.
+
+The rule files equal the base's.
+
+**For the next stages:**
+- **Code review:** the four test hunks, the probe file as merged, and the two doc corrections.
+- **API/E2E:** what the merge reached is above. The live suites are not reached by 725.
+
+Classification: still `Large` / `High`, so the route is code review.
+
 ## Merge of origin/personal c91d5ce471 (IR-014), delivery's fourth base refresh
 
 `origin/personal` `c91d5ce471`, the head I saw, is merged.
