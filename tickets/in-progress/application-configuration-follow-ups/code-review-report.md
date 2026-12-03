@@ -23,7 +23,7 @@ Round A (application pages isolated from the node) passed in CRR-002 and is deli
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-007; checks IMP-29…IMP-32 with the merge rerun plan)
 - Relevant Implementation Revision IDs: IR-007
 - Current Code Review Revision ID: `CRR-012`; Current Review Round: 7
-- Review Scope: `Full Re-Audit` of what this round wrote, `git diff f3dc779d18..f9d039de28` (24 files), plus the hand-resolved hunks of the merge `f3dc779d18` (`git show --cc`)
+- Review Scope: `Full Re-Audit` of what this round wrote, `git diff f3dc779d18..f9d039de28` (24 files), plus the hand-resolved hunks of the merge `f3dc779d18` (`git show --cc`) and the FU-014 addition `822638dd26`
 - Review Scope Evidence: the round reshapes DS-B1. `config` now goes devkit → engine controller → runner process → server export. It adds a frozen cross-version contract (DESIGN.md rule 9), changes the engine protocol and removes the server exports the devkit used. So every structural check is redone for the delta. The Round B code this round did not touch carries its earlier evidence (CRR-004…CRR-009): the gone rule, the transition clean-up, the data-dir parts, the bounded wait, the line editor and the setup header.
 - Trigger: Implementation Engineer, IR-007; merge `f3dc779d18` (origin/personal @ `76049d5fe1`), code `f9d039de28`, docs `4ac3fde592`
 - Prior Review Round Reviewed: CRR-009 (Pass) and CRR-011 (test review, Pass)
@@ -46,6 +46,17 @@ Round A (application pages isolated from the node) passed in CRR-002 and is deli
 
   The four meeting places are covered. IMP-29 to IMP-32 ran on `f9d039de28`'s content: devkit plain gate 99/99, `test:engine-config` 32/32, server unit and architecture 207/208 (the one failure is the base's FU-013), integration 18/18, E2E 15/15.
 - `git diff --name-only 76049d5fe1 HEAD | grep /dist/`: empty. The ticket commits no build output; the `dist/` files in the range belong to the base.
+
+### Addition in the same round: FU-014 (commit `822638dd26`, HEAD `822638dd26`)
+
+The Solution Designer took FU-014 into this ticket (`58246e1729`). Round A's web probe `tests/e2e/application-page-isolation-probe.mjs` imports `@autobyteus/application-frontend-sdk`, which `autobyteus-web` did not declare.
+
+- **The fix:** `autobyteus-web/package.json` gains `"@autobyteus/application-frontend-sdk": "workspace:*"` in devDependencies, like the other `@autobyteus` packages there. `pnpm-lock.yaml` gains its three-line link entry.
+- **Verified by IMP-33** (`evidence/IMP-33-declared-imports-fu-014.log`):
+  - `pnpm install --frozen-lockfile` exits 0;
+  - `check-declared-imports` reports "Imports are declared" for all four packages;
+  - the two web tests that read devDependencies pass 5/5.
+- **Scope:** a devDependency of a test probe, so the shipped bundle is unchanged. No finding.
 
 ### Upstream Behavior And Production-Path Basis Confirmation
 
@@ -149,7 +160,7 @@ None. Suggestions only, non-blocking: C-B16 (the shared parser for the kind) and
 
 ### Follow-ups
 
-- None added. FU-013 and FU-014 (failures that also occur on base) were recorded by the implementation and are the Solution Designer's to send.
+- None added. FU-013 (a failure that also occurs on base) is the Solution Designer's to send. FU-014 was taken into this ticket and is fixed in `822638dd26`, verified above.
 
 ### Residual Risks
 
