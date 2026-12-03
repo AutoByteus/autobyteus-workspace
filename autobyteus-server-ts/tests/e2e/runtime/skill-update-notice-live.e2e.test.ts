@@ -198,8 +198,9 @@ suite("active-run skill update notice (live E2E)", () => {
       await fs.writeFile(skillMdPath, skillMd("PLUM-7731"));
       await until(() => notices().length === 1, "the busy-run notice", 30_000);
       const busyNotice = notices()[0]!;
+      // The folder and file names are inline code (autobyteus-320 item 4, skill-update-notice-builder.ts; 725 D1).
       expect(busyNotice.payload.content).toContain("[Platform notice — skill updated]");
-      expect(busyNotice.payload.content).toContain(`Your skill package \`notice-probe\` has been updated (${path.dirname(skillMdPath)}).\n\nChanged files:\n- SKILL.md (changed)\n`);
+      expect(busyNotice.payload.content).toContain(`Your skill package \`notice-probe\` has been updated (\`${path.dirname(skillMdPath)}\`).\n\nChanged files:\n- \`SKILL.md\` (changed)\n`);
       if (APPEND_RUNTIMES.includes(runtimeKind)) expect(busyNotice.payload.turn_id).toBe(busyTurnId); // appended to the busy turn
       // Next-turn runtimes with turn ids (ACP/Grok): the notice is its own turn right after the busy one.
       if (runtimeKind === "grok_build") {
@@ -339,7 +340,7 @@ suite("active-run skill update notice (live E2E)", () => {
       await until(() => count("TURN_COMPLETED") > continueCompleted && idle() && notices().length >= 1, "the continued turn");
       await new Promise((r) => setTimeout(r, 1000));
       expect(notices()).toHaveLength(1);
-      expect(notices()[0]!.payload.content).toContain(`Your skill package \`notice-probe\` has been updated (${path.dirname(skillMdPath)}).\n\nChanged files:\n- SKILL.md (changed)\n`);
+      expect(notices()[0]!.payload.content).toContain(`Your skill package \`notice-probe\` has been updated (\`${path.dirname(skillMdPath)}\`).\n\nChanged files:\n- \`SKILL.md\` (changed)\n`);
       expect(textSince(resumed)).toContain("BIRCH-8642");
 
       // 4. Stopped and deleted from history: its memory folder is removed and does not come back,
