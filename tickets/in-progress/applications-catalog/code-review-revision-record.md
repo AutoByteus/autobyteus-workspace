@@ -10,6 +10,7 @@ The latest `code-review-report.md` is authoritative for its current result.
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2, Targeted Delta (IR-003, code `6114ffe9ae` + spec `94ca435779`; SR-006) | Fail | Blocked (OA-001 only) | CR-001, CR-002, CR-003 resolved; OA-001 open |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3, Targeted Delta (IR-004, code `1c296cbb7b`, `0d5a69ced4`; head `2dc8260453`) | Blocked | Pass | OA-001 closed |
 | CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review, round 4 (API-REV-001, F-1 BRW-01a, `e00f3e9d9e`) | Pass | Fail | CR-004 (Local Fix, implementation) |
+| CRR-005 | `code-review-report.md` | Implementation Review, round 5, Targeted Delta (IR-005, code `3cd635773a`) | Fail | Fail | CR-004 resolved; CR-005 (Low, Local Fix) |
 
 ## Revision Entries
 
@@ -121,3 +122,30 @@ None.
 - Material score or classification changes: Runtime Correctness read below the bar until CR-004 is fixed (review gap acknowledged)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: DSK-02 and the post-OA-002 listing check, as API/E2E planned.
+
+### CRR-005 — Open works; the generated GraphQL types were not regenerated
+
+- Canonical review report updated: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/code-review-report.md`
+- Review entry point and round: Implementation Review, round 5
+- Review scope: `Targeted Delta Review` (14 web files, all inside CR-004)
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` (IR-005); CR-004
+- Relevant solution revision IDs: SR-004, SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` (CRR-004)
+- Current authoritative result: `Fail`
+- What changed in the review result and why: Open is on every installed card, waits while the card works or the catalog lacks the application, and goes to `/applications/<id>`. The lookup is unambiguous because a listing or file package holds exactly one application. Specs pass (45/45) and the real-node probe IMP-43 shows Open. My round-4 premise that catalog entries already carried `packageId` was wrong; moving it from the detail fragment to the catalog fragment is the right fix. That fragment change left the committed `generated/graphql.ts` stale, and the architecture test `web-generated-graphql-current.test.ts` fails (CR-005).
+- Supported product scenario / material-premise basis changes: SCN-001 confirmed through Open; round-4 premise corrected.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-004 | Open (Medium, Local Fix) | Resolved | IR-005, `3cd635773a` | card source; specs 45/45 (`evidence/CRR-005-review/touched-web-specs.log`); IMP-43 BRW-01a Pass with `["Open","Remove"]` and the click step; LST-08 viewed |
+
+- New or remaining finding IDs: CR-005 (Low, Local Fix)
+- Material score or classification changes: API/E2E Readiness below the bar until CR-005 is fixed
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: MUT-20 (list query without `packageId`) is caught only on a real node; API/E2E's click step covers it. Open stays disabled without explanation while the catalog lacks the application (recorded by implementation).

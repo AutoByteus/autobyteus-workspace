@@ -1,10 +1,10 @@
 # Code Review Report
 
-Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-catalog`, worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, base `5dd41fbd33`. Round 4 is an API/E2E failure-origin review of F-1 (BRW-01a) at `e00f3e9d9e` (source identical to `2dc8260453`); see "Round 4 — API/E2E Failure-Origin Review" below. Round 3 reviewed the OA-001 delta: code `1c296cbb7b`, `0d5a69ced4`, ticket-folder script `3b6e586f66`, at head `2dc8260453`. Round 2 reviewed code `6114ffe9ae` + spec-only `94ca435779`. Round 1 reviewed `d475aff472`; its full report is this file at commit `d69d64b549`. The sections below that round 2 did not reach keep round 1's evidence.
+Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-catalog`, worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, base `5dd41fbd33`. Round 5 is a targeted review of the CR-004 fix (IR-005, code `3cd635773a`); see "Round 5" below. Round 4 was an API/E2E failure-origin review of F-1 (BRW-01a) at `e00f3e9d9e` (source identical to `2dc8260453`); see "Round 4 — API/E2E Failure-Origin Review" below. Round 3 reviewed the OA-001 delta: code `1c296cbb7b`, `0d5a69ced4`, ticket-folder script `3b6e586f66`, at head `2dc8260453`. Round 2 reviewed code `6114ffe9ae` + spec-only `94ca435779`. Round 1 reviewed `d475aff472`; its full report is this file at commit `d69d64b549`. The sections below that round 2 did not reach keep round 1's evidence.
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review` (round 4); rounds 1–3 `Implementation Review`
+- Review Entry Point: `Implementation Review` (round 5); round 4 `API/E2E Failure-Origin Review`; rounds 1–3 `Implementation Review`
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-004)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (cited rows only, through the design spec)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
@@ -18,19 +18,30 @@ Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-ca
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-004`
-- Current Review Round: `4`
-- Review Scope: `N/A` (failure-origin round); round 3 was `Targeted Delta Review`
-- Review Scope Evidence (round >1): round 3: `git diff d55e159137..2dc8260453` outside the ticket folder touches `application-listing-source.ts` (the key constant and its comment), one new case in `application-listing-entry.test.ts`, and `.gitleaks.toml` (two allowlists). The ticket folder adds the founder setup script and its stub probe (not shipped). Round 2: `git diff d475aff472..94ca435779` outside `tickets/` touches 10 files, all inside CR-001 (web file client, `ownerRefusal.ts`, `applicationPackagesStore.ts`, their specs, one `ApplicationsManager` spec case) and CR-002 (`application-packages-composition.ts`, one name in `build-studio-server.ts`, the composition test); no spine, shared interface or data shape changed. CR-003 was decided by SR-006 (`f13ce93855`, requirements wording only).
-- Trigger: API/E2E round 1 Fail (API-REV-001), finding F-1, from `/api_e2e_engineer`
-- Prior Review Round Reviewed: round 3 (CRR-003, `8c81c0bd0e`)
-- Latest Authoritative Round: 4
+- Current Code Review Revision ID: `CRR-005`
+- Current Review Round: `5`
+- Review Scope: `Targeted Delta Review` (round 4 was failure-origin, round 3 targeted delta)
+- Review Scope Evidence (round >1): round 5: `git diff 3031bfddf8..3cd635773a` touches 14 web files, all inside CR-004: the card, the manager's catalog read, `applicationStore` (`packageId` on catalog entries, `applicationIdOfPackage`), the two GraphQL fragments, two one-line reads in `ApplicationShell`/`ApplicationSurface`, en/zh-CN strings and specs. No server change. Docs and evidence in `150a6dfd44`, `a1310599c1`, `22bf6bf38b`. round 3: `git diff d55e159137..2dc8260453` outside the ticket folder touches `application-listing-source.ts` (the key constant and its comment), one new case in `application-listing-entry.test.ts`, and `.gitleaks.toml` (two allowlists). The ticket folder adds the founder setup script and its stub probe (not shipped). Round 2: `git diff d475aff472..94ca435779` outside `tickets/` touches 10 files, all inside CR-001 (web file client, `ownerRefusal.ts`, `applicationPackagesStore.ts`, their specs, one `ApplicationsManager` spec case) and CR-002 (`application-packages-composition.ts`, one name in `build-studio-server.ts`, the composition test); no spine, shared interface or data shape changed. CR-003 was decided by SR-006 (`f13ce93855`, requirements wording only).
+- Trigger: IR-005 handoff from `/implementation_engineer` (CR-004 fixed); round 4's trigger was API/E2E round 1 Fail (API-REV-001), finding F-1, from `/api_e2e_engineer`
+- Prior Review Round Reviewed: round 4 (CRR-004, `3031bfddf8`)
+- Latest Authoritative Round: 5
 - Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md` (BRW-01 row)
 - Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md` (F-1)
 - API/E2E Revision Record Reviewed: API-REV-001
 - Failing Scenario IDs: BRW-01a (REQ-001, SCN-001)
 - Exact Failing Commands / Execution Mode: `pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=<dir>` (the probe's own built node, Nuxt dev server, Chromium)
 - Failure Evidence Paths: `evidence/API-BRW-01-04-browser-probe/result.json` (`"BRW-01a: the installed card offers Open; its buttons are: [\"Remove\"]"`), `LST-03-installed.png`; the same state in the implementation's `evidence/IMP-11-sr005-browser-probe/LST-03-installed.png`
+
+## Round 5 — Targeted Review Of The CR-004 Fix (IR-005)
+
+- **CR-004 resolved in behavior.** Every installed card (listed or record-only, any listing status) has Open (`ApplicationListingCard.vue`). Open is disabled while the card works (`pending` or `item.busy`) or while the catalog does not hold the package, and goes to `/applications/<encoded id>`. A `LISTING` or `FILE` package root holds exactly one application (design l.170, the installer's "exactly one application folder"), so finding the application by `packageId` is unambiguous. Install, Update and Remove refresh the catalog (`refreshDependentCatalogs`), and the section reads it when it opens. The en/zh-CN strings, docs and the handoff's rendered-result sentence are corrected. The six touched specs pass (45/45, `evidence/CRR-005-review/touched-web-specs.log`). The real-node probe IMP-43 shows Open on the installed card, beside Update, and on the unreachable-listing card (I viewed LST-08); its click step reaches the setup page.
+- **My round-4 premise was wrong.** I wrote that `applicationStore` already held `packageId` for catalog entries; it held it only in the detail record. The engineer moved `packageId` from the detail fragment to the catalog fragment (the server's `Application.packageId` already existed), so it still has one place, and the two readers were renamed. This is the smallest correct fix, and the server contract is unchanged.
+- **New finding CR-005.** The fix changed both GraphQL fragments but did not regenerate the committed `autobyteus-web/generated/graphql.ts`. The repository's architecture test `autobyteus-server-ts/tests/architecture/web-generated-graphql-current.test.ts` (the routine runner of `codegen:check`) now fails: "autobyteus-web/generated/graphql.ts is out of date with the server schema". Generating from the current schema into a temporary file differs from the committed file only by `packageId` moving between the two fragments and their queries (`evidence/CRR-005-review/generated-graphql-diff.txt`), so this change introduced the failure. Neither IMP-40 (typecheck) nor IMP-41 (web suite) runs it.
+
+### CR-005 — `generated/graphql.ts` not regenerated after the fragment change (Low, Local Fix, implementation)
+
+- Evidence: `evidence/CRR-005-review/arch-web-generated-graphql-current.log` (exit 1, "out of date"); `generated-graphql-diff.txt` (only lines 5862–5878 and 7087–7101, all `packageId`).
+- Required action: `pnpm -C autobyteus-web codegen:local`, then commit `autobyteus-web/generated/graphql.ts`. Rerun `web-generated-graphql-current.test.ts` (and the web typecheck, since the generated types change) as evidence. Local check for this class of problem: when a change edits a `.ts` GraphQL document under `autobyteus-web/graphql/`, run `codegen:check`. TESTING.md already names `codegen:check`; the handoff's check list should have included it.
 
 ## Round 4 — API/E2E Failure-Origin Review (F-1)
 
@@ -245,11 +256,11 @@ Round 1's findings in full: this file at commit `d69d64b549`.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (API/E2E failure-origin review, round 4)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` (SCN-001 confirmed)
-- Material-Premise Gate: `Pass`
-- Score Summary: scorecard not repeated for a failure-origin round. Round 3's Runtime Correctness (9.6) did not account for CR-004 and is read as below the bar until CR-004 is fixed.
-- Failure Origin: implementation defect (CR-004) with an earlier source-review gap (CRR-001)
+- Review Decision: `Fail` (Implementation Review, round 5, targeted delta)
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass` (SCN-001 through Open, by spec and real-node probe IMP-43)
+- Material-Premise Gate: `Pass` (my round-4 premise on `packageId` corrected above)
+- Score Summary: CR-004 resolved in behavior. CR-005 (Low) keeps API/E2E Readiness below the bar while a repository test is red. Other categories stand as in round 3.
+- Failure Origin: implementation (CR-005, introduced by the CR-004 fix)
 - Recommended Recipient: `/implementation_engineer`
-- Notes: after the fix: a targeted source review of CR-004, then API/E2E reruns BRW-01a (and DSK-02). Round 3's Pass covers everything else.
+- Notes: after CR-005, a short check by me (rerun the architecture test, read the regenerated diff), then API/E2E reruns BRW-01a with the click step and DSK-02.
