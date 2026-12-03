@@ -1,0 +1,24 @@
+# Delivery checks DEL-23: cheap gates after the second base refresh of DR-003 (autobyteus-45)
+# Commit: merge of origin/personal 59294f2dde into the ticket branch (records commit 4c670f43a8 + merge); Date: 2026-12-03
+# ----
+=== pnpm application-sdk:verify --tag application-sdk-v0.1.0
+Application SDK versions are consistent.
+exit 0
+=== node --test scripts/application-sdk/application-sdk-release.test.mjs
+# pass 13
+# fail 0
+exit 0
+=== python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py
+Ran 7 tests in 0.347s
+OK
+exit 0
+=== python3 scripts/check_licensing.py
+Licensing is consistent.
+exit 0
+=== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+exit 0
+=== scripts/check_secrets.sh
+secret gate: scanning 2 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0
