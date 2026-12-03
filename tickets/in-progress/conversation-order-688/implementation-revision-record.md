@@ -10,6 +10,7 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-002 | Solution Designer, [handoff-part-b.md](handoff-part-b.md), Part B Step 1 | N/A (decisions DEC-011, DEC-012, DEC-013 from Step 1's gates) | `Part B step` | SR-012…SR-016, ARCH-REV-003 | Step 1: history frames, the input row step, the recorder from the row, DEC-011/012/013, the writer gate and the order gate |
 | IR-003 | Solution Designer, Part B Step 2 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 2: the frames snapshot, the pure fold and applyLiveAgentFrame, every run opens from its stream; F-4 fixed |
 | IR-004 | Solution Designer, Part B Step 3 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 3 (3a, 3b, 3c): members on their own streams; root streams number only what their views show; C-8 `lastActivityAt` |
+| IR-014 | Delivery Engineer, merge brief 4 (`/tmp/del688b/merge-brief-4.md`), Local Fix | N/A (merge of origin/personal `c91d5ce471`) | `Local Fix` | CRR-019, DEC-022 | Merged (`2ee980e082`); 695 carried into C-3's row step (no row for a provider turn; a joined input's row at its forward); live suites on 706's model; fixtures give `origin`; contract dist rebuilt (`93c0f97868`); the plan and the fresh-start build pass (IMP-29) |
 | IR-013 | Delivery Engineer, merge brief 2 (`/tmp/del688b/merge-brief-2.md`), Local Fix | N/A (merge of origin/personal `f50a80e57e`) | `Local Fix` | CRR-016, DEC-019 | Merged (`649ed9c482`); three test-only conflicts resolved (701's gate, the base's upgrade-gate setting, LRL-001 with `ownTeam` and the C-6 expectation); the four-group plan and the fresh-start build pass (IMP-28) |
 | IR-012 | Code Reviewer, code-review-report.md CRR-014 (failure-origin review of API-REV-007) | F-API-10 | `Local Fix` | CRR-014, API-REV-007 | A root view numbers only the events it sends a frame for: a stopped Org's restore keeps a contiguous sequence; a Team's membership change too |
 | IR-011 | Code Reviewer, code-review-report.md CRR-011 (complete review after the merge) | CR-688-05, CR-688-06, CR-688-07, CR-688-08, CR-688-09 | `Local Fix` | CRR-011, DEC-009 | The pending tray after the rows (a queued message never splits a running turn; A-1 H-queued); test-only exports, dead mocks and stale docs removed; browser focus follows the shown agent only |
@@ -21,6 +22,21 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-005 | Solution Designer, Part B Step 4; DEC-014 and DEC-015 answers | N/A (two design gaps raised and decided: DEC-014, DEC-015) | `Part B step` | SR-017, SR-018, ARCH-REV-003 | Step 4 (4a server, 4b web): the whole-turn window, `agentRunHistoryPage` the one stored read, earlier pages in the one conversation; F-3 fixed; A-1 full equality. Part B complete |
 
 ## Revision Entries
+
+### IR-014 — Merge of origin/personal c91d5ce471
+
+- Triggering role and round: the Delivery Engineer's fourth base refresh, the last (DEC-022 lifted the hold; merge base `f50a80e57e`; Part B at `7348dc081d`).
+- Finding IDs: N/A. A merge with three conflicts, one in production code.
+- Classification: `Local Fix`. Prior result: IR-013 (`649ed9c482`), with the reviews through CRR-019. Current: `2ee980e082`, `93c0f97868`, plus the documents commit.
+- Behavior affected: C-3's input rows under autobyteus-695.
+  - A provider-started turn gets no input row.
+  - An input joined to the runtime's own open turn shows its row at its forward, as an appended input does.
+- Implementation delta and files: the handoff's "Merge of origin/personal c91d5ce471 (IR-014)".
+- Local validation: IMP-29.
+- Remaining limitations:
+  - The live suites are API/E2E's: the two AGY files and `claude-self-turn-input`.
+  - Runner-only release steps were not tested.
+  - The base has moved to `4a8c53c0f4` since.
 
 ### IR-013 — Merge of origin/personal f50a80e57e
 

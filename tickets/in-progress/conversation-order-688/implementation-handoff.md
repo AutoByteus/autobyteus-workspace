@@ -1,5 +1,88 @@
 # Implementation Handoff — autobyteus-688
 
+## Merge of origin/personal c91d5ce471 (IR-014), delivery's fourth base refresh
+
+`origin/personal` `c91d5ce471`, the head I saw, is merged.
+- **Commits:** the merge is `2ee980e082` (parents `7348dc081d`, `c91d5ce471`; merge base `f50a80e57e`). `93c0f97868` follows with the contract `dist/`.
+- **Validated before it:** `7348dc081d` (code `e8e815dce2`, CRR-019).
+- **The base brings:** 695, 718, 706, 696, 704, 705, 703, 707, 702, 721 round 1, and the Linux node's autobyteus-19.
+- `origin/personal` has since moved to `4a8c53c0f4`, which is delivery's to take.
+- Evidence: IMP-29, [evidence/IMP-29-merge-personal-c91d5ce471.log](evidence/IMP-29-merge-personal-c91d5ce471.log).
+- No push and no release.
+
+**The product behavior conflict 1 decided: autobyteus-695's rule carried into C-3's row step.**
+- **Textual:** the admission state keeps both: Part B's `inputStartingTurn`, then 695's `observeTurnStarted(turnId, origin)` with its provider guard.
+- **The rule:** a turn the runtime started on its own (`origin: "provider"`) is no message's turn.
+  - It gets **no input row**.
+  - The message waiting for its dispatch gets its row from the turn the message starts, right after that turn's start.
+  - Without this, the row step gave the pending input's row to the provider's turn, because 695 no longer records a provider start on the claim: 695's bug in Part B's new place.
+- **A message the runtime joins to its own open turn** (695's case: Claude takes the message into the turn it started) shows its row **at its forward, in that turn**. That follows the turn's earlier output, exactly as an input appended to the running turn always has.
+  - Gating on origin alone would have lost that message's row: its turn's start had passed as a provider start, and no other start comes.
+- **Where:**
+  - `AgentRunInputRowSource.rowForTurnStart(turnId, origin)`: the row step passes each turn start's origin (`resolveAgentRunTurnStartOrigin`, which throws on a missing one, as everywhere since 695).
+  - `AgentRunInputRowLedger` remembers the run's latest turn starts; `forwardedRow(claim, turnId)` replaces `appendedRow`. It publishes at the forward when the input's turn has already started (appended, or joined).
+  - `AgentRun` calls it at the forward. `agent-run.ts` stays at 498 effective lines.
+- **Design:** I judge this carries 695 within C-3 as written. C-3 places an input's row after the start of the turn that input starts, or at its forward for an input entering a running turn; a provider turn is started by no input. So I send no Design Impact. The code review checks it with the row step.
+- **Tests:** two cases in the order gate (`agent-run-input-row-order.test.ts`), next to 695's own:
+  - a provider turn during the message's dispatch gets no row, and the message's own turn shows it right after its start;
+  - a message joined to the runtime's own turn shows its row at its forward, in that turn, after its earlier output.
+  - Both fail with the four row-step files at the ticket's versions.
+- **Live check:** `claude-self-turn-input.e2e` (live Claude, `RUN_CLAUDE_E2E`) exercises exactly this with a real Claude. It is for API/E2E.
+
+**Conflicts 2 and 3 (live AGY suites):**
+- `agy-background-task-live`:
+  - 706's shared model source, header and batch form;
+  - the ticket's stored-runtime and model assertions kept, now compared against `AGY_LIVE_MODEL`;
+  - the merge had imported `agentStreamFramesOf` twice, so one is dropped.
+- `agy-native-image-app-chat`: Part B's `historyViewOfFrames` import and 706's model header; it uses the helper throughout.
+
+**Collisions fixed:**
+- 695 makes the run's lifecycle refuse a `TURN_STARTED` without `origin`. The ticket's run-event fixtures that model a message's turn now give `origin: "input"`. These are ten own tests, the `accepted-attachment-message` fixture, and the writer gate's hand-built Claude session events (`origin`, as the session's turn tracker sends it).
+- History `TURN_STARTED`s without origin reach only the mapper (`historyFrames`). Confirmed.
+- **The contract `dist/`:** `check:contract-dist` failed on the merge. Part B step 4b changed `tool-summary-argument-keys`' source comment without its tracked `dist/`, a gap of the ticket's own that predates the merge. The `dist/` is rebuilt (comment only) in `93c0f97868`, and the check now passes.
+
+**The rerun plan, run once (IMP-29):**
+1. **Cheap gates:**
+   - frozen install: OK
+   - both typechecks: PASS (server 925 in 291, web 85 in 35, each at its baseline)
+   - `codegen:check`: current
+   - `check:contract-dist`: PASS after the `dist/` commit
+   - server build and `build:mobile-web`: OK
+   - case-ID spec: 4/4
+   - harness: 52/52
+   - fresh-start build of `93c0f97868`: PASS (clone, frozen install, `build:electron:mac -- --arm64`, both verify steps, server typecheck in the clone). Runner-only steps were not tested.
+2. **The tests of both:**
+   - the two live suites compile;
+   - `delegated-launch-defaults-probe`: 32 Pass, 0 Fail (all cases);
+   - `stopped-delegator-views-probe`: SDV-01..08 Pass. SDV-08 is 704's Org lookups.
+   - Phone, all Pass:
+     - MSP-688-1/2, MSP-21..23, MSP-85..88, MSP-684-1, MSP-685-1;
+     - MSP-56..58 and MSP-704-1 (the stopped-delegator file);
+     - MSP-124, MSP-685-2, MSP-685-3 (in their group);
+     - MSP-13 then MSP-32.
+3. **Own tests on incoming files, and 4. incoming tests on ticket files:**
+   - Server unit and integration (100 files):
+     - The first run failed in the ten fixtures above. After the fix, those ten pass 141/141. The other 90 files passed in the first run.
+     - The ticket's own `tests/agent-work-journal` tests (38) also pass, after one more such fixture.
+   - The ticket's web specs: 97 files, 1041 tests.
+   - Server e2e of both lists, with the scripted AGY CLI and the no-credential gates: 12 passed, plus `restart-reminder-built-server`'s scripted part (8). The live ones were skipped.
+   - 718's CLI change adds only a `gone:<id>` case, which no ticket suite or probe writes.
+5. **Not triggered:**
+   - the test database path is the same `db/test.db`;
+   - the context-file fixture keeps `APP_ENV=test` (707, which resolves FU-005: that suite passes 4/4);
+   - the other helpers serve live suites only.
+6. **Lists:** the phone case IDs (the spec); the migration order is unchanged on both sides.
+
+The rule files equal the base's (`git diff c91d5ce471 2ee980e082 -- DESIGN.md TESTING.md RELEASE.md AGENTS.md` is empty).
+
+**For the next stages:**
+- **Code review:** the three hunks, the row step (rule, ledger, forward), the fixture origins and the `dist/` commit.
+- **API/E2E, live:** `agy-background-task-live` and `agy-native-image-app-chat` with the host `agy` login, and `claude-self-turn-input` (the decided behavior with a real Claude). What the merge reached is above; everything else stands.
+
+**For the Solution Designer:** FU-005 (urgent, context-file-startup-recovery) is resolved by the base's 707. FU-004 is probably closed by 701, as delivery said.
+
+Classification: still `Large` / `High`, so the route is code review.
+
 ## Merge of origin/personal f50a80e57e (IR-013), delivery's second base refresh
 
 The base `origin/personal` `f50a80e57e` is merged into `codex/conversation-order-688`: commit `649ed9c482` (parents `96eb0b381f`, `f50a80e57e`; merge base `9a77fba5bc`). The base brings 46 commits: 701, 45 and 697.
