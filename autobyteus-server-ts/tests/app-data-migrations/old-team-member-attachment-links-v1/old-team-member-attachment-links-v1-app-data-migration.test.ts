@@ -154,25 +154,50 @@ describe("20261203_old_team_member_attachment_links_v1", () => {
     expect(fs.existsSync(backups())).toBe(false);
   });
 
-  it("K5: a run of its own converts its own Org-route links (an Org member's delegated run); another run's and a Team member's are not read", async () => {
+  it("K5: a delegated run converts its own Org-route links; an Org agent unit, another run's link and a Team member's are not touched (SR-007)", async () => {
     const orgLink = (org: string, run: string, file = FILE) => `/rest/agent-org-runs/${org}/agent-runs/${run}/context-files/${file}`;
+    const own = (run: string) => { put(`agents/${run}/context_files/${FILE}`, "png"); put(`agents/${run}/context_files/${NOTES}`, "notes"); };
+    // S-5: an Org member's delegated run (`delegatedFrom`, no `containedIn`).
     const K5 = "agents/delegated/raw_traces_active.jsonl";
-    put(`agents/delegated/context_files/${FILE}`, "png");
-    put(`agents/delegated/context_files/${NOTES}`, "notes");
-    put(K5, trace([orgLink("studio_org", "delegated"), orgLink("studio_org", "director_run"), orgLink("studio_org", "delegated", ELSEWHERE)], orgLink("other_org", "delegated", NOTES)));
+    own("delegated");
+    put("agents/delegated/run_metadata.json", JSON.stringify({ runId: "delegated", delegatedFrom: { kind: "agent_org", runId: "studio_org", delegatorAgentRunId: "unit_run" } }));
+    put(K5, trace([orgLink("studio_org", "delegated"), orgLink("studio_org", "unit_run"), orgLink("studio_org", "delegated", ELSEWHERE)], orgLink("other_org", "delegated", NOTES)));
+    // The member's own Org agent unit (`containedIn`): its Org-route link is the form today's app writes and serves.
+    const unit = "agents/unit_run/raw_traces_active.jsonl";
+    own("unit_run");
+    put("agents/unit_run/run_metadata.json", JSON.stringify({ runId: "unit_run", address: "/analyst", containedIn: { orgRunId: "studio_org", address: "/analyst" } }));
+    put(unit, trace([orgLink("studio_org", "unit_run")], orgLink("studio_org", "unit_run", NOTES)));
+    // Runs whose metadata cannot tell: none, and not JSON.
+    const noMetadata = "agents/no_metadata/raw_traces_active.jsonl";
+    own("no_metadata");
+    put(noMetadata, trace([orgLink("studio_org", "no_metadata")], orgLink("studio_org", "no_metadata", NOTES)));
+    const brokenMetadata = "agents/broken_metadata/raw_traces_active.jsonl";
+    own("broken_metadata");
+    put("agents/broken_metadata/run_metadata.json", "{ not json");
+    put(brokenMetadata, trace([orgLink("studio_org", "broken_metadata")], orgLink("studio_org", "broken_metadata", NOTES)));
     // A Team unit's member keeps its Team's folder; its Org-route link is served today and never read.
     const member = "agent_teams/unit_team/lead_run/raw_traces_active.jsonl";
     put(member, trace([orgLink("studio_org", "lead_run")], orgLink("studio_org", "lead_run", NOTES)));
-    const memberBefore = read(member);
+    const untouched = Object.fromEntries([unit, noMetadata, brokenMetadata, member].map((relative) => [relative, read(relative)]));
 
     const result = await migration().execute();
     expect(result.status).toBe("SUCCEEDED_WITH_WARNINGS");
-    expect(userRow(K5).media.images).toEqual([runLink("delegated"), orgLink("studio_org", "director_run"), orgLink("studio_org", "delegated", ELSEWHERE)]);
+    expect(userRow(K5).media.images).toEqual([runLink("delegated"), orgLink("studio_org", "unit_run"), orgLink("studio_org", "delegated", ELSEWHERE)]);
     expect(userRow(K5).file_attachments[0]!.uri).toBe(runLink("delegated", NOTES));
-    expect(read(member)).toBe(memberBefore);
-    expect(result.summary.details.filter((detail) => detail.itemId.startsWith("agents/delegated/")).map((detail) => `${detail.status} ${detail.itemId} | ${detail.message}`)).toEqual([
+    for (const [relative, text] of Object.entries(untouched)) expect(read(relative)).toBe(text);
+    const named = (prefix: string) => result.summary.details.filter((detail) => detail.itemId.startsWith(prefix)).map((detail) => `${detail.status} ${detail.itemId} | ${detail.message}`);
+    expect(named("agents/delegated/")).toEqual([
       expect.stringMatching(/^SKIPPED agents\/delegated\/raw_traces_active\.jsonl line 1\.media\.images\[2\] \| left as it is: its file is not in this run's own context_files/),
       "MIGRATED agents/delegated/raw_traces_active.jsonl | 2 link(s) converted to the form served today",
+    ]);
+    expect(named("agents/unit_run/")).toEqual([]);
+    expect(named("agents/no_metadata/")).toEqual([
+      "SKIPPED agents/no_metadata/raw_traces_active.jsonl line 1.media.images[0] | left as it is: its run has no run_metadata.json to tell whether it is a delegated run",
+      "SKIPPED agents/no_metadata/raw_traces_active.jsonl line 1.file_attachments[0].uri | left as it is: its run has no run_metadata.json to tell whether it is a delegated run",
+    ]);
+    expect(named("agents/broken_metadata/")).toEqual([
+      "SKIPPED agents/broken_metadata/raw_traces_active.jsonl line 1.media.images[0] | left as it is: its run's run_metadata.json is not valid JSON",
+      "SKIPPED agents/broken_metadata/raw_traces_active.jsonl line 1.file_attachments[0].uri | left as it is: its run's run_metadata.json is not valid JSON",
     ]);
   });
 

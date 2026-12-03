@@ -14,7 +14,9 @@
  * Team-route form K4 converts, but only into the traces of a Team tree's members, in the Team's folder (and no migration
  * writes K5's Org-route form: only the v1.5.12 web did); a run gets to
  * `memory/agents/` only through `20261017`, `20261111` or `20261122`, its prerequisites, so no Team-route link reaches a
- * run of its own after this one ran. So none is a writer and no follow-up is needed.
+ * run of its own after this one ran. The `run_metadata.json` fields K5 reads are written by two of those prerequisites:
+ * `delegatedFrom` by `20261111` (and by `20261122` for an Org's delegations), `containedIn` by `20261122`. So none is a
+ * writer and no follow-up is needed.
  */
 export type OldMemberLinkPredecessorClass = "prerequisite" | "reader" | "relocator" | "none";
 

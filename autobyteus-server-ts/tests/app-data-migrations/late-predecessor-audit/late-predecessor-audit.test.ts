@@ -474,14 +474,18 @@ describe("late-predecessor audit (autobyteus-708 R2-c, AR-004)", () => {
       const hub = async (memory: string) => { const { address: _address, memoryDir: _dir, ...rest } = JSON.parse(await read(memory, "agents/hub/run_metadata.json")); return rest; };
       expect(await hub(late.world.memory)).toEqual(await hub(inOrder.world.memory));
       expect(JSON.parse(await read(late.world.memory, "agents/hub/run_metadata.json")).address).toBeUndefined();
-      // K5, either way: the Org members' delegated runs, runs of their own now, hold their own-run links. The Org's units
-      // keep their served Org-route links (here `20261122` leaves this Org in place: the message-log conversion it waits
-      // for is recorded as done, not run; the E2E case moves the units and proves both).
+      // K5, either way, by the run's own metadata (SR-007): a delegated run (`delegatedFrom`, no `containedIn`) holds its
+      // own-run link; any other run keeps its Org-route link. Here `20261111` and `20261122` leave this Org in place (the
+      // message-log conversion they wait for is recorded as done, not run), so its runs keep their earlier metadata; the
+      // E2E case runs the whole path and proves both kinds.
       for (const memory of [inOrder.world.memory, late.world.memory]) {
         for (const run of ["c5-analyst", "c6-helper"]) {
+          const metadata = JSON.parse(await read(memory, `agents/${run}/run_metadata.json`)) as Record<string, unknown>;
           const trace = await read(memory, `agents/${run}/raw_traces_active.jsonl`);
-          expect(trace).toContain(`"/rest/runs/${run}/context-files/${ORG_LINK_FILE}"`);
-          expect(trace).not.toContain("/rest/agent-org-runs/");
+          if (metadata["delegatedFrom"] && !metadata["containedIn"]) {
+            expect(trace).toContain(`"/rest/runs/${run}/context-files/${ORG_LINK_FILE}"`);
+            expect(trace).not.toContain("/rest/agent-org-runs/");
+          } else expect(trace).toContain(orgRouteLink(run));
         }
         for (const run of ["director-o", "eng-lead-o"]) expect(await read(memory, `${ORG_LINK_RUNS[run]}/raw_traces_active.jsonl`)).toContain(orgRouteLink(run));
       }

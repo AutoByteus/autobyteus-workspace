@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { assertStoredFilename, buildFinalContextFileLocator } from "../../frozen/server/context-files/domain/context-file-owner-types.js";
 import type { OldLinkOwnerFolder } from "./old-member-link-folders.js";
+import type { OwnRunKind } from "./old-member-link-run-kind.js";
 import type { TeamTreeMembers } from "./old-member-link-team-tree.js";
 
 /**
@@ -21,9 +22,11 @@ import type { TeamTreeMembers } from "./old-member-link-team-tree.js";
  *   folder before `20261017_task_agent_own_run_v1` moved it out (today's server serves that route only for a run of the
  *   Team's tree). The proof is K2's: the file must be in `{run}/context_files/` → `/rest/runs/{run}/context-files/{file}`.
  *   `{X}` proves nothing; a Team-route link naming another run is that run's and is not read.
- * - K5 (DEL-O05): the same for the Org route `/rest/agent-org-runs/{X}/agent-runs/{run}/context-files/{file}`, which the
- *   v1.5.12 web stored for an Org agent the user messaged. An Org member's delegated run moved to a run of its own is
- *   not served there today; an Org agent unit is (and its own-run link too), so converting it is harmless. A Team unit's
+ * - K5 (DEL-O05, SR-007): an Org member's delegated run, a run of its own whose `run_metadata.json` has `delegatedFrom`
+ *   and no `containedIn`, holding its own Org-route link `/rest/agent-org-runs/{X}/agent-runs/{run}/context-files/{file}`
+ *   (the v1.5.12 web stored it for an Org agent the user messaged; today's Org route does not serve a delegated run).
+ *   K2's proof → `/rest/runs/{run}/context-files/{file}`. Never an Org agent unit (`containedIn`): that form is the one
+ *   today's app writes and serves for it. A run whose metadata is missing or unreadable is left, and named. A Team unit's
  *   member stays in its Team's folder, where its Org-route link is served: a Team member's trace is never read for this.
  * Both targets are `20261119_delegated_run_own_attachment_links`'s forms. Any other reference is unprovable and stays.
  */
@@ -36,8 +39,9 @@ export const mayHoldConvertibleLink = (bytes: Buffer, owner: OldLinkOwnerFolder)
 const isOldMemberLink = (link: string): boolean =>
   link.includes("/team-runs/") && link.includes(OLD_MEMBER_LINK_MARKER) && link.includes("/context-files/");
 const SOURCE = /^\/rest\/team-runs\/([^/?#]+)\/members\/([^/?#]+)\/context-files\/([^/?#]+)$/;
-/** A Team's (K4) or an Org's (K5) route to one of its runs' files. */
-const COLLABORATION_ROUTE = /^\/rest\/(?:team-runs|agent-org-runs)\/[^/?#]+\/agent-runs\/([^/?#]+)\/context-files\/([^/?#]+)$/;
+/** A Team's route (K4) and an Org's route (K5) to one of its runs' files. */
+const TEAM_ROUTE = /^\/rest\/team-runs\/[^/?#]+\/agent-runs\/([^/?#]+)\/context-files\/([^/?#]+)$/;
+const ORG_ROUTE = /^\/rest\/agent-org-runs\/[^/?#]+\/agent-runs\/([^/?#]+)\/context-files\/([^/?#]+)$/;
 
 export type OldLinkConversion =
   | Readonly<{ kind: "not_old" }>
@@ -65,18 +69,33 @@ const ownRunLink = (owner: Extract<OldLinkOwnerFolder, { kind: "own_run" }>, fil
   return { kind: "converted", target: buildFinalContextFileLocator({ kind: "agent_final", runId: owner.runId }, file) };
 };
 
-/** K4, K5: the run's own Team- or Org-route link, in a run of its own; any other link is not this migration's. */
-const convertOwnCollaborationRouteLink = (link: string, owner: Extract<OldLinkOwnerFolder, { kind: "own_run" }>): OldLinkConversion => {
-  const match = COLLABORATION_ROUTE.exec(link);
+/**
+ * K4: the run's own Team-route link, in a run of its own. K5: the run's own Org-route link, in a delegated run only
+ * (`runKind`, read once per run when a link needs it). Any other link is not this migration's.
+ */
+const convertOwnCollaborationRouteLink = (link: string, owner: Extract<OldLinkOwnerFolder, { kind: "own_run" }>,
+  runKind: () => OwnRunKind): OldLinkConversion => {
+  const team = TEAM_ROUTE.exec(link);
+  const org = team ? null : ORG_ROUTE.exec(link);
+  const match = team ?? org;
   if (!match || decode(match[1]!) !== owner.runId) return { kind: "not_old" };
+  if (org) {
+    const kind = runKind();
+    if (kind.kind === "not_delegated") return { kind: "not_old" };
+    if (kind.kind === "unreadable") return { kind: "unprovable", reason: kind.reason };
+  }
   const file = decode(match[2]!);
   if (file === null) return { kind: "unprovable", reason: "a segment is not valid URL encoding" };
   return ownRunLink(owner, file);
 };
 
-/** The conversion of one stored locator string held by a trace in `owner`'s folder; `tree` is its Team's, for K1/K3. */
-export const convertOldMemberLink = (link: string, owner: OldLinkOwnerFolder, tree: TeamTreeMembers | null): OldLinkConversion => {
-  if (!isOldMemberLink(link)) return owner.kind === "own_run" ? convertOwnCollaborationRouteLink(link, owner) : { kind: "not_old" };
+/**
+ * The conversion of one stored locator string held by a trace in `owner`'s folder; `tree` is its Team's, for K1/K3;
+ * `runKind` tells what a run of its own is, for K5.
+ */
+export const convertOldMemberLink = (link: string, owner: OldLinkOwnerFolder, tree: TeamTreeMembers | null,
+  runKind: () => OwnRunKind): OldLinkConversion => {
+  if (!isOldMemberLink(link)) return owner.kind === "own_run" ? convertOwnCollaborationRouteLink(link, owner, runKind) : { kind: "not_old" };
   const match = SOURCE.exec(link);
   if (!match) return { kind: "unprovable", reason: "not the stored link form (a draft or an absolute URL)" };
   const selector = decode(match[2]!);

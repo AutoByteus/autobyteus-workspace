@@ -334,10 +334,11 @@ run("Context-file built-process runtime and upgrade", () => {
     expect(hash(await fs.readFile(movedTrace))).toBe(after);
   }, 120_000);
 
-  // autobyteus-708 Round 2 (DEL-O05, K5): the v1.5.12 web stored `/rest/agent-org-runs/<org>/agent-runs/<run>/…` for an Org
-  // agent the user messaged. After an ordinary upgrade, an Org member's delegated run is a run of its own that today's
-  // Org route does not serve; an Org unit (an agent unit, or a Team unit's member) is still served there.
-  it("repairs Org-route links of an Org member's delegated runs; an Org unit's links stay served", async () => {
+  // autobyteus-708 Round 2 (K5; SR-007 S-5): the v1.5.12 web stored `/rest/agent-org-runs/<org>/agent-runs/<run>/…` for an
+  // Org agent the user messaged. After an ordinary upgrade, an Org member's delegated run is a run of its own that today's
+  // Org route does not serve; an Org unit (an agent unit, or a Team unit's member) is still served there, and today's app
+  // still writes that form for it.
+  it("repairs an Org member's delegated runs' Org-route links (S-5); an Org unit's links stay as the app writes them", async () => {
     await f.stop();
     const memory = path.join(f.root, "memory");
     const { writeReleasedDataRoot } = await import("../../fixtures/app-data-migrations/released-task-agent-layout-fixtures.js");
@@ -366,20 +367,21 @@ run("Context-file built-process runtime and upgrade", () => {
       expect(await linkIn(`agents/${run}`, run)).toBe(ownRoute(run));
       expect(await (await fetch(f.origin + ownRoute(run))).text()).toBe(`bytes of ${run}`);
     }
-    // An Org agent unit is a run of its own too; its Org-route link is served, and so is the own-run link it now holds.
+    // An Org agent unit (`containedIn`) is a run of its own too, but its Org-route link is served and is the form today's
+    // app writes for it: left as it is.
+    expect((await readJson(path.join(memory, "agents", "director-o", "run_metadata.json"))).containedIn).toBeTruthy();
+    expect(await linkIn("agents/director-o", "director-o")).toBe(orgRoute("director-o"));
     expect(await (await fetch(f.origin + orgRoute("director-o"))).text()).toBe("bytes of director-o");
-    expect(await linkIn("agents/director-o", "director-o")).toBe(ownRoute("director-o"));
-    expect(await (await fetch(f.origin + ownRoute("director-o"))).text()).toBe("bytes of director-o");
     // A Team unit's member stays in its Team's folder: its Org-route link is served and left as it is.
     expect(await linkIn("agent_teams/eng-o/eng-lead-o", "eng-lead-o")).toBe(orgRoute("eng-lead-o"));
     expect(await (await fetch(f.origin + orgRoute("eng-lead-o"))).text()).toBe("bytes of eng-lead-o");
-    expect((await ledger([repairMigrationId]))[repairMigrationId]).toMatchObject({ status: "SUCCEEDED", summary: expect.stringMatching(/migrated 3;/) });
+    expect((await ledger([repairMigrationId]))[repairMigrationId]).toMatchObject({ status: "SUCCEEDED", summary: expect.stringMatching(/migrated 2;/) });
     await expect(fs.access(path.join(f.root, "app-data-migration-backups", repairMigrationId))).rejects.toMatchObject({ code: "ENOENT" });
   }, 180_000);
 
   // autobyteus-708 Round 2 (REQ-R2-3, AC-R2-3; AR-006): the user files (memory, the .env, mcps.json, remote-collaboration,
   // the agent definitions) hashed before and after a start that runs the repair; the database and the logs are not.
-  it("leaves a fresh and a fully-migrated install byte-identical, its repair converting none", async () => {
+  it("leaves a fresh and a fully-migrated install byte-identical, its repair converting none (an Org agent unit's current link included)", async () => {
     /**
      * Each user file's hash by its path (a difference names its files). `memory/episodic/` is left out: the episodic
      * catalog is derived from the runs and written by its builder on its own schedule (autobyteus-493), whatever a
@@ -399,16 +401,49 @@ run("Context-file built-process runtime and upgrade", () => {
       return hashes;
     };
     const startWithRepair = async () => { await forget([repairMigrationId]); await f.start(); };
-    // A fresh install: what its first start left.
+    /**
+     * AC-R2-3b (SR-007): an Org run of today's app, its agent unit holding a current Org-route link (the form the app writes
+     * for an Org agent), served; the run stopped so the next start brings nothing back.
+     */
+    const orgUnitWithLink = async (name: string) => {
+      await f.gql(`mutation {reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`);
+      const models = await f.gql(`query {providerModelCatalogSnapshots(runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`);
+      const model = models.providerModelCatalogSnapshots.flatMap((x: any) => x.llmModels).find((x: any) => x.modelIdentifier.startsWith("attachment-fixture:"))?.modelIdentifier;
+      const definition = (await f.gql(`mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}`, { input: {
+        name: `${name} Analyst`, role: "assistant", description: "Disposable Org agent", instructions: "Respond briefly.", toolNames: [] } })).createAgentDefinition.id;
+      const org = (await f.gql(`mutation($input:CreateAgentOrgDefinitionInput!){createAgentOrgDefinition(input:$input){id}}`, { input: {
+        name: `${name} Org`, description: "Disposable Org", instructions: "Deliver.", handoffs: [],
+        members: [{ memberName: "analyst", ref: definition, refType: "AGENT", refScope: "SHARED" }] } })).createAgentOrgDefinition.id;
+      const created = (await f.gql(`mutation($i:CreateAgentOrgRunInput!){createAgentOrgRun(input:$i){success message agentOrgRunId}}`, { i: {
+        agentOrgDefinitionId: org, rootConfiguration: { workspaceRootPath: f.root, llmModelIdentifier: model, llmConfig: null, autoExecuteTools: false, runtimeKind: "autobyteus" },
+        agentOverrides: [], teamOverrides: [] } })).createAgentOrgRun;
+      expect(created.success, created.message).toBe(true);
+      const orgRunId = created.agentOrgRunId as string;
+      const tree = (await f.gql(`query($id:String!){getAgentOrgRunConfig(orgRunId:$id){executionTree}}`, { id: orgRunId })).getAgentOrgRunConfig.executionTree;
+      const unit = tree.rootOrg.members.find((member: any) => member.address === "/analyst").agentRunId as string;
+      await f.gql(`mutation($id:String!){terminateAgentOrgRun(agentOrgRunId:$id){success}}`, { id: orgRunId });
+      const unitDir = path.join(f.root, "memory", "agents", unit);
+      expect((await readJson(path.join(unitDir, "run_metadata.json"))).containedIn).toBeTruthy();
+      const file = "ctx_0123456789ab__image.png";
+      await fs.mkdir(path.join(unitDir, "context_files"), { recursive: true });
+      await fs.writeFile(path.join(unitDir, "context_files", file), PNG);
+      const link = `/rest/agent-org-runs/${orgRunId}/agent-runs/${unit}/context-files/${file}`;
+      await fs.appendFile(path.join(unitDir, "raw_traces_active.jsonl"), JSON.stringify({ id: `${name}-org-link`, trace_type: "user", content: "Current Org link",
+        media: { images: [link] } }) + "\n");
+      expect(Buffer.from(await (await fetch(f.origin + link)).arrayBuffer())).toEqual(PNG);
+    };
+    // A fresh install (what its first start left) where the user started one Org with an attachment.
+    await orgUnitWithLink("Fresh");
     await f.stop();
     const fresh = await userFilesHash();
     await startWithRepair();
-    expect((await ledger([repairMigrationId]))[repairMigrationId]).toMatchObject({ status: "SUCCEEDED", summary: expect.stringMatching(/^Scanned 0; migrated 0;/) });
+    expect((await ledger([repairMigrationId]))[repairMigrationId]).toMatchObject({ status: "SUCCEEDED", summary: expect.stringMatching(/^Scanned [1-9]\d*; migrated 0;/) });
     await f.stop();
     expect(await userFilesHash()).toEqual(fresh);
     // A fully-migrated install: an agent run and a Team run with attachments, every link current.
     await f.start();
     await f.gql(`mutation {reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`);
+    await orgUnitWithLink("Migrated");
     const owners = [await launch("agent"), await launch("team")];
     for (const owner of owners) {
       const files = await attachments(owner);

@@ -13,6 +13,7 @@ import type {
 } from "../../domain/app-data-migration-types.js";
 import { convertOldMemberLink, mayHoldConvertibleLink } from "./old-member-link-conversion.js";
 import { listOldLinkOwnerFolders, type OldLinkOwnerFolder } from "./old-member-link-folders.js";
+import { readOwnRunKind, type OwnRunKind } from "./old-member-link-run-kind.js";
 import { readTeamTreeMembers, type TeamTreeMembers } from "./old-member-link-team-tree.js";
 
 export const OLD_TEAM_MEMBER_ATTACHMENT_LINKS_V1_MIGRATION_ID = "20261203_old_team_member_attachment_links_v1";
@@ -57,8 +58,9 @@ const replaceAtomically = async (filePath: string, text: string | Buffer, tag: s
  * an upgrade interrupted during it and restarted within its lease let `20261111_delegated_runs_own_runs_v1` reshape the
  * Team trees first, and `20260926`'s frozen reader then skipped them; this one reads today's folders and trees. It also
  * converts the Team-route link `20260926` gave a task run that `20261017_task_agent_own_run_v1` then moved to a run of its
- * own (K4, SR-006): today's server serves that route only for a run of the Team's tree. And the Org-route link the v1.5.12
- * web stored for an Org agent, once that agent's run is a delegated run of its own the Org route no longer serves (K5, DEL-O05).
+ * own (K4, SR-006): today's server serves that route only for a run of the Team's tree. And an Org member's delegated run's
+ * Org-route link (K5, SR-007): the v1.5.12 web stored it, and today's Org route does not serve a delegated run. An Org agent
+ * unit's Org-route link is the form today's app writes and serves for it, and is never touched.
  *
  * Per trace file (the founder's rule, as `20261130_message_sender_marks`): a byte pre-check; the frozen locator
  * transform (only `media.*[]` and `file_attachments[].uri`; unchanged lines keep their bytes); a byte copy of the
@@ -72,7 +74,7 @@ const replaceAtomically = async (filePath: string, text: string | Buffer, tag: s
 export class OldTeamMemberAttachmentLinksV1AppDataMigration implements AppDataMigrationDefinition {
   readonly id = OLD_TEAM_MEMBER_ATTACHMENT_LINKS_V1_MIGRATION_ID;
   readonly displayName = "Team members' old attachment links open their files again";
-  readonly description = "Converts each Team member attachment link left in a form today's server does not serve (an interrupted upgrade's old form, or a moved task run's Team or Org route) to the link served today, after a backup of the file.";
+  readonly description = "Converts each attachment link left in a form today's server does not serve (a Team member's old link an interrupted upgrade left, a moved task run's Team-route link, or an Org member's delegated run's Org-route link) to the link served today, after a backup of the file.";
   readonly requiredOnStartup = true;
   readonly executionPolicy = "STARTUP_ONLY" as const;
   readonly prerequisiteMigrationIds = OLD_TEAM_MEMBER_ATTACHMENT_LINKS_PREREQUISITES;
@@ -145,10 +147,13 @@ export class OldTeamMemberAttachmentLinksV1AppDataMigration implements AppDataMi
     const text = original.toString("utf8");
     const unprovable: Unprovable[] = [];
     let links = 0;
+    // What a run of its own is (K5), read from its `run_metadata.json` once, only when one of its links needs it.
+    let kind: OwnRunKind | null = null;
+    const runKind = (): OwnRunKind => (kind ??= readOwnRunKind(owner.folder));
     let next: string;
     try {
       next = await transformContextFileRecordLocators(source, text, async (locator, field) => {
-        const conversion = convertOldMemberLink(locator, owner, tree);
+        const conversion = convertOldMemberLink(locator, owner, tree, runKind);
         if (conversion.kind === "converted") { links += 1; return conversion.target; }
         // The frozen transform names a field after its file (`<file>:line N.media…`); the detail names the file already.
         if (conversion.kind === "unprovable") unprovable.push({ field: field.startsWith(`${source.filePath}:`) ? field.slice(source.filePath.length + 1) : field, reason: conversion.reason });
