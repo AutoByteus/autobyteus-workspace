@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Implementation Engineer, `implementation-handoff.md` IR-001 (direct), Round 1 | SR-001…003, IR-001 | N/A | Pass (AC-001 Next Round) / 95% |
 | API-REV-002 | Code Reviewer, CRR-001 Pass; IR-003 (code `04a9ab356e`), Round 2 | SR-004…006, IR-003, CRR-001 | Pass (Round 1) / 95% | **Fail** / — |
+| API-REV-003 | Code Reviewer, CRR-003 Pass (CR-001 resolved); IR-004 (fix `0bc3bd009f`), Round 2 revalidation | IR-004, CRR-002, CRR-003 | Fail / — | **Fail** / — |
 
 ## Revision Entries
 
@@ -30,5 +31,24 @@ None.
 #### Prior Failure Resolution
 
 - Round 1's AC-001 (case 2): now green by IMP-R2-14 (Reused).
+
+- Current: `Fail`. Recommended next: `/code_reviewer` (failure-origin review).
+
+### API-REV-003 — Round 2 revalidation: API-R2-06 closed; the whole E2E finds one more test made untrue
+
+- Trigger: CRR-003 Pass; IR-004, fix `0bc3bd009f` (four test files only).
+- Cases: API-R2-08 (new, Pass), API-R2-06 (Reused IMP-R2-16, Pass), API-R2-04/-05 (Reused), API-R2-07 (the whole E2E,
+  complete: 4 failed files), API-R2-09 (new, Fail).
+- Failure: the custom-provider E2E's RUNNING-record case asserts the 15-minute window that AR-007 removed (fails alone at
+  `0bc3bd009f`, passes alone on the base). Preliminary `Local Fix`, implementation; a design note on the capability
+  gate's E2E proof. EC-06 is 696 FU-003 (base red); DCF-E2E-007 is FSEvents (passes alone); RC-13 does not reproduce (its
+  file alone: 61 passed).
+- **Correction:** API-REV-002's "293 files, 0 failed" for the cut-off E2E was wrong: 296 files, 3 failed (OC-09, EC-06,
+  the same custom-provider case). Had I counted right, Round 2's Fail would already have named API-R2-09.
+
+#### Prior Failure Resolution
+
+- API-R2-06 (CR-001, four registry-position tests): resolved by `0bc3bd009f`. API-R2-08 `8 passed`; IMP-R2-16 the
+  whole unit suite green.
 
 - Current: `Fail`. Recommended next: `/code_reviewer` (failure-origin review).

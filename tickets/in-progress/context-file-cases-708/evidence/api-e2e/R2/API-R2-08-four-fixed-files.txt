@@ -1,0 +1,157 @@
+API-R2-08 — the four fixed registry-position files with tests/unit/app-data-migrations, on 0bc3bd009f
+checkout: /tmp/api708/clone-r2 (git rev-parse HEAD: 0bc3bd009f), env -i, temp HOME under /tmp/api708
+command (in autobyteus-server-ts): pnpm exec vitest run <the four files> tests/unit/app-data-migrations --no-watch --maxWorkers=2
+start 05:44:15 { 51.47 48.30 38.16 }
+end 05:44:23 exit 0
+
+
+ RUN  v4.1.12 /private/tmp/api708/clone-r2/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/api708/clone-r2/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:83625) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261019_delegated_copy_own_file_complete_v1 > is registered after every released run-tree migration (then the Skill Improvement data removal, the autobyteus-290 stored-name renames, the raw-trace manifest runtime names, and autobyteus-461's conversion), required on startup and startup-only
+Platform detection: Windows=false
+App root directory: /private/tmp/api708/clone-r2/autobyteus-server-ts
+App data directory: /private/tmp/api708/clone-r2/autobyteus-server-ts/tests/.tmp/server-data
+
+stderr | tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261017_task_agent_own_run_v1 output, then 20261019_delegated_copy_own_file_complete_v1, read back by the released stores > composes every copy from its own file; a copy of a configured place takes its slot's values (AC-001, AC-005)
+Task agent 'c2-team-a' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c2-team-b' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c7-helper' of agent run 'hub' is not available: its delegator 'c2a-lead' is not available.
+
+stderr | tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261017_task_agent_own_run_v1 output, then 20261019_delegated_copy_own_file_complete_v1, read back by the released stores > composes every copy from its own file; a copy of a configured place takes its slot's values (AC-001, AC-005)
+Task agent 'c3-writer-copy' of agent_team run 'team-r' is not available: Task agent run metadata.runtimeKind is unsupported.
+Task agent 'c4-qa' of agent_team run 'team-r' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+
+stderr | tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261017_task_agent_own_run_v1 output, then 20261019_delegated_copy_own_file_complete_v1, read back by the released stores > composes every copy from its own file; a copy of a configured place takes its slot's values (AC-001, AC-005)
+Task agent 'c5-review' of agent_org run 'org-o' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'ns-director-copy' of agent_org run 'org-o' is not available: Task agent run metadata.runtimeKind is unsupported.
+
+stderr | tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261017_task_agent_own_run_v1 output, then 20261019_delegated_copy_own_file_complete_v1, read back by the released stores > continues a stopped start: the next start completes both migrations (F-RERUN-MSG)
+Task agent 'c2-team-a' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c2-team-b' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c7-helper' of agent run 'hub' is not available: its delegator 'c2a-lead' is not available.
+
+stderr | tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261017_task_agent_own_run_v1 output, then 20261019_delegated_copy_own_file_complete_v1, read back by the released stores > continues a stopped start: the next start completes both migrations (F-RERUN-MSG)
+Task agent 'c3-writer-copy' of agent_team run 'team-r' is not available: Task agent run metadata.runtimeKind is unsupported.
+Task agent 'c4-qa' of agent_team run 'team-r' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+
+stderr | tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261017_task_agent_own_run_v1 output, then 20261019_delegated_copy_own_file_complete_v1, read back by the released stores > continues a stopped start: the next start completes both migrations (F-RERUN-MSG)
+Task agent 'c5-review' of agent_org run 'org-o' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'ns-director-copy' of agent_org run 'org-o' is not available: Task agent run metadata.runtimeKind is unsupported.
+
+ ✓ tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts (11 tests) 1766ms
+     ✓ composes every copy from its own file; a copy of a configured place takes its slot's values (AC-001, AC-005)  422ms
+     ✓ continues a stopped start: the next start completes both migrations (F-RERUN-MSG)  535ms
+(node:83939) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts > 20261015_collaborators_to_delegated_runs_v1 > is registered right before task-agent-own-run (then the append-only log conversion), required on startup and startup-only
+Platform detection: Windows=false
+App root directory: /private/tmp/api708/clone-r2/autobyteus-server-ts
+App data directory: /private/tmp/api708/clone-r2/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts (10 tests) 340ms
+(node:83953) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts > the follow-up after 20261017_task_agent_own_run_v1 (M-7, S-3b) > is registered right after the migration, both after the newest released entry (SR-017), required on startup, with no capability held back
+Platform detection: Windows=false
+App root directory: /private/tmp/api708/clone-r2/autobyteus-server-ts
+App data directory: /private/tmp/api708/clone-r2/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts (8 tests) 194ms
+(node:83962) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts > PeersToNodeKeysMigration (20261201_peers_to_node_keys) > is registered right after 20261130_message_sender_marks and runs on startup without holding back anything (no lockout: the rest of the node works)
+Platform detection: Windows=false
+App root directory: /private/tmp/api708/clone-r2/autobyteus-server-ts
+App data directory: /private/tmp/api708/clone-r2/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts (8 tests) 20ms
+(node:83963) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > registers the token-usage, custom-provider, node-identity and Memory Sync migrations as the holders of their capabilities
+Platform detection: Windows=false
+App root directory: /private/tmp/api708/clone-r2/autobyteus-server-ts
+App data directory: /private/tmp/api708/clone-r2/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts (26 tests) 34ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-record-repository.test.ts (1 test) 48ms
+(node:83965) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+Platform detection: Windows=false
+App root directory: /private/tmp/api708/clone-r2/autobyteus-server-ts
+App data directory: /private/tmp/api708/clone-r2/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts (6 tests) 4ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-summary-formatter.test.ts (1 test) 3ms
+
+ Test Files  8 passed (8)
+      Tests  71 passed (71)
+   Start at  05:44:17
+   Duration  5.87s (transform 1.09s, setup 313ms, import 2.09s, tests 2.41s, environment 0ms)
+

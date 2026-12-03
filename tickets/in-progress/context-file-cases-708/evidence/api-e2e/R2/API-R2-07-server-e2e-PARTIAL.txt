@@ -1,3 +1,14 @@
 at 04a9ab356e: pnpm test:e2e (env -i, RUN_AGY_FAILURE_E2E=1) — stopped by my background task's 2-hour limit, not finished
 start 03:43:28 { 41.73 41.77 43.65 }
 test files completed before the stop: 293, failed among them: 0
+
+## CORRECTION (API-REV-003, 2026-12-03): the count line above ("293, failed among them: 0") is wrong
+Recounted from the same log (vitest file lines ✓ passed, ❯ failed, ↓ skipped): 296 files reported before the stop (203 ran, 93 skipped), 3 of them FAILED:
+ ❯ tests/e2e/agent-org-runs/org-container-package.e2e.test.ts (14 tests | 1 failed) 31786ms
+ ❯ tests/e2e/memory/episodic-catalog.e2e.test.ts (7 tests | 1 failed) 256257ms
+ ❯ tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts (5 tests | 1 failed) 16709ms
+failed tests:
+     × OC-09 (AC-008, REQ-009): org-config.json unmounts /team while its lead is mid-turn and removes the scribe: leaving former unit, refused by name; the send lands; released 1581ms
+     × EC-06: a start with no episodic/ rebuilds every catalog as it was, with a run without a journal and an older manifest; damaged team and org trees, damaged run metadata and a non-JSON manifest are left out with a 
+     × serves while a fresh recent RUNNING record holds custom providers back, then converges through the ordinary stale retry 2201ms
+The run was stopped before vitest printed the failure details. My earlier count read only some file markers.

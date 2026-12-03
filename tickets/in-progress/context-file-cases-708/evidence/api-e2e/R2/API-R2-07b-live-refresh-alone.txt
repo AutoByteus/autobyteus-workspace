@@ -1,0 +1,10 @@
+DCF-E2E-007 rerun — agent-package-definitions-live-refresh.e2e.test.ts alone at 0bc3bd009f (the whole run: ENVIRONMENT: the OS delivered no file event within 30000 ms)
+start 07:23:49 { 28.86 36.12 35.32 }
+end 07:24:09 exit 0
+ ✓ tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts (10 tests | 2 skipped) 9401ms
+     ✓ DCF-E2E-001 (QR-006, REQ-005): `connected` first, no replay, broadcast; remote-access auth like the sibling sockets  663ms
+     ✓ DCF-E2E-002 (AC-001…005, AC-007, REQ-009, REQ-014): an imported package's files on disk reach GraphQL and the feed without Reload  2266ms
+     ✓ DCF-E2E-003 (AC-011, AC-012, REQ-015): a package folder moved away keeps its definitions and reports it; restore resumes; removal releases it  4419ms
+     ✓ DCF-E2E-005 (AC-009, REQ-013, DSN-001): a GitHub package updates only on Update, and the result reaches another client  1628ms
+ Test Files  1 passed (1)
+      Tests  8 passed | 2 skipped (10)

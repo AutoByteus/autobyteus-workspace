@@ -1,0 +1,40 @@
+API-R2-09 — custom-provider-readable-id-startup-migration.e2e.test.ts alone: base (91019ace0d, /tmp/api708/clone) and this commit (0bc3bd009f, /tmp/api708/clone-r2)
+command (in autobyteus-server-ts, env -i): pnpm exec vitest run tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts --no-watch --maxWorkers=2
+
+### cp-base
+start 07:11:41 { 18.20 26.42 29.18 }
+end 07:12:07 exit 0
+ ✓ tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts (5 tests) 23467ms
+     ✓ takes V1 through secretless staging and exact selector transition to empty V3 across restart  7760ms
+     ✓ orders the real multiversion transition, preserves token identity, and restores selectors through same-name recreation  5183ms
+     ✓ keeps collision selectors unchanged while removing both trusted old secrets after empty V3  3405ms
+     ✓ serves while a fresh recent RUNNING record holds custom providers back, then converges through the ordinary stale retry  4082ms
+     ✓ serves while the custom-provider migrations cannot finish: custom providers refuse with the capability code while built-in runs start; Settings retries after the fix make them available without a restart (needs POSIX mode bits that bind: not root, not Windows)  3034ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+### cp-r2
+start 07:23:29 { 31.37 37.08 35.63 }
+end 07:23:49 exit 1
+ ❯ tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts (5 tests | 1 failed) 17922ms
+     ✓ takes V1 through secretless staging and exact selector transition to empty V3 across restart  4641ms
+     ✓ orders the real multiversion transition, preserves token identity, and restores selectors through same-name recreation  4959ms
+     ✓ keeps collision selectors unchanged while removing both trusted old secrets after empty V3  3375ms
+     × serves while a fresh recent RUNNING record holds custom providers back, then converges through the ordinary stale retry 2320ms
+     ✓ serves while the custom-provider migrations cannot finish: custom providers refuse with the capability code while built-in runs start; Settings retries after the fix make them available without a restart (needs POSIX mode bits that bind: not root, not Windows)  2627ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { …(8) } to match object { status: 'RUNNING', attempts: 1 }
+- Expected
++ Received
+-   "attempts": 1,
+-   "status": "RUNNING",
++   "attempts": 2,
++   "status": "SUCCEEDED",
+ ❯ tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts:864:8
+    862|     expect(held.output()).not.toContain('CUSTOM_PROVIDER_READABLE_ID_S…
+    863|     expect(statusFor(await migrationStatuses(held.serverUrl), READABLE…
+    864|       .toMatchObject({ status: 'RUNNING', attempts: 1 });
+    865|     await expectCustomProvidersPending(held.serverUrl, target.database…
+    866|     expect(readJson(customProviderPath(target.runtimeRoot))).toMatchOb…
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)

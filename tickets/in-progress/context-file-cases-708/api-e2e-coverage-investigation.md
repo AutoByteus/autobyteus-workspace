@@ -56,3 +56,25 @@
 | API-R2-05 | gate | the server typecheck |
 | API-R2-06 | regression | the whole server unit suite and `test:integration` |
 | API-R2-07 | regression | the whole server E2E |
+
+# API/E2E Coverage Investigation — Round 2 revalidation (IR-004, code at `0bc3bd009f`)
+
+- Trigger: CRR-003 passed (CR-001 resolved). The fix `0bc3bd009f` changes only the four registry-position test files
+  (17+/6−); no source changed since `04a9ab356e` (`git diff --stat 04a9ab356e 0bc3bd009f` outside `tickets/`).
+- **Validated tree:** my own checkout `/tmp/api708/clone-r2`, moved to `0bc3bd009f`. Its server build is from
+  `04a9ab356e`, whose source is the same.
+
+## Reuse decisions
+
+| Check | Decision | Why |
+| --- | --- | --- |
+| IMP-R2-16 (the whole server `test:unit` at `0bc3bd009f`: 1,151 files, 9,640 tests passed) | Reused | ran on this commit; the log names its totals |
+| API-R2-04, -05 and the integration result of API-R2-06 (on `04a9ab356e`) | Reused | the source they exercise is unchanged; only four unit test files differ |
+| IMP-R2-13/14/15 (Round 2's spec set and gated E2E) | Reused | as before |
+
+## Plan (what no record covers)
+
+| Case | Proves | How |
+| --- | --- | --- |
+| API-R2-08 | AC-R2-5, closes API-R2-06 | the four fixed files with `tests/unit/app-data-migrations`, on `0bc3bd009f` |
+| API-R2-07 | regression | the whole server E2E (`pnpm test:e2e`), run as its own task |

@@ -141,3 +141,102 @@ FSEvents). Round 2 changes no file-explorer or watcher code.
 - Result: **`Fail`** (API-R2-06: four of this ticket's tests made untrue by its registry change).
 - Not proven: AC-R2-5. `Next Round`: API-R2-07 (the whole server E2E on the fixed commit).
 - Next recipient: `/code_reviewer` (failure-origin review).
+
+---
+
+# API/E2E Execution Coverage Report — Round 2 revalidation (IR-004, code `0bc3bd009f`)
+
+## Round
+
+- Trigger: CRR-003 Pass (CR-001 resolved); IR-004, the fix `0bc3bd009f` (four test files, 17+/6−; no source changed
+  since `04a9ab356e`). Revision `API-REV-003`.
+- **Validated tree:** my own checkout `/tmp/api708/clone-r2` at `0bc3bd009f` (server build from `04a9ab356e`, the same
+  source; `test:integration:prepare` done). Base comparisons: my Round 1 checkout `/tmp/api708/clone` (`91019ace0d`:
+  the base `b8dc529f70` plus two E2E test files, no source).
+- Load: one heavy run at a time, `--maxWorkers=2` for narrow runs, no wait loops. **Deviation:** the whole E2E started
+  at a load of 54 (above 20). The load came from system daemons (`fseventsd`, `mediaanalysisd`, a VM) with the CPU 54 %
+  idle, and no other test run going; I recorded it here instead of deferring. Narrow reruns started at loads of 18–31.
+- **Correction of Round 2's record (API-REV-002):** I reported the cut-off whole E2E as "293 files, 0 failed". That is
+  wrong. The same log shows 296 files (203 ran, 93 skipped) with **3 failed**: OC-09, EC-06 and the custom-provider
+  RUNNING-record test. My count missed vitest's failed-file marker. The partial evidence file now carries the
+  correction.
+
+## Routing Classification
+
+- Large / High, `Reviewed`. This round is a `Fail`, so it goes to failure-origin review.
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-R2-08 | AC-R2-5; closes API-R2-06 | specs | the four fixed files with `tests/unit/app-data-migrations`, `vitest run … --maxWorkers=2` | own checkout `0bc3bd009f` | Pass | `R2/API-R2-08-four-fixed-files.txt` | `Test Files 8 passed (8)`, `Tests 71 passed (71)` | — |
+| API-R2-06 | regression | server unit | Reused: IMP-R2-16, the whole `test:unit` at `0bc3bd009f` | — | Pass (Reused) | `evidence/implementation-r2/IMP-R2-16-server-unit.txt` | 1,151 files, 9,640 tests passed, exit 0 | `test:integration` stands from `04a9ab356e` (550 passed; the watcher timeout classified as FSEvents load), as no source changed |
+| API-R2-04, -05 | AC-R2-3; gate | upgrade E2E; typecheck | Reused from `04a9ab356e` | — | Pass (Reused) | `R2/API-R2-04-…`, `R2/API-R2-05-…` | as before | same source |
+| API-R2-07 | regression | whole server E2E | `pnpm test:e2e`, `env -i`, `RUN_AGY_FAILURE_E2E=1`, `ANTIGRAVITY_CLI_COMMAND=<checkout>/…/agy-failure-cli.mjs` | own checkout `0bc3bd009f` | **Fail** (one file this change made untrue; three others classified below) | `R2/API-R2-07-server-e2e.txt` | `Test Files 4 failed \| 218 passed \| 98 skipped (320)`; `Tests 4 failed \| 1028 passed \| 455 skipped (1487)`; 05:44–07:23 | the four failures below |
+| API-R2-09 | regression (AR-007) | server E2E, built server | the custom-provider file alone on the base and on `0bc3bd009f` | both checkouts | **Fail** | `R2/API-R2-09-custom-provider-running-record.txt` | base: `5 passed (5)`; `0bc3bd009f`: `1 failed \| 4 passed`, at `:864` expected `{ status: 'RUNNING', attempts: 1 }`, received `"attempts": 2, "status": "SUCCEEDED"` | reproduces alone; see the failure below |
+
+## The failure (API-R2-09): a fresh RUNNING record no longer holds the migration at start-up
+
+`tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts`, "serves while a fresh recent
+RUNNING record holds custom providers back, then converges through the ordinary stale retry" (`:835`):
+
+- The test writes a `RUNNING` record for the readable-identity migration with `startedAt: now` and starts the built server.
+  It expects the server to leave the record `RUNNING` (attempts 1), with custom providers pending
+  (`CUSTOM_PROVIDERS_MIGRATION_PENDING`) and the V2 file untouched. It then backdates `startedAt` by 16 minutes, restarts,
+  and expects the "ordinary stale retry" (`SUCCEEDED`, attempts 2).
+- At `0bc3bd009f` the first start already runs it again at once: `SUCCEEDED`, attempts 2. That is the decided behavior
+  (design MP-001 and AR-007: a `RUNNING` record this process is not running was left by a gone process and runs again
+  at once; `DEFAULT_STALE_RUNNING_MS` and the time check removed). It fails the same in both whole runs and alone, and
+  passes alone on the base.
+- So the test asserts the removed 15-minute window. It is one more test this change made untrue (`ticket-scope.md`).
+  The design's and implementation's lists of removed lease tests did not include it. Unit tests cover the runner
+  only; this E2E stages the record on a real server.
+
+## The other three failures (not this change)
+
+| Test | Classification | Evidence |
+| --- | --- | --- |
+| EC-06, `tests/e2e/memory/episodic-catalog.e2e.test.ts:663` (`expected [ …(7) ] to deeply equal [ …(6) ]`, an extra `ec_writer_*` entry) | known base red, **696 FU-003** (fails the same on `origin/personal`); also failed in Round 2's cut-off run | `R2/API-R2-07-server-e2e.txt` |
+| DCF-E2E-007, `agent-package-definitions-live-refresh.e2e.test.ts:172`: `ENVIRONMENT: the OS delivered no file event … within 30000 ms` | environment (TESTING.md "File watching on a busy Mac"); passed in Round 2's run, and alone now (`8 passed \| 2 skipped`) | `R2/API-R2-07b-live-refresh-alone.txt` |
+| RC-13, `remote-delegation-two-server.e2e.test.ts:3404`: "standalone delegator woken: expected [] to have a length of 1" | not reproducing (timing under load): the whole file alone at `0bc3bd009f` passes `61 passed (61)` with RC-13 ✓; the file also passed in Round 2's run on the same source. RC-13 checks a wake after restarts. The changed runner runs at each start, so I ran the whole file once more rather than dismiss it; it passed, and the failure was an empty wake list, not a migration error | `R2/API-R2-07c-remote-delegation-alone.txt` |
+
+OC-09 (`org-container-package.e2e.test.ts`) failed in Round 2's cut-off run only. It passed in this whole run on the same
+source (`✓ … (14 tests)`), so I classify it as not reproducing. It is unrelated to the migration runner and the repair.
+
+## Acceptance-Criteria Proof (Round 2, current)
+
+| Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
+| --- | --- | --- | --- | --- |
+| AC-R2-1 | Yes | API-R2-01 (Reused) | Proven | — |
+| AC-R2-2 | Yes | API-R2-01 (Reused) | Proven | — |
+| AC-R2-3 | Yes | API-R2-01 (Reused), API-R2-04 (Reused) | Proven | — |
+| AC-R2-4 | Yes | API-R2-02 (Reused) | Proven | — |
+| AC-R2-5 | Yes | API-R2-02 (Reused), API-R2-08 | Proven | — |
+| AC-R2-6 | — | delivery's | — | — |
+
+The regression run is the failure, not any acceptance criterion: the decided runner behavior (AR-007) is what the
+custom-provider E2E now observes.
+
+## Preliminary Classification (On `Fail`)
+
+- `Local Fix`, owner: the implementation engineer. Restate the custom-provider case to the decided behavior: a `RUNNING`
+  record found at start-up (no run of this process holds it) runs again at once (`SUCCEEDED`, attempts 2, V3, selectors
+  restored), with no 16-minute backdating step.
+- A note for the failure-origin review: the test's first half proved the capability gate (`CUSTOM_PROVIDERS_MIGRATION_PENDING`
+  while the migration is held). A staged record can no longer reach that state at start-up. If that gate still needs E2E
+  proof, it needs another way to hold the migration in-process. Whether it does is a design question
+  (`/solution_designer`), not a test edit.
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| `/tmp/api708` (checkouts, homes, logs) | Yes | kept until the ticket is Terminal; then removed by that exact path | — |
+| background runs (the whole E2E; the remote-delegation file) | Yes | each ended by itself; no process of mine is left | checked with `pgrep -f api708` before handoff |
+
+## Latest Authoritative Result
+
+- Result: **`Fail`** (API-R2-09: the custom-provider RUNNING-record E2E asserts the removed time window).
+- Closed: API-R2-06 (API-R2-08, IMP-R2-16). Every AC-R2 criterion is proven.
+- Corrected: Round 2's partial E2E count.
+- Next recipient: `/code_reviewer` (failure-origin review).
