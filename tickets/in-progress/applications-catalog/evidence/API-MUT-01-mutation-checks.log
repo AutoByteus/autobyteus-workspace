@@ -1,5 +1,5 @@
 MUT-01 mutation checks of the durable lifecycle tests on the built dist (api e2e engineer, 2026-12-03, c6b8810bc5). Each mutation edits one built file, runs the one test, restores the file from a backup (verified byte-identical at the end).
-Script: /tmp/api46-ext/mutate.sh (kept in this log's header only; it edits dist/ of this worktree and restores it).
+Script: probes/api-mutation-checks.sh (edits dist/ of this worktree, runs one test per mutation and restores the files from a backup).
 
 ## M1 requireOwner never refuses (owner-access.js)
      × API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008) 28939ms
