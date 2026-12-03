@@ -293,6 +293,47 @@ run("Context-file built-process runtime and upgrade", () => {
     expect(await Promise.all(tracePaths.map(async (tracePath) => hash(await fs.readFile(tracePath))))).toEqual(after);
   }, 120_000);
 
+  // autobyteus-708 Round 2 (SR-006, K4): an ordinary upgrade. `20260926` converted a task run's links to the Team-route
+  // form while the task was in its Team's folder; `20261017` then moved the task to a run of its own. Today's server does
+  // not serve that form for a run outside the Team's tree, so the repair converts it to the run's own form.
+  it("repairs a moved task run's Team-route links: the stored form is not served, the converted one is", async () => {
+    const owner = await launch("team"); const files = await attachments(owner);
+    await terminate(owner); await f.stop();
+    const teamDir = path.dirname(owner.directory);
+    const treePath = path.join(teamDir, "team_run_execution_tree.json");
+    const tree = await readJson(treePath);
+    // The released shape before `20261017`: the task in the tree's list, its folder inside the Team's.
+    tree.rootTeam.taskExecutions = [{ address: "/worker", agentRunId: "moved-task", platformAgentRunId: null, delegatorAgentRunId: owner.runId, startedAt: "2026-10-01T00:00:00.000Z" }];
+    await writeJson(treePath, tree);
+    const taskDir = path.join(teamDir, "moved-task");
+    await fs.mkdir(path.join(taskDir, "context_files"), { recursive: true });
+    for (const file of files) await fs.writeFile(path.join(taskDir, "context_files", file.storedFilename), `task ${file.displayName}`);
+    const teamRoute = (file: Attachment) => `/rest/team-runs/${owner.teamRunId}/agent-runs/moved-task/context-files/${file.storedFilename}`;
+    const ownRoute = (file: Attachment) => `/rest/runs/moved-task/context-files/${file.storedFilename}`;
+    await fs.writeFile(path.join(taskDir, "raw_traces_active.jsonl"), JSON.stringify({ id: "task-row", trace_type: "user", content: "Kept task row",
+      media: { images: [teamRoute(files[0]!)] }, file_attachments: [{ uri: teamRoute(files[1]!), file_type: "text", file_name: "notes.txt" }] }) + "\n");
+    // An install from before these migrations (and the repair); `20260926` had already run.
+    await forget([...taskAgentMigrationIds, delegatedRunsOwnRunsMigrationId, repairMigrationId]);
+    await f.start();
+    // The stored form is not served: the task is no longer in its Team's tree.
+    for (const file of files) expect((await fetch(f.origin + teamRoute(file))).status).toBe(404);
+    expect(await ledger([taskAgentMigrationIds[0]!, repairMigrationId])).toMatchObject({
+      [taskAgentMigrationIds[0]!]: { status: "SUCCEEDED" },
+      [repairMigrationId]: { status: "SUCCEEDED", summary: expect.stringMatching(/migrated 1;/) },
+    });
+    const movedTrace = path.join(f.root, "memory", "agents", "moved-task", "raw_traces_active.jsonl");
+    const converted = JSON.parse((await fs.readFile(movedTrace, "utf8")).trim());
+    expect(converted).toMatchObject({ id: "task-row", content: "Kept task row" });
+    expect(converted.media.images).toEqual([ownRoute(files[0]!)]);
+    expect(converted.file_attachments[0].uri).toBe(ownRoute(files[1]!));
+    for (const file of files) expect(await (await fetch(f.origin + ownRoute(file))).text()).toBe(`task ${file.displayName}`);
+    await expect(fs.access(path.join(f.root, "app-data-migration-backups", repairMigrationId))).rejects.toMatchObject({ code: "ENOENT" });
+    const after = hash(await fs.readFile(movedTrace));
+    await forget([repairMigrationId]); await f.stop(); await f.start();
+    expect((await ledger([repairMigrationId]))[repairMigrationId]).toMatchObject({ status: "SUCCEEDED", summary: expect.stringMatching(/migrated 0;/) });
+    expect(hash(await fs.readFile(movedTrace))).toBe(after);
+  }, 120_000);
+
   // autobyteus-708 Round 2 (REQ-R2-3, AC-R2-3; AR-006): the user files (memory, the .env, mcps.json, remote-collaboration,
   // the agent definitions) hashed before and after a start that runs the repair; the database and the logs are not.
   it("leaves a fresh and a fully-migrated install byte-identical, its repair converting none", async () => {

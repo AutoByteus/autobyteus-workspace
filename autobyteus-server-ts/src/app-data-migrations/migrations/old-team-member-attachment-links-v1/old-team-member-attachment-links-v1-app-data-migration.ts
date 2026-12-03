@@ -11,7 +11,7 @@ import type {
   AppDataMigrationExecutionResult,
   AppDataMigrationItemDetail,
 } from "../../domain/app-data-migration-types.js";
-import { convertOldMemberLink, OLD_MEMBER_LINK_MARKER } from "./old-member-link-conversion.js";
+import { convertOldMemberLink, mayHoldConvertibleLink } from "./old-member-link-conversion.js";
 import { listOldLinkOwnerFolders, type OldLinkOwnerFolder } from "./old-member-link-folders.js";
 import { readTeamTreeMembers, type TeamTreeMembers } from "./old-member-link-team-tree.js";
 
@@ -55,7 +55,9 @@ const replaceAtomically = async (filePath: string, text: string | Buffer, tag: s
  * `20261203_old_team_member_attachment_links_v1` (autobyteus-708 R2-b; REQ-R2-2): a run trace that still holds a Team
  * member's old attachment link gets the link today's server serves for that file. `20260926` converted these links, but
  * an upgrade interrupted during it and restarted within its lease let `20261111_delegated_runs_own_runs_v1` reshape the
- * Team trees first, and `20260926`'s frozen reader then skipped them; this one reads today's folders and trees.
+ * Team trees first, and `20260926`'s frozen reader then skipped them; this one reads today's folders and trees. It also
+ * converts the Team-route link `20260926` gave a task run that `20261017_task_agent_own_run_v1` then moved to a run of its
+ * own (K4, SR-006): today's server serves that route only for a run of the Team's tree.
  *
  * Per trace file (the founder's rule, as `20261130_message_sender_marks`): a byte pre-check; the frozen locator
  * transform (only `media.*[]` and `file_attachments[].uri`; unchanged lines keep their bytes); a byte copy of the
@@ -69,7 +71,7 @@ const replaceAtomically = async (filePath: string, text: string | Buffer, tag: s
 export class OldTeamMemberAttachmentLinksV1AppDataMigration implements AppDataMigrationDefinition {
   readonly id = OLD_TEAM_MEMBER_ATTACHMENT_LINKS_V1_MIGRATION_ID;
   readonly displayName = "Team members' old attachment links open their files again";
-  readonly description = "Converts each Team member attachment link an interrupted upgrade left in its old form to the link served today, after a backup of the file.";
+  readonly description = "Converts each Team member attachment link left in a form today's server does not serve (an interrupted upgrade's old form, or a moved task run's Team route) to the link served today, after a backup of the file.";
   readonly requiredOnStartup = true;
   readonly executionPolicy = "STARTUP_ONLY" as const;
   readonly prerequisiteMigrationIds = OLD_TEAM_MEMBER_ATTACHMENT_LINKS_PREREQUISITES;
@@ -137,8 +139,8 @@ export class OldTeamMemberAttachmentLinksV1AppDataMigration implements AppDataMi
 
   private async convertFile(owner: OldLinkOwnerFolder, source: ContextFileRecordSource, tree: TeamTreeMembers | null): Promise<FileOutcome> {
     const original = await fs.readFile(source.filePath);
-    // The byte pre-check: a file without the marker holds no old Team member link.
-    if (!original.includes(OLD_MEMBER_LINK_MARKER)) return { kind: "current", unprovable: [] };
+    // The byte pre-check: a file without these bytes holds no link this migration converts.
+    if (!mayHoldConvertibleLink(original, owner)) return { kind: "current", unprovable: [] };
     const text = original.toString("utf8");
     const unprovable: Unprovable[] = [];
     let links = 0;

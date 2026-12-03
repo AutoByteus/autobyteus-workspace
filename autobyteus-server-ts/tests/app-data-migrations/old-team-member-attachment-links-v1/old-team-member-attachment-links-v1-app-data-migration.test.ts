@@ -128,6 +128,32 @@ describe("20261203_old_team_member_attachment_links_v1", () => {
     expect(skipped.filter((line) => line.includes("left as it is")).length).toBe(7);
   });
 
+  it("K4: a run of its own converts its own Team-route links (a task run 20261017 moved); another run's Team-route link is not read", async () => {
+    const K4 = "agents/moved/raw_traces_active.jsonl";
+    put(`agents/moved/context_files/${FILE}`, "png");
+    put(`agents/moved/context_files/${NOTES}`, "notes");
+    // Its own links under any Team (the Team proves nothing), another run's link, and its own link to a file it does not hold.
+    put(K4, trace([teamLink("old_team", "moved"), teamLink("crew", "worker_run"), teamLink("crew", "moved", ELSEWHERE)], teamLink("crew", "moved", NOTES)));
+    // A Team member's Team-route link is today's served form: never read.
+    const member = "agent_teams/crew/reviewer_run/raw_traces_active.jsonl";
+    put(member, trace([teamLink("crew", "reviewer_run")], teamLink("crew", "reviewer_run", NOTES)));
+    const memberBefore = read(member);
+    const before = read(K4).split("\n");
+
+    const result = await migration().execute();
+    expect(result.status).toBe("SUCCEEDED_WITH_WARNINGS");
+    expect(userRow(K4).media.images).toEqual([runLink("moved"), teamLink("crew", "worker_run"), teamLink("crew", "moved", ELSEWHERE)]);
+    expect(userRow(K4).file_attachments[0]!.uri).toBe(runLink("moved", NOTES));
+    expect(read(K4).split("\n").slice(1)).toEqual(before.slice(1));
+    expect(read(member)).toBe(memberBefore);
+    const moved = result.summary.details.filter((detail) => detail.itemId.startsWith("agents/moved/"));
+    expect(moved.map((detail) => `${detail.status} ${detail.itemId} | ${detail.message}`)).toEqual([
+      expect.stringMatching(/^SKIPPED agents\/moved\/raw_traces_active\.jsonl line 1\.media\.images\[2\] \| left as it is: its file is not in this run's own context_files/),
+      "MIGRATED agents/moved/raw_traces_active.jsonl | 2 old Team member link(s) converted",
+    ]);
+    expect(fs.existsSync(backups())).toBe(false);
+  });
+
   it("a second attempt finds every file current and changes nothing (no backup, no rewrite)", async () => {
     await migration().execute();
     const after = Object.fromEntries([K1, K1_ARCHIVED, K2, K3].map((relative) => [relative, read(relative)]));

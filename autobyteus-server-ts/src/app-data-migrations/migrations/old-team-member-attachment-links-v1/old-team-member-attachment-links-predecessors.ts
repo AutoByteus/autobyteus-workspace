@@ -10,8 +10,10 @@
  *   one reads every trace at its current place by content, so one finishing late moves lines already converted; none
  *   writes an old Team member link. A link this one could not prove before such a late write stays, named in its status.
  * - `none`: touches no raw trace, no Team tree and no run folder.
- * No earlier migration writes an old Team member link (only the runtime before `20260926` did), so none is a writer and
- * no follow-up is needed.
+ * No earlier migration writes an old Team member link (only the runtime before `20260926` did). `20260926` writes the
+ * Team-route form K4 converts, but only into the traces of a Team tree's members, in the Team's folder; a run gets to
+ * `memory/agents/` only through `20261017`, `20261111` or `20261122`, its prerequisites, so no Team-route link reaches a
+ * run of its own after this one ran. So none is a writer and no follow-up is needed.
  */
 export type OldMemberLinkPredecessorClass = "prerequisite" | "reader" | "relocator" | "none";
 

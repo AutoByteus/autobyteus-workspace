@@ -16,14 +16,23 @@ import type { TeamTreeMembers } from "./old-member-link-team-tree.js";
  *   `/rest/team-runs/{team}/agent-runs/{m}/context-files/{file}`. Another member's file is allowed: the tree proves it.
  * - K2: a run of its own `memory/agents/{run}/` (a 461 own run, or an Org agent unit). No tree: the file must be in
  *   `{run}/context_files/` → `/rest/runs/{run}/context-files/{file}`.
+ * - K4 (SR-006): a run of its own `memory/agents/{run}/` whose trace holds its own Team-route link
+ *   `/rest/team-runs/{X}/agent-runs/{run}/context-files/{file}`, which `20260926` wrote while the run was in its Team's
+ *   folder before `20261017_task_agent_own_run_v1` moved it out (today's server serves that route only for a run of the
+ *   Team's tree). The proof is K2's: the file must be in `{run}/context_files/` → `/rest/runs/{run}/context-files/{file}`.
+ *   `{X}` proves nothing; a Team-route link naming another run is that run's and is not read.
  * Both targets are `20261119_delegated_run_own_attachment_links`'s forms. Any other reference is unprovable and stays.
  */
 
-/** The bytes every old Team member link contains (the file's pre-check). */
-export const OLD_MEMBER_LINK_MARKER = "/members/";
+const OLD_MEMBER_LINK_MARKER = "/members/";
+const TEAM_ROUTE_MARKER = "/agent-runs/";
+/** The byte pre-check of a trace in `owner`'s folder: a file without these bytes holds no link this migration converts. */
+export const mayHoldConvertibleLink = (bytes: Buffer, owner: OldLinkOwnerFolder): boolean =>
+  bytes.includes(OLD_MEMBER_LINK_MARKER) || (owner.kind === "own_run" && bytes.includes(TEAM_ROUTE_MARKER));
 const isOldMemberLink = (link: string): boolean =>
   link.includes("/team-runs/") && link.includes(OLD_MEMBER_LINK_MARKER) && link.includes("/context-files/");
 const SOURCE = /^\/rest\/team-runs\/([^/?#]+)\/members\/([^/?#]+)\/context-files\/([^/?#]+)$/;
+const TEAM_ROUTE = /^\/rest\/team-runs\/[^/?#]+\/agent-runs\/([^/?#]+)\/context-files\/([^/?#]+)$/;
 
 export type OldLinkConversion =
   | Readonly<{ kind: "not_old" }>
@@ -42,21 +51,34 @@ const isFile = (filePath: string): boolean => {
 const selects = (selector: string, address: string): boolean =>
   address === selector || (!selector.startsWith("/") && (address === `/${selector}` || address.split("/").at(-1) === selector));
 
+/** K2's proof and target: the file in the run's own `context_files` → the run's own link. */
+const ownRunLink = (owner: Extract<OldLinkOwnerFolder, { kind: "own_run" }>, file: string): OldLinkConversion => {
+  try { assertStoredFilename(file); } catch { return { kind: "unprovable", reason: "its file name is not a stored context-file name" }; }
+  if (!isFile(path.join(owner.folder, "context_files", file))) {
+    return { kind: "unprovable", reason: "its file is not in this run's own context_files, and no Team tree proves another owner" };
+  }
+  return { kind: "converted", target: buildFinalContextFileLocator({ kind: "agent_final", runId: owner.runId }, file) };
+};
+
+/** K4: the run's own Team-route link, in a run of its own; any other link is not this migration's. */
+const convertOwnTeamRouteLink = (link: string, owner: Extract<OldLinkOwnerFolder, { kind: "own_run" }>): OldLinkConversion => {
+  const match = TEAM_ROUTE.exec(link);
+  if (!match || decode(match[1]!) !== owner.runId) return { kind: "not_old" };
+  const file = decode(match[2]!);
+  if (file === null) return { kind: "unprovable", reason: "a segment is not valid URL encoding" };
+  return ownRunLink(owner, file);
+};
+
 /** The conversion of one stored locator string held by a trace in `owner`'s folder; `tree` is its Team's, for K1/K3. */
 export const convertOldMemberLink = (link: string, owner: OldLinkOwnerFolder, tree: TeamTreeMembers | null): OldLinkConversion => {
-  if (!isOldMemberLink(link)) return { kind: "not_old" };
+  if (!isOldMemberLink(link)) return owner.kind === "own_run" ? convertOwnTeamRouteLink(link, owner) : { kind: "not_old" };
   const match = SOURCE.exec(link);
   if (!match) return { kind: "unprovable", reason: "not the stored link form (a draft or an absolute URL)" };
   const selector = decode(match[2]!);
   const file = decode(match[3]!);
   if (selector === null || file === null) return { kind: "unprovable", reason: "a segment is not valid URL encoding" };
+  if (owner.kind === "own_run") return ownRunLink(owner, file);
   try { assertStoredFilename(file); } catch { return { kind: "unprovable", reason: "its file name is not a stored context-file name" }; }
-  if (owner.kind === "own_run") {
-    if (!isFile(path.join(owner.folder, "context_files", file))) {
-      return { kind: "unprovable", reason: "its file is not in this run's own context_files, and no Team tree proves another owner" };
-    }
-    return { kind: "converted", target: buildFinalContextFileLocator({ kind: "agent_final", runId: owner.runId }, file) };
-  }
   if (!tree || tree.kind === "unreadable") return { kind: "unprovable", reason: tree?.reason ?? "no Team tree beside this member" };
   const members = tree.members.filter((member) => selects(selector, member.address));
   if (members.length !== 1) {

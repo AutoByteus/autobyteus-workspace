@@ -372,7 +372,7 @@ const PREDECESSORS: Readonly<Record<string, (world: World) => Promise<void>>> = 
 /**
  * The decided outcome of P run late, the same for every family S (the repair's prerequisites run in every pair):
  * - fine: the late run leaves the same data as the in-order run.
- * - repaired: the late run differs only where this round's repair converts.
+ * - repaired: this round's repair converts what P leaves, run late or in order, to the same data.
  * - residue: the late run leaves fields and files today's server does not read.
  * - lost (DI-R2-1, routed to the Solution Designer): `20261111_delegated_runs_own_runs_v1` has no prerequisite and, while P
  *   is FAILED, rewrites the Team and Org trees still in P's input shape without their `taskExecutions`; P's frozen reader
@@ -427,14 +427,20 @@ describe("late-predecessor audit (autobyteus-708 R2-c, AR-004)", () => {
       expect(changed).toEqual([]);
       expect(failed(late.records)).toEqual([]);
     } else if (outcome.kind === "repaired") {
-      // Late, 20260926 skips today's trees; the repair converts the task run's link to its own run's form.
+      // Late, 20260926 skips today's trees and the repair converts the task run's old link (K2). In order, 20260926 gives
+      // it the Team-route form, `20261017` moves the task to a run of its own, and the repair converts that form (K4).
+      // Both end with the run's own link, and the data is the same.
       expect(failed(late.records)).toEqual([]);
       expect(late.records[predecessor]).toMatch(/^SUCCEEDED_WITH_WARNINGS/);
-      expect(changed).toEqual(["agents/task/raw_traces_active.jsonl: differs"]);
-      const lateTrace = await read(late.world.memory, "agents/task/raw_traces_active.jsonl");
-      expect(lateTrace).toContain("/rest/runs/task/context-files/ctx_0123456789ab__image.png");
-      expect(lateTrace).not.toContain("/members/");
-      expect(await read(inOrder.world.memory, "agents/task/raw_traces_active.jsonl")).toContain("/rest/team-runs/team/agent-runs/task/context-files/");
+      // Late, it converts the configured member's old link too (K1), which 20260926 converted in order.
+      expect(late.records[outcome.where]).toMatch(/^SUCCEEDED: Scanned 2; migrated 2;/);
+      expect(inOrder.records[outcome.where]).toMatch(/^SUCCEEDED: Scanned 2; migrated 1;/);
+      expect(changed).toEqual([]);
+      for (const memory of [inOrder.world.memory, late.world.memory]) {
+        const taskTrace = await read(memory, "agents/task/raw_traces_active.jsonl");
+        expect(taskTrace).toContain("/rest/runs/task/context-files/ctx_0123456789ab__image.png");
+        expect(taskTrace).not.toContain("/rest/team-runs/");
+      }
     } else if (outcome.kind === "residue") {
       // Late, the trees keep their task lists and the hub its collaboration tree; today's readers read neither, and the
       // server writes the hub's own address again when it restores the run. Every own run is the same.
