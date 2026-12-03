@@ -1,6 +1,6 @@
 # Delivery / Release / Deployment Report — agy-live-model-706 (autobyteus-706)
 
-Status: **Verified from evidence; HELD before the merge by a release freeze.** On 2026-12-03 the Solution Designer relayed the Project Task Manager's freeze: the founder gave the go for beta `v1.5.15-beta.8` from the head of `origin/personal`, so this team merges and pushes nothing into `personal` until the release is done. **Nothing of this ticket is merged into or pushed to `origin/personal`.** Finalization resumes when the Solution Designer relays the end of the freeze. No release was requested for this ticket.
+Status: **Verified from evidence; held by the beta.8 release freeze and then resumed; finalization in progress** (this version is committed with the merge; the record commit that follows replaces the pending lines with the finalization facts). No release was requested for this ticket.
 
 ## Release / Publication / Deployment Scope
 
@@ -17,22 +17,27 @@ Status: **Verified from evidence; HELD before the merge by a release freeze.** O
 - Handoff summary artifact: `tickets/done/agy-live-model-706/handoff-summary.md`
 - Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-001`
+- Current delivery revision ID: `DR-002`
 - Notes: written against the branch head, which equals the latest tracked base plus the ticket.
 
 ## Initial Delivery Integration Refresh
 
 - Bootstrap base reference: `origin/personal` @ `ca6f2adb64`
-- Latest tracked remote base reference checked: `origin/personal` @ `ca6f2adb64` (`git fetch origin personal`, 2026-12-03 ~06:05Z, at the start of delivery) and `ca6f2adb64` again when the freeze arrived; to be fetched again on resume
-- Base advanced since bootstrap or previous refresh: `No`
-- New base commits integrated into the ticket branch: `No`
+- Latest tracked remote base reference checked: `origin/personal` @ `ca6f2adb64` at the start of delivery (2026-12-03 ~06:05Z) and when the freeze arrived; `251999bb7f` on resume (~07:52Z)
+- Base advanced since bootstrap or previous refresh: `Yes`, during the freeze: two commits, the beta.8 release (`0aa999bdc2`, the version field of `autobyteus-web/package.json`) and its record (`251999bb7f`, ticket documents)
+- New base commits integrated into the ticket branch: `Yes`
 - Local checkpoint commit result: `Not needed` (no uncommitted tracked change; the only untracked paths were `*/dist/` build output, never committed)
-- Integration method: `Already current`
-- Integration result: `Completed` (nothing to integrate; 0 commits behind)
-- Rerun plan for the integrated base commits: `Not needed — already current`. The branch has no merge, so the validated state is the final state: API/E2E's round 2 ran on code `5d93e52c86` (documents `e1233274a7`), which is the last code commit of the branch.
-- Post-integration verification result: `Passed` (nothing integrated; the validation stands)
+- Integration method: `Merge` (`6928e52580`, on resume)
+- Integration result: `Completed` (0 conflicts; no file changed by both sides)
+- Rerun plan for the integrated base commits (the merged commit `6928e52580`; validated before it `3d547f2253`, code `5d93e52c86`):
+  1. **Cheap whole-tree checks, reran:** `pnpm -C autobyteus-server-ts typecheck` PASS (0 production errors; 965 in 296 files, baseline 965 in 296); `pnpm -C autobyteus-web typecheck` PASS (0; 85 in 35, baseline 85 in 35). `evidence/delivery/dr001-typecheck-server.log`, `-web.log`.
+  2. **Files resolved by hand:** none.
+  3. **The ticket's own tests the base change reaches:** none (a version field and ticket documents).
+  4. **Incoming tests that exercise the ticket's files:** none.
+  - **What stands:** every implementation and API/E2E result.
+- Post-integration verification result: `Passed`
 - Delivery edits started only after integrated state was current: `Yes`
-- Handoff state current with latest tracked remote base: `Yes` (`ca6f2adb64`) at the time of the hold; the release will move `personal`, so it is refreshed again on resume
+- Handoff state current with latest tracked remote base: `Yes` (`251999bb7f`); the last fetch before the push is pending, recorded in the record commit that follows
 - Blocker (if applicable): `None`
 
 ## Verification
@@ -58,7 +63,7 @@ Status: **Verified from evidence; HELD before the merge by a release freeze.** O
 - More evidence requested (from whom, what, result): `None`
 - User check needed: `No` — every critical criterion is directly proven by live runs against the real `agy`, or owned by 718 by decision; nothing needs the user's own accounts or nodes beyond the host login the live suites use by design.
 - User check reference, when needed: `N/A`
-- Re-verification after later re-integration: Required on resume: the release moves `personal`, so the rerun plan runs for the newly integrated commits only
+- Re-verification after later re-integration: done on resume (`6928e52580`): both typechecks at baseline; no ticket file reached; the live results and the verdicts above are unchanged
 - Judgement on the 94.3% (target 95%): accepted. The gap is API/E2E's own scoring of `agy-restore-live`'s expected red and of the implementation greens it reused; delivery verified that the reuse holds (the last commit to touch each reused file is the one its green ran on).
 - Accepted unverified risks (`DEC-*`): **`DEC-009`**: `agy-restore-live`'s last step (restoring a run whose AGY conversation is gone must renew, as autobyteus-599 designed) is red with agy 1.5.22 because of a product defect, autobyteus-718. The decision covers exactly that: 706 stays test-only; the test is not changed to accept `AGY_STREAM_BEFORE_INIT`; the step is 718's reproduction and turns green with its fix.
 
@@ -85,11 +90,8 @@ Status: **Verified from evidence; HELD before the merge by a release freeze.** O
 
 ## Repository Finalization
 
-- Repository finalization status: **Held (release freeze), not started on the remote.**
-- Done before the freeze arrived, all local: the delivery documents and the archive committed on `codex/agy-live-model-706` (`db7abb95ce`); Secret Gate `origin/personal..codex/agy-live-model-706` PASS (14 commits); a local `finalize/agy-live-model-706` branch from `origin/personal` @ `ca6f2adb64` with a `--no-ff` merge (`3620826c4d`), on which the merged tree equalled the ticket branch and the Secret Gate, hygiene (110 597 files) and licensing passed. The freeze arrived after these checks and before any push; the local finalize branch was then deleted. `origin/personal` was still `ca6f2adb64` and no remote branch of this ticket exists
-- On resume: fetch (the release will have moved `personal`), merge the new head into the ticket branch, run the rerun plan for the new commits only, then finalize from a new `finalize/` branch with the gates run again
-- User's checkout of the target branch: not touched for this ticket
-- Blocker: the release freeze
+- Hold: from the freeze message until the Solution Designer relayed its end on the Project Task Manager's word (beta.8 published and verified, `origin/personal` at `251999bb7f`). Before the freeze arrived a local finalize branch and merge had been checked and never pushed; that branch was deleted.
+- Pending: recorded in the record commit that follows the merge.
 
 ## Release / Publication / Deployment
 
@@ -109,7 +111,7 @@ Status: **Verified from evidence; HELD before the merge by a release freeze.** O
 
 ## Post-Finalization Cleanup
 
-- Not started: the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/agy-live-model-706` and the branch `codex/agy-live-model-706` stay until finalization; the record copy is made after it
+- Pending: recorded in the record commit that follows the merge.
 
 ## Escalation / Reroute (Use Only If Final Handoff Cannot Complete)
 
@@ -133,7 +135,7 @@ None: this repository deploys no hosted service, and the change is test code and
 
 ## Verification Checks
 
-- The Secret Gate over the ticket's commits and over the merged state, and the artifact hygiene and licensing checks on the merged state: passed on the local merge before the freeze; they run again on the merge that is pushed.
+- The Secret Gate over the ticket's commits and over the merged state, and the artifact hygiene and licensing checks on the merged state: Pending: recorded in the record commit that follows the merge.
 
 ## Rollback Criteria
 
@@ -142,10 +144,10 @@ None: this repository deploys no hosted service, and the change is test code and
 ## Final Status
 
 - Verification complete (from the evidence, or the user's check where needed): `Yes`
-- Repository finalization complete: `No` (held by the release freeze)
+- Repository finalization complete: `Pending`
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: `No` (after finalization)
-- Unresolved blocker: the release freeze for beta `v1.5.15-beta.8`
-- Successful terminal package eligible for return: `No` (held; finalization, the checkout update, the cleanup and the record copy are still to do)
+- Applicable safe cleanup complete or not required: `Pending`
+- Unresolved blocker: `None` (the release freeze ended)
+- Successful terminal package eligible for return: `No` (not until the finalization facts, the checkout update, the cleanup and the record copy are done)
 - Terminal package sent to the Solution Designer: `No`
 - Terminal message/reference: `None yet`

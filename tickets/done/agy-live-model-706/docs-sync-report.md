@@ -5,8 +5,8 @@
 - Ticket: `agy-live-model-706` (Project Task `autobyteus-706`, urgent FU-002 of autobyteus-701; it carries autobyteus-716 and autobyteus-717, which the PM closes when 706 merges). `task_size` `Medium`, `architectural_risk` `Low`, direct route; the review gates are `Not Applicable` (the code reviewer ran once as the failure-origin exception, CRR-001).
 - Trigger: API/E2E `Pass` (API-REV-002, 94.3%), sent to delivery on 2026-12-03.
 - Bootstrap base reference: `origin/personal` @ `ca6f2adb64`.
-- Integrated base reference used for docs sync: `origin/personal` @ `ca6f2adb64`: it had not moved, so the branch was already current and no merge was made.
-- Post-integration verification reference: not needed (already current); the validated commit is the branch head `3d547f2253` (code `5d93e52c86`).
+- Integrated base reference used for docs sync: `origin/personal` @ `ca6f2adb64` when the docs were synced (it had not moved). On resume after the beta.8 freeze, `origin/personal` @ `251999bb7f` was merged as `6928e52580` (a version field and ticket documents): no docs impact, and nothing in this report changes.
+- Post-integration verification reference: `evidence/delivery/dr001-typecheck-*.log` (on `6928e52580`); the validated code is `5d93e52c86`.
 
 ## Why Docs Were Updated
 
