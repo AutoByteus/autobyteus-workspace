@@ -9,6 +9,7 @@ The current code and `implementation-handoff.md` are authoritative.
 | IR-001 | Solution Designer, design spec SR-001 (direct); Round 1 per the designer's split of 2026-12-03 | FU-707-01, FU-707-03 | `Initial Baseline` | SR-001 | Case 1 green; case 2 (A), a product defect, reported and left red for Round 2; FU-707-03 done |
 | IR-002 | Architecture reviewer, ARCH-REV-003 (Pass); the designer's Round 2 notes; Round 2 | R2-a…R2-d, FU-001; new DI-R2-1 | `Requirement/Design Revision` | SR-003…SR-005, ARCH-REV-003 | Runner and repair done; AC-R2-1…3 green; audit 48 pairs decided; four predecessors lost when late (DI-R2-1), routed as Design Impact |
 | IR-003 | Solution Designer, SR-006 (decisions on IR-002); Round 2 | DI-R2-1, the unchecked in-order link | `Requirement/Design Revision` | SR-006, ARCH-REV-003 | DI-R2-1 a follow-up (autobyteus-713, FU-002); the in-order Team-route link answers 404, so K4 added (red then green); the 48-pair table in the handoff |
+| IR-004 | Code reviewer, CRR-002 (failure-origin review of API/E2E API-R2-06); Round 2 | CR-001 | `Local Fix` | SR-006, CRR-001, CRR-002, API-REV-002 | Four tests that pinned `20261201_peers_to_node_keys` as the list's end now include the repair; server `test:unit` 9640 passed, 0 failed |
 
 ## Revision Entries
 
@@ -76,3 +77,22 @@ The current code and `implementation-handoff.md` are authoritative.
 - Local validation and result: `implementation-handoff.md`, Checks Run.
 - Next recipient or routing: `/code_reviewer`.
 - Remaining limitations or risks: `implementation-handoff.md`, Known Risks.
+
+### IR-004 — Round 2: CR-001, the pinned migration lists
+
+- Triggering role, report path, and round: the code reviewer, `code-review-report.md` "Round 2 Failure-Origin Finding" (CRR-002), from API/E2E's API-R2-06 (`evidence/api-e2e/R2/API-R2-06-server-unit-FAIL.txt`); Round 2.
+- Triggering finding IDs: CR-001.
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-003. The server unit suite had `4 failed | 9636 passed`.
+- Current authoritative result: the server's whole `test:unit` passes, `1151 passed | 5 skipped` files and `9640 passed | 9 skipped` tests (IMP-R2-16).
+- Related solution revision IDs: SR-006.
+- Related architecture-review, code-review, API/E2E and delivery revision IDs: CRR-001, CRR-002, API-REV-002.
+- Why this implementation revision is recorded: appending the repair last (REQ-R2-5) made four tests that pin the end of the list untrue. I had not looked for such tests (as 677's `67f9349d08` and 661's fix for `20261201` had).
+- Approved behavior or requirement IDs affected: REQ-R2-5 (test only).
+- Implementation delta:
+  - the three registered-order lists in the collaborators-to-delegated-runs, delegated-copy-own-file-complete and delegated-run-own-attachment-links specs end with `20261203_old_team_member_attachment_links_v1`, with a one-line comment;
+  - peers-to-node-keys' "registered last" test now states its place: right after `20261130_message_sender_marks`, with only the repair after it.
+  - Commit `0bc3bd009f`. No source change.
+- Local validation and result: the four files 37/37; the server's whole `test:unit` under `env -i` (IMP-R2-16).
+- Next recipient or routing: `/code_reviewer` (a targeted delta review).
+- Remaining limitations or risks: none new.
