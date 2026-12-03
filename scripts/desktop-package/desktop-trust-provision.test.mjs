@@ -1,7 +1,7 @@
 // Disposable keys and private temp HOME only; no GitHub writes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, writeFileSync, mkdtempSync, rmSync, readFileSync, statSync, readdirSync, existsSync } from 'node:fs';
+import { chmodSync, mkdirSync, writeFileSync, mkdtempSync, realpathSync, rmSync, readFileSync, statSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createPublicKey } from 'node:crypto';
@@ -9,7 +9,9 @@ import { historyFixture } from './test-fixtures/first-use-history.mjs';
 import { provision } from './generate-desktop-signing-key.mjs';
 import { envName, pub, priv, lock, pattern, anchor, checkPolicy } from './desktop-trust-state.mjs';
 function fixture(t,failAt=0) {
-  const home=mkdtempSync(join(tmpdir(),'disposable-desktop-')); t.after(()=>rmSync(home,{recursive:true,force:true}));
+  // The home resolved once at creation: the product refuses a login home whose real path differs (macOS's default
+  // TMPDIR is /var/..., a link to /private/var/...; autobyteus-725 B2a).
+  const home=realpathSync(mkdtempSync(join(tmpdir(),'disposable-desktop-'))); t.after(()=>rmSync(home,{recursive:true,force:true}));
   const s={claim:null,pem:null,environment:null,secret:null,policies:[]},writes=[];
   function record(action){writes.push(action); if(failAt===writes.length)throw Error('simulated interruption');}
   const history=historyFixture();

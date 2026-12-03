@@ -41,6 +41,7 @@ import {
   type StreamMessage,
 } from "../helpers/claude-live-agent-harness.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
 const cliCandidates = resolveClaudeCliExecutableCandidates();
 const describeLiveClaudeRuntime =
@@ -99,12 +100,15 @@ describeLiveClaudeRuntime("Claude self-started turn after a background task (liv
       const detachRecorder = new AgentRunMemoryRecorder().attachToRun(harness.agentRun);
       cleanups.push(async () => detachRecorder());
 
-      // The run status at the moment each piece of agent text reaches the client.
+      // The run status at the moment each piece of agent text reaches the client. Content leaves the server as
+      // SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): each batch is read as its items, as the client applies them (725 B1).
       const statusAtText: Array<{ turnId: unknown; status: string }> = [];
       harness.socket.on("message", (data) => {
-        const message = JSON.parse(data.toString()) as StreamMessage;
-        if (message.type === "SEGMENT_CONTENT" && message.payload?.segment_type === "text") {
-          statusAtText.push({ turnId: message.payload.turn_id, status: harness.agentRun.getStatusSnapshot().status });
+        const status = harness.agentRun.getStatusSnapshot().status;
+        for (const frame of agentStreamFramesOf(JSON.parse(data.toString()) as StreamMessage)) {
+          if (frame.type === "SEGMENT_CONTENT" && frame.payload.segment_type === "text") {
+            statusAtText.push({ turnId: frame.payload.turn_id, status });
+          }
         }
       });
       // When AgentRun dispatched each turn boundary (evidence of how closely the turns followed).

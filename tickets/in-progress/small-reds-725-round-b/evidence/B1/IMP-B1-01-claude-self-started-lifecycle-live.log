@@ -1,0 +1,168 @@
+# 2026-12-03 20:19:46 CET load 25.30: RUN_CLAUDE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts --no-watch
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:31179) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (path-claude, idle)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (path-claude, idle)
+[22m[39mAgent websocket attached for run claude-self-started-81f81644-3f14-48d3-83da-753b260254c4
+Created agent session 82290458-9911-469b-a10e-e452a04a307d for run claude-self-started-81f81644-3f14-48d3-83da-753b260254c4
+Agent WebSocket connected: session=82290458-9911-469b-a10e-e452a04a307d, run=claude-self-started-81f81644-3f14-48d3-83da-753b260254c4
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (path-claude, idle)
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (path-claude, idle)
+[22m[39m[claude-self-started-turn-shape] {"label":"path-claude, idle","selfStartedTurnId":"claude-self-started-81f81644-3f14-48d3-83da-753b260254c4:turn:4d93b645-e975-42e5-98c6-90f2f86cca36","turnsAfterNotice":["TURN_STARTED:claude-self-started-81f81644-3f14-48d3-83da-753b260254c4:turn:4d93b645-e975-42e5-98c6-90f2f86cca36","SYSTEM_TASK_NOTIFICATION:claude-self-started-81f81644-3f14-48d3-83da-753b260254c4:turn:4d93b645-e975-42e5-98c6-90f2f86cca36 \"Background task completed: sleep 10; echo READY_8c56832f-A > /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-started-SAaY6c/workspace/marker-a.txt (completed)\"","TURN_COMPLETED:claude-self-started-81f81644-3f14-48d3-83da-753b260254c4:turn:4d93b645-e975-42e5-98c6-90f2f86cca36"],"turnBoundaryMs":["TURN_STARTED@7.6ms","TURN_COMPLETED@3483.3ms","TURN_STARTED@12716.6ms","TURN_COMPLETED@19423.7ms"],"lifecycleNotices":0,"statusAtText":[{"turnId":"claude-self-started-81f81644-3f14-48d3-83da-753b260254c4:turn:68f72a67-edde-4d78-bc60-d303cace4e35","status":"running"},{"turnId":"claude-self-started-81f81644-3f14-48d3-83da-753b260254c4:turn:4d93b645-e975-42e5-98c6-90f2f86cca36","status":"running"},{"turnId":"claude-self-started-81f81644-3f14-48d3-83da-753b260254c4:turn:4d93b645-e975-42e5-98c6-90f2f86cca36","status":"running"},{"turnId":"claude-self-started-81f81644-3f14-48d3-83da-753b260254c4:turn:4d93b645-e975-42e5-98c6-90f2f86cca36","status":"running"}],"rejectionLogLines":0}
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (path-claude, idle)
+[22m[39mClosed agent session 82290458-9911-469b-a10e-e452a04a307d
+Agent WebSocket disconnected: 82290458-9911-469b-a10e-e452a04a307d
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (path-claude, loaded)
+[22m[39mAgent websocket attached for run claude-self-started-8c8f04da-b57e-428a-9109-d6ff3708a5b0
+Created agent session ceb8304e-17bc-4e23-9c5a-0c1976ceef7e for run claude-self-started-8c8f04da-b57e-428a-9109-d6ff3708a5b0
+Agent WebSocket connected: session=ceb8304e-17bc-4e23-9c5a-0c1976ceef7e, run=claude-self-started-8c8f04da-b57e-428a-9109-d6ff3708a5b0
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (path-claude, loaded)
+[22m[39m[claude-self-started-turn-shape] {"label":"path-claude, loaded","selfStartedTurnId":"claude-self-started-8c8f04da-b57e-428a-9109-d6ff3708a5b0:turn:85bf937a-6668-4b33-a04f-b30c683c36e9","turnsAfterNotice":["TURN_STARTED:claude-self-started-8c8f04da-b57e-428a-9109-d6ff3708a5b0:turn:85bf937a-6668-4b33-a04f-b30c683c36e9","SYSTEM_TASK_NOTIFICATION:claude-self-started-8c8f04da-b57e-428a-9109-d6ff3708a5b0:turn:85bf937a-6668-4b33-a04f-b30c683c36e9 \"Background task completed: Write marker A after 10 seconds (completed)\"","TURN_COMPLETED:claude-self-started-8c8f04da-b57e-428a-9109-d6ff3708a5b0:turn:85bf937a-6668-4b33-a04f-b30c683c36e9"],"turnBoundaryMs":["TURN_STARTED@28.0ms","TURN_COMPLETED@3915.3ms","TURN_STARTED@12643.8ms","TURN_COMPLETED@16779.6ms"],"lifecycleNotices":0,"statusAtText":[{"turnId":"claude-self-started-8c8f04da-b57e-428a-9109-d6ff3708a5b0:turn:fc83c7f5-04e3-46ea-b335-a017c31c5846","status":"running"},{"turnId":"claude-self-started-8c8f04da-b57e-428a-9109-d6ff3708a5b0:turn:85bf937a-6668-4b33-a04f-b30c683c36e9","status":"running"},{"turnId":"claude-self-started-8c8f04da-b57e-428a-9109-d6ff3708a5b0:turn:85bf937a-6668-4b33-a04f-b30c683c36e9","status":"running"}],"rejectionLogLines":0}
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (path-claude, loaded)
+[22m[39mClosed agent session ceb8304e-17bc-4e23-9c5a-0c1976ceef7e
+Agent WebSocket disconnected: ceb8304e-17bc-4e23-9c5a-0c1976ceef7e
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (sdk-bundled-claude, idle)
+[22m[39mAgent websocket attached for run claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6
+Created agent session f135bf8b-424a-464f-9201-b02867a8d03b for run claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6
+Agent WebSocket connected: session=f135bf8b-424a-464f-9201-b02867a8d03b, run=claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (sdk-bundled-claude, idle)
+[22m[39m[claude-self-started-turn-shape] {"label":"sdk-bundled-claude, idle","selfStartedTurnId":"claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6:turn:821a5ac0-2838-4ffb-a60c-96edcfd8eec4","turnsAfterNotice":["TURN_STARTED:claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6:turn:070d41e8-c280-466e-949f-8277d173172a","SYSTEM_TASK_NOTIFICATION:claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6:turn:070d41e8-c280-466e-949f-8277d173172a \"Background task completed: sleep 10; echo READY_d19aeb61-A > /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-started-V1hg0e/workspace/marker-a.txt (completed)\nBackground task completed: sleep 10; echo READY_d19aeb61-B > /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-started-V1hg0e/workspace/marker-b.txt (completed)\"","TURN_COMPLETED:claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6:turn:070d41e8-c280-466e-949f-8277d173172a","TURN_STARTED:claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6:turn:821a5ac0-2838-4ffb-a60c-96edcfd8eec4","SYSTEM_TASK_NOTIFICATION:claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6:turn:821a5ac0-2838-4ffb-a60c-96edcfd8eec4 \"Claude started a turn on its own.\"","TURN_COMPLETED:claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6:turn:821a5ac0-2838-4ffb-a60c-96edcfd8eec4"],"turnBoundaryMs":["TURN_STARTED@0.9ms","TURN_COMPLETED@4780.3ms","TURN_STARTED@13629.8ms","TURN_COMPLETED@13635.1ms","TURN_STARTED@13635.2ms","TURN_COMPLETED@17317.9ms"],"lifecycleNotices":0,"statusAtText":[{"turnId":"claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6:turn:f9f76604-b466-46ce-85bd-664508b22584","status":"running"},{"turnId":"claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6:turn:821a5ac0-2838-4ffb-a60c-96edcfd8eec4","status":"running"},{"turnId":"claude-self-started-9914948e-d5c0-4a7b-91f0-ac7efb04c6b6:turn:821a5ac0-2838-4ffb-a60c-96edcfd8eec4","status":"running"}],"rejectionLogLines":0}
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (sdk-bundled-claude, idle)
+[22m[39mClosed agent session f135bf8b-424a-464f-9201-b02867a8d03b
+Agent WebSocket disconnected: f135bf8b-424a-464f-9201-b02867a8d03b
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (sdk-bundled-claude, loaded)
+[22m[39mAgent websocket attached for run claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63
+Created agent session 2fa11ffa-eaf6-4a09-a714-1ce1034f1335 for run claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63
+Agent WebSocket connected: session=2fa11ffa-eaf6-4a09-a714-1ce1034f1335, run=claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (sdk-bundled-claude, loaded)
+[22m[39m[claude-self-started-turn-shape] {"label":"sdk-bundled-claude, loaded","selfStartedTurnId":"claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63:turn:5d1a284f-4a3a-4208-a377-f2f825494be9","turnsAfterNotice":["TURN_STARTED:claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63:turn:bca0eb3e-231b-4604-8f3e-1fc7231cf8ea","SYSTEM_TASK_NOTIFICATION:claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63:turn:bca0eb3e-231b-4604-8f3e-1fc7231cf8ea \"Background task completed: sleep 10; echo READY_fbf9b6f9-A > /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-started-m95ySK/workspace/marker-a.txt (completed)\nBackground task completed: sleep 10; echo READY_fbf9b6f9-B > /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-started-m95ySK/workspace/marker-b.txt (completed)\"","TURN_COMPLETED:claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63:turn:bca0eb3e-231b-4604-8f3e-1fc7231cf8ea","TURN_STARTED:claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63:turn:5d1a284f-4a3a-4208-a377-f2f825494be9","SYSTEM_TASK_NOTIFICATION:claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63:turn:5d1a284f-4a3a-4208-a377-f2f825494be9 \"Claude started a turn on its own.\"","TURN_COMPLETED:claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63:turn:5d1a284f-4a3a-4208-a377-f2f825494be9"],"turnBoundaryMs":["TURN_STARTED@26.2ms","TURN_COMPLETED@4792.7ms","TURN_STARTED@13555.4ms","TURN_COMPLETED@13640.5ms","TURN_STARTED@13668.4ms","TURN_COMPLETED@17264.1ms"],"lifecycleNotices":0,"statusAtText":[{"turnId":"claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63:turn:6993261d-fce8-4796-b5de-8f9d5f6bc8dc","status":"running"},{"turnId":"claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63:turn:5d1a284f-4a3a-4208-a377-f2f825494be9","status":"running"},{"turnId":"claude-self-started-fa4ac844-6296-430a-ad11-a92c50cd7d63:turn:5d1a284f-4a3a-4208-a377-f2f825494be9","status":"running"}],"rejectionLogLines":0}
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts[2m > [22m[2mClaude self-started turn after a background task (live E2E)[2m > [22m[2mshows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (sdk-bundled-claude, loaded)
+[22m[39mClosed agent session 2fa11ffa-eaf6-4a09-a714-1ce1034f1335
+Agent WebSocket disconnected: 2fa11ffa-eaf6-4a09-a714-1ce1034f1335
+
+ [32m✓[39m tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 72701[2mms[22m[39m
+     [33m[2m✓[22m[39m shows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (path-claude, idle) [33m 19983[2mms[22m[39m
+     [33m[2m✓[22m[39m shows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (path-claude, loaded) [33m 17273[2mms[22m[39m
+     [33m[2m✓[22m[39m shows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (sdk-bundled-claude, idle) [33m 17740[2mms[22m[39m
+     [33m[2m✓[22m[39m shows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (sdk-bundled-claude, loaded) [33m 17704[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 20:19:47
+[2m   Duration [22m 82.13s[2m (transform 4.46s, setup 130ms, import 8.80s, tests 72.70s, environment 0ms)[22m
+
+# exit 0 at 20:21:09

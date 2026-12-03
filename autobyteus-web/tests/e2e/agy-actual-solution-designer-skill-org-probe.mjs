@@ -12,6 +12,9 @@ import { randomUUID, createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { AGY_MODEL_CATALOG_QUERY, AGY_MODEL_CATALOG_VARIABLES, agyModelsOfCatalog, pickOfferedAgyModel } from '../../../test-support/live-e2e/agy-live-model.mjs';
+// The model: the shared live AGY model (test-support/live-e2e/agy-live-model.mjs: AGY_E2E_MODEL, default gemini-4-hydrogen-medium);
+// the probe fails before any AGY turn when the installed agy does not offer it (autobyteus-706, 725 B3b).
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -45,8 +48,9 @@ try{
   evidence.environment={...evidence.environment,dataRoot,workspace,backendUrl:base,frontendUrl:front,sourceLinks:links};
   // Bind the read-only mounted package in both owned backend processes, matching normal startup; never use the user's data root.
   const env={...process.env,APP_ENV:'development',AUTOBYTEUS_SERVER_HOST:base,AUTOBYTEUS_ALLOWED_ORIGINS:front,AUTOBYTEUS_AGENT_PACKAGE_ROOTS:packageRoot,DISABLE_HTTP_REQUEST_LOGS:'true'};
-  await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
-  await run('corepack',['pnpm','-C',serverDir,'exec','prisma','migrate','deploy','--schema','./prisma/schema.prisma'],rootDir,env,path.join(outDir,'migrate.log'));
+  // The server creates and migrates its own <data dir>/db/<APP_ENV>.db; the probe only makes the data folder and its .env
+  // (as autobyteus-623 CR-003 did for the other probes; 725 B3b: these three still wrote .env into a missing folder).
+  await fs.mkdir(dataRoot,{recursive:true});await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
   backend=spawnOwned(process.execPath,[path.join(serverDir,'dist/app.js'),'--host','127.0.0.1','--port',String(bp),'--data-dir',dataRoot],serverDir,withNodeCredential(env),path.join(outDir,'backend.log'));
   await wait('backend health',async()=>{assert(backend.exitCode===null&&backend.signalCode===null,'Backend exited');try{return(await fetch(`${base}/rest/health`,{signal:AbortSignal.timeout(2000)})).ok}catch{return false}},90000);
   const pkg=(await gql(base,'query{agentPackages{packageId path teamLocalAgentCount agentTeamCount}}')).agentPackages.find(x=>x.path===packageRoot);assert(pkg,'Mounted package unavailable');evidence.environment.package={packageId:pkg.packageId,teamLocalAgentCount:pkg.teamLocalAgentCount,agentTeamCount:pkg.agentTeamCount};
@@ -54,7 +58,7 @@ try{
   const picked=['Software Engineering Team','Product Design & Prototyping Team','STORM Team'].map(name=>{const t=defs.find(x=>x.name===name);assert(t,`Imported Team unavailable: ${name}`);return t});
   assert(picked.map(x=>x.nodes.length).join(',')==='6,2,6',`Expected 14 actual members, got ${picked.map(x=>x.nodes.length)}`);
   const member=picked[0].nodes.find(x=>x.memberName==='solution_designer');assert(member,'Actual Solution Designer member missing');
-  const models=(await gql(base,'query($runtimeKind:String){providerModelCatalogSnapshots(runtimeKind:$runtimeKind){llmModels{modelIdentifier}}}',{runtimeKind:'antigravity_cli'})).providerModelCatalogSnapshots.flatMap(x=>x.llmModels.map(m=>m.modelIdentifier));const model=process.env.AGY_E2E_TOOL_MODEL&&models.includes(process.env.AGY_E2E_TOOL_MODEL)?process.env.AGY_E2E_TOOL_MODEL:models.includes('gemini-3.8-flash-low')?'gemini-3.8-flash-low':models[0];assert(model,'Real AGY model catalog empty');evidence.environment.model=model;
+  const model=pickOfferedAgyModel(agyModelsOfCatalog(await gql(base,AGY_MODEL_CATALOG_QUERY,{...AGY_MODEL_CATALOG_VARIABLES})));evidence.environment.model=model;
   const stamp=randomUUID().slice(0,8),members=picked.map((t,i)=>({memberName:['software_engineering_team','product_design_prototyping_team','storm_team'][i],ref:t.id,refType:'AGENT_TEAM',refScope:'SHARED'}));
   const orgId=(await gql(base,'mutation($input:CreateAgentOrgDefinitionInput!){createAgentOrgDefinition(input:$input){id}}',{input:{name:`agy-r9-actual-solution-org-${stamp}`,description:'Disposable real 14-agent package-org first-turn check',instructions:'This isolated Org is a runtime validation fixture; do not initiate work unless directly addressed.',members,handoffs:[]}})).createAgentOrgDefinition.id;
   const launched=(await gql(base,'mutation($input:CreateAgentOrgRunInput!){createAgentOrgRun(input:$input){success message agentOrgRunId}}',{input:{agentOrgDefinitionId:orgId,rootConfiguration:{runtimeKind:'antigravity_cli',llmModelIdentifier:model,llmConfig:null,autoExecuteTools:true,workspaceRootPath:workspace},agentOverrides:[],teamOverrides:[]}})).createAgentOrgRun;
