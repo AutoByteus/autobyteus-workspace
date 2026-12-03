@@ -1,0 +1,21 @@
+diff --git a/autobyteus-server-ts/src/api/graphql/types/agent-run.ts b/autobyteus-server-ts/src/api/graphql/types/agent-run.ts
+index be8445e5b9..21100d353b 100644
+--- a/autobyteus-server-ts/src/api/graphql/types/agent-run.ts
++++ b/autobyteus-server-ts/src/api/graphql/types/agent-run.ts
+@@ -150,6 +150,16 @@ export class AgentRunResolver {
+     @Arg("agentRunId", () => String) agentRunId: string,
+   ): Promise<TerminateAgentRunResult> {
+     try {
++      // M-E (autobyteus-702, temporary, never committed): stopping a delegating run stops the runs it delegated to (the
++      // pre-461 root-stop cascade CM-7 replaced).
++      const { getStudioRunTreeView } = await import("../studio-application-api-services.js");
++      const { createRootExecutionIdentity } = await import("../../../agent-collaboration/execution/domain/root-execution-identity.js");
++      const rows = await getStudioRunTreeView().rowsOf(createRootExecutionIdentity({ rootSubjectKind: "agent", rootRunId: agentRunId })) as unknown as Array<Record<string, any>>;
++      for (const row of rows) {
++        if (row.kind === "agent" && row.parentKey !== null && typeof row.openTarget?.agentRunId === "string") {
++          await this.agentRunService.terminateAgentRun(row.openTarget.agentRunId);
++        }
++      }
+       return await this.agentRunService.terminateAgentRun(agentRunId);
+     } catch (error) {
+       logger.error(`Error terminating agent run with ID ${agentRunId}: ${String(error)}`);

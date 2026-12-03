@@ -1,0 +1,498 @@
+# IMP-07-codex-uc001-uc004-green
+# Command: env -i <allowlist> RUN_CODEX_E2E=1 CODEX_HOME=<throwaway folder linking ~/.codex/auth.json> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/mixed-task-delegation.e2e.test.ts --no-watch
+# Tree: working tree (file 1 as committed later)
+# Environment: macOS (Darwin 25.5.0), node 22.21.1; env -i allowlist PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT (+ CODEX_HOME=<throwaway folder linking ~/.codex/auth.json> for Codex); delegator and Claude copies in api-key mode on the test vault, throwaway CLAUDE_CONFIG_DIR
+# Date: 2026-12-02
+# Note: Green: UC-001 codex, UC-004 codex
+# uptime before: 23:54  up 1 day,  6:18, 10 users, load averages: 37.31 38.23 39.58
+# uptime after: 23:57  up 1 day,  6:21, 10 users, load averages: 37.76 36.85 38.60
+# ---- vitest output (ANSI stripped) ----
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:46080) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/.env
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+[2026-12-02T22:54:49.028Z] [INFO] [secret-management.vault] Secret vault: test vault /Users/normy/.autobyteus-test/vault (read-only)
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+[2026-12-02T22:54:49.090Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Node access: local control socket not opened. The node's local control socket path is 108 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Private network: caller socket not opened. The private network's caller socket path is 105 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Creating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent Definition created successfully with ID: delegated-worker-8bab5b13
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent Definition created successfully with ID: delegator-8bab5b13
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-qNaox9
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-qNaox9.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Created and registered workspace ID: agent_ws_cf8fed9feeaa45a14b7ddd39468d38ac10c83eaf0b25ae5b37661bcbe5428ad5
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-qNaox9
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-qNaox9.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Reusing registered workspace ID: agent_ws_cf8fed9feeaa45a14b7ddd39468d38ac10c83eaf0b25ae5b37661bcbe5428ad5
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegator_8bab5b13_8d8032adf48f483390a8cdd1567d50d8/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent websocket attached for run delegator_8bab5b13_8d8032adf48f483390a8cdd1567d50d8
+Created agent session 2918b77c-9806-4329-b27d-565afe9f1e24 for run delegator_8bab5b13_8d8032adf48f483390a8cdd1567d50d8
+Agent WebSocket connected: session=2918b77c-9806-4329-b27d-565afe9f1e24, run=delegator_8bab5b13_8d8032adf48f483390a8cdd1567d50d8
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegator_8bab5b13_8d8032adf48f483390a8cdd1567d50d8/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-qNaox9
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-qNaox9.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Reusing registered workspace ID: agent_ws_cf8fed9feeaa45a14b7ddd39468d38ac10c83eaf0b25ae5b37661bcbe5428ad5
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-qNaox9
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-qNaox9.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Reusing registered workspace ID: agent_ws_cf8fed9feeaa45a14b7ddd39468d38ac10c83eaf0b25ae5b37661bcbe5428ad5
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent websocket attached for run delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Created agent session ac1c348e-cd52-4668-9ea4-956c6ef3244c for run delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f
+Agent WebSocket connected: session=ac1c348e-cd52-4668-9ea4-956c6ef3244c, run=delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent Definition created successfully with ID: unrelated-sender-bbca2f9f
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-Xbe8jl
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-Xbe8jl.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Created and registered workspace ID: agent_ws_8f5c5f9d406fa85ca181413421854d107a232316feae7b6daa0f34451e08c367
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-Xbe8jl
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-Xbe8jl.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Reusing registered workspace ID: agent_ws_8f5c5f9d406fa85ca181413421854d107a232316feae7b6daa0f34451e08c367
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/unrelated_sender_bbca2f9f_c6e8ebe1f7f74f87bf0dbb33b9da5ef0/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent websocket attached for run unrelated_sender_bbca2f9f_c6e8ebe1f7f74f87bf0dbb33b9da5ef0
+Created agent session f6eae747-24c3-4578-8835-af0dcd2d6211 for run unrelated_sender_bbca2f9f_c6e8ebe1f7f74f87bf0dbb33b9da5ef0
+Agent WebSocket connected: session=f6eae747-24c3-4578-8835-af0dcd2d6211, run=unrelated_sender_bbca2f9f_c6e8ebe1f7f74f87bf0dbb33b9da5ef0
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/unrelated_sender_bbca2f9f_c6e8ebe1f7f74f87bf0dbb33b9da5ef0/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-qNaox9
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-qNaox9.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Reusing registered workspace ID: agent_ws_cf8fed9feeaa45a14b7ddd39468d38ac10c83eaf0b25ae5b37661bcbe5428ad5
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+[uc-001-codex-delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f] {"runtime":"codex","model":"gpt-6.1-terra","delegatorRunId":"delegator_8bab5b13_8d8032adf48f483390a8cdd1567d50d8","copyRunId":"delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f","copyRuntimeKind":"codex_app_server","quietToOfflineMs":60051,"statusesAfterReply":["idle@1298","offline@61349"],"unrelatedOutcome":{"type":"TOOL_EXECUTION_FAILED","payload":"{\"invocation_id\":\"toolu_01DCBWzW4DMBzrPDZkYqMrvn\",\"tool_name\":\"send_message_to\",\"turn_id\":\"unrelated_sender_bbca2f9f_c6e8ebe1f7f74f87bf0dbb33b9da5ef0:turn:0defee0e-1022-4c33-bddc-16807f6b0ad0\",\"arguments\":{\"target_agent_run_id\":\"delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f\",\"content\":\"Unrelated probe bbca2f9f\"},\"error\":\"{\\\"accepted\\\":false,\\\"code\\\":\\\"TARGET_AGENT_RUN_NOT_ACTIVE\\\",\\\"message\\\":\\\"No running agent has the run id 'delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f', so the message was not sent. A stopped agent is not woken. Use an exact run id you were given: "},"wokenByUnrelated":[],"delegatorSend":"{\"invocation_id\":\"toolu_016kf7A9NQiS1Vh7ex5ncsJL\",\"tool_name\":\"send_message_to\",\"turn_id\":\"delegator_8bab5b13_8d8032adf48f483390a8cdd1567d50d8:turn:bb58699a-078d-42af-8db6-9111492d2b60\",\"arguments\":{\"target_agent_run_id\":\"delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f\",\"content\":\"Follow-up from your delegator: call send_message_to exactly once with target_agent_run_id \\\"delegator_8bab5","wokeAfterMs":8669,"recalledContent":"RECALLED RECALL_CODEX_bbca2f9f"}
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Closed agent session f6eae747-24c3-4578-8835-af0dcd2d6211
+Agent WebSocket disconnected: f6eae747-24c3-4578-8835-af0dcd2d6211
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent Definition with ID unrelated-sender-bbca2f9f deleted successfully.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent Definition created successfully with ID: delegated-worker-2f53a7a8
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent Definition created successfully with ID: delegator-2f53a7a8
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-xZx1KV
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-xZx1KV.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Created and registered workspace ID: agent_ws_600752058ca8c7370291dc0a388e46033f24aa6c0425b9639f31c21d2768f5ad
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-xZx1KV
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-xZx1KV.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Reusing registered workspace ID: agent_ws_600752058ca8c7370291dc0a388e46033f24aa6c0425b9639f31c21d2768f5ad
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegator_2f53a7a8_19cfc9431ff34e2daa6ace7ad129bff6/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent websocket attached for run delegator_2f53a7a8_19cfc9431ff34e2daa6ace7ad129bff6
+Created agent session 915c569b-424e-4207-9f34-86b02038e509 for run delegator_2f53a7a8_19cfc9431ff34e2daa6ace7ad129bff6
+Agent WebSocket connected: session=915c569b-424e-4207-9f34-86b02038e509, run=delegator_2f53a7a8_19cfc9431ff34e2daa6ace7ad129bff6
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegator_2f53a7a8_19cfc9431ff34e2daa6ace7ad129bff6/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-xZx1KV
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-xZx1KV.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Reusing registered workspace ID: agent_ws_600752058ca8c7370291dc0a388e46033f24aa6c0425b9639f31c21d2768f5ad
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-xZx1KV
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-xZx1KV.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Reusing registered workspace ID: agent_ws_600752058ca8c7370291dc0a388e46033f24aa6c0425b9639f31c21d2768f5ad
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent websocket attached for run delegated_worker_2f53a7a8_1673dc2a37d24f868c574a3d1d76dc90
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Created agent session a83d1bfd-d47f-44ff-a9e2-2590f2f8d7ae for run delegated_worker_2f53a7a8_1673dc2a37d24f868c574a3d1d76dc90
+Agent WebSocket connected: session=a83d1bfd-d47f-44ff-a9e2-2590f2f8d7ae, run=delegated_worker_2f53a7a8_1673dc2a37d24f868c574a3d1d76dc90
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegated_worker_2f53a7a8_1673dc2a37d24f868c574a3d1d76dc90/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegated_worker_2f53a7a8_1673dc2a37d24f868c574a3d1d76dc90/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegated_worker_2f53a7a8_1673dc2a37d24f868c574a3d1d76dc90/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-xZx1KV
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-xZx1KV.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Reusing registered workspace ID: agent_ws_600752058ca8c7370291dc0a388e46033f24aa6c0425b9639f31c21d2768f5ad
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegator_2f53a7a8_19cfc9431ff34e2daa6ace7ad129bff6/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegator_2f53a7a8_19cfc9431ff34e2daa6ace7ad129bff6/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-xZx1KV
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/workspace-xZx1KV.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Reusing registered workspace ID: agent_ws_600752058ca8c7370291dc0a388e46033f24aa6c0425b9639f31c21d2768f5ad
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegated_worker_2f53a7a8_1673dc2a37d24f868c574a3d1d76dc90/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-VxgNJo/memory/agents/delegated_worker_2f53a7a8_1673dc2a37d24f868c574a3d1d76dc90/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+[uc-004-codex-delegated_worker_2f53a7a8_1673dc2a37d24f868c574a3d1d76dc90] {"runtime":"codex","delegatorRunId":"delegator_2f53a7a8_19cfc9431ff34e2daa6ace7ad129bff6","copyRunId":"delegated_worker_2f53a7a8_1673dc2a37d24f868c574a3d1d76dc90","copyRuntimeKind":"codex_app_server","stopSucceeded":true,"idleToStopMs":217,"changedByStop":[],"stopToOfflineMs":59833,"quietToOfflineMs":60050,"statusesAfterReply":["idle@1001","offline@61051"],"wokeAfterMs":9854,"recalledContent":"RECALLED RECALL_STOP_CODEX_f7b8b5d9"}
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Closed agent session ac1c348e-cd52-4668-9ea4-956c6ef3244c
+Agent WebSocket disconnected: ac1c348e-cd52-4668-9ea4-956c6ef3244c
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Closed agent session 2918b77c-9806-4329-b27d-565afe9f1e24
+Agent WebSocket disconnected: 2918b77c-9806-4329-b27d-565afe9f1e24
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Agent Definition with ID delegator-8bab5b13 deleted successfully.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Agent Definition with ID delegated-worker-8bab5b13 deleted successfully.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Closed agent session a83d1bfd-d47f-44ff-a9e2-2590f2f8d7ae
+Agent WebSocket disconnected: a83d1bfd-d47f-44ff-a9e2-2590f2f8d7ae
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Closed agent session 915c569b-424e-4207-9f34-86b02038e509
+Agent WebSocket disconnected: 915c569b-424e-4207-9f34-86b02038e509
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Agent Definition with ID delegator-2f53a7a8 deleted successfully.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Agent Definition with ID delegated-worker-2f53a7a8 deleted successfully.
+
+ ✓ tests/e2e/runtime/mixed-task-delegation.e2e.test.ts (6 tests | 4 skipped) 170467ms
+     ✓ UC-001 codex: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation  87235ms
+     ✓ UC-004 codex: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy  81215ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 4 skipped (6)
+   Start at  23:54:38
+   Duration  181.11s (transform 7.18s, setup 129ms, import 9.97s, tests 170.47s, environment 0ms)
+

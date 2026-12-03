@@ -1,0 +1,17 @@
+{
+  "runtime": "codex",
+  "delegatorRunId": "delegator_2f53a7a8_19cfc9431ff34e2daa6ace7ad129bff6",
+  "copyRunId": "delegated_worker_2f53a7a8_1673dc2a37d24f868c574a3d1d76dc90",
+  "copyRuntimeKind": "codex_app_server",
+  "stopSucceeded": true,
+  "idleToStopMs": 217,
+  "changedByStop": [],
+  "stopToOfflineMs": 59833,
+  "quietToOfflineMs": 60050,
+  "statusesAfterReply": [
+    "idle@1001",
+    "offline@61051"
+  ],
+  "wokeAfterMs": 9854,
+  "recalledContent": "RECALLED RECALL_STOP_CODEX_f7b8b5d9"
+}
