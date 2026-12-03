@@ -782,4 +782,55 @@ describe("Server settings GraphQL e2e", () => {
     expect(fs.readFileSync(path.join(tempDir, ".env"), "utf8")).not.toContain("API5_SYNTHETIC_API_KEY");
   });
 
+  it("saves and lists the two relay login-token settings, checks their values when saved, and keeps near-miss secret names refused (autobyteus-22 AC-A1, AC-A2)", async () => {
+    const RUNTIMES = "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES";
+    const SWITCH = "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS";
+    const keys = [RUNTIMES, SWITCH, "CUSTOM_ACCESS_TOKEN", "OPENAI_API_KEY", `${SWITCH}_SECRET`, `${RUNTIMES}_X`];
+    const original = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+    for (const key of keys) delete process.env[key];
+    initializeOwnedSettingsConfig();
+    const update = async (key: string, value: string) => (await execGraphql<{ updateServerSetting: string }>(
+      `mutation Set($key: String!, $value: String!) { updateServerSetting(key: $key, value: $value) }`,
+      { key, value })).updateServerSetting;
+    const listed = async () => (await execGraphql<{
+      getServerSettings: Array<{ key: string; value: string; description: string; isEditable: boolean }>;
+    }>("query { getServerSettings { key value description isEditable } }")).getServerSettings;
+    const envFile = () => fs.readFileSync(path.join(tempDir, ".env"), "utf8");
+    try {
+      // AC-A1: both save through the settings API (no longer refused as sensitive) and are listed with value and description.
+      expect(await update(RUNTIMES, " codex_app_server , claude_agent_sdk ")).toContain("updated successfully");
+      expect(await update(SWITCH, "TRUE")).toContain("updated successfully");
+      const afterSave = await listed();
+      expect(afterSave.find((entry) => entry.key === RUNTIMES)).toMatchObject({
+        value: "codex_app_server,claude_agent_sdk", isEditable: true });
+      expect(afterSave.find((entry) => entry.key === RUNTIMES)?.description).toContain("login token");
+      expect(afterSave.find((entry) => entry.key === SWITCH)).toMatchObject({ value: "true", isEditable: true });
+      expect(afterSave.find((entry) => entry.key === SWITCH)?.description).toContain("login tokens");
+      expect(envFile()).toContain(`${RUNTIMES}=codex_app_server,claude_agent_sdk`);
+      expect(envFile()).toContain(`${SWITCH}=true`);
+
+      // Bad values are refused with the relay settings' own messages, and nothing changes.
+      const savedFile = envFile();
+      expect(await update(RUNTIMES, "codex_app_server,codex")).toBe(
+        `${RUNTIMES} names 'codex'; allowed: claude_agent_sdk, codex_app_server, grok_build.`);
+      expect(await update(SWITCH, "yes")).toBe(`${SWITCH} must be true or false.`);
+      expect(envFile()).toBe(savedFile);
+      expect((await listed()).find((entry) => entry.key === RUNTIMES)?.value).toBe("codex_app_server,claude_agent_sdk");
+      expect((await listed()).find((entry) => entry.key === SWITCH)?.value).toBe("true");
+
+      // AC-A2: real secrets and names next to the two exemptions stay refused and unlisted.
+      for (const key of ["CUSTOM_ACCESS_TOKEN", "OPENAI_API_KEY", `${SWITCH}_SECRET`, `${RUNTIMES}_X`]) {
+        expect(await update(key, "synthetic-not-a-credential"), key).toBe(
+          "Sensitive settings must use their write-only credential editor.");
+        expect(envFile()).not.toContain(key + "=");
+        expect((await listed()).some((entry) => entry.key === key), key).toBe(false);
+      }
+    } finally {
+      for (const [key, value] of Object.entries(original)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+
 });
