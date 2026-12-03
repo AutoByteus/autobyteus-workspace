@@ -1,0 +1,29 @@
+Check: IMP-30 repository gates and source-file size after the CRR-001 fixes (supersedes IMP-16)
+Command: python3 scripts/check_licensing.py; bash scripts/check_secrets.sh 5dd41fbd33..1e976eec95 (gitleaks from /root/.local/bin); gitleaks detect --no-git on the ticket folder (this evidence staged); python3 scripts/check_repository_artifact_hygiene.py; a count of effective non-empty lines
+Commit: 1e976eec95 (code 6114ffe9ae; 1e976eec95 adds the FU-007 row only)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, Python 3, gitleaks
+Date: 2026-12-03
+Note: columns of the size table: base, round-1 head d475aff472, now, changed lines this round. No changed source file is over 500; `build-studio-server.ts` stays at 497 (base 498).
+------------------------------------------------------------------------
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9213
+
+== bash scripts/check_secrets.sh 5dd41fbd33..1e976eec95
+secret gate: scanning 27 commit(s) in 5dd41fbd33..1e976eec95
+secret gate: PASS (no secrets found)
+
+== gitleaks detect --no-git --source tickets/in-progress/applications-catalog --redact
+12:34AM INF scanned ~441017 bytes (441.02 KB) in 193ms
+12:34AM INF no leaks found
+
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 109444
+
+== effective non-empty lines of the source files this round changed (base, round 1 head d475aff472, now); changed-line delta this round
+0 39 43 19 autobyteus-server-ts/src/compositions/application-packages-composition.ts
+498 497 497 4 autobyteus-server-ts/src/compositions/build-studio-server.ts
+180 145 145 2 autobyteus-web/stores/applicationPackagesStore.ts
+0 10 14 8 autobyteus-web/utils/ownerRefusal.ts
+0 47 51 6 autobyteus-web/services/applications/applicationPackageFileClient.ts
