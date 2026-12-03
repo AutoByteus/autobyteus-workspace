@@ -1,0 +1,72 @@
+# IMP-28
+# command: env -i PATH HOME=<temp> TMPDIR=/tmp pnpm -C autobyteus-application-devkit test (tsc build + node --test application-devkit, application-config-command, application-config-terminal (API/E2E cases 1-28), hidden-line-editor)
+# commit: 5186cf903c + IR-006 working tree (CR-007: a bare Escape is dropped at the end of its write)
+# environment: Linux aarch64 container, Node v22.23.5, root; python3 pty available (terminal cases not skipped)
+# date: 2026-12-03T21:37:33Z
+
+ok 1 - config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+ok 2 - config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+ok 3 - config --dev works on the dev session data dir and leaves the start data dir alone
+ok 4 - config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+ok 5 - a lock released soon is waited out: the command finishes after the release and saves its value
+ok 6 - a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+ok 7 - a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+ok 8 - Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+ok 9 - Enter with nothing typed is refused ("a secret value is required") and changes nothing
+ok 10 - list at a terminal prints only the command's lines (the field lines and the readiness line)
+ok 11 - the left arrow at the hidden prompt does not put control characters into the secret
+ok 12 - the Delete key at the hidden prompt does not put control characters into the secret
+ok 13 - Ctrl-D at the hidden prompt does not put control characters into the secret
+ok 14 - Ctrl-U at the hidden prompt does not put control characters into the secret
+ok 15 - the left arrow at the hidden prompt: the saved secret is exactly "abc"
+ok 16 - the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+ok 17 - Home and End at the hidden prompt: the saved secret is exactly "abcd"
+ok 18 - F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+ok 19 - Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+ok 20 - the Tab key at the hidden prompt: the saved secret is exactly "abc"
+ok 21 - Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+ok 22 - Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+ok 23 - Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+ok 24 - bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+ok 25 - Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+ok 26 - Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+ok 27 - an escape sequence split across two writes (a slow link) is still dropped as a whole
+ok 28 - a bare Escape key before the first character does not change the secret: it is saved as "abc"
+ok 29 - a bare Escape key before more text does not change the secret: it is saved as "abcde"
+ok 30 - a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+ok 31 - a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+ok 32 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+ok 33 - a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+ok 34 - Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+ok 35 - create materializes the canonical source/dist project layout
+ok 36 - pack emits a valid importable package under dist/importable-package
+ok 37 - pack validates the real Brief Studio Team package through every current definition root
+ok 38 - standalone pack requires complete Team-scope defaults in addition to Agent leaves
+ok 39 - atomic development pack keeps generated package metadata canonical after staging rename
+ok 40 - validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+ok 41 - validator accepts declared configuration fields of every kind
+ok 42 - validator reports actionable diagnostics for missing generated files
+ok 43 - validator rejects an explicit v6 backend-definition compatibility fixture
+ok 44 - pack rejects unsafe application ids before package writes
+ok 45 - pack validates generated application roots as direct applications children
+ok 46 - pack rejects agents and agent-teams source/output overlap before output cleanup
+ok 47 - validator reports unsafe local application ids in generated packages
+ok 48 - controlled development browser retains and explicitly reloads the active page
+ok 49 - project watcher replaces resolved input subscriptions after config changes
+ok 50 - Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+ok 51 - Enter ends the line; printable text, pasted text and non-ASCII are kept as typed
+ok 52 - Backspace removes the last character; Ctrl-U clears the line
+ok 53 - arrow keys, Delete, Home, function keys and bracketed-paste markers are ignored as whole sequences
+ok 54 - a CSI or SS3 sequence split across writes is still ignored as a whole
+ok 55 - a bare Escape before the first character has no effect
+ok 56 - a bare Escape between characters has no effect on the text after it
+ok 57 - a bare Escape before a capital O or a [ does not start a sequence
+ok 58 - a bare Escape before Enter: the line still ends at that Enter
+ok 59 - ESC and one character in the same write (an Alt key) is still dropped as one key
+ok 60 - Ctrl-C cancels; Ctrl-D cancels on an empty line and is ignored otherwise; other control characters are ignored
+# tests 68
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+devkit exit 0

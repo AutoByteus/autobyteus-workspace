@@ -11,6 +11,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | IR-003 | Architecture reviewer, `design-review-report.md` ARCH-REV-003 (Pass), Round B initial implementation | N/A (notes N-B1, N-B2, N-B3 and the host-order, clean-up-position and no-secret notes applied) | `Initial Baseline` (Round B) | SR-004, SR-005; ARCH-REV-002, ARCH-REV-003; CRR `N/A`; API-REV `N/A`; DR `N/A` | Round B (REQ-008…REQ-010, AC-009…AC-013) implemented; REQ-011/AC-014 closed by decision (FU-006), nothing built; checks IMP-15…IMP-20; routed to Code Review (Medium / High) |
 | IR-004 | Code reviewer, `code-review-report.md` CRR-004 (Fail, Local Fix) | CR-003, CR-004 | `Local Fix` | CRR-004; SR-005 / ARCH-REV-003 unchanged | Unused exports removed; project state read once per action; checks IMP-21, IMP-22; back to Code Review |
 | IR-005 | Architecture reviewer, `design-review-report.md` ARCH-REV-004 (Pass on SR-006); code reviewer CRR-006 (CR-005, Local Fix, folded in) | CR-005, CR-006, AR-B02 (Low); notes N-B3 (carried), N-B4 | `Design Revision` (SR-006: CR-006, DEC-009) + `Local Fix` (CR-005) | SR-006; ARCH-REV-004; CRR-006; API-REV-002 (F-2, B-11) | Bounded 5 s wait on every application storage open (host and command); setup page card pill and entry gate follow the setup kind; no control character reaches a hidden-prompt secret; Node ≥ 22.16 documented; checks IMP-23…IMP-27; to Code Review |
+| IR-006 | Code reviewer, `code-review-report.md` CRR-008 (failure-origin review of API-REV-003, Local Fix) | CR-007 (API/E2E F-3; FU-012 taken into this ticket) | `Local Fix` | CRR-008; API-REV-003; SR-006 / ARCH-REV-004 unchanged | A bare Escape at the hidden prompt has no effect; check IMP-28; back to Code Review |
 
 ## Revision Entries
 
@@ -112,3 +113,19 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: IMP-23 (typechecks at baseline 969 / 85), IMP-24 (server application storage/orchestration/engine/standalone units, architecture incl. the wait test and the N-B4 guard; integration 17 files / 55 tests), IMP-25 (devkit 41/41, none skipped, incl. API/E2E's terminal tests and the editor tests), IMP-26 (web 33 files / 129 tests; guards), IMP-27 (architecture after the commit: 15 files / 75 tests; web typecheck after the spec change).
 - Next recipient or routing: `/code_reviewer` (architectural risk High), per `get_handoff_rules`.
 - Remaining limitations or risks: the B-11 rerun under agent write load is API/E2E's (expected 0 busy answers; a busy answer is a Design Impact to the Solution Designer). See the handoff.
+
+### IR-006 — Local Fix for CRR-008 (CR-007)
+
+- Triggering role, report path, and round: Code reviewer, `code-review-report.md`, section "API/E2E Failure-Origin Review of API-REV-003 (CRR-008)" (commit `5186cf903c`); API/E2E F-3 (`evidence/B-rerun-10-terminal-tests-bare-escape.log`, `evidence/B-rerun-10-lone-escape-exploration.log`).
+- Triggering finding IDs: CR-007.
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-005 (code `171048d178`, CRR-007 Pass).
+- Current authoritative result: IR-005 plus the fix below, commit `421cc837a6`; `task_size` Medium and `architectural_risk` High rechecked and unchanged.
+- Related revision IDs: SR-006, ARCH-REV-004 (unchanged); CRR-007, CRR-008; API-REV-003.
+- Why recorded: a bare Escape key (ESC alone in its write) left the editor in its pending-escape state across writes, so the next character (or Enter) was taken as the rest of a sequence and the saved secret changed.
+- Approved behavior or requirement IDs affected: BEH-005 (REQ-008, AC-009: a secret typed at the hidden prompt is saved as typed).
+- Implementation delta: `HiddenLineEditor.feed` drops a pending bare ESC at the end of each write (state `escape` → `none`); `csi` and `ss3` states still carry across writes, so a sequence split after `ESC [` or `ESC O` is dropped whole; ESC plus one character in one write (an Alt key) is still one dropped key. Doc comment updated. Unit tests: the split-sequence case now splits after `ESC [` / `ESC O` (an ESC alone in a write is a bare Escape by the new rule) and adds API/E2E's case 21 shape; one case per new rule (bare Escape first, between characters, before `O` and `[`, before Enter; Alt key in one write).
+- Changed files or areas: `autobyteus-application-devkit/src/commands/hidden-line-editor.ts`, `autobyteus-application-devkit/tests/hidden-line-editor.test.mjs`.
+- Local validation and result: IMP-28 (devkit 68/68, none skipped: terminal cases 22-26 now pass, 1-21 and 27-28 still pass; lock-wait tests pass; editor 10/10). Other IR-005 results stand (no other code reached).
+- Next recipient or routing: `/code_reviewer` (Targeted Delta Review), per `get_handoff_rules`.
+- Remaining limitations or risks: an ESC that a slow link delivers alone, with its `[` or `O` in a later write, is now read as a bare Escape followed by printable text; terminals send a key's whole sequence in one write (API/E2E's case 21 splits after `ESC [`, which stays dropped whole).
