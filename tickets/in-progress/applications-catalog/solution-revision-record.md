@@ -97,3 +97,11 @@
 - Design: unchanged (design-spec SR-005; implementation handoff deviation 2 matches). Code and docs: no change needed (`autobyteus-web/docs/applications.md` names no version for these rows).
 - Classification: unchanged, Large / High.
 - Next action: decision to the implementation engineer (round 2 of code review carries it) and reply to the code reviewer; OA-001 still waits for Ryan.
+
+### Note 2026-12-03 — Ryan delegates the owner actions (no revision of intent)
+
+- Ryan in the Solution Designer's conversation: "whatever you can do then you'll do it … I will only do the stuff that when you for example when you want me to step in … you are in Control you can plan and you can dedicate".
+- Effect: his word covers OA-001 (the Solution Designer runs `founder-setup-applications-repository.sh --visibility public` itself, as in autobyteus-657) and OA-002 (release of the empty listing at delivery). The AutoByteus release kind is still chosen at verification; the Solution Designer proposes a beta (`v1.5.15-beta.N`) and tells Ryan before it is tagged.
+- The script assumed Ryan's Mac paths; this team runs in a Linux container whose workspace is a Mac folder mounted at `/home/autobyteus/workspace`. Asked the implementation engineer to derive the paths and accept the https origin, with stub validation, before the run. The private key will live in the container's `/root/autobyteus-applications-listing-key` (700/600) until Ryan backs it up; that backup is the one step he does.
+- Requirements and design unchanged.
+- Outcome 2026-12-03: Ryan confirmed ("now you can continue … you have the github command"). The implementation engineer adapted the script (commit 3b6e586f66, stub validation IMP-31). The Solution Designer ran it at 08:08Z: all OK. `AutoByteus/autobyteus-applications` is public; main is at 3753196; the secret `APPLICATIONS_LISTING_SIGNING_KEY` is set; GitHub check run 47063857271 passed; public key fingerprint SHA256:691c15d153e0f7fc4bd6e20c357742fc5f7ec1b0a20f93cabba2111b6d30bd36. Output (no secret): `evidence/OA-001-founder-setup-run.txt`. The public key was sent to the implementation engineer. The private key file is at `/root/autobyteus-applications-listing-key/listing-signing-key.pem` until Ryan backs it up; no agent opened it.

@@ -83,7 +83,7 @@ BEH-002, BEH-003, BEH-004, BEH-005; the folder-install behavior in BEH-001; REQ-
 
 None. autobyteus-45 runs in parallel: the list accepts any released file in the format of REQ-015; Lead Radar's entry waits for its release, not this ticket.
 
-Owner actions (not prerequisites; needed before delivery): OA-001 Ryan creates `AutoByteus/autobyteus-applications` and its signing key with the setup script the design provides (DEC-001); OA-002 Ryan's word for the first (empty) list release (DEC-014).
+Owner actions (not prerequisites; needed before delivery): OA-001 Ryan creates `AutoByteus/autobyteus-applications` and its signing key with the setup script the design provides (DEC-001); OA-002 Ryan's word for the first (empty) list release (DEC-014). Update 2026-12-03, Ryan: "whatever you can do then you'll do it … I will only do the stuff when you want me to step in … you are in control, you can plan and delegate": his word covers OA-001 (the Solution Designer runs the setup script in the team's environment, as in autobyteus-657) and OA-002 (the empty listing release at delivery). Ryan steps in only to back up the private key file (no agent opens it).
 
 ### Review Authority
 
