@@ -1,0 +1,18 @@
+# the same suite on base 45d6be03be (temporary worktree, removed)
+## STI-01/02 (messages after the wake turn started): pass on base too
+ ✓ tests/e2e/runtime/claude-self-turn-input.e2e.test.ts (6 tests) 101633ms
+     ✓ STI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, idle)  17461ms
+     ✓ STI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, loaded)  15439ms
+     ✓ STI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, idle)  15901ms
+     ✓ STI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, loaded)  15972ms
+     ✓ STI-02: a Claude Team member answers a message sent during and right after its own turn (idle)  16852ms
+     ✓ STI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)  16406ms
+      Tests  6 passed (6)
+## STI-03 (claims while the run looks idle): fails on base with the founder's error
+     × STI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude) 35440ms
+     ✓ STI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude)  34897ms
+     × STI-03: a Claude Team member answers every message while its Monitor keeps waking it (team) 31861ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: no error card: expected [ { …(6) } ] to deeply equal []
+AssertionError: no error card: expected [ { …(8) }, { …(8) } ] to deeply equal []
+      Tests  2 failed | 1 passed | 6 skipped (9)

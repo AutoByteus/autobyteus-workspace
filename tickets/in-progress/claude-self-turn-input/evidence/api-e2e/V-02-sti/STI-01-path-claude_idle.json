@@ -1,0 +1,95 @@
+{
+  "tag": "STI_82c95e0d",
+  "selfTurnId": "sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa:turn:9f9f6fc8-6b41-4c43-934c-678cc1dca7d3",
+  "sentDuringMs": 11523,
+  "selfTurnEndMs": 13310,
+  "sentAfterMs": 13328,
+  "turns": [
+    {
+      "type": "AGENT_COMMAND_ACK",
+      "turnId": null,
+      "origin": null,
+      "ms": 5,
+      "note": "{\"command_type\":\"SEND_MESSAGE\",\"run_id\":\"sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa\",\"message_id\":\"e2e-b653cbc3-03b3-4d3e-8e3d-de0bcf2f1fb6\",\"dedupe_key\":\"agent_run_input:e2e:e2e-b653cbc3-03b"
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa:turn:e5fe6e23-3123-4504-acf6-bdb2002af878",
+      "origin": "input",
+      "ms": 5
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa:turn:e5fe6e23-3123-4504-acf6-bdb2002af878",
+      "origin": null,
+      "ms": 1433
+    },
+    {
+      "type": "AGENT_COMMAND_ACK",
+      "turnId": null,
+      "origin": null,
+      "ms": 1440,
+      "note": "{\"command_type\":\"SEND_MESSAGE\",\"run_id\":\"sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa\",\"message_id\":\"e2e-e225b009-05a5-40e8-80d3-cd7cb488787d\",\"dedupe_key\":\"agent_run_input:e2e:e2e-e225b009-05a"
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa:turn:10a6958d-01d2-449f-8878-d1aa0de5b97c",
+      "origin": "input",
+      "ms": 1440
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa:turn:10a6958d-01d2-449f-8878-d1aa0de5b97c",
+      "origin": null,
+      "ms": 4125
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa:turn:9f9f6fc8-6b41-4c43-934c-678cc1dca7d3",
+      "origin": "provider",
+      "ms": 11471
+    },
+    {
+      "type": "SYSTEM_TASK_NOTIFICATION",
+      "turnId": "sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa:turn:9f9f6fc8-6b41-4c43-934c-678cc1dca7d3",
+      "origin": null,
+      "ms": 11471,
+      "note": "Background task completed: sleep 8; echo STI_82c95e0d_READY (completed)"
+    },
+    {
+      "type": "AGENT_COMMAND_ACK",
+      "turnId": null,
+      "origin": null,
+      "ms": 11525,
+      "note": "{\"command_type\":\"SEND_MESSAGE\",\"run_id\":\"sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa\",\"message_id\":\"e2e-a2da490a-7951-411f-b1f6-e8785806c05c\",\"dedupe_key\":\"agent_run_input:e2e:e2e-a2da490a-795"
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa:turn:9f9f6fc8-6b41-4c43-934c-678cc1dca7d3",
+      "origin": null,
+      "ms": 13310
+    },
+    {
+      "type": "AGENT_COMMAND_ACK",
+      "turnId": null,
+      "origin": null,
+      "ms": 13330,
+      "note": "{\"command_type\":\"SEND_MESSAGE\",\"run_id\":\"sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa\",\"message_id\":\"e2e-e1b2cd34-562e-4f44-ad13-461a1b1f2611\",\"dedupe_key\":\"agent_run_input:e2e:e2e-e1b2cd34-562"
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa:turn:2926df97-3934-4959-8a45-3587813cdcb5",
+      "origin": "input",
+      "ms": 13330
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_agent_81af92bc_a5ad25d93ace4aea8322909d0abf7ffa:turn:2926df97-3934-4959-8a45-3587813cdcb5",
+      "origin": null,
+      "ms": 14242
+    }
+  ],
+  "errors": [],
+  "failed": [],
+  "repliesAfterDuring": "WOKESTI_82c95e0d_DURINGSTI_82c95e0d_AFTER"
+}

@@ -1,0 +1,79 @@
+{
+  "tag": "STI3_b1d33be8",
+  "claimDelayMs": 2500,
+  "sent": [
+    {
+      "n": 1,
+      "at": 5810,
+      "selfTurnsStartedWhileWaiting": 0
+    },
+    {
+      "n": 2,
+      "at": 11219,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 3,
+      "at": 15711,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 4,
+      "at": 19138,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 5,
+      "at": 22955,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 6,
+      "at": 27061,
+      "selfTurnsStartedWhileWaiting": 1
+    }
+  ],
+  "turns": [
+    "start:-@2515",
+    "end:-@5796",
+    "start:-@8317",
+    "end:-@9322",
+    "start:-@9325",
+    "end:-@11173",
+    "start:-@13284",
+    "end:-@15677",
+    "start:-@17296",
+    "end:-@18140",
+    "start:-@18215",
+    "end:-@19097",
+    "start:-@21311",
+    "end:-@22921",
+    "start:-@25332",
+    "end:-@27046",
+    "start:-@29356",
+    "end:-@31395"
+  ],
+  "errors": [
+    {
+      "code": "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+      "message": "Provider input result conflicted with the canonical turn identity.",
+      "error_scope": null,
+      "error_effect": null,
+      "turn_id": null,
+      "occurred_at": "2026-12-03T07:11:17.148Z"
+    }
+  ],
+  "failed": [
+    {
+      "type": "ERROR",
+      "payload": {
+        "code": "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+        "message": "Provider input result conflicted with the canonical turn identity.",
+        "error_scope": null,
+        "error_effect": null,
+        "turn_id": null,
+        "occurred_at": "2026-12-03T07:11:17.148Z"
+      }
+    }
+  ]
+}
