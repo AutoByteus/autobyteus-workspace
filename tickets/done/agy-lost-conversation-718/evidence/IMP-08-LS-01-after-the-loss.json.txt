@@ -1,0 +1,84 @@
+# IMP-08-LS-01-after-the-loss
+# What: what the chat received for the message after the loss (ERROR, command ack, status and turn frames), from IMP-08's run on the fix build 9402a94e93
+# Source: LOST_SESSION_E2E_EVIDENCE_DIR=/tmp/t718/ev-IMP-08 of evidence/IMP-08-*.log (scripted CLI, no inference); runtime root shown as <RUNTIME_ROOT>
+# Date: 2026-12-03
+# ----
+{
+  "agy": "1.5.14",
+  "label": "after the loss",
+  "completed": true,
+  "failures": [],
+  "received": [
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "offline",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_14_175ef8_4a9bf0669c304b548e7fd7bec42bb67c"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_14_175ef8_4a9bf0669c304b548e7fd7bec42bb67c"
+      }
+    },
+    {
+      "type": "AGENT_COMMAND_ACK",
+      "payload": {
+        "command_type": "SEND_MESSAGE",
+        "run_id": "ls_standalone_1_5_14_175ef8_4a9bf0669c304b548e7fd7bec42bb67c",
+        "message_id": "e2e-24e53a90-7b04-42ea-bf7a-f9446a98c85d",
+        "dedupe_key": "agent_run_input:e2e:e2e-24e53a90-7b04-42ea-bf7a-f9446a98c85d",
+        "state": "accepted",
+        "accepted": true,
+        "duplicate": false,
+        "status": {
+          "status": "initializing",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "ls_standalone_1_5_14_175ef8_4a9bf0669c304b548e7fd7bec42bb67c"
+        },
+        "occurred_at": "2026-12-03T06:32:13.201Z"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_14_175ef8_4a9bf0669c304b548e7fd7bec42bb67c"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "running",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_14_175ef8_4a9bf0669c304b548e7fd7bec42bb67c"
+      }
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "payload": {
+        "turn_id": "5e1dbc85-a47a-4631-9368-69aefaa165f3",
+        "provider_status": "SUCCESS"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "idle",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_14_175ef8_4a9bf0669c304b548e7fd7bec42bb67c"
+      }
+    }
+  ]
+}

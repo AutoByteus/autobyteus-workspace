@@ -1,0 +1,21 @@
+{"at":"2026-12-02T07:47:45.233Z","note":"listening https://127.0.0.1:47619/relay/openai","wsMode":"refuse404"}
+{"at":"2026-12-02T07:47:46.554Z","method":"GET","path":"/backend-api/ps/plugins/installed","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":13418,"ms":203}
+{"at":"2026-12-02T07:47:46.573Z","method":"GET","path":"/backend-api/ps/plugins/installed","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":14626,"ms":223}
+{"at":"2026-12-02T07:47:46.790Z","method":"GET","path":"/backend-api/codex/models","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":182167,"ms":436}
+{"at":"2026-12-02T07:47:46.840Z","method":"GET","path":"/backend-api/codex/models","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":182177,"ms":493}
+{"at":"2026-12-02T07:47:46.952Z","method":"GET","path":"/backend-api/ps/plugins/suggested/codex","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":605,"ms":130}
+{"at":"2026-12-02T07:47:46.964Z","method":"POST","path":"/backend-api/ps/mcp","status":200,"callerHadAuth":false,"contentType":"application/json","bytes":196,"ms":118}
+{"at":"2026-12-02T07:47:47.039Z","method":"POST","path":"/backend-api/codex/analytics-events/events","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":76,"ms":200}
+{"at":"2026-12-02T07:47:47.092Z","method":"POST","path":"/backend-api/ps/mcp","status":204,"callerHadAuth":false,"bytes":0,"ms":125}
+{"at":"2026-12-02T07:47:47.232Z","method":"GET","path":"/backend-api/wham/accounts/check","status":200,"callerHadAuth":true,"contentType":"application/json","accounts":[{"isLoginAccount":true,"workspace_backend_origin":"NO_CONSTRAINT","account_routing_override":"NO_CONSTRAINT"}],"ms":893}
+{"at":"2026-12-02T07:47:47.249Z","method":"GET","path":"/relay/openai/backend-api/codex/responses","upgrade":"websocket","ws":"refuse404"}
+{"at":"2026-12-02T07:47:47.511Z","method":"POST","path":"/backend-api/ps/mcp","status":200,"callerHadAuth":false,"contentType":"application/json","bytes":112434,"ms":416}
+{"at":"2026-12-02T07:47:48.011Z","method":"GET","path":"/backend-api/wham/settings/user","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":323,"ms":284}
+{"at":"2026-12-02T07:47:48.076Z","method":"GET","path":"/relay/openai/backend-api/codex/responses","upgrade":"websocket","ws":"refuse404"}
+{"at":"2026-12-02T07:47:48.327Z","method":"GET","path":"/relay/openai/backend-api/codex/responses","upgrade":"websocket","ws":"refuse404"}
+{"at":"2026-12-02T07:47:48.800Z","method":"GET","path":"/relay/openai/backend-api/codex/responses","upgrade":"websocket","ws":"refuse404"}
+{"at":"2026-12-02T07:47:49.612Z","method":"GET","path":"/relay/openai/backend-api/codex/responses","upgrade":"websocket","ws":"refuse404"}
+{"at":"2026-12-02T07:47:51.322Z","method":"GET","path":"/relay/openai/backend-api/codex/responses","upgrade":"websocket","ws":"refuse404"}
+{"at":"2026-12-02T07:47:54.805Z","method":"GET","path":"/relay/openai/backend-api/codex/responses","upgrade":"websocket","ws":"refuse404"}
+{"at":"2026-12-02T07:47:57.577Z","method":"POST","path":"/backend-api/codex/responses","status":200,"callerHadAuth":true,"bytes":133396,"ms":2726}
+{"at":"2026-12-02T07:47:57.709Z","method":"POST","path":"/backend-api/codex/analytics-events/events","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":76,"ms":114}

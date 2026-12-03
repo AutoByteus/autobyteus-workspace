@@ -16,7 +16,7 @@ import {
 export type ProviderRelayRunIdentity = Readonly<{ runId: string; agentDefinitionId: string }>;
 
 /** The runtimes whose model calls a relayed node sends through a relay (Antigravity cannot be relayed, DEC-101). */
-export type RelayedRuntimeKind = LoginTokenRuntimeKind | "codex_app_server" | "deepseek_harness";
+export type RelayedRuntimeKind = LoginTokenRuntimeKind | "deepseek_harness";
 
 /** The relay each external runtime calls its provider through. */
 const RUNTIME_RELAY: Readonly<Record<RelayedRuntimeKind, string>> = Object.freeze({

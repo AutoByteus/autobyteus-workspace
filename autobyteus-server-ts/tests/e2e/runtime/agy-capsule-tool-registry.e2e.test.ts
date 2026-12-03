@@ -13,6 +13,7 @@ import {
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { pickOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 // The capsule tool allowlist against the CLI's registry on the BUILT server (agy-capsule-tools-and-spill-shapes, autobyteus-588, AC-002, AC-003).
 // The capsule's `tools:` allowlist stays the CLI's eight registry names; a start whose `init.tools` lacks one of them logs one
@@ -118,7 +119,7 @@ describe.runIf(SCRIPTED)("the capsule allowlist against the CLI's registry (scri
 
 describe.runIf(LIVE)("the capsule the server writes starts the real agy with its tools (live)", () => {
   it("CR-04: no warning; the agent reads, writes, edits and runs a command", async () => {
-    const s = await session({ HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.LOGNAME }, "live", (ids) => ids.find((id) => /low/.test(id)) ?? ids[0]!);
+    const s = await session({ HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.LOGNAME }, "live", (ids) => pickOfferedAgyModel(ids)); // the shared live AGY model (`../helpers/agy-live-model.ts`, AGY_E2E_MODEL)
     try {
       await fs.writeFile(path.join(s.workspace, "a.txt"), "alpha\nbeta\n");
       const runId = await s.run();

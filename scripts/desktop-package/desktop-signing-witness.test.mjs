@@ -1,10 +1,13 @@
 // Inert signed metadata only; all keys are disposable and never enter remote settings.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, sign } from 'node:crypto';
-import { codePins,check,verifyWitness } from './check-release-trust.mjs';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { checkSigningCodeToTag,check,reviewedSigningCode,verifyWitness } from './check-release-trust.mjs';
 import { repo,envName,priv,pattern,anchor } from './desktop-trust-state.mjs';
 import { encodeRecord, PRODUCT } from './release-record.mjs';
+const latest=reviewedSigningCode[reviewedSigningCode.length-1], older=reviewedSigningCode[reviewedSigningCode.length-2];
+const workflowFile='.github/workflows/release-desktop.yml';
 function fixture(){
   const a='2026-01-01T10:00:00Z', b='2026-01-01T10:01:00Z', c='2026-01-01T10:02:00Z';
   const {publicKey,privateKey}=generateKeyPairSync('ed25519');
@@ -23,7 +26,7 @@ function fixture(){
       const id=files.size+1;files.set(id,bytes);release.assets.push({id,name:'AutoByteus_personal_linux-'+arch+'-1.5.14-beta.2.AppImage.release.json'+ext,state:'uploaded',size:bytes.length,updated_at:c});
     }
   }
-  const source={jobs:()=>[job],tagCommit:()=>run.head_sha,codeDigest:(_,p)=>codePins[p],release:()=>release,bytes:(id)=>files.get(id)};
+  const source={jobs:()=>[job],tagCommit:()=>run.head_sha,codeDigest:(_,p)=>latest.digests[p],release:()=>release,bytes:(id)=>files.get(id)};
   return {state,run,source,job,release,files,b};
 }
 test('current generation with both verified architectures; unrelated failed run not authoritative',()=>{
@@ -48,3 +51,44 @@ for(const [name,change] of Object.entries({
   'permission failure':x=>x.source.jobs=()=>{throw Error('denied');},
 }))test(name+' refuses',()=>{const x=fixture();change(x);assert.throws(()=>verifyWitness(x.state,x.run,x.source));});
 test('no successful current witness, including first bootstrap',()=>{const x=fixture();assert.throws(()=>check({read:()=>x.state,runs:[],source:x.source}),/no tag created/);});
+
+// autobyteus-721: the reviewed versions of the signing code; the commit to tag carries the latest one.
+test('(a) a witness that ran an older reviewed version is accepted and names it',()=>{
+  const x=fixture();x.source.codeDigest=(_,p)=>older.digests[p];
+  assert.equal(verifyWitness(x.state,x.run,x.source).signingCode,older.reviewedAt);
+  const current=fixture();
+  assert.equal(verifyWitness(current.state,current.run,current.source).signingCode,latest.reviewedAt);
+});
+test('(b) a witness whose files equal no single reviewed version is refused',()=>{
+  const x=fixture();
+  x.source.codeDigest=(_,p)=>p===workflowFile?older.digests[p]:null; // version 1's workflow, every other file unknown
+  assert.throws(()=>verifyWitness(x.state,x.run,x.source),/no tag created/);
+  const mixed=fixture();
+  mixed.source.codeDigest=(_,p)=>p===workflowFile?'f'.repeat(64):latest.digests[p]; // an unreviewed workflow
+  assert.throws(()=>verifyWitness(mixed.state,mixed.run,mixed.source),/no tag created/);
+});
+test('(c) the commit to tag with the latest digests passes and returns its reviewedAt',()=>{
+  assert.equal(checkSigningCodeToTag({digest:file=>latest.digests[file]}),latest.reviewedAt);
+});
+test('(d) one changed file at the commit to tag is refused, naming that file',()=>{
+  const file='scripts/desktop-package/sign-release.mjs';
+  assert.throws(()=>checkSigningCodeToTag({digest:f=>f===file?'0'.repeat(64):latest.digests[f]}),
+    e=>e.message.includes('not the latest reviewed version: '+file+'.') && e.message.includes('no tag created') && !e.message.includes(workflowFile));
+});
+test('(e) a commit to tag equal to an older reviewed version only is refused',()=>{
+  assert.throws(()=>checkSigningCodeToTag({digest:file=>older.digests[file]}),new RegExp('latest reviewed version: '+workflowFile.replaceAll('.','\\.')));
+});
+test('(f) repository drift: the signing files on disk equal the latest reviewed version',()=>{
+  const onDisk=file=>createHash('sha256').update(readFileSync(new URL('../../'+file,import.meta.url))).digest('hex');
+  assert.equal(checkSigningCodeToTag({digest:onDisk}),latest.reviewedAt);
+});
+test('(g) every reviewed version lists exactly the five signing files',()=>{
+  const files=Object.keys(latest.digests).sort();
+  assert.equal(files.length,5);
+  for(const v of reviewedSigningCode){
+    assert.match(v.reviewedAt,/^[0-9a-f]{10}$/);
+    assert.deepEqual(Object.keys(v.digests).sort(),files);
+    for(const digest of Object.values(v.digests))assert.match(digest,/^[0-9a-f]{64}$/);
+  }
+});
+

@@ -1,0 +1,26 @@
+# API-25 round 3: how big is the window between 'ready' and the file watcher, and is an edit made in it lost, on the unchanged product (no delay added)
+# Command / steps: node api25-window.mjs <clone>/autobyteus-application-devkit 20 'no added load' (kept as API-25-window.script.mjs.txt, with its timing preload API-25-timing.script.mjs.txt)
+# Commit: df62bd338f; product source unchanged in the clone
+# Environment: Linux aarch64 root container, 10 cores (shared with other agents; no load added by me); Node v22.23.5, pnpm 10.28.2; fake engine installation and starter project as the devkit's own tests make them; load 4.2 before, 3.5 after
+# Date: 2026-12-03
+run 1: ready -> watcher up 9 ms; edit 52 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 2: ready -> watcher up 9 ms; edit 29 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 3: ready -> watcher up 8 ms; edit 35 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 4: ready -> watcher up 9 ms; edit 41 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 5: ready -> watcher up 8 ms; edit 20 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 6: ready -> watcher up 10 ms; edit 13 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 7: ready -> watcher up 8 ms; edit 6 ms after ready; watcher already up at the edit: false; edit noticed: NO (lost)
+run 8: ready -> watcher up 8 ms; edit 27 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 9: ready -> watcher up 6 ms; edit 44 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 10: ready -> watcher up 10 ms; edit 50 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 11: ready -> watcher up 9 ms; edit 31 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 12: ready -> watcher up 9 ms; edit 41 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 13: ready -> watcher up 7 ms; edit 19 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 14: ready -> watcher up 7 ms; edit 33 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 15: ready -> watcher up 10 ms; edit 15 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 16: ready -> watcher up 8 ms; edit 42 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 17: ready -> watcher up 6 ms; edit 47 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 18: ready -> watcher up 9 ms; edit 43 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 19: ready -> watcher up 7 ms; edit 30 ms after ready; watcher already up at the edit: true; edit noticed: yes
+run 20: ready -> watcher up 13 ms; edit 25 ms after ready; watcher already up at the edit: true; edit noticed: yes
+SUMMARY no added load: 20 runs; ready -> watcher up: min 6, median 9, max 13 ms; edits lost: 1 of 20

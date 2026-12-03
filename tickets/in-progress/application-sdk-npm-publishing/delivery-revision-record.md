@@ -7,6 +7,8 @@ The latest docs sync report, handoff summary, and release/publication/deployment
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | Code reviewer's handoff after test-code review `CRR-005` (API/E2E `API-REV-002` Pass) | N/A | Verified; base integrated; docs synced; repository finalized (merge `1dac456a3c`); publication `Blocked` on prerequisites outside the ticket's code | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `delivery-revision-record.md`, `evidence/DEL-01…DEL-14` |
+| DR-002 | Solution Designer's "Release Requested": publish `0.1.0` to npm (2026-12-03) | `DR-001`: publication `Blocked` on prerequisites | Prerequisites met; release prepared on the ticket branch (`15afd6528f`); `Blocked` before merge and tag: a devkit test failed in a check before tagging (`Ours`); nothing published | `release-deployment-report.md`, `handoff-summary.md`, `delivery-revision-record.md`, `follow-ups.md`, `evidence/DEL-15…DEL-18` |
+| DR-003 | Code reviewer's handoff after `CRR-007` (API/E2E `API-REV-004` Pass): `CR-007` resolved, resume `DR-002`'s release request (2026-12-03) | `DR-002`: `Blocked` before the merge by a failed devkit test | Base refreshed and rerun; merged into `personal` (`c7810e742c`); `verify` on `personal` passed; tag `application-sdk-v0.1.0` pushed; its `publish` job failed at the first `npm publish` (relative tarball path, `Ours`); nothing on npm; `Blocked` | `release-deployment-report.md`, `handoff-summary.md`, `delivery-revision-record.md`, `evidence/DEL-19…DEL-22` |
 
 ## Revision Entries
 
@@ -34,3 +36,39 @@ The latest docs sync report, handoff summary, and release/publication/deployment
 - GitHub `verify` on `personal` at `1dac456a3c`: runs `46972334800` and `46972347786`, `success`, `publish` skipped (`evidence/DEL-14-…`).
 - The user's checkout `/home/autobyteus/workspace/autobyteus-workspace` (on `personal`): fast-forwarded to `1dac456a3c`, then to the record commit.
 - Kept for `DR-002`: the ticket folder in `tickets/in-progress/`, the worktree and the ticket branch (the local `finalize/` branch is deleted after the ticket branch is fast-forwarded to the delivered state).
+
+### DR-002 — Publication of 0.1.0 prepared and held: a test the ticket added has a race
+
+- Delivery round and trigger: second round, started by the Solution Designer's "Release Requested" message of 2026-12-03 (`handoff.md`, "Result 2026-12-03"; ticket branch at `3bbea465ae`).
+- Triggering upstream report, verification, or evidence: the three `DR-001` prerequisites reported resolved and Ryan's go ("everything is setup on github now try").
+- Prior authoritative result: `DR-001`, publication `Blocked` on prerequisites outside the ticket's code.
+- Current authoritative result: the prerequisites are confirmed; the release is prepared on the ticket branch; `Blocked` before the merge and the tag by a failed check before tagging. Nothing tagged, nothing published, `origin/personal` unchanged by this round.
+- Docs sync report: `docs-sync-report.md` (`DR-001`, still current). The round's two document edits are release-step edits: the compatibility row in `docs/custom-application-development.md` and the removed development-value sentence in `RELEASE.md` (`15afd6528f`).
+- Handoff summary: `handoff-summary.md`
+- Release/publication/deployment report: `release-deployment-report.md`
+- Integration and post-integration verification: `origin/personal` `0aa999bdc2` merged as `e22a5e8359`, no conflict; the merged tree differs from the base only in three ticket documents.
+- Verification and finalization state: pre-publication checks pass (`DEL-15`) except the devkit suite, 71 of 72 (`DEL-16`); cause proven (`DEL-17`): the case edits a source file before `dev`'s watcher is up, so the edit is lost. CI dry run `47060902738` on `15afd6528f` passes all 72 (`DEL-18`): the failure depends on timing. No finalization in this round.
+- Terminal return to the Solution Designer: not a terminal completion; none sent in this round.
+- Terminal return message/reference: the round's one result goes to `api_e2e_engineer` (release failure on this ticket, `Ours`).
+- Why this delivery revision was recorded: the first publication was attempted and stopped.
+- Next recipient/action: `api_e2e_engineer` reproduces from a fresh start and makes the durable local check; the defect follows its failure route to the fix. Delivery then resumes: dry run, merge, tag `application-sdk-v0.1.0`, publish, registry check, AC-011, archive, cleanup.
+- Remaining blockers, rollback concerns, or untested scope: the race; AC-011; the real `publish` job and the token have never run; `DEC-006`; `API-23`. The npm token has a 30-day expiry (`handoff.md`).
+
+### DR-003 — Merged and tagged; the first publish failed on a path our workflow passes to npm
+
+- Delivery round and trigger: third round, started by the code reviewer's message after `CRR-007` (2026-12-03; ticket branch `65269309ca`, tested head `b5ed7b1d28`). It completes the Solution Designer's `DR-002` release request.
+- Triggering upstream report, verification, or evidence: `api-e2e-execution-coverage-report.md` (`API-REV-004`, Pass, 93%), `api-e2e-test-review-report.md` (`CRR-007`, Pass), `code-review-report.md` (`CRR-006`, failure origin of `CR-007`).
+- Prior authoritative result: `DR-002`, `Blocked` before the merge by the failed devkit test.
+- Current authoritative result: finalization complete (`c7810e742c` on `origin/personal`, `verify` on `personal` `success`); tag `application-sdk-v0.1.0` on that commit; the tag run's `verify` job `success` and its `publish` job `failure`; the four packages are not on npm. `Blocked`.
+- Docs sync report: `docs-sync-report.md` (no new doc change in `DR-003`; the compatibility row of `DR-002` names `0.1.0` and is replaced by the next version's row).
+- Handoff summary: `handoff-summary.md`
+- Release/publication/deployment report: `release-deployment-report.md`
+- Integration and post-integration verification: `origin/personal` `8e1609ec00` (48 commits, server only) merged as `15b553a9f7`, no conflict; the rerun plan passes (`DEL-19`, `DEL-20`).
+- Verification and finalization state: evidence `Sufficient`; Secret Gate PASS (19 commits) on the merged state; merge pushed `8e1609ec00..c7810e742c`.
+- Failure: run `47093203881`, job `Publish to npm`, step `Publish the four packages in dependency order`: `npm error command git --no-replace-objects ls-remote ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git` (`DEL-22`). Cause: a relative tarball path without `./` is a GitHub shorthand to npm. Classification `Ours`.
+- Terminal return to the Solution Designer: not a terminal completion; none sent in this round.
+- Terminal return message/reference: the round's one result goes to `api_e2e_engineer` (a release job failed on this ticket, `Ours`).
+- Why this delivery revision was recorded: the tag was pushed and the publish failed.
+- Next recipient/action: `api_e2e_engineer` reproduces from a fresh start and makes the durable local check; the defect follows its failure route. Delivery then cuts `0.1.1` (the guide's fix-forward rule; the tag `application-sdk-v0.1.0` stays), merges, tags, publishes, checks the registry and AC-011, archives and cleans up. The Solution Designer's request names `0.1.0`; the number changes to `0.1.1` and the Designer is told with the completed result.
+- Remaining blockers, rollback concerns, or untested scope: the publish step's `--provenance` call and the real registry login have still never run (a second defect is possible); the token's validity and scope are unproven; AC-011; `DEC-006`; `API-23`. The npm token expires 30 days after 2026-12-03.
+

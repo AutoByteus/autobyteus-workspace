@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expect, it, onTestFinished } from "vitest";
+import { beforeAll, expect, it, onTestFinished } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { AgentRunConfig } from "../../../../../src/agent-execution/domain/agent-run-config.js";
 import { AgentRunContext } from "../../../../../src/agent-execution/domain/agent-run-context.js";
@@ -10,7 +10,14 @@ import { AgyAgentRunBackendFactory } from "../../../../../src/agent-execution/ba
 import { AgyAgentRunContext } from "../../../../../src/agent-execution/backends/antigravity/backend/agy-agent-run-context.js";
 import type { AgyAgentRunBackend } from "../../../../../src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.js";
 import { AgentRunEventType } from "../../../../../src/agent-execution/domain/agent-run-event.js";
+import { SavedRuntimeSessionMissingError } from "../../../../../src/agent-execution/errors.js";
 import { startAgentToolsMcpTestHost } from "../../../../helpers/agent-tools-mcp-test-host.js";
+import { AGY_LIVE_MODEL, requireOfferedAgyModel } from "../../../../e2e/helpers/agy-live-model.js";
+
+// Model: the shared live AGY model (`tests/e2e/helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium),
+// given to the run directly (no fallback is possible); with AGY_LIVE=1 the file fails before any run when the installed agy
+// does not offer it (autobyteus-706).
+beforeAll(async () => { if (process.env.AGY_LIVE === "1") await requireOfferedAgyModel(); }, 60_000);
 
 const ask = async (backend: AgyAgentRunBackend, question: string): Promise<string> => {
   const events: { eventType: AgentRunEventType; payload: Record<string, unknown> }[] = [];
@@ -42,10 +49,14 @@ it.skipIf(process.env.AGY_LIVE !== "1")("restores the exact AGY conversation, im
     { resolveWorkingDirectory: async () => selectedWorkspace } as never,
     agentTools.runSessions,
   );
-  const config = new AgentRunConfig({ agentDefinitionId: "restore-agent", llmModelIdentifier: "gemini-3.8-flash-low",
+  const config = new AgentRunConfig({ agentDefinitionId: "restore-agent", llmModelIdentifier: AGY_LIVE_MODEL,
     autoExecuteTools: true, workspaceId: "workspace", memoryDir: path.join(base, "memory"),
     runtimeKind: RuntimeKind.ANTIGRAVITY_CLI });
   let active: AgyAgentRunBackend | undefined;
+  // A run's local sessions are released by its run manager whenever the run stops or an activation fails
+  // (agent-run-manager.ts, `releaseLocalSessions` → `deactivateForRun`); this test drives the backend factory directly, so
+  // it releases the run's Agent Tools session itself at those points (autobyteus-716).
+  const releaseLocalSessions = () => { agentTools.runSessions.deactivateForRun("restore-run"); };
   const evidence: Record<string, unknown> = { base, workspace };
   try {
     const initial = await factory.beginPreparation({ kind: "new", config: config, runId: "restore-run" }).prepare();
@@ -63,6 +74,7 @@ it.skipIf(process.env.AGY_LIVE !== "1")("restores the exact AGY conversation, im
     expect(providerId).not.toBe("restore-run");
     const first = await ask(initial, "What is your exact identity marker? Reply with the marker only.");
     await initial.terminate();
+    releaseLocalSessions();
     evidence.first = first;
     expect(first).toContain("ORIGINAL-AGY-4481");
     definitionInstructions = "Your exact identity marker is REVISED-AGY-0000.";
@@ -75,15 +87,25 @@ it.skipIf(process.env.AGY_LIVE !== "1")("restores the exact AGY conversation, im
       evidence.second = second;
       expect(second).toContain("ORIGINAL-AGY-4481");
       expect(second).not.toContain("REVISED-AGY-0000");
-    } finally { await restored.terminate(); }
+    } finally { await restored.terminate(); releaseLocalSessions(); }
     expect(await fs.readFile(path.join(capsulePath, "manifest.json"), "utf8")).toBe(manifestBefore);
     expect(await fs.readFile(markdownPath, "utf8")).toBe(markdownBefore);
     evidence.capsuleBytesUnchanged = true;
     selectedWorkspace = changedWorkspace;
     await expect(factory.beginPreparation({ kind: "restore", context: context }).prepare()).rejects.toThrow("AGY_WORKSPACE_CHANGED");
+    releaseLocalSessions();
     selectedWorkspace = workspace;
-    await expect(factory.beginPreparation({ kind: "restore", context: new AgentRunContext({ runId: "restore-run", config,
-      runtimeContext: new AgyAgentRunContext("00000000-0000-4000-8000-000000000000") }) }).prepare()).rejects.toThrow(/AGY_CONVERSATION_ID_CONFLICT|AGY_STARTUP_TIMEOUT/);
+    // A conversation the CLI does not have (it answers a never-used ID exactly as a lost one) is a lost runtime session for that
+    // ID, which the 599 renewal takes over (autobyteus-718).
+    const unknown = "00000000-0000-4000-8000-000000000000";
+    const lostControl = factory.beginPreparation({ kind: "restore", context: new AgentRunContext({ runId: "restore-run", config,
+      runtimeContext: new AgyAgentRunContext(unknown) }) });
+    const lostError = await lostControl.prepare().catch((cause: unknown) => cause);
+    await lostControl.release();
+    releaseLocalSessions();
+    evidence.unknownConversation = { error: String(lostError), cause: String((lostError as Error).cause) };
+    expect(lostError).toBeInstanceOf(SavedRuntimeSessionMissingError);
+    expect(lostError).toMatchObject({ runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, platformAgentRunId: unknown });
     evidence.result = "Pass";
   } catch (error) {
     evidence.result = "Fail";

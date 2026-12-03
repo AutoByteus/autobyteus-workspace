@@ -36,7 +36,7 @@ const createRun = (behavior: Behavior) => {
   const dispatchUserInput = vi.fn(async (_dispatch: AgentRunBackendInputDispatch) => {
     if (behavior === "reopen_fails") return runtimeSessionReopenFailedResult(new Error("Session not found."));
     setTimeout(() => {
-      emit(AgentRunEventType.TURN_STARTED, { turn_id: "turn-1" });
+      emit(AgentRunEventType.TURN_STARTED, { turn_id: "turn-1", origin: "input" });
       emit(AgentRunEventType.ERROR, {
         code: "PROVIDER_ERROR", message: "rate limited", error_scope: "turn", error_effect: "terminal", turn_id: "turn-1",
       });

@@ -1,0 +1,129 @@
+{
+  "agy": "1.5.14",
+  "label": "worker after the loss",
+  "completed": true,
+  "failures": [],
+  "received": [
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "trigger": "member_command",
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 21,
+        "agent_run_id": "ls_team_member_1_5_14_799379_97c82dfaa2f24c409530c892adc4b8bf"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 23,
+        "agent_run_id": "ls_team_member_1_5_14_799379_97c82dfaa2f24c409530c892adc4b8bf"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 26,
+        "agent_run_id": "ls_team_member_1_5_14_799379_97c82dfaa2f24c409530c892adc4b8bf"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 29,
+        "agent_run_id": "ls_team_member_1_5_14_799379_97c82dfaa2f24c409530c892adc4b8bf"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 32,
+        "agent_run_id": "ls_team_member_1_5_14_799379_97c82dfaa2f24c409530c892adc4b8bf"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 33,
+        "agent_run_id": "ls_team_member_1_5_14_799379_97c82dfaa2f24c409530c892adc4b8bf"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 35,
+        "agent_run_id": "ls_team_member_1_5_14_799379_97c82dfaa2f24c409530c892adc4b8bf"
+      }
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "payload": {
+        "turn_id": "c6b7dec0-5c76-4c5d-9c88-eba0e804144b",
+        "reason": null,
+        "change_sequence": 39,
+        "agent_run_id": "ls_team_member_1_5_14_799379_97c82dfaa2f24c409530c892adc4b8bf"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "idle",
+        "background_tasks_running": 0,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 40,
+        "agent_run_id": "ls_team_member_1_5_14_799379_97c82dfaa2f24c409530c892adc4b8bf"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# env -i PATH=/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.nvm/versions/node/v22.21.1/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/opt/homebrew/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin HOME=/Users/normy USER=normy LOGNAME=normy TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/backends/antigravity/agy-stream-process.test.ts tests/unit/agent-execution/backends/antigravity/agy-agent-run-backend-factory.test.ts --no-watch ; start 2026-12-03T08:00:03Z ; merged head bd0bcdc674 ; load 14.76 27.05 38.91
+        at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/agy-lost-conversation-718/autobyteus-server-ts/[39mtests/unit/agent-execution/backends/antigravity/agy-stream-process.test.ts:283:32
+        at file:///Users/normy/autobyteus_org/autobyteus-worktrees/agy-lost-conversation-718/node_modules/[4m.pnpm[24m/@vitest+runner@4.1.12/node_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:20 {
+      [cause]: [36m[Error][39m
+    }
+  ]
+}
+
+ [32m✓[39m tests/unit/agent-execution/backends/antigravity/agy-stream-process.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m56 passed[39m[22m[90m (56)[39m
+[2m   Start at [22m 09:00:04
+[2m   Duration [22m 3.94s[2m (transform 1.69s, setup 183ms, import 2.61s, tests 484ms, environment 0ms)[22m
+
+# exit=0 end 2026-12-03T08:00:08Z

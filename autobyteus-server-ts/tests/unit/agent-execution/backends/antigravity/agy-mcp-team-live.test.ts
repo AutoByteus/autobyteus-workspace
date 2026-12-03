@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expect, it } from "vitest";
+import { beforeAll, expect, it, onTestFinished } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { AgentRunConfig } from "../../../../../src/agent-execution/domain/agent-run-config.js";
 import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-enum.js";
@@ -13,6 +13,13 @@ import { AgentRunEventType } from "../../../../../src/agent-execution/domain/age
 import { MemberCollaborationContext, MemberExecutionContext } from "../../../../../src/agent-collaboration/execution/domain/member-execution-context.js";
 import { createAgentOrgRootExecutionIdentity, createCollaborationMemberExecutionIdentity } from "../../../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import { OFF_DISCOVERY } from "../../../../helpers/explicit-host-collaborators.js";
+import { AGY_LIVE_MODEL, requireOfferedAgyModel } from "../../../../e2e/helpers/agy-live-model.js";
+import { SendMessageToDispatcher } from "../../../../../src/agent-communication/services/send-message-to-dispatcher.js";
+
+// Model: the shared live AGY model (`tests/e2e/helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium),
+// given to the run directly (no fallback is possible); with AGY_LIVE=1 the file fails before any run when the installed agy
+// does not offer it (autobyteus-706).
+beforeAll(async () => { if (process.env.AGY_LIVE === "1") await requireOfferedAgyModel(); }, 60_000);
 
 const runScopedMcpMessage = async (kind: "team" | "org") => {
   const base = await fs.mkdtemp(path.join(os.tmpdir(), "agy-team-mcp-live-"));
@@ -33,6 +40,11 @@ const runScopedMcpMessage = async (kind: "team" | "org") => {
         submitTaskResult: async () => { throw new Error("unused"); },
         reviewTaskResult: async () => { throw new Error("unused"); } } });
     })();
+  // The composition root creates the process send_message_to dispatcher (SR-047 step 8); this test builds its Agent Tools host
+  // by hand, so it creates one with no Task relations: a recipient address is delivered through the member's own context
+  // (`deliver` above), as in the product (autobyteus-717).
+  onTestFinished(SendMessageToDispatcher.setProcessInstance(new SendMessageToDispatcher({ globalRouter: {} as never,
+    tree: { collaborationTreeOf: () => ({ resolve: async () => null }) } as never })));
   const host = createAgentToolsMcpHost({ peerDiscovery: OFF_DISCOVERY, loggingConfig: {
     pinoLogLevel: "silent", httpAccessLogMode: "off", includeNoisyHttpAccessRoutes: false, scopedLogLevelOverrides: [],
   } });
@@ -43,7 +55,7 @@ const runScopedMcpMessage = async (kind: "team" | "org") => {
   await host.listen();
   const runId = `${kind}-live-member`;
   const marker = `MCP-MARKER-${kind.toUpperCase()}-5127`;
-  const config = new AgentRunConfig({ agentDefinitionId: "agy-member-definition", llmModelIdentifier: "gemini-3.8-flash-low",
+  const config = new AgentRunConfig({ agentDefinitionId: "agy-member-definition", llmModelIdentifier: AGY_LIVE_MODEL,
     autoExecuteTools: true, workspaceId: "workspace", memoryDir: path.join(base, "memory"),
     runtimeKind: RuntimeKind.ANTIGRAVITY_CLI,
     memberExecutionContext: member });
@@ -64,7 +76,10 @@ const runScopedMcpMessage = async (kind: "team" | "org") => {
     for (let attempt = 0; attempt < 180 && !events.some((event) => event.eventType === AgentRunEventType.TURN_COMPLETED); attempt++)
       await new Promise((resolve) => setTimeout(resolve, 500));
     const report = { base, deliveries, dispatch, events };
-    await fs.writeFile(path.resolve(globalThis.process.cwd(), `../tickets/in-progress/antigravity-cli-runtime-redesign-20260924/implementation-local-mcp-${kind}-live.json`), JSON.stringify(report, null, 2));
+    // The evidence folder: AGY_LIVE_EVIDENCE_DIR, else a temp folder (the ticket folder it named was archived; autobyteus-717).
+    const evidenceDir = path.resolve(process.env["AGY_LIVE_EVIDENCE_DIR"] ?? path.join(os.tmpdir(), "agy-mcp-team-live-evidence"));
+    await fs.mkdir(evidenceDir, { recursive: true });
+    await fs.writeFile(path.join(evidenceDir, `agy-mcp-${kind}-live.json`), JSON.stringify(report, null, 2));
     expect(events.some((event) => event.eventType === AgentRunEventType.TURN_COMPLETED)).toBe(true);
     expect(deliveries).toHaveLength(1);
     expect(JSON.stringify(deliveries[0])).toContain(marker);

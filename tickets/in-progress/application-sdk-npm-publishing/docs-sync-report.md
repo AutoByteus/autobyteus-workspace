@@ -69,3 +69,7 @@ Not used: three documents were updated.
 ## Blocked Or Escalated Follow-Up (Use Only If Docs Sync Cannot Complete)
 
 Not applicable.
+
+## DR-003 note
+
+No long-lived document changed in `DR-003`. The release preparation of `DR-002` (the compatibility row `0.1.0` in `docs/custom-application-development.md`, one sentence of `RELEASE.md`) is merged. Because the first tag's publish failed, the row will be replaced by the row of the next version (`0.1.1`) when it is released; `RELEASE.md` ("Application SDK packages (npm)") stays correct as written. The check that catches the failure's class goes into the stage that can reproduce it, as the guide's triage rule says; `API/E2E` decides where.

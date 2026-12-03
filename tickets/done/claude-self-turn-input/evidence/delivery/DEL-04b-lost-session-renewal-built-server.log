@@ -1,0 +1,9 @@
+ ✓ tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts (5 tests) 20372ms
+     ✓ LS-01: a standalone run continues in a fresh session behind the marker; after a restart the renewed session is restored  4560ms
+     ✓ LS-04: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004)  4475ms
+     ✓ LS-02: a Team member is renewed through the Team root, and a later activation resumes the renewed session (AC-005)  2561ms
+     ✓ LS-05: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004)  2788ms
+     ✓ LS-03: a different conversation without the not-found warning is still a conflict: the message fails and nothing changes (AC-003)  2490ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+exit=0

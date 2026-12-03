@@ -11,7 +11,6 @@ on:
   push:
     branches:
       - "personal"
-      - "codex/autobyteus-661-**"
     paths:
       - "scripts/public/docker/**"
       - "scripts/tests/windows/**"
@@ -23,6 +22,8 @@ on:
       - "scripts/tests/windows/**"
       - "scripts/tests/test_public_docker_launcher_access_code.py"
       - ".github/workflows/docker-launcher-windows.yml"
+  # By hand on any branch (autobyteus-721): gh workflow run docker-launcher-windows.yml --ref <branch>
+  workflow_dispatch:
 
 permissions:
   contents: read

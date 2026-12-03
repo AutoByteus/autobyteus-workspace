@@ -312,9 +312,9 @@ export class ServerSettingsService {
     this.registerPredefinedSetting(PROVIDER_RELAYS_SETTING,
       "On a relayed node: the relays the relay node has API keys for (comma-separated: anthropic, openai, xai, deepseek, gemini, kimi, glm, qwen, mistral, minimax). Restart to apply.");
     this.registerPredefinedSetting(PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES_SETTING,
-      "On a relayed node: the runtimes that run on the relay node's login token (claude_agent_sdk, grok_build). Restart to apply.");
+      "On a relayed node: the runtimes that run on the relay node's login token (claude_agent_sdk, codex_app_server, grok_build). Restart to apply.");
     this.registerPredefinedSetting(PROVIDER_RELAY_LOGIN_TOKENS_SETTING,
-      "On a relay node: true lets relayed calls use this node's login tokens (Claude, Grok) instead of API keys. Off by default.");
+      "On a relay node: true lets relayed calls use this node's login tokens (Claude, Codex, Grok) instead of API keys. Off by default.");
     this.registerPredefinedSetting(SANDBOX_IMAGE_SETTING,
       "The server image sandboxes start from; default: this node's own release (autobyteus/autobyteus-server:<version>).");
 
