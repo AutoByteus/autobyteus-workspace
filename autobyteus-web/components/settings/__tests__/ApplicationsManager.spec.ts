@@ -133,6 +133,17 @@ describe('ApplicationsManager', () => {
     expect(by(wrapper, 'application-self-install').exists()).toBe(false)
   })
 
+  it('a node that refuses the file install shows the same note: the package store\'s notOwner is read too', async () => {
+    const { packages } = setup({ listing: { status: 'VERIFIED', items: [] } })
+    const wrapper = render()
+    await flushPromises()
+    expect(by(wrapper, 'applications-owner-note').exists()).toBe(false)
+    packages.notOwner = true
+    await flushPromises()
+    expect(by(wrapper, 'applications-owner-note').exists()).toBe(true)
+    expect(by(wrapper, 'application-self-install').exists()).toBe(false)
+  })
+
   it('Remove of a card asks first, says what it takes and keeps, and removes only after the owner confirms (AC-005)', async () => {
     const installed = item({ installedPackageId: 'application-listing:acme/todo', installedVersion: '1.1.0' })
     const { listing } = setup({ listing: { status: 'VERIFIED', items: [installed] } })
