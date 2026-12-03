@@ -7,7 +7,7 @@
 - Classification: `task_size: Medium`, `architectural_risk: High`.
   - Route: architecture review (ARCH-REV-002, ARCH-REV-003) → implementation (IR-001, IR-002) → code review (CRR-001 Local Fix CR-001, CRR-002 Pass) → API/E2E (API-REV-001 Pass, 94%) → test-code review (CRR-003 Pass) → delivery (DR-001).
 - Current Status: `Verified from evidence / finalized on personal; no release` (beta.9 takes it)
-- Branch: `codex/claude-self-turn-input`, base `45d6be03be`; integrated by merge of `origin/personal` (154 commits, including beta.8) as `8a2a1a8772`. Source tested at `5faf26657c`; tests `8ced0e2e34`.
+- Branch: `codex/claude-self-turn-input`, base `45d6be03be`; integrated by merge of `origin/personal` (154 commits, including beta.8) as `8a2a1a8772`. Source tested at `5faf26657c`; tests `8ced0e2e34`. Finalized: `--no-ff` merge `bfb8727074` pushed to `origin/personal`.
 
 ## Delivery Summary
 

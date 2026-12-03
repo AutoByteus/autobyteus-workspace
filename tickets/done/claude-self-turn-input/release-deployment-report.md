@@ -74,7 +74,13 @@
 
 ## Repository Finalization
 
-FINALIZATION
+- Held during the beta.8 freeze; finalized after the Solution Designer lifted it.
+- Ticket branch `codex/claude-self-turn-input`: commit `fd2d967594`, pushed after the Secret Gate (PASS); hygiene PASS.
+- Target `origin` / `personal` @ `3d819c6cb4` at finalization; already contained in the ticket branch, so no new rerun.
+- `--no-ff` merge `bfb8727074` from `finalize/claude-self-turn-input`; its tree equals the ticket branch. Secret Gate on the merged state: PASS.
+- Push: `3d819c6cb4..bfb8727074  HEAD -> personal`.
+- User's checkout: fast-forwarded after this record's push (terminal message).
+- Status: `Completed`
 
 ## Release / Publication / Deployment
 
@@ -94,4 +100,5 @@ FINALIZATION
 
 ## Final Status
 
-FINAL
+- Verification complete: `Yes`. Finalization complete: `Yes` (`bfb8727074`; this record follows). Release: `Not required` (beta.9). Cleanup: after this record's push.
+- Unresolved blocker: `None`.
