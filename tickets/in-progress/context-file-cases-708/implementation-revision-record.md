@@ -10,6 +10,7 @@ The current code and `implementation-handoff.md` are authoritative.
 | IR-002 | Architecture reviewer, ARCH-REV-003 (Pass); the designer's Round 2 notes; Round 2 | R2-a…R2-d, FU-001; new DI-R2-1 | `Requirement/Design Revision` | SR-003…SR-005, ARCH-REV-003 | Runner and repair done; AC-R2-1…3 green; audit 48 pairs decided; four predecessors lost when late (DI-R2-1), routed as Design Impact |
 | IR-003 | Solution Designer, SR-006 (decisions on IR-002); Round 2 | DI-R2-1, the unchecked in-order link | `Requirement/Design Revision` | SR-006, ARCH-REV-003 | DI-R2-1 a follow-up (autobyteus-713, FU-002); the in-order Team-route link answers 404, so K4 added (red then green); the 48-pair table in the handoff |
 | IR-004 | Code reviewer, CRR-002 (failure-origin review of API/E2E API-R2-06); Round 2 | CR-001 | `Local Fix` | SR-006, CRR-001, CRR-002, API-REV-002 | Four tests that pinned `20261201_peers_to_node_keys` as the list's end now include the repair; server `test:unit` 9640 passed, 0 failed |
+| IR-005 | Code reviewer, CRR-004 (failure-origin review of API/E2E API-R2-09); Round 2 | CR-002 | `Local Fix` | SR-005, CRR-004, API-REV-003 | The custom-provider RUNNING-record E2E proves the resume-first rule; its file 5/5 |
 
 ## Revision Entries
 
@@ -94,5 +95,24 @@ The current code and `implementation-handoff.md` are authoritative.
   - peers-to-node-keys' "registered last" test now states its place: right after `20261130_message_sender_marks`, with only the repair after it.
   - Commit `0bc3bd009f`. No source change.
 - Local validation and result: the four files 37/37; the server's whole `test:unit` under `env -i` (IMP-R2-16).
+- Next recipient or routing: `/code_reviewer` (a targeted delta review).
+- Remaining limitations or risks: none new.
+
+### IR-005 — Round 2: CR-002, the custom-provider RUNNING-record E2E
+
+- Triggering role, report path, and round: the code reviewer, `code-review-report.md` "Round 4 Failure-Origin Finding" (CRR-004), from API/E2E's API-R2-09 (`evidence/api-e2e/R2/API-R2-09-custom-provider-running-record.txt`); Round 2.
+- Triggering finding IDs: CR-002.
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-004. `custom-provider-readable-id-startup-migration.e2e.test.ts` failed at `0bc3bd009f`: it asserted the 15-minute window SR-005 removed.
+- Current authoritative result: the case asserts today's rule (MP-001, AR-007). A RUNNING record found at start-up runs again in that start: `SUCCEEDED`, attempts 2, the file `{ version: 3, providers: [] }`, the selector restored, health 200. There is no backdating and no second start. The file passes 5/5 (IMP-R2-17).
+- Related solution revision IDs: SR-005.
+- Related architecture-review, code-review, API/E2E and delivery revision IDs: CRR-004, API-REV-003.
+- Why this implementation revision is recorded: removing the window left a test of it. I had searched for it by name but not by the values tests backdate with.
+- Approved behavior or requirement IDs affected: REQ-R2-1 (test only).
+- Implementation delta:
+  - the case at `:835` is renamed "runs a RUNNING record found at start-up again in that start: an interrupted readable-identity migration completes and the server serves";
+  - its "held while RUNNING at start-up" half is dropped with a one-line reason (that state no longer exists at start-up; the next case proves the capability gate through a FAILED migration).
+  - Commit `182ddfc860`. No source change.
+- Local validation and result: the file alone under `env -i` on the server built at `04a9ab356e` (the same source), 5/5; `tsc` of the file, exit 0.
 - Next recipient or routing: `/code_reviewer` (a targeted delta review).
 - Remaining limitations or risks: none new.

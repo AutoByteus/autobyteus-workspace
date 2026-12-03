@@ -29,6 +29,7 @@ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts [-t <case>]`, after t
 | `IMP-R2-14-gated-file.txt`, `IMP-R2-14/` | the four Round 2 E2E cases (K4, case 2, the repair, byte-identical) | `04a9ab356e` | `4 passed \| 5 skipped (9)` |
 | `IMP-R2-15-gated-file.txt`, `IMP-R2-15/` | the other five E2E cases (Round 1's) | `04a9ab356e` | `5 passed \| 4 skipped (9)` |
 | `IMP-R2-16-server-unit.txt` | the server's whole `test:unit` after CR-001 (the pinned migration lists) | `0bc3bd009f` | `9640 passed \| 9 skipped (9649)` |
+| `IMP-R2-17-custom-provider-e2e.txt` | the custom-provider start-up E2E file after CR-002 (the RUNNING-record case to the resume-first rule) | `182ddfc860` | `5 passed (5)` |
 | `IMP-R2-10-gated-file.txt`, `IMP-R2-10/` | the three Round 2 E2E cases (case 2, the repair, byte-identical) on the final tree; run narrowly under the load rule (load 48–60) | `fc549d793d` | `3 passed \| 5 skipped (8)` |
 
 ## The audit's pair table (R2-c, AR-004; `late-predecessor-audit.test.ts`)

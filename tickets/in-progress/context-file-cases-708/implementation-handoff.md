@@ -113,11 +113,11 @@ Revision references:
 
 - Implementation cycle: Round 2
 - Implementation revision record: `tickets/in-progress/context-file-cases-708/implementation-revision-record.md`
-- Current implementation revision ID: `IR-004` (CR-001, a Local Fix after CRR-002)
+- Current implementation revision ID: `IR-005` (CR-002, a Local Fix after CRR-004; IR-004 was CR-001)
 - Related solution revision IDs: SR-003, SR-004, SR-005, SR-006
 - Related architecture-review revision IDs: ARCH-REV-003 (AR-003…AR-007)
 - Related code-review, API/E2E and delivery revision IDs: delivery's FU-001 (Round 1)
-- Commits: `c5d1d9562d`, `5e3c05c0a9` (merge), `c38e933483`, `fc549d793d`, `1f454b26cc` (documents), `c198aff3e9`, `04a9ab356e` (K4), `0bc3bd009f` (CR-001: the pinned migration lists)
+- Commits: `c5d1d9562d`, `5e3c05c0a9` (merge), `c38e933483`, `fc549d793d`, `1f454b26cc` (documents), `c198aff3e9`, `04a9ab356e` (K4), `0bc3bd009f` (CR-001: the pinned migration lists), `182ddfc860` (CR-002: the custom-provider RUNNING-record E2E)
 - Triggering finding IDs: R2-a…R2-d, FU-001; DI-R2-1 (now autobyteus-713); SR-006 (K4)
 
 ## Routing Classification (Mandatory)
@@ -209,11 +209,12 @@ The round's code is at `04a9ab356e` (K4, the last source change). Details: `evid
 | IMP-R2-14 | the server's prebuild and build; then the gated E2E file, `-t` the four Round 2 cases (K4, case 2, the repair, byte-identical) | `04a9ab356e` | env -i | the whole start-up and HTTP serving | AC-R2-1…3, K4 | Pass | `IMP-R2-14-server-build.log`, `IMP-R2-14-gated-file.txt`, `IMP-R2-14/` | `4 passed \| 5 skipped (9)` |
 | IMP-R2-15 | the gated E2E file, the other five cases (Round 1's) | `04a9ab356e` | env -i | uploads, serving, restart, case 1's upgrade | earlier cases | Pass | `IMP-R2-15-gated-file.txt`, `IMP-R2-15/` | `5 passed \| 4 skipped (9)` |
 | IMP-R2-16 | the server's whole `pnpm run test:unit --maxWorkers=2`, after CR-001 | `0bc3bd009f` | env -i | every server unit, migration, architecture and work-journal test | CR-001, REQ-R2-5 | Pass | `IMP-R2-16-server-unit.txt` | `Tests  9640 passed \| 9 skipped (9649)` |
+| IMP-R2-17 | `custom-provider-readable-id-startup-migration.e2e.test.ts` alone, `--maxWorkers=1`, after CR-002 (server built at `04a9ab356e`, the same source); `tsc` of the file | `182ddfc860` | env -i | the custom-provider start-up migrations and the resume-first runner | CR-002, REQ-R2-1 | Pass | `IMP-R2-17-custom-provider-e2e.txt` | `Tests  5 passed (5)`; tsc exit 0 |
 
 - Superseded, kept for history: IMP-R2-02…05, 07, 08, 10 and 11 ran on earlier trees of this round. IMP-R2-13 and IMP-R2-14/15 rerun them on `04a9ab356e`.
 - Base merged this round: `Yes`, `76954a6776` at `5e3c05c0a9`. The base changed only 708's own Round 1 test files (identical to the branch's) and ticket documents, so no check reran for the merge.
 - Not run, and why: the server's whole `pnpm typecheck` (the round's files are typechecked narrowly). The server's whole unit suite ran after CR-001 (IMP-R2-16); API/E2E owns the whole server E2E.
-- CR-001 (`0bc3bd009f`) changed four test files only, so the source checks at `04a9ab356e` (IMP-R2-09, 13, 14, 15) stand.
+- CR-001 (`0bc3bd009f`) and CR-002 (`182ddfc860`) changed test files only, so the source checks at `04a9ab356e` (IMP-R2-09, 13, 14, 15) stand.
 - **Load rule:** one heavy run at a time on one worker, with no wait loop. The 1-minute load was 8–60 from other work. The E2E file ran in two parts; IMP-R2-15 ran at a load of 46–51 after the other work was done, and its start and end loads are in its file.
 
 ## Frontend Rendered-Result Check (When Applicable)
