@@ -5,6 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | Validated package from `/code_reviewer` (CRR-002 Pass), HEAD `7b65045185` | N/A | Blocked: Local Fix → `/implementation_engineer` | release-deployment-report.md |
+| DR-002 | Validated package again from `/code_reviewer` (CRR-003, API-REV-002, CRR-004 Pass), HEAD `176d78a384` | Blocked (DR-001) | Delivery Completed (finalized into `origin/personal`, no release) | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, `credential_proxy.md` |
 
 ## Revision Entries
 
@@ -25,3 +26,31 @@
 - Why recorded: first delivery result.
 - Next recipient/action: `/implementation_engineer` fixes the suite (Local Fix). Then the server typecheck and API-13 rerun, and the gated suite reruns once on the merged state (API/E2E, after the test-code review).
 - Remaining blockers: the merged-state server typecheck failure. Untested: the gated suite on the merged state.
+
+### DR-002: finalized after the gated-suite fix and a second base refresh
+
+- Delivery round and trigger: round 2. Validated package from `/code_reviewer`:
+  - IR-002 `1435d16b90` fixed the suite;
+  - CRR-003 Pass;
+  - API-REV-002 Pass (gated suite r5 on the merged state, 5/5);
+  - CRR-004 Pass.
+- Prior authoritative result: DR-001 `Blocked`.
+- Current authoritative result: `Delivery Completed`.
+  - Checkpoint commit `2583d90ad1`. Then `origin/personal` @ `218a3f119c` (28 commits) merged as `29de9ea206` with no conflict.
+  - The round-2 incoming changes touch no source, lockfile or test setup. Both typechecks are at baseline (DEL-08, DEL-09).
+  - Docs synced (credential_proxy.md Tests list). Ticket archived to `tickets/done/`. Finalized into `origin/personal` with no release. Merge and push SHAs are in the report's "Finalization Results" and the receipt.
+- Docs sync report: `docs-sync-report.md`
+- Handoff summary: `handoff-summary.md`
+- Release/publication/deployment report: `release-deployment-report.md`
+- Integration and post-integration verification: rounds 1 and 2 in the report; evidence DEL-01..09, IMP-09, IMP-10, r5.
+- Verification and finalization state:
+  - The evidence is sufficient. Every critical AC is directly proven, including on the merged state (r5).
+  - AC-005's live answers are `DEC-007`.
+  - No user check is needed.
+- Terminal return to the Solution Designer: `Sent` after finalization and cleanup (message to `/solution_designer`).
+- Why recorded: the blocker from DR-001 is resolved and delivery is finished.
+- Next recipient/action: the Solution Designer verifies the receipt and sends FU-001..FU-003 on.
+- Remaining blockers: none.
+- Rollback and untested scope:
+  - Rollback: remove `codex_app_server` from the relayed node's login-token runtimes, or revert the merge.
+  - Untested: AC-005's live answers (DEC-007, closed by FU-002).

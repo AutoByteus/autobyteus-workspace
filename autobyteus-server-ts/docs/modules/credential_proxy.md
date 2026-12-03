@@ -521,6 +521,15 @@ definition: where a token may go is decided by the app.
   the proxy for an agent with its skill, from a GitHub source and a local folder.
 - `tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts`:
   gated real runs per runtime, with the skill added and removed.
+- `tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts`: gated
+  (`RUN_CODEX_RELAY_DOCKER_E2E=1` and `CODEX_RELAY_DOCKER_E2E_IMAGE`; Linux with
+  Docker and a signed-in Codex). A built relay node is paired with a relayed node
+  in a container. The checks: Codex on the relay node's ChatGPT login (turns, a
+  shell tool call, remote compaction); the refusals for a missing login and for
+  the login-token setting off; Claude and Gemini routing; no login value in the
+  container; and the login file left unchanged. The file header gives the image
+  build and the command. It spends the login's ChatGPT quota. Rerun it for a new
+  Codex version in the server image.
 - Web: `components/integrations/__tests__/IntegrationsPage.spec.ts` and the
   rendered probe `pnpm -C autobyteus-web test:e2e:integrations-page`.
 
