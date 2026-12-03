@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/requirements-doc.md` (Approved, SR-002)
+- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/requirements-doc.md` (Approved, SR-004)
 - Upstream Investigation Notes: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/investigation-notes.md`
 - Upstream Solution Revision Record: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/solution-revision-record.md`
-- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/design-spec.md` (Ready, SR-003)
+- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/design-spec.md` (Ready, SR-005)
 - Supplemental Task Artifacts Reviewed: `probes/listing-contract-prototype.mjs`, `probes/listing-contract-prototype-output.txt`, `follow-ups.md`, `handoff.md`; branch diff of `DESIGN.md` (rule 9 third exception) and `GLOSSARY.md`
-- Relevant Solution Revision IDs: SR-002 (requirements), SR-003 (design)
+- Relevant Solution Revision IDs: SR-002 (requirements), SR-003 (design), SR-004 (requirements amendment and design revision after ARCH-REV-001), SR-005 (single owners after ARCH-REV-003)
 - Architecture Review Revision Record: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: Architecture Design Complete from `/solution_designer` (Task autobyteus-46)
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog` at `693e9811ab` (base `origin/personal` `5dd41fbd33`). Opened: `application-catalog-transition-service.ts` 23–130; `application-package-command-service.ts` 1–218; `application-package-registry-service.ts` 48–180; `application-package-registry-store.ts` 23–176; `application-package-registry-entry-utils.ts` 56–70; `file-application-bundle-provider.ts` 443–456; `extension-catalog.ts` 1–115; `extension-package-installer.ts` 1–122; `extension-manager.ts` (catalog uses); `api/graphql/types/extensions.ts` 59, `private-network.ts` 101, `remote-collaboration-settings.ts` 113; `node-route-permissions.ts` 65–109; `api/rest/extensions.ts` 40–80; web `services/extensions/extensionActionClient.ts` (exists).
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4
+- Trigger: Architecture Design Complete, revised (SR-005, commit `5cd07e9c64`), from `/solution_designer` after ARCH-REV-003 (AR-006..AR-009). Requirements unchanged (SR-004).
+- Prior Review Round Reviewed: 3 (ARCH-REV-003, Fail: AR-006, AR-007 Medium; AR-008, AR-009 Low)
+- Latest Authoritative Round: 4
+- Current-State Evidence Basis: round 2 at `14870dcc4f` (diff `693e9811ab..14870dcc4f`: requirements-doc, design-spec, SR record, investigation notes; no source change). Round 1: worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog` at `693e9811ab` (base `origin/personal` `5dd41fbd33`). Opened: `application-catalog-transition-service.ts` 23–130; `application-package-command-service.ts` 1–218; `application-package-registry-service.ts` 48–180; `application-package-registry-store.ts` 23–176; `application-package-registry-entry-utils.ts` 56–70; `file-application-bundle-provider.ts` 443–456; `extension-catalog.ts` 1–115; `extension-package-installer.ts` 1–122; `extension-manager.ts` (catalog uses); `api/graphql/types/extensions.ts` 59, `private-network.ts` 101, `remote-collaboration-settings.ts` 113; `node-route-permissions.ts` 65–109; `api/rest/extensions.ts` 40–80; web `services/extensions/extensionActionClient.ts` (exists).
 
 ## Routing Classification Review
 
@@ -26,13 +26,13 @@
 
 ## Upstream Behavior And Production-Path Basis Confirmation
 
-- Overall Basis Status: `Contradicted` (one approved requirement contradicted; see AR-001, AR-002). Everything else confirmed.
+- Overall Basis Status: `Confirmed` (round 2: REQ-003/DEC-018 amended and REQ-002/DEC-012 renamed in SR-004, within the Solution Designer's approval authority under Ryan's direction, Ryan informed; requirements and design now agree).
 - Approved requirements / intended behavior understood: Yes. Settings → Applications with three install ways (signed listing; folder; file), GitHub link install removed, every install/update/reload/remove owner-only, data and configuration kept across update and file replace, today's removal rule.
 - Relevant existing behavior and evidence confirmed: Yes. Every cited current-state statement I opened matches the code (transition sequence and rollback 82–130; only `remove` reads `kind` at 125; canonical ID from package ID; three `requireOwner` copies; `isOwnerAction` route table; `ExtensionCatalog` behavior; extension installer download/unpack/swap; registry snapshot joining settings roots and records).
 - Scope guardrail confirmed: Yes (UC-001..UC-008; out of scope: manifest/SDK/devkit, Extensions behavior, data deletion on Remove, marketplace features).
 - Approved change, preserved behavior, and outside scope understood: Yes (BEH-002..005 preserved, BEH-001 folder behavior preserved, REQ-012).
 - Every prospective blocking `Design Impact` finding is traceable: Yes.
-- Remaining material ambiguity: the listing file's format version (AR-001).
+- Remaining material ambiguity: None.
 - Statements about existing code opened at their cited lines: all opened ones hold. One design statement about the effect of the change on existing data is inaccurate (AR-004, non-blocking).
 
 | Behavior ID | Kind | Design Alignment With Approved Intent | Trigger / Current-State Evidence | Target Outcome / Path / Spine Coherence | Status | Required Action |
@@ -42,16 +42,16 @@
 | BEH-003 (remove: secrets removed, data kept) | User | Pass | Pass (transition 125–127) | Pass | Confirmed | — |
 | BEH-004 (Extensions unchanged) | User | Pass | Pass | Pass (S1 guarded by existing tests; see AR-005 note) | Confirmed | — |
 | BEH-005 (nothing runs at install) | System | Pass | Pass | Pass | Confirmed | — |
-| BEH-006 (signed listing) | User | Fail (REQ-003 format version; REQ-002/DEC-012 names) | Pass | Pass | Needs Correction | AR-001, AR-002 |
-| BEH-007 (install from a file) | User | Pass | N/A (new) | Unclear for the staging/busy order (AR-003) | Needs Correction | AR-003 |
+| BEH-006 (signed listing) | User | Pass (SR-004) | Pass | Pass | Confirmed | — (AR-001, AR-002 resolved) |
+| BEH-007 (install from a file) | User | Pass | N/A (new) | Pass ("Install from a file: order", LS-1) | Confirmed | — (AR-003 resolved) |
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose And Scope Clear? | Linked? | Internally Complete? | Consistent With Core Artifacts? | Status / Approval Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | `probes/listing-contract-prototype.mjs` + output | Pass | Pass | Pass | Pass | Pass | — |
-| `DESIGN.md` rule 9 third exception (branch) | Pass | Pass | Pass | Pass with the design; consistent with REQ-003 only after AR-001 is settled | Pass | AR-001 |
-| `GLOSSARY.md` Applications terms (branch) | Pass | Pass | Pass | Fail against REQ-002/DEC-012 wording (`catalog` release, `…_CATALOG_…` env) | Pass | AR-002 |
+| `DESIGN.md` rule 9 third exception (branch) | Pass | Pass | Pass | Pass (consistent with amended REQ-003) | Pass | — |
+| `GLOSSARY.md` Applications terms (branch) | Pass | Pass | Pass | Pass (REQ-002/DEC-012 now use listing vocabulary) | Pass | — |
 | `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | — |
 
 ## Task Design Health Assessment Verdict
@@ -67,9 +67,9 @@
 
 | Record / Message | Field Meaning, Writer, Reader | Identities, Relationships, Lifecycle | Flows Walked With Examples | Checked Against Existing Data / Dependencies | Layers Follow It | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| C-1 listing file | Pass | Pass (listing ID; first wins on duplicate; unknown fields ignored; unknown `requires` key → needs newer) | Pass (SCN-001..008) | Pass (prototype: real Ed25519, tamper, `requires`) | Pass | Fail only against REQ-003 (AR-001); technically sound |
+| C-1 listing file | Pass | Pass (listing ID; first wins on duplicate; unknown fields ignored; unknown `requires` key → needs newer) | Pass (SCN-001..008) | Pass (prototype: real Ed25519, tamper, `requires`) | Pass | Pass (REQ-003 amended, SR-004) |
 | C-2 package file | Pass | Pass | Pass | Pass (real `tar` 7.5.9, symlink refused) | Pass | Pass |
-| C-3 registry record | Pass | Pass (one record per `packageId`; version never in the ID; kind-owned roots) | Pass | Pass (store reader/writer read; prototype storage keys) | Pass | Pass (AR-004 corrects one statement about old rows) |
+| C-3 registry record | Pass | Pass (one record per `packageId`; version never in the ID; kind-owned roots) | Pass | Pass (store reader/writer read; prototype storage keys) | Pass | Pass (AR-004 text corrected) |
 | C-4 GraphQL / REST | Pass | Pass (listing ID only at listing boundary; package ID elsewhere) | Pass | Pass (route table, body-parser precedent `api/rest/extensions.ts`) | Pass | Pass |
 
 ## Spine Inventory Verdict
@@ -80,17 +80,17 @@
 | SP-2 | Install from listing | Pass | Pass (listing decides whether, command service how) | Pass | Pass | Pass | Pass | Pass |
 | SP-3 | Update | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | SP-4 | Remove | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| SP-5 | Install from file | Fail (LS-1 cannot be applied as written: the root and package ID are known only after unpack) | Pass | Pass | Pass | Pass | Fail (busy acquisition order unstated) | Fail — AR-003 |
+| SP-5 | Install from file | Pass (unique staging → id → package ID → busy → record/409 → moveToPending → validate → transition → release; discard on every refusal) | Pass | Pass | Pass | Pass | Pass | Pass |
 | SP-6 | Install from folder | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | SP-7 | Listing release | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
-| LS-1 | Stage archive | Pass for SP-2/3 | Pass | N/A | Pass | Pass | Pass | Pass for listing; see AR-003 for file |
+| LS-1 | Stage archive | Pass (unique `.staging/<random>/` on the roots' filesystem; `moveToPending`, `discard`) | Pass | N/A | Pass | Pass | Pass | Pass |
 
 ## Boundary Encapsulation Verdict
 
 | Boundary / Owner | Entry Point Clear | Internals Internal | Bypass Controlled | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `ApplicationListingService` | Pass | Pass | Pass | Pass | Never stages or runs transitions |
-| `ApplicationPackageCommandService` | Pass | Pass | Pass | Pass | Only caller of the transition (AFB-003 kept) |
+| `ApplicationListingService` | Pass | Pass | Pass | Pass | Listing decisions only (verified → listed → runnable → higher version → command); install state no longer decided here (AR-006 resolved, SR-005) |
+| `ApplicationPackageCommandService` | Pass | Pass | Pass | Pass | Only caller of the transition; sole owner of install state (busy / already installed / not installed) under the lock for every kind (SR-005) |
 | `SignedList` | Pass | Pass | Pass | Pass | — |
 | `ApplicationCatalogTransitionService` | Pass | Pass | Pass | Pass | Swap lives in apply/rollback/finalize hooks it already has |
 
@@ -112,6 +112,8 @@ Owners receive their collaborators from the composition root; no new lookup; the
 | `importApplicationPackage(input { sourceKind: LOCAL_PATH, source })` | Pass | Pass | Pass | Low | Pass — deviation recorded, reason holds (the devkit, an external caller outside this ticket's scope, sends this field; removing it breaks it) |
 | `POST /rest/application-package-files?fileName&replace` | Pass | Pass | Pass | Low | Pass |
 | `ApplicationPackageCommandService.installListedPackage / updateListedPackage / installPackageFile / isBusy` | Pass | Pass | Pass | Low | Pass |
+| `unpackPackageArchive(bytes, targetDir)` | Pass | Pass (owns the temporary archive file) | Pass | Low | Pass (AR-009 resolved) |
+| `readSignedListSource(env, { url, publicKeyPem, urlVariable, publicKeyVariable })` | Pass | Pass | Pass | Low | Pass |
 
 Empty indirection check: `Pass` (`SignedList` replaces `ExtensionCatalog`, no wrapper; resolvers and route are framework entries).
 
@@ -138,17 +140,18 @@ Empty indirection check: `Pass` (`SignedList` replaces `ExtensionCatalog`, no wr
 | --- | --- | --- | --- | --- | --- |
 | Trust mechanics | Pass | Pass | Pass | Pass | — |
 | `requireOwner` | Pass | Pass | Pass | Pass | — |
+| Developer-override source reading (built-in URL/key, env override read once) | Pass | Pass (`src/distribution/signed-list-source.ts`) | Pass | Pass | AR-007 resolved: both source files keep constants only |
 
 ## Shared Structure Tightness Verdict
 
 | Structure | One Meaning Per Field | Redundant Removed | Overlap Controlled | Core Vs Variant | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | C-3 record union | Pass | Pass (`source`, `normalizedSource`, `managedInstallPath` dropped) | Pass | Pass (per-kind union) | Pass | — |
-| `downloadChecked` input | Pass | Pass | Pass | N/A | Pass | AR-005 note on `maxBytes` for Extensions |
+| `downloadChecked` input | Pass | Pass | Pass | N/A | Pass | `maxBytes?` optional, Extensions pass none (AR-005 resolved) |
 
 Derived consumers of the changed record listed with a decision each: `Pass`.
 
-One vocabulary: `Pass` inside the design (listing vs catalog is a good split); `Fail` across artifacts until the approved requirements use the same words (AR-002).
+One vocabulary: `Pass` (listing vs catalog; requirements now use the same words, SR-004 vocabulary note).
 
 ## File Responsibility Mapping Verdict
 
@@ -185,7 +188,7 @@ One vocabulary: `Pass` inside the design (listing vs catalog is a good split); `
 
 | Stored Subject | Decision | Evidence Sufficient | Proportionate | Migration Safety | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `registry.json` | Directly Usable — No Migration | Pass | Pass | N/A | Pass | AR-004: the stated outcome for a GitHub row and the downgrade scope are inaccurate; the decision stands |
+| `registry.json` | Directly Usable — No Migration | Pass | Pass | N/A | Pass | AR-004 resolved: GitHub-row rediscovery and RSK-001 downgrade scope now stated accurately (checked against store 63, registry service 66–73, entry utils 56–60, command service 126/170) |
 | `AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS` | Unchanged | Pass | Pass | N/A | Pass | FU-003 |
 | App data under `<data>/applications/<storageKey>` | Unchanged; ID version-independent | Pass (prototype) | Pass | N/A | Pass | — |
 
@@ -202,7 +205,7 @@ One vocabulary: `Pass` inside the design (listing vs catalog is a good split); `
 | Topic | Needed | Present | Bad Shape | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Listing / record / API shapes | Yes | Pass | Pass | Pass | — |
-| File-install sequence | Yes | Fail | N/A | Fail | AR-003 |
+| File-install sequence | Yes | Pass | N/A | Pass | 7-step order in the spec |
 
 ## Material Premise Validation
 
@@ -221,83 +224,59 @@ One vocabulary: `Pass` inside the design (listing vs catalog is a good split); `
 
 | Item | Why It Matters | Required Action | Status |
 | --- | --- | --- | --- |
-| REQ-003 / DEC-018 "format version" vs design without one | Approved basis and design disagree; downstream validation reads REQ-003 | AR-001 | Open |
+| REQ-003 / DEC-018 "format version" vs design without one | Approved basis and design disagreed | AR-001: REQ-003/DEC-018 amended in SR-004 | Resolved |
 
 ## Review Decision
 
-`Fail`.
+`Pass` (round 4).
 
 ## Findings
 
-### AR-001 — Requirement Gap — the design drops the listing format version that approved REQ-003 requires
+AR-001..AR-005 stay resolved (ARCH-REV-002). AR-006..AR-009 are resolved in SR-005, checked against the `14870dcc4f..5cd07e9c64` design-spec diff (see ARCH-REV-004). One new `Low` finding:
 
-- Severity: Blocking (cheap to resolve).
-- Protects: REQ-003 ("The list file carries a format version"), DEC-018 ("format version" listed in the marketplace-ready shape).
-- Scope status: `Requirement Gap — User Approval Required` (or whatever approval the Solution Designer judges REQ-003's approved text needs).
-- Changes approved behavior: Yes, either way the approved text and the design must be made to agree.
-- Problem: the design spec records the missing format version as a "deliberate deviation" and SR-003 says "Requirements impact: none", but a deviation with a reason applies to design practices, not to an approved requirement. As it stands, the approved basis says the file carries a format version and C-1, DESIGN.md rule 9 and the planned docs say it does not; code review and API/E2E check against REQ-003 and would find the gap after implementation.
-- Evidence: requirements-doc.md REQ-003 and DEC-018; design-spec.md "Deliberate deviations (2)", C-1 example (no version field), "Contract changes the validation caused"; solution-revision-record.md SR-003.
-- Technical note (non-authoritative): the design's reasoning holds technically: a file-level version with no reader that changes behavior would be a field nothing reads (Principle 17), and per-entry `requires` with the unknown-key rule covers the growth case the prototype shows. So either outcome is technically workable; the choice belongs to the requirement owner.
-- Required update: settle REQ-003 (and DEC-018) and the design together: amend REQ-003 with the needed approval and record it as a requirements revision, or add the version field to C-1 with its reader and rule. Then make the design spec, DESIGN.md rule 9 text and SR entry agree.
-- Proportionate: one requirement sentence or one field.
-- Recipient: Solution Designer.
+### AR-010 — Design Impact — Low (category 4) — one sentence says too much about the listing service's record reads
 
-### AR-002 — Requirement Gap (wording) — approved names `catalog` differ from the design's `listing`
+- Problem, wording only: SP-2 (and the busy-set text) says the listing service reads records "only to build the view, never to allow or refuse an action". But its Update decision "listed version higher than the installed one" refuses using the `LISTING` record's `version`. Version comparison is rightly the listing service's (it is not install state), so the design is correct; only the sentence is too broad.
+- Required update: none before implementation. In the next spec edit, say that the listing service reads records for the view and for the Update version comparison, and never for install state. The implementation engineer is told.
+- Does not block (Low).
 
-- Severity: Blocking with AR-001 (same revision; no behavior change).
-- Protects: REQ-002 (release `catalog`), REQ-013 / DEC-012 (env names `AUTOBYTEUS_APPLICATIONS_CATALOG_URL`, `AUTOBYTEUS_APPLICATIONS_CATALOG_PUBLIC_KEY`), AC-012.
-- Scope status: `Within Approved Scope` for the intent; wording of approved text.
-- Changes approved behavior: No (names only), but the approved text names concrete operational identifiers a developer uses (REQ-013) and the release tag the nodes fetch.
-- Problem: the design renames to release `listing` and `AUTOBYTEUS_APPLICATIONS_LISTING_URL`/`…_PUBLIC_KEY` for a good reason (Principle 15: "catalog" already means installed applications), and GLOSSARY follows, but the approved requirements still name the old identifiers. AC-012 tests and docs would pick one or the other.
-- Evidence: requirements-doc.md REQ-002, DEC-012; design-spec.md C-1 URL, file mapping `application-listing-source.ts`; GLOSSARY diff; SR-003 mentions only the tag.
-- Required update: update the requirements text (REQ-002, REQ-003 wording "list", DEC-012) to the listing vocabulary in the same revision as AR-001.
-- Recipient: Solution Designer.
+## Review Scorecard
 
-### AR-003 — Design Impact — the file-install sequence (staging location, identity, busy) is not specified and LS-1 does not fit it
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Behavior Basis And Product Reality | 10 (carried from ARCH-REV-003) | — |
+| 2 | Data Contract And Persisted-Data Transition | 10 (carried from ARCH-REV-003) | — |
+| 3 | Data-Flow Spine Inventory and Clarity | 10 | — |
+| 4 | Ownership Clarity and Boundary Encapsulation | 9 | AR-010 (Low) |
+| 5 | API / Interface / Query / Command Clarity | 10 | — |
+| 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — |
+| 7 | Separation of Concerns and File Placement | 10 (carried from ARCH-REV-003) | — |
+| 8 | No Backward-Compatibility / No Legacy Retention | 10 (carried from ARCH-REV-003) | — |
+| 9 | Cleanup Completeness | 10 | — |
+| 10 | Design Actionability | 10 | — |
 
-- Severity: Blocking, small.
-- Protects: REQ-016, REQ-014, AC-015, AC-013; QR-004.
-- Scope status: `Within Approved Scope`. Changes approved behavior: No.
-- Problem: LS-1 is `clear <root>.new → write archive → unpack → …`, and the off-spine section says the busy set is held "from before staging". For a file install the root `<data>/application-packages/file/<id>` and the package ID `application-file:<id>` are known only after unpacking, so neither statement can be applied; the implementer has to invent where an upload is staged, when the package ID is fixed, when busy is taken, when the `409` existence check runs relative to staging, and what is removed on refusal. A fixed shared staging folder would let two file installs (of different applications) overwrite each other's staging; the `409` path also needs its staged files removed so a refused upload leaves nothing behind (AC-015 "refused, nothing installed").
-- Evidence: design-spec.md LS-1, "Off-Spine Concerns" busy set, SP-5, Interface `stage(bytes|download, expectedAppId?)`.
-- Required update: write SP-5's order in the spec, owned by `ApplicationPackageCommandService`: e.g. stage into a unique folder under the file-install area (same filesystem as the roots, so the later rename works) → read the one application id → package ID → take busy (refuse `APPLICATION_BUSY`) → existing `FILE` record and `replace` → `409` (discard staging) or move the staged root to `<root>.new` → validate → transition `import`/`update` → release busy; on any refusal discard the staging folder. Adjust LS-1 to say its staging location for files.
-- Proportionate: a few spec lines; no new component.
-- Recipient: Solution Designer.
-
-### AR-004 — Design Impact (non-blocking) — the persisted-data section misstates what happens to a GitHub row and on downgrade
-
-- Severity: Non-blocking; correct the text.
-- Protects: Data Continuity section of the requirements (acceptable loss), accuracy of the §2 answer.
-- Problem: the spec says a GitHub row "would be left out of the list with a logged warning naming its package ID, and its folder left on disk". In the code, the GitHub install's root is also in `AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS` (command service 170); when the store no longer reads the row, `getRegistrySnapshot` maps that configured root with no record through `mapLocalPackageEntry` (registry service 66–73, entry utils 56–60), so the folder is still discovered, as a folder install under a new package ID `application-local:<path>` (new canonical IDs, a "configured but no registry record" diagnostic). This stays within the approved acceptable loss (DEC-015), so no machinery is needed; the statement should say what really happens. Likewise RSK-001: an older AutoByteus's reader requires `normalizedSource` (store 63), so after the first write by the new code it also drops `LOCAL_PATH` rows (their roots stay in settings and are rediscovered with no record).
-- Required update: correct the two statements in "Persisted Data / State Transition Decision" and RSK-001.
-- Recipient: Solution Designer.
-
-### AR-005 — Design Impact (non-blocking) — the shared download must not add a size limit to Extensions
-
-- Severity: Non-blocking; one line of guidance.
-- Protects: REQ-012 / AC-010.
-- Problem: today's extension download has no size limit (`extension-package-installer.ts` 200–214); `downloadChecked` takes `maxBytes` and C-2 sets 100 MiB for applications. If the extracted function makes the limit mandatory, Extensions gain a refusal they do not have today. The extracted messages also need the extension wording kept (`label`).
-- Required update: state that Extensions pass no limit (or `maxBytes` is optional) and keep their messages.
-- Recipient: Solution Designer (can be folded into implementation guidance).
+- Overall: 9.9 / 10. No category below 9; no open `Medium` or `High`.
+- Checked and not findings: as ARCH-REV-003 (application swap vs extension `swapIn`; the `LISTING` record's `name` snapshot; GraphQL gate vs REST route table; web store reloads).
 
 ## Classification
 
-`Requirement Gap` (AR-001, AR-002) with `Design Impact` (AR-003; AR-004 and AR-005 non-blocking).
+N/A (Pass).
 
 ## Recommended Recipient
 
-Solution Designer (`/solution_designer`).
+Implementation Engineer (`/implementation_engineer`); informational pass notice to the Solution Designer.
 
 ## Residual Risks
 
 - RSK-003: implementation cannot pass code review until Ryan runs OA-001; plan the request early in S6.
 - Awaited install/update mutations hold an HTTP request up to the 5-minute download bound; accepted tradeoff, recorded.
 - Suggestion (not a finding): `installListedPackage` could take a narrow input (`{ listingId, name, version, packageUrl, sha256 }`) defined in `services/` to avoid the type-only back-reference from `services` to `listing/`.
-- Suggestion: the requirements' UI line asks for the "file version" in file rows; C-3 has only `fileName`, which stands in for it. Worth one word in the requirements revision.
+- Startup removal of leftover `.staging/` folders (SR-004) is proportionate: quitting the desktop app during an install is a supported user action; it covers staging only. An interrupted swap (`<root>.old` / `<root>.new`) is not recovered; interrupted execution stays outside scope by default, and `moveToPending` clears a stale `<root>.new` on the next install.
 - Swap by directory rename on Windows needs the drained worker's handles closed; the Extensions installer already swaps the same way, so no new risk.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Material-Premise Gate: `Pass` (MP-001 not used to drive machinery)
-- Notes: the architecture itself is sound: data contract validated with a real prototype, clean ownership (listing decides whether, command service decides how, one transition owner), proper extraction, explicit removal, evidence-backed `Directly Usable` decision, sound `sourceKind` deviation. A re-review needs only AR-001..AR-003 checked (and AR-004/005 text).
+- Review Decision: `Pass` (round 4)
+- Material-Premise Gate: `Pass`
+- Score: overall 9.9/10; no category below 9 (category 4 at 9 for AR-010, Low)
+- Notes: every package decision now has one owner. The listing service owns listing questions. The command service owns install state under its lock. `src/distribution/` owns the trust mechanics, including the source rule and the temporary archive file. Large / High unchanged. The branch already holds implementation work done after round 2; the code must now follow SR-005 (AR-006 order, `readSignedListSource`, `unpackPackageArchive(bytes, targetDir)`). Code review owns checking that.
