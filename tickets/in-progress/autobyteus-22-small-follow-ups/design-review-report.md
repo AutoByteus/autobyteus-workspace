@@ -7,10 +7,11 @@
 - Upstream Solution Revision Record: `…/solution-revision-record.md` (SR-002 entry)
 - Reviewed Design Spec: `…/design-spec.md` (SR-002, commit `4d3bc3d9b9`)
 - Supplemental Task Artifacts Reviewed: `…/evidence/` (SD-B1..B5, SD-C1, SD-E1..E4; SD-B5 is new), `…/follow-ups.md` (FU-001..FU-003), `…/handoff-SR-002.md`
-- Relevant Solution Revision IDs: `SR-001`, `SR-002`, `SR-003`
+- Relevant Solution Revision IDs: `SR-001`, `SR-002`, `SR-003`, `SR-004`
 - Architecture Review Revision Record: `…/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: `3` (delta review)
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: `4` (delta review of SR-004, commit `c5aa98f673`). Trigger: CR-001 from the code reviewer's failure-origin review CRR-002 of API-07b (DEC-010), plus DEC-011 (glossary runtime names). Round 4 is recorded in the section "SR-004 Delta Review (ARCH-REV-004)" below. Sections it does not name are carried from earlier rounds.
+- Round 3 (ARCH-REV-003), kept for history:
 - Trigger: SR-003 (`handoff-SR-003.md`, commit `ba27a95bfb`). During implementation the engineer found that a signed-out Antigravity run fails at the factory's availability check (`agy models` → `AGY_SIGN_IN_REQUIRED`) before agy starts. Fix: DEC-009. This round reviews only that delta; every other section is carried from ARCH-REV-002.
 - Prior Review Round Reviewed: `2` (ARCH-REV-002, Pass)
 - Latest Authoritative Round: `3`
@@ -244,9 +245,46 @@ None.
 - **Tests.** The factory test "fails a run start on a signed-out CLI with the sign-in recovery text" is rewritten to expect the shared text. Under the team's ticket-scope rule, an existing test that asserts replaced behavior is rewritten in this ticket.
 - **Result.** No finding. All categories stay at 10.
 
+## SR-004 Delta Review (ARCH-REV-004)
+
+**Basis.** REQ-B1 and AC-B6 now also cover refusals before a run exists (DEC-010) and names from the glossary (DEC-011). The Solution Designer approved both within the direction and the user was informed. Both rest on an approved requirement (REQ-B1) or a standing project rule: GLOSSARY.md L575–583, "one name … no short forms". Neither adds product policy. ARCH-REV-001 accepted the short names ("they match the Agent Runtimes page") without checking GLOSSARY.md. That was a review miss; DEC-011 corrects it.
+
+**Current state verified:**
+- `launch-usability-check.ts` L218–238:
+  - `runtimeVerdict` returns `runtime_unavailable` with the availability's reason before it checks Model Routing's `signedOutRuntimes` (detail "<Name> is signed out.").
+  - `unavailableRuntimes` maps each runtime to that reason only.
+- `runtime-availability-service.ts`:
+  - `RuntimeAvailability` is `{runtimeKind, enabled, reason}`.
+  - The Antigravity provider (L107–109) reports `toAgyDiscoveryDiagnostic(error).message`.
+  - Its readers are the GraphQL mapper, the application launch validator, and `LaunchUsabilityCheck`. The collaborator catalog (L34, L41) only passes the service into `LaunchUsabilityCheck`.
+- The frames that embed the detail:
+  - `remote-refusals.ts` L48–52 strips the final period and appends the Model Routing suffix when routing state is present, else uses the detail as is.
+  - `collaborator-launch-resolver.ts` L397/L400.
+  - `launch-configuration-notes.ts` L41/L61.
+- The existing reason `signed_out` (`launch-configuration-source.ts` L22/L64) is reused. Persisted fallback details are display text, so no migration is needed.
+
+**Design judgement:**
+- **Data contract.** `RuntimeAvailability.signedOut?: true` is in-process only. It has one writer (the Antigravity provider, keyed on the diagnostic code) and one reader (`LaunchUsabilityCheck`). `reason` keeps the capability text, so Settings and the application launch validator are unchanged. The GraphQL mapper picks named fields, so nothing reaches the wire.
+- **The detail.** It is one sentence that ends with a period, with the sign-in hint in parentheses. That shape survives every frame's period-strip-and-append.
+- **Spine S-B5 and ownership.** The order is availability (`signedOut`), then facts (`signedOutRuntimes`), then plain unavailable. The signed-out case is checked first, so a signed-out Antigravity is never reported as `runtime_unavailable`. One owner gives the verdict (`LaunchUsabilityCheck`), and one owner gives the text (`runtime-not-signed-in-error.ts`).
+- **Names.** Names come from `agentRuntimeName(kind)`, already used by `launch-usability-check.ts` and `launch-configuration-notes.ts`. No second list of names exists.
+- **Dependencies.** `launch-preferences/launch-usability-check.ts` will import `agent-execution/domain/runtime-not-signed-in-error.ts`. `agent-execution/runtime/general-process-run-supervisor.ts` already imports `launch-usability-check.ts`. The domain file is a leaf (it imports `errors.ts`, `RuntimeKind` and the contracts package), so the two files do not form an import cycle.
+- **Left alone, correctly.** Model Routing's own problem text (`model-router.ts` L57, "<runtime> is signed out", localized on the Settings → Model Routing page) is a Settings surface, which DEC-010 leaves alone.
+
+**Findings (Low, non-blocking):**
+
+- **AR-008 (Low, category 6): a frame that embeds the detail is missing from the walk.**
+  - Evidence: `model-routing/services/routing-request-text.ts` L33 embeds `layer.detail` (period stripped) in the Model Router's request text, as "(its agent default <kind> / <model> cannot run now: <detail>)". The Data Contract §3 walk lists the peer, same-node, collaborator-add and launch-notes frames, but not this one. With the new detail, this text nests the parenthesised sign-in hint inside another pair of parentheses. It is readable for the Model Router agent, and nothing breaks.
+  - Required update: add the frame to Data Contract §3 with its decision (keep as is). No code change is needed.
+- **AR-009 (Low, category 4): the dependency rule is out of date.**
+  - Evidence: design-spec L354 says "The domain file imports only `agent-execution/errors.ts`". With DEC-011 it also imports `RuntimeKind` and `agentRuntimeName` (`@autobyteus/agent-presentation-contracts`), and `launch-preferences/launch-usability-check.ts` becomes a new dependent.
+  - Required update: correct the sentence and add the `launch-preferences → agent-execution/domain` direction.
+
+**Result.** `Pass`. The two Low findings do not change what is built. The handoff names them, and the Solution Designer may fold them into the next documentation touch.
+
 ## Findings
 
-None open. All seven ARCH-REV-001 findings are resolved (ARCH-REV-002). The SR-003 delta adds none (ARCH-REV-003).
+Open (both Low, non-blocking): AR-008 and AR-009 (ARCH-REV-004). All seven ARCH-REV-001 findings are resolved (ARCH-REV-002). The SR-003 delta added none (ARCH-REV-003).
 
 ## Review Scorecard
 
@@ -264,6 +302,12 @@ None open. All seven ARCH-REV-001 findings are resolved (ARCH-REV-002). The SR-0
 | 10 | Design Actionability | 10 | — (AR-005, AR-007 resolved) |
 
 - Overall: `10/10`. In ARCH-REV-003 the delta touched categories 1, 2, 3 and 4, which were re-scored at 10. Categories 5–10 are carried from ARCH-REV-002.
+- **ARCH-REV-004 (current):**
+  - Category 4 = 9 (AR-009, Low).
+  - Category 6 = 9 (AR-008, Low).
+  - Categories 1, 2, 3 and 5 re-scored for the SR-004 delta: 10.
+  - Categories 7–10: 10, carried.
+  - Overall `9.8/10`. Every category is at or above the bar of 9.
 
 ## Classification
 
@@ -285,5 +329,6 @@ Implementation engineer (primary). Informational notice to the Solution Designer
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `10/10`; no category below 9.
+- Score (ARCH-REV-004): overall `9.8/10`; no category below 9. Categories at 9: 4 (AR-009) and 6 (AR-008).
+- ARCH-REV-004: `Pass`, score `9.8/10`. Open Low findings AR-008 (category 6) and AR-009 (category 4). SR-004 is ready for implementation: launch-check signed-out verdict (S-B5) and glossary names (DEC-011).
 - Notes: ARCH-REV-003 passes the SR-003 delta. The Antigravity part of step 3 may proceed with both S-B4 entry points. The design is ready for implementation of A, B, C, D.1, D.2 and E. Not D.3.

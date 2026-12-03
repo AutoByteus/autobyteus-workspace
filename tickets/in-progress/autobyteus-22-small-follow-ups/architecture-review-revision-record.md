@@ -7,6 +7,7 @@
 | ARCH-REV-001 | Round 1 / SR-001 handoff (items A, B, C, D.1, D.2, E) | SR-001 | N/A | Fail (Design Impact) | 8.7; 7 (categories 2, 3, 4) | AR-001..AR-007 |
 | ARCH-REV-002 | Round 2 / SR-002 revision | SR-001, SR-002 | Fail | Pass | 10; 10 | AR-001..AR-007 resolved |
 | ARCH-REV-003 | Round 3 / SR-003 delta (Antigravity availability check, DEC-009) | SR-003 | Pass | Pass | 10; 10 | none |
+| ARCH-REV-004 | Round 4 / SR-004 delta (launch-check refusals CR-001/DEC-010; glossary names DEC-011) | SR-004 | Pass | Pass | 9.8; 9 (categories 4, 6) | AR-008, AR-009 (Low, new) |
 
 ## Revision Entries
 
@@ -77,3 +78,30 @@ None. No finding was open at ARCH-REV-002.
 - Score change and the resolved or new findings behind it: none (10). Categories 1–4 re-scored; 5–10 carried from ARCH-REV-002.
 - Recommended recipient: implementation engineer (the Antigravity part of step 3); informational notice to the Solution Designer.
 - Remaining risks or uncertainty: agy's wording may change. An unrecognised wording keeps `AGY_MODEL_DISCOVERY_FAILED` or `AGY_STARTUP_REFUSED`. D.3 is unreviewed (DEC-005).
+
+### ARCH-REV-004 — Round 4: SR-004 delta, launch-check refusals and glossary runtime names
+
+- Canonical design review report: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/tickets/in-progress/autobyteus-22-small-follow-ups/design-review-report.md` (section "SR-004 Delta Review (ARCH-REV-004)")
+- Review round and trigger: round 4 (delta), the Solution Designer's SR-004 (`handoff-SR-004.md`, commit `c5aa98f673`). It follows API-07b's failure, the code reviewer's failure-origin review CRR-002, and CR-001.
+- Triggering role, report path, and finding IDs: code reviewer, `code-review-report.md` CR-001; Solution Designer.
+- Relevant solution revision IDs: `SR-004`
+- Prior authoritative decision: `Pass` (ARCH-REV-003)
+- Current authoritative decision: `Pass`
+- What changed in the review result:
+  - S-B5 (signed-out verdict from availability `signedOut` or Model Routing's facts, checked before plain unavailable) and Data Contract §3 were verified against `launch-usability-check.ts` L218–238, `runtime-availability-service.ts`, and the embedding frames (`remote-refusals.ts` L48–52, `collaborator-launch-resolver.ts` L397/L400, `launch-configuration-notes.ts` L41/L61).
+  - DEC-011 was checked against GLOSSARY.md L575–583. It corrects a short-name use that ARCH-REV-001 had wrongly accepted.
+
+#### Prior Finding Resolution
+
+None. No finding was open at ARCH-REV-003.
+
+- New or remaining finding IDs:
+  - AR-008 (Low, category 6): `routing-request-text.ts` L33 embeds the verdict detail but is not in the §3 walk.
+  - AR-009 (Low, category 4): the dependency rule at design-spec L354 is out of date after DEC-011 and the new `launch-preferences → agent-execution/domain` import.
+- Material classification changes: none (`Medium`/`High`).
+- Score change and the resolved or new findings behind it: 10 → 9.8. Category 4 → 9 (AR-009); category 6 → 9 (AR-008).
+- Recommended recipient: implementation engineer; informational notice to the Solution Designer.
+- Remaining risks or uncertainty:
+  - Fallback details persisted before this change keep "<Name> is signed out." (display text, no migration).
+  - Model Routing's own Settings problem text stays separate (DEC-010).
+  - D.3 is unreviewed (DEC-005).
