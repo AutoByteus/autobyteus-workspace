@@ -1,0 +1,6 @@
+.github/workflows/docker-launcher-windows.yml
+.github/workflows/private-network-windows.yml
+TESTING.md
+docs/design-cases.md
+scripts/desktop-package/check-release-trust.mjs
+scripts/desktop-package/desktop-signing-witness.test.mjs

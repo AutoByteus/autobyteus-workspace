@@ -5,18 +5,13 @@ name: Private Network hand-over (Windows)
 # them in the server unit suite.
 
 on:
-  push:
-    branches:
-      - "codex/autobyteus-661-**"
-    paths:
-      - "autobyteus-server-ts/src/private-network/private-network-listener.ts"
-      - "autobyteus-server-ts/tests/unit/private-network/private-network-listener.test.ts"
-      - ".github/workflows/private-network-windows.yml"
   pull_request:
     paths:
       - "autobyteus-server-ts/src/private-network/private-network-listener.ts"
       - "autobyteus-server-ts/tests/unit/private-network/private-network-listener.test.ts"
       - ".github/workflows/private-network-windows.yml"
+  # By hand on any branch (autobyteus-721): gh workflow run private-network-windows.yml --ref <branch>
+  workflow_dispatch:
 
 permissions:
   contents: read

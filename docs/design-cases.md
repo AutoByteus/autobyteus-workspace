@@ -519,3 +519,13 @@ Principle 11 (each fact has one owner; list the code that reads a changed struct
 - **The fix (707):** one exported naming rule, `serverDatabasePath(dataDir, appEnv)`, which `AppConfig` and the tests share. The suites give their data folder the migrated test database. No production option.
 - **Why it mattered:** a correct product change left gated suites red or silently skipped for days. A bisect was needed to tell it from an environment problem.
 - **Notice it by:** a change of where something is stored. List every reader of that location, including identity checks and tests that compute the path themselves, and run the gated suites that touch it before the change is called validated.
+
+### Case 38: A Release Gate That Checks Its Pins On The Witness Only (autobyteus-721, found in the beta.8 release autobyteus-719)
+
+Principle 1 (when two paths serve one capability, compare their gates), applied to the **two commits** a release gate reads: the old release it uses as a witness, and the commit about to be tagged.
+
+- **The design said (2026-11 signing trust work):** before a tag, the desktop signing-readiness gate finds a published release whose signer job succeeded and whose Linux records verify under the public key. Hash pins of the five signing files prove that the witness ran reviewed signing code. "Review changes to these pins."
+- **What it missed:** the pins were compared only with the witness commit, never with the commit to tag. When `7ad305aeb0` changed the release workflow, nothing said so. New releases simply stopped qualifying as witnesses, and the gate fell back to v1.5.14-beta.6 for the next 13 releases. A change to the signer job itself would have been tagged the same way. One reviewed pin set also meant that a reviewed change could never find a witness.
+- **The fix (721):** a list of reviewed versions of the signing code. The commit to tag must equal the latest version, a witness must equal any listed version, and a repository test fails when the files drift from the latest. The published signatures were verified read-only: all 28 records pass.
+- **Why it mattered:** the gate passed for two weeks while proving nothing about what was being released. It would have blocked every release with no way forward once the key's metadata changed.
+- **Notice it by:** a gate that reads evidence about an earlier artifact (a witness, a baseline, a cache). Ask which check applies to the artifact being released now, and what happens to the gate after the first legitimate change to what it pins.
