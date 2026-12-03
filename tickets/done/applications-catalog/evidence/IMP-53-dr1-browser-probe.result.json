@@ -1,0 +1,122 @@
+{
+  "startedAt": "2026-12-03T14:32:50.700Z",
+  "result": "Pass",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "browserExecutable": "/usr/bin/chromium",
+  "cases": {
+    "LST-01": {
+      "result": "Pass",
+      "offText": "Applications is off on this node, so there is nothing to install yet. Turn it on in Server Settings.",
+      "opensBasics": true
+    },
+    "LST-02": {
+      "result": "Pass",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c697374696e673a61636d652f636f6e66696775726174696f6e2d70726f6265__636f6e66696775726174696f6e2d70726f6265"
+    },
+    "LST-03": {
+      "result": "Pass",
+      "badge": "1.1.0 available",
+      "kept": "hola"
+    },
+    "LST-04": {
+      "result": "Pass",
+      "failure": "The download of Configuration Probe 1.2.0 does not match the application listing (SHA-256). Nothing was installed. Version 1.1.0 is still installed and works as before."
+    },
+    "LST-05": {
+      "result": "Pass"
+    },
+    "LST-07": {
+      "result": "Pass"
+    },
+    "LST-06": {
+      "result": "Pass",
+      "dialog": "Remove Configuration Probe? Configuration Probe leaves this node, and the secrets you saved for it are removed. Its data is kept. Cancel Remove"
+    },
+    "LST-08a": {
+      "result": "Pass",
+      "folderRow": "pkg-v10 Folder /tmp/ev-tmp/autobyteus-app-listing-probe-OK8H4V/pkg-v10 Reload Remove"
+    },
+    "LST-08b": {
+      "result": "Pass",
+      "warning": "AutoByteus has not checked this application v10.tar.gz is not from the list of applications. An application runs on this node and can use its data. Install it only if you trust the person who sent it. Cancel Install",
+      "replaceText": "Replace Configuration Probe? Configuration Probe is already installed from a file. This file replaces it. Its data and configuration are kept. Cancel Replace"
+    },
+    "LST-08c": {
+      "result": "Pass",
+      "error": "The package could not be unpacked: TAR_BAD_ARCHIVE: Unrecognized archive format"
+    }
+  },
+  "checks": {
+    "BRW-04a": {
+      "result": "Pass",
+      "detail": "the off note link opens Server Settings → Basics"
+    },
+    "BRW-01a": {
+      "result": "Pass",
+      "detail": "the installed card offers Open; its buttons are: [\"Open\",\"Remove\"]"
+    },
+    "BRW-01a-enabled": {
+      "result": "Pass",
+      "detail": "the installed card's Open is enabled once the application is installed"
+    },
+    "BRW-01a-click": {
+      "result": "Pass",
+      "detail": "the card's Open goes to /applications/bundle-app__6170706c69636174696f6e2d6c697374696e673a61636d652f636f6e66696775726174696f6e2d70726f6265__636f6e66696775726174696f6e2d70726f6265 and its setup page opens"
+    },
+    "BRW-05a": {
+      "result": "Pass",
+      "detail": "after a full reload of the window, the installed card's Open is enabled"
+    },
+    "BRW-01b": {
+      "result": "Pass",
+      "detail": "the installed application is in Applications and its setup page opens"
+    },
+    "BRW-05c": {
+      "result": "Pass",
+      "detail": "a listing without the installed application still shows its card (from the node's record) with an enabled Open and Remove"
+    },
+    "BRW-05b": {
+      "result": "Pass",
+      "detail": "while the list cannot be reached, the installed card (from the node's own record) still has an enabled Open"
+    },
+    "BRW-02": {
+      "result": "Pass",
+      "detail": "a file over 100 MiB shows: \"The package file is larger than 100 MiB.\""
+    },
+    "BRW-03": {
+      "result": "Pass",
+      "detail": "phone credential: owner note shown=true, install controls=0"
+    },
+    "BRW-04b": {
+      "result": "Pass",
+      "detail": "zh-CN section text: 应用程序 安装应用程序 应用程序为节点增添现成的工具。AutoByteus 只提供它签名的列表中的应用程序，并在安装前逐一检查。 Configuration Probe 1.1.0 未安装 发布者：Acme Labs Takes a text and a secret, and answers with them. 安装 自行安装 用于不在列表中的应用程序：你正在开发的，或别人发给你的。 从文件夹"
+    },
+    "BRW-04c": {
+      "result": "Pass",
+      "detail": "no raw message key or placeholder in the zh-CN section"
+    },
+    "BRW-console": {
+      "result": "Pass",
+      "detail": "browser errors: none"
+    }
+  },
+  "softFailures": [],
+  "browserErrors": [
+    "console: Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "console: Failed to load resource: the server responded with a status of 413 (Payload Too Large)"
+  ],
+  "cleanup": {
+    "frontend": "terminated:72633",
+    "backend": "terminated:72525",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+    "tempRoot": "/tmp/ev-tmp/autobyteus-app-listing-probe-OK8H4V",
+    "backendPort": 35779,
+    "frontendPort": 38887
+  },
+  "finishedAt": "2026-12-03T14:33:36.393Z"
+}

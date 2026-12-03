@@ -1,0 +1,17 @@
+Check: IMP-08 server build (dist used by IMP-10, IMP-11, IMP-14)
+Command: pnpm -C autobyteus-server-ts build
+Commit: 406726eca5 (branch autobyteus-46-applications-catalog; SR-005 code)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: tail of the build output; ends with the built-module bootstrap smoke check.
+------------------------------------------------------------------------
+
+> autobyteus-server-ts@0.1.1 build:full /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:78095) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit=0

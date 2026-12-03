@@ -33,6 +33,7 @@ describe('ApplicationCard', () => {
       props: {
         application: {
           id: 'bundle-app__pkg__brief-studio',
+          packageId: 'pkg',
           name: 'Brief Studio',
           description: 'Create and review briefs.',
           iconAssetPath: null,

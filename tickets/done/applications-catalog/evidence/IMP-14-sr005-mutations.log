@@ -1,0 +1,54 @@
+Check: IMP-14 mutation checks: break one behavior, run the test file that must catch it, restore
+Command: bash sr5-mutations.sh (MUT-1…MUT-9; each edits one production line with a script, runs vitest on the named files, restores with git checkout)
+Commit: 406726eca5 (branch autobyteus-46-applications-catalog; SR-005 code)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: every mutation is caught by a test; all files restored (git status of autobyteus-server-ts clean afterwards). MUT-6: the extension tests alone do not catch a missing trim (they stay unchanged by design); the new readSignedListSource test and the listing source test do.
+------------------------------------------------------------------------
+== MUT-1-no-busy-lock: mutated src/application-packages/services/application-package-command-service.ts
+ FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > takes busy before the download: a second action on the same entry is refused while the first downloads
+ FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > refuses Remove and Reload of a package while an action on it runs, and removes the folder AutoByteus owns afte
+ FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > update from the listing > takes busy for an Update too: a second Update, and an Install, of the same entry are refused while the first do
+ FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file (order of the design's steps 1–7) > refuses with APPLICATION_BUSY once the application id is known, discarding the 
+ Test Files  1 failed (1)
+      Tests  4 failed | 13 passed (17)
+== MUT-2-no-already-installed-check: mutated src/application-packages/services/application-package-command-service.ts
+ FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > refuses an application that is already installed, and installs nothing on a failed check
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+== MUT-3-no-not-installed-check: mutated src/application-packages/services/application-package-command-service.ts
+ FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > update from the listing > refuses an update of an application that is not installed from the listing
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+== MUT-4-no-owner-gate-on-install: mutated src/api/graphql/types/application-listing.ts
+ FAIL  tests/unit/api/graphql/types/application-listing-resolver.test.ts > ApplicationListingResolver > NAS-61 refuses a phone credential on every operation, before the listing service is reached
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+== MUT-5-temp-archive-kept: mutated src/distribution/package-archive.ts
+ FAIL  tests/unit/distribution/distribution.test.ts > unpackPackageArchive > unpacks the bytes into the target it creates, and deletes its temporary archive file (AR-009)
+ FAIL  tests/unit/distribution/distribution.test.ts > unpackPackageArchive > refuses the whole archive for a link, and still deletes its temporary archive file
+ FAIL  tests/unit/distribution/distribution.test.ts > unpackPackageArchive > refuses bytes that are not an archive, and still deletes its temporary archive file
+ Test Files  1 failed (1)
+      Tests  3 failed | 8 passed (11)
+== MUT-6-no-trim: mutated src/distribution/signed-list-source.ts
+ FAIL  tests/unit/application-packages/application-listing-entry.test.ts > the listing's source (REQ-002, REQ-013, AC-012) > is the fixed release of AutoByteus/autobyteus-applications with the built-in key, unless a developer's li
+ FAIL  tests/unit/distribution/distribution.test.ts > readSignedListSource > answers the built-in url and key when the variables are not set or blank
+ FAIL  tests/unit/distribution/distribution.test.ts > readSignedListSource > answers an override trimmed, each variable on its own, and ignores every other variable
+ Test Files  2 failed | 1 passed (3)
+      Tests  3 failed | 29 passed (32)
+== MUT-7-listing-update-ignores-version: mutated src/application-packages/listing/application-listing-service.ts
+ FAIL  tests/unit/application-packages/application-listing-service.test.ts > install and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007) > refuses an Update unless the listed version is higher than the installed one
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+== MUT-8-no-checksum-check: mutated src/distribution/checked-download.ts
+ FAIL  tests/unit/application-packages/application-package-archive-installer.test.ts > staging a listed package (AC-003) > refuses bytes that differ from the entry's SHA-256, a package of another application, and a missing downloa
+ FAIL  tests/unit/distribution/distribution.test.ts > downloadChecked > refuses other bytes, naming nothing as installed
+ Test Files  2 failed (2)
+      Tests  2 failed | 19 passed (21)
+== restored; git status of the mutated files:
+
+== MUT-9-listing-service-decides-not-installed: mutated src/application-packages/listing/application-listing-service.ts
+ FAIL  tests/unit/application-packages/application-listing-service.test.ts > install and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007) > decides no install state itself: Install and Update go to the command service w
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+== restored; git status of the mutated files:

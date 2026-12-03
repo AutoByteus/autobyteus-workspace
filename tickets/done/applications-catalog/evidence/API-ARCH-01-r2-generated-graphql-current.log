@@ -1,0 +1,28 @@
+ARCH-01 round 2: the architecture test that keeps autobyteus-web/generated/graphql.ts current (CR-005), clean environment, commit 2886454cfe
+cmd: env -i PATH=$PATH HOME=<empty> TMPDIR pnpm -C autobyteus-server-ts exec vitest run tests/architecture/web-generated-graphql-current.test.ts --no-watch
+----
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+[90mstdout[2m | tests/architecture/web-generated-graphql-current.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:31387) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/architecture/web-generated-graphql-current.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 9268[2mms[22m[39m
+     [33m[2m✓[22m[39m equals the web codegen output for the current server schema, and the check fails on a changed schema [33m 9239[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 13:39:17
+[2m   Duration [22m 22.26s[2m (transform 7.78s, setup 99ms, import 12.01s, tests 9.27s, environment 0ms)[22m
+

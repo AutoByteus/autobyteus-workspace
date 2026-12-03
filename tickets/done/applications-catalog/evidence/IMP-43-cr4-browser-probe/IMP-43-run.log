@@ -1,0 +1,35 @@
+Check: IMP-43 Settings → Applications on a real built node: the card's Open (CR-004), its states and the full journey
+Command: a temporary copy of autobyteus-web/tests/e2e/application-listing-probe.mjs with the step of cr4-open-click-step.patch added (the committed probe is API/E2E's and was not changed); env -i PATH=… HOME=<tmp> TMPDIR=<tmp> node <copy> --output-dir=/tmp/listing-probe-cr4
+Commit: 3cd635773a (server dist built from 0d5a69ced4; server source unchanged since)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, headless Chromium through playwright-core, probe-owned node and Nuxt dev server on loopback
+Date: 2026-12-03
+Note: the first run of the copy failed only its BRW-console check: two "Failed to fetch runtime availabilities" errors, from my step leaving the setup page while its requests ran; the step now waits for the network to be idle before leaving, and the run below passes every check with only the three provoked 409/400/413 console lines. Screenshots read: LST-03 (Open as the primary action, Remove below), LST-04 (Update to 1.1.0 outline, Open secondary, both on the first row), LST-04b (390 px: Open top right, Update under the description, no overflow), LST-08 (listing unreachable: the record-only card keeps Open and Remove), CR4-open-from-card (the setup page of Configuration Probe). MUT-20: with packageId removed from the list query the same run fails: page.click timed out on a disabled application-open button; BRW-01a alone passed, which is why the click step is offered to API/E2E.
+------------------------------------------------------------------------
+result: Pass
+  BRW-04a: Pass - the off note link opens Server Settings → Basics
+  BRW-01a: Pass - the installed card offers Open; its buttons are: ["Open","Remove"]
+  CR4-open-click: Pass - the card's Open goes to /applications/bundle-app__6170706c69636174696f6e2d6c697374696e673a61636d652f636f6e66696775726174696f6e2d70726f6265__636f6e6669
+  BRW-01b: Pass - the installed application is in Applications and its setup page opens
+  BRW-02: Pass - a file over 100 MiB shows: "The package file is larger than 100 MiB."
+  BRW-03: Pass - phone credential: owner note shown=true, install controls=0
+  BRW-04b: Pass - zh-CN section text: 应用程序 安装应用程序 应用程序为节点增添现成的工具。AutoByteus 只提供它签名的列表中的应用程序，并在安装前逐一检查。 Configuration Probe 1.1.0 未安装 发布者：Acme Labs Takes a text and a se
+  BRW-04c: Pass - no raw message key or placeholder in the zh-CN section
+  BRW-console: Pass - browser errors: none
+browserErrors:
+  console: Failed to load resource: the server responded with a status of 409 (Conflict)
+  console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+  console: Failed to load resource: the server responded with a status of 413 (Payload Too Large)
+
+== MUT-20 run (list query without packageId), probe output
+page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="application-open-acme/configuration-probe"]')
+    - locator resolved to <button disabled type="button" data-testid="application-open-acme/configuration-probe" class="rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action

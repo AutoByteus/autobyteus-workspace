@@ -89,7 +89,7 @@ describe("FileApplicationBundleProvider", () => {
         packageId: record?.packageId ?? `application-local:${encodeURIComponent(resolvedRootPath)}`,
         displayName: path.basename(resolvedRootPath) || resolvedRootPath,
         packageRootPath: resolvedRootPath,
-        sourceKind: record ? 'GITHUB_REPOSITORY' as const : 'LOCAL_PATH' as const,
+        sourceKind: record ? 'LISTING' as const : 'LOCAL_PATH' as const,
         source: resolvedRootPath,
         applicationCount: 0,
         isPlatformOwned: false,

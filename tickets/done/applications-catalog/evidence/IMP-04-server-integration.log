@@ -1,0 +1,14 @@
+Check: IMP-04 whole server integration suite
+Command: pnpm -C autobyteus-server-ts test:integration:prepare; env -i … pnpm -C autobyteus-server-ts test:integration
+Commit: f581107fa6 (branch autobyteus-46-applications-catalog; no source change since 6ac440c1a4)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack
+Date: 2026-12-02
+Note: excerpt; one test failed on a 10 s hook timeout under load and passes alone (IMP-05-branch-rerun.log).
+------------------------------------------------------------------------
+ FAIL  tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts > MCP server secrets in the vault > stores a locked env value in the vault, holds only its reference in mcps.json, and delivers it at connect
+Error: Hook timed out in 10000ms.
+ FAIL  tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts > MCP server secrets in the vault > stores a locked env value in the vault, holds only its reference in mcps.json, and delivers it at connect
+ Test Files  1 failed | 95 passed | 21 skipped (117)
+      Tests  1 failed | 548 passed | 73 skipped (622)
+   Duration  604.32s (transform 22.92s, setup 5.94s, import 409.03s, tests 151.60s, environment 9ms)
+exit 1

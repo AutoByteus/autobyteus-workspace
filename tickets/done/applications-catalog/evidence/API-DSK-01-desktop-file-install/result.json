@@ -1,0 +1,68 @@
+{
+  "startedAt": "2026-12-03T11:49:34.674Z",
+  "result": "Pass",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "uid": 20391,
+  "cases": {
+    "DSK-01a": {
+      "sectionExcerpt": "Back to Workspace Profile API Keys Agent Runtimes Model Routing Token Statistics Display Language Local Tools MCP Servers Applications Agent Packages Server Settings Extensions Updates APPLICATIONS Install applications Applications add ready-made tools to a node. AutoByteus offers only applications from a list it has signed, and checks each one before it is installed. The list of applications cann"
+    }
+  },
+  "checks": {
+    "DSK-01-shell": {
+      "result": "Pass",
+      "detail": "the window is the Electron shell (electronAPI present: true)"
+    },
+    "DSK-01a": {
+      "result": "Pass",
+      "detail": "the section opens in the desktop window on the built-in source (before the first release the list is unreachable)"
+    },
+    "DSK-01b": {
+      "result": "Pass",
+      "detail": "the warning is shown and nothing is installed before the owner agrees"
+    },
+    "DSK-01c": {
+      "result": "Pass",
+      "detail": "Install puts the application in Applications and the row names the file"
+    },
+    "DSK-01d": {
+      "result": "Pass",
+      "detail": "a second file of the same application asks before replacing: \"Replace Configuration Probe?\\n\\nConfiguration Probe is already installed from a file. This file replaces it. Its data and configuration are kept.\\n\\nCancel\\nReplace\""
+    },
+    "DSK-01e": {
+      "result": "Pass",
+      "detail": "after the owner confirms, the row names the new file"
+    },
+    "DSK-01f": {
+      "result": "Pass",
+      "detail": "a file that fails a check shows the node's reason and installs nothing else: \"The package could not be unpacked: TAR_BAD_ARCHIVE: Unrecognized archive format\""
+    },
+    "DSK-01g": {
+      "result": "Pass",
+      "detail": "Remove from the row removes the application from Applications"
+    },
+    "DSK-01h": {
+      "result": "Pass",
+      "detail": "every upload of the window carried the credential the shell attaches: [{\"method\":\"POST\",\"route\":\"/rest/application-package-files\",\"replace\":\"false\",\"authorizationAttached\":true,\"contentType\":\"application/octet-stream\",\"status\":200},{\"method\":\"POST\",\"route\":\"/rest/application-package-files\",\"replace\":\"false\",\"authorizationAttached\":true,\"contentType\":\"application/octet-stream\",\"status\":409},{\"method\":\"POST\",\"route\":\"/rest/application-package-files\",\"replace\":\"true\",\"authorizationAttached\":true,\"contentType\":\"application/octet-stream\",\"status\":200},{\"method\":\"POST\",\"route\":\"/rest/application-package-files\",\"replace\":\"false\",\"authorizationAttached\":true,\"contentType\":\"application/octet-stream\",\"status\":400}]"
+    },
+    "DSK-01i": {
+      "result": "Pass",
+      "detail": "the uploads in order (replace flag:status): [\"false:200\",\"false:409\",\"true:200\",\"false:400\"] (install; same application again asks; confirmed replace; refused file)"
+    }
+  },
+  "softFailures": [],
+  "error": null,
+  "instance": {
+    "instanceId": "iso-38721-9b94",
+    "controlPort": 38721,
+    "serverPort": 45113
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) autobyteus/1.5.15-beta.7 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36",
+    "hasElectronApi": true,
+    "origin": "file://"
+  },
+  "stop": true,
+  "finishedAt": "2026-12-03T11:49:41.589Z"
+}

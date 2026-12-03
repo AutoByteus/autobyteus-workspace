@@ -3,6 +3,7 @@ import type { AgentTeamDefinitionService } from "../../agent-team-definition/ser
 import type { AgentOrgDefinitionService } from "../../agent-org-definition/services/agent-org-definition-service.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
 import type { ApplicationCapabilityService } from "../../application-capability/services/application-capability-service.js";
+import type { ApplicationListingService } from "../../application-packages/listing/application-listing-service.js";
 import type { ApplicationPackageCommandService } from "../../application-packages/services/application-package-command-service.js";
 import type { ApplicationPackageRegistryService } from "../../application-packages/services/application-package-registry-service.js";
 import type { AgentRunService } from "../../agent-execution/services/agent-run-service.js";
@@ -35,6 +36,7 @@ type StudioApplicationApiServices = Readonly<{
   capabilityService: ApplicationCapabilityService;
   packageQueries: ApplicationPackageRegistryService;
   packageCommands: ApplicationPackageCommandService;
+  applicationListing: ApplicationListingService;
 }>;
 
 let configuredServices: StudioApplicationApiServices | null = null;
@@ -59,6 +61,7 @@ export const configureStudioApplicationApiServices = (
     || !services.capabilityService
     || !services.packageQueries
     || !services.packageCommands
+    || !services.applicationListing
   ) {
     throw new Error("Complete Studio application API services are required.");
   }
@@ -126,6 +129,9 @@ export const getStudioApplicationPackageQueries =
 
 export const getStudioApplicationPackageCommands =
   (): ApplicationPackageCommandService => requireConfiguredServices().packageCommands;
+
+export const getStudioApplicationListing =
+  (): ApplicationListingService => requireConfiguredServices().applicationListing;
 
 export const getStudioRunTreeView = (): RunTreeView =>
   requireConfiguredServices().runTree;

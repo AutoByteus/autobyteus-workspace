@@ -1,0 +1,21 @@
+Check: IMP-09 whole server unit suite after SR-005 (supersedes IMP-03)
+Command: pnpm -C autobyteus-server-ts test:unit
+Commit: 406726eca5 (branch autobyteus-46-applications-catalog; SR-005 code)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: excerpt: failing tests and totals; full output in IMP-09-sr005-server-unit.full.log.gz. 10 tests failed: nine are the pre-existing failures of IMP-03-base-failures.log (root user, folder watcher timing, user-file-routes timing); one is tests/architecture/node-access-boundaries (NAS-60 and NAS-61 of the contract, added by this ticket's docs, were named in no test) and is fixed in d475aff472, see IMP-09-sr005-unit-rerun.log.
+------------------------------------------------------------------------
+ FAIL  tests/architecture/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ Test Files  5 failed | 1147 passed | 5 skipped (1157)
+      Tests  10 failed | 9586 passed | 15 skipped (9611)
+   Duration  1845.99s (transform 42.40s, setup 52.69s, import 1135.55s, tests 344.67s, environment 2.96s)
+exit=1

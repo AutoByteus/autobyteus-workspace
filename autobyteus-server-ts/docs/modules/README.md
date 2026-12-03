@@ -27,6 +27,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | Application Communication Model | [application_communication_model.md](./application_communication_model.md) |
 | Application Capability | [application_capability.md](./application_capability.md) |
 | Application Engine | [application_engine.md](./application_engine.md) |
+| Application Listing | [application_listing.md](./application_listing.md) |
 | Application Orchestration | [application_orchestration.md](./application_orchestration.md) |
 | Application Sessions (historical note) | [application_sessions.md](./application_sessions.md) |
 | Application Storage | [application_storage.md](./application_storage.md) |

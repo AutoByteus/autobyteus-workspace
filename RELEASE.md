@@ -249,6 +249,35 @@ takes dictation away. Before every beta and stable tag, check both:
 A failing check is a blocker, not a waiver. The key and the first releases
 exist, so a failing check means something changed: fix it before the tag.
 
+### Applications listing check
+
+Settings → Applications offers applications only from AutoByteus's signed
+listing, which lives in its own repository and is released separately
+([AutoByteus applications listing](#autobyteus-applications-listing)). An app
+whose built-in key does not match the repository's key shows every listing as
+unverified. Before every beta and stable tag, check:
+
+- the built-in public key `APPLICATIONS_LISTING_PUBLIC_KEY_PEM` in
+  `autobyteus-server-ts/src/application-packages/listing/application-listing-source.ts`
+  is not empty and equals `listing-public-key.pem` of
+  `AutoByteus/autobyteus-applications`
+  (`curl -fsS https://raw.githubusercontent.com/AutoByteus/autobyteus-applications/main/listing-public-key.pem`);
+- the repository's fixed release `listing` holds `applications-listing.json` and
+  its `.sig` (`gh release view listing --repo AutoByteus/autobyteus-applications --json assets`);
+- a built node verifies the released listing with the built-in key, no override.
+  After `pnpm -C autobyteus-server-ts build`, from the repository root:
+
+  ```bash
+  env -u AUTOBYTEUS_APPLICATIONS_LISTING_URL -u AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY \
+    node tickets/done/applications-catalog/probes/api-post-release-check.mjs
+  ```
+
+  It does what the node does, with the built code, and prints `status: verified`
+  and the entry ids (`--expect-entries <n>` asserts the count). `unverified` or
+  `unreachable` is a failure.
+
+A failing check is a blocker, not a waiver.
+
 ### Build-only release run
 
 A release has no build-only run before its tag (the user's decision). The
@@ -769,6 +798,55 @@ released without the founder's word.
   key, a coordinated change, never a fix for a failed run.
 - The extension contract and the node's side are documented in
   `autobyteus-server-ts/docs/modules/extensions.md`.
+
+### AutoByteus applications listing
+
+The list of applications AutoByteus offers in Settings → Applications is
+maintained in the independent `AutoByteus/autobyteus-applications` repository
+(public), with its own workflows and versions: *Release the listing* (run by
+hand; it checks every entry and its package, signs `applications-listing.json`
+and replaces the two assets of the fixed release `listing`; a merge alone
+releases nothing) and *Check the signing key*, which signs and verifies with the
+secret and publishes nothing. Each application is released from its
+publisher's own repository; the listing only points at the released package
+file (its URL and SHA-256). Desktop publication does not publish the listing, and
+the listing's releases are independent of the app's. Nothing in it is released
+without the founder's word, and an entry (a pull request) is merged before the
+release run, never by it.
+
+- **Order for an entry:** the application's package file is released first
+  (`tar -C dist/importable-package -czf <id>-<version>.tar.gz .`, public URL);
+  the pull request adds its entry with the file's SHA-256, and its checks
+  download the file and prove the checksum, the layout and the `requires`
+  values; a maintainer merges it; *Release the listing* runs on the founder's word.
+  An update is a new package file and an entry with a higher `version`. An entry
+  that must go is removed by a pull request and a new release run.
+- **The signing key:** an Ed25519 private key kept only as the repository
+  secret `APPLICATIONS_LISTING_SIGNING_KEY`, and in the founder's own backup. Its
+  public half is `listing-public-key.pem` there and is built into the app
+  (`APPLICATIONS_LISTING_PUBLIC_KEY_PEM`; see the
+  [Applications listing check](#applications-listing-check)). The pair was
+  created on 2026-12-03 (autobyteus-46) with the setup script
+  (`tickets/done/applications-catalog/founder-setup-applications-repository.sh`),
+  which writes the private key straight into a protected local file and into the
+  secret and never prints it. No agent opens, reads, copies or commits it. It is
+  a key of its own, not the Extensions' key. Changing the key (or its built-in
+  copy) makes every installed app refuse the other listing: a coordinated
+  change, never a fix for a failed run.
+- **The first release** was an empty list, `{ "applications": [] }`, run on the
+  founder's word when the listing was delivered (autobyteus-46, DEC-014): "Release
+  the listing", run 47138167442 on 2026-12-03, both jobs green; the post-release
+  check printed `status: verified entries: 0`. A node whose repository has no
+  `listing` release shows the list as "cannot be reached".
+- **Rollback:** run *Release the listing* again from the earlier
+  `applications-listing.json` (a revert pull request), or delete the release
+  `listing` (nodes show "cannot be reached" and keep every installed
+  application, its data and configuration; Install from a folder and from a
+  file still work). The list never changes what is already installed: Update
+  and Remove are the user's actions.
+- The listing contract (frozen across versions, DESIGN.md rule 9, fourth
+  exception) and the node's side are documented in
+  `autobyteus-server-ts/docs/modules/application_listing.md`.
 
 ### AutoByteus Network program
 

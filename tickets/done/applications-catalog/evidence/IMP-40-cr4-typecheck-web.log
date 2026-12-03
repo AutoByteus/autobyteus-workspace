@@ -1,0 +1,13 @@
+Check: IMP-40 web typecheck after CR-004 (supersedes IMP-20)
+Command: pnpm -C autobyteus-web typecheck
+Commit: 3cd635773a (branch autobyteus-46-applications-catalog)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-03
+Note: production errors 0; test-file errors at the baseline. The first run, before the fixtures of ApplicationCard.spec.ts and ApplicationSurface.spec.ts were updated, failed with 87 in 37 files (the new required packageId); this is the run after.
+------------------------------------------------------------------------
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 76.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 49.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

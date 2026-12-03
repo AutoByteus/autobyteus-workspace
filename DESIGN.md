@@ -132,6 +132,19 @@ how to apply them; they do not replace user-approved product requirements.
    package format itself (manifest, backend bundle and SDK contract versions)
    stays a clean cut.
 
+   **The fourth exception: the application listing contract** (autobyteus-46).
+   Listed applications are released from their own repositories, separately from
+   the app, so the signed listing file `applications-listing.json` (its entry
+   fields and the meaning of `requires`) and the application package file it
+   points at (a `.tar.gz` holding one `applications/<id>/` folder, and plain
+   files at its root such as a README) are frozen across versions
+   (`autobyteus-server-ts/docs/modules/application_listing.md`).
+   They grow only by optional fields; a reader ignores fields it does not know,
+   and an entry whose `requires` names a key or value this AutoByteus does not
+   support shows as "Needs a newer AutoByteus". The node's own API for the
+   listing (GraphQL, the package file upload, `registry.json`) is one release
+   with the app and stays a clean cut.
+
    Every other contract stays a clean cut.
 11. **Tests follow the code; they never hold it back.** Production code keeps no
    method, field, parameter, branch or value that only tests read, such as a request

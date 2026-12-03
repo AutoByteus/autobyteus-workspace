@@ -288,3 +288,31 @@ regexes = [
 paths = [
   '''^tickets/in-progress/autobyteus-661-private-network/evidence/api-e2e-t7/desk-run1\.log$''',
 ]
+
+# applications-catalog (autobyteus-46, OA-001): the founder-setup script's stub validation refuses an https origin that
+# carries a token. The probe's first version wrote a made-up token into that URL, and evidence IMP-31 quotes this gate's
+# redacted finding about it. Neither is a credential: the value was typed for the test and used nowhere (checked by shape
+# and context, implementation, 2026-12-03). The probe now puts it into the URL at run time. History only: these two
+# files in those two commits, only for the URL-password rule.
+[[allowlists]]
+description = "Made-up token in the autobyteus-46 founder-setup probe's refused origin, and its redacted quote (history only)"
+targetRules = ["password-in-url"]
+condition = "AND"
+commits = ["3b6e586f669947132a472482a1c0a7c2add959d3", "fcbe8db4ef2c9f58689f5d5abaa33e2da8e173e7"]
+paths = [
+  '''^tickets/in-progress/applications-catalog/probes/founder-setup-stub-validation\.sh$''',
+  '''^tickets/in-progress/applications-catalog/evidence/IMP-31-oa1-founder-setup-stub-validation\.log$''',
+]
+
+# applications-catalog (autobyteus-46): the SHA-256 fingerprint of the applications listing PUBLIC key
+# (`listing-public-key.pem` in the public repository AutoByteus/autobyteus-applications), written as `SHA256:<hex>` in
+# ticket records and the source comment. A digest of a public key is not a credential; the generic rule takes it for one
+# because it follows the word "key", and takes a sentence's closing period with it, so the digest allowlist above does
+# not match. Only that exact value, with or without the period, only for the generic rule.
+[[allowlists]]
+description = "Fingerprint of the applications listing public key (generic rule only)"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''^691c15d153e0f7fc4bd6e20c357742fc5f7ec1b0a20f93cabba2111b6d30bd36\.?$''',
+]

@@ -1,0 +1,8 @@
+# BRW-01..04 (+ LST-01..08c): pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=/tmp/api46-probe/run3 | commit 8c81c0bd0e + the extended probe | aarch64 Linux, Node v22.23.5, /usr/bin/chromium | 2026-12-03T11:13:44Z
+
+> autobyteus@1.5.15-beta.7 test:e2e:application-listing /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web
+> node tests/e2e/application-listing-probe.mjs -- --output-dir=/tmp/api46-probe/run3
+
+Fail: /tmp/api46-probe/run3/result.json
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1

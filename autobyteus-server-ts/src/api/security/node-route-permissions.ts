@@ -64,8 +64,8 @@ const EXEMPT_EXCHANGES = new Set([
 
 /**
  * Owner actions (NA-7): settings, phone pairing and devices, node update, owner credentials, the MCP gateway token, the
- * extensions' actions and pages (autobyteus-516), and the private network's own routes, such as its relay's credential
- * (autobyteus-661).
+ * extensions' actions and pages (autobyteus-516), the private network's own routes, such as its relay's credential
+ * (autobyteus-661), and Install from a file (autobyteus-46: it installs code on the node).
  */
 const isOwnerAction = (path: string): boolean =>
   path === "/rest/remote-access/network"
@@ -83,7 +83,8 @@ const isOwnerAction = (path: string): boolean =>
   || path === "/rest/extensions"
   || path.startsWith("/rest/extensions/")
   || path === "/rest/private-network"
-  || path.startsWith("/rest/private-network/");
+  || path.startsWith("/rest/private-network/")
+  || path === "/rest/application-package-files";
 
 const isPath = (path: string, prefix: string): boolean => path === prefix || path.startsWith(`${prefix}/`);
 

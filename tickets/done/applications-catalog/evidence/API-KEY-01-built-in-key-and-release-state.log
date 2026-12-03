@@ -1,0 +1,15 @@
+KEY-01 (api e2e engineer, 2026-12-03): the built-in listing key and the state of the published repository. Public data only; no private key was read.
+$ built-in key (autobyteus-server-ts/src/application-packages/listing/application-listing-source.ts, APPLICATIONS_LISTING_PUBLIC_KEY_PEM)
+MCowBQYDK2VwAyEAgsaGQcwMzFpzWOcWRd12o5ok30B6OqTTtKazPD/Ltpk=
+$ curl https://raw.githubusercontent.com/AutoByteus/autobyteus-applications/main/listing-public-key.pem   (HTTP 200)
+MCowBQYDK2VwAyEAgsaGQcwMzFpzWOcWRd12o5ok30B6OqTTtKazPD/Ltpk=
+comparison (whitespace removed): identical
+$ GET https://api.github.com/repos/AutoByteus/autobyteus-applications/releases -> []   (no release exists, so there is no `listing` release yet)
+$ GET https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json -> HTTP 404
+Consequence: a built node with no override shows the listing as UNREACHABLE today (IMP-39, REL-01l). After the release of OA-002 it must show VERIFIED with 0 entries; the check for delivery is in the execution report ("Post-release check for delivery").
+
+Post-release check script (probes/api-post-release-check.mjs), self-tested on 2026-12-03 with the built dist of c6b8810bc5:
+  A  no override, real network, today:        status: unreachable entries: 0 -> "FAIL: a built node would not show a verified listing" (exit 1)   [the pre-release state]
+  B  local HTTPS publisher, listing signed with another key than the node's:   status: unverified -> FAIL (exit 1)
+  B2 local HTTPS publisher, empty listing signed with the matching key:        status: verified entries: 0 -> "PASS: a built node verifies the released listing" (exit 0)   [the expected state after OA-002]
+The signing key fingerprint in the source comment (SHA256:691c15d1…bd36) matches `openssl pkey -pubin … -outform DER | sha256sum` of the published listing-public-key.pem.

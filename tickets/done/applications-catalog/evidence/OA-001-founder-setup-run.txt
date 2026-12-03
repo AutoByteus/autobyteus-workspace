@@ -1,0 +1,28 @@
+OK: gh signed in as ryan-zheng-teki
+OK: workspace repository /home/autobyteus/workspace/autobyteus-workspace; local applications repository /home/autobyteus/workspace/autobyteus-applications; push address https://github.com/AutoByteus/autobyteus-applications.git
+OK: repository AutoByteus/autobyteus-applications created, public
+OK: local repository /home/autobyteus/workspace/autobyteus-applications created
+OK: repository content copied from /home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/applications-repository
+OK: private key created in /root/autobyteus-applications-listing-key (not shown)
+OK: public key written to listing-public-key.pem
+OK: local check: a signature made with the private key verifies with listing-public-key.pem
+OK: the repository's tests pass
+OK: the empty listing passes its check
+OK: secret set: APPLICATIONS_LISTING_SIGNING_KEY 2026-12-03T08:08:17Z
+OK: pushed main at 3753196; GitHub's main equals the local main
+OK: GitHub check passed (run 47063857271): a signature made with the SECRET verifies with listing-public-key.pem
+OK: listing-public-key.pem is on GitHub
+
+Public key (safe to share):
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAgsaGQcwMzFpzWOcWRd12o5ok30B6OqTTtKazPD/Ltpk=
+-----END PUBLIC KEY-----
+Public key fingerprint: SHA256:691c15d153e0f7fc4bd6e20c357742fc5f7ec1b0a20f93cabba2111b6d30bd36
+
+FOR THE FOUNDER ONLY: the private key file is /root/autobyteus-applications-listing-key/listing-signing-key.pem
+Back it up in your own password manager (as a file attachment or secure note), then delete the folder /root/autobyteus-applications-listing-key.
+Until then nobody else opens it. GitHub cannot show the secret again: without your backup, a lost key means a new key and a new app for everybody.
+
+NEXT: give the public key above to the Solution Designer of autobyteus-46: it goes into APPLICATIONS_LISTING_PUBLIC_KEY_PEM in application-listing-source.ts.
+
+DONE

@@ -1,0 +1,15 @@
+PASS REL-01a: the documented tar command packed 35 entries, 38943 bytes; entries outside applications/brief-studio/: ["./README.md"] (the docs say the file holds exactly one folder)
+PASS REL-01b: the check job's 2 run steps pass: Test the scripts: exit 0; Check every entry and its package: exit 0; last output: OK: applications-listing.json lists 1 application; every package checks out.
+PASS REL-01c1: a wrong sha256 stops the check: exit 1
+PASS REL-01c2: a wrong requires stops the check: exit 1
+PASS REL-01c3: a key that is not the repository's stops the signing: exit 1; nothing written: true
+PASS REL-01d: the release job's steps ran in order: Sign (the signature must verify with listing-public-key.pem): exit 0; Replace the assets of the release "listing": exit 0; gh calls: gh release view listing | gh release create listing --title Application listing --note | gh release upload listing /home/autobyteus/workspace/.codex/; the release holds applications-listing.json, applications-listing.json.sig
+PASS REL-01e: the node verifies the released listing and shows Brief Studio 1.0.0 by Acme Test (status VERIFIED)
+PASS REL-01f: Install from the released listing installs the real application and its page opens (page 200, package application-listing:acme/brief-studio); errors: undefined
+PASS REL-01g: the second release run only replaces the assets (calls: gh release view listing | gh release upload listing /home/autobyteus/workspa)
+PASS REL-01h: Update available true, then installed 1.0.1, same application id: true
+PASS REL-01i: a listing signed with another key is UNVERIFIED and offers nothing; 2375 bytes unchanged
+PASS REL-01j: Remove works while the listing is unverified (installed applications are unaffected by the list)
+PASS REL-01k: the same documented file installs as a file (upload 200, package application-file:brief-studio, page 200)
+PASS REL-01l: the real release URL answers HTTP 404; a node with the built-in source shows UNREACHABLE (before the first release: UNREACHABLE; after it: VERIFIED with its entries)
+Pass: /home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/evidence/API-REL-01-r3-release-emulation/result.json

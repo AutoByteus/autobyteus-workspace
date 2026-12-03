@@ -8,12 +8,9 @@ import type {
 } from "../domain/application-package-registry-snapshot.js";
 import type { BuiltInApplicationPackageMaterializer } from "./built-in-application-package-materializer.js";
 import {
-  GITHUB_SOURCE_KIND,
-  LOCAL_PATH_SOURCE_KIND,
   createDiagnostic,
   mapBuiltInPackageEntry,
-  mapGitHubPackageEntry,
-  mapLocalPackageEntry,
+  mapPackageRecordEntry,
   toDebugDetails,
   toListItem,
 } from "./application-package-registry-entry-utils.js";
@@ -23,6 +20,7 @@ import type {
   ApplicationPackageDebugDetails,
   ApplicationPackageListItem,
   ApplicationPackageRecord,
+  ListingPackageRecord,
 } from "../types.js";
 
 type BuiltInMaterializerLike = Pick<
@@ -65,9 +63,7 @@ export class ApplicationPackageRegistryService {
 
     for (const additionalRootPath of additionalRootPaths) {
       const record = recordByRootPath.get(additionalRootPath);
-      const entry = record?.sourceKind === GITHUB_SOURCE_KIND
-        ? mapGitHubPackageEntry(record)
-        : mapLocalPackageEntry(additionalRootPath, record);
+      const entry = mapPackageRecordEntry(additionalRootPath, record);
       packages.push(entry);
       diagnostics.push(...await this.collectEntryDiagnostics(entry, record, true));
     }
@@ -76,9 +72,7 @@ export class ApplicationPackageRegistryService {
       if (additionalRootSet.has(rootPath)) {
         continue;
       }
-      const entry = record.sourceKind === GITHUB_SOURCE_KIND
-        ? mapGitHubPackageEntry(record)
-        : mapLocalPackageEntry(rootPath, record);
+      const entry = mapPackageRecordEntry(rootPath, record);
       packages.push(entry);
       diagnostics.push(createDiagnostic(
         entry,
@@ -142,21 +136,31 @@ export class ApplicationPackageRegistryService {
     return this.registryStore.findPackageById(packageId);
   }
 
-  findGitHubPackageBySource(source: string): Promise<ApplicationPackageRecord | null> {
-    return this.registryStore.findGitHubPackageBySource(source);
+  /** Every application installed from the application listing: its entry's identity, name and installed version. */
+  async listListingPackageRecords(): Promise<ListingPackageRecord[]> {
+    const records = await this.registryStore.listPackageRecords();
+    return records.filter((record): record is ListingPackageRecord => record.sourceKind === "LISTING");
   }
 
   upsertLinkedLocalPackage(rootPath: string): Promise<ApplicationPackageRecord> {
     return this.registryStore.upsertLinkedLocalPackageRecord(rootPath);
   }
 
-  upsertManagedGitHubPackage(input: {
-    normalizedSource: string;
-    source: string;
+  upsertListingPackage(input: {
+    listingId: string;
     rootPath: string;
-    managedInstallPath: string;
+    name: string;
+    version: string;
   }): Promise<ApplicationPackageRecord> {
-    return this.registryStore.upsertManagedGitHubPackageRecord(input);
+    return this.registryStore.upsertListingPackageRecord(input);
+  }
+
+  upsertFilePackage(input: {
+    applicationId: string;
+    rootPath: string;
+    fileName: string;
+  }): Promise<ApplicationPackageRecord> {
+    return this.registryStore.upsertFilePackageRecord(input);
   }
 
   async removePackageRecord(packageId: string): Promise<void> {
@@ -164,19 +168,9 @@ export class ApplicationPackageRegistryService {
   }
 
   async restorePackageRecord(record: ApplicationPackageRecord | null): Promise<void> {
-    if (!record) {
-      return;
+    if (record) {
+      await this.registryStore.restorePackageRecord(record);
     }
-    if (record.sourceKind === LOCAL_PATH_SOURCE_KIND) {
-      await this.registryStore.upsertLinkedLocalPackageRecord(record.rootPath);
-      return;
-    }
-    await this.registryStore.upsertManagedGitHubPackageRecord({
-      normalizedSource: record.normalizedSource,
-      source: record.source,
-      rootPath: record.rootPath,
-      managedInstallPath: record.managedInstallPath ?? record.rootPath,
-    });
   }
 
   private async collectEntryDiagnostics(
@@ -208,21 +202,6 @@ export class ApplicationPackageRegistryService {
           ? `Application package root is missing: ${record.packageRootPath}`
           : `Application package root is unreadable: ${record.packageRootPath}`,
       ));
-    }
-    if (registryRecord?.sourceKind === GITHUB_SOURCE_KIND) {
-      if (!registryRecord.managedInstallPath) {
-        diagnostics.push(createDiagnostic(
-          record,
-          "GitHub application package registry record is missing managedInstallPath.",
-        ));
-      } else if (
-        path.resolve(registryRecord.managedInstallPath) !== record.packageRootPath
-      ) {
-        diagnostics.push(createDiagnostic(
-          record,
-          "GitHub application package registry/settings mismatch: managed install path does not match the configured package root.",
-        ));
-      }
     }
     return diagnostics;
   }
