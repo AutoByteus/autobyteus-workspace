@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-003, Round 2's code) | N/A | Pass | None |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-R2-06) | Pass | Fail: implementation Local Fix | CR-001 (new) |
 | CRR-003 | `code-review-report.md` | Implementation Review, Targeted Delta, round 3 (IR-004) | Fail | Pass | CR-001 (resolved) |
+| CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review, round 4 (API-R2-09) | Pass | Fail: implementation Local Fix | CR-002 (new) |
 
 ## Revision Entries
 
@@ -98,3 +99,33 @@ None (CRR-001 had no findings).
 - Material score or classification changes: cleanup completeness restored; overall 9.5.
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: as CRR-001.
+
+### CRR-004: failure-origin review of API-R2-09 (a stale E2E case of the removed window)
+
+- Canonical review report updated: `tickets/in-progress/context-file-cases-708/code-review-report.md` ("Round 4 Failure-Origin Finding")
+- Review entry point and round: API/E2E Failure-Origin Review, round 4
+- Review scope: `N/A` (failure-origin). Read: the failing case `:835-889`, the gate case `:892-…`, and a sweep of `tests/` for the window by name and by value.
+- Triggering role, report path, and finding or scenario IDs: API/E2E, `api-e2e-execution-coverage-report.md` "Round 2 revalidation" (API-REV-003, `1d1ee5139a`): API-R2-09
+- Relevant solution revision IDs: SR-004, SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-003, IR-004
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-003)
+- Current authoritative result: Fail. The origin is implementation: CR-002, `Local Fix`.
+- What changed in the review result and why:
+  - The case pins the removed 15-minute window by a backdating value. Its first start now resumes the migration, as SR-005 decided.
+  - It is rewritten to the resume rule. The gate stays proven by the `FAILED` case at `:892`, so there is no design question.
+- **Review gap I own:** I searched for the removed window by name only, not by value.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| CR-001 | Still resolved | API-R2-08 (71 passed) |
+
+- New or remaining finding IDs: CR-002
+- Material score or classification changes: cleanup completeness falls below 9.2 until CR-002 is fixed.
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: as CRR-001. EC-06, DCF-E2E-007 and RC-13 are not this change (API-REV-003).

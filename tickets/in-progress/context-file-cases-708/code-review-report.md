@@ -16,9 +16,10 @@
 - Implementation Revision Record Reviewed As Context: IR-001…IR-003
 - Relevant Implementation Revision IDs: IR-002, IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-003`. Round 3 is a `Targeted Delta Review` of IR-004 (`0bc3bd009f`, tests only), the fix for CR-001.
+- Current Code Review Revision ID: `CRR-004`. Round 4 is the `API/E2E Failure-Origin Review` of API-R2-09 (API-REV-003, evidence commit `1d1ee5139a`; code tested `0bc3bd009f`).
+- Round 3 (`CRR-003`) was a `Targeted Delta Review` of IR-004 (`0bc3bd009f`, tests only), the fix for CR-001.
 - Round 2 (`CRR-002`) was the `API/E2E Failure-Origin Review` of API-R2-06 (API/E2E evidence commit `6c9257fceb`; code tested `04a9ab356e`). Round 1 (`CRR-001`, below) stays as recorded.
-- Current Review Round: `3` (round 1 was the first code review on 708; the ticket's Round 1 went the direct route)
+- Current Review Round: `4` (round 1 was the first code review on 708; the ticket's Round 1 went the direct route)
 - Review Scope: `Full Review` of Round 2's code: `git diff 76954a6776 04a9ab356e`, where `76954a6776` is the base merged at `5e3c05c0a9`. The branch head `307cb1fd0d` changes only ticket documents after `04a9ab356e`.
 - Trigger: implementation engineer, IR-003, Large / High
 - Prior Review Round Reviewed: N/A
@@ -184,9 +185,40 @@ None. `isCurrentlyRunning`, `DEFAULT_STALE_RUNNING_MS`, the `staleRunningMs` opt
 - **Checks:** reused, not re-run. IMP-R2-16 ran the server's whole `test:unit` at `0bc3bd009f`: 1,151 files and 9,640 tests passed, exit 0. Every other recorded check stands, because no source changed after `04a9ab356e`.
 - **Result:** CR-001 resolved. No new findings. The CRR-001 scorecard is restored (9.5 / 10).
 
+## Round 4 Failure-Origin Finding (CRR-004)
+
+### CR-002 (API-R2-09): an E2E case still asserts the removed 15-minute window
+
+- **Failure:** `autobyteus-server-ts/tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts:835-889`, "serves while a fresh recent RUNNING record holds custom providers back, then converges through the ordinary stale retry".
+  - The case stages a `RUNNING` record with `startedAt: now` and expects the first start to leave it `RUNNING`, attempts 1, with custom providers pending.
+  - It then backdates the record 16 minutes (`:875`) and expects the second start to retry it.
+  - At `0bc3bd009f` the first start already runs it again: `SUCCEEDED`, attempts 2 (`:864`). The case fails in both whole runs and alone, and passes alone on the base.
+  - Evidence: `evidence/api-e2e/R2/API-R2-09-custom-provider-running-record.txt`.
+- **The approved behavior holds:** under MP-001 and AR-007 (SR-004, SR-005), a `RUNNING` record found at start-up was left by a gone process and runs again at once. The case asserts the window that SR-005 removed, so the test is stale, not the product.
+- **Origin:** implementation, `Local Fix`. Existing tests of the removed window belong to this ticket and are rewritten to the approved behavior (DESIGN.md rule 11; ticket-scope: "Existing tests assert behavior this change removed").
+  - SR-005 named only the runner spec's three cases, and the implementation updated those.
+  - This E2E case pins the same window by value (`16 * 60 * 1000`), not by the option's name.
+- **The capability gate stays proven:** the case's first half was the E2E proof that custom providers are held back while the migration has not succeeded. The case at `:892` of the same file already proves that through the reachable state: the migration ends `FAILED`, custom providers refuse with `CUSTOM_PROVIDERS_MIGRATION_PENDING` while built-in runs start, and a Settings retry makes them available. So nothing needs `/solution_designer`.
+- **Required action:**
+  - Rewrite the case to today's rule: a `RUNNING` record found at start-up (from a process that is gone) runs again in that start: `SUCCEEDED`, attempts 2, V3 `{ version: 3, providers: [] }`, the selector restored, and the server serving. No backdating step and no second start.
+  - Remove the "held while RUNNING at start-up" half, with a one-line reason: that state no longer exists at start-up, and `:892` proves the gate.
+  - Rename the case to what it proves.
+  - Rerun this file under the E2E gate after the server build, and record it.
+- **Sweep:** by value as well as by name, I searched `tests/` for `16 * 60`, `15 * 60 * 1000`, "stale" and backdated `startedAt`. Only this case depends on the window. Every server suite has now run whole on this change:
+  - unit: IMP-R2-16;
+  - integration: API-R2-06;
+  - e2e: API-R2-07.
+
+  This case is the only one of their failures that the change caused.
+- **Review gap I own:** in CRR-001 I searched for the removed window by its names and by `15 * 60 * 1000`, but not by a backdating value such as `16 * 60 * 1000`. My own lessons say to search for a removed behavior by its values, not just its names.
+- **Not this change (API/E2E's classification, which I agree with):**
+  - EC-06 is the known base red (696 FU-003);
+  - DCF-E2E-007 is an FSEvents environment timeout that passes alone;
+  - RC-13's file passes whole alone (61/61).
+
 ## Findings
 
-Round 1: none. Round 2: CR-001 (above). Round 3: CR-001 resolved; none new.
+Round 1: none. Round 2: CR-001. Round 3: CR-001 resolved. Round 4: CR-002 (above).
 
 ## Follow-ups
 
@@ -198,7 +230,7 @@ N/A (Pass).
 
 ## Recommended Recipient
 
-Round 3: `/api_e2e_engineer` (the server unit suite and the whole server E2E; then the test-code review). Round 2 was `/implementation_engineer` (CR-001); round 1 was `/api_e2e_engineer`.
+Round 4: `/implementation_engineer` (CR-002). Round 3 was `/api_e2e_engineer`; round 2 was `/implementation_engineer` (CR-001); round 1 was `/api_e2e_engineer`.
 
 ## Residual Risks
 
@@ -213,9 +245,10 @@ Round 3: `/api_e2e_engineer` (the server unit suite and the whole server E2E; th
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 3, CRR-003: Targeted Delta of IR-004; CR-001 resolved)
-- Review Entry Point: `Implementation Review`
-- Score Summary: 9.5 / 10 (restored)
-- Recommended Recipient: `/api_e2e_engineer`
+- Review Decision: `Fail` (round 4, CRR-004). The origin is implementation: CR-002, `Local Fix` (one stale E2E case of the removed window).
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Failure Origin: implementation (a test of the removed behavior was not rewritten)
+- Recommended Recipient: `/implementation_engineer`. Then a targeted delta review, then API/E2E (this file only; every other suite stands), then the test-code review.
+- Round 3 result (CRR-003, superseded): `Pass`, 9.5 / 10, to `/api_e2e_engineer`. Cleanup completeness falls below 9.2 until CR-002 is fixed.
 - Round 2 result (CRR-002, superseded): `Fail`, CR-001, `Local Fix`, to `/implementation_engineer`.
 - Round 1 result (CRR-001, superseded): `Pass`, `Implementation Review`, 9.5 / 10, to `/api_e2e_engineer`. Its cleanup-completeness score falls below 9.2 until CR-001 is fixed.
