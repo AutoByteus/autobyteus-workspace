@@ -109,4 +109,13 @@ describe("RunFolderDiscovery.rootOf (autobyteus-703 REQ-004)", () => {
       expect(scoped, `${label}: the same record as the full pass`).toEqual(fullOf(folder));
     }
   });
+
+  it("leaves a folder to its family root when a record it reads for the Org fails, as the full pass's guarded sources do", async () => {
+    const folder = await trace(new AgentMemoryLayout(memoryDir).getStandaloneRunDirPath("unit_run"));
+    const discovery = new RunFolderDiscovery(memoryDir, {
+      agentMetadata: { readMetadataState: async () => ({ kind: "present", metadata: { containedIn: { orgRunId: "org_x", address: "/a" } } }) as never },
+      orgLocations: { listAgents: async () => { throw new Error("the Org's tree cannot be read"); } },
+    });
+    expect(await discovery.rootOf(folder)).toEqual({ rootSubjectKind: "agent", rootRunId: "unit_run" });
+  });
 });

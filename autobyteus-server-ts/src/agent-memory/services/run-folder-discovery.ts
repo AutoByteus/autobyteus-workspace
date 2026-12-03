@@ -123,11 +123,16 @@ export class RunFolderDiscovery {
   async rootOf(memoryDir: string): Promise<RootExecutionIdentity | null> {
     const family = this.familyRootOf(memoryDir);
     if (!family || family.rootSubjectKind === "agent_org") return family;
-    const orgRunId = await this.containingOrgOf(family);
-    if (!orgRunId) return family;
-    const folder = path.resolve(memoryDir);
-    const listed = await this.deps.orgLocations.listAgents({ rootRunId: orgRunId });
-    return listed.some((agent) => path.resolve(agent.memoryDir) === folder) ? createAgentOrgRootExecutionIdentity(orgRunId) : family;
+    try {
+      const orgRunId = await this.containingOrgOf(family);
+      if (!orgRunId) return family;
+      const folder = path.resolve(memoryDir);
+      const listed = await this.deps.orgLocations.listAgents({ rootRunId: orgRunId });
+      return listed.some((agent) => path.resolve(agent.memoryDir) === folder) ? createAgentOrgRootExecutionIdentity(orgRunId) : family;
+    } catch {
+      // A record that cannot be read leaves the folder to its family root, as the full pass's guarded sources do.
+      return family;
+    }
   }
 
   /** The Org a unit run's own record names: an agent run's `containedIn`, or its Team tree's for a Team unit's member. */
