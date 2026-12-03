@@ -13,6 +13,10 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-005 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review (API-REV-002) | Pass (CRR-004) | Not Applicable (no durable test changed; durable check confirmed) | none |
 | CRR-006 | `code-review-report.md` | API/E2E Failure-Origin Review, round 6 (API-REV-003: three `dev` CLI cases) | Not Applicable (CRR-005) | Fail (origin confirmed: test synchronization, owner API/E2E) | CR-007 |
 | CRR-007 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 2 (API-REV-004, fix `27d0c1a6f8`) | Fail (CRR-006) | Pass | CR-007 (resolved) |
+| CRR-008 | `code-review-report.md` | API/E2E Failure-Origin Review, round 8 (API-REV-005: the first real publish, DR-003) | Pass (CRR-007) | Fail (origin confirmed: implementation defect, owner implementation) | CR-008 |
+| CRR-009 | `code-review-report.md` | Implementation Review, round 9, targeted delta (IR-004, code `c88d328edc`) | Fail (origin confirmed) | Pass | CR-008 (resolved) |
+| CRR-010 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 3 (API-REV-006) | Pass (CRR-009) | Fail | CR-009, CR-010 |
+| CRR-011 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 4 (API-REV-007) | Fail (CRR-010) | Pass | CR-009, CR-010 (resolved) |
 
 ## Revision Entries
 
@@ -220,3 +224,132 @@ None.
 - Material score or classification changes: N/A. The CRR-002 API/E2E Readiness rationale (9.4) stands again: the dev restart and force-kill cases are now reliable proof.
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: AC-011 and the publish job; DEC-006; API-23 Not Tested; FU-003..FU-008 (none urgent).
+
+### CRR-008 — Failure-origin review of API-REV-005: the publish step passes a path npm reads as a GitHub repository
+
+- Canonical review report updated: `code-review-report.md` (the CRR-006 report is at commit `77633f0dd5`)
+- Review entry point and round: API/E2E Failure-Origin Review, round 8
+- Review scope: `N/A` (failure-origin round)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-005: API-35..API-39); Delivery DR-003 (tag run 47093203881)
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-001` (the step's origin)
+- Relevant API/E2E revision IDs: `API-REV-005`
+- Relevant delivery revision IDs: `DR-003`
+- Prior authoritative result: Pass (CRR-007)
+- Current authoritative result: Fail, failure origin confirmed
+- What changed in the review result and why: CR-008.
+  - What happened: the `publish` step runs `npm publish "$(ls tarballs/<base>-*.tgz)"`. npm reads `tarballs/<file>.tgz` as GitHub shorthand and fails with `git ls-remote … Permission denied`, exit 128. Nothing is published.
+  - Why the dry run passed: the `verify` job's dry run passes an absolute path, so it never exercised the publish argument.
+  - Why the test passed: the old workflow test's fake `npm` expected `tarballs/…`, and no gate ran it.
+  - Origin: implementation defect (IR-001), plus my review gap in CRR-001. I did not compare the dry-run and publish commands, which the design's "exactly the tarballs `verify` made" invited, and I accepted a fake tool's recorded arguments as proof of how the real tool reads them.
+  - Classification: `Local Fix`, implementation. Fix the path. Make the dry run use the same path form. Run API/E2E's new check to 10/10.
+- Supported product scenario / material-premise basis changes: SCN-007 confirmed through its real trigger (the tag run). The premise "publish = what verify proved" is reclassified: the tarballs are the same, the command is not.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001..CR-007 | Resolved | Resolved, unaffected | API-REV-005 | Packages, devkit and tests unchanged; the failure is in the workflow's `publish` step only |
+
+- New or remaining finding IDs: CR-008
+- Material score or classification changes: N/A (failure-origin round). CRR-004's API/E2E Readiness rationale is reopened until CR-008 is fixed.
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the OIDC token, Sigstore signing and npmjs.org's acceptance of the token are shown only by a real publish; `application-sdk-v0.1.0` is tagged with nothing published (Delivery, `RELEASE.md`); DEC-006; API-23; FU-003..FU-008.
+
+### CRR-009 — Targeted delta review of the publish-step fix: Pass
+
+- Canonical review report updated: `code-review-report.md` (the CRR-008 report is at commit `b61c4533a8`)
+- Review entry point and round: Implementation Review, round 9
+- Review scope: `Targeted Delta Review`. The delta `c88d328edc` is one workflow file (+8/-2): the `publish` job's download path, the publish step's tarball path, and comments. It stays within CR-008 and changes no shared interface. Packages, devkit, release script and tests are unchanged.
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` (IR-004), CR-008
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-005`
+- Relevant delivery revision IDs: `DR-003`
+- Prior authoritative result: Fail, failure origin confirmed (CRR-008)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - CR-008 is resolved at its source. `publish` downloads the artifact to `${{ runner.temp }}/application-sdk-tarballs`, the folder `verify` packed and dry-ran from, and passes npm the absolute path. Both jobs now give npm the same path form.
+  - IMP-32: API/E2E's real-npm check passes 10/10 on npm 10.9.9 and 11.21.3, and the test file is untouched.
+  - IMP-33: M1..M3 each fail 3/10.
+  - IMP-34: both steps run verbatim with 0 git/ssh calls.
+  - I reran nothing, since IMP-32..IMP-35 ran on `c88d328edc`.
+- Supported product scenario / material-premise basis changes: SCN-007r (rerun after a partial publish) recorded as a Supported Explicit Edge Scenario. "Publish exactly what verify made" is now true for the tarballs and the path form; only `--provenance` differs (accepted, C-32).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-008 | Open (Local Fix, implementation) | Resolved | IR-004 | `c88d328edc`; IMP-32 10/10 on npm 10 and 11; IMP-33 M1..M3 fail; IMP-34 `step exit 0`, 0 git/ssh calls |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: every category ≥ 9.4 (average 9.48). The API/E2E Readiness rationale reopened in CRR-008 is restored.
+- Recommended recipient: `/api_e2e_engineer`; informational note to `/implementation_engineer`
+- Remaining risks or uncertainty: OIDC, Sigstore and npmjs.org acceptance of the token are shown only by a real publish; `application-sdk-v0.1.0` tagged with nothing published (Delivery); DEC-006; API-23; FU-003..FU-008.
+
+### CRR-010 — Test-code review of the real-npm workflow check: Fail (where and with which npm CI runs it)
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (round 2, CRR-007, is at commit `65269309ca`)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 3
+- Review scope: `N/A` (proportional test review)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-006: API-40..API-44)
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-006`
+- Relevant delivery revision IDs: `DR-003` (waits on this result)
+- Prior authoritative result: Pass (CRR-009)
+- Current authoritative result: Fail
+- What changed in the review result and why:
+  - The check (`scripts/tests/test_application_sdk_release_workflow.py`) is sound.
+    - It runs the step verbatim with the real npm against an authenticating stand-in registry, with an offline git/ssh tripwire and a scrubbed environment.
+    - `artifact_directory()` resolves the two expressions that matter and refuses the rest.
+    - The "failed publish stops the rest" case is valid for a local failure.
+    - API-42's mutations each fail it.
+  - Two gaps in its CI wiring, both in this ticket:
+    - CR-009: CI runs it only with the `verify` job's npm 10, while the publish step calls npm `^11.5.1` (TESTING.md rule 14).
+    - CR-010: the `push.paths` filter omits the check's own file, so a change to the check alone does not run it.
+  - Both are `Local Fix`, API/E2E. No product change.
+- Supported product scenario / material-premise basis changes: none.
+- New or remaining finding IDs: CR-009, CR-010
+- Material score or classification changes: N/A
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: OIDC, Sigstore and npmjs.org acceptance of the token are shown only by a real publish; DEC-006; API-23; FU-003..FU-008.
+
+### CRR-011 — Test-code review of the CR-009/CR-010 wiring fixes: Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (round 3, CRR-010, is at commit `81e5cf2f25`)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 4
+- Review scope: `N/A` (proportional test review)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-007: API-45..API-48), CR-009, CR-010
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-007`
+- Relevant delivery revision IDs: `DR-003` (resumes after this result)
+- Prior authoritative result: Fail (CRR-010)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - CR-009 is resolved. The `verify` job's wiring step runs the check with the runner's npm (10.9.9). It then installs the publish job's `npm@^11.5.1` under `${RUNNER_TEMP}`, puts it first on `PATH` with a guard, and runs the check again (11.21.3). A structure test keeps the two specs equal and the parts in order.
+  - CR-010 is resolved. The check's own file is in `push.paths` and in the triggers test.
+  - Evidence:
+    - API-45: the step verbatim.
+    - API-46: A1–A8 and C1–C2 each fail; S1–S3.
+    - API-47: run 47112787874 shows both runs.
+    - API-48: a test-only push started run 47113805939.
+  - The product and the `publish` job are unchanged.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-009 | Open (Local Fix, API/E2E) | Resolved | API-REV-007 | Wiring step in `10f5cff79f`; structure test (`4699529d37`); API-45, API-46 A1–A8/S1–S3, API-47 |
+| CR-010 | Open (Local Fix, API/E2E) | Resolved | API-REV-007 | `push.paths` entry and expected list (`10f5cff79f`); API-46 C1/C2; API-48 run 47113805939 |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: OIDC, Sigstore and npmjs.org acceptance of the token are shown only by the real publish; AC-011; DEC-006; API-23; FU-003..FU-008.

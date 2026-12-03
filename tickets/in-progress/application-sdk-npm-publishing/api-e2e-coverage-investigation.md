@@ -11,15 +11,15 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Supplemental Task Artifacts: `follow-ups.md` (FU-001..FU-003), `handoff.md` (Solution Designer's)
 - Design Review Report: `design-review-report.md` (ARCH-REV-004 Pass)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Implementation Handoff: `implementation-handoff.md` (IR-002; Checks Run IMP-01..IMP-25)
+- Implementation Handoff: `implementation-handoff.md` (IR-002; Checks Run IMP-01..IMP-25; for round 6 `IR-004`, checks IMP-32..IMP-35, the publish-step fix)
 - Implementation Revision Record: `implementation-revision-record.md` (IR-003 for round 2)
 - Code Review Report: `code-review-report.md` (CRR-002, Pass; code commit `9214f64a94`, review documents `e994f45b01`)
-- Code Review Revision Record: `code-review-revision-record.md` (CRR-003 failure origin of API-REV-001; CRR-004 Pass of IR-003)
+- Code Review Revision Record: `code-review-revision-record.md` (CRR-003 failure origin of API-REV-001; CRR-004 Pass of IR-003; CRR-008 failure origin of API-REV-005, CR-008; CRR-009 Pass of IR-004; CRR-010 test-code review Fail: CR-009, CR-010)
 - Delivery Revision Record (delivery re-entry only): `delivery-revision-record.md`, `release-deployment-report.md`, `handoff-summary.md` (round 3)
-- Relevant Delivery Revision IDs: `DR-002` (round 3)
+- Relevant Delivery Revision IDs: `DR-002` (round 3), `DR-003` (round 5)
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-004` (round 4, Pass); round 3 was `API-REV-003` (Fail)
-- Current Investigation Round: `4` (`API-REV-004`; see Round 4 Plan)
+- Current API/E2E Revision ID: `API-REV-007` (round 7, Pass); round 6 was `API-REV-006` (Pass), round 5 `API-REV-005` (Fail), round 4 `API-REV-004` (Pass), round 3 `API-REV-003` (Fail)
+- Current Investigation Round: `7` (`API-REV-007`; see Round 7 Plan)
 - Trigger: round 1: code review `CRR-002` Pass on the `Large` / `High` route. Round 2: code review `CRR-004` Pass of the targeted delta `IR-003` (code commit `469f029b11`, head `accb11f6c3`), which resolves `CR-005` (starter `pnpm install` on pnpm 11+) and `CR-006` (the starter's `.gitignore` lost by npm pack) that my round-1 `Fail` (API-10, API-20) led to
 - Prior Investigation Reviewed: round 1 of this document and `api-e2e-execution-coverage-report.md` (API-REV-001, Fail: API-10, API-20)
 - Latest Authoritative Investigation: this document
@@ -224,6 +224,80 @@ Existing coverage judged: the three `dev` cases `Needs Update` (done: they wait 
 | API-33 | AC-009 | The GitHub `verify` run of the fix | Journey | push of the ticket branch; read the run | the runner that failed the check must pass it |
 | API-34 | AC-005, QR-003 | The round-1 shutdown set on the released `v1.5.15-beta.8` | Journey | the round-1 lifecycle script with beta.8 and the packed packages of the fix | added: the minimum engine of a release that cannot be taken back; the code reviewer judged it not required (product source unchanged); run for the confidence it closes |
 
+## Round 5 Plan (API-REV-005)
+
+Trigger: delivery `DR-003`, a release failure handed over (`evidence/DEL-22-tag-run-publish-failed.log`): the tag run `47093203881` of `application-sdk-v0.1.0` (commit `c7810e742c`): job `Verify the four packages` passed, job `Publish to npm` failed at its first `npm publish` with `npm error command git --no-replace-objects ls-remote ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git`. Nothing is on npm. Delivery's reading: the publish step passes `tarballs/<base>-<version>.tgz` (a relative path with no `./`), which npm reads as a GitHub `user/repo` shorthand; the `verify` job's dry run passes an absolute path (a file) and the workflow test runs the step against a fake `npm` that records the argument and asserts the wrong call. Code under test: head `a339d871b1` (the workflow is as at the tag commit). The fix is not mine (the workflow is product source); the check is.
+
+What this round must do: (1) reproduce the failure from a fresh start with the real npm, not a recording fake; (2) turn it into a durable local check that fails on this defect now and passes under any correct fix; (3) look at the rest of the publish chain (`--provenance`, the registry login, the job's permissions and npm version) and say which part a local check reaches and which only the first real publish shows; (4) report the failing case so it follows the failure route. `TESTING.md` is mine.
+
+Existing coverage judged:
+
+| Existing coverage | Decision | Why |
+| --- | --- | --- |
+| `scripts/tests/test_application_sdk_release_workflow.py` `ApplicationSdkPublishStepTest` (2 tests, a fake `npm` that appends `$*` to a file) | `Replace` | Their assertions are the defect: `^publish tarballs/{base}-0\.1\.0\.tgz --access public --provenance$` and `tarballs/{BASES[2]}-0.1.0.tgz`. A fake that records the argument cannot say what npm makes of it. Obsolete assertion recorded here; replacement: the same step run with the real `npm` against a stand-in registry. |
+| the same file's `ApplicationSdkWorkflowStructureTest` (5 tests) | `Still Valid`, plus one added assertion | they read the workflow text; the login surface (`registry-url` of the publish job's `setup-node`, which writes the `.npmrc` that carries `NODE_AUTH_TOKEN`) is not asserted |
+| the `verify` job's `npm publish "${tarball}" --access public --dry-run` over `${RUNNER_TEMP}/application-sdk-tarballs/*.tgz` | `Still Valid`, gap recorded | it dry-runs a different command (an absolute path, no `--provenance`, a different loop) than the publish step runs; it cannot see the publish step's own spelling |
+| the python workflow test file in the gates | gap | no `TESTING.md` row and no workflow step runs it (`grep` finds it only in ticket documents); delivery ran it by hand. A check nothing runs does not fail before merge |
+
+Surfaces: release pipeline (a GitHub Actions `run:` block), the real `npm` CLI (argument parsing, tarball read, registry requests), a registry (npmjs.org: not reachable from here, stood in for), `setup-node`'s `.npmrc`.
+
+| Case ID | Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- |
+| API-35 | AC-009; the failed run | The publish step's own script, extracted from the workflow, run with the real `npm` 11.21.3 (the version the failed job installed) on the four packed tarballs of a fresh clone, through a stand-in registry and `setup-node`'s `.npmrc` | Journey (release failure delivery handed over) | fresh `git clone --no-local` of `a339d871b1`, `pnpm install --frozen-lockfile` alone, the `verify` job's four builds, `application-sdk:verify --tag application-sdk-v0.1.0`, `verify-packed --keep`, then the step verbatim | the fresh-start proof for the release failure; must reproduce the runner's error line |
+| API-36 | AC-009; QR-001 | The durable check: the step run with the real npm; the old fake-npm tests on the same workflow | Durable (replace) | `python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py` on the defective workflow: the new tests fail, the old tests pass (they are blind) | the check must fail now |
+| API-37 | AC-009; the check's neutrality | The check under correct fixes and under mutations of the workflow, in scratch copies (nothing committed) | Temporary Probe | candidates: `./tarballs/...`, an absolute path from `${GITHUB_WORKSPACE}`, the artifact downloaded to `${RUNNER_TEMP}`; mutations: relative path again, order swapped, skip removed, `--provenance` dropped, `--access public` dropped | the failure route chooses the fix; the check must not choose it, and each assertion must be able to fail |
+| API-38 | AC-009, AC-011 | The rest of the publish chain | Temporary Probe + reading the failed run's log | the real `npm` 11.21.3 locally: a real publish past the spec (`--provenance` outside GitHub, with GitHub variables and no ID-token variables, a real `PUT` without `--provenance` to the stand-in); the failed run's log (npm version, secret presence, registry reachability); each package's `repository.url`; npm's `oidc.js` | says which risk a local check reaches and which only the first real publish shows |
+| API-39 | AC-009 | The check on the runner | Journey | wire the test file into the `verify` job's test step; push the ticket branch; read the `verify` run | the branch run must go red for this defect before any merge |
+
+## Round 6 Plan (API-REV-006)
+
+Trigger: code review `CRR-009` (`Pass`, a targeted delta review of `IR-004`): the implementation engineer's fix of `CR-008`, commit `c88d328edc` (one workflow file, +8/−2). The `publish` job now downloads the artifact to `${{ runner.temp }}/application-sdk-tarballs`, the folder the `verify` job packed into, dry-ran from and uploaded from, and the publish step passes npm the absolute path `"${RUNNER_TEMP}/application-sdk-tarballs/<base>-*.tgz"`. Order, `set -euo pipefail`, the `npm view` skip, `--access public --provenance` and the token's scope are unchanged. The code reviewer pushed `04550afa04`. Delivery (`DR-003`) wants the branch `verify` run on the fixed head confirmed before it cuts `0.1.1`.
+
+What this round must do: (1) rerun API-36 and API-37 on the fixed workflow; (2) read the branch `verify` run on `04550afa04`; (3) send the passing round with the proportional test-code review request for the new test file and the `verify` job's wiring step. Not adopted by the implementation, accepted by the code reviewer: `--provenance` in the `verify` job's dry run (that job has no `id-token: write`; my check asserts the dry run omits the flag) and an `npm whoami` before the loop.
+
+What changed since round 5 (`git diff --name-only 667656abcc HEAD -- <the four packages> scripts TESTING.md .github pnpm-lock.yaml package.json`): one file, `.github/workflows/release-application-sdk.yml`. The test file and the wiring step are byte-identical to `70ba0ec139`.
+
+Existing coverage judged:
+
+| Existing coverage | Decision | Why |
+| --- | --- | --- |
+| `scripts/tests/test_application_sdk_release_workflow.py` (10 tests, round 5) | `Still Valid` | it was written to pass under any correct fix (API-37) and is unchanged; this round shows it green on the delivered fix |
+| the `verify` job's first step that runs it | `Still Valid` | unchanged |
+| `scripts/api37-candidates.py` (round 5, temporary) | `Replace` | its transforms patch the defective line, which no longer exists; successor `api42-fixed-workflow-variants.py` takes the fixed workflow as its baseline |
+| `scripts/api35-…`, `scripts/api38-…` (round 5, temporary) | `Needs Update` | their tool paths and the `./tarballs` assumption: API-40 and API-43 are their successors (the artifact only in `${RUNNER_TEMP}/application-sdk-tarballs`, failing `git` and `ssh` stubs, no edit of the step) |
+| implementation's `IMP-32`..`IMP-34` | not reused as proof | I run my own from a fresh clone and with other variants; they are expected to agree |
+
+| Case ID | Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- |
+| API-40 | AC-009; the failed run | The `publish` step verbatim with the real npm 11.21.3 on the four packed tarballs of a fresh clone of `04550afa04`; the `verify` job's dry-run step with npm 10.9.9 | Journey (the round-5 procedure on the fix) | fresh clone, frozen install alone, the four builds, `application-sdk:verify --tag`, `verify-packed --keep`; both steps from the workflow text; no `./tarballs` in the work folder | the case that failed with `exit 128` must pass |
+| API-41 | AC-009; QR-001 | The committed check on the fixed workflow | Durable (rerun) | `python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v` with npm 10.9.9 and 11.21.3; the file and the wiring compared with `70ba0ec139` | the check red in API-36 must be green without an edit |
+| API-42 | AC-009; QR-003 | The check under the fixed workflow, another correct spelling, the defect in four forms and twelve mutations | Temporary Probe | `api42-fixed-workflow-variants.py` with both npm versions | neutrality and the ability to fail, now with the fix as the baseline |
+| API-43 | AC-009, AC-011 | The rest of the chain against the delivered step, unedited | Temporary Probe | the seven probes of API-38, with `git` and `ssh` stubs counted | the fix must not have changed anything after the tarball read |
+| API-44 | AC-009 | The branch `verify` run on `04550afa04` | Journey | `gh run view 47105457774` and its log | the check and the whole job on the runner |
+
+## Round 7 Plan (API-REV-007)
+
+Trigger: code review `CRR-010` (`api-e2e-test-review-report.md`): the test-code review of round 6's durable test paths failed with two `Local Fix`es in the check's CI wiring, both API/E2E-owned. `CR-009`: the `verify` job runs the check only with the runner's npm (10.9.9); the `publish` job installs `npm@^11.5.1` and publishes with it, and the spec floats. `CR-010`: `scripts/tests/test_application_sdk_release_workflow.py` is not in the workflow's `push.paths`, so a branch that changes only the check does not run it. The reviewer found the check itself, `artifact_directory()`, the failed-publish case and the machine dependence sound; the product needs no change.
+
+What this round must do: change the wiring to run the check under both npms and keep the specs equal (a structure assertion), add the file to `push.paths` and to the structure test's expected list; run the check under both npms; read a branch `verify` run that shows both runs; send it back for the review. `TESTING.md` rule 14 and the SDK row follow (my document).
+
+Existing coverage judged:
+
+| Existing coverage | Decision | Why |
+| --- | --- | --- |
+| the check's ten cases (round 5) | `Still Valid` | unchanged |
+| `test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags` | `Needs Update` | its expected `push.paths` list gains the check's file (`CR-010`) |
+| the `verify` job's wiring step (one `python3 -m unittest …` line) | `Needs Update` | two runs, with the publish job's npm installed under `${RUNNER_TEMP}` and put first on `PATH`, a guard, both versions printed (`CR-009`) |
+| structure tests of the workflow | add one | the wiring's npm spec equals the publish job's; the install, the PATH export and the second run exist and are in order; the guard exists |
+| `scripts/api37-…`, `api42-…` (temporary) | not needed | they test the publish step; the new variants script tests the wiring and the path entry |
+
+| Case ID | Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- |
+| API-45 | AC-009; `CR-009` | The wiring step verbatim, run for real in a clean export with the network on | Journey | `git archive`, the step from the workflow text, `env -i … bash -e`: its own `npm install` of `npm@^11.5.1`, the check under it | the reviewer's "run the check under both npms" with the step's own commands |
+| API-46 | AC-009; QR-003; `CR-009`, `CR-010` | The structure assertions and the step under variants | Temporary Probe | spec drift (wiring, publish job), second run removed, PATH export removed, install removed, order, guard removed, the one-run form, the path entry removed or wrong; the step run for real with the PATH export removed and an unresolvable spec; the check instrumented in the scratch copy to print its npm | each new assertion and guard must be able to fail, and the second run must use npm 11 |
+| API-47 | AC-009; `CR-009` | The branch `verify` run showing both runs | Journey | push, `gh run view` | the reviewer's "read a branch `verify` run that shows both runs" |
+| API-48 | AC-009; `CR-010` | A push that changes only the check's file | Journey | a commit that changes only the test file (its docstring now says where CI runs it), push, count the runs for its head | direct proof of the filter on GitHub; documents-only pushes started no run |
+
 ## Durable Coverage To Add
 
 | Case ID | Planned Test Path | Why Durable Coverage Is Needed |
@@ -236,12 +310,16 @@ Existing coverage judged: the three `dev` cases `Needs Update` (done: they wait 
 | Case ID | Existing Path / Test | Required Update | Notes |
 | --- | --- | --- | --- |
 | API-18 / TESTING.md | `TESTING.md` | add the devkit's layer rows (devkit tests need python3 and bash for the pseudo-terminal tests; no server build needed), the packed-package check command, the in-repo samples' need for a built server folder, and the SDK workflow's `verify` job in the Fresh-start build section | owned by API/E2E (design spec); a project document, not a test |
+| API-36 / API-39 | `scripts/tests/test_application_sdk_release_workflow.py` and the `verify` job of `.github/workflows/release-application-sdk.yml` | replace the two fake-npm publish-step tests with three that run the step with the real npm (a stand-in registry, `setup-node`-style `.npmrc`, failing `git`/`ssh` stubs); assert `registry-url`, the shared artifact name, the `verify`-job wiring and the manifests' `repository.url`; run the file as the `verify` job's first step | owned by API/E2E (a durable check); the `publish` job's defect is the implementation owner's |
+| API-41 (round 6) | the same test file and the `verify` job's wiring step | none: `Still Valid`, byte-identical to `70ba0ec139`; they are attached for the proportional test-code review | owned by API/E2E |
+| API-45..API-48 (round 7) | the same test file (the structure test of the wiring, the path entry, the docstring), the `verify` job's wiring step and `push.paths` of `.github/workflows/release-application-sdk.yml`, `TESTING.md` | `CR-009` and `CR-010` of `CRR-010` | owned by API/E2E |
+| API-38 / `TESTING.md` | `TESTING.md` | the SDK row, the fresh-start bullet and Rule 14 (a release step is run with the tool it calls; what only the first real publish shows) | project document, owned by API/E2E |
 
 ## Durable Coverage To Remove
 
 | Existing Path / Test | Obsolete Assertion And Why | Requirement / Acceptance Criteria / Design Evidence | Replacement Coverage Or No-Replacement Rationale |
 | --- | --- | --- | --- |
-| None | — | — | — |
+| `ApplicationSdkPublishStepTest.test_publishes_the_four_in_order_with_public_access_and_provenance` and `test_a_package_already_on_npm_is_skipped` (the fake `npm`) | the assertions `^publish tarballs/{base}-0\.1\.0\.tgz --access public --provenance$` and `[f"tarballs/{BASES[2]}-0.1.0.tgz", …]` encode the call npm reads as a GitHub repository | `DEL-22`, API-35 | the three real-npm tests of round 5 (API-36) |
 
 ## Desktop Application Validation Plan (When Applicable)
 
@@ -270,7 +348,7 @@ Existing coverage judged: the three `dev` cases `Needs Update` (done: they wait 
 | --- | --- | --- | --- | --- |
 | macOS and Windows default discovery, Windows executable path and run-as-node, Windows console close | Linux arm64 only here (DEC-006, accepted by the design) | a wrong default path: fixed with a patch version; an explicit path always works | Yes (Ryan's Mac at delivery, optional) | none; accepted `DEC-006` |
 | AC-011 (registry run `verify-packed --registry`) | the packages are not published; Ryan's owner actions first | none for this round | No | delivery after publishing |
-| `publish` job and the credential path on GitHub | needs Ryan's environment and secret; running it would publish irreversibly | the workflow structure tests and the branch run prove everything that does not need the credential | Yes (Ryan) | delivery watches the first tag run |
+| `publish` job and the credential path on GitHub | needs Ryan's environment and secret; running it would publish irreversibly. Rounds 5 and 6 ran the publish step itself with the real npm against a stand-in registry (API-35..API-43); the GitHub ID token, Sigstore and npmjs.org's acceptance of the token are reached by no local run | the workflow structure tests, the real-npm check and the branch run prove everything that does not need the credential | Yes (Ryan) | delivery watches the first tag run (`0.1.1`) |
 | Direct execution of a packed `.AppImage` without FUSE | non-goal | — | — | — |
 | Default discovery of the managed Linux install (`/opt/autobyteus-desktop/…`) | FU-002 (follow-up, not this ticket) | Linux developers pass `--autobyteus` | No | FU-002 |
 
@@ -288,4 +366,4 @@ Existing coverage judged: the three `dev` cases `Needs Update` (done: they wait 
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `No` (tests); `TESTING.md` is updated as a project document
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: `N/A`
-- Notes: the plan is updated in place as evidence changes the decisions.
+- Notes: the plan is updated in place as evidence changes the decisions. Round 6 changed no durable test code (the round-5 file and wiring stand); round 7 changed the wiring, `push.paths`, one structure test and `TESTING.md` (`CRR-010`).

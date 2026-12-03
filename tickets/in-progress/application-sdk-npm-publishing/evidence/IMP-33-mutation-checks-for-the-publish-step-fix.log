@@ -1,0 +1,42 @@
+# Check: IMP-33
+# Command: bash /tmp/ab45/imp33-mutations.sh
+# Commit: c88d328edc (code commit c88d328edc9a6548b2786f6674a307db74cc3dad)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-03T12:16:26Z
+# ----
+=== fixed workflow (c88d328edc)
+  npm 10.9.9: Ran 10 tests in 4.157s OK 
+  npm 11.21.3: Ran 10 tests in 4.868s OK 
+
+=== M1: the defect restored (the workflow before c88d328edc: artifact in ./tarballs, npm publish tarballs/<file>.tgz)
+  npm 10.9.9: Ran 10 tests in 2.601s FAILED (failures=3) 
+      FAIL: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      FAIL: test_a_package_already_on_npm_is_skipped
+      FAIL: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+  npm 11.21.3: Ran 10 tests in 2.593s FAILED (failures=3) 
+      FAIL: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      FAIL: test_a_package_already_on_npm_is_skipped
+      FAIL: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+
+=== M2: the artifact downloaded back to ./tarballs while the step reads ${RUNNER_TEMP}/application-sdk-tarballs (the two disagree)
+  npm 10.9.9: Ran 10 tests in 1.532s FAILED (failures=3) 
+      FAIL: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      FAIL: test_a_package_already_on_npm_is_skipped
+      FAIL: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+  npm 11.21.3: Ran 10 tests in 1.533s FAILED (failures=3) 
+      FAIL: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      FAIL: test_a_package_already_on_npm_is_skipped
+      FAIL: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+
+=== M3: the step passes npm a path with a slash and no leading ./ (the artifact folder is relative, as before, in both places)
+  npm 10.9.9: Ran 10 tests in 2.424s FAILED (failures=3) 
+      FAIL: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      FAIL: test_a_package_already_on_npm_is_skipped
+      FAIL: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+  npm 11.21.3: Ran 10 tests in 2.490s FAILED (failures=3) 
+      FAIL: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      FAIL: test_a_package_already_on_npm_is_skipped
+      FAIL: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+
+=== restored: files differing from c88d328edc under .github: 0
+# exit=0

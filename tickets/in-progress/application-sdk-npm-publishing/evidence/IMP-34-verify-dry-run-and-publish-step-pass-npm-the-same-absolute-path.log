@@ -1,0 +1,81 @@
+# Check: IMP-34
+# Command: bash /tmp/ab45/imp34-same-path-form.sh
+# Commit: c88d328edc (code commit c88d328edc9a6548b2786f6674a307db74cc3dad)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-03T12:18:34Z
+# ----
+--- the verify job's dry-run step (verbatim):
+set -euo pipefail
+for tarball in "${RUNNER_TEMP}"/application-sdk-tarballs/*.tgz; do
+  npm publish "${tarball}" --access public --dry-run
+done
+
+--- the publish step, the lines that build and use the tarball path (verbatim):
+3:directory="${RUNNER_TEMP}/application-sdk-tarballs"
+9:  tarball="$(ls "${directory}/${base}"-*.tgz)"
+10:  manifest="$(tar -xzOf "${tarball}" package/package.json)"
+18:  npm publish "${tarball}" --access public --provenance
+--- the publish job's download-artifact path and the verify job's upload and pack folders:
+  95:        run: pnpm application-sdk:verify-packed --keep "${RUNNER_TEMP}/application-sdk-tarballs"
+  111:          path: ${{ runner.temp }}/application-sdk-tarballs/*.tgz
+  144:          path: ${{ runner.temp }}/application-sdk-tarballs
+  151:          # An absolute path: npm would read `tarballs/x.tgz` as a GitHub `user/repo` (see the dry run).
+
+=== (a) the dry-run step, npm 10.9.9, real registry, no credential
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-backend-sdk@0.1.0
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-devkit@0.1.0
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-frontend-sdk@0.1.0
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-sdk-contracts@0.1.0
+step exit 0
+calls:
+  npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-backend-sdk-0.1.0.tgz --access public --dry-run
+  npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-devkit-0.1.0.tgz --access public --dry-run
+  npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-frontend-sdk-0.1.0.tgz --access public --dry-run
+  npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz --access public --dry-run
+
+=== (a) the dry-run step, npm 11.21.3, real registry, no credential
+npm warn publish This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-backend-sdk@0.1.0
+npm warn publish This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-devkit@0.1.0
+npm warn publish This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-frontend-sdk@0.1.0
+npm warn publish This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-sdk-contracts@0.1.0
+step exit 0
+calls:
+  npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-backend-sdk-0.1.0.tgz --access public --dry-run
+  npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-devkit-0.1.0.tgz --access public --dry-run
+  npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-frontend-sdk-0.1.0.tgz --access public --dry-run
+  npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz --access public --dry-run
+
+=== (b) the publish step, npm 10.9.9, stand-in registry, NPM_CONFIG_DRY_RUN=true
+step exit 0
+git or ssh calls (a tarball read as a repository): 0
+reported: ['@autobyteus/application-sdk-contracts@0.1.0', '@autobyteus/application-frontend-sdk@0.1.0', '@autobyteus/application-backend-sdk@0.1.0', '@autobyteus/application-devkit@0.1.0']
+npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz --access public --provenance
+npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-frontend-sdk-0.1.0.tgz --access public --provenance
+npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-backend-sdk-0.1.0.tgz --access public --provenance
+npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-devkit-0.1.0.tgz --access public --provenance
+
+=== (b) the publish step, npm 11.21.3, stand-in registry, NPM_CONFIG_DRY_RUN=true
+step exit 0
+git or ssh calls (a tarball read as a repository): 0
+reported: ['@autobyteus/application-sdk-contracts@0.1.0', '@autobyteus/application-frontend-sdk@0.1.0', '@autobyteus/application-backend-sdk@0.1.0', '@autobyteus/application-devkit@0.1.0']
+npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz --access public --provenance
+npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-frontend-sdk-0.1.0.tgz --access public --provenance
+npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-backend-sdk-0.1.0.tgz --access public --provenance
+npm call: publish ${RUNNER_TEMP}/application-sdk-tarballs/autobyteus-application-devkit-0.1.0.tgz --access public --provenance
+# exit=0

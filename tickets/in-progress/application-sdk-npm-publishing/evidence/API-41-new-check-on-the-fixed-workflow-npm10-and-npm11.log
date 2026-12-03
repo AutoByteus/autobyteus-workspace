@@ -1,0 +1,45 @@
+# API-41: the durable workflow check on the fixed workflow, npm 10.9.9 and npm 11.21.3 (autobyteus-45, round 6)
+# Commands: scripts/api41-new-test-on-the-fixed-workflow.sh <fresh clone of 04550afa04> <npm 11 bin folder>
+# Date: 2026-12-03 12:33 UTC
+# ----
+HEAD 04550afa04827969f263ba700466a58b1fdcd589
+workflow changed against the tag commit c7810e742c: +13 -2
+test file identical to my round-5 commit 70ba0ec139: yes
+wiring step identical to 70ba0ec139 (the lines of the verify job's first step): yes
+python Python 3.13.18
+
+=== npm 10.9.9 (the verify job's): 10.9.9
+test_each_package_names_the_repository_the_provenance_statement_will_name ... ok
+test_a_failed_publish_stops_the_packages_that_depend_on_it ... ok
+test_a_package_already_on_npm_is_skipped ... ok
+test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order ... ok
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment ... ok
+test_publish_order_is_dependency_order ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only ... ok
+test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags ... ok
+test_verify_runs_the_checks_and_publishes_nothing ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.733s
+
+OK
+exit 0
+
+=== npm 11.21.3 (the publish job's): 11.21.3
+test_each_package_names_the_repository_the_provenance_statement_will_name ... ok
+test_a_failed_publish_stops_the_packages_that_depend_on_it ... ok
+test_a_package_already_on_npm_is_skipped ... ok
+test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order ... ok
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment ... ok
+test_publish_order_is_dependency_order ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only ... ok
+test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags ... ok
+test_verify_runs_the_checks_and_publishes_nothing ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 5.610s
+
+OK
+exit 0

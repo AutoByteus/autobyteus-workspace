@@ -1,0 +1,53 @@
+# API-37 (npm 11.21.3 = the publish job's npm): same matrix
+00 as committed (the defect: tarballs/<file>.tgz)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 2.552s; FAILED (failures=3); 2.6s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+C1 fix: ./tarballs/<file>.tgz
+    expected PASS; got PASS (as expected): Ran 10 tests in 4.818s; OK; 4.9s
+C2 fix: ${GITHUB_WORKSPACE}/tarballs/<file>.tgz (absolute)
+    expected PASS; got PASS (as expected): Ran 10 tests in 4.889s; OK; 4.9s
+C3 fix: artifact downloaded to ${{ runner.temp }}/application-sdk-tarballs, the verify job's own spelling
+    expected PASS; got PASS (as expected): Ran 10 tests in 5.149s; OK; 5.2s
+C4 fix: cd into the folder, then ./<file>.tgz
+    expected PASS; got PASS (as expected): Ran 10 tests in 5.105s; OK; 5.2s
+M1 order: contracts and devkit swapped
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 2.167s; FAILED (failures=4); 2.2s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+      failing: test_publish_order_is_dependency_order
+M2 the already-published skip removed (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 6.718s; FAILED (failures=1); 7.0s
+      failing: test_a_package_already_on_npm_is_skipped
+M3 --provenance dropped (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 7.559s; FAILED (failures=2); 7.7s
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+      failing: test_verify_runs_the_checks_and_publishes_nothing
+M4 --access public dropped (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.920s; FAILED (failures=2); 5.0s
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+      failing: test_verify_runs_the_checks_and_publishes_nothing
+M5 a failed publish ignored: `|| true` (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 6.259s; FAILED (failures=1); 6.3s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+M6 the token printed (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 1.510s; FAILED (failures=3); 1.6s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+M7 setup-node without registry-url (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.601s; FAILED (failures=1); 4.7s
+      failing: test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads
+M8 the artifact downloaded under another name (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 5.170s; FAILED (failures=1); 5.2s
+      failing: test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads
+M9 the publish step without the token (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.894s; FAILED (failures=1); 5.0s
+      failing: test_the_credential_is_in_one_step_of_the_publish_job_only
+M10 a package's repository.url names another repository (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.850s; FAILED (failures=1); 4.9s
+      failing: test_each_package_names_the_repository_the_provenance_statement_will_name
+
+SUMMARY: all as expected

@@ -1,113 +1,164 @@
 # Code Review Report — application-sdk-npm-publishing (autobyteus-45)
 
-Latest result: round 6 (`CRR-006`), the **API/E2E failure-origin review** of API-REV-003. The last implementation-review result is `CRR-004` (Pass, full scorecard), the report at commit `accb11f6c3`. Its structural checks and scorecard stand. As this entry point requires, this round repeats neither the source audit nor the scorecard. Earlier reports:
-- `CRR-001`: commit `feb098e3c2`;
-- `CRR-002`: commit `e994f45b01`;
-- `CRR-003`: commit `f10291d2b6`.
+Latest result: round 9 (`CRR-009`), a targeted delta review of IR-004, which fixes CR-008 from the round-8 failure-origin review.
+
+Earlier reports:
+- `CRR-004` (Pass, last full scorecard): `accb11f6c3`
+- `CRR-006` (failure origin): `77633f0dd5`
+- `CRR-008` (failure origin, CR-008): `b61c4533a8`
+
+Every section this delta does not touch carries CRR-004's evidence forward.
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Trigger: API/E2E `API-REV-003` Fail. Delivery's pre-tag devkit run (DR-002, `evidence/DEL-16`) failed 1 of 72 cases: "Ctrl-C on dev and on start force-stops an engine whose close never yields". API/E2E made the failure deterministic (API-27) and reproduced it on the GitHub runner (API-29, run 47066818772: 69 pass, 3 fail).
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (AC-009; REQ-006/QR-003 for the stop rule)
-- Design Spec Reviewed As Context: `design-spec.md` at SR-006:
-  - R4 `ready`: "The host serves at `url`";
-  - DS-002;
-  - the tests row ("Ctrl-C …", "engine crash after `ready` … `dev` keeps watching").
-- Supplemental Task Artifacts Reviewed As Context: `follow-ups.md` (FU-003), `release-deployment-report.md` (DR-002), `TESTING.md` (`99044f1c67`)
-- Relevant Solution / Architecture / Implementation / API/E2E / Delivery Revision IDs: `SR-006` / `ARCH-REV-004` / `IR-002` (the force-kill case), `IR-001` (the restart and crash cases) / `API-REV-003` / `DR-002`
+- Review Entry Point: `Implementation Review`
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (REQ-009, AC-009, AC-011, SCN-007, QR-001)
+- Design Spec Reviewed As Context: `design-spec.md` at SR-006: the publishing workflow; `publish` publishes exactly what `verify` made.
+- Supplemental Task Artifacts Reviewed As Context: `RELEASE.md`; `TESTING.md` rule 14
+- Relevant Solution / Architecture / Implementation / API/E2E / Delivery Revision IDs: `SR-006` / `ARCH-REV-004` / `IR-004` / `API-REV-005` / `DR-003`
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-004, Checks Run IMP-32..IMP-35)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-006`
-- Current Review Round: `6`
-- Review Scope: `N/A` (failure-origin round)
-- Task size: `Large`; Architectural risk: `High`. Unchanged.
+- Current Code Review Revision ID: `CRR-009`
+- Current Review Round: `9`
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence:
+  - The code delta is `git show c88d328edc`: one file, `.github/workflows/release-application-sdk.yml`, +8/-2.
+    - The `publish` job's `download-artifact` path changed.
+    - The publish step's tarball path changed.
+    - Comments were added in both jobs.
+  - `1d270874cb` holds only ticket documents and evidence.
+  - The change stays within CR-008. No package, devkit, release-script, test or other workflow file changed. `scripts/tests/test_application_sdk_release_workflow.py` is byte-identical to API/E2E's `70ba0ec139`.
+- Trigger: implementation rework IR-004 for CRR-008
+- Prior Review Round Reviewed: round 8, `CRR-008`
+- Latest Authoritative Round: 9
 
-## Failure Context
+## Routing Classification Review
 
-- Failing scenarios: three `dev` cases in `autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs`:
-  - "dev packs, serves …, restarts the host on a source change …" (IR-001);
-  - "dev reports an engine crash, keeps watching and starts a new host on the next change" (IR-001);
-  - "Ctrl-C on dev and on start force-stops an engine whose close never yields …" (IR-002, the CR-001 test).
-- Command: `env -u NODE_ENV pnpm -C autobyteus-application-devkit test`
-- Expected: passes at any machine speed. Observed: a case appends to `src/frontend/app.ts` as soon as `dev` prints `Standalone application ready` (or the crash report). The watcher is not up yet, so the edit is never noticed, and the case times out.
-- Product source since CRR-004: only `minimum-autobyteus-version.ts` (beta.7 → beta.8). The rest of the devkit `src/` is byte-identical. The other changes are the base merge (docker, launcher, dev-runtime scripts) and API/E2E's test fault (`eefbea40df`).
+- Task size `Large`, risk `High`, route `Implementation Review`. Unchanged by the delta.
 
-## Origin Analysis
+## Review Scope
 
-**The mechanism, confirmed in the source.** `standalone-development-session.ts` l.70 prints `ready` inside `buildAndStart(false)`. Only afterwards does l.81 `await watchApplicationProject(...)` run, and chokidar starts with `ignoreInitial: true` (`application-project-watch.ts` l.15). An edit made before the watcher's `ready` event is never reported. API-25 matches this exactly:
-- across 20 unloaded runs, `ready` → watcher up took 6–13 ms (median 9);
-- the single lost edit (run 7) was made 6 ms after `ready`, with the watcher up at 8 ms;
-- every edit made after the watcher was up was noticed.
+- Reviewed:
+  - the `publish` job (download, publish step);
+  - the `verify` job's dry run and pack/upload steps (the folder and the path form they share);
+  - how API/E2E's check resolves `${{ runner.temp }}` (`artifact_directory`, l.198-203).
+- Checks reused: IMP-32..IMP-35 ran on `c88d328edc`, and no code changed after them. I reran nothing.
+- Explicit exclusions:
+  - The replaced workflow test and its 5-line wiring step. Those are API/E2E's durable test code, reviewed in the proportional test-code review after API/E2E's passing round.
+  - Everything outside the workflow (CRR-004 stands).
 
-**Does the product break approved behavior?** No:
-- **The contract holds.** The design defines `ready` as "the host serves at `url`" (R4, DS-002). That is true when it is printed. Neither the requirements nor the design promise that `ready` means "watching". `dev` does keep watching, and the next change does start a new host, once the watcher is up.
-- **No supported product scenario reaches the window.** The actor who edits sources under `dev` is a developer saving a file. Saving 6–13 ms after `ready` appears is `Technically Possible but Unsupported/Contrived` for that actor. Only a script that edits on the `ready` line reaches it, and the tests are that script. A test cannot establish its own scenario (Principle 6, independent origin). So the lost edit *in this window* supports no finding against the product.
-- **The ordering is the base's.** `5dd41fbd33` also runs `buildAndStart(false)` and then `watchApplicationProject`. The adjacent windows that a developer *can* reach are recorded as follow-ups:
-  - an edit saved while `dev` starts up (pack, engine start) is not picked up: **FU-007**, new;
-  - Ctrl-C before the handler is registered: **FU-003**.
+## Upstream Behavior And Production-Path Basis Confirmation
 
-**So the origin is invalid test synchronization in durable tests this ticket added.** All three cases act on a state that the line they wait for does not announce:
-- the restart case edits right after the first `ready`;
-- the crash case edits right after the crash report, which prints as soon as the engine exits and can come before the watcher;
-- the force-kill case edits right after the first `ready`. Its own comment says `dev` "registers its Ctrl-C handler only after its file watcher is up, a moment after it prints 'ready'", yet it makes its first edit without waiting for that moment.
+| Behavior ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Evidence |
+| --- | --- | --- | --- |
+| BEH-009 / SCN-007 (publish a version) | Confirmed | The tag push runs `verify`, which packs into `${RUNNER_TEMP}/application-sdk-tarballs` (`--keep`), dry-runs `npm publish "${tarball}"` with the absolute path from that folder (l.103-105) and uploads `*.tgz` from it. Then `publish` downloads the artifact to `${{ runner.temp }}/application-sdk-tarballs` and, for each base in dependency order, runs `ls "${directory}/${base}"-*.tgz` → an absolute path → `npm view` skip → `npm publish <absolute> --access public --provenance` | — |
 
-On an unloaded machine the edit normally lands after the watcher, so the cases passed in CI. DEL-16 lost the race once, and API-27's 1.5 s late watcher loses it every time.
+## Supported Product Scenario And Reachability Gate (Mandatory)
 
-**Review gap (mine).**
-- CRR-002 passed the force-kill test, and its comment states the gap in plain words: the handler and the watcher come "a moment after" `ready`. I should have asked what makes the first edit safe.
-- CRR-001 passed the restart and crash cases with the same pattern.
+| Scenario ID | Related IDs | Kind | Actor | Goal / Event | Entry | Shape | Forward Path | Outcome | Evidence | Validity | Use |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SCN-007 | REQ-009, AC-009, AC-011 | Operational | Release owner / Delivery | Publish a version | `application-sdk-v*` tag push | Normal | as in the behavior row above | the four packages are published in order with provenance | IMP-34 (b): both npm versions, `step exit 0`, 0 git/ssh calls, four absolute-path `publish` calls in order; tag run 47093203881 for the defect | Supported Normal Scenario | Use |
+| SCN-007r | SCN-007 | Operational | Delivery | Rerun a publish that stopped partway | "Re-run failed jobs" | Edge (explicit) | a fresh runner's `runner.temp`; the artifact is still available from `verify`; the `npm view` skip | already-published packages are skipped | API-38 (rerun skips all four, stand-in registry); download path unchanged on a rerun | Supported Explicit Edge Scenario | Use |
 
-This was detectable from the test source. It does not change any score of the implementation source, because the defect is in the tests and the product path is unchanged. It lowers the test-readiness evidence behind CRR-002's "API/E2E Readiness 9.4": that score had counted these cases as reliable proof of the dev restart and force-kill paths. Once the tests synchronize on the watcher, the original rationale stands.
+### Candidate Finding And Mechanism Gate
 
-## The Remedies API/E2E Probed (API-28)
+| Candidate ID | Observation Or Mechanism | Scenario / Contract | Trigger | Path / Consequence | Evidence | Disposition | Scope | Reason |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C-30 | `${{ runner.temp }}` in the `download-artifact` `with.path` | SCN-007 | tag run | the `runner` context is available in step `with:`. On the runner it equals `RUNNER_TEMP`, which the step reads | `verify` already uses `${{ runner.temp }}` in `upload-artifact` (l.111); API/E2E's check resolves the path as the job does, and M2 (IMP-33) fails when download and step disagree | Reject | — | Correct |
+| C-31 | Artifact layout: are the tarballs at the folder's root after download? | SCN-007 | tag run | the upload is a `*.tgz` glob from one folder, so the files sit at the artifact root. The failed run's `ls`/`tar`/`node -p` lines passed with `path: tarballs`, so the layout holds; only the folder changed | tag run 47093203881 log (via API-35) | Reject | — | Proven by the real run |
+| C-32 | The dry run still omits `--provenance` | design "exactly" | — | the only remaining difference between the two commands; provenance and OIDC are shown only by a real publish | `verify` has no `id-token: write`; the durable check asserts its absence; TESTING.md rule 14 records the limit | Reject (residual) | — | The CRR-008 option stays optional; the reason is recorded in the handoff |
+| C-33 | The `ls` glob `${base}-*.tgz` could match two files | SCN-007 | — | `--keep` packs into a fresh folder and the four bases have distinct prefixes. A second match would make `tarball` multi-line, and `tar` would fail loudly before `npm publish` | `verify-packed` creates the folder per run | Reject | — | Contrived; it fails safe |
+| C-34 | `npm whoami` not adopted | CRR-008 option | — | an expired token fails at the first `npm publish` instead, before anything is published (`set -e`) | handoff | Reject | — | Optional; it would add a publish-time behavior outside CR-008 |
 
-- **(A) Product reorder** (print `ready` after the watcher and handler): this fixes FU-003/FU-007 too. But it changes product code just before a publish for a window that no supported scenario reaches. The behavior is base behavior, outside the Change Scope, and it would reopen source review and the released-engine lifecycle reruns. It is not required by this failure, so it belongs to FU-007 and FU-003.
-- **(B) Tests only**, which is the owning fix. Two shapes:
-  - **Preferred:** extend the existing test preload (`slow-watcher-hooks.mjs`, which already wraps `watchApplicationProject` and prints a notice) to print a second marker once `start(input)` has resolved, e.g. `[slow-watcher] the project watcher is up`. Each `dev` case waits for that marker before its first edit, and the crash case waits for both the crash report and the marker. This is deterministic, needs no retries, and keeps the exact start/close counts the cases assert. It also matches the real actor, who saves long after the watcher is up.
-  - **Acceptable:** re-saving until `dev` prints `Application source changed`, the shape API-28 probed (13/13), with an interval well above the notice latency. But a late notice from save N after save N+1 queues a second restart (the watcher's `pendingPath` loop). The restart case asserts exactly one `close` before Ctrl-C, so under load this can flake the same way. Prefer the marker.
-- Either way, keep the 1.5 s late watcher. It is a good forcing check: it asserts it was applied (`SLOW_WATCHER_NOTICE`), so a module rename that silently disabled it would fail loudly. Without the fix, all three cases fail every time.
+## Structural / Design Checks
+
+Rows the delta does not touch carry CRR-004's `Pass`.
+
+| Check | Result | Evidence | Required Action |
+| --- | --- | --- | --- |
+| Implementation matches approved behavior-defining artifacts | Pass | `publish` now reads the tarballs from the folder `verify` made and dry-ran, by the same absolute path form. This makes "exactly what `verify` made" true for the argument as well | — |
+| Ownership boundary / credential scope | Pass | `NODE_AUTH_TOKEN` is still only in the publish step's `env`; `id-token: write` only on `publish`; the environment gate is unchanged | — |
+| Patch-on-patch complexity control | Pass | The path was fixed at its source (the download folder) rather than prefixing `./` onto a second folder | — |
+| Naming / readability | Pass | `directory` is named once. The comments in both jobs give the npm parsing reason and point at each other | — |
+| No unjustified duplication | Pass | The folder name appears in the pack step, upload, download and publish step, the places GitHub requires it. The check fails if they disagree (M2) | — |
+| Relevant test scenarios and assertions are clear and requirement-aligned | Pass | API/E2E's check runs the step verbatim with the real npm: 10/10 on npm 10.9.9 and 11.21.3 (IMP-32). M1..M3 each fail 3/10 (IMP-33). IMP-34 runs both steps verbatim: `step exit 0`, 0 git/ssh calls | — |
+| API/E2E readiness for the next workflow stage | Pass | The branch `verify` run on the fixed head is left to API/E2E (needs the push) | — |
+
+## Source File Size And Structure Audit (If Applicable)
+
+| Source File | Before (raw) | After (raw) | `>500` | `>220` Delta Check | SoC | Placement | Classification | Action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `.github/workflows/release-application-sdk.yml` | 162 | 168 | Pass | Pass | Pass | Pass | OK | — |
+
+## Legacy / Backward-Compatibility Verdict
+
+`Pass`. The relative `tarballs/` folder is replaced, not kept beside the new one.
+
+## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
+
+None.
+
+## Docs-Impact Verdict
+
+- No docs change is needed: `RELEASE.md` describes the publish flow, not the folder. `TESTING.md` rule 14 (API/E2E) already records the real-tool check.
+
+## Additional Material Premise Validation (When Required)
+
+| Premise ID | Current Status | Changed Evidence / Reason |
+| --- | --- | --- |
+| "publish publishes exactly what verify made" (design) | Confirmed for the tarballs and the path form | Same folder and absolute form in both jobs (IMP-34). Only `--provenance` still differs (C-32) |
+| npm reads `a/b.tgz` as GitHub shorthand | Confirmed; now handled | Tag run 47093203881; M1/M3 (IMP-33) |
+
+## Review Scorecard (Mandatory)
+
+| Priority | Category | Score | Why This Score | What Is Weak / Holding It Down | What Should Improve |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Data-Flow Spine Inventory and Clarity | 9.6 | The pack → upload → download → publish spine now uses one folder and one path form | — | — |
+| 2 | Ownership Clarity and Boundary Encapsulation | 9.5 | Token and OIDC scope unchanged | — | — |
+| 3 | API / Interface / Query / Command Clarity | 9.4 | The dry-run and publish commands differ only by `--dry-run`/`--provenance` | `exited` never settles on a requested stop (documented, unchanged) | — |
+| 4 | Separation of Concerns and File Placement | 9.4 | Unchanged | — | — |
+| 5 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 9.5 | Unchanged | — | — |
+| 6 | Naming Quality and Local Readability | 9.5 | Comments carry the npm parsing reason in both jobs | — | — |
+| 7 | API/E2E Readiness | 9.4 | Reopened in CRR-008 and restored: the publish step now runs with the real npm (10 and 11) against a stand-in registry, and the mutations show the check catches the defect | OIDC, Sigstore and npmjs.org acceptance are shown only by a real publish | — |
+| 8 | Runtime Correctness And Behavioral Fidelity | 9.4 | Publish path correct on both npm versions; rerun skip unchanged | Same residual as above | — |
+| 9 | No Backward-Compatibility / No Legacy Retention | 9.6 | Folder replaced, no fallback | — | — |
+| 10 | Cleanup Completeness | 9.5 | Mutations restored (0 differing files) | — | — |
 
 ## Findings
 
-| Finding ID | Where | Evidence | Required Action | Classification / Owner |
-| --- | --- | --- | --- | --- |
-| CR-007 | `autobyteus-cli-engine.test.mjs`: the restart, crash and force-kill `dev` cases make their first edit on a line (`ready` or the crash report) that does not announce the watcher | Session l.70 vs l.81; watcher `ignoreInitial: true`; API-25 run 7; API-27 3/13 fail with the late watcher; API-29 on the runner | The cases wait until the watcher is up before the first edit (preferred: a "watcher is up" marker from the existing test preload). Keep the late-watcher fault on | `Local Fix`, API/E2E |
-
-## Classification
-
-- **Failure origin:** invalid/stale test (test-synchronization defect in durable tests this ticket added), plus an earlier review gap (CRR-001/CRR-002). It is not an implementation defect: the product meets its `ready` contract, and the window is not reachable by a supported scenario.
-- **Classification:** `Local Fix` owned by **API/E2E** (test code). This differs from API/E2E's preliminary reading (implementation): no product change is needed or recommended for this ticket.
-- **After the fix:**
-  - API/E2E runs API-30: the devkit suite from a fresh start with the late watcher on, and the GitHub `verify` run. Because product source does not change, the beta.8 lifecycle evidence (API-26) stands.
-  - Then a proportional test-code review of the changed test files, including `slow-watcher.mjs` and `slow-watcher-hooks.mjs`.
-- **Affected criterion:** AC-009 remains Not Proven until the `verify` run is green. AC-001..AC-008 and AC-010 are unaffected.
+None open. **CR-008 Resolved.** The `publish` job downloads to `${{ runner.temp }}/application-sdk-tarballs` and passes npm the absolute path. The dry run already used that folder and form. Evidence:
+- IMP-32: 10/10 on npm 10.9.9 and 11.21.3.
+- IMP-33: M1..M3 each fail 3/10.
+- IMP-34: 0 git/ssh calls, and four ordered absolute-path `publish` calls.
 
 ## Follow-ups
 
-- **FU-007** (new, not urgent): `dev` misses edits saved while it starts up. It has the same ordering as FU-003, and the suggested fix covers both.
-- **FU-008** (new, not urgent): three ticket-added test files leave `/tmp/abx-*` folders (API/E2E's observation, placed here). This is unrelated to the failure, so it is a follow-up at this entry point; it sits next to FU-005.
-- FU-003, FU-004, FU-005 and FU-006 are unchanged.
+- Follow-ups this review added: None.
+
+## Classification
+
+- N/A (Pass).
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer` (failure-origin confirms a test-code problem).
+- `/api_e2e_engineer` (primary pass rule), then an informational note to `/implementation_engineer`.
 
 ## Residual Risks
 
-- Until FU-007/FU-003 are fixed, a script or agent that edits on `dev`'s `ready` line can lose its first edit. People are not affected in practice, and the documented contract (`ready` = serving) holds.
-- Carried forward:
-  - AC-011 and the publish job;
-  - DEC-006;
-  - API-23 Not Tested;
-  - the `terminal close`, SIGTERM, kill, busy-port and Studio lifecycle cases were last run on beta.7, while beta.8 has only the core `validate`/`start`/`dev`/Ctrl-C set (API-26).
+- Shown only by the first real publish:
+  - the GitHub OIDC token;
+  - Sigstore signing;
+  - npmjs.org accepting the token for the `@autobyteus` scope (validity, permission, 2FA policy).
+- `application-sdk-v0.1.0` is tagged with nothing published. Delivery handles the version and tag (`RELEASE.md`).
+- Carried forward: DEC-006; API-23 Not Tested; FU-003..FU-008.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (failure origin confirmed)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` for the product. The edit-on-`ready` window is `Technically Possible but Unsupported/Contrived` for a developer, and the start-up edit is recorded as FU-007.
-- Material-Premise Gate: `Pass`. The premise "the watcher is up when `ready` prints" is reclassified as false, and it was never part of the contract.
-- Score Summary: N/A (failure-origin round; CRR-004 scores stand)
-- Failure Origin: invalid test synchronization in ticket-added durable tests; earlier review gap (CRR-001/CRR-002)
-- Classification: `Local Fix`, owner API/E2E
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass`
+- Material-Premise Gate: `Pass`
+- Score Summary: 9.48 average; every category ≥ 9.4
+- Failure Origin: N/A
 - Recommended Recipient: `/api_e2e_engineer`
+- Notes: CR-008 is fixed at its source. Both jobs now give npm the same absolute path from the same folder, and the real-npm check passes on both npm versions and fails on each mutation.
