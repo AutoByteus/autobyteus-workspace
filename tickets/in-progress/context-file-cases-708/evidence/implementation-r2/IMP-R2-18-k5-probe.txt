@@ -1,0 +1,34 @@
+IMP-R2-18: does today's server serve a stored Org-route link (`/rest/agent-org-runs/<org>/agent-runs/<run>/context-files/<file>`,
+as the v1.5.12 web wrote it) after an ordinary upgrade? (DEL-O05)
+
+Run: a throwaway probe case in context-file-storage-runtime.e2e.test.ts (replaced by the K5 case), env -i, --maxWorkers=1, on the
+server built at 04a9ab356e (before K5), 2026-12-03 08:02, load 9.2. The released Org of
+tests/fixtures/app-data-migrations/released-task-agent-layout-fixtures.ts (writeReleasedDataRoot: before 20261017, task lists in its
+trees, every member's folder inside the Org's) staged into the fixture's data root, each run given a context file and a trace row
+holding its Org-route link; every migration from 20261015 on (and the repair) forgotten; one start. The probe's output, verbatim
+(line 1: the migrations not SUCCEEDED after the start; then per run: the folders it is in after the start, each stored link in its
+trace with its HTTP status, then the Org-route and own-run links probed):
+
+[]
+director-o: folders ["agents/director-o"]
+  /rest/agent-org-runs/org-o/agent-runs/director-o/context-files/ctx_0123456789ab__image.png -> 200 bytes of director-o
+  probe /rest/agent-org-runs/org-o/agent-runs/director-o/context-files/ctx_0123456789ab__image.png -> 200
+  probe /rest/runs/director-o/context-files/ctx_0123456789ab__image.png -> 200
+eng-lead-o: folders ["agent_teams/eng-o/eng-lead-o"]
+  /rest/agent-org-runs/org-o/agent-runs/eng-lead-o/context-files/ctx_0123456789ab__image.png -> 200 bytes of eng-lead-o
+  probe /rest/agent-org-runs/org-o/agent-runs/eng-lead-o/context-files/ctx_0123456789ab__image.png -> 200
+  probe /rest/runs/eng-lead-o/context-files/ctx_0123456789ab__image.png -> 404
+c5-analyst: folders ["agents/c5-analyst"]
+  /rest/agent-org-runs/org-o/agent-runs/c5-analyst/context-files/ctx_0123456789ab__image.png -> 404
+  probe /rest/agent-org-runs/org-o/agent-runs/c5-analyst/context-files/ctx_0123456789ab__image.png -> 404
+  probe /rest/runs/c5-analyst/context-files/ctx_0123456789ab__image.png -> 200
+c6-helper: folders ["agents/c6-helper"]
+  /rest/agent-org-runs/org-o/agent-runs/c6-helper/context-files/ctx_0123456789ab__image.png -> 404
+  probe /rest/agent-org-runs/org-o/agent-runs/c6-helper/context-files/ctx_0123456789ab__image.png -> 404
+  probe /rest/runs/c6-helper/context-files/ctx_0123456789ab__image.png -> 200
+
+Reading:
+(a) An Org unit's own run IS served at the Org route: the agent unit director-o (now agents/director-o) and the Team unit's member
+    eng-lead-o (agent_teams/eng-o/eng-lead-o).
+(b) An Org member's delegated run is NOT served (404): c5-analyst (the director's task) and c6-helper (the Team unit lead's task),
+    now runs of their own; their own-run links serve the files. So K5 is needed for (b).

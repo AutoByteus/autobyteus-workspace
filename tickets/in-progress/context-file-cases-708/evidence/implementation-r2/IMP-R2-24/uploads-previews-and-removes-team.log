@@ -1,0 +1,273 @@
+Fixture root: /tmp/708k5-tmp/context-file-process-e2e-bdieR9
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /tmp/708k5-tmp/context-file-process-e2e-bdieR9
+Config file path: /tmp/708k5-tmp/context-file-process-e2e-bdieR9/.env
+Loading environment from: /tmp/708k5-tmp/context-file-process-e2e-bdieR9/.env
+◇ injected env (2) from ../../../../../../tmp/708k5-tmp/context-file-process-e2e-bdieR9/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/708k5-tmp/context-file-process-e2e-bdieR9
+DB DIRECTORY: /tmp/708k5-tmp/context-file-process-e2e-bdieR9/db
+LOGS DIRECTORY: /tmp/708k5-tmp/context-file-process-e2e-bdieR9/logs
+DOWNLOAD DIRECTORY: /tmp/708k5-tmp/context-file-process-e2e-bdieR9/download
+MEMORY DIRECTORY: /tmp/708k5-tmp/context-file-process-e2e-bdieR9/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/708k5-tmp/context-file-process-e2e-bdieR9/db/test.db"
+
+SQLite database test.db created at file:/tmp/708k5-tmp/context-file-process-e2e-bdieR9/db/test.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Database migrations completed successfully.
+(node:31192) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prisma:info Starting a sqlite pool with 21 connections.
+[2026-12-03T07:15:06.465Z] [INFO] [secret-management.vault] Secret vault: application database
+20261130_message_sender_marks: 0 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+20261203_old_team_member_attachment_links_v1: 0 trace file(s) scanned, 0 converted (0 link(s)), 0 link(s) unprovable, 0 failed.
+Initialized server settings service with 39 predefined settings
+AgentRunManager initialized.
+AgentRunManager initialized.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /tmp/708k5-tmp/context-file-process-e2e-bdieR9/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/708k5-tmp/context-file-process-e2e-bdieR9/temp_workspace.
+Initialized TempWorkspace at /tmp/708k5-tmp/context-file-process-e2e-bdieR9/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+Registered required tool unit: Agent Runtime Tools
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1796282106921,"pid":31192,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:64421"}
+{"level":30,"time":1796282106951,"pid":31192,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:64423"}
+[2026-12-03T07:15:06.951Z] [INFO] [server.runtime] Server listening on 127.0.0.1:0
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 33 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.
+Server setting 'LMSTUDIO_HOSTS' updated
+Discovering LM Studio models from host: http://127.0.0.1:64419
+Discovering LM Studio models from host: http://127.0.0.1:64419
+{"level":40,"time":1796282107024,"pid":31192,"hostname":"MacBookPro","reqId":"req-7","method":"GET","url":"/rest/drafts/team-runs/before-launch/members/%2Fworker/context-files/ctx_7cdfe72e1e79__remove.png","statusCode":404,"elapsedMs":1.0415829999997186,"msg":"http request completed"}
+Agent Definition created successfully with ID: attachment-fixture-worker
+Agent Team Definition created successfully with ID: attachment-fixture-team
+Creating new workspace for rootPath: /tmp/708k5-tmp/context-file-process-e2e-bdieR9
+Created metadata-only FileSystemWorkspace at /tmp/708k5-tmp/context-file-process-e2e-bdieR9.
+Created and registered workspace ID: agent_ws_6dc9a360b89c361830e826bf7f5927f47a8eee5ea13f6a788fb023fdce3bc0f4
+Created agent session 4add1bc9-dd67-442f-ac5d-8e11b127fed3 for run attachment_fixture_team_34551c2ab7e042fc92889f007c1dea3b
+Agent team websocket attached for team run attachment_fixture_team_34551c2ab7e042fc92889f007c1dea3b
+Agent Team WebSocket connected: session=4add1bc9-dd67-442f-ac5d-8e11b127fed3, run=attachment_fixture_team_34551c2ab7e042fc92889f007c1dea3b
+Creating new workspace for rootPath: /tmp/708k5-tmp/context-file-process-e2e-bdieR9
+Created metadata-only FileSystemWorkspace at /tmp/708k5-tmp/context-file-process-e2e-bdieR9.
+Reusing registered workspace ID: agent_ws_6dc9a360b89c361830e826bf7f5927f47a8eee5ea13f6a788fb023fdce3bc0f4
+MediaStorageService initialized. Media root: /tmp/708k5-tmp/context-file-process-e2e-bdieR9/media
+AgentRuntimeState initialized for agent_id 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': LLM instance 'LMStudioLLM' and 8 tools prepared and stored in state.
+AgentContext composed for agent_id 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a' with config: 'Attachment Fixture Worker'.
+AgentWorker initialized for agent_id 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a'.
+Registered AgentContext for agent_id 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a'. Context registered.
+Agent facade initialized for agent_id 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a'.
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a' created and stored successfully.
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a' requesting runtime to start.
+AgentRuntime for 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Starting worker.
+AgentWorker 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Starting...
+AgentWorker 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a' asyncRun(): Starting.
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Runtime init completed (event store initialized).
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Runtime init completed (status deriver initialized).
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Runtime init completed (AgentEventInbox initialized).
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a' to become idle (timeout: 30s)...
+AgentEventStream (ID: 5a30c2da-f8e3-4239-a429-5366bfe14639) initialized for agent_id 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a'. Subscribed to notifier.
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 82a135f8-e769-49ec-b187-59e8228ff7dd, AgentID: attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Bootstrapper starting direct lifecycle execution.
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Executing McpServerPrewarmingStep.
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Executing SystemPromptProcessingStep.
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': No configured skills. Skipping skill catalog.
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Final processed system prompt configured and captured. Trace ID: rt_1796282107265_5ca875e4-d7c0-4ced-8169-ce3c15049b17. Final length: 7107.
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 82a135f8-e769-49ec-b187-59e8228ff7dd, AgentID: attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a' initialized successfully. Entering main event scheduler loop.
+Agent 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a' has become idle.
+AgentEventStream (ID: 5a30c2da-f8e3-4239-a429-5366bfe14639) for 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 7692aa99-73dc-4be5-a66c-58f58234a901) initialized for agent_id 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a'. Subscribed to notifier.
+Memory file missing: /tmp/708k5-tmp/context-file-process-e2e-bdieR9/memory/agent_teams/attachment_fixture_team_34551c2ab7e042fc92889f007c1dea3b/attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: 82a135f8-e769-49ec-b187-59e8228ff7dd, AgentID: attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 82a135f8-e769-49ec-b187-59e8228ff7dd, AgentID: attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': UserInputContextBuildingProcessor completed. Final content length: 262
+AgentExternalEventNotifier (NotifierID: 82a135f8-e769-49ec-b187-59e8228ff7dd, AgentID: attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 82a135f8-e769-49ec-b187-59e8228ff7dd, AgentID: attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 82a135f8-e769-49ec-b187-59e8228ff7dd, AgentID: attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 82a135f8-e769-49ec-b187-59e8228ff7dd, AgentID: attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 82a135f8-e769-49ec-b187-59e8228ff7dd, AgentID: attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 82a135f8-e769-49ec-b187-59e8228ff7dd, AgentID: attachment_fixture_worker_29b8241e60ef4e3286be3b1cb8eecd9a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Closed agent session 4add1bc9-dd67-442f-ac5d-8e11b127fed3
