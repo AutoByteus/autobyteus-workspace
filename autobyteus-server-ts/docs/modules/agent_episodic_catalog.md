@@ -100,7 +100,10 @@ run folders exist and whose are they", shared with memory search. Discovery give
 - `unreadable`: the record that would name it exists but cannot be read: a team or org root's tree the run-package
   readiness index did not admit (`team_run_execution_tree.json`, `agent_org_run_execution_tree.json`; a failed scan of
   every root marks every unlocated team member folder), or an agent run's `run_metadata.json` that exists but cannot be
-  read (with or without a history row). Not catalogued; discovery logs `RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE { root, record, reason,
+  read (with or without a history row). Since autobyteus-29 an Org's runs are runs of their own (its agent units in
+  `agents/`, named by their own `run_metadata.json`; its Team units in `agent_teams/`, by their Team's tree), so an Org
+  container's unreadable tree leaves no run folder out and logs nothing; what hides an Org agent unit's run is its own
+  unreadable metadata. Not catalogued; discovery logs `RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE { root, record, reason,
   runFolders }`, one line per root and record and reason (`runFolders`: how many run folders it leaves out), at most once
   in a discovery instance's lifetime. The catalog's and memory search's discoveries each log it once per server start;
   a refresh of that root does not repeat it, and a changed reason logs again. `record` names the file that would have
