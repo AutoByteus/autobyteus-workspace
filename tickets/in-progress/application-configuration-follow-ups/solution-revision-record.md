@@ -9,6 +9,7 @@
 | SR-003 | Evidence | Round A Delivery Completed (DR-001); delivery's AC-006 question | API-25, FU-002 | Round A in delivery | Round A delivered and verified; AC-006 wording clarified | REQ-006 / AC-006 | Round A done; Rounds B/C open |
 | SR-004 | Mixed | Ryan delegated DEC-005…DEC-007 to the Solution Designer; Round B design | F-23…F-27 | REQ-009…REQ-011 Ready for Approval | Approved (REQ-001…REQ-011); Round B design Ready | BEH-005…BEH-008; REQ-008…REQ-011; AC-009…AC-014 | Round B Medium / High; no Round C |
 | SR-005 | Design | ARCH-REV-002 Fail (Design Impact) | AR-B01; N-B1, N-B2, MP-B01, MP-B02 | Round B design Ready (reviewed Fail) | Round B design Ready (revised) | BEH-005, BEH-006; REQ-008, REQ-009; AC-009, AC-012 | Data-dir steps split into named parts; host order unchanged |
+| SR-006 | Mixed | CRR-006 (API-REV-002 Fail) CR-006 Design Impact; API/E2E FU-008 | CR-006; F-28…F-32 | Round B in validation (Fail) | Round B design Ready (revised); REQ-010 widened | BEH-005, BEH-007; REQ-008, REQ-010; AC-009, AC-013 | Bounded 5 s wait on application databases (host and command); setup page card and gate follow the kind |
 
 ## Revision Entries
 
@@ -114,3 +115,23 @@
 - Classification: unchanged, Medium / High.
 - Downstream: re-review of AR-B01 and the touched sections.
 - Review result (recorded 2026-12-01): ARCH-REV-003 `Pass` (`design-review-report.md`); classification confirmed Medium / High. The reviewer routed the package to `/implementation_engineer` with N-B3 (route AppConfig's console.info to stderr; the design spec's Ownership Map already states it). No design change.
+
+### SR-006 — Bounded wait on application databases (CR-006); setup page wording widened (DEC-009)
+
+- Phase and classification: Mixed. `Design Impact` (CR-006) plus a requirement refinement under Ryan's delegation (DEC-009).
+- Trigger: `/code_reviewer` CRR-006, the failure-origin review of API-REV-002 `Fail`:
+  - CR-006, Design Impact: the design's escalation trigger fired, with 5.5% busy answers under agent write load (B-11).
+  - CR-005, Local Fix, went to implementation (hidden-prompt control keys).
+  - API/E2E's FU-008 (card pill and entry gate wording) was left to me.
+- Investigation, measured in this round:
+  - SD-03: a 5 s `node:sqlite` busy timeout on both sides removes every refusal, with waits up to 0.34 s.
+  - SD-04: Prisma already waits 5 s, so the vault and operational database are covered and the cause is the `node:sqlite` stores.
+  - F-31 lists the 16 open sites.
+- Decisions:
+  - CR-006: a bounded wait (5 s, matching Prisma) through one owner, `openApplicationDatabase`, used by host and command. WAL is out of scope. Persisted data `Not Affected`.
+  - DEC-009: the setup page's card pill and entry gate follow the setup kind (REQ-010 and AC-013 widened), under Ryan's delegation of item 4's wording.
+- Requirements changed: REQ-010 and AC-013 (widened); AC-009 (load condition named). REQ-008 unchanged.
+- Approval impact: within Ryan's delegation; the user is informed in this conversation.
+- Design: `design-spec.md`, section "Round B revision SR-006". Classification unchanged, Medium / High (a shared storage behavior change across application stores, and a host event-loop wait bounded at 5 s).
+- Downstream: architecture review of the SR-006 section (High risk), then implementation together with CR-005, source review, and an API/E2E rerun including B-11.
+- Follow-ups: FU-008 is resolved into scope (row kept with a note). FU-009 stays a follow-up.

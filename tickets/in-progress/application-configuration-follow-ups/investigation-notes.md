@@ -11,7 +11,7 @@
 - Finalization target remote / branch: `origin` / `personal`
 - Bootstrap result: worktree created 2026-12-01. A first attempt was interrupted by the user and left a half-created folder and branch; both were removed and the worktree was created again cleanly.
 - Bootstrap blocker: none
-- Current solution revision ID: `SR-004`
+- Current solution revision ID: `SR-006`
 - Authorities read (design reading gate): `references/architecture-design.md`, `references/design-principles.md`, `DESIGN.md`, `autobyteus-server-ts/docs/design/node_access_model.md`, `GLOSSARY.md` (2026-12-01)
 - Authorities read (requirements reading gate): `references/requirements-engineering.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, `references/handoff.md` (2026-12-01)
 - Investigation status: Item 1 investigated to requirements and premises measured. Items 2–5 investigated enough to state options and decisions.
@@ -112,6 +112,26 @@
   - The setup panel header is fixed (`ApplicationLaunchSetupPanel.vue` l.7-20).
   - Slot views and configuration load separately, and both expose a loading state (`useApplicationConfiguration.ts` l.110-189).
 - **F-27 (Read).** The shared validator's messages are built from the field label (`application-sdk-contracts/src/application-configuration.ts` l.231: "`<label>` must be a number."). The command prints them unchanged.
+
+## Architecture Investigation Findings (Round B, CR-006)
+
+- **F-28 (Measured, API/E2E `evidence/B-11-config-under-write-load.log`).** Under a host whose agents write back to back, 8 of 146 config commands answered busy (5.5%), reads included. An idle host gave 0 of 17. Safety held: nothing changed on a refusal, and no secret appeared in any output.
+- **F-29 (Measured, `evidence/SD-03-sqlite-busy-timeout-probe.log`, `probes/sd03/run.sh`).** Two processes on one per-call `node:sqlite` file, a host-like writer committing short `BEGIN IMMEDIATE` transactions back to back and a command alternating reads and writes:
+  - With timeout 0 (today): the command got 92 of 200 busy, and the writer 105 of 1,057.
+  - With `timeout: 5000` on both: 0 busy on either side, with the command's longest wait 141 ms (344 ms in an earlier run).
+  - Node 22.23.5. The Docker image is `node:22-bookworm`, and Electron 42 bundles Node 24; both support the option.
+- **F-30 (Measured, `evidence/SD-04-prisma-busy-probe.log`).** Prisma 5.22 on SQLite already waits about 5 s on a locked file: a 2 s lock succeeded after about 2.1 s, and an 8 s lock failed at about 5.1 s with `database is locked`. So the vault and the operational database (`db/production.db`) already have a 5 s bound, and the busy answers come from the `node:sqlite` stores.
+- **F-31 (Read).** Every `node:sqlite` open of an application's storage databases passes no timeout:
+  - `application-storage/stores/application-platform-state-store.ts` l.37, l.150, l.168, l.196;
+  - `application-storage/stores/application-global-platform-state-store.ts` l.16, l.40;
+  - `application-storage/services/application-storage-lifecycle-service.ts` l.108, l.128, l.148, l.149;
+  - `application-storage/services/application-migration-service.ts` l.73, l.74;
+  - `application-orchestration/stores/application-execution-event-journal-store.ts` l.100;
+  - `application-orchestration/stores/application-run-binding-store.ts` l.82;
+  - `application-engine/services/application-engine-storage-health.ts` l.13.
+
+  None sets WAL. Only `memory-search/store/memory-search-store.ts` and `embeddings/store/embedding-vector-store.ts` use WAL, and the command touches neither.
+- **F-32 (Read).** The setup kind is decided once, by `buildApplicationSetupHeader` (`autobyteus-web/utils/application/applicationSetupHeader.ts` l.15-28). The page card pill (`ApplicationShell.vue` l.46) and the entry gate (l.101-104, l.233, l.345-348) use fixed keys.
 
 ## Requirement Implications
 

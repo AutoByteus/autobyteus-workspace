@@ -603,3 +603,61 @@ None of these only forwards: the configuration access composes three owners for 
 - **A second writer to a running host's data dir.** Short transactions make collisions unlikely. A collision fails with a clear error and no retry. Escalation trigger above.
 - **Deleting secrets.** The guard is the invalid-versus-gone rule plus clean-up only after a successful commit. Tests cover both.
 - **FU-007:** drops while the server is stopped.
+
+## Round B revision SR-006: a bounded wait on application databases (CR-006), and the setup page wording (DEC-009)
+
+Trigger: the code reviewer's failure-origin review CRR-006 (API-REV-002 F-2). The design's own escalation trigger fired: under agent write load, 5.5% of config commands answered busy (F-28). The earlier premise, "short transactions make collisions unlikely", was never measured, and the measurement contradicts it. Requirements are unchanged: REQ-008 already says the command works while the host runs. Classification stays Medium / High.
+
+### Decision
+
+- **A bounded wait, not an accepted rate.** About 1 busy answer in 18 while the app's agents work breaks REQ-008 in normal use. The cause is not the command: every `node:sqlite` open of application storage passes no busy timeout (F-31), so the host's own writes fail the same way when the command holds the lock. The probe measured 105 host-side refusals in 1,057 commits (F-29).
+- **Where:** one owner of how application storage databases are opened, used by the host and the command alike, so the fix works both ways. New file `autobyteus-server-ts/src/application-storage/utils/open-application-database.ts`:
+
+  ```ts
+  /** How long an application storage database waits for another connection's lock: the same bound Prisma uses for the data dir's own database (SD-04). */
+  export const APPLICATION_DATABASE_BUSY_TIMEOUT_MS = 5000;
+  export const openApplicationDatabase = (filePath: string, options: { readOnly?: boolean } = {}): DatabaseSync =>
+    new DatabaseSync(filePath, { readOnly: options.readOnly === true, timeout: APPLICATION_DATABASE_BUSY_TIMEOUT_MS });
+  ```
+
+  All 16 open sites listed in F-31 call it instead of `new DatabaseSync(...)`. It is not an empty layer: it owns an invariant (the wait), which today is missing at every site (Principle 13: one owner for a rule repeated across callers).
+- **Bound: 5000 ms.** This is Prisma's built-in wait for the vault and the operational database in the same data dir (F-30), so every store a command or host touches waits the same. Measured waits under heavy synthetic load were 0.14–0.34 s (F-29). A lock held longer than 5 s means something is stuck, and the existing value-free busy line remains the answer then.
+- **The host gets the same wait:** yes, by construction, since it is the same code.
+- **WAL: not in scope.** The busy timeout alone removed every refusal on both sides (F-29). WAL would change the journal mode of every existing `platform.sqlite`, an app database and the global database. That is a persisted file-mode change: `-wal`/`-shm` files appear beside each one, and read-only opens then need the `-shm` file. It would need a Principle 5 transition, and the measured problem does not call for it. Persisted data decision for this revision: `Not Affected`.
+- **Not changed:**
+  - Prisma's stores: they already wait 5 s.
+  - `memory-search` and `embeddings`: other subsystems, already WAL, not shared with the command.
+  - The custom-provider app-data migrator (`app-data-migrations/…/custom-provider-readable-id-application-selector-migrator.ts` l.160): migration-owned code that runs once at host startup. It is outside this change.
+
+### Residual risk
+
+`node:sqlite` is synchronous, so a host call that meets a held lock blocks the host's event loop while it waits. The command holds locks only for single short transactions (`applyWrites`, the vault save through Prisma), so the waits are milliseconds. The worst case is bounded at 5 s. Today that same moment is a failed host write instead.
+
+### Setup page wording (DEC-009, widened REQ-010)
+
+- `buildApplicationSetupHeader` already decides the setup kind once (F-32). It gains an explicit `kind: "loading" | "slots" | "settings" | "both"` in its result.
+- The panel emits it with a new event, `setup-kind-change`, beside the existing `setup-state-change`.
+- `ApplicationShell.vue` keeps the kind and picks the card pill and the gate title and description from it, using a small function `applicationSetupGateTexts(kind)` in the same `applicationSetupHeader.ts` file. Texts are in the requirements doc, "Header texts". Every place that shows the gate description uses it: l.104 and the starting canvas at l.233.
+- The shell does not recompute the kind (Principle 11: one fact, one owner). New localization keys `ApplicationShell.preEntryGateTitleSettings`, `…DescriptionSettings`, `…TitleBoth`, `…DescriptionBoth` go in en and zh-CN. The loading title reuses `…TitleBoth`.
+
+### CR-005 (Local Fix, implementation's)
+
+CR-005 was already routed to `/implementation_engineer` by the code reviewer: no control character may reach a secret typed at the hidden prompt. It is independent of this revision. Implementation should fold it into the same round, so that source review and API/E2E rerun once.
+
+### Change Inventory (this revision)
+
+| File | Change |
+| --- | --- |
+| `autobyteus-server-ts/src/application-storage/utils/open-application-database.ts` | Add |
+| The 7 files of F-31 (16 sites) | Modify: call `openApplicationDatabase` |
+| `autobyteus-web/utils/application/applicationSetupHeader.ts` | Modify: `kind`; `applicationSetupGateTexts` |
+| `autobyteus-web/components/applications/ApplicationLaunchSetupPanel.vue` | Modify: emit `setup-kind-change` |
+| `autobyteus-web/components/applications/ApplicationShell.vue` | Modify: card pill and gate texts from the kind |
+| `autobyteus-web/localization/messages/{en,zh-CN}/applications.ts` | Modify: four gate keys |
+
+### Verification (adds to the Change Sequence's step 4)
+
+- A unit test that `openApplicationDatabase` waits on a locked file and gives up at the bound, using a short-held lock and a test-only bound injected through a parameter only if the implementation needs one; otherwise use real timing with a 1 s hold.
+- API/E2E reruns the B-11 load probe unchanged. Expected: 0 busy answers under agent write load and 0 host busy lines. The safety properties hold as before.
+- Panel and shell specs for every kind in both locales (AC-013).
+- **Escalation trigger:** if B-11 still shows busy answers with the wait in place, return a Design Impact. The refusal would then come from somewhere this revision does not cover, such as the migration step.
