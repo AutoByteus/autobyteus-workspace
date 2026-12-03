@@ -1,0 +1,112 @@
+# IMP-A1b-01-os-file-event-probe
+# What: A1b: os-file-event-probe.test.ts alone, after the helper rewrites its sentinel every 500 ms (and the wait/timeout from os-latency-under-load)
+# Command (cwd /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts): env -i PATH=/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.nvm/versions/node/v22.21.1/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/opt/homebrew/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin HOME=/Users/normy USER=normy LOGNAME=normy TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ NO_COLOR=1 pnpm exec vitest run tests/unit/e2e-helpers/os-file-event-probe.test.ts --no-watch
+# Tree: 4a8c53c0f4 on codex/small-reds-725; changed files (tracked): autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts autobyteus-server-ts/src/agent-team-execution/services/delegated-team-idle-shutdown.ts autobyteus-server-ts/tests/agent-work-journal/services/work-journal-run-updater.test.ts autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts autobyteus-server-ts/tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts autobyteus-server-ts/tests/helpers/os-file-event-probe.ts autobyteus-server-ts/tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-background-task-status.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-event-time.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-input-preface.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/agent-run-event-pipeline.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/agent-segment-lifecycle-event-transformer.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/lifecycle-status-event-transformer.test.ts autobyteus-server-ts/tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts autobyteus-server-ts/tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts autobyteus-server-ts/tests/unit/application-agent-streaming/application-agent-stream-subscription.test.ts autobyteus-server-ts/tests/unit/e2e-helpers/os-file-event-probe.test.ts autobyteus-server-ts/tests/unit/restart-resume/restart-notice.test.ts autobyteus-server-ts/tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts autobyteus-server-ts/tests/unit/services/agent-streaming/agent-stream-handler.test.ts autobyteus-web/tests/e2e/runtime-switch-members-probe.mjs 
+# Environment: macOS 26.5.2, node v22.23.1, env -i allowlist; load limit 40
+# Date: 2026-12-03 18:20:37 CET
+# uptime before: 18:20  up 2 days, 44 mins, 10 users, load averages: 31.19 24.63 31.67
+# ----
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/unit/e2e-helpers/os-file-event-probe.test.ts (4 tests) 432ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  18:20:37
+   Duration  1.12s (transform 99ms, setup 122ms, import 21ms, tests 432ms, environment 0ms)
+
+# ----
+# exit: 0
+# uptime after: 18:20  up 2 days, 44 mins, 10 users, load averages: 31.19 24.63 31.67

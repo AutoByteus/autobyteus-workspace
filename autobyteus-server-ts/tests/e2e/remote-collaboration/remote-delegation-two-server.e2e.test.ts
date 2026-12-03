@@ -3390,9 +3390,12 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     expect((await beta.launches()).slice(betaLaunches).filter((launch) => launch.cwd.includes(ids.studio.coord) && launch.argv.includes("--conversation")), "remote Team coordinator restored").toHaveLength(1);
 
     // Restart of the delegating node: each remote run replies; the reply restores its coordinating root on alpha.
+    // 725: counted before the start. Since 638 alpha brings back the runs a person started (the solo delegator, the
+    // Team) after it listens, in the background (server-runtime.ts), so that relaunch can come before a count taken after
+    // `start()` (seen under load: "standalone delegator woken: expected []"); either way the delegator is launched once.
     await alpha.stop();
-    await alpha.start();
     const alphaLaunches = (await alpha.launches()).length;
+    await alpha.start();
     const replies: Rec = {};
     for (const [kind, remoteId, delegator, marker] of [["solo", ids.r1, ids.solo, "AFTER-ALPHA-RESTART-TO-SOLO"], ["team", ids.team.r2, ids.team.lead, "AFTER-ALPHA-RESTART-TO-TEAM"],
       ["org", ids.org.r5, ids.org.lead, "AFTER-ALPHA-RESTART-TO-ORG"]] as const) {
@@ -3440,9 +3443,11 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     expect((await betaTeamTree(ids.studio.teamRunId)).delegatedFrom, "beta's Team back-link unchanged").toEqual(studioBackLinkBefore);
     // 247 AC-304, cold: alpha restarts again and the remote Team's reply is the first thing alpha receives, so the Team
     // link alone restores alpha's Team root and wakes the lead (nothing on alpha is opened before the relaunch is seen).
+    // 725: counted before the start, as above (alpha's Team was started by a person, so 638 may bring its lead back first;
+    // then the reply finds it running, and "by the Team link alone" holds only when the reply comes first).
     await alpha.stop();
-    await alpha.start();
     const coldLaunches = (await alpha.launches()).length;
+    await alpha.start();
     const coldReply = await calls(studioCoordinator, "send_message_to", { node: LABEL.alpha, target_agent_run_id: ids.team.lead, content: "COLD-WAKE-FROM-STUDIO" });
     expect(coldReply, JSON.stringify(coldReply)).toMatchObject({ accepted: true });
     const coldWoken = (launch: { argv: string[]; cwd: string }) => launch.cwd.includes(ids.team.lead) && launch.argv.includes("--conversation");

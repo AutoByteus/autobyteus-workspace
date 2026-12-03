@@ -111,7 +111,7 @@ describe("a stopped tool call read back from the node (autobyteus-609 D-D2)", ()
   it("a runtime that reports the call interrupted (TOOL_EXECUTION_INTERRUPTED, as Claude and Antigravity do) reads Stopped", async () => {
     const memoryDir = await newMemoryDir();
     recordRuntimeEvents(memoryDir, [
-      event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1" }),
+      event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }),
       toolStarted("turn-1", "call-interrupted", "sleep 600"),
       event(AgentRunEventType.TOOL_EXECUTION_INTERRUPTED, { turnId: "turn-1", turn_id: "turn-1", invocation_id: "call-interrupted",
         tool_name: "run_bash", reason: "the user stopped the run" }),
