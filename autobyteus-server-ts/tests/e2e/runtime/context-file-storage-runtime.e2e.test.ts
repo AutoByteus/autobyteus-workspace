@@ -17,6 +17,13 @@ const taskAgentMigrationIds = ["20261017_task_agent_own_run_v1", "20261019_deleg
 // released migrations above read the released shape (the frozen validator requires the list), so a stopped copy staged
 // as a release before them carries the list again and goes through this one too (autobyteus-708).
 const delegatedRunsOwnRunsMigrationId = "20261111_delegated_runs_own_runs_v1";
+// autobyteus-708 Round 2 (R2-b): the repair of old Team member links an interrupted upgrade left.
+const repairMigrationId = "20261203_old_team_member_attachment_links_v1";
+/**
+ * A case's short evidence key: its title's first five words (each case's is distinct). The full title made paths longer
+ * than the repository's 200-character limit (`scripts/check_repository_artifact_hygiene.py`; autobyteus-708 FU-001).
+ */
+const evidenceKey = (name: string) => name.split(/[^a-z0-9]+/i).filter(Boolean).slice(0, 5).join("-").toLowerCase();
 const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 const readJson = async (file: string) => JSON.parse(await fs.readFile(file, "utf8"));
 const writeJson = (file: string, value: unknown) => fs.writeFile(file, JSON.stringify(value));
@@ -30,7 +37,7 @@ run("Context-file built-process runtime and upgrade", () => {
     const failed = task.result?.state === "fail";
     if (evidence) {
       await fs.mkdir(evidence, { recursive: true });
-      await fs.writeFile(path.join(evidence, task.name.replace(/[^a-z0-9]+/gi, "-") + ".log"), `Fixture root: ${f.root}\n${f.logs}`);
+      await fs.writeFile(path.join(evidence, `${evidenceKey(task.name)}.log`), `Fixture root: ${f.root}\n${f.logs}`);
     }
     await f?.cleanup(Boolean(evidence && failed));
     await Promise.all(copies.splice(0).map(dir => fs.rm(dir, { recursive: true, force: true })));
@@ -236,5 +243,100 @@ run("Context-file built-process runtime and upgrade", () => {
     expect(await fs.readFile(tracePath,"utf8")).toContain(later);
     await expect(fs.access(backup)).rejects.toMatchObject({code:"ENOENT"});
   }, 120_000);
+
+  /** The ledger rows of `ids` in the fixture's own database. */
+  const ledger = async (ids: readonly string[]) => {
+    const db = new PrismaClient({ datasources: { db: { url: `file:${contextFileFixtureDatabasePath(f.root)}` } } });
+    try {
+      const rows = await db.$queryRawUnsafe<{ migration_id: string; status: string; summary: string | null }[]>(
+        `SELECT migration_id, status, summary FROM app_data_migration_records WHERE migration_id IN (${ids.map(() => "?").join(",")})`, ...ids);
+      return Object.fromEntries(rows.map((row) => [row.migration_id, row]));
+    } finally { await db.$disconnect(); }
+  };
+  const forget = async (ids: readonly string[]) => {
+    const db = new PrismaClient({ datasources: { db: { url: `file:${contextFileFixtureDatabasePath(f.root)}` } } });
+    try { for (const id of ids) await db.$executeRaw`DELETE FROM app_data_migration_records WHERE migration_id = ${id}`; }
+    finally { await db.$disconnect(); }
+  };
+  /** Stops a run before the server stops, so the next start brings nothing back that writes to a trace. */
+  const terminate = async (owner: { runId: string; teamRunId: string | null }) => owner.teamRunId
+    ? f.gql(`mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success}}`, { id: owner.teamRunId })
+    : f.gql(`mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}`, { id: owner.runId });
+
+  // autobyteus-708 Round 2 (REQ-R2-2, AC-R2-2): the state an install that went through case 2's defect is left in:
+  // `20261111` done, `20260926` skipped the Team's package (today's tree), the member's traces still hold old links.
+  it("repairs old Team member links an interrupted upgrade left: converted, served, no backup left, and a second start changes nothing", async () => {
+    const owner = await launch("team"); const files = await attachments(owner);
+    await terminate(owner); await f.stop();
+    const tracePaths = [path.join(owner.directory, "raw_traces_active.jsonl"), path.join(owner.directory, "raw_traces_000001.jsonl")];
+    const oldOf = (file: Attachment) => file.locator.replace(`/agent-runs/${owner.runId}/`, "/members/%2Fworker/");
+    const row = (id: string) => JSON.stringify({ id, trace_type: "user", content: `Kept ${id}`, media: { images: [oldOf(files[0]!)] },
+      file_attachments: [{ uri: oldOf(files[1]!), file_type: "text", file_name: "notes.txt" }] });
+    for (const [index, tracePath] of tracePaths.entries()) await fs.writeFile(tracePath, row(`old-${index}`) + "\n");
+    // `20260926` runs again and skips today's tree, as in the defect; the repair has not run yet (an install from before it).
+    await forget([migrationId, repairMigrationId]);
+    await f.start();
+    expect(await ledger([migrationId, repairMigrationId])).toMatchObject({
+      [migrationId]: { summary: expect.stringMatching(/migrated 0; skipped 1/) },
+      [repairMigrationId]: { status: "SUCCEEDED", summary: expect.stringMatching(/migrated 2;/) },
+    });
+    for (const tracePath of tracePaths) {
+      const converted = JSON.parse((await fs.readFile(tracePath, "utf8")).trim());
+      expect(converted.media.images).toEqual([files[0]!.locator]);
+      expect(converted.file_attachments[0].uri).toBe(files[1]!.locator);
+      expect(converted.content).toMatch(/^Kept old-/);
+    }
+    await verifyBytes(files); // the converted links are served
+    await expect(fs.access(path.join(f.root, "app-data-migration-backups", repairMigrationId))).rejects.toMatchObject({ code: "ENOENT" });
+    const after = await Promise.all(tracePaths.map(async (tracePath) => hash(await fs.readFile(tracePath))));
+    await f.stop(); await f.start(); await verifyBytes(files);
+    expect(await Promise.all(tracePaths.map(async (tracePath) => hash(await fs.readFile(tracePath))))).toEqual(after);
+  }, 120_000);
+
+  // autobyteus-708 Round 2 (REQ-R2-3, AC-R2-3; AR-006): the user files (memory, the .env, mcps.json, remote-collaboration,
+  // the agent definitions) hashed before and after a start that runs the repair; the database and the logs are not.
+  it("leaves a fresh and a fully-migrated install byte-identical, its repair converting none", async () => {
+    /**
+     * Each user file's hash by its path (a difference names its files). `memory/episodic/` is left out: the episodic
+     * catalog is derived from the runs and written by its builder on its own schedule (autobyteus-493), whatever a
+     * migration does.
+     */
+    const userFilesHash = async () => {
+      const hashes: Record<string, string> = {};
+      const visit = async (relative: string): Promise<void> => {
+        if (relative === path.join("memory", "episodic")) return;
+        const absolute = path.join(f.root, relative);
+        const stat = await fs.stat(absolute).catch(() => null);
+        if (!stat) return;
+        if (stat.isDirectory()) { for (const name of (await fs.readdir(absolute)).sort()) await visit(path.join(relative, name)); return; }
+        hashes[relative] = hash(await fs.readFile(absolute));
+      };
+      for (const relative of ["memory", ".env", "mcps.json", "remote-collaboration", "agents"]) await visit(relative);
+      return hashes;
+    };
+    const startWithRepair = async () => { await forget([repairMigrationId]); await f.start(); };
+    // A fresh install: what its first start left.
+    await f.stop();
+    const fresh = await userFilesHash();
+    await startWithRepair();
+    expect((await ledger([repairMigrationId]))[repairMigrationId]).toMatchObject({ status: "SUCCEEDED", summary: expect.stringMatching(/^Scanned 0; migrated 0;/) });
+    await f.stop();
+    expect(await userFilesHash()).toEqual(fresh);
+    // A fully-migrated install: an agent run and a Team run with attachments, every link current.
+    await f.start();
+    await f.gql(`mutation {reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`);
+    const owners = [await launch("agent"), await launch("team")];
+    for (const owner of owners) {
+      const files = await attachments(owner);
+      await f.send(owner.teamRunId ? `/ws/agent-team/${owner.teamRunId}` : `/ws/agent/${owner.runId}`, owner.teamRunId ? owner.runId : null, "Current links.", files);
+      await terminate(owner);
+    }
+    await f.stop();
+    const migrated = await userFilesHash();
+    await startWithRepair();
+    expect((await ledger([repairMigrationId]))[repairMigrationId]).toMatchObject({ status: "SUCCEEDED", summary: expect.stringMatching(/^Scanned [1-9]\d*; migrated 0;/) });
+    await f.stop();
+    expect(await userFilesHash()).toEqual(migrated);
+  }, 180_000);
 
 });
