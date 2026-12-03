@@ -28,6 +28,7 @@
 | CRR-022 | [code-review-report.md](code-review-report.md) (§ Round 16) | Merge of origin/personal `bade199959` (IR-015) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
 | CRR-023 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 7) | Test review after API-REV-012 (Pass by reach) from `/api_e2e_engineer` | Pass | Not Applicable (no durable test change) | none |
 | CRR-024 | [code-review-report.md](code-review-report.md) (§ Round 17) | Merge of origin/personal `464bda0e9b` (IR-016) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
+| CRR-025 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 8) | Test review after API-REV-013 Pass from `/api_e2e_engineer` | Pass | Pass | none |
 
 ## Revision Entries
 
@@ -682,3 +683,23 @@ None open
 - New or remaining finding IDs: none
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the live suites are for API/E2E by reach
+
+### CRR-025 — Test review after API/E2E round 12 (API-REV-013)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 8)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 8
+- Review scope: `claude-self-started-turn-lifecycle.e2e.test.ts` (`0b95f30d00`). Re-applied `8e89710af2` and `a1a9aa68db` are identical to the reviewed ones.
+- Prior authoritative result: Pass (CRR-023 tests; CRR-024 source)
+- Current authoritative result: Pass
+- What changed in the review result and why: the in-process live suite initializes and closes the test vault, as TESTING.md requires; no assertion changed.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - API/E2E's commits are still not on the ticket branch.
+  - FU-005 and FU-007 are outside the ticket.

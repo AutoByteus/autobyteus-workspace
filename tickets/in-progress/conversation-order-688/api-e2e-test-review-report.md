@@ -2,7 +2,7 @@
 
 ## Review Meta
 
-- Review Round: 7 (round 7: API-REV-012, Not Applicable, CRR-023; round 6: API-REV-011, CRR-021; round 5: API-REV-010, CRR-019; round 4: API-REV-009, Not Applicable, CRR-018; round 3: API/E2E rounds 5-7 test commits, CRR-016; round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
+- Review Round: 8 (round 8: API-REV-013, CRR-025; round 7: API-REV-012, Not Applicable, CRR-023; round 6: API-REV-011, CRR-021; round 5: API-REV-010, CRR-019; round 4: API-REV-009, Not Applicable, CRR-018; round 3: API/E2E rounds 5-7 test commits, CRR-016; round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
 - Trigger: `/api_e2e_engineer`, API/E2E round 4 (API-REV-005) Pass on `605a13ff9d`. The round is finished, and nothing of API/E2E's is running.
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (DEC-014…DEC-019)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as needed)
@@ -13,7 +13,7 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-006…IR-009)
 - Original Code Review Report: [code-review-report.md](code-review-report.md) (latest: round 8 Pass, CRR-008)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-023`
+- Current Code Review Revision ID: `CRR-025`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md). Round 4 is on `codex/conversation-order-688-api-e2e` (`4ae70313f6`), for the branch owner to cherry-pick.
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-002…API-REV-005)
@@ -162,13 +162,39 @@ Findings: none.
 - API/E2E's reach argument agrees with the merge review: the merge changed no Part B source, and the base's changes are off every path it ran.
 - Result: `Not Applicable` (no durable test changed). No findings.
 
+## Round 8 — API/E2E round 12 on the seventh base refresh (API-REV-013 Pass, `b730f7fbdf`)
+
+- Trigger: `/api_e2e_engineer`, API-REV-013 Pass. The round is finished, and nothing is running.
+- Re-applied test commits identical to reviewed ones (`git range-diff`): `8e89710af2` = `7ae1e5b8aa`, and `a1a9aa68db` = `ba177da1cc` (CRR-021).
+- Changed durable test: `autobyteus-server-ts/tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts` (`0b95f30d00`, +8/−1).
+  - The in-process live suite now calls `initializeLiveServerVault()` in `beforeAll` and `closeLiveServerVault()` in `afterAll`, inside its gated `describeLiveClaudeRuntime`. That is the rule in TESTING.md ("an in-process suite calls `initializeLiveServerVault()`") and the pattern of `mixed-delegation-live.ts`.
+  - The vault then gives the CLI the test vault's key, so the suite can run on a test-owned Claude, not only the user's signed-in one.
+  - No assertion changed. Live result: 4/4 (path-claude and sdk-bundled, idle and loaded).
+
+| Check | Result |
+| --- | --- |
+| Assertions | Pass (unchanged) |
+| Isolation | Pass (better): the key comes from the test vault, never from `.env` or the environment (AGENTS.md) |
+| Real trigger | Pass: a real Claude with a background task |
+| No stale or disabled test | Pass |
+
+- FU-007 (the org probe's precondition on the agents package's moved references) fails on the base too. It is outside this ticket, sent at once as autobyteus-725 D3.
+- Findings: none.
+
 ## Latest Authoritative Result
 
-- Result: `Pass` (cumulative). The round 7 entry is `Not Applicable`: no durable test changed.
-- Changed durable test paths reviewed: rounds 1-6 as listed. The merges' resolved test files are covered in source review rounds 14-16.
+- Result: `Pass` (round 8)
+- Changed durable test paths reviewed:
+  - rounds 1-7 as listed;
+  - round 8: `claude-self-started-turn-lifecycle.e2e.test.ts` (`0b95f30d00`).
 - Unresolved finding IDs: none
 - Recommended Recipient: `delivery_engineer`
 - Notes:
-  - Code: merge `41dc2ade92` (+ documents `d7df8e720e`). Source review round 16 Pass (CRR-022, 9.4). API/E2E round 11 Pass by reach.
-  - Cherry-pick onto `codex/conversation-order-688`, from `codex/conversation-order-688-api-e2e`, in order: `3dc639b42f`, `d843199116`, `ec116054ec`, `0568b330fb`, `fe15827105`, `171223fcd7`, `688c5b5c1c`, `f69005df46`. Do not take `3bc865078f` / `6a6e64239c`, since 725's runtime-switch-members probe is the merged one.
-  - Open outside the ticket: FU-005. FU-006's RSM Org cases pass with 725.
+  - Code: merge `b730f7fbdf` (+ documents `c6065e8c64`). Source review round 17 Pass (CRR-024, 9.4). API/E2E round 12 Pass.
+  - Cherry-pick onto `codex/conversation-order-688` from `codex/conversation-order-688-api-e2e`:
+    - the rounds 7-11 reports and FU-006 (re-applied on the reset branch);
+    - `8e89710af2`, `a1a9aa68db` (claude-self-turn-input);
+    - `0b95f30d00`, `ec1dcb3aac`, `a7ca6d8aa5`.
+    The runtime-switch-members probe stays as merged (725's).
+  - Outside the ticket: FU-005 and FU-007 (urgent, sent).
+  - The `origin/personal` merge freeze is in place.
