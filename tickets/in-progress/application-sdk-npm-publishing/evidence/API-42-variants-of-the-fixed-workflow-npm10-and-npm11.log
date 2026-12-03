@@ -1,0 +1,141 @@
+# API-42: the durable check under the fixed workflow and 18 variants of it, npm 10.9.9 then npm 11.21.3 (autobyteus-45, round 6)
+# Commands: python3 scripts/api42-fixed-workflow-variants.py <worktree at 04550afa04> <scratch dir>, once per npm
+# Date: 2026-12-03 12:33-12:35 UTC
+# ----
+##### npm 10.9.9 (12:33:07)
+00 as committed (the fix: absolute path in the folder verify packed into)
+    expected PASS; got PASS (as expected): Ran 10 tests in 4.572s; OK; 4.7s
+D1 the defect back as it was (download to tarballs; tarballs/<file>.tgz)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 2.541s; FAILED (failures=3); 2.6s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+D2 a relative path again, the download folder as fixed (cd to the runner temp, application-sdk-tarballs/<file>.tgz)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 2.571s; FAILED (failures=3); 2.6s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+D3 download and step disagree: the artifact downloaded to ${{ runner.temp }}/tarballs
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 1.512s; FAILED (failures=3); 1.6s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+D4 download and step disagree: the step reads ${GITHUB_WORKSPACE}/tarballs
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 1.511s; FAILED (failures=3); 1.6s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+P1 another correct fix: downloaded to ${{ github.workspace }}/tarballs and read there by absolute path
+    expected PASS; got PASS (as expected): Ran 10 tests in 4.362s; OK; 4.4s
+M1 order: contracts and devkit swapped
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 6.297s; FAILED (failures=4); 6.4s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+      failing: test_publish_order_is_dependency_order
+M2 the already-published skip removed
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 3.519s; FAILED (failures=2); 3.6s
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+M3 --provenance dropped
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.614s; FAILED (failures=2); 4.7s
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+      failing: test_verify_runs_the_checks_and_publishes_nothing
+M4 --access public dropped
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.579s; FAILED (failures=2); 4.6s
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+      failing: test_verify_runs_the_checks_and_publishes_nothing
+M5 a failed publish ignored: `|| true`
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 5.930s; FAILED (failures=1); 6.0s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+M6 the token printed
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.548s; FAILED (failures=1); 4.6s
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+M7 setup-node without registry-url
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.447s; FAILED (failures=1); 4.5s
+      failing: test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads
+M8 the artifact downloaded under another name
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.531s; FAILED (failures=1); 4.6s
+      failing: test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads
+M9 the publish step without the token
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.646s; FAILED (failures=1); 4.8s
+      failing: test_the_credential_is_in_one_step_of_the_publish_job_only
+M10 a package's repository.url names another repository
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.477s; FAILED (failures=1); 4.6s
+      failing: test_each_package_names_the_repository_the_provenance_statement_will_name
+M11 --provenance added to the verify job's dry run (the job has no id-token permission)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.750s; FAILED (failures=1); 4.8s
+      failing: test_only_a_tag_push_publishes_after_verify_in_the_protected_environment
+M12 --dry-run dropped from the verify job (it would publish)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.831s; FAILED (failures=1); 4.9s
+      failing: test_verify_runs_the_checks_and_publishes_nothing
+
+SUMMARY: all as expected
+##### npm 11.21.3 (12:34:23)
+00 as committed (the fix: absolute path in the folder verify packed into)
+    expected PASS; got PASS (as expected): Ran 10 tests in 5.644s; OK; 5.7s
+D1 the defect back as it was (download to tarballs; tarballs/<file>.tgz)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 2.718s; FAILED (failures=3); 2.8s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+D2 a relative path again, the download folder as fixed (cd to the runner temp, application-sdk-tarballs/<file>.tgz)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 2.679s; FAILED (failures=3); 2.8s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+D3 download and step disagree: the artifact downloaded to ${{ runner.temp }}/tarballs
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 1.512s; FAILED (failures=3); 1.6s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+D4 download and step disagree: the step reads ${GITHUB_WORKSPACE}/tarballs
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 1.512s; FAILED (failures=3); 1.6s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+P1 another correct fix: downloaded to ${{ github.workspace }}/tarballs and read there by absolute path
+    expected PASS; got PASS (as expected): Ran 10 tests in 5.533s; OK; 5.6s
+M1 order: contracts and devkit swapped
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 7.031s; FAILED (failures=4); 7.1s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+      failing: test_publish_order_is_dependency_order
+M2 the already-published skip removed
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 3.209s; FAILED (failures=1); 3.3s
+      failing: test_a_package_already_on_npm_is_skipped
+M3 --provenance dropped
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 5.529s; FAILED (failures=2); 5.6s
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+      failing: test_verify_runs_the_checks_and_publishes_nothing
+M4 --access public dropped
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 5.345s; FAILED (failures=2); 5.4s
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+      failing: test_verify_runs_the_checks_and_publishes_nothing
+M5 a failed publish ignored: `|| true`
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 7.222s; FAILED (failures=1); 7.3s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+M6 the token printed
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 5.427s; FAILED (failures=1); 5.5s
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+M7 setup-node without registry-url
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 5.381s; FAILED (failures=1); 5.5s
+      failing: test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads
+M8 the artifact downloaded under another name
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 5.442s; FAILED (failures=1); 5.5s
+      failing: test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads
+M9 the publish step without the token
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 5.510s; FAILED (failures=1); 5.6s
+      failing: test_the_credential_is_in_one_step_of_the_publish_job_only
+M10 a package's repository.url names another repository
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 5.404s; FAILED (failures=1); 5.5s
+      failing: test_each_package_names_the_repository_the_provenance_statement_will_name
+M11 --provenance added to the verify job's dry run (the job has no id-token permission)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 5.390s; FAILED (failures=1); 5.5s
+      failing: test_only_a_tag_push_publishes_after_verify_in_the_protected_environment
+M12 --dry-run dropped from the verify job (it would publish)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 5.572s; FAILED (failures=1); 5.6s
+      failing: test_verify_runs_the_checks_and_publishes_nothing
+
+SUMMARY: all as expected

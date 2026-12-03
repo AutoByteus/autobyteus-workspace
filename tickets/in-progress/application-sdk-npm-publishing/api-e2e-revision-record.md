@@ -11,6 +11,7 @@ One entry per completed API/E2E validation result. The latest coverage investiga
 | API-REV-003 | Delivery Engineer, `release-deployment-report.md` `DR-002` (a check before tagging failed on the devkit suite); round 3 | implementation `IR-003`, code review `CRR-005`, delivery `DR-001`, `DR-002` | Pass / 93% (API-REV-002) | Fail / 60% (lowest category) |
 | API-REV-004 | Code Reviewer, `code-review-report.md` `CRR-006` (failure origin of API-REV-003: `CR-007`, a test-code `Local Fix`); round 4 | `CRR-006`, delivery `DR-002`, follow-ups `FU-007`, `FU-008` | Fail / 60% (API-REV-003) | Pass / 93% (lowest category; post-repository 85%) |
 | API-REV-005 | Delivery Engineer, `release-deployment-report.md` `DR-003` (the first real publish failed in the `publish` job of tag run `47093203881`: a release failure handed over); round 5 | delivery `DR-003`, `DEL-21`, `DEL-22`; `API-REV-004` | Pass / 93% (API-REV-004) | Fail / 60% (lowest category: AC-009's publish path) |
+| API-REV-006 | Code Reviewer, `code-review-report.md` `CRR-009` Pass (targeted delta review of `IR-004`, the fix of `CR-008`); round 6 | implementation `IR-004` (`c88d328edc`), code reviews `CRR-008` (failure origin of API-REV-005), `CRR-009`; delivery `DR-003` | Fail / 60% (API-REV-005) | Pass / 90% (lowest category; post-repository 85%) |
 
 ## Revision Entries
 
@@ -129,3 +130,28 @@ None of mine was open. The new failure is below.
 - New or remaining failure IDs: API-35 (AC-009), with API-36 and API-39 red by design. Not tested: the signing, GitHub's ID token and npmjs.org's acceptance of the token (only the first real publish shows them); API-23; AC-011; macOS and Windows (DEC-006); the Settings import dialog
 - Recommended owner: `/code_reviewer` for the failure-origin review; preliminary `Local Fix` for the implementation engineer (one line of the `publish` step), then API/E2E reruns API-36, API-37 and the branch run, and sends the passing round for the proportional test-code review of `scripts/tests/test_application_sdk_release_workflow.py`
 - Remaining risks, blocked evidence, or untested scope: the first real publish is the only proof of the signing and the token (the table in the report's "The publish chain"); the token expires 30 days after 2026-12-03 (delivery); `FU-007`/`FU-003`, `FU-008` unchanged
+
+### API-REV-006 — The publish step passes the real-npm check: fresh-start run, the check green on npm 10 and 11 and on the runner, variants, the chain unchanged
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md` (`CRR-009`, `Pass`, a targeted delta review of `IR-004`; the reviewer pushed `04550afa04`), round 6
+- Triggering finding or case IDs: `CR-008` (resolved by `c88d328edc`); my `Fail` of `API-REV-005` (API-35, API-36, API-39); delivery `DR-003`
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: `IR-004` (checks IMP-32..IMP-35), `CRR-008`, `CRR-009`, `DR-003`; follow-ups unchanged
+- Why this baseline or coverage/execution revision was recorded: the fix of the defect my round 5 reported; the code reviewer asked for API-36 and API-37 on the fixed workflow, the branch run on the fixed head and the passing round with the test-code review request
+- Coverage decisions or durable test paths changed: none. The test file `scripts/tests/test_application_sdk_release_workflow.py` and the `verify` job's wiring step are byte-identical to `70ba0ec139` (API-41); `TESTING.md` rule 14 stands (`fb5b0c623d`). The temporary scripts of round 5 were replaced: `api37-candidates.py` by `api42-fixed-workflow-variants.py` (the fixed workflow is the baseline), `api35-…` and `api38-…` by `api40-…` and `api43-…`
+- Cases added, changed, removed, or rechecked: added API-40 (the publish step verbatim, real npm 11.21.3, a fresh clone of `04550afa04`: `Pass`), API-41 (the check green on npm 10.9.9 and 11.21.3), API-42 (two correct spellings green, the defect in four forms and twelve mutations red, both npm versions), API-43 (the chain against the delivered step: the same seven observations), API-44 (run `47105457774` `success`). API-35, API-36 and API-39 stay recorded as round-5 failures, superseded
+- Commands, environment, fixture, or broader-validation delta: scratch root `/root/.autobyteus-e2e/ab45-api6/` (a fresh clone, npm 11.21.3, stand-in registries on 18941 and 18943, an ID-token stand-in on 18944, failing `git` and `ssh` stubs); no load generated beyond one frozen install and four builds; no AppImage, no production AutoByteus; I pushed nothing before reading the code reviewer's run
+
+#### Prior Failure Resolution
+
+| Prior Failure ID | Prior Classification / Owner | Resolution Evidence | Status |
+| --- | --- | --- | --- |
+| API-35 (the `publish` step with the real npm: `exit 128`, `git ls-remote ssh://git@github.com/tarballs/…`; AC-009) | `Local Fix`, confirmed by `CRR-008` (`CR-008`), implementation engineer | API-40: the same procedure from a fresh clone of `04550afa04`: the dry-run step and the `publish` step both `exit 0`, four `+ @autobyteus/…@0.1.0` in dependency order, `git/ssh calls: 0`, no `./tarballs` in the work folder | Resolved |
+| API-36 (the check red on the defect, the old fake-npm test blind) | durable check, API/E2E (done in round 5) | API-41: the same file, byte-identical, `Ran 10 tests` `OK` on npm 10.9.9 and 11.21.3; API-42: red again for the defect in four forms and for twelve mutations | Resolved (the check is green on the fix and still able to fail) |
+| API-39 (the check red on the runner, run `47100493757`) | same | API-44: run `47105457774` on `04550afa04` `success`, step 5 `Ran 10 tests` `OK`, every later step `success`; `Publish to npm` skipped | Resolved |
+
+- Canonical artifacts and sections updated: `api-e2e-execution-coverage-report.md`, `api-e2e-coverage-investigation.md` (Round 6 Plan), `api-e2e-test-progress.md`, this record. `TESTING.md` not changed this round
+- Prior result and confidence: `Fail`; 60% (API-REV-005)
+- Current result and confidence: `Pass`; overall final confidence 90% (post-repository 85%): requirement proof 93%, directness 96%, integration realism 90%, environment fidelity 90%, lifecycle 90%, user surface 93%, durable coverage 94%. The default 95% target is not met; what is left needs the first real publish (GitHub's ID token, Sigstore, npmjs.org's acceptance of the token: AC-011 and Delivery), a Mac or Windows machine (DEC-006) and a Codex credential (API-23)
+- New or remaining failure IDs: none. Not tested: API-23; AC-011; the `publish` job on GitHub; macOS and Windows (DEC-006); the Settings import dialog
+- Recommended owner: `/code_reviewer` for the proportional test-code review of `scripts/tests/test_application_sdk_release_workflow.py` and the `verify` job's wiring step; then Delivery cuts `0.1.1`
+- Remaining risks, blocked evidence, or untested scope: as `API-REV-005`: the signing, GitHub's ID token and npmjs.org's acceptance of the token (the token's validity and scope, the organization's policy) are shown only by the first real publish; `npm whoami` before the loop and `--provenance` in the `verify` job's dry run were not adopted (`CRR-009` accepted that); `FU-007`/`FU-003`; `FU-008`
