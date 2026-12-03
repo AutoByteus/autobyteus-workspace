@@ -1,0 +1,156 @@
+# API-27 round 3: the durable check. The devkit's dev cases run with a late file watcher (tests/helpers/slow-watcher.mjs) and fail every time on the unchanged product
+# Command / steps: env -u NODE_ENV node --test tests/autobyteus-cli-engine.test.mjs in autobyteus-application-devkit, after pnpm build; first in the worktree, then in the fresh clone (control)
+# Commit: df62bd338f plus the test change (tests/autobyteus-cli-engine.test.mjs, tests/helpers/slow-watcher.mjs, slow-watcher-hooks.mjs); product source unchanged
+# Environment: Linux aarch64 root container, 10 cores (shared with other agents; no load added by me); Node v22.23.5, pnpm 10.28.2; fake engine installation as the tests make it
+# Date: 2026-12-03
+== worktree run
+TAP version 13
+# Subtest: pack needs no AutoByteus installation, with standalone enabled
+ok 1 - pack needs no AutoByteus installation, with standalone enabled
+  ---
+  duration_ms: 648.057876
+  type: 'test'
+  ...
+# Subtest: validate --target package passes without an installation
+ok 2 - validate --target package passes without an installation
+  ---
+  duration_ms: 278.794875
+  type: 'test'
+  ...
+# Subtest: validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+ok 3 - validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+  ---
+  duration_ms: 1355.894709
+  type: 'test'
+  ...
+# Subtest: validate runs the engine check in the given installation and names it
+ok 4 - validate runs the engine check in the given installation and names it
+  ---
+  duration_ms: 284.276292
+  type: 'test'
+  ...
+# Subtest: AUTOBYTEUS_INSTALLATION selects the installation, and a built server folder needs no version
+ok 5 - AUTOBYTEUS_INSTALLATION selects the installation, and a built server folder needs no version
+  ---
+  duration_ms: 271.124542
+  type: 'test'
+  ...
+# Subtest: validate fails with the engine message and exit code 1 when the engine refuses the package
+ok 6 - validate fails with the engine message and exit code 1 when the engine refuses the package
+  ---
+  duration_ms: 310.458625
+  type: 'test'
+  ...
+# Subtest: an installation older than the devkit minimum is refused before any engine work, by validate and start
+ok 7 - an installation older than the devkit minimum is refused before any engine work, by validate and start
+  ---
+  duration_ms: 414.684876
+  type: 'test'
+  ...
+# Subtest: start serves through the engine and Ctrl-C stops the host once and leaves no process
+ok 8 - start serves through the engine and Ctrl-C stops the host once and leaves no process
+  ---
+  duration_ms: 335.55625
+  type: 'test'
+  ...
+# Subtest: dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+not ok 9 - dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+  ---
+  duration_ms: 31212.134389
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:209:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Timed out waiting for a second host (Using AutoByteus 99.0.0 at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/.tmp-tests/cli-engine-11152/dev-install/AutoByteus.app
+    Standalone application ready: http://127.0.0.1:4602
+    [slow-watcher] the project watcher starts 1500 ms late
+    ).
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'fail'
+  stack: |-
+    waitUntil (file:///home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:86:10)
+    async TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:218:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: dev reports an engine crash, keeps watching and starts a new host on the next change
+not ok 10 - dev reports an engine crash, keeps watching and starts a new host on the next change
+  ---
+  duration_ms: 31546.997723
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:236:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Timed out waiting for a new host (Using AutoByteus 99.0.0 at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/.tmp-tests/cli-engine-11152/dev-crash-install/AutoByteus.app
+    Standalone application ready: http://127.0.0.1:4603
+    [slow-watcher] the project watcher starts 1500 ms late
+    The AutoByteus engine stopped unexpectedly (exit code 5). Change a source file to start it again.
+    ).
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'fail'
+  stack: |-
+    waitUntil (file:///home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:86:10)
+    async TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:244:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+not ok 11 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+  ---
+  duration_ms: 61553.99982
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:251:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Timed out waiting for dev restarted into the wedged engine (Using AutoByteus 99.0.0 at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/.tmp-tests/cli-engine-11152/wedge-dev-install/AutoByteus.app
+    Standalone application ready: http://127.0.0.1:4605
+    [slow-watcher] the project watcher starts 1500 ms late
+    ).
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'fail'
+  stack: |-
+    waitUntil (file:///home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:86:10)
+    async runOne (file:///home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:271:7)
+    async Promise.all (index 0)
+    async TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:283:16)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: closing the terminal that runs dev or start closes the host once and leaves no process
+ok 12 - closing the terminal that runs dev or start closes the host once and leaves no process
+  ---
+  duration_ms: 2140.672293
+  type: 'test'
+  ...
+# Subtest: start exits 1 when the engine stops by itself
+ok 13 - start exits 1 when the engine stops by itself
+  ---
+  duration_ms: 541.918541
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 10
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131442.903019
+
+== fresh clone, control run (summary lines)
+08:16:50 load 6.56; HEAD df62bd338f; changed:  M tests/autobyteus-cli-engine.test.mjs ?? tests/helpers/slow-watcher-hooks.mjs ?? tests/helpers/slow-watcher.mjs 
+not ok 9 - dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+    Timed out waiting for a second host (Using AutoByteus 99.0.0 at /root/.autobyteus-e2e/ab45-api3/clone/autobyteus-application-devkit/.tmp-tests/cli-engine-14114/dev-install/AutoByteus.app
+not ok 10 - dev reports an engine crash, keeps watching and starts a new host on the next change
+    Timed out waiting for a new host (Using AutoByteus 99.0.0 at /root/.autobyteus-e2e/ab45-api3/clone/autobyteus-application-devkit/.tmp-tests/cli-engine-14114/dev-crash-install/AutoByteus.app
+not ok 11 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+    Timed out waiting for dev restarted into the wedged engine (Using AutoByteus 99.0.0 at /root/.autobyteus-e2e/ab45-api3/clone/autobyteus-application-devkit/.tmp-tests/cli-engine-14114/wedge-dev-install/AutoByteus.app
+1..13
+# tests 13
+# pass 10
+# fail 3
+exit 1

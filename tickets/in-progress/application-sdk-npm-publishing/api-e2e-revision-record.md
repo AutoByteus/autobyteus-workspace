@@ -8,6 +8,7 @@ One entry per completed API/E2E validation result. The latest coverage investiga
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer, `code-review-report.md` `CRR-002` Pass; round 1 | architecture review `ARCH-REV-004`, implementation `IR-002`, code review `CRR-002` | N/A | Fail / 70% (lowest category; post-repository 75%) |
 | API-REV-002 | Code Reviewer, `code-review-report.md` `CRR-004` Pass (targeted delta review of `IR-003`); round 2 | implementation `IR-003`, code reviews `CRR-003` (failure origin of API-REV-001), `CRR-004` | Fail / 70% (API-REV-001) | Pass / 93% (lowest category; post-repository 85%) |
+| API-REV-003 | Delivery Engineer, `release-deployment-report.md` `DR-002` (a check before tagging failed on the devkit suite); round 3 | implementation `IR-003`, code review `CRR-005`, delivery `DR-001`, `DR-002` | Pass / 93% (API-REV-002) | Fail / 60% (lowest category) |
 
 ## Revision Entries
 
@@ -56,3 +57,25 @@ None.
 - New or remaining failure IDs: none. Not tested: API-23; AC-011 (the user's and Delivery's); the `publish` job; macOS and Windows (DEC-006); the Settings import dialog
 - Recommended owner: `/code_reviewer` for the proportional review (the durable check is implementation's `verify-packed-packages.mjs`; I added no test code); then Delivery after the code reviewer
 - Remaining risks, blocked evidence, or untested scope: the local registry stands in for npm until the first publish; the `latest` pnpm leg will fail when a future pnpm breaks the starter, which is its purpose; FU-003 and FU-004 in `follow-ups.md` are unchanged; FU-005 (the devkit tests leave an un-ignored `.tmp-tests/` folder, as at the base) is new
+
+### API-REV-003 — A release failure handed over by delivery: reproduced, made deterministic, still red (`DR-002`)
+
+- Triggering role, report path, and round: Delivery Engineer, `release-deployment-report.md` / `delivery-revision-record.md` (`DR-002`, Blocked before the tag), round 3
+- Triggering finding or case IDs: `evidence/DEL-16` (`pnpm -C autobyteus-application-devkit test`: 71 pass, 1 fail, `Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process`), `DEL-17` (delivery's reading and experiment), `DEL-18` (the same content green in CI, run `47060902738`)
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: `IR-003`, `CRR-005`, `DR-001`, `DR-002`; follow-up `FU-003` (the same ordering in `dev`)
+- Why this baseline or coverage/execution revision was recorded: the failure was real and `API-REV-001`/`002` did not catch it: the suite passed in my fresh-clone runs because the race needs an edit within about 10 ms
+- Coverage decisions or durable test paths changed: **updated** `autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs`, **added** `tests/helpers/slow-watcher.mjs` and `tests/helpers/slow-watcher-hooks.mjs` (commit `eefbea40df`): every `dev` run of the CLI tests starts the file watcher 1.5 s late and each of the three `dev` cases asserts that the fault applied. `TESTING.md` rule 12 gains the rule (commit `99044f1c67`). The suite is left red on purpose until the fix
+- Cases added, changed, removed, or rechecked: added API-24 (fresh start), API-25 (the window, measured), API-26 (released beta.8 engine), API-27 (the late-watcher check), API-28 (the check under candidate fixes), API-29 (the check on the runner); planned for the next round API-30. Round 1 and 2 results stand otherwise
+- Commands, environment, fixture, or broader-validation delta: new scratch root; the released AutoByteus `v1.5.15-beta.8` Linux arm64 AppImage (sha256 checked against its release record); no machine load generated (`TESTING.md`)
+
+#### Prior Failure Resolution
+
+None of mine was open. The new failure is below.
+
+- Canonical artifacts and sections updated: `api-e2e-execution-coverage-report.md`, `api-e2e-coverage-investigation.md` (Round 3 Plan), `api-e2e-test-progress.md`, this record, `TESTING.md`
+- Prior result and confidence: `Pass`; 93% (API-REV-002)
+- Current result and confidence: `Fail`; 60% (lowest category: durable regression coverage and requirement proof; the other categories stand near round 2)
+- New or remaining failure IDs: API-27 (the three `dev` cases of the devkit suite rely on the watcher being up when `dev` reports "ready" or a crash; the publish workflow's `verify` step is therefore timing-dependent, and `AC-009`'s dry run cannot be relied on). API-25 shows the product side of it: an edit made within the first ~9 ms after "ready" is lost (1 of 20), the same ordering as at the base
+- Recommended owner: implementation engineer (`Local Fix`), after the code reviewer's failure-origin review
+- Remaining risks, blocked evidence, or untested scope: as API-REV-002 (AC-011, `DEC-006`, API-23, the `publish` job, the Settings import dialog); the released-engine lifecycle cases of round 1 ran on beta.7, which the devkit now refuses; round 3 re-proved `validate`, `start` and `dev` on beta.8 (API-26) and not the whole lifecycle set
+
