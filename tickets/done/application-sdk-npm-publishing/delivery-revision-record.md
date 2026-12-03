@@ -9,6 +9,7 @@ The latest docs sync report, handoff summary, and release/publication/deployment
 | DR-001 | Code reviewer's handoff after test-code review `CRR-005` (API/E2E `API-REV-002` Pass) | N/A | Verified; base integrated; docs synced; repository finalized (merge `1dac456a3c`); publication `Blocked` on prerequisites outside the ticket's code | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `delivery-revision-record.md`, `evidence/DEL-01…DEL-14` |
 | DR-002 | Solution Designer's "Release Requested": publish `0.1.0` to npm (2026-12-03) | `DR-001`: publication `Blocked` on prerequisites | Prerequisites met; release prepared on the ticket branch (`15afd6528f`); `Blocked` before merge and tag: a devkit test failed in a check before tagging (`Ours`); nothing published | `release-deployment-report.md`, `handoff-summary.md`, `delivery-revision-record.md`, `follow-ups.md`, `evidence/DEL-15…DEL-18` |
 | DR-003 | Code reviewer's handoff after `CRR-007` (API/E2E `API-REV-004` Pass): `CR-007` resolved, resume `DR-002`'s release request (2026-12-03) | `DR-002`: `Blocked` before the merge by a failed devkit test | Base refreshed and rerun; merged into `personal` (`c7810e742c`); `verify` on `personal` passed; tag `application-sdk-v0.1.0` pushed; its `publish` job failed at the first `npm publish` (relative tarball path, `Ours`); nothing on npm; `Blocked` | `release-deployment-report.md`, `handoff-summary.md`, `delivery-revision-record.md`, `evidence/DEL-19…DEL-22` |
+| DR-004 | Code reviewer's handoff after `CRR-011` (API/E2E `API-REV-007` Pass): the failure route is closed, resume and cut the next version (2026-12-03) | `DR-003`: `Blocked` after tag `application-sdk-v0.1.0` whose publish failed | Base refreshed and rerun; `0.1.1` prepared; merged into `personal` (`d05a365fff`); tag `application-sdk-v0.1.1`: `verify` and `publish` succeeded; four packages on npm with provenance, equal to the verified tarballs; AC-011 proven from an empty folder; ticket archived; cleaned up; `Delivery Completed` | `release-deployment-report.md`, `handoff-summary.md`, `docs-sync-report.md`, `delivery-revision-record.md`, `evidence/DEL-24…DEL-29` |
 
 ## Revision Entries
 
@@ -71,4 +72,21 @@ The latest docs sync report, handoff summary, and release/publication/deployment
 - Why this delivery revision was recorded: the tag was pushed and the publish failed.
 - Next recipient/action: `api_e2e_engineer` reproduces from a fresh start and makes the durable local check; the defect follows its failure route. Delivery then cuts `0.1.1` (the guide's fix-forward rule; the tag `application-sdk-v0.1.0` stays), merges, tags, publishes, checks the registry and AC-011, archives and cleans up. The Solution Designer's request names `0.1.0`; the number changes to `0.1.1` and the Designer is told with the completed result.
 - Remaining blockers, rollback concerns, or untested scope: the publish step's `--provenance` call and the real registry login have still never run (a second defect is possible); the token's validity and scope are unproven; AC-011; `DEC-006`; `API-23`. The npm token expires 30 days after 2026-12-03.
+
+### DR-004 — 0.1.1 published and verified from the registry; the ticket is complete
+
+- Delivery round and trigger: fourth round, started by the code reviewer's message after `CRR-011` (2026-12-03; ticket branch `ecd09845ac`). It completes the Solution Designer's release request.
+- Triggering upstream report, verification, or evidence: `api-e2e-execution-coverage-report.md` (`API-REV-007`, Pass, 90%), `api-e2e-test-review-report.md` (`CRR-011`, Pass), `code-review-report.md` (`CRR-009`, Pass: `CR-008` resolved).
+- Prior authoritative result: `DR-003`, `Blocked`: the first tag's `publish` job failed (a relative tarball path).
+- Current authoritative result: `Delivery Completed`. `origin/personal` `d3205f3ec9` merged and rerun; version step `0.1.1`; merged `d05a365fff`; `verify` on `personal` `success`; tag `application-sdk-v0.1.1` → run `47123092185` `verify` and `publish` `success`; the four packages on npm with provenance, equal to the verified tarballs; `pnpm application-sdk:verify-packed --registry` passes; AC-011 proven from an empty folder against the released `v1.5.15-beta.8`.
+- Docs sync report: `docs-sync-report.md` (`DR-004` section: the compatibility row, one pnpm sentence, `RELEASE.md` step 5).
+- Handoff summary: `handoff-summary.md`
+- Release/publication/deployment report: `release-deployment-report.md`
+- Integration and post-integration verification: see the report's "DR-004 Integration Refresh"; `DEL-24`, `DEL-25`.
+- Failures in this round: one platform failure (the artifact upload's `ECONNRESET` on the ticket branch's verify run), rerun once, `success` (`DEL-26`). No failure of ours.
+- Terminal return to the Solution Designer: `Delivery Completed`
+- Terminal return message/reference: the message to `/solution_designer` after this record is pushed.
+- Why this delivery revision was recorded: the publication and the registry check, the ticket's definition of done.
+- Next recipient/action: the Solution Designer verifies the receipt, returns `Terminal`, and tells the autobyteus-36 designer that the packages are on npm (at `0.1.1`, not `0.1.0`); the Solution Designer owns the requirement text that names `0.1.0` (AC-011) and sends the follow-ups when the ticket leaves the team (`FU-006` is Delivery's, unsent).
+- Remaining blockers, rollback concerns, or untested scope: `DEC-006` (macOS and Windows default discovery proven by unit tests only); `API-23` (a live Codex run when the terminal closes); the npm token expires about 2027-01-02, and npm ends 2FA-bypass tokens around January 2027: the switch to trusted publishing is the Solution Designer's separate revision.
 

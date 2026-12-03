@@ -585,7 +585,15 @@ server code; it runs the engine of the developer's installed AutoByteus.
      `gh run watch <id> --exit-status`. `verify` must pass before `publish` starts.
   5. From the tagged commit, `pnpm application-sdk:verify-packed --registry` installs the published
      packages in empty folders (npm and pnpm), creates a starter, packs and validates it; `npm view
-     @autobyteus/application-devkit version` shows the version.
+     @autobyteus/application-devkit version` shows the version. The registry can lag behind the
+     `publish` job: right after a green run `npm view` may answer `E404` for all four, and one
+     package can take several minutes longer than the rest (the first publish took up to six). Retry
+     `npm view <package>@<version> --prefer-online` for ten minutes before treating a missing version
+     as a failure. npm puts a placeholder version `0.0.0-stage` ("Temporary package placeholder for
+     staged publishing") into each new package when it is created; leave it, `latest` is the
+     published version. Compare the registry's `dist.integrity` with the sha512 of the tarballs the
+     `verify` job uploaded (`gh run download <run-id> -n application-sdk-tarballs`): they are the same
+     files.
 - **Checks before publishing** (the workflow's `verify` job, on every run): build the four packages,
   their tests, `pnpm application-sdk:verify` (equal versions, starter ranges; on a tag also the tag
   name and the minimum), `pnpm application-sdk:verify-packed` (packs the four; rejects a `workspace:`
