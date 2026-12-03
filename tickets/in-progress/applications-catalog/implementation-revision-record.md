@@ -11,6 +11,7 @@ Task autobyteus-46 (applications listing). The current code and `implementation-
 | IR-003 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail), round 1 | CR-001, CR-002 (Low, Local Fix); CR-003 (Requirement Gap, decided by SR-006: no code change); OA-001 (open, waits for the key) | `Local Fix` | `SR-006`, `CRR-001`; `ARCH-REV-*` / `API-REV-*` / `DR-*`: `N/A` | The file install's owner refusal is decided from the gate's HTTP status; the packages composition takes the listing source and fetch as required inputs; handed to the targeted delta review |
 | IR-004 | Code Reviewer, `code-review-report.md`, CRR-002 (Blocked on OA-001), round 2; Solution Designer messages of 2026-12-03 | OA-001 | `Local Fix` | `CRR-002`; `SR-*` (the Solution Designer's OA-001 notes, no revision of intent); `ARCH-REV-*` / `API-REV-*` / `DR-*`: `N/A` | The listing's public key is built in with its test; the founder setup runs in the team's environment; the Secret Gate passes; handed to the delta review of that change |
 | IR-005 | Code Reviewer, `code-review-report.md`, CRR-004 (Fail), round 4: failure origin of API/E2E F-1 (`api-e2e-execution-coverage-report.md`, API-REV-001) | CR-004 (Medium, Local Fix); F-1 (BRW-01a) | `Local Fix` | `CRR-004`, `API-REV-001`; `SR-*` / `ARCH-REV-*` / `DR-*`: `N/A` | An installed card has Open (goes to the application's page); the catalog entry carries its package id; handed to the targeted source review of CR-004 |
+| IR-006 | Code Reviewer, `code-review-report.md`, CRR-005 (Fail), round 5: targeted review of IR-005 (CR-004 resolved) | CR-005 (Low, Local Fix) | `Local Fix` | `CRR-005`; `SR-*` / `ARCH-REV-*` / `API-REV-*` / `DR-*`: `N/A` | `generated/graphql.ts` regenerated for the `packageId` move; the repository's generated-types test passes; handed back to the review |
 
 ## Revision Entries
 
@@ -135,4 +136,24 @@ Task autobyteus-46 (applications listing). The current code and `implementation-
 - Local validation and result: IMP-40…IMP-45 in `implementation-handoff.md`: web typecheck at its baseline (an intermediate run failed on two fixtures and was fixed), 616 focused tests then the whole web suite (one failure, FU-007, also on the base), seven mutation checks (six by the specs, the list query's `packageId` only on a real node), the browser probe with a click step passes every check, guards and the demo build pass, the Secret Gate passes. A first run of that probe failed only its console check, because my added step left the setup page while its requests ran; waiting for the network to be idle fixed the step, not the product.
 - Next recipient or routing: Code Reviewer, targeted source review of CR-004; then API/E2E reruns BRW-01a and DSK-02 on the rebuild (the handoff's coverage hints say what the click step adds).
 - Remaining limitations or risks: Open is disabled with no explanation while the catalog does not hold the application; an install in another window shows after the section is reopened; the real Electron desktop is API/E2E's DSK-02.
+
+### IR-006 — CR-005: regenerate `autobyteus-web/generated/graphql.ts`
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md` ("Round 5"), CRR-005, the targeted review of IR-005; report commits `fb84674cfc`, `3cc7eeb1aa`.
+- Triggering finding IDs: CR-005 (Low)
+- Classification: `Local Fix`
+- Prior authoritative result: IR-005 (code `3cd635773a`): `packageId` is in `ApplicationCatalogFields`, not in `ApplicationTechnicalDetailsFields`; the committed generated types still had it the old way, so `autobyteus-server-ts/tests/architecture/web-generated-graphql-current.test.ts` failed.
+- Current authoritative result: the committed generated types equal what the web codegen prints for the current server schema.
+- Related solution revision IDs: `N/A` (SR-006 unchanged)
+- Related architecture-review revision IDs: `N/A`
+- Related code-review revision IDs: `CRR-005` (CR-004 resolved there)
+- Related API/E2E revision IDs: `N/A` (API-REV-001 stands; the rerun of BRW-01a / DSK-02 follows the review)
+- Related delivery revision IDs: `N/A`
+- Why this implementation revision is recorded: a repository check I had not run caught that my round-4 change left a committed generated file stale.
+- Approved behavior or requirement IDs affected: none (no behavior or source changed); REQ-007 / AC-009 of autobyteus-345 (the generated-types test) is satisfied again.
+- Implementation delta: `pnpm -C autobyteus-web codegen:local` (builds the server, prints its schema, regenerates), six lines of `autobyteus-web/generated/graphql.ts`: `packageId` is now in `ApplicationCatalogFieldsFragment`, `ApplicationDetailFieldsFragment`, `ListApplicationsQuery`, `GetApplicationByIdQuery` and the catalog document, and gone from `ApplicationTechnicalDetailsFieldsFragment` and its document copy. The diff equals the reviewer's `evidence/CRR-005-review/generated-graphql-diff.txt`. No other file.
+- Changed files or areas: `autobyteus-web/generated/graphql.ts`. Commit `3c29decadd`.
+- Local validation and result: IMP-46 (the architecture test and `codegen:check`: pass), IMP-47 (typecheck at its baseline), IMP-48 (licensing, Secret Gate over 55 commits, hygiene: pass). The pnpm shim on PATH is needed because the test spawns `pnpm`.
+- Next recipient or routing: Code Reviewer (short check: rerun the test, read the diff); then API/E2E (BRW-01a, DSK-02).
+- Remaining limitations or risks: TESTING.md's "GraphQL operations" row does not name the generated-types check; the reviewer passes that on to API/E2E, who own TESTING.md.
 
