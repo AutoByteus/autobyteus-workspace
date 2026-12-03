@@ -4,10 +4,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { create } from "tar";
-import { ExtensionCatalog } from "../../../src/extensions/catalog/extension-catalog.js";
+import { compareReleaseVersions } from "../../../src/distribution/release-version.js";
+import { SignedList } from "../../../src/distribution/signed-list.js";
 import { readExtensionCatalogSource, EXTENSIONS_CATALOG_PUBLIC_KEY_PEM, EXTENSIONS_CATALOG_URL } from "../../../src/extensions/catalog/extension-catalog-source.js";
 import {
-  compareExtensionVersions,
   describesSameExtension,
   readExtensionCatalogEntry,
   readExtensionDescription,
@@ -22,6 +22,10 @@ import {
   TestCatalogPublisher,
   TestWeb,
 } from "../../fixtures/extension-packages.js";
+
+/** The Extensions' signed list as the node composes it (`composeExtensions`). */
+const extensionCatalog = (source: { url: string; publicKeyPem: string }, fetchUrl: typeof fetch) =>
+  new SignedList({ ...source, listField: "extensions", readEntry: readExtensionCatalogEntry, logName: "EXTENSIONS_CATALOG" }, fetchUrl);
 
 let root: string;
 beforeEach(async () => { root = await fs.mkdtemp(path.join(os.tmpdir(), "autobyteus-extension-parts-")); });
@@ -47,8 +51,8 @@ describe("extension description (contract §1, §3)", () => {
     expect(describesSameExtension(readExtensionDescription(describeTestExtension()), entry)).toBe(true);
     expect(describesSameExtension(readExtensionDescription({ ...describeTestExtension(), translations: { "zh-CN": { name: "x", description: "y" } } }), entry)).toBe(false);
     expect(describesSameExtension(readExtensionDescription({ ...describeTestExtension(), provides: "private-network" }), entry)).toBe(false);
-    expect(compareExtensionVersions("1.10.0", "1.9.9")).toBeGreaterThan(0);
-    expect(compareExtensionVersions("1.0.0", "1.0.0")).toBe(0);
+    expect(compareReleaseVersions("1.10.0", "1.9.9")).toBeGreaterThan(0);
+    expect(compareReleaseVersions("1.0.0", "1.0.0")).toBe(0);
   });
 
   it("uses the built-in catalog URL unless a developer's catalog is set", () => {
@@ -59,7 +63,7 @@ describe("extension description (contract §1, §3)", () => {
   });
 });
 
-describe("ExtensionCatalog (contract §3; AR-002 fetch policy)", () => {
+describe("The extensions' signed catalog (contract §3; AR-002 fetch policy)", () => {
   it("verifies the real published catalog with the built-in key (autobyteus-657), offline", async () => {
     // The `catalog` release's two assets as published on 2026-11-26: the built-in key is the signing key's public half.
     const published = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../fixtures/published-extensions-catalog");
@@ -71,7 +75,7 @@ describe("ExtensionCatalog (contract §3; AR-002 fetch policy)", () => {
       const body = files.get(String(input));
       return body ? new Response(new Uint8Array(body)) : new Response("not found", { status: 404 });
     };
-    const catalog = new ExtensionCatalog(readExtensionCatalogSource({}), offline);
+    const catalog = extensionCatalog(readExtensionCatalogSource({}), offline);
     const fetched = await catalog.fetch();
     expect(readExtensionCatalogSource({}).publicKeyPem).toBe(EXTENSIONS_CATALOG_PUBLIC_KEY_PEM);
     expect(fetched.status).toBe("verified");
@@ -93,7 +97,7 @@ describe("ExtensionCatalog (contract §3; AR-002 fetch policy)", () => {
       await publisher.publishPackage(describeTestExtension()),
       { id: "broken" },
     ]);
-    const catalog = new ExtensionCatalog({ url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, web.fetch);
+    const catalog = extensionCatalog({ url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, web.fetch);
     expect(catalog.current()).toEqual({ status: "unreachable", entries: [] });
     expect((await catalog.fetch()).entries.map((entry) => entry.id)).toEqual(["hello"]);
 
@@ -107,10 +111,10 @@ describe("ExtensionCatalog (contract §3; AR-002 fetch policy)", () => {
     const web = new TestWeb();
     const publisher = new TestCatalogPublisher(web);
     publisher.publishCatalog([]);
-    const catalog = new ExtensionCatalog({ url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, web.fetch);
+    const catalog = extensionCatalog({ url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, web.fetch);
     await Promise.all([catalog.fetch(), catalog.fetch(), catalog.fetch()]);
     expect(web.requested).toEqual([CATALOG_URL, `${CATALOG_URL}.sig`]);
-    const keyless = new ExtensionCatalog({ url: CATALOG_URL, publicKeyPem: "" }, web.fetch);
+    const keyless = extensionCatalog({ url: CATALOG_URL, publicKeyPem: "" }, web.fetch);
     expect((await keyless.fetch()).status).toBe("unverified");
   });
 
@@ -121,7 +125,7 @@ describe("ExtensionCatalog (contract §3; AR-002 fetch policy)", () => {
     const original = AbortSignal.timeout;
     AbortSignal.timeout = () => original.call(AbortSignal, 20);
     try {
-      const catalog = new ExtensionCatalog({ url: CATALOG_URL, publicKeyPem: "" }, hanging);
+      const catalog = extensionCatalog({ url: CATALOG_URL, publicKeyPem: "" }, hanging);
       expect((await catalog.fetch()).status).toBe("unreachable");
     } finally {
       AbortSignal.timeout = original;

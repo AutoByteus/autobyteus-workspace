@@ -57,6 +57,7 @@ const buildCatalogQueryRecord = (
   name: string,
 ) => ({
   id,
+  packageId: `pkg-${id}`,
   name,
   description: `${name} description`,
   iconAssetPath: null,
@@ -125,9 +126,23 @@ describe('applicationStore', () => {
     expect(apolloClientMock.query).toHaveBeenCalledTimes(2)
     expect(result.map((entry) => entry.id)).toEqual(['a', 'b'])
     expect(store.applications.map((entry) => entry.id)).toEqual(['a', 'b'])
+    expect(store.applications.map((entry) => entry.packageId)).toEqual(['pkg-a', 'pkg-b'])
     expect(store.applicationDetails).toEqual({})
     expect(store.hasFetched).toBe(true)
     expect(store.loading).toBe(false)
+  })
+
+  it('finds the application a package holds, and answers null while the catalog does not hold it (REQ-001: an installed card opens it)', () => {
+    const store = useApplicationStore()
+    store.applications = [
+      { id: 'application:pkg-a:a', packageId: 'pkg-a', name: 'Alpha', description: null, iconAssetPath: null, executionResourceSlots: [] },
+      { id: 'application:pkg-b:b', packageId: 'pkg-b', name: 'Beta', description: null, iconAssetPath: null, executionResourceSlots: [] },
+    ]
+
+    expect(store.applicationIdOfPackage('pkg-b')).toBe('application:pkg-b:b')
+    expect(store.applicationIdOfPackage('pkg-c')).toBeNull()
+    store.applications = []
+    expect(store.applicationIdOfPackage('pkg-b')).toBeNull()
   })
 
   it('returns cached applications when already fetched and force is false', async () => {
@@ -139,6 +154,7 @@ describe('applicationStore', () => {
     store.applications = [
       {
         id: 'app-1',
+        packageId: 'pkg',
         name: 'App 1',
         description: 'App 1 description',
         iconAssetPath: null,
@@ -174,6 +190,7 @@ describe('applicationStore', () => {
     store.applications = [
       {
         id: 'app-1',
+        packageId: 'pkg',
         name: 'App 1',
         description: 'App 1 description',
         iconAssetPath: null,
@@ -185,7 +202,7 @@ describe('applicationStore', () => {
 
     expect(apolloClientMock.query).toHaveBeenCalledTimes(1)
     expect(result?.id).toBe('app-2')
-    expect(result?.technicalDetails.packageId).toBe('pkg')
+    expect(result?.packageId).toBe('pkg')
     expect(result?.technicalDetails.localApplicationId).toBe('app-2')
     expect(store.getApplicationById('app-2')?.technicalDetails.bundleResources).toEqual([
       {
@@ -197,6 +214,7 @@ describe('applicationStore', () => {
     expect(store.applications.map((entry) => entry.id)).toEqual(['app-1', 'app-2'])
     expect(store.applications.find((entry) => entry.id === 'app-2')).toMatchObject({
       id: 'app-2',
+      packageId: 'pkg',
       name: 'App 2',
     })
   })
@@ -209,6 +227,7 @@ describe('applicationStore', () => {
     const store = useApplicationStore()
     store.applications = [{
       id: 'app-1',
+      packageId: 'pkg',
       name: 'App 1',
       description: null,
       iconAssetPath: null,
@@ -217,13 +236,13 @@ describe('applicationStore', () => {
     store.applicationDetails = {
       'app-1': {
         id: 'app-1',
+        packageId: 'pkg',
         name: 'App 1',
         description: null,
         iconAssetPath: null,
         executionResourceSlots: [],
         technicalDetails: {
           localApplicationId: 'app-1',
-          packageId: 'pkg',
           writable: true,
           bundleResources: [],
         },
@@ -248,6 +267,7 @@ describe('applicationStore', () => {
     const store = useApplicationStore()
     store.applications = [{
       id: 'app-1',
+      packageId: 'pkg',
       name: 'App 1',
       description: null,
       iconAssetPath: null,
@@ -256,13 +276,13 @@ describe('applicationStore', () => {
     store.applicationDetails = {
       'app-1': {
         id: 'app-1',
+        packageId: 'pkg',
         name: 'App 1',
         description: null,
         iconAssetPath: null,
         executionResourceSlots: [],
         technicalDetails: {
           localApplicationId: 'app-1',
-          packageId: 'pkg',
           writable: true,
           bundleResources: [],
         },
@@ -287,6 +307,7 @@ describe('applicationStore', () => {
     const store = useApplicationStore()
     store.applications = [{
       id: 'app-1',
+      packageId: 'pkg',
       name: 'App 1',
       description: null,
       iconAssetPath: null,
@@ -295,13 +316,13 @@ describe('applicationStore', () => {
     store.applicationDetails = {
       'app-1': {
         id: 'app-1',
+        packageId: 'pkg',
         name: 'App 1',
         description: null,
         iconAssetPath: null,
         executionResourceSlots: [],
         technicalDetails: {
           localApplicationId: 'app-1',
-          packageId: 'pkg',
           writable: true,
           bundleResources: [],
         },

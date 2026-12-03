@@ -1,0 +1,76 @@
+{
+  "finishedAt": "2026-12-03T11:24:25.136Z",
+  "result": "Pass",
+  "results": [
+    {
+      "id": "REL-01a",
+      "result": "Pass",
+      "detail": "the documented tar command packed 35 entries, 38941 bytes; entries outside applications/brief-studio/: [\"./README.md\"] (the docs say the file holds exactly one folder)"
+    },
+    {
+      "id": "REL-01b",
+      "result": "Pass",
+      "detail": "the check job's 2 run steps pass: Test the scripts: exit 0; Check every entry and its package: exit 0; last output: OK: applications-listing.json lists 1 application; every package checks out."
+    },
+    {
+      "id": "REL-01c1",
+      "result": "Pass",
+      "detail": "a wrong sha256 stops the check: exit 1"
+    },
+    {
+      "id": "REL-01c2",
+      "result": "Pass",
+      "detail": "a wrong requires stops the check: exit 1"
+    },
+    {
+      "id": "REL-01c3",
+      "result": "Pass",
+      "detail": "a key that is not the repository's stops the signing: exit 1; nothing written: true"
+    },
+    {
+      "id": "REL-01d",
+      "result": "Pass",
+      "detail": "the release job's steps ran in order: Sign (the signature must verify with listing-public-key.pem): exit 0; Replace the assets of the release \"listing\": exit 0; gh calls: gh release view listing | gh release create listing --title Application listing --note | gh release upload listing /tmp/api46-rel/run3/runner-temp/li; the release holds applications-listing.json, applications-listing.json.sig"
+    },
+    {
+      "id": "REL-01e",
+      "result": "Pass",
+      "detail": "the node verifies the released listing and shows Brief Studio 1.0.0 by Acme Test (status VERIFIED)"
+    },
+    {
+      "id": "REL-01f",
+      "result": "Pass",
+      "detail": "Install from the released listing installs the real application and its page opens (page 200, package application-listing:acme/brief-studio); errors: undefined"
+    },
+    {
+      "id": "REL-01g",
+      "result": "Pass",
+      "detail": "the second release run only replaces the assets (calls: gh release view listing | gh release upload listing /tmp/api46-rel/run3/runn)"
+    },
+    {
+      "id": "REL-01h",
+      "result": "Pass",
+      "detail": "Update available true, then installed 1.0.1, same application id: true"
+    },
+    {
+      "id": "REL-01i",
+      "result": "Pass",
+      "detail": "a listing signed with another key is UNVERIFIED and offers nothing; 2375 bytes unchanged"
+    },
+    {
+      "id": "REL-01j",
+      "result": "Pass",
+      "detail": "Remove works while the listing is unverified (installed applications are unaffected by the list)"
+    },
+    {
+      "id": "REL-01k",
+      "result": "Pass",
+      "detail": "the same documented file installs as a file (upload 200, package application-file:brief-studio, page 200)"
+    },
+    {
+      "id": "REL-01l",
+      "result": "Pass",
+      "detail": "the real release URL answers HTTP 404; a node with the built-in source shows UNREACHABLE (before the first release: UNREACHABLE; after it: VERIFIED with its entries)"
+    }
+  ]
+}

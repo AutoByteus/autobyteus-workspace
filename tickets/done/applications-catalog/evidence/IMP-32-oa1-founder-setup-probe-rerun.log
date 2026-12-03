@@ -1,0 +1,113 @@
+Check: IMP-32 the founder setup script's stub validation after the probe builds its token URL at run time (supersedes the probe run of IMP-31)
+Command: env -i PATH="$PATH" HOME=<tmp> bash tickets/in-progress/applications-catalog/probes/founder-setup-stub-validation.sh
+Commit: 51d965bd84 (branch autobyteus-46-applications-catalog)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-03
+Note: 93 PASS, 0 FAIL. The script itself is unchanged since IMP-31 (3b6e586f66), which also records the broken-copy runs and the real-path pre-checks.
+------------------------------------------------------------------------
+== the founder's Mac: refusals before anything changes
+PASS: no --visibility stops
+PASS: --visibility private stops
+PASS: --local-repo without a folder stops
+PASS: an unknown argument stops
+PASS: gh signed out stops
+PASS: nothing was created by the refusals (no repository, key folder, local repository or push)
+== the founder's Mac: the full run (SSH origin, the Mac's folder layout)
+PASS: Mac: exit 0 and DONE
+PASS: Mac: the repository was created public
+PASS: Mac: the key folder is in the home folder, 700, the key file 600
+PASS: Mac: the secret stored on the fake GitHub is the private key file
+PASS: Mac: the local repository is <tmp>/mac/Users/normy/autobyteus_org/autobyteus-applications
+PASS: Mac: its origin is git@github.com:AutoByteus/autobyteus-applications.git
+PASS: Mac: main was pushed with the repository content and the public key
+PASS: Mac: the commit author is Founder Test <founder@example.test>
+PASS: Mac: no private key in the pushed repository
+PASS: Mac: the workflow's own command signed with the secret and verified with the public key
+PASS: Mac: nothing it printed contains the private key
+PASS: Mac: it printed the public key that is in the repository and a fingerprint
+PASS: Mac: it printed the next step for the Solution Designer
+PASS: Mac: the new repository relies on the global identity (none written into its own configuration)
+== the team's environment: the full run (https origin, linked worktree, identity only in the repository)
+PASS: team: exit 0 and DONE
+PASS: team: the repository was created public
+PASS: team: the key folder is in the home folder, 700, the key file 600
+PASS: team: the secret stored on the fake GitHub is the private key file
+PASS: team: the local repository is <tmp>/team/home/autobyteus/workspace/autobyteus-applications
+PASS: team: its origin is https://github.com/AutoByteus/autobyteus-applications.git
+PASS: team: main was pushed with the repository content and the public key
+PASS: team: the commit author is Team Test <team@example.test>
+PASS: team: no private key in the pushed repository
+PASS: team: the workflow's own command signed with the secret and verified with the public key
+PASS: team: nothing it printed contains the private key
+PASS: team: it printed the public key that is in the repository and a fingerprint
+PASS: team: it printed the next step for the Solution Designer
+PASS: team: the identity was taken from the workspace repository
+PASS: team: it did not print the identity's email
+== a second run reuses what exists
+PASS: second run: exit 0, DONE, reused repository and key
+PASS: second run: the key and the pushed main are unchanged
+== a private key file in the repository folder is not committed
+PASS: the ignored private key file is not committed (gitignore) and the run still ends DONE
+== --local-repo (given relative to where the script is run from)
+PASS: --local-repo: exit 0 and DONE
+PASS: --local-repo: the repository was created public
+PASS: --local-repo: the key folder is in the home folder, 700, the key file 600
+PASS: --local-repo: the secret stored on the fake GitHub is the private key file
+PASS: --local-repo: the local repository is <tmp>/option/elsewhere/apps
+PASS: --local-repo: its origin is https://github.com/AutoByteus/autobyteus-applications.git
+PASS: --local-repo: main was pushed with the repository content and the public key
+PASS: --local-repo: the commit author is Team Test <team@example.test>
+PASS: --local-repo: no private key in the pushed repository
+PASS: --local-repo: the workflow's own command signed with the secret and verified with the public key
+PASS: --local-repo: nothing it printed contains the private key
+PASS: --local-repo: it printed the public key that is in the repository and a fingerprint
+PASS: --local-repo: it printed the next step for the Solution Designer
+PASS: --local-repo: nothing at the default place
+== a superproject: the ticket folder inside a submodule
+PASS: superproject: exit 0 and DONE
+PASS: superproject: the repository was created public
+PASS: superproject: the key folder is in the home folder, 700, the key file 600
+PASS: superproject: the secret stored on the fake GitHub is the private key file
+PASS: superproject: the local repository is <tmp>/super/org/autobyteus-applications
+PASS: superproject: its origin is https://github.com/AutoByteus/autobyteus-applications.git
+PASS: superproject: main was pushed with the repository content and the public key
+PASS: superproject: the commit author is Founder Test <founder@example.test>
+PASS: superproject: no private key in the pushed repository
+PASS: superproject: the workflow's own command signed with the secret and verified with the public key
+PASS: superproject: nothing it printed contains the private key
+PASS: superproject: it printed the public key that is in the repository and a fingerprint
+PASS: superproject: it printed the next step for the Solution Designer
+== push addresses that are refused (nothing created)
+PASS: origin 'https://github.com/someone-else/autobyteus-workspace.git' is refused
+PASS: origin 'git@github.com:someone-else/autobyteus-workspace.git' is refused
+PASS: origin 'https://example.com/AutoByteus/autobyteus-workspace.git' is refused
+PASS: origin 'http://github.com/AutoByteus/autobyteus-workspace.git' is refused
+PASS: origin 'none' is refused
+PASS: an origin with a token in it is refused and the token is not printed
+== places for the key or the local repository that are refused (nothing created)
+PASS: a home folder inside the workspace repository is refused
+PASS: a home folder inside the folder that holds the repositories is refused
+PASS: a home folder inside the ticket's checkout is refused
+PASS: a local repository that would contain the key folder is refused (also through a symbolic link)
+PASS: a folder with other files is refused and left as it was
+PASS: a file as the local repository is refused
+PASS: another repository (the workspace) is refused and left as it was
+== an empty folder is used
+PASS: empty folder: exit 0 and DONE
+PASS: empty folder: the repository was created public
+PASS: empty folder: the key folder is in the home folder, 700, the key file 600
+PASS: empty folder: the secret stored on the fake GitHub is the private key file
+PASS: empty folder: the local repository is <tmp>/emptydir/home/autobyteus/workspace/autobyteus-applications
+PASS: empty folder: its origin is https://github.com/AutoByteus/autobyteus-applications.git
+PASS: empty folder: main was pushed with the repository content and the public key
+PASS: empty folder: the commit author is Team Test <team@example.test>
+PASS: empty folder: no private key in the pushed repository
+PASS: empty folder: the workflow's own command signed with the secret and verified with the public key
+PASS: empty folder: nothing it printed contains the private key
+PASS: empty folder: it printed the public key that is in the repository and a fingerprint
+PASS: empty folder: it printed the next step for the Solution Designer
+== other missing things (nothing created)
+PASS: no git identity anywhere stops before anything is created
+PASS: a ticket folder outside any checkout stops
+
+ALL PASS

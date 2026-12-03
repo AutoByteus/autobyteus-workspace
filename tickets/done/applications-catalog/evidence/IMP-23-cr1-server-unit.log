@@ -1,0 +1,45 @@
+Check: IMP-23 the server unit set the CRR-001 change reaches
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/architecture tests/unit/application-packages tests/unit/distribution tests/unit/extensions tests/unit/compositions tests/unit/api/graphql/types/application-packages-resolver.test.ts tests/unit/api/graphql/types/application-listing-resolver.test.ts tests/unit/api/rest/application-package-files-route.test.ts --no-watch --testTimeout=60000
+Commit: 6114ffe9ae (branch autobyteus-46-applications-catalog)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: 34 files, 203 tests pass.
+------------------------------------------------------------------------
+ ✓ tests/unit/compositions/application-packages-composition.test.ts (2 tests) 21ms
+ ✓ tests/architecture/agent-provider-composition-boundaries.test.ts (13 tests) 17598ms
+ ✓ tests/architecture/application-framework-boundaries.test.ts (20 tests) 13567ms
+ ✓ tests/architecture/server-package-contents.test.ts (5 tests) 10128ms
+ ✓ tests/architecture/web-generated-graphql-current.test.ts (1 test) 9487ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts (3 tests) 5907ms
+ ✓ tests/architecture/tracked-imports.test.ts (2 tests) 3255ms
+ ✓ tests/architecture/runtime-labels-source-check.test.ts (1 test) 1680ms
+ ✓ tests/architecture/node-access-boundaries.test.ts (4 tests) 2267ms
+ ✓ tests/unit/extensions/extension-manager.test.ts (19 tests) 1358ms
+ ✓ tests/unit/compositions/native-command-shutdown.test.ts (2 tests) 811ms
+ ✓ tests/architecture/person-profile-boundaries.test.ts (2 tests) 781ms
+ ✓ tests/unit/compositions/studio-file-watch-exit.test.ts (2 tests) 652ms
+ ✓ tests/unit/compositions/studio-preclose-order.test.ts (1 test) 315ms
+ ✓ tests/unit/extensions/extension-parts.test.ts (15 tests) 320ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts (17 tests) 354ms
+ ✓ tests/unit/api/rest/application-package-files-route.test.ts (5 tests) 205ms
+ ✓ tests/architecture/e2e-node-credential-paths.test.ts (4 tests) 241ms
+ ✓ tests/architecture/projects-boundaries.test.ts (4 tests) 292ms
+ ✓ tests/architecture/user-file-replies.test.ts (3 tests) 157ms
+ ✓ tests/unit/application-packages/application-listing-service.test.ts (11 tests) 73ms
+ ✓ tests/unit/application-packages/application-package-archive-installer.test.ts (10 tests) 162ms
+ ✓ tests/unit/application-packages/application-package-registry-store.test.ts (5 tests) 42ms
+ ✓ tests/architecture/agent-tool-result-boundaries.test.ts (5 tests) 93ms
+ ✓ tests/unit/compositions/update-notifications-composition.test.ts (3 tests) 73ms
+ ✓ tests/unit/distribution/distribution.test.ts (11 tests) 48ms
+ ✓ tests/architecture/application-agent-addressing-boundaries.test.ts (6 tests) 34ms
+ ✓ tests/unit/application-packages/application-package-root-settings-store.test.ts (4 tests) 19ms
+ ✓ tests/unit/api/graphql/types/application-packages-resolver.test.ts (2 tests) 5ms
+ ✓ tests/unit/application-packages/application-package-command-service.test.ts (4 tests) 10ms
+ ✓ tests/unit/application-packages/application-listing-entry.test.ts (6 tests) 7ms
+ ✓ tests/unit/compositions/host-definition-services.test.ts (3 tests) 5ms
+ ✓ tests/unit/compositions/required-host-owners.test.ts (5 tests) 15ms
+ ✓ tests/unit/api/graphql/types/application-listing-resolver.test.ts (3 tests) 7ms
+ Test Files  34 passed (34)
+      Tests  203 passed (203)
+   Duration  125.56s (transform 13.27s, setup 1.42s, import 45.65s, tests 69.99s, environment 2ms)
+exit=0

@@ -1,0 +1,80 @@
+Check: IMP-25 browser probe of Settings → Applications on a real built node (LST-01…16), after the CRR-001 fixes
+Command: pnpm -C autobyteus-web test:e2e:application-listing --output-dir=/tmp/listing-probe-run5
+Commit: 6114ffe9ae (branch autobyteus-46-applications-catalog); server rebuilt from it (IMP-21)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: same probe as IMP-11; no web component changed, so the screenshots of IMP-11 stand; this folder keeps the run log and result.json.
+------------------------------------------------------------------------
+
+> autobyteus@1.5.15-beta.7 test:e2e:application-listing /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web
+> node tests/e2e/application-listing-probe.mjs --output-dir=/tmp/listing-probe-run5
+
+Pass: /tmp/listing-probe-run5/result.json
+exit=0
+
+{
+ "startedAt": "2026-12-02T23:15:17.000Z",
+ "result": "Pass",
+ "platform": "linux-arm64",
+ "node": "v22.23.5",
+ "browserExecutable": "/usr/bin/chromium",
+ "cases": {
+  "LST-01": {
+   "result": "Pass",
+   "offText": "Applications is off on this node, so there is nothing to install yet. Turn it on in Server Settings.",
+   "opensBasics": true
+  },
+  "LST-02": {
+   "result": "Pass",
+   "applicationId": "bundle-app__6170706c69636174696f6e2d6c697374696e673a61636d652f636f6e66696775726174696f6e2d70726f6265__636f6e66696775726174696f6e2d70726f6265"
+  },
+  "LST-03": {
+   "result": "Pass",
+   "badge": "1.1.0 available",
+   "kept": "hola"
+  },
+  "LST-04": {
+   "result": "Pass",
+   "failure": "The download of Configuration Probe 1.2.0 does not match the application listing (SHA-256). Nothing was installed. Version 1.1.0 is still installed and works as before."
+  },
+  "LST-05": {
+   "result": "Pass"
+  },
+  "LST-07": {
+   "result": "Pass"
+  },
+  "LST-06": {
+   "result": "Pass",
+   "dialog": "Remove Configuration Probe? Configuration Probe leaves this node, and the secrets you saved for it are removed. Its data is kept. Cancel Remove"
+  },
+  "LST-08a": {
+   "result": "Pass",
+   "folderRow": "pkg-v10 Folder /tmp/ev-tmp/autobyteus-app-listing-probe-wxFDNf/pkg-v10 Reload Remove"
+  },
+  "LST-08b": {
+   "result": "Pass",
+   "warning": "AutoByteus has not checked this application v10.tar.gz is not from the list of applications. An application runs on this node and can use its data. Install it only if you trust the person who sent it. Cancel Install",
+   "replaceText": "Replace Configuration Probe? Configuration Probe is already installed from a file. This file replaces it. Its data and configuration are kept. Cancel Replace"
+  },
+  "LST-08c": {
+   "result": "Pass",
+   "error": "The package could not be unpacked: TAR_BAD_ARCHIVE: Unrecognized archive format"
+  }
+ },
+ "browserErrors": [
+  "console: Failed to load resource: the server responded with a status of 409 (Conflict)",
+  "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ ],
+ "cleanup": {
+  "frontend": "terminated:81293",
+  "backend": "terminated:81203",
+  "tempRoot": "removed"
+ },
+ "error": null,
+ "isolation": {
+  "tempRoot": "/tmp/ev-tmp/autobyteus-app-listing-probe-wxFDNf",
+  "backendPort": 40171,
+  "frontendPort": 45849
+ },
+ "finishedAt": "2026-12-02T23:15:52.178Z"
+}

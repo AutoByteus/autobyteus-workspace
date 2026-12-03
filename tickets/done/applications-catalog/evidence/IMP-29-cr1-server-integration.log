@@ -1,0 +1,11 @@
+Check: IMP-29 whole server integration suite after the CRR-001 fixes (supersedes IMP-17)
+Command: pnpm -C autobyteus-server-ts test:integration
+Commit: 6114ffe9ae (branch autobyteus-46-applications-catalog); server built from it (IMP-21)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-03
+Note: two integration files import build-studio-server, which the composition rename reached; the whole suite passes.
+------------------------------------------------------------------------
+ Test Files  96 passed | 21 skipped (117)
+      Tests  549 passed | 73 skipped (622)
+   Duration  344.20s (transform 16.00s, setup 4.44s, import 206.06s, tests 110.06s, environment 8ms)
+exit=0

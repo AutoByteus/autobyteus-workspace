@@ -1,0 +1,6 @@
+
+> autobyteus@1.5.15-beta.7 test:e2e:application-listing /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web
+> node tests/e2e/application-listing-probe.mjs -- --output-dir=/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/evidence/API-BRW-r2-browser-probe
+
+Pass: /home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/evidence/API-BRW-r2-browser-probe/result.json
+exit=0

@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+
+(node:79244) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts (10 tests) 104945ms
+     ✓ API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008)  8383ms
+     ✓ API-46-11 Update keeps data, value and secret; Remove clears the vault and keeps the data; Install again finds the data (AC-004, AC-005, REQ-007)  7254ms
+     ✓ API-46-12 keeps a list install and a file install across a node restart, and Update and Remove work after it (REQ-006)  14974ms
+     ✓ API-46-13 refuses every other action on an application while its install or update runs, and decides the repeated ones (AC-013, REQ-014)  7412ms
+     ✓ API-46-14 leaves nothing behind when a first install fails a check (AC-003, QR-001)  6909ms
+     ✓ API-46-15 installs from a folder in place, reloads it, and Remove clears the vault and leaves the folder; no GitHub link remains (AC-009, AC-005)  6701ms
+     ✓ API-46-16 shows and opens installed applications and installs from a folder and a file when the list cannot be reached or never answers (AC-006, QR-002, QR-003)  27367ms
+     ✓ API-46-17 refuses an upload over 100 MiB with 413 and its reason, installing nothing, and the node keeps answering (QR-004)  6534ms
+     ✓ API-46-18 keeps the same application installed from the list and from a file as two installs, each with its own configuration (DEC-010)  6479ms
+     ✓ API-46-19 uses a registry the released version wrote: the folder install as it is, a GitHub-era row not read and dropped by the next write  12509ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  11:33:12
+   Duration  106.31s (transform 427ms, setup 394ms, import 98ms, tests 104.95s, environment 0ms)
+
+exit=0

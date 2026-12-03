@@ -8,33 +8,19 @@ import type {
   ApplicationPackageDebugDetails,
   ApplicationPackageListItem,
   ApplicationPackageRecord,
+  FilePackageRecord,
+  ListingPackageRecord,
 } from "../types.js";
 import { buildApplicationPackageSummary, buildLocalApplicationPackageId } from "../utils/application-package-root-summary.js";
 
 export const LOCAL_PATH_SOURCE_KIND = "LOCAL_PATH";
-export const GITHUB_SOURCE_KIND = "GITHUB_REPOSITORY";
+export const LISTING_SOURCE_KIND = "LISTING";
+export const FILE_SOURCE_KIND = "FILE";
 const PLATFORM_SOURCE_SUMMARY = "Managed by AutoByteus";
 
 const getLocalPackageDisplayName = (rootPath: string): string => {
   const baseName = path.basename(rootPath);
   return baseName || rootPath;
-};
-
-const getGitHubPackageDisplayName = (record: ApplicationPackageRecord): string => {
-  try {
-    const url = new URL(record.source);
-    const segments = url.pathname
-      .split("/")
-      .filter(Boolean)
-      .slice(0, 2);
-    if (segments.length === 2) {
-      return `${segments[0]}/${segments[1].replace(/\.git$/i, "")}`;
-    }
-  } catch {
-    // Fall back to normalized identity below.
-  }
-
-  return record.normalizedSource;
 };
 
 export const mapBuiltInPackageEntry = (
@@ -53,6 +39,7 @@ export const mapBuiltInPackageEntry = (
   bundledSourceRootPath,
 });
 
+/** A folder on the node used in place; with no record (a configured root nobody registered) its package ID comes from its path. */
 export const mapLocalPackageEntry = (
   packageRootPath: string,
   record?: ApplicationPackageRecord | null,
@@ -61,7 +48,7 @@ export const mapLocalPackageEntry = (
   displayName: getLocalPackageDisplayName(packageRootPath),
   packageRootPath,
   sourceKind: LOCAL_PATH_SOURCE_KIND,
-  source: record?.source ?? packageRootPath,
+  source: packageRootPath,
   ...buildApplicationPackageSummary(packageRootPath),
   isPlatformOwned: false,
   isRemovable: true,
@@ -69,20 +56,51 @@ export const mapLocalPackageEntry = (
   bundledSourceRootPath: null,
 });
 
-export const mapGitHubPackageEntry = (
-  record: ApplicationPackageRecord,
+/** AutoByteus owns the root of a listing or file package and deletes it when the package is removed. */
+export const mapListingPackageEntry = (
+  record: ListingPackageRecord,
 ): ApplicationPackageRegistryEntry => ({
   packageId: record.packageId,
-  displayName: getGitHubPackageDisplayName(record),
+  displayName: record.name,
   packageRootPath: record.rootPath,
-  sourceKind: GITHUB_SOURCE_KIND,
-  source: record.source,
+  sourceKind: LISTING_SOURCE_KIND,
+  source: record.listingId,
   ...buildApplicationPackageSummary(record.rootPath),
   isPlatformOwned: false,
   isRemovable: true,
-  managedInstallPath: record.managedInstallPath,
+  managedInstallPath: record.rootPath,
   bundledSourceRootPath: null,
 });
+
+export const mapFilePackageEntry = (
+  record: FilePackageRecord,
+): ApplicationPackageRegistryEntry => ({
+  packageId: record.packageId,
+  displayName: path.basename(record.rootPath),
+  packageRootPath: record.rootPath,
+  sourceKind: FILE_SOURCE_KIND,
+  source: record.fileName,
+  ...buildApplicationPackageSummary(record.rootPath),
+  isPlatformOwned: false,
+  isRemovable: true,
+  managedInstallPath: record.rootPath,
+  bundledSourceRootPath: null,
+});
+
+/** The entry of a record, whatever its kind; a root with no record is a folder install. */
+export const mapPackageRecordEntry = (
+  packageRootPath: string,
+  record: ApplicationPackageRecord | undefined,
+): ApplicationPackageRegistryEntry => {
+  switch (record?.sourceKind) {
+    case LISTING_SOURCE_KIND:
+      return mapListingPackageEntry(record);
+    case FILE_SOURCE_KIND:
+      return mapFilePackageEntry(record);
+    default:
+      return mapLocalPackageEntry(packageRootPath, record);
+  }
+};
 
 const buildSourceSummary = (
   record: ApplicationPackageRegistryEntry,
@@ -92,8 +110,6 @@ const buildSourceSummary = (
       return PLATFORM_SOURCE_SUMMARY;
     case "LOCAL_PATH":
       return record.packageRootPath;
-    case "GITHUB_REPOSITORY":
-      return record.source;
     default:
       return null;
   }
@@ -106,6 +122,7 @@ export const toListItem = (
   displayName: record.displayName,
   sourceKind: record.sourceKind,
   sourceSummary: buildSourceSummary(record),
+  fileName: record.sourceKind === FILE_SOURCE_KIND ? record.source : null,
   applicationCount: record.applicationCount,
   isPlatformOwned: record.isPlatformOwned,
   isRemovable: record.isRemovable,

@@ -1,0 +1,28 @@
+Check: IMP-45 repository gates over the whole ticket branch and the size of the changed source files after CR-004 (supersedes IMP-38)
+Command: python3 scripts/check_licensing.py; bash scripts/check_secrets.sh origin/personal..HEAD (gitleaks from /root/.local/bin); python3 scripts/check_repository_artifact_hygiene.py; a count of non-empty lines
+Commit: 150a6dfd44 (code 3cd635773a; the commit after it holds docs and evidence only)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, Python 3, gitleaks 8.30.1
+Date: 2026-12-03
+Note: no changed source file is over 500 (ApplicationShell.vue 473 and ApplicationSurface.vue 322 changed by one line each; the two new-to-this-count files show base 0 because they did not exist at 5dd41fbd33). origin/personal is at the commit IMP-38 used.
+------------------------------------------------------------------------
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9216
+
+== bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 50 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 109528
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+== effective non-empty lines of the changed source files
+autobyteus-web/components/settings/applications/ApplicationListingCard.vue         base    0  now  163
+autobyteus-web/components/settings/ApplicationsManager.vue                         base    0  now  119
+autobyteus-web/stores/applicationStore.ts                                          base  282  now  288
+autobyteus-web/graphql/queries/applicationQueries.ts                               base   51  now   51
+autobyteus-web/components/applications/ApplicationShell.vue                        base  473  now  473
+autobyteus-web/components/applications/ApplicationSurface.vue                      base  322  now  322

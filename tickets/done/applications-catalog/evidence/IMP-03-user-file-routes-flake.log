@@ -1,0 +1,15 @@
+Check: IMP-03 tests/unit/api/rest/user-file-routes.test.ts, 4 runs on each tree
+Command: autobyteus-server-ts: pnpm exec vitest run tests/unit/api/rest/user-file-routes.test.ts --no-watch (4 times in each tree)
+Commit: base 5dd41fbd33 and branch 6ac440c1a4
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: copied from the terminal output of the loop.
+------------------------------------------------------------------------
+base-wt run 1:       Tests  4 failed | 20 passed (24)
+base-wt run 2:       Tests  1 failed | 23 passed (24)
+base-wt run 3:       Tests  3 failed | 21 passed (24)
+base-wt run 4:       Tests  3 failed | 21 passed (24)
+applications-catalog run 1:       Tests  1 failed | 23 passed (24)
+applications-catalog run 2:       Tests  24 passed (24)
+applications-catalog run 3:       Tests  2 failed | 22 passed (24)
+applications-catalog run 4:       Tests  2 failed | 22 passed (24)

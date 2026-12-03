@@ -1,0 +1,23 @@
+Check: IMP-24 built-server E2E files that boot the changed composition
+Command: autobyteus-server-ts: pnpm exec vitest run tests/e2e/applications tests/e2e/node-access tests/e2e/runtime/application-reload-repair.e2e.test.ts tests/e2e/runtime/application-import-codex-launch.e2e.test.ts --no-watch
+Commit: 6114ffe9ae (branch autobyteus-46-applications-catalog); server rebuilt from it (IMP-21)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: the application files boot the built Studio server through the changed composition and pass; node-access-model fails NAS-07/NAS-11 and NAS-29 exactly as on the base commit (IMP-05-base-failures.log, FU-005).
+------------------------------------------------------------------------
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests | 2 failed) 2180ms
+ ✓ tests/e2e/applications/application-configuration.e2e.test.ts (12 tests) 49973ms
+ ✓ tests/e2e/applications/application-page-isolation.e2e.test.ts (8 tests) 16359ms
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts (1 test) 6407ms
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts (9 tests) 8383ms
+ ✓ tests/e2e/runtime/application-reload-repair.e2e.test.ts (5 tests) 9054ms
+ ✓ tests/e2e/runtime/application-import-codex-launch.e2e.test.ts (3 tests) 7856ms
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+AssertionError: expected { statusCode: 200, body: { …(1) } } to match object { statusCode: 403, …(1) }
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:305:102
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+AssertionError: expected false to be true // Object.is equality
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:494:105
+ Test Files  1 failed | 6 passed (7)
+      Tests  2 failed | 59 passed (61)
+exit=1

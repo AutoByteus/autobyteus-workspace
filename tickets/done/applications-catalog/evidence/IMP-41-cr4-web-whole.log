@@ -1,0 +1,22 @@
+Check: IMP-41 the whole web suite after CR-004 (supersedes the suite part of IMP-27)
+Command: pnpm -C autobyteus-web test:nuxt
+Commit: 3cd635773a (branch autobyteus-46-applications-catalog; docs/applications.md edited after the run, no code)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-03
+Note: the one failure is projectRunsStore.spec.ts "keeps one read per Project in flight and one queued…", which fails the same way on the base commit 5dd41fbd33 (FU-007; IMP-27 shows the base run). Tests: 6668 passed, up 8 from IMP-27 (the new Open and lookup cases). Full log: IMP-41-cr4-web-whole.full.log.gz.
+------------------------------------------------------------------------
+     → expected "spy" to be called 2 times, but got 3 times
+ FAIL  stores/__tests__/projectRunsStore.spec.ts > projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one
+AssertionError: expected "spy" to be called 2 times, but got 3 times
+ Test Files  1 failed | 854 passed | 1 skipped (856)
+      Tests  1 failed | 6668 passed | 3 skipped (6672)
+   Duration  880.43s (transform 66.47s, setup 5422.41s, collect 253.85s, tests 123.69s, environment 1335.33s, prepare 510.15s)
+exit=1
+
+== the specs of this change inside that run
+ ✓ components/settings/__tests__/ApplicationsManager.spec.ts (12 tests) 100ms
+ ✓ components/settings/applications/__tests__/ApplicationListingCard.spec.ts (14 tests) 150ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts (3 tests) 1089ms
+ ✓ stores/__tests__/applicationStore.spec.ts (9 tests) 126ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts (6 tests) 40ms
+ ✓ components/applications/__tests__/ApplicationCard.spec.ts (1 test) 8ms
