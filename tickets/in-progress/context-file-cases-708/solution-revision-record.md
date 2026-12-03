@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-006 | Implementation's IR-002 Design Impact DI-R2-1 and known risks (2026-12-03) | SR-005 | DI-R2-1 → an urgent follow-up Task; the Team-route link of a moved task run checked this round, with K4 added to the repair if it is not served; the episodic exclusion accepted; task records and message logs → the follow-up | `design-spec.md` |
 | SR-005 | ARCH-REV-002 Fail (AR-007) (2026-12-03) | SR-004 | `inFlight` is the one owner of "is it running": the 15-minute window, its option and its tests removed or rewritten; recovery actions for RUNNING with or without `inFlight` | `design-spec.md` |
 | SR-004 | ARCH-REV-001 Fail (AR-001…AR-006, MP-001 Unclear) (2026-12-03) | SR-003 | MP-001 decided (one live server per data root); R2-a: an interrupted migration resumes first at start-up; R2-b frozen; owner proof per kind K1–K3; the audit's selection rule; the status mapping; the hashed scope | `design-spec.md`, `round-2-proposal.md` |
 | SR-003 | The PM's go for Round 2 review and implementation (2026-12-03) | SR-002 | Round 2 requirements (REQ-R2-1…6) and design (R2-a…d); Large / High, architecture review; the founder decides at merge time | `requirements-doc.md`, `design-spec.md`, `round-2-proposal.md` |
@@ -47,3 +48,9 @@
 
 - **AR-007 accepted:** under MP-001 the time window decides no supported case and gives the wrong answer where it is still read. `inFlight` becomes the one owner.
 - The window, the `staleRunningMs` option and `isCurrentlyRunning`'s time check are removed. A `RUNNING` record without `inFlight` reruns; its recovery action matches `FAILED`'s by execution policy. The runner tests pinned to the window are rewritten or deleted (DESIGN.md rule 11).
+
+### SR-006 — Decisions on IR-002
+
+- **DI-R2-1** is out of this ticket, as an urgent follow-up: four tree and Org predecessors lose their work when FAILED while the sealed `20261111` runs. A fix needs its own design and the founder's word.
+- **The Team-route link of a task run moved by `20261017`** may break ordinary upgrades: checked now. If it is not served, K4 is added (folder plus file, as K2).
+- `memory/episodic/` is excluded from the byte-identical hash.

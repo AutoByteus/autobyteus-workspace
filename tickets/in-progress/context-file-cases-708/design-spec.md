@@ -145,3 +145,16 @@
   - a concurrent `runMigration` for an id in `inFlight` is refused;
   - each recovery action.
 - **Docs:** the module doc of the Data Migration Guideline states MP-001 and the resume rule in one sentence each.
+
+### Round 2 decisions on implementation's IR-002 (SR-006)
+
+- **DI-R2-1** (20260823, 20260824, 20260901, 20260905 lost when one of them is FAILED at a start and `20261111` runs):
+  - **Out of this ticket: an urgent follow-up Task.** A fix is either a reconstruction of four distinct conversions' output from trees `20261111` already rewrote, or a hold of the sealed `20261111` behind FAILED tree-shape migrations, against the guideline's lock-out rule. Both need their own design and the founder's word. Since R2-a only a real failure (not an interruption) makes P late, so it is rarer than case 2.
+  - The audit keeps those four pairs asserting **today's** outcome ("lost"), as documentation; a later fix flips them in `OUTCOMES`.
+- **The unchecked item, ordinary upgrades** (`20260926` leaves a task run's link in the Team-route form; `20261017` then moves the task to its own run): **this round settles it.**
+  - Check on a built server, synthetic data, whether the stored `/rest/team-runs/<team>/agent-runs/<taskRun>/context-files/<file>` link of a task run now in `memory/agents/<taskRun>/` is served (Round 1 saw that route answer 404 for a Task-less task).
+  - **If it is not served:** add **K4** to the repair. A trace in `memory/agents/<run>/` holding `/rest/team-runs/<X>/agent-runs/<run>/context-files/<file>`, where `<run>` is the folder's own run and the file is in its `context_files/`, is rewritten to `/rest/runs/<run>/context-files/<file>`. This is the same folder-plus-file proof as K2, `<X>` is not authority, and it gets the same backup rule and status.
+  - Add an audit pair and an E2E proof for it.
+  - **If it is served:** record the evidence, and K4 is not needed.
+- **AC-R2-3's hashed scope excludes `memory/episodic/`.** Accepted: it is a derived catalog written asynchronously (autobyteus-493) that differs between starts by itself. The exclusion narrows AR-006 by that folder only.
+- **Not covered by the repair:** old links in Team task records and message logs (it scans traces, per AR-003). They go into the DI-R2-1 follow-up, so its design checks whether any such stored links exist and are read.
