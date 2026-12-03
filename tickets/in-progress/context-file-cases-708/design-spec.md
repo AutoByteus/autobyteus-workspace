@@ -158,3 +158,22 @@
   - **If it is served:** record the evidence, and K4 is not needed.
 - **AC-R2-3's hashed scope excludes `memory/episodic/`.** Accepted: it is a derived catalog written asynchronously (autobyteus-493) that differs between starts by itself. The exclusion narrows AR-006 by that folder only.
 - **Not covered by the repair:** old links in Team task records and message logs (it scans traces, per AR-003). They go into the DI-R2-1 follow-up, so its design checks whether any such stored links exist and are read.
+
+### Round 2 revision after CRR-007 (SR-007): K5, an Org member's delegated run only
+
+**The basis** (IMP-R2-18): after an ordinary upgrade, an Org member's **delegated run**, a run of its own in `memory/agents/<run>/`, holds `/rest/agent-org-runs/<org>/agent-runs/<run>/context-files/<file>` links that today's server answers with **404** (`c5-analyst`, `c6-helper`). An Org **agent unit's** link in the same form is **served** (`director-o`, 200). Today's app still **writes** that form for Org units (`autobyteus-web/stores/agentOrgContextsStore.ts:338` `buildOrgMemberFinalContextFileOwner`; `context-file-owner-types.ts:162`).
+
+**K5, the owner rule** (frozen in the repair):
+- **When it applies:** a trace in `memory/agents/<run>/` whose own `run_metadata.json` has **`delegatedFrom`** and **no `containedIn`**, which marks a delegated run (`agent-run-metadata-store.ts:39–47`: a contained Org unit never has `delegatedFrom`).
+- **What it does:** a link `/rest/agent-org-runs/<org>/agent-runs/<run>/context-files/<file>`, where `<run>` is the folder's own run and the file is in its `context_files/`, becomes `/rest/runs/<run>/context-files/<file>` (K2's proof; `<org>` is not authority). Same backup rule and status.
+- **What it never touches:** a run with `containedIn` (an Org agent unit), or a run whose metadata is missing or unreadable. Those links stay, unchanged, byte for byte. An unreadable metadata file is a `SKIPPED` detail.
+- The repair carries a frozen reader of those two `run_metadata.json` fields (guideline §4).
+
+**Example S-5:** an Org member `/analyst` delegates a task. After an ordinary upgrade:
+- the task's run `memory/agents/<t>/` has `delegatedFrom` set, and its trace holds `/rest/agent-org-runs/<org>/agent-runs/<t>/context-files/a.png`, which answers 404;
+- the repair rewrites it to `/rest/runs/<t>/context-files/a.png`, which answers 200;
+- `/analyst`'s own unit run `memory/agents/<u>/` has `containedIn`, and its served Org-route links stay unchanged.
+
+**AC-R2-3 (extended):** the untouched-install fixtures (fresh and fully migrated) each include an **Org agent unit holding a current Org-route link**, and both still end byte-identical.
+
+**Wording:** the migration's `description` names its cases correctly. It covers old member links (K1–K3), a moved task run's Team-route link (K4) and **an Org member's delegated run's** Org-route link (K5).

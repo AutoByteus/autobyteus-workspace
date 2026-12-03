@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-007 | CRR-007 Fail (CR-003, Design Impact) on K5 (2026-12-03) | SR-006 | K5 limited to a delegated run (`delegatedFrom`, no `containedIn`); Org agent units' served Org-route links never touched; AC-R2-3 extended with an Org unit's current link; description wording | `design-spec.md`, `requirements-doc.md` |
 | SR-006 | Implementation's IR-002 Design Impact DI-R2-1 and known risks (2026-12-03) | SR-005 | DI-R2-1 → an urgent follow-up Task; the Team-route link of a moved task run checked this round, with K4 added to the repair if it is not served; the episodic exclusion accepted; task records and message logs → the follow-up | `design-spec.md` |
 | SR-005 | ARCH-REV-002 Fail (AR-007) (2026-12-03) | SR-004 | `inFlight` is the one owner of "is it running": the 15-minute window, its option and its tests removed or rewritten; recovery actions for RUNNING with or without `inFlight` | `design-spec.md` |
 | SR-004 | ARCH-REV-001 Fail (AR-001…AR-006, MP-001 Unclear) (2026-12-03) | SR-003 | MP-001 decided (one live server per data root); R2-a: an interrupted migration resumes first at start-up; R2-b frozen; owner proof per kind K1–K3; the audit's selection rule; the status mapping; the hashed scope | `design-spec.md`, `round-2-proposal.md` |
@@ -54,3 +55,9 @@
 - **DI-R2-1** is out of this ticket, as an urgent follow-up: four tree and Org predecessors lose their work when FAILED while the sealed `20261111` runs. A fix needs its own design and the founder's word.
 - **The Team-route link of a task run moved by `20261017`** may break ordinary upgrades: checked now. If it is not served, K4 is added (folder plus file, as K2).
 - `memory/episodic/` is excluded from the byte-identical hash.
+
+### SR-007 — K5 limited to an Org member's delegated runs (after CRR-007)
+
+- **My gap:** I added K5 in a message to the implementation ("the run's own folder") without a design entry, and without saying which runs of their own it covers. It therefore also caught Org agent units, whose Org-route links are current, served and still written by today's app. That would have backed up and rewritten correct user data on every install with Org attachments, against REQ-R2-2, REQ-R2-3 and SR-006's own "if served, not needed".
+- **Fix:** K5 applies only where the run's `run_metadata.json` has `delegatedFrom` and no `containedIn`, read with a frozen reader. Units, and runs with missing or unreadable metadata, are never touched. AC-R2-3's fixtures gain an Org unit's current link.
+- **Lesson** (for my memory): a repair rule added after review gets its own design entry, and states which owners it must **not** touch, checked against what today's app still writes.

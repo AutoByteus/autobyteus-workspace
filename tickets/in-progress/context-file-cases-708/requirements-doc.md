@@ -50,6 +50,7 @@
 | AC-R2-1 | R2-1 | A synthetic interrupted `20260926` (active lease) and a restart: `20261111` does not run in that start; on the next start, in order, both complete and the trace is converted (case 2 passes as written) | Spec; gated E2E (case 2) |
 | AC-R2-2 | R2-2 | The released-shape data of case 2 staged into the defect state (`20261111` done, `20260926` skipped, old locators left): the repair converts every provable locator, the attached files are served (HTTP), the backups are gone, and a second start changes nothing. Red on the base, green after | Gated E2E; spec |
 | AC-R2-3 | R2-3 | Fresh and fully-migrated synthetic installs: a byte-identical tree hash before and after, with the repair reporting `scanned`/`converted 0` | Spec or E2E |
+| AC-R2-3b | R2-3 | (SR-007) The fresh and fully-migrated fixtures each include an Org agent unit holding a current, served Org-route link; both end byte-identical. An Org member's delegated run's Org-route link (404) is converted and served (K5) | E2E; spec |
 | AC-R2-4 | R2-4 | A per-migration synthetic late-run result, with the decision (fine, or repaired where) | Trace notes; specs |
 | AC-R2-5 | R2-5 | The registry-order test with the real list | Test |
 | AC-R2-6 | R2-6 | The release-notes lines | Delivery |
