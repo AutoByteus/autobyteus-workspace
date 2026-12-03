@@ -1,0 +1,336 @@
+{
+  "base": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-team-mcp-live-6rbxRY",
+  "deliveries": [
+    {
+      "recipientAddress": "/recipient",
+      "content": "MCP-MARKER-ORG-5127",
+      "messageType": "agent_message",
+      "referenceFiles": []
+    }
+  ],
+  "dispatch": {
+    "forwarded": true,
+    "turnId": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+    "platformAgentRunId": "aebc7348-f1f5-4d58-81ff-919284590d0e"
+  },
+  "events": [
+    {
+      "eventType": "TURN_STARTED",
+      "runId": "org-live-member",
+      "payload": {
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02"
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "TOKEN_USAGE_UPDATED",
+      "runId": "org-live-member",
+      "payload": {
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "idempotency_key": "agy_step:aebc7348-f1f5-4d58-81ff-919284590d0e:1",
+        "call_sequence": 1,
+        "runtime_kind": "antigravity_cli",
+        "ingestion_kind": "agy_step",
+        "usage_scope": "per_call",
+        "reports_model_call": true,
+        "model_identifier": "gemini-4-hydrogen-medium",
+        "model_value": "gemini-4-hydrogen-medium",
+        "model_provider": "GEMINI",
+        "provider_name": "Antigravity CLI",
+        "reported_input_tokens": 6578,
+        "reported_output_tokens": 204,
+        "reported_total_tokens": 6782,
+        "input_token_semantic": "base_excludes_cache",
+        "cache_read_input_tokens": 0,
+        "cache_state": "zero_reported",
+        "reasoning_output_tokens": 154,
+        "latest_prompt_tokens": 6578,
+        "effective_context_window_tokens": null,
+        "context_window_usage_percent": null,
+        "context_compaction_threshold_tokens": null,
+        "output_throughput": {
+          "method": "end_to_end",
+          "output_tokens": 204,
+          "duration_ms": 1897
+        },
+        "raw_usage_json": {
+          "input_tokens": 6578,
+          "output_tokens": 204,
+          "thinking_tokens": 154,
+          "cache_read_tokens": 0,
+          "total_tokens": 6782
+        }
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "TOOL_EXECUTION_STARTED",
+      "runId": "org-live-member",
+      "payload": {
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "invocation_id": "agy-tool-86825dde-6ba5-409a-b04c-fd08bcffab02-2",
+        "tool_name": "read_file",
+        "arguments": {
+          "Path": "/Users/normy/.gemini/antigravity-cli/mcp/autobyteus_agent_tools/send_message_to.json"
+        }
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "TOOL_EXECUTION_SUCCEEDED",
+      "runId": "org-live-member",
+      "payload": {
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "invocation_id": "agy-tool-86825dde-6ba5-409a-b04c-fd08bcffab02-2",
+        "tool_name": "read_file",
+        "arguments": {
+          "Path": "/Users/normy/.gemini/antigravity-cli/mcp/autobyteus_agent_tools/send_message_to.json"
+        },
+        "result": {
+          "provider_state": "DONE",
+          "output": "Created At: 2026-12-03T06:05:19+01:00\nCompleted At: 2026-12-03T06:05:19+01:00\nCreated At: 2026-12-03T06:05:19+01:00\nCompleted At: 2026-12-03T06:05:19+01:00\nShowing lines 1-1 of 1\n1: {\"name\":\"send_message_to\",\"description\":\"Send a self-contained request, result, question or blocker to an agent or agent team that already exists. Use exactly one selector, never both:\\n- recipient_address: an exact address beginning with '/'. A team's address reaches its coordinator. An address inside your own team reaches the member of your own team.\\n- target_agent_run_id: the run id of any running agent. For an agent team, use its coordinator's run id; a team's own run id is refused. For an agent on another node, always also pass node.\\nsend_message_to never creates an agent and never wakes a stopped one; to have work done by a new agent, use delegate_task. The message waits for the receiver's current turn. It returns the run id of the agent that received the message as target_agent_run_id, or leaves it out, with the reason, when the message can't be delivered.\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"content\":{\"description\":\"Self-contained work request, result, or specific blocker. State the requested work or outcome and relevant context; include important absolute paths here and put files the recipient should inspect in reference_files. Example: 'Implementation is ready. The handoff is at /Users/me/project/implementation-handoff.md and the test log is at /Users/me/project/test.log; please review the risks below.'\",\"type\":\"string\"},\"message_type\":{\"description\":\"Optional message type label.\",\"type\":\"string\"},\"node\":{\"description\":\"Only with target_agent_run_id, and required when the agent runs on another node: the name of that peer node as this node registered it. A message you received from another node names its node, and delegate_task's result gives it: pass it to reply.\",\"type\":\"string\"},\"recipient_address\":{\"description\":\"An exact address beginning with '/'. Relative addresses, bare names and '/' alone are not valid.\",\"type\":\"string\"},\"reference_files\":{\"description\":\"Optional attachment/reference list of absolute local file paths the recipient may need to inspect. Use this in addition to self-contained content, not instead of explaining the handoff. Example: ['/Users/me/project/implementation-handoff.md', '/Users/me/project/test.log']. With node, only files in your workspace; each is copied to that node and the recipient gets its own copy.\",\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"target_agent_run_id\":{\"description\":\"An agent's run id. A run id that is not running is refused.\",\"type\":\"string\"}},\"required\":[\"content\"],\"type\":\"object\"}}\n(no newline at end of file)"
+        },
+        "provider_state": "DONE"
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "TOKEN_USAGE_UPDATED",
+      "runId": "org-live-member",
+      "payload": {
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "idempotency_key": "agy_step:aebc7348-f1f5-4d58-81ff-919284590d0e:3",
+        "call_sequence": 3,
+        "runtime_kind": "antigravity_cli",
+        "ingestion_kind": "agy_step",
+        "usage_scope": "per_call",
+        "reports_model_call": true,
+        "model_identifier": "gemini-4-hydrogen-medium",
+        "model_value": "gemini-4-hydrogen-medium",
+        "model_provider": "GEMINI",
+        "provider_name": "Antigravity CLI",
+        "reported_input_tokens": 2920,
+        "reported_output_tokens": 128,
+        "reported_total_tokens": 3048,
+        "input_token_semantic": "base_excludes_cache",
+        "cache_read_input_tokens": 4529,
+        "cache_state": "positive",
+        "reasoning_output_tokens": 62,
+        "latest_prompt_tokens": 7449,
+        "effective_context_window_tokens": null,
+        "context_window_usage_percent": null,
+        "context_compaction_threshold_tokens": null,
+        "output_throughput": {
+          "method": "end_to_end",
+          "output_tokens": 128,
+          "duration_ms": 3448
+        },
+        "raw_usage_json": {
+          "input_tokens": 2920,
+          "output_tokens": 128,
+          "thinking_tokens": 62,
+          "cache_read_tokens": 4529,
+          "total_tokens": 3048
+        }
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "TOOL_EXECUTION_STARTED",
+      "runId": "org-live-member",
+      "payload": {
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "invocation_id": "agy-tool-86825dde-6ba5-409a-b04c-fd08bcffab02-4",
+        "tool_name": "send_message_to",
+        "arguments": {
+          "content": "MCP-MARKER-ORG-5127",
+          "recipient_address": "/recipient"
+        }
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "TOOL_EXECUTION_SUCCEEDED",
+      "runId": "org-live-member",
+      "payload": {
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "invocation_id": "agy-tool-86825dde-6ba5-409a-b04c-fd08bcffab02-4",
+        "tool_name": "send_message_to",
+        "arguments": {
+          "content": "MCP-MARKER-ORG-5127",
+          "recipient_address": "/recipient"
+        },
+        "result": {
+          "provider_state": "DONE",
+          "output": {
+            "accepted": true,
+            "code": "DELIVERED",
+            "message": "Delivered message to /recipient.",
+            "target_agent_run_id": "org-recipient-run"
+          }
+        },
+        "provider_state": "DONE"
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "SEGMENT_START",
+      "runId": "org-live-member",
+      "payload": {
+        "id": "agy-text-86825dde-6ba5-409a-b04c-fd08bcffab02-5",
+        "segment_type": "text",
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02"
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "SEGMENT_CONTENT",
+      "runId": "org-live-member",
+      "payload": {
+        "id": "agy-text-86825dde-6ba5-409a-b04c-fd08bcffab02-5",
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "delta": "The `send_me"
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "SEGMENT_CONTENT",
+      "runId": "org-live-member",
+      "payload": {
+        "id": "agy-text-86825dde-6ba5-409a-b04c-fd08bcffab02-5",
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "delta": "ssage_to` to"
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "SEGMENT_CONTENT",
+      "runId": "org-live-member",
+      "payload": {
+        "id": "agy-text-86825dde-6ba5-409a-b04c-fd08bcffab02-5",
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "delta": "ol call succeeded and re"
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "SEGMENT_CONTENT",
+      "runId": "org-live-member",
+      "payload": {
+        "id": "agy-text-86825dde-6ba5-409a-b04c-fd08bcffab02-5",
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "delta": "turned"
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "SEGMENT_CONTENT",
+      "runId": "org-live-member",
+      "payload": {
+        "id": "agy-text-86825dde-6ba5-409a-b04c-fd08bcffab02-5",
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "delta": ":\n\n```json\n{\"accepted\":true,\"code\":\""
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "SEGMENT_CONTENT",
+      "runId": "org-live-member",
+      "payload": {
+        "id": "agy-text-86825dde-6ba5-409a-b04c-fd08bcffab02-5",
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "delta": "DELIVERED\",\""
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "SEGMENT_CONTENT",
+      "runId": "org-live-member",
+      "payload": {
+        "id": "agy-text-86825dde-6ba5-409a-b04c-fd08bcffab02-5",
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "delta": "message\":\"Delivered message to /reci"
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "SEGMENT_CONTENT",
+      "runId": "org-live-member",
+      "payload": {
+        "id": "agy-text-86825dde-6ba5-409a-b04c-fd08bcffab02-5",
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "delta": "pient.\",\"target_agent_ru"
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "SEGMENT_CONTENT",
+      "runId": "org-live-member",
+      "payload": {
+        "id": "agy-text-86825dde-6ba5-409a-b04c-fd08bcffab02-5",
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "delta": "n_id\":\"org-recipient-run\"}\n```\n"
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "SEGMENT_END",
+      "runId": "org-live-member",
+      "payload": {
+        "id": "agy-text-86825dde-6ba5-409a-b04c-fd08bcffab02-5",
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02"
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "TOKEN_USAGE_UPDATED",
+      "runId": "org-live-member",
+      "payload": {
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "idempotency_key": "agy_step:aebc7348-f1f5-4d58-81ff-919284590d0e:5",
+        "call_sequence": 5,
+        "runtime_kind": "antigravity_cli",
+        "ingestion_kind": "agy_step",
+        "usage_scope": "per_call",
+        "reports_model_call": true,
+        "model_identifier": "gemini-4-hydrogen-medium",
+        "model_value": "gemini-4-hydrogen-medium",
+        "model_provider": "GEMINI",
+        "provider_name": "Antigravity CLI",
+        "reported_input_tokens": 2292,
+        "reported_output_tokens": 108,
+        "reported_total_tokens": 2400,
+        "input_token_semantic": "base_excludes_cache",
+        "cache_read_input_tokens": 5400,
+        "cache_state": "positive",
+        "reasoning_output_tokens": 54,
+        "latest_prompt_tokens": 7692,
+        "effective_context_window_tokens": null,
+        "context_window_usage_percent": null,
+        "context_compaction_threshold_tokens": null,
+        "output_throughput": {
+          "method": "end_to_end",
+          "output_tokens": 108,
+          "duration_ms": 2075
+        },
+        "raw_usage_json": {
+          "input_tokens": 2292,
+          "output_tokens": 108,
+          "thinking_tokens": 54,
+          "cache_read_tokens": 5400,
+          "total_tokens": 2400
+        }
+      },
+      "statusHint": null
+    },
+    {
+      "eventType": "TURN_COMPLETED",
+      "runId": "org-live-member",
+      "payload": {
+        "turn_id": "86825dde-6ba5-409a-b04c-fd08bcffab02",
+        "provider_status": "SUCCESS"
+      },
+      "statusHint": "IDLE"
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+# IMP-ac002-grep (IR-002): git grep -n "gemini-3.8-flash" -- autobyteus-server-ts/tests, on the tree after CR-001
+# Every hit is scripted, historical data, a converter-only unit test or Gemini API: see the handoff's classification. Live paths: none.
+# ----
+autobyteus-server-ts/tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts:55:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts:642:  const runConfig = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/agent-definitions/internal-agents.e2e.test.ts:57:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/agent-org-runs/org-container-package.e2e.test.ts:245:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null, autoExecuteTools: t
+autobyteus-server-ts/tests/e2e/agent-org-runs/org-container-package.e2e.test.ts:310:      { input: { agentOrgDefinitionId: orgDefinition!.id, rootConfiguration: { workspaceRootPath: workspace, llmModelIdentifier: "gemini
+autobyteus-server-ts/tests/e2e/agent-org-runs/org-container-package.e2e.test.ts:694:    const launch = { runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null, autoExecuteTools: true
+autobyteus-server-ts/tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts:71:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null, autoExecuteTools: t
+autobyteus-server-ts/tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts:54:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/agent-team-runs/team-run-follows-definition.e2e.test.ts:98:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null, autoExecuteTo
+autobyteus-server-ts/tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts:51:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts:193:      agentDefinitionId: "autobyteus-daily-assistant", workspaceRootPath: workspace, llmModelIdentifier: "gemini-3
+autobyteus-server-ts/tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts:46:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts:168:    if (kind === RuntimeKind.ANTIGRAVITY_CLI && ENABLED.agyScripted) return "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/helpers/agy-runtime-error-fixture.ts:70:    const config = { workspaceRootPath: this.workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/helpers/built-studio-roots.ts:26:export const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts:85:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null, autoExecuteTools: true, runtime
+autobyteus-server-ts/tests/e2e/llm-management/gemini-3-8-catalog-http.e2e.test.ts:78:      modelIdentifier: 'gemini-3.8-flash',
+autobyteus-server-ts/tests/e2e/llm-management/gemini-3-8-catalog-http.e2e.test.ts:79:      name: 'gemini-3.8-flash',
+autobyteus-server-ts/tests/e2e/llm-management/gemini-3-8-catalog-http.e2e.test.ts:80:      value: 'gemini-3.8-flash',
+autobyteus-server-ts/tests/e2e/llm-management/gemini-3-8-catalog-http.e2e.test.ts:81:      canonicalName: 'gemini-3.8-flash',
+autobyteus-server-ts/tests/e2e/llm-management/model-metadata-provenance-graphql.e2e.test.ts:158:      const target = models.find((model) => model.modelIdentifier === 'gemini-3.8-flash');
+autobyteus-server-ts/tests/e2e/media/gemini-speech-voice-tool.e2e.test.ts:17:  model: 'gemini-3.8-flash-tts',
+autobyteus-server-ts/tests/e2e/media/gemini-speech-voice-tool.e2e.test.ts:66:  bindings.model = 'gemini-3.8-flash-tts';
+autobyteus-server-ts/tests/e2e/media/gemini-speech-voice-tool.e2e.test.ts:95:  it.each(['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'])(
+autobyteus-server-ts/tests/e2e/media/gemini-speech-voice-tool.e2e.test.ts:122:    expect(requests[0].url).toContain('publishers/google/models/gemini-3.8-flash-tts:generateContent');
+autobyteus-server-ts/tests/e2e/media/gemini-speech-voice-tool.e2e.test.ts:196:    expect(requests.every(({ url, body }) => url.includes('publishers/google/models/gemini-3.8-flash-tts:generateContent')
+autobyteus-server-ts/tests/e2e/model-routing/model-routing-delegation.e2e.test.ts:66:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/personal-settings/personal-tools-in-runs.e2e.test.ts:39:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/private-network/private-network-two-server.e2e.test.ts:56:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts:88:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/projects/collaboration-contract-stories.e2e.test.ts:44:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/projects/collaboration-model-contract.e2e.test.ts:93:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null, autoExecuteTools: t
+autobyteus-server-ts/tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts:111:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/projects/delegated-copy-model-change.e2e.test.ts:72:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts:327:      { input: { agentDefinitionId: managerDefinition, workspaceRootPath: G, llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: nu
+autobyteus-server-ts/tests/e2e/projects/delegated-launch-config-defaults.e2e.test.ts:69:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts:64:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/projects/get-project-task-worker-scope.e2e.test.ts:53:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/projects/project-change-feed.e2e.test.ts:106:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/projects/project-task-comments-live.e2e.test.ts:72:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/projects/project-task-context-files-delegation.e2e.test.ts:67:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/projects/project-task-parts-live.e2e.test.ts:81:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/projects/task-agent-several-tasks.e2e.test.ts:95:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null, autoExecuteTools: true,
+autobyteus-server-ts/tests/e2e/projects/task-closure-root-visibility.e2e.test.ts:78:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/projects/task-copy-idle-lifetime.e2e.test.ts:176:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts:128:  const config = (overrides: Record<string, unknown> = {}) => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-l
+autobyteus-server-ts/tests/e2e/projects/task-reactivation-root-visibility.e2e.test.ts:130:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/projects/teammate-delivery-task-closure-race.e2e.test.ts:56:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts:184:    const config = { workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null, autoExecuteT
+autobyteus-server-ts/tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts:38:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/remote-collaboration/peer-background-task-status.e2e.test.ts:33:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts:56:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:160:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts:623:      { input: { agentDefinitionId: definitionId, workspaceRootPath: node.workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts:123:        { input: { agentDefinitionId: definitionId, workspaceRootPath: "/app/autobyteus-server-ts/workspace", llmModelIdentifier: "ge
+autobyteus-server-ts/tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts:205:    await live.restartCase("RUN-X-AGY-TERM", "antigravity_cli", "gemini-3.8-flash-low", "SIGTERM", false);
+autobyteus-server-ts/tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts:208:    await live.restartCase("RUN-X-AGY-KILL", "antigravity_cli", "gemini-3.8-flash-low", "SIGKILL", false);
+autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts:43:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/agy-background-task-transport.e2e.test.ts:81:        llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null,
+autobyteus-server-ts/tests/e2e/runtime/agy-compaction-gate-off-transport.e2e.test.ts:85:        llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null,
+autobyteus-server-ts/tests/e2e/runtime/agy-compaction-rotation-transport.e2e.test.ts:83:        llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null,
+autobyteus-server-ts/tests/e2e/runtime/agy-context-files-transport.e2e.test.ts:176:      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/runtime/agy-context-files-transport.e2e.test.ts:300:        teamConfigs: [{ teamAddress: "/", llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: {},
+autobyteus-server-ts/tests/e2e/runtime/agy-context-files-transport.e2e.test.ts:303:          llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: {}, autoExecuteTools: true,
+autobyteus-server-ts/tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts:94:        llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null,
+autobyteus-server-ts/tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts:200:          teamConfigs: [{ teamAddress: "/", llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: {},
+autobyteus-server-ts/tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts:203:            llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: {}, autoExecuteTools: true,
+autobyteus-server-ts/tests/e2e/runtime/agy-linked-skills-transport.e2e.test.ts:36:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/agy-mcp-tool-call-transport.e2e.test.ts:87:        llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null,
+autobyteus-server-ts/tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts:46:const MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/agy-native-image-step-output.e2e.test.ts:96:        llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null,
+autobyteus-server-ts/tests/e2e/runtime/agy-native-tool-arguments-transport.e2e.test.ts:115:      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/runtime/agy-native-tool-result-content-scripted-agy.e2e.test.ts:91:      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low"
+autobyteus-server-ts/tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts:131:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/runtime/agy-skill-update-notice-roots.e2e.test.ts:107:  const config = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/runtime/agy-skill-update-notice-transport.e2e.test.ts:83:      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:37:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/agy-token-usage-transport.e2e.test.ts:106:        llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null,
+autobyteus-server-ts/tests/e2e/runtime/agy-token-usage-transport.e2e.test.ts:164:      latestModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts:40: * COMPACTION_CACHE_E2E_GEMINI_MODEL (default gemini-3.8-flash), COMPACTION_CACHE_E2E_STEP_TIMEOUT_MS (default 600000).
+autobyteus-server-ts/tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts:72:const GEMINI_MODEL = process.env.COMPACTION_CACHE_E2E_GEMINI_MODEL?.trim() || "gemini-3.8-flash";
+autobyteus-server-ts/tests/e2e/runtime/autobyteus-native-output-limit-live.e2e.test.ts:69:  { id: "OLM-E2E-007", providerId: "GEMINI", keyAlias: "VERTEX_AI_API_KEY", model: process.env.OUTPUT_LIMIT_E2E_GEMINI_MODEL?.trim
+autobyteus-server-ts/tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts:89:  { providerId: "GEMINI", keyAlias: "VERTEX_AI_API_KEY", model: process.env.OUTPUT_LIMIT_E2E_GEMINI_MODEL?.trim() || "gem
+autobyteus-server-ts/tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts:193:    states.set("agy-models", "claude-sonnet-5-5-medium\\tClaude Sonnet 5.5 (Medium)\\ngemini-3.8-flash-high\\tGemini 3.8 Flash (High
+autobyteus-server-ts/tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts:270:      { id: "gemini-3.8-flash-high", name: "Gemini 3.8 Flash (High)" },
+autobyteus-server-ts/tests/e2e/runtime/background-task-status-count.e2e.test.ts:275:    const runId = await createRun(await harness.createDefinition("bts-agy", "Follow the request.", []), "antigravity_cli", "gemini-3.8-f
+autobyteus-server-ts/tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:32:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts:100:    if (runtime.key === "agy") return "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/mcp-run-session-cleanup.e2e.test.ts:84:  const runConfig = () => ({ workspaceRootPath: path.join(dataDir, "workspace"), llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts:97:    if (runtime === "agy") return "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts:57:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts:53:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:55:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/runtime-switch-members-live.e2e.test.ts:36:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts:62:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/search-memory-default-tool-live.e2e.test.ts:73:const MODEL_PREFERENCE: Record<Runtime, string> = { agy: "gemini-3.8-flash-low", autobyteus: "deepseek-v4-flash",
+autobyteus-server-ts/tests/e2e/runtime/stopped-run-edit-root-built-server.e2e.test.ts:41:const AGY_MODEL = "gemini-3.8-flash-low";
+autobyteus-server-ts/tests/e2e/runtime/token-meter-tps-transport.e2e.test.ts:52:        llmModelIdentifier: 'gemini-3.8-flash-low', autoExecuteTools: true, runtimeKind: 'antigravity_cli' } })).createAgentRun;
+autobyteus-server-ts/tests/e2e/runtime/token-meter-tps-transport.e2e.test.ts:88:      latestRuntimeKind: 'antigravity_cli', latestModelIdentifier: 'gemini-3.8-flash-low' });
+autobyteus-server-ts/tests/e2e/runtime/work-journal-agy-read-file-spill-scripted-agy.e2e.test.ts:104:      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-l
+autobyteus-server-ts/tests/e2e/runtime/work-journal-agy-schema-reads-scripted-agy.e2e.test.ts:107:      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low"
+autobyteus-server-ts/tests/e2e/runtime/work-journal-neutral-vocabulary-scripted-agy.e2e.test.ts:96:      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low
+autobyteus-server-ts/tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts:92:      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/e2e/sandboxes/sandbox-live.e2e.test.ts:246:  return await createRun(hostUrl, id, "antigravity_cli", "gemini-3.8-flash-low", home);
+autobyteus-server-ts/tests/e2e/server-settings/server-settings-graphql.e2e.test.ts:635:      [DEFAULT_SPEECH_GENERATION_MODEL_SETTING_KEY]: "gemini-3.8-flash-tts",
+autobyteus-server-ts/tests/e2e/token-usage/agy-token-usage-upgrade-continuation.e2e.test.ts:63:      agentDefinitionId: "agy-upgrade-agent", llmModelIdentifier: "gemini-3.8-flash-low", autoExecuteTools: true,
+autobyteus-server-ts/tests/e2e/token-usage/agy-token-usage-upgrade-continuation.e2e.test.ts:67:    const converter = new AgyStreamEventConverter(runId, conversationId, "gemini-3.8-flash-low");
+autobyteus-server-ts/tests/e2e/token-usage/agy-token-usage-upgrade-continuation.e2e.test.ts:76:        model_identifier: "gemini-3.8-flash-low", model_value: "gemini-3.8-flash-low", model_provider: "GEMINI",
+autobyteus-server-ts/tests/e2e/token-usage/gemini-native-pricing-graphql.e2e.test.ts:79:    for (const modelId of ["gemini-3.1-pro-preview", "gemini-3.8-flash"]) {
+autobyteus-server-ts/tests/e2e/token-usage/gemini-native-pricing-graphql.e2e.test.ts:128:      caseId: "AE-006", modelId: "gemini-3.8-flash", label: "3.8 Flash introductory prices (2026)",
+autobyteus-server-ts/tests/e2e/token-usage/gemini-native-pricing-graphql.e2e.test.ts:134:      caseId: "AE-006", modelId: "gemini-3.8-flash", label: "3.8 Flash standard prices (from 2027)",
+autobyteus-server-ts/tests/fixtures/agent-runtimes-fake-cli.mjs:30://   agy-models                   the `agy models` lines when signed in (default `gemini-3.8-flash-low\tGemini test`)
+autobyteus-server-ts/tests/fixtures/agent-runtimes-fake-cli.mjs:243:      if (state("agy-account", "signedOut") === "signedIn") return out(`${state("agy-models", "gemini-3.8-flash-low\tGemini test").replace(/\\t/g, "\t")
+autobyteus-server-ts/tests/fixtures/agy-compaction/README.md:4:recorded with `gemini-3.8-flash-low` by sending ~90K-token data dumps until AGY compacted automatically.
+autobyteus-server-ts/tests/fixtures/agy-compaction/agy-stream-auto-compaction-twice.stdout.jsonl:1:{"event":"init","conversation_id":"5bd8c148-aa5c-4f18-a0e8-1c2f52782771","init":{"model":"gemini-3.8-flash-low","cwd":"/p
+autobyteus-server-ts/tests/fixtures/agy-compaction/agy-stream-auto-compaction.stdout.jsonl:1:{"event":"init","conversation_id":"06e020e6-f6f8-4bf0-95ca-90f5aacc9eca","init":{"model":"gemini-3.8-flash-low","cwd":"/private
+autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs:25:  process.stdout.write(["gemini-3.8-flash-low\tGemini test\n", ...extra].join(""));
+autobyteus-server-ts/tests/fixtures/agy-tps-cli.mjs:12:else if (process.argv[2] === 'models') console.log('gemini-3.8-flash-low\tScripted TPS model');
+autobyteus-server-ts/tests/fixtures/application-configuration/build-package.mjs:121:    llmModelIdentifier: options.model ?? "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-call-throughput.test.ts:19:  const converter = new AgyStreamEventConverter("run", "conversation", "gemini-3.8-flash-low", undefined, undefined, und
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-call-throughput.test.ts:71:    const converter = new AgyStreamEventConverter("run", init.conversation_id, "gemini-3.8-flash-low");
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-compaction-checkpoint.test.ts:31:  const converter = new AgyStreamEventConverter("run-agy", conversationOf(messages), "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-compaction-checkpoint.test.ts:156:    const converter = new AgyStreamEventConverter("run-agy", "conversation", "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-compaction-checkpoint.test.ts:164:    const converter = new AgyStreamEventConverter("run-agy", "conversation", "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stream-event-converter.test.ts:21:  const converter = new AgyStreamEventConverter("run-a", init.conversation_id, "gemini-3.8-flash-low");
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stream-event-converter.test.ts:39:      const converter = new AgyStreamEventConverter("run", "conversation", "gemini-3.8-flash-low");
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stream-event-converter.test.ts:181:    const converter = new AgyStreamEventConverter("run", "conversation", "gemini-3.8-flash-high");
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stream-event-converter.test.ts:196:    const converter = new AgyStreamEventConverter("run", "conversation", "gemini-3.8-flash-high");
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stream-event-converter.test.ts:433:    const converter = new AgyStreamEventConverter("run-a", init.conversation_id, "gemini-3.8-flash-low");
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stream-process.test.ts:51:  model: "gemini-3.8-flash-low", conversationId };
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-turn-lifecycle.test.ts:60:    runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "gemini-3.8-flash-low",
+autobyteus-server-ts/tests/unit/agent-tools/media/media-tool-parameter-schemas.test.ts:23:    speechModel = "gemini-3.8-flash-tts";
+autobyteus-server-ts/tests/unit/agent-tools/media/media-tool-parameter-schemas.test.ts:110:  it.each(["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"])(
+autobyteus-server-ts/tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts:44:    model("gemini-3.8-flash-high", "Gemini 3.8 Flash (High)"),
+autobyteus-server-ts/tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts:210:      { id: "gemini-3.8-flash-high", name: "Gemini 3.8 Flash (High)" },
+autobyteus-server-ts/tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts:238:    expect(blocked["gemini-3.8-flash-high"]).toBe(true);
+autobyteus-server-ts/tests/unit/available-agent-runtimes/usage-limit-model-matching.test.ts:9:  { id: "gemini-3.8-flash-high", name: "Gemini 3.8 Flash (High)" },
+autobyteus-server-ts/tests/unit/available-agent-runtimes/usage-limit-model-matching.test.ts:33:    expect([...coverage.get(gemini)!]).toEqual(["gemini-3.8-flash-high"]);
+autobyteus-server-ts/tests/unit/config/app-config.test.ts:602:      expect(config.get(key)).toBe("gemini-3.8-flash-tts");
+autobyteus-server-ts/tests/unit/config/app-config.test.ts:603:      expect(process.env[key]).toBe("gemini-3.8-flash-tts");
+autobyteus-server-ts/tests/unit/config/app-config.test.ts:605:        `AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nUNRELATED_SETTING=keep-me\n${key}=gemini-3.8-flash-tts\n`,
+autobyteus-server-ts/tests/unit/config/app-config.test.ts:613:  it.each([undefined, "", "gemini-3.8-flash-lite-tts", "gpt-4o-mini-tts", "unknown-model"])(
+autobyteus-server-ts/tests/unit/config/app-config.test.ts:632:      expect(config.getConfigData()[key]).toBe("gemini-3.8-flash-tts");
+autobyteus-server-ts/tests/unit/config/app-config.test.ts:633:      expect(await fsPromises.readFile(file, "utf-8")).toContain(`${key}=gemini-3.8-flash-tts`);
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:20:    expect(() => pickOfferedAgyModel(OFFERED, "gemini-3.8-flash-high")).toThrow(
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:21:      "The live AGY model 'gemini-3.8-flash-high' is not offered by the installed agy (offered: gemini-4-neon-medium, "
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:41:      { layer: "agent_default", runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini-3.8-flash-high", reason: "model_unavailable",
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:42:        detail: "'gemini-3.8-flash-high' is no longer offered by Antigravity CLI." }] } };
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:43:    expect(() => expectAgyLaunch(launch, "the copy of delegated-worker", "gemini-3.8-flash-high")).toThrow(
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:44:      "the copy of delegated-worker runs on claude_agent_sdk haiku, not antigravity_cli gemini-3.8-flash-high: agent_default "
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:45:      + "antigravity_cli gemini-3.8-flash-high was not used (model_unavailable: 'gemini-3.8-flash-high' is no longer offered by "
+autobyteus-server-ts/tests/unit/services/server-settings-service.test.ts:216:      DEFAULT_SPEECH_GENERATION_MODEL: "gemini-3.8-flash-tts",
+autobyteus-server-ts/tests/unit/services/server-settings-service.test.ts:235:      value: "gemini-3.8-flash-tts",
+autobyteus-server-ts/tests/unit/token-usage/pricing/token-price-config-provider.test.ts:219:      model_identifier: 'gemini-3.8-flash',
+autobyteus-server-ts/tests/unit/token-usage/pricing/token-price-config-provider.test.ts:220:      model_value: 'gemini-3.8-flash',
+autobyteus-server-ts/tests/unit/token-usage/pricing/token-price-config-provider.test.ts:238:      'gemini-3-8-flash-introductory-2026-09-02',
+autobyteus-server-ts/tests/unit/token-usage/pricing/token-price-config-provider.test.ts:243:      'gemini-3-8-flash-standard-2027-01-01',
+autobyteus-server-ts/tests/unit/token-usage/pricing/token-price-config-provider.test.ts:252:        model_identifier: 'gemini-3.8-flash',
+autobyteus-server-ts/tests/unit/token-usage/pricing/token-price-config-provider.test.ts:253:        model_value: 'gemini-3.8-flash',
+autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-run-fold.test.ts:89:  const converter = new AgyStreamEventConverter("run-agy", "agy-conversation", "gemini-3.8-flash-high");
+autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-run-fold.test.ts:116:      model_identifier: "gemini-3.8-flash-high", model_value: "gemini-3.8-flash-high", model_provider: "GEMINI",

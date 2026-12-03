@@ -1,6 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { antigravityCommand } from "../../../../runtime-management/antigravity-cli-capability.js";
 import { parseAgyStreamMessage, type AgyStreamMessage } from "./agy-stream-message.js";
+import { AgyStartupRefusedError } from "./agy-startup-refused-error.js";
 import {
   processGroupsInactive, processTableTimedOut, readProcessTable, selectDescendantProcessGroups, signalProcessGroups,
 } from "../../../../utils/process-tree.js";
@@ -185,7 +186,10 @@ export class AgyStreamProcess {
           this.initSeen = true;
           this.startupResolve?.(message);
           this.startupResolve = null; this.startupReject = null;
-        } else if (!this.initSeen) throw new Error("AGY_STREAM_BEFORE_INIT");
+        } else if (!this.initSeen) {
+          // A `result` first is the CLI refusing to start (agy 1.5.22: an unknown `--conversation`), with its own reason.
+          throw message.event === "result" ? AgyStartupRefusedError.fromResult(message.result) : new Error("AGY_STREAM_BEFORE_INIT");
+        }
         for (const listener of this.listeners) listener(message);
       } catch (error) { this.fail(error instanceof Error ? error : new Error(String(error))); return; }
     }

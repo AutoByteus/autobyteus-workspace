@@ -1,0 +1,58 @@
+{
+  "tag": "STI3_2a6e261e",
+  "claimDelayMs": 2500,
+  "sent": [
+    {
+      "n": 1,
+      "at": 6826,
+      "selfTurnsStartedWhileWaiting": 0
+    },
+    {
+      "n": 2,
+      "at": 11561,
+      "selfTurnsStartedWhileWaiting": 0
+    },
+    {
+      "n": 3,
+      "at": 15026,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 4,
+      "at": 16712,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 5,
+      "at": 20065,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 6,
+      "at": 24051,
+      "selfTurnsStartedWhileWaiting": 1
+    }
+  ],
+  "turns": [
+    "start:-@3522",
+    "end:-@6784",
+    "start:-@9330",
+    "end:-@10619",
+    "start:-@10622",
+    "end:-@11510",
+    "start:-@14073",
+    "end:-@15024",
+    "start:-@15027",
+    "end:-@16708",
+    "start:-@18222",
+    "end:-@19030",
+    "start:-@19215",
+    "end:-@20056",
+    "start:-@22265",
+    "end:-@24028",
+    "start:-@26247",
+    "end:-@28038"
+  ],
+  "errors": [],
+  "failed": []
+}

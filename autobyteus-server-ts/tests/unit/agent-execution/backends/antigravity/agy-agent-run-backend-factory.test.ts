@@ -9,6 +9,7 @@ import { AgyAgentRunBackendFactory } from "../../../../../src/agent-execution/ba
 import { AgyDiscoveryError, listAntigravityModels, readAntigravityCliVersion } from "../../../../../src/runtime-management/antigravity-cli-capability.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../../../src/agent-execution/domain/agent-run-event.js";
 import type { AgyStreamMessage } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-stream-message.js";
+import { AgyStartupRefusedError } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-startup-refused-error.js";
 import { Skill } from "../../../../../src/skills/domain/models.js";
 import { AgentCreationError, SavedRuntimeSessionMissingError } from "../../../../../src/agent-execution/errors.js";
 import { createAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
@@ -310,6 +311,41 @@ describe("AGY backend capability admission and preserved bindings", () => {
     const error = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "restore", context: initial.getContext() })).catch((cause: unknown) => cause);
     expect(error).not.toBeInstanceOf(SavedRuntimeSessionMissingError);
     expect(String(error)).toContain("AGY_CONVERSATION_ID_CONFLICT");
+  });
+
+  // autobyteus-718 (REQ-001, REQ-004; AC-001, AC-003): agy 1.5.22 refuses an unknown conversation before `init`.
+  it("is a lost runtime session when AGY refuses before init because this exact conversation is not found", async () => {
+    const initial = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config: config, runId: "run" }));
+    await initial.terminate();
+    const lost = initial.getPlatformAgentRunId()!;
+    const refusal = new AgyStartupRefusedError("ERROR", `conversation "${lost}" not found`);
+    start.mockRejectedValueOnce(refusal);
+    const control = factory.beginPreparation({ kind: "restore", context: initial.getContext() });
+    const error = await control.prepare().catch((cause: unknown) => cause);
+    expect(error).toBeInstanceOf(SavedRuntimeSessionMissingError);
+    expect(error).toMatchObject({ runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, platformAgentRunId: lost, cause: refusal });
+    stop.mockClear();
+    await control.release();
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it.each([
+    ["not found for another conversation", () => new AgyStartupRefusedError("ERROR", 'conversation "someone-else" not found'), "AGY_STARTUP_REFUSED: conversation \"someone-else\" not found"],
+    ["another refusal", () => new AgyStartupRefusedError("ERROR", "model not available"), "AGY_STARTUP_REFUSED: model not available"],
+    ["another event before init", () => new Error("AGY_STREAM_BEFORE_INIT"), "AGY_STREAM_BEFORE_INIT"],
+  ])("keeps a restore that fails with %s a failure with its own reason", async (_label, failure, text) => {
+    const initial = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config: config, runId: "run" }));
+    await initial.terminate();
+    start.mockRejectedValueOnce(failure());
+    const error = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "restore", context: initial.getContext() })).catch((cause: unknown) => cause);
+    expect(error).not.toBeInstanceOf(SavedRuntimeSessionMissingError);
+    expect(String(error)).toContain(text);
+  });
+
+  it("keeps a refusal of a new run (no restored conversation) the CLI's own", async () => {
+    start.mockRejectedValueOnce(new AgyStartupRefusedError("ERROR", 'conversation "x" not found'));
+    const error = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config: config, runId: "run" })).catch((cause: unknown) => cause);
+    expect(error).toBeInstanceOf(AgyStartupRefusedError);
   });
 
   it("still checks model availability on restore", async () => {

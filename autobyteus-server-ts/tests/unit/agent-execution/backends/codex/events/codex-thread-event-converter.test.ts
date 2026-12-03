@@ -2611,4 +2611,12 @@ describe("CodexThreadEventConverter through CodexThread", () => {
       },
     });
   });
+
+  // autobyteus-695: Codex starts turns only for input.
+  it("marks TURN_STARTED as an input turn", () => {
+    const converter = createCodexThreadEventHarness("run-1");
+    const started = converter.emitThroughThread({ method: CodexThreadEventName.TURN_STARTED, params: { threadId: "thread-1", turn: { id: "turn-1" } } })
+      .find((event) => event.eventType === AgentRunEventType.TURN_STARTED);
+    expect(started?.payload).toEqual({ turnId: "turn-1", origin: "input" });
+  });
 });

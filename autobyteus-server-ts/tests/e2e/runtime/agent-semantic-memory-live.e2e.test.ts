@@ -16,6 +16,7 @@ import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadat
 import { chooseLiveModel } from "../helpers/live-model-choice.js";
 import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
+import { pickOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 /**
  * Semantic memory with real runtimes (agent-semantic-memory, Task autobyteus-12; autobyteus-554: every agent, and the
@@ -57,7 +58,8 @@ import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
  * Command:
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" <gate> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts --no-watch
- * Optional: <RUNTIME>_E2E_MODEL overrides (CODEX_E2E_MODEL, CLAUDE_E2E_MODEL, GROK_E2E_MODEL, AGY_E2E_MODEL,
+ * Optional: <RUNTIME>_E2E_MODEL overrides (CODEX_E2E_MODEL, CLAUDE_E2E_MODEL, GROK_E2E_MODEL, AGY_E2E_MODEL (the shared live
+ * AGY model, default gemini-4-hydrogen-medium; a model the installed agy does not offer fails the case),
  * AUTOBYTEUS_E2E_MODEL); SEMANTIC_MEMORY_LIVE_E2E_EVIDENCE_DIR keeps the wire excerpts, replies and files per case.
  */
 type RuntimeName = "codex" | "claude" | "grok" | "agy" | "autobyteus";
@@ -74,7 +76,8 @@ const RUNTIMES: Record<RuntimeName, { kind: string; enabled: boolean; pins: stri
   grok: { kind: "grok_build", enabled: process.env.RUN_GROK_E2E === "1" && commandReady(process.env.GROK_BUILD_COMMAND?.trim() || "grok"),
     pins: ["grok-4.7"], override: process.env.GROK_E2E_MODEL?.trim() || undefined, llmConfig: { reasoning_effort: "low" }, autoExecute: true, toolNames: [] },
   agy: { kind: "antigravity_cli", enabled: process.env.RUN_AGY_E2E === "1" && !process.env.ANTIGRAVITY_CLI_COMMAND && commandReady("agy"),
-    pins: ["gemini-3.8-flash-low", "flash-low"], override: process.env.AGY_E2E_MODEL?.trim() || undefined, llmConfig: null, autoExecute: true, toolNames: [] },
+    // The shared live AGY model (`../helpers/agy-live-model.ts`, AGY_E2E_MODEL): picked in beforeAll, never another offered one.
+    pins: [], llmConfig: null, autoExecute: true, toolNames: [] },
   autobyteus: { kind: "autobyteus", enabled: process.env.RUN_AUTOBYTEUS_SEMANTIC_MEMORY_E2E === "1", pins: [],
     override: process.env.AUTOBYTEUS_E2E_MODEL?.trim() || undefined, llmConfig: { temperature: 0 }, autoExecute: true,
     toolNames: ["read_file", "write_file", "run_bash"] },
@@ -355,7 +358,7 @@ describeLive("agent semantic memory with real runtimes", () => {
       const available = (catalog.providerModelCatalogSnapshots as Rec[]).flatMap((snapshot) => (snapshot.llmModels as Rec[]).map((m) => String(m.modelIdentifier)));
       const pins = name === "autobyteus" ? available.filter((id) => /haiku/i.test(id)).slice(0, 1) : runtime.pins;
       const pin = pins.find((candidate) => available.includes(candidate)) ?? pins[0] ?? "";
-      const choice = chooseLiveModel(name === "agy" ? "grok" : name, pin, available, runtime.override);
+      const choice = name === "agy" ? { model: pickOfferedAgyModel(available) } : chooseLiveModel(name, pin, available, runtime.override);
       models.set(name, choice.model);
       console.info("SEMANTIC_MEMORY_LIVE_MODEL", JSON.stringify({ runtime: name, model: choice.model, ...(choice.fallbackFrom ? { pinned: choice.fallbackFrom } : {}) }));
       agent = await createAgent(name, "keeper");

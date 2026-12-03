@@ -15,6 +15,7 @@ import { isE2eTeamCommunicationMessage } from "../helpers/team-communication-mes
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+import { expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 const agyBinaryReady =
   spawnSync("agy", ["--version"], {
@@ -105,6 +106,7 @@ describeAgyRuntime(
       const started = await startStudioE2eRuntimeServer();
       runtimeServerApp = started.fastify;
       runtimeServerUrl = started.mainUrl;
+      await requireOfferedAgyModel(execGraphql);
     });
 
     afterAll(async () => {
@@ -203,25 +205,13 @@ describeAgyRuntime(
       createdWorkspaceRoots.clear();
     });
 
-    const fetchPreferredAgyToolModelIdentifier = async (): Promise<string> => {
-      const result = await execGraphql<{
-        providerModelCatalogSnapshots: Array<{ llmModels: Array<{ modelIdentifier: string }> }>;
-      }>(`query Models($runtimeKind: String) {
-        providerModelCatalogSnapshots(runtimeKind: $runtimeKind) {
-          llmModels { modelIdentifier }
-        }
-      }`, { runtimeKind: "antigravity_cli" });
-      const models = result.providerModelCatalogSnapshots.flatMap(provider => provider.llmModels.map(model => model.modelIdentifier));
-      const override = process.env["AGY_E2E_TOOL_MODEL"]?.trim();
-      if (override && models.includes(override)) return override;
-      if (models.includes("gemini-3.8-flash-low")) return "gemini-3.8-flash-low";
-      if (models.length === 0) throw new Error("No available AGY model in GraphQL catalog");
-      return models[0]!;
-    };
+    // The shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium), offered by
+    // the installed agy (checked before any run).
+    const liveAgyModel = (): Promise<string> => requireOfferedAgyModel(execGraphql);
 
     it("routes a real scoped AGY send_message_to to another Team member over GraphQL/WebSocket", async () => {
       const unique = randomUUID();
-      const modelIdentifier = await fetchPreferredAgyToolModelIdentifier();
+      const modelIdentifier = await liveAgyModel();
       const workspaceRootPath = await mkdtemp(
         path.join(os.tmpdir(), "agy-team-roundtrip-e2e-"),
       );
@@ -380,6 +370,7 @@ Rules:
       const members = flattenE2eConfiguredAgentExecutions(
         resumeResult.getTeamRunResumeConfig.executionTree,
       );
+      for (const member of members) expectAgyLaunch(member, `the Team member ${member.memberAddress}`);
       const memberRunIdByName = new Map(
         members.map((member) => [member.memberName, member.agentRunId]),
       );
@@ -681,7 +672,7 @@ Rules:
 
     it("launches direct and nested AGY Org members through GraphQL and streams exactly attributed turns", async () => {
       const unique = randomUUID();
-      const modelIdentifier = await fetchPreferredAgyToolModelIdentifier();
+      const modelIdentifier = await liveAgyModel();
       const workspaceRootPath = await mkdtemp(path.join(os.tmpdir(), "agy-org-runtime-e2e-"));
       createdWorkspaceRoots.add(workspaceRootPath);
       const instructions = `On a direct user request for a marker, reply with that exact marker and do not use tools.

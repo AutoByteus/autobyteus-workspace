@@ -11,16 +11,18 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 // Real AGY daemons shown as Background Tasks through the real server (AC-013; opt-in; about 5 minutes;
 // uses the local `agy` login). AGY reports a daemon's exit only in its conversation message files,
 // which the server polls, so these cases guard that undocumented format on AGY upgrades.
+// Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
+// fails before any run when the installed agy does not offer it, and each run must launch on it.
 // Run: RUN_AGY_BACKGROUND_E2E=1 [AGY_BACKGROUND_EVIDENCE_DIR=<dir>] vitest run tests/e2e/runtime/agy-background-task-updates-live.e2e.test.ts
 const live = process.env["RUN_AGY_BACKGROUND_E2E"] === "1" &&
   spawnSync("agy", ["--version"], { stdio: "ignore" })["status"] === 0;
 const suite = live ? describe : describe.skip;
 const evidenceDir = path.resolve(process.env["AGY_BACKGROUND_EVIDENCE_DIR"] ?? path.join(os.tmpdir(), "agy-background-e2e-evidence"));
-const MODEL = "gemini-3.8-flash-high";
 const BACKGROUND_RESULT = { provider_state: "RUNNING",
   output: "Started as a background task; still running when the turn ended." };
 type Wire = { at: number; type: string; payload: Record<string, unknown> };
@@ -83,6 +85,7 @@ suite("real AGY daemons are shown as background tasks (AC-013)", () => {
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;
+    await requireOfferedAgyModel(graphql);
     definitionId = (await graphql<{ createAgentDefinition: { id: string } }>(
       "mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
       { input: { name: "agy-background-updates-live-" + randomUUID(), role: "assistant", category: "runtime-e2e",
@@ -105,10 +108,11 @@ suite("real AGY daemons are shown as background tasks (AC-013)", () => {
     const workspace = await fs.mkdtemp(path.join(appDataDir, "workspace-"));
     const started = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string | null } }>(
       "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
-      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: MODEL,
+      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: AGY_LIVE_MODEL,
         llmConfig: {}, autoExecuteTools: true, runtimeKind: "antigravity_cli" } });
     expect(started.createAgentRun.success, started.createAgentRun.message).toBe(true);
     const runId = started.createAgentRun.runId!;
+    expectAgyLaunch(await agentRunLaunch(graphql, runId), `the run ${runId}`);
     runIds.push(runId);
     const socket = new WebSocket("ws://" + url.hostname + ":" + url.port + "/ws/agent/" + runId);
     sockets.push(socket);
@@ -164,7 +168,7 @@ suite("real AGY daemons are shown as background tasks (AC-013)", () => {
 
   it("(a) a daemon that exits 0 after its turn ends shows running, then completed about 20 s later without new input", async () => {
     const run = await openRun();
-    const evidence: Record<string, unknown> = { case: "L-AGY-01", runId: run.runId, model: MODEL };
+    const evidence: Record<string, unknown> = { case: "L-AGY-01", runId: run.runId, model: AGY_LIVE_MODEL };
     try {
       const { end, running } = await startDaemon(run, "sleep 20; echo DAEMON_EXITED_MARKER > daemon-exit.txt", evidence);
       const inputsBefore = run.messages.length;
@@ -187,7 +191,7 @@ suite("real AGY daemons are shown as background tasks (AC-013)", () => {
 
   it("(b) a daemon that exits 3 shows failed with the exit code in its summary", async () => {
     const run = await openRun();
-    const evidence: Record<string, unknown> = { case: "L-AGY-02", runId: run.runId, model: MODEL };
+    const evidence: Record<string, unknown> = { case: "L-AGY-02", runId: run.runId, model: AGY_LIVE_MODEL };
     try {
       const { running } = await startDaemon(run, "sleep 10; echo FAILING >&2; exit 3", evidence);
       const failed = await run.until(run.taskWith("failed", running.task_id), 90_000);
@@ -205,7 +209,7 @@ suite("real AGY daemons are shown as background tasks (AC-013)", () => {
   it("(c) a never-exiting daemon shows running and becomes stopped when the run is terminated", async () => {
     const port = await freePort(); ports.push(port);
     const run = await openRun();
-    const evidence: Record<string, unknown> = { case: "L-AGY-03", runId: run.runId, port, model: MODEL };
+    const evidence: Record<string, unknown> = { case: "L-AGY-03", runId: run.runId, port, model: AGY_LIVE_MODEL };
     try {
       const { running } = await startDaemon(run, `python3 -m http.server ${port} --bind 127.0.0.1`, evidence);
       expect(await waitListening(port, true, 10_000), "daemon is listening").toBe(true);
@@ -230,7 +234,7 @@ suite("real AGY daemons are shown as background tasks (AC-013)", () => {
 
   it("a non-daemon background command keeps the turn open and produces no background-task entry", async () => {
     const run = await openRun();
-    const evidence: Record<string, unknown> = { case: "L-AGY-04", runId: run.runId, model: MODEL };
+    const evidence: Record<string, unknown> = { case: "L-AGY-04", runId: run.runId, model: AGY_LIVE_MODEL };
     try {
       const from = run.send("Use run_command to run `sleep 40 && echo FINISHED_MARKER` in the background with WaitMsBeforeAsync 1000 "
         + "(it must go to the background; it is NOT a daemon, so leave IsDaemon false). Do NOT wait for it, do NOT check its status. "
@@ -252,7 +256,7 @@ suite("real AGY daemons are shown as background tasks (AC-013)", () => {
 
   it("a daemon whose exit report exceeds the 64 KiB read bound never shows a false status and ends by the fail-safe", async () => {
     const run = await openRun();
-    const evidence: Record<string, unknown> = { case: "L-AGY-05", runId: run.runId, model: MODEL };
+    const evidence: Record<string, unknown> = { case: "L-AGY-05", runId: run.runId, model: AGY_LIVE_MODEL };
     try {
       const { running } = await startDaemon(run, "sleep 5; python3 -c \"print('x' * 200000)\"; exit 0", evidence);
       await wait(40_000);

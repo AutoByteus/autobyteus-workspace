@@ -1,0 +1,7 @@
+     × shows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (path-claude, idle) 16246ms
+     × shows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (path-claude, loaded) 16468ms
+     × shows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (sdk-bundled-claude, idle) 18060ms
+     × shows and records the text of the turn Claude starts on its own, with status running and no lifecycle notice (sdk-bundled-claude, loaded) 17970ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 0 to be greater than 0
+      Tests  4 failed (4)

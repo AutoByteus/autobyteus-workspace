@@ -153,11 +153,15 @@ the saved capsule and workspace, verifies the identity snapshot, and requires
 the resumed `init.conversation_id` to equal the saved provider ID **before**
 input is admitted. Missing/changed workspace or mismatched provider ID fails
 closed (`AGY_CONVERSATION_ID_CONFLICT`); there is no latest-conversation guess or
-fake bootstrap message. The one mismatch that is acted on is AGY's own stderr
-warning `conversation "<id>" not found` for the saved ID, followed by a new
-conversation: that is a lost session, renewed in a fresh one with the
-hand-over notice (autobyteus-599; see [Agent Execution](./agent_execution.md)).
-A different conversation without that warning is still the conflict.
+fake bootstrap message. A conversation the CLI no longer has is a lost session,
+renewed in a fresh one with the hand-over notice (autobyteus-599; see
+[Agent Execution](./agent_execution.md)), in either shape the CLI answers it and
+only for the saved ID: agy 1.5.14 warns `conversation "<id>" not found` on stderr
+and opens a new conversation (the one mismatch that is acted on); agy 1.5.22
+refuses before `init` with a `result` ERROR naming the conversation and exits 1
+(autobyteus-718). A different conversation without that warning is still the
+conflict. Any other `result` before `init` fails the start with the CLI's own
+reason (`AGY_STARTUP_REFUSED: <reason>`).
 A recorded skill whose `SKILL.md` is no longer reachable (its source was
 deleted or moved) does not block restore: its dangling link is removed, a
 warning names the skill (`disposition=skipped-missing-source`) and the run
@@ -191,6 +195,9 @@ delegated tasks and inter-agent messages keep their own `Reference files:`
 text. The displayed and stored user message is not changed. The opt-in live
 check is `AGY_LIVE=1 pnpm -C autobyteus-server-ts exec vitest run
 tests/unit/agent-execution/backends/antigravity/agy-image-input-live.test.ts --no-watch`.
+It runs on the shared live AGY model (`tests/e2e/helpers/agy-live-model.ts`: `gemini-4-hydrogen-medium`,
+overridden by `AGY_E2E_MODEL` only) and fails before any run when the installed `agy` does not offer
+that model.
 
 ## Tools, permissions, and events
 
