@@ -82,7 +82,7 @@ const v100 = packFile('1.0.0');
 const entries = execFileSync('tar', ['-tzf', v100], { encoding: 'utf8' }).split('\n').filter(Boolean);
 const outsideApplication = entries.filter((name) => name !== './' && name !== './applications/' && !name.startsWith('./applications/brief-studio'));
 record('REL-01a', fs.statSync(v100).size < 100 * 1024 * 1024 && entries.some((name) => /^\.\/applications\/brief-studio\/application\.json$/.test(name)),
-  `the documented tar command packed ${entries.length} entries, ${fs.statSync(v100).size} bytes; entries outside applications/${manifest.id}/: ${JSON.stringify(outsideApplication)} (the docs say the file holds exactly one folder)`);
+  `the documented tar command packed ${entries.length} entries, ${fs.statSync(v100).size} bytes; entries outside applications/${manifest.id}/: ${JSON.stringify(outsideApplication)} (the docs: exactly one folder under applications/; plain files such as the devkit's README.md may sit at the root)`);
 
 // --- the repository: a copy, with the throwaway public key and one entry -----------------------------------------------
 const repo = path.join(out, 'repo');

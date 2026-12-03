@@ -8,6 +8,7 @@ One canonical file across rounds. The latest coverage investigation (`api-e2e-co
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer, `code-review-report.md` CRR-003 (Pass), round 1 | CRR-003; IR-004; SR-005/SR-006; ARCH-REV-004 | N/A | Fail (one finding, F-1) / 94% |
 | API-REV-002 | Code Reviewer, `code-review-report.md` CRR-006 (Pass, implementation review round 6), round 2 | CRR-004 (failure origin of F-1); CR-004 `3cd635773a`, CR-005 `3c29decadd`; IR-005, IR-006 | Fail / 94% (API-REV-001) | Pass / 95% |
+| API-REV-003 | Code Reviewer, `code-review-report.md` CRR-008 (Pass, implementation review round 7, DR-001 targeted delta), round 3 | DR-001 (delivery's base refresh `e1434a8883`), IR-007 (`65664eb1c3`); CRR-008 | Pass / 95% (API-REV-002) | Pass / 95% |
 
 ## Revision Entries
 
@@ -53,3 +54,23 @@ None.
 - New or remaining failure IDs: none
 - Recommended owner: not applicable (`Pass`); the proportional test-code review by the Code Reviewer comes next
 - Remaining risks, blocked evidence, or untested scope: the real signed listing until OA-002 (delivery runs `probes/api-post-release-check.mjs`); the Secret Gate (no gitleaks here); macOS, Windows, x64 and Docker; the native file dialog; the two host-limited steps of the release job; the 173-commit merge of `origin/personal`.
+
+### API-REV-003 — Round 3: MUT-01, REL-01, DSK-01 and DSK-02 on the merged state
+
+- Triggering role, report path, and round: Code Reviewer; `code-review-report.md` ("Round 7", CRR-008, Pass; Large, High risk; the DR-001 fix, targeted delta); round 3. Ticket head `376a181b35` (its code is `65664eb1c3`; the review commit adds tickets only); base merge `e1434a8883` (`origin/personal` `d05a365fff`).
+- Triggering finding or case IDs: delivery's DR-001 (`delivery-revision-record.md`): the base's autobyteus-623 removed `resolveTestDatabaseLocation`, `databaseUrlOverride` and `removeOwnedTestRuntime`'s second argument, which broke the ticket's E2E harness; fixed by the implementation (IR-007) in `listing-harness.ts`, the browser probe and my two ticket probes. The review asked me to rerun MUT-01, REL-01, DSK-01 and DSK-02 on the merged state, the cases the harness break blocked.
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: DR-001, IR-007, CRR-008.
+- Coverage decisions or durable test paths changed: none by me. The implementation changed `autobyteus-server-ts/tests/e2e/applications/helpers/listing-harness.ts` and `autobyteus-web/tests/e2e/application-listing-probe.mjs` (the base's test-runtime API; no check changed) and my probes `api-release-emulation.mjs`, `api-second-node.mjs`; I changed the REL-01a message text in `api-release-emulation.mjs` to the docs' current words. These are for the proportional test-code review update.
+- Cases added, changed, removed, or rechecked: rerun MUT-01, REL-01, DSK-01, DSK-02 (as asked), FSB-01 (the merge changed build inputs on both sides and its app is the one DSK uses), GATE-01 (with the Secret Gate, now run); reused (named in the report's Notes): API-46-10…19, SRV-01, EXT-01, EXT-02 (IMP-50…54 at `65664eb1c3`), BRW (IMP-53, DEL-19), WEB-01/02, RU-05/06, ARCH-01/01b (DEL-03, DEL-05, DEL-10, DEL-17, DEL-18), KEY-01, BASE-01, DOC-01 (closed by delivery's docs edit).
+- Commands, environment, fixture, or broader-validation delta: ENV-7 to ENV-9 (see the report); `pnpm -C autobyteus-server-ts build` at the merged state; `pnpm -C applications/brief-studio build` with the merged devkit; the generated `build-linux-arm64` job on a fresh clone of `376a181b35` (1.5.15-beta.8); a second built node by `probes/api-second-node.mjs` on the new bootstrap API; the rebuilt app as UID 20391 on its own display.
+
+#### Prior Failure Resolution
+
+None (the prior result, API-REV-002, was `Pass`; no failure was open). The harness break that delivery found (DR-001) was a merge effect, not a failure of this ticket's behavior; MUT-01 r3 shows the durable tests still fail when the product is wrong.
+
+- Canonical artifacts and sections updated: coverage investigation (Round 3: The Merged State); execution coverage report (Round, environments ENV-7…9, the rerun and reused rows' Notes, Acceptance-Criteria Proof, scorecard, broader validation, desktop, durable coverage, cleanup, result); progress log; evidence `API-*-r3-*`, `API-REL-01-r3-release-emulation/`, `API-DSK-r3-desktop/`.
+- Prior result and confidence: `Pass`; 95% (post-repository 94%)
+- Current result and confidence: `Pass`; final confidence 95% (post-repository 94%); every category at 95% or above
+- New or remaining failure IDs: none
+- Recommended owner: not applicable (`Pass`); the Code Reviewer updates the proportional test-code review, then delivery resumes
+- Remaining risks, blocked evidence, or untested scope: the real signed listing until OA-002 (delivery runs `probes/api-post-release-check.mjs`); macOS, Windows, x64 and Docker; the native file dialog; the two host-limited steps of the release job; the base keeps moving (delivery refreshes it again and replans what is new).

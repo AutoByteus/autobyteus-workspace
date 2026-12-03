@@ -254,6 +254,30 @@ Delta since my round 1 (`git diff --name-only e00f3e9d9e HEAD -- . ':!tickets'`)
 - DSK-02 needed a second node run by root (`probes/api-second-node.mjs`): the repository's test roots are the worktree's, which the unprivileged user cannot write. The probe is handed the node's address and owner credential in a mode-600 file the node deletes when it stops.
 - DEC-010 (the same application from the list and from a file is two installs) governs what Remove does in a window that has installed both; my first DSK-02 attempt expected otherwise (my mistake, kept as evidence in `evidence/API-DSK-r2-run1-probe-defects/`).
 
+## Round 3: The Merged State (After Delivery's Base Refresh And The DR-001 Fix)
+
+Trigger: Code Reviewer CRR-008 (`Pass`, DR-001) asks for MUT-01, REL-01, DSK-01 and DSK-02 on the merged state, "as delivery planned". Ticket head `376a181b35` (= code of `65664eb1c3`: `git diff --name-only 65664eb1c3 376a181b35 -- . ':!tickets'` is empty); base merge `e1434a8883` (`origin/personal` `d05a365fff`, 412 incoming non-ticket files); the fix changes only `listing-harness.ts`, the browser probe, two docs, and my two probes (`api-release-emulation.mjs`, `api-second-node.mjs`: the three-line change to the base's `testRuntimeDatabase` API; they had only a syntax check, so REL-01 and DSK-02 are their first real run).
+
+What the incoming change reaches of my cases (read from `git diff --name-only e389447f84 e1434a8883`):
+
+- the whole server (`src/config/app-config.ts`, `server-settings-service.ts`: 38 server source files) and the shared test runtime (`test-support/live-e2e/test-runtime-bootstrap.mjs`: a built test node's database is `<runtimeRoot>/db/test.db`, no `DATABASE_URL`): every built-node case; the built `dist/` I used before the merge is stale, so it is rebuilt;
+- `autobyteus-web/electron/*` (`nodeConnectService.ts`, `nodeRegistryTypes.ts`: `upsertNodeRegistry` now answers `{ snapshot, revocation? }`, `electronApplication.ts`, `main.ts`, the embedded server's environment `serverRuntimeEnv.ts`, `launchEnvironment.mjs`: the isolated launch passes only a baseline of the caller's environment, `e2eDataRootSafety.ts`: protected production paths) and `package.json` (1.5.15-beta.8): the desktop cases and the fresh-start build;
+- the application devkit (engine, `cli`, `start`, `validate`, the starter template) and the SDK packages: the real devkit output that REL-01 packs;
+- `pnpm-lock.yaml`, `scripts/**`, `.github/workflows/**`: build inputs, so FSB-01 runs again on the merged state.
+
+| Case ID | Kind | Why / How |
+| --- | --- | --- |
+| FSB-01 | Rerun (build inputs changed on both sides) | the generated `build-linux-arm64` job in a fresh clone of `376a181b35`; its app is the one DSK-01/02 use |
+| MUT-01 | Rerun (asked) | the three mutations of the built `dist/` (built from the merged source): the patterns must still exist in the merged `dist/` (`assert` in the script), and API-46-10 / API-46-13 through the changed harness must fail for each |
+| REL-01 | Rerun (asked) | the real devkit output of the merged devkit: rebuild the SDK packages and the devkit `dist/`, pack brief-studio, then the published repository's own steps, the stand-in `gh`, the publisher and built nodes of the new bootstrap API |
+| DSK-01 | Rerun (asked) | the rebuilt desktop of the merged state: the file journey, the credential attached to the uploads |
+| DSK-02 | Rerun (asked; first real run of the second-node helper after the API change) | the second node and the window bound to it on the merged state |
+| GATE-01 | Rerun (cheap) | licensing and artifact hygiene on the merged repository |
+| API-46-10…19, SRV-01, EXT-01, EXT-02 | Reused: IMP-50, IMP-51, IMP-52, IMP-54 (at `65664eb1c3`, on a rebuilt `dist/`) | no non-ticket path changed since; the reviewer said not to rerun |
+| BRW-01…05 | Reused: IMP-53 (13 of 13 at `65664eb1c3`), and DEL-19 (delivery, at the merge) | the probe file changed (the database settings removed) and its checks are unchanged; both runs pass all 13 |
+| ARCH-01, ARCH-01b, MOB-01, WEB-01/02, RU-05 | Reused: DEL-05, DEL-06, DEL-17, DEL-18, DEL-03 (delivery, at `e1434a8883`, same code) | the delivery rerun plan ran them on the merged state |
+| REL-01's neighbors RU-07, KEY-01 | Reused / rechecked | RU-07's check-listing against the node's code ran in DEL-11 (the own integration files); KEY-01 is a public-file comparison and is repeated in REL-01 and in the post-release check |
+
 ## Not Tested / Infeasible / Deferred
 
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Required Follow-Up Or Escalation |
