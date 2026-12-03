@@ -1,0 +1,69 @@
+# DEL-M01 delivery's audit of autobyteus-704 (documents and logs read, no suite run: the base had not moved and API/E2E validated the committed tree in its own checkout)
+date: 2026-12-03 01:44 CET; delivery worktree HEAD 4509b5c3ad (ticket tip 4509b5c3ad); origin/personal 8b912c1ee48e
+
+## base position
+origin/personal is contained in the branch: no merge, no rerun plan (reusing-test-results.md)
+
+## code after the validated commit b30d982f43 (non-ticket files; empty = none)
+(end)
+
+## the branch's diff outside tickets/ (own set)
+ autobyteus-server-ts/docs/modules/projects.md      |   8 +-
+ autobyteus-server-ts/src/projects/domain/models.ts |   6 +-
+ .../workspace/history/AgentOrgRunMemberTree.vue    |   7 +
+ .../WorkspaceAgentOrgDelegatedRows.spec.ts         |  30 ++++
+ autobyteus-web/tests/e2e/mobile-shell-probe.mjs    |   2 +
+ .../tests/e2e/mobile-stopped-delegator-cases.mjs   |  42 ++++-
+ .../e2e/stopped-delegator-org-lookups-cases.mjs    | 199 +++++++++++++++++++++
+ .../tests/e2e/stopped-delegator-views-probe.mjs    |   7 +-
+ 8 files changed, 294 insertions(+), 7 deletions(-)
+
+## build inputs, generated files and project rule files among them
+(none above = none)
+
+## workflows a push of these paths could trigger (path filters of the workflows that run on a push to a branch)
+docker-launcher-windows.yml      push on branches: yes path filter: yes  matched by the ticket's files: none
+private-network-windows.yml      push on branches: yes path filter: yes  matched by the ticket's files: none
+release-android.yml              push on branches: no  path filter: no   matched by the ticket's files: none
+release-application-sdk.yml      push on branches: yes path filter: yes  matched by the ticket's files: none
+release-desktop.yml              push on branches: no  path filter: no   matched by the ticket's files: none
+release-ios.yml                  push on branches: no  path filter: no   matched by the ticket's files: none
+release-server-docker.yml        push on branches: no  path filter: no   matched by the ticket's files: none
+
+## the changed files' last edit times against the implementation's runs (ticket worktree; commit b30d982f43 = 12-03 00:15:20)
+12-03 00:09:21  autobyteus-web/components/workspace/history/AgentOrgRunMemberTree.vue
+12-02 23:55:54  autobyteus-web/components/workspace/history/__tests__/WorkspaceAgentOrgDelegatedRows.spec.ts
+12-03 00:11:44  autobyteus-web/tests/e2e/stopped-delegator-org-lookups-cases.mjs
+12-03 00:11:50  autobyteus-web/tests/e2e/stopped-delegator-views-probe.mjs
+12-02 23:56:58  autobyteus-web/tests/e2e/mobile-stopped-delegator-cases.mjs
+12-02 23:59:30  autobyteus-server-ts/src/projects/domain/models.ts
+implementation runs (end of the first log written): IMP-02 spec 23:56:21; IMP-03 phone case 23:58:53; IMP-04 whole SDV 00:04:13 (SDV-01..07 Pass; SDV-08 Fail on its own browser-error check, fixed in the case module only); IMP-01 base SDV-08 ended 00:09:20 (the component stashed, restored 00:09:21); IMP-06 typecheck 00:11:02; IMP-05 SDV-08 on the final tree started after 00:11:50
+
+## the probe file's diff beyond the SDV-08 registration (SDV-01..07's code unchanged?)
++//   SDV-08 autobyteus-704 (696 FU-001): an Org's lookups of its member's and workers' runs (L-2, L-3, L-1):
++//          `stopped-delegator-org-lookups-cases.mjs`.
++import { orgLookupsCase } from './stopped-delegator-org-lookups-cases.mjs';
+-const ALL_CASES = ['SDV-01', 'SDV-02', 'SDV-03', 'SDV-04', 'SDV-05', 'SDV-06', 'SDV-07'];
++const ALL_CASES = ['SDV-01', 'SDV-02', 'SDV-03', 'SDV-04', 'SDV-05', 'SDV-06', 'SDV-07', 'SDV-08'];
++  'SDV-08': ['autobyteus-704: an Org\'s lookups (L-2 no stray top-level row, L-3 Show Task in Projects, L-1 Projects af
++    centerText, openRoot, childRow, shot, isActive, assert, config })],
+
+## syntax and whitespace
+node --check ok  autobyteus-web/tests/e2e/stopped-delegator-org-lookups-cases.mjs
+node --check ok  autobyteus-web/tests/e2e/stopped-delegator-views-probe.mjs
+node --check ok  autobyteus-web/tests/e2e/mobile-stopped-delegator-cases.mjs
+node --check ok  autobyteus-web/tests/e2e/mobile-shell-probe.mjs
+git diff --check: one nit, a trailing blank line at EOF of the new autobyteus-web/tests/e2e/stopped-delegator-org-lookups-cases.mjs (line 199); no other whitespace error. Left as validated (a whitespace edit would change the validated tree).
+
+## docs spots (REQ-004) against the code (autobyteus-server-ts/src/api/graphql/types/project-tasks.ts)
+class TaskRoot (the three fields projects.md now lists or describes):
+  @Field(() => String, { nullable: true }) displayName!: string | null;
+  @Field(() => TaskRootDelegatingRun, { nullable: true }) topRun!: TaskRootDelegatingRun | null;
+  @Field(() => TaskRootOpenTarget, { nullable: true }) openTarget!: TaskRootOpenTarget | null;
+class TaskRootOpenTarget:
+  @Field(() => String) runKind!: string;
+  @Field(() => String) runId!: string;
+  @Field(() => String) agentRunId!: string;
+  @Field(() => String, { nullable: true }) nodeId?: string;
+projects.md names displayName (nullable), openTarget {runKind, runId, agentRunId, nodeId?} (nullable) and the Org case of topRun: they match.
+Note: the comment above the topRun field here still says 'the top of its tree; null when not known' (follow-up FU-002).
