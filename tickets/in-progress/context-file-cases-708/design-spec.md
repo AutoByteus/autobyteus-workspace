@@ -123,3 +123,25 @@
 - the record is `SUCCEEDED_WITH_WARNINGS` when any reference is unprovable, otherwise `SUCCEEDED`.
 
 **AR-006, the byte-identical scope.** Hashed: the whole data root's user files (`memory/**`, the `.env`, `mcps.json`, `remote-collaboration/**`, `agents/**` definition folders). Excluded: the database (its new migration record row) and the migration log files the runner writes (`runner.ts:199–214`, `255–280`).
+
+### Round 2 revision after ARCH-REV-002 (SR-005): one owner of "is it running"
+
+**AR-007 is accepted.** Under MP-001, `inFlight` is the one owner of whether a migration is running. The time-based window decides no supported case:
+- `runMigration` is GraphQL-only (`api/graphql/types/app-data-migrations.ts:111–115`);
+- Studio serves only after `runPending` (`server-runtime.ts:172–180`);
+- the standalone host has its own data root;
+- within one process, `runDefinition`'s `inFlight` check (`runner.ts:121–123`) refuses a duplicate before the window is read.
+
+**R2-a (final):**
+- `runDefinitionWithRecordLock` runs a `RUNNING` record **again** when this process has no `inFlight` entry for it (an interrupted run of a gone process), in `runPending`'s registered order and through `runMigration` alike.
+- `classifyRecoveryAction`:
+  - `RUNNING` **with** an `inFlight` entry → `NONE`;
+  - `RUNNING` **without** one → as an interrupted run: `ANYTIME` → `MANUAL_RETRY`; `STARTUP_ONLY` with `requiredOnStartup` → `RESTART_TO_RETRY`.
+
+  This is today's answer for `FAILED` and `NOT_RUN`.
+- **Removed:** `DEFAULT_STALE_RUNNING_MS`, the `staleRunningMs` option and `isCurrentlyRunning`'s time check.
+- **Tests:** the runner tests that set the option (`app-data-migration-runner.test.ts:161, 275, 368`) are rewritten to the new rule, or deleted where they only pinned the window (DESIGN.md rule 11). New specs cover:
+  - a `RUNNING` record without `inFlight` resumes at once, in order, before later migrations;
+  - a concurrent `runMigration` for an id in `inFlight` is refused;
+  - each recovery action.
+- **Docs:** the module doc of the Data Migration Guideline states MP-001 and the resume rule in one sentence each.

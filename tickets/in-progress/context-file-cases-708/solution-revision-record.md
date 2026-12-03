@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-005 | ARCH-REV-002 Fail (AR-007) (2026-12-03) | SR-004 | `inFlight` is the one owner of "is it running": the 15-minute window, its option and its tests removed or rewritten; recovery actions for RUNNING with or without `inFlight` | `design-spec.md` |
 | SR-004 | ARCH-REV-001 Fail (AR-001…AR-006, MP-001 Unclear) (2026-12-03) | SR-003 | MP-001 decided (one live server per data root); R2-a: an interrupted migration resumes first at start-up; R2-b frozen; owner proof per kind K1–K3; the audit's selection rule; the status mapping; the hashed scope | `design-spec.md`, `round-2-proposal.md` |
 | SR-003 | The PM's go for Round 2 review and implementation (2026-12-03) | SR-002 | Round 2 requirements (REQ-R2-1…6) and design (R2-a…d); Large / High, architecture review; the founder decides at merge time | `requirements-doc.md`, `design-spec.md`, `round-2-proposal.md` |
 | SR-002 | Implementation confirms case 2 as (A) (2026-12-03) | SR-001 | A product data defect in migration ordering, reported urgent; the ticket splits into Round 1 (case 1, FU-707-03; case 2 red as documentation) and Round 2 (the fix, architecture review, founder decision) | `solution-revision-record.md` |
@@ -41,3 +42,8 @@
 - **AR-005:** the existing summary fields; `SUCCEEDED_WITH_WARNINGS` when unprovable.
 - **AR-006:** the hashed scope excludes the DB record and the migration log.
 - **Design-case note:** 461's predecessor classification judged a late predecessor by what it *writes*, not by whether it can still *run* on the new shape. It is to be recorded as a design case with this ticket's final result.
+
+### SR-005 — After ARCH-REV-002
+
+- **AR-007 accepted:** under MP-001 the time window decides no supported case and gives the wrong answer where it is still read. `inFlight` becomes the one owner.
+- The window, the `staleRunningMs` option and `isCurrentlyRunning`'s time check are removed. A `RUNNING` record without `inFlight` reruns; its recovery action matches `FAILED`'s by execution policy. The runner tests pinned to the window are rewritten or deleted (DESIGN.md rule 11).
