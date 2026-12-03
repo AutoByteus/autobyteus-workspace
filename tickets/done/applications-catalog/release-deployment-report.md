@@ -85,7 +85,8 @@
 
 ## Ticket State Transition
 
-(filled at finalization)
+- Ticket moved to `tickets/done/<ticket-name>`: `Yes` (before the final commit, after verification)
+- Archived ticket path: `tickets/done/applications-catalog/` (in the repository; this report's copy in the archive is the one the terminal message names)
 
 ## Version / Tag / Release Commit
 
@@ -93,15 +94,42 @@ None: no app version bump, no tag.
 
 ## Repository Finalization
 
-(filled at finalization)
+- Bootstrap context source: the Solution Designer's bootstrap (`handoff.md`: worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, branch `autobyteus-46-applications-catalog`, base and finalization target `origin/personal` at `5dd41fbd33`), and RELEASE.md "Finalization Target" (`origin`, `personal`, `--no-ff`).
+- Ticket branch: `autobyteus-46-applications-catalog`
+- Ticket branch commit result: `Completed` (delivery commit `a5922cedf4`: docs sync, handoff summary, this report, evidence `DEL-21…28`, the ticket moved to done; the code head is `3c29decadd` with the DR-001 fix `65664eb1c3`)
+- Ticket branch push result: `Completed` (first push after the Secret Gate over `origin/personal..HEAD`: 71 commits, PASS, gitleaks 8.30.1)
+- Finalization target remote: `origin`
+- Finalization target branch: `personal`
+- Target advanced after verification / acceptance: `No` (fetched again immediately before the merge and again before the push: `c91d5ce471` both times; the guard `git merge-base --is-ancestor origin/personal HEAD` held)
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/autobyteus-46-applications-catalog` created from `origin/personal` `c91d5ce471`
+- Merge into target result: `Completed`, `git merge --no-ff autobyteus-46-applications-catalog`, merge commit `80a7069dea`; Secret Gate on the merged state (`origin/personal..HEAD`, 72 commits): PASS
+- Push target branch result: `Completed`: `c91d5ce471..80a7069dea  HEAD -> personal`; later record commits are pushed on top the same way (see `delivery-revision-record.md` DR-002)
+- User's checkout of the target branch (path): see the next section's update in `delivery-revision-record.md` DR-002 and the terminal message (`/home/autobyteus/workspace/autobyteus-workspace`)
+- Repository finalization status: `Completed`
+- Blocker (if applicable): none
 
 ## Release / Publication / Deployment
 
-(filled after the listing release)
+- Applicable: `Yes` for the application listing (OA-002); `No` for the AutoByteus app.
+- Method: `GitHub Release` through the listing repository's own workflow, as RELEASE.md's "AutoByteus applications listing" section describes: `gh workflow run "Release the listing" --repo AutoByteus/autobyteus-applications --ref main` (a `workflow_dispatch`), after repository finalization.
+- Before the run: `main` of the repository (`3753196`) held `applications-listing.json` identical to the ticket copy (`{ "applications": [] }`); the secret `APPLICATIONS_LISTING_SIGNING_KEY` exists (name read, never the value); the repository had no release. Authority: Ryan's word, DEC-014 and the delegation of 2026-12-03 (Release Decision above).
+- Pipelines triggered and their results: one run, 47138167442, `success`: job `check` (Test the scripts, Check every entry and its package) and job `release` (Sign; Replace the assets of the release "listing"), both green, no failed job. Evidence `evidence/DEL-29-listing-release-run.log`.
+
+| Failed Run And Job | Classification (`Platform`/`Ours`) | Log Lines That Show The Cause | Action (rerun, or handed to whom) | Result |
+| --- | --- | --- | --- | --- |
+| none | — | — | — | — |
+
+- Published artifacts checked against what the release should produce: the release `listing` (not a draft, not a pre-release) holds exactly two assets, `applications-listing.json` (25 bytes, `{ "applications": [] }`, fetched back through the public URL) and `applications-listing.json.sig` (88 bytes, a base64 Ed25519 signature). The post-release check, run with the built node of the merged server, the built-in key and no override variables (`env -u AUTOBYTEUS_APPLICATIONS_LISTING_URL -u AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY node tickets/done/applications-catalog/probes/api-post-release-check.mjs --expect-entries 0`), printed `url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json`, `status: verified entries: 0` and `PASS: a built node verifies the released listing`, exit 0 (`evidence/DEL-30-post-release-check.log`). This closes residual 1 (the real signed listing) of the execution report. The check ran on the `dist/` built at `33fbb3b016`; the only non-ticket file that differs from the merge is `RELEASE.md`.
+- Release/publication/deployment result: `Completed` (the listing). The AutoByteus app: `Not required` (no release requested; one is available).
+- Release notes handoff result: `Not required`
+- Blocker (if applicable): none
 
 ## Post-Finalization Cleanup
 
-(filled at cleanup)
+- Dedicated ticket worktree path: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`
+- Cleanup of the worktree, the local branches (`autobyteus-46-applications-catalog`, `finalize/autobyteus-46-applications-catalog`) and the remote ticket branch happens after the last push, because a report cannot record the removal of the worktree it lives in; the commands and results are in the terminal message to the Solution Designer. The ticket's archive is extracted from the pushed commit first, so nothing of the ticket is lost with the worktree. The worktree holds untracked build outputs (`*/dist/`, `applications/brief-studio/dist/`) that no commit contains.
 
 ## Release Notes Summary
 
@@ -119,3 +147,13 @@ None: no app version bump, no tag.
 
 - The listing: re-run "Release the listing" from the earlier `applications-listing.json`, or delete the release `listing`; installed applications, their data and configuration are unaffected; Install from a folder and from a file keep working (RELEASE.md, "AutoByteus applications listing").
 - The code: revert the merge on `personal`; no app-data migration ran (`Directly Usable — No Migration`), and a registry written by this version holds only contract fields, which an older reader skips (RSK-001, accepted).
+
+## Final Status
+
+- Verification complete (from the evidence, or the user's check where needed): `Yes` (evidence judgement; no user check, no accepted unverified risk)
+- Repository finalization complete: `Yes` (`80a7069dea` on `origin/personal`)
+- Applicable release/deployment/rollout complete or not required: `Yes` (the listing released and checked; the app release not required)
+- Applicable safe cleanup complete or not required: `Yes` after the steps in the terminal message (see Post-Finalization Cleanup)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: see the terminal message

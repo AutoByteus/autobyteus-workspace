@@ -833,10 +833,11 @@ release run, never by it.
   a key of its own, not the Extensions' key. Changing the key (or its built-in
   copy) makes every installed app refuse the other listing: a coordinated
   change, never a fix for a failed run.
-- **The first release** is an empty list, `{ "applications": [] }`, run on the
-  founder's word when the listing was delivered (autobyteus-46, DEC-014). A node
-  whose repository has no `listing` release shows the list as "cannot be
-  reached".
+- **The first release** was an empty list, `{ "applications": [] }`, run on the
+  founder's word when the listing was delivered (autobyteus-46, DEC-014): "Release
+  the listing", run 47138167442 on 2026-12-03, both jobs green; the post-release
+  check printed `status: verified entries: 0`. A node whose repository has no
+  `listing` release shows the list as "cannot be reached".
 - **Rollback:** run *Release the listing* again from the earlier
   `applications-listing.json` (a revert pull request), or delete the release
   `listing` (nodes show "cannot be reached" and keep every installed

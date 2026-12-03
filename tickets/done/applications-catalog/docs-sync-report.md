@@ -58,6 +58,6 @@
 
 ## Delivery Continuation
 
-- Result: `Pass` (docs are in line with the integrated, verified state; one sentence of `RELEASE.md` is written ahead of the first listing release and is checked and corrected after it has run)
-- Next delivery action: the handoff summary, verification record, the final Secret Gate on the merged state, the archive, the finalization, then OA-002.
+- Result: `Pass` (docs are in line with the integrated, verified state; the `RELEASE.md` sentence on the first listing release was reworded to be true before the release and updated with the run and the check result after it ran: DEL-29, DEL-30)
+- Next delivery action: none for docs; finalization and OA-002 are done (`release-deployment-report.md`).
 - Notes: a long-lived doc found wrong outside this ticket: none new. The out-of-scope follow-ups are in `follow-ups.md`.
