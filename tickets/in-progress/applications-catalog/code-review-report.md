@@ -1,10 +1,10 @@
 # Code Review Report
 
-Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-catalog`, worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, base `5dd41fbd33`. Round 3 reviewed the OA-001 delta: code `1c296cbb7b`, `0d5a69ced4`, ticket-folder script `3b6e586f66`, at head `2dc8260453`. Round 2 reviewed code `6114ffe9ae` + spec-only `94ca435779`. Round 1 reviewed `d475aff472`; its full report is this file at commit `d69d64b549`. The sections below that round 2 did not reach keep round 1's evidence.
+Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-catalog`, worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, base `5dd41fbd33`. Round 4 is an API/E2E failure-origin review of F-1 (BRW-01a) at `e00f3e9d9e` (source identical to `2dc8260453`); see "Round 4 — API/E2E Failure-Origin Review" below. Round 3 reviewed the OA-001 delta: code `1c296cbb7b`, `0d5a69ced4`, ticket-folder script `3b6e586f66`, at head `2dc8260453`. Round 2 reviewed code `6114ffe9ae` + spec-only `94ca435779`. Round 1 reviewed `d475aff472`; its full report is this file at commit `d69d64b549`. The sections below that round 2 did not reach keep round 1's evidence.
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review` (round 4); rounds 1–3 `Implementation Review`
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-004)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (cited rows only, through the design spec)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
@@ -18,14 +18,33 @@ Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-ca
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-003`
-- Current Review Round: `3`
-- Review Scope: `Targeted Delta Review`
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: `4`
+- Review Scope: `N/A` (failure-origin round); round 3 was `Targeted Delta Review`
 - Review Scope Evidence (round >1): round 3: `git diff d55e159137..2dc8260453` outside the ticket folder touches `application-listing-source.ts` (the key constant and its comment), one new case in `application-listing-entry.test.ts`, and `.gitleaks.toml` (two allowlists). The ticket folder adds the founder setup script and its stub probe (not shipped). Round 2: `git diff d475aff472..94ca435779` outside `tickets/` touches 10 files, all inside CR-001 (web file client, `ownerRefusal.ts`, `applicationPackagesStore.ts`, their specs, one `ApplicationsManager` spec case) and CR-002 (`application-packages-composition.ts`, one name in `build-studio-server.ts`, the composition test); no spine, shared interface or data shape changed. CR-003 was decided by SR-006 (`f13ce93855`, requirements wording only).
-- Trigger: IR-004 handoff from `/implementation_engineer` (OA-001 closed)
-- Prior Review Round Reviewed: round 2 (CRR-002, `d55e159137`)
-- Latest Authoritative Round: 3
-- Failure-origin fields: N/A
+- Trigger: API/E2E round 1 Fail (API-REV-001), finding F-1, from `/api_e2e_engineer`
+- Prior Review Round Reviewed: round 3 (CRR-003, `8c81c0bd0e`)
+- Latest Authoritative Round: 4
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md` (BRW-01 row)
+- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md` (F-1)
+- API/E2E Revision Record Reviewed: API-REV-001
+- Failing Scenario IDs: BRW-01a (REQ-001, SCN-001)
+- Exact Failing Commands / Execution Mode: `pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=<dir>` (the probe's own built node, Nuxt dev server, Chromium)
+- Failure Evidence Paths: `evidence/API-BRW-01-04-browser-probe/result.json` (`"BRW-01a: the installed card offers Open; its buttons are: [\"Remove\"]"`), `LST-03-installed.png`; the same state in the implementation's `evidence/IMP-11-sr005-browser-probe/LST-03-installed.png`
+
+## Round 4 — API/E2E Failure-Origin Review (F-1)
+
+- **Scenario still approved:** yes. REQ-001 "Required screens and states" lists the card actions `Install / Update / Remove / Open`, and SCN-001's steps end `installed → Open/setup` (requirements-doc.md l.142, l.156; unchanged by SR-006). Supported Normal Scenario: the owner installs from Settings → Applications and opens what he installed. The probe's expectation follows the requirement; the test is valid.
+- **Observed in source:** `ApplicationListingCard.vue` renders only Install (`canInstallNow`), Update (`canUpdate`, wide and narrow) and Remove (`installed`). There is no Open button, and `applicationsSettings` (en, zh-CN) has no Open key. Its header comment says "the one action of that state".
+- **Design:** the design does not decide against Open. Its web mapping gives the card "icon, texts, state, actions, failure" without listing them. SP-2/3/4 are the server spines of Install, Update and Remove; Open is navigation to the existing application page, not a server spine. The design is silent, the requirement is explicit, and no contract change is needed. `applicationStore` already holds each application's `id` and `packageId`, and the listing store refreshes it after Install (`refreshDependentCatalogs`). An installed card's `installedPackageId` therefore finds its application, and `/applications/<id>` opens it (as `pages/applications/index.vue` l.80 does). So this is not a Design Impact.
+- **Origin:** `Implementation defect`, with an `earlier review gap`. The implementation left out an action the requirement lists. Its rendered-result check says "Install (busy, then installed with Open)" (implementation-handoff.md l.184), which the screenshot LST-03 contradicts. My CRR-001 traced SCN-001 only to "app installed" and did not compare the card's actions with REQ-001's list. The card source and the requirement line were both in front of me, so this was detectable in source review.
+- **Classification:** `Local Fix`, owned by implementation (CR-004). This ticket: an in-scope Must requirement fails without it.
+
+### CR-004 — The installed listing card has no Open (Medium, Local Fix, implementation)
+
+- Requirement: REQ-001 card actions `… / Open`; SCN-001 `installed → Open/setup`. AC-006 also expects installed applications to "open normally" when the listing is unreachable.
+- Evidence: `ApplicationListingCard.vue` l.78–101 (Install / Update buttons) and l.103–112 (Remove only); BRW-01a result; LST-03 screenshots in both evidence folders.
+- Required action: give an installed card (listed or record-only, any listing status) an Open action. It opens the installed application's page, found from `installedPackageId` in the catalog the web already holds. Add en and zh-CN text, and a component spec. Correct the handoff's rendered-result sentence. Disable or hide Open while the card is busy or the application is not in the catalog yet. API/E2E reruns BRW-01a; DSK-02 waits for this rebuild, as API/E2E planned.
 
 ## Routing Classification Review
 
@@ -226,11 +245,11 @@ Round 1's findings in full: this file at commit `d69d64b549`.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
+- Review Decision: `Fail` (API/E2E failure-origin review, round 4)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass` (SCN-001 confirmed)
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.6 overall; every category ≥ 9.5 (lowest: categories 3–7 at 9.5)
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: Large / High unchanged. The first real-listing verification after OA-002 and the base merge are the residuals for the next stages.
+- Score Summary: scorecard not repeated for a failure-origin round. Round 3's Runtime Correctness (9.6) did not account for CR-004 and is read as below the bar until CR-004 is fixed.
+- Failure Origin: implementation defect (CR-004) with an earlier source-review gap (CRR-001)
+- Recommended Recipient: `/implementation_engineer`
+- Notes: after the fix: a targeted source review of CR-004, then API/E2E reruns BRW-01a (and DSK-02). Round 3's Pass covers everything else.

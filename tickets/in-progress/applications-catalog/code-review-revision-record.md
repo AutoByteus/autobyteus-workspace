@@ -9,6 +9,7 @@ The latest `code-review-report.md` is authoritative for its current result.
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-002 handoff, code `d475aff472`) | N/A | Fail | CR-001, CR-002 (Local Fix); CR-003 (Requirement Gap); OA-001 (blocker) |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2, Targeted Delta (IR-003, code `6114ffe9ae` + spec `94ca435779`; SR-006) | Fail | Blocked (OA-001 only) | CR-001, CR-002, CR-003 resolved; OA-001 open |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3, Targeted Delta (IR-004, code `1c296cbb7b`, `0d5a69ced4`; head `2dc8260453`) | Blocked | Pass | OA-001 closed |
+| CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review, round 4 (API-REV-001, F-1 BRW-01a, `e00f3e9d9e`) | Pass | Fail | CR-004 (Local Fix, implementation) |
 
 ## Revision Entries
 
@@ -93,3 +94,30 @@ None.
 - Material score or classification changes: API/E2E Readiness 9.0 → 9.5; decision Blocked → Pass
 - Recommended recipient: `/api_e2e_engineer`; informational to `/implementation_engineer`
 - Remaining risks or uncertainty: first real-listing verification after OA-002; the base merge (six files changed on both sides) at delivery.
+
+### CRR-004 — F-1: the installed card has no Open
+
+- Canonical review report updated: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 4
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, F-1 / BRW-01a
+- Relevant solution revision IDs: SR-004 (REQ-001, SCN-001), SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-003)
+- Current authoritative result: `Fail`
+- What changed in the review result and why: REQ-001 lists Open among the card actions, and SCN-001 ends "installed → Open/setup". The card has no Open, and the handoff wrongly says it has. The design is silent ("actions"), no contract change is needed (the web catalog holds `id`/`packageId`), so the origin is an implementation defect. My CRR-001 missed it: I did not compare the card's actions with REQ-001's list.
+- Supported product scenario / material-premise basis changes: SCN-001 confirmed through Open.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001…CR-003, OA-001 | Resolved / Closed | Unchanged | CRR-002, CRR-003 | source unchanged since `2dc8260453` |
+
+- New or remaining finding IDs: CR-004 (Medium)
+- Material score or classification changes: Runtime Correctness read below the bar until CR-004 is fixed (review gap acknowledged)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: DSK-02 and the post-OA-002 listing check, as API/E2E planned.
