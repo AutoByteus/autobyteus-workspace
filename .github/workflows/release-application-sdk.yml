@@ -54,6 +54,11 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      # The publish step, run as the publish job runs it but with the real npm and a stand-in registry
+      # (TESTING.md rule 14): a change to the step that npm reads differently fails here, before a tag.
+      - name: Test the publish step with the real npm
+        run: python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
