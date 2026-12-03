@@ -14,6 +14,7 @@ The latest `code-review-report.md` (and, after a passed API/E2E run, `api-e2e-te
 | CRR-006 | `code-review-report.md` | API/E2E Failure-Origin Review, Round B (API-REV-002 Fail) | Pass (CRR-005) | Fail (Local Fix, implementation; Design Impact) | CR-005, CR-006 |
 | CRR-007 | `code-review-report.md` | Implementation Review, round 5: Round B IR-005 (SR-006 + CR-005) | Fail (CRR-006) | Pass | CR-005, CR-006 (resolved) |
 | CRR-008 | `code-review-report.md` | API/E2E Failure-Origin Review, Round B rerun (API-REV-003 Fail) | Pass (CRR-007) | Fail (Local Fix, implementation) | CR-007 |
+| CRR-009 | `code-review-report.md` | Implementation Review, round 6 (IR-006 Local Fix) | Fail (CRR-008) | Pass | CR-007 (resolved) |
 
 ## Revision Entries
 
@@ -254,3 +255,30 @@ None for Round B (CR-001 and CR-002 were resolved in CRR-002).
 - Material score or classification changes: Runtime Correctness 9.5 → 9.0; Medium / High unchanged.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: none beyond CR-007. The test-code review of API-REV-003's durable test changes waits for a passing rerun.
+
+### CRR-009 — Targeted delta review of IR-006: CR-007 verified; Pass
+
+- Canonical review report updated: `code-review-report.md`, new top section "Implementation Review Round 6 (CRR-009)"
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Targeted Delta Review` of `git diff 5186cf903c..421cc837a6`. It covers two files in CR-007's area (the line editor and its unit test), and no other code changed since CRR-007.
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` (IR-006), CR-007; code `421cc837a6`, docs `75dc09874c`
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-008)
+- Current authoritative result: Pass
+- What changed in the review result and why: `feed` drops a pending bare ESC at the end of each write, and CSI/SS3 still carry across writes. A unit case covers each rule; the devkit runs 68/68 with terminal cases 22-26 green. The slow-link limit (an ESC split from its `[`) is rejected as unsupported (C-B15). Runtime Correctness goes 9.0 → 9.5.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-007 | Open | Resolved | IR-006, `421cc837a6` | `hidden-line-editor.ts` `feed` end-of-write reset; `tests/hidden-line-editor.test.mjs` 10/10; IMP-28 devkit 68/68 (terminal cases 22-26 green) |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: decision Fail → Pass; average 9.53; Medium / High unchanged.
+- Recommended recipient: `/api_e2e_engineer` (primary); `/implementation_engineer` (informational)
+- Remaining risks or uncertainty: none beyond the recorded slow-link limit.

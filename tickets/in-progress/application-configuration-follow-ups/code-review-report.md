@@ -1,12 +1,46 @@
 # Code Review Report — application-configuration-follow-ups (autobyteus-39)
 
-This report holds the latest complete result. The latest entry is the **API/E2E failure-origin review of API-REV-003 (CRR-008)**, directly below. The entry before it is **Implementation Review round 5 (CRR-007)**. It reviews IR-005: SR-006 (CR-006 bounded wait, DEC-009 wording), the CR-005 Local Fix, AR-B02 and N-B4.
+This report holds the latest complete result. The latest entry is **Implementation Review round 6 (CRR-009)**, a Targeted Delta Review of the CR-007 fix, directly below. It follows the failure-origin review CRR-008 and the round 5 review CRR-007. It reviews IR-005: SR-006 (CR-006 bounded wait, DEC-009 wording), the CR-005 Local Fix, AR-B02 and N-B4.
 
 The earlier Round B results follow it, unchanged:
 - the API/E2E failure-origin review (CRR-006);
 - the Round B source review (CRR-004/CRR-005).
 
 Round A (application pages isolated from the node) passed in CRR-002 and is delivered (DR-001). Its report is in git at `578523e59c:…/code-review-report.md`.
+
+## Implementation Review Round 6 (CRR-009)
+
+- Review Entry Point: `Implementation Review`
+- Current Code Review Revision ID: `CRR-009`; Current Review Round: 6
+- Review Scope: `Targeted Delta Review` of `git diff 5186cf903c..421cc837a6`
+- Review Scope Evidence: the delta is two files, both in the CR-007 area: `autobyteus-application-devkit/src/commands/hidden-line-editor.ts` (+5/−2) and its unit test. No other code changed since `171048d178` (CRR-007), so the round-5 evidence carries forward for everything else.
+- Trigger: Implementation Engineer, IR-006, code `421cc837a6`, docs `75dc09874c`
+- Relevant revision IDs: SR-006, ARCH-REV-004, IR-006, API-REV-003
+- Classification: Medium / High, unchanged
+
+### Prior Finding Recheck
+
+| Finding | Prior status | Current status | Evidence |
+| --- | --- | --- | --- |
+| CR-007 (a bare Escape changes the secret) | Open (CRR-008) | Resolved | `feed` now ends each write with `if (this.escape === 'escape') this.escape = 'none'`. An ESC that ends its write is dropped, so the next write's text and Enter read as typed. `csi`/`ss3` states still carry across writes, so a sequence split after `ESC [` or `ESC O` is dropped whole (case 21). ESC plus one character in the same write stays one dropped key. `readHiddenLine` calls `feed` once per data event, so a write is one terminal write, and ESC is a single byte, so the `StringDecoder` never holds it back. Unit tests cover one case per rule, including case 21's exact shape (10/10). IMP-28: devkit 68/68, 0 skipped, with terminal cases 22-26 now green (`ok 28`…`ok 32`) and the others still green |
+
+### Candidate Gate (this round)
+
+| Candidate | Observation | Disposition | Reason |
+| --- | --- | --- | --- |
+| C-B15 | A link that delivers an ESC alone and its `[`/`O` in a later write now reads as a bare Escape plus printable text (`[D` would be kept) | Reject | The handoff records this limit. Terminals send a key's whole sequence in one write: the pseudo-terminal cases send arrows, Delete, Home/End and F1 that way, and all pass. The Solution Designer's intended behavior names only "split after `ESC [`" (case 21), which still holds. A split right after the ESC alone has no supported source |
+
+### Scores
+
+Runtime Correctness goes back from 9.0 to 9.5. Every other category is unchanged from CRR-007. Average 9.53; every category ≥ 9.4.
+
+### Latest Authoritative Result
+
+- Review Decision: `Pass` (CRR-009)
+- Findings: none open. CR-005, CR-006 and CR-007 are resolved.
+- Recommended Recipient: `/api_e2e_engineer` (rerun API-B10); `/implementation_engineer` gets the informational pass note
+
+---
 
 ## API/E2E Failure-Origin Review of API-REV-003 (CRR-008)
 
@@ -55,7 +89,7 @@ Round A (application pages isolated from the node) passed in CRR-002 and is deli
 
 ### Latest result of this entry point
 
-- Result: `Fail` (CRR-008)
+- Result: `Fail` (CRR-008); superseded by CRR-009 (`Pass`, CR-007 resolved) at the top of this report
 - Classification and owner: CR-007 `Local Fix` → `/implementation_engineer`
 - After the fix: source review (Targeted Delta Review), then API/E2E reruns API-B10. A later passing rerun goes to test-code review.
 
