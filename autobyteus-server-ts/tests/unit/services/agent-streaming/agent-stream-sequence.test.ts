@@ -3,8 +3,8 @@ import { AgentRunEventType, type AgentRunEvent } from "../../../../src/agent-exe
 import { AgentStreamSequence } from "../../../../src/services/agent-streaming/agent-stream-sequence.js";
 import { activeRunSnapshot, storedRunSnapshot } from "../../../../src/services/agent-streaming/agent-stream-snapshot.js";
 import { getAgentRunEventMessageMapper } from "../../../../src/services/agent-streaming/agent-run-event-message-mapper.js";
-import { buildRunProjectionBundle } from "../../../../src/run-history/projection/run-projection-utils.js";
-import type { RunProjectionConversationEntry } from "../../../../src/run-history/projection/run-projection-types.js";
+import { buildReplayTurnGroupId } from "../../../../src/run-history/projection/historical-replay-event-identity.js";
+import type { HistoricalReplayEvent } from "../../../../src/run-history/projection/historical-replay-event-types.js";
 
 const RUN = "run-1";
 const event = (eventType: AgentRunEventType, payload: Record<string, unknown>): AgentRunEvent =>
@@ -15,8 +15,21 @@ const segment = (turnId: string, id: string, segmentType = "text") => [
   event(AgentRunEventType.SEGMENT_END, { id, turn_id: turnId }),
 ];
 const completed = (turnId: string) => event(AgentRunEventType.TURN_COMPLETED, { turn_id: turnId });
-const stored = (turnId: string | null, content: string, kind = "message"): RunProjectionConversationEntry =>
-  ({ kind, role: kind === "message" ? "assistant" : null, content, ...(turnId ? { turnId } : {}) });
+/** A stored record of the run's memory, as its replay reads it (autobyteus-688 C-1: the snapshot's history frames). */
+const stored = (turnId: string | null, content: string, kind: "message" | "reasoning" = "message"): HistoricalReplayEvent => {
+  const eventId = `stored:${content}`;
+  return kind === "message"
+    ? { eventId, turnGroupId: buildReplayTurnGroupId(turnId, eventId), kind, role: "assistant", content, media: null, ts: 1 }
+    : { eventId, turnGroupId: buildReplayTurnGroupId(turnId, eventId), kind, content, media: null, ts: 1 };
+};
+const window = (replay: HistoricalReplayEvent[]) => ({ replay, earlier: null });
+type Frame = { type: string; payload: { turn_id?: string | null; delta?: string }; sequence?: number };
+/** The snapshot's history frames (unnumbered) and its unconfirmed turns' frames (numbered). */
+const storedFrames = (result: { frames: readonly unknown[] }) => (result.frames as Frame[]).filter((frame) => frame.sequence === undefined);
+const turnFrames = (result: { frames: readonly unknown[] }) => (result.frames as Frame[]).filter((frame) => frame.sequence !== undefined);
+/** The texts the history frames carry, in order. */
+const storedTexts = (result: { frames: readonly unknown[] }) =>
+  storedFrames(result).filter((frame) => frame.type === "SEGMENT_CONTENT").map((frame) => frame.payload.delta);
 
 const deferred = () => {
   let resolve!: () => void;
@@ -28,7 +41,7 @@ const deferred = () => {
  * A run with its memory (the stored entries as the projection reads them), its sequence and its writer's queue. A turn's
  * records are written when the test says, as the native settle or the external recorder's queue would write them.
  */
-const harness = (options: { predating?: string[]; memory?: RunProjectionConversationEntry[] } = {}) => {
+const harness = (options: { predating?: string[]; memory?: HistoricalReplayEvent[] } = {}) => {
   const memory = [...(options.memory ?? [])];
   const persisted: ReturnType<typeof deferred>[] = [];
   const mapper = getAgentRunEventMessageMapper();
@@ -39,20 +52,20 @@ const harness = (options: { predating?: string[]; memory?: RunProjectionConversa
   });
   sequence.recordPredating();
   let duringRead: () => void = () => undefined;
-  const readStored = async (runId: string) => {
+  const readWindow = async () => {
     duringRead();
-    return buildRunProjectionBundle(runId, [...memory], []);
+    return window([...memory]);
   };
   const snapshot = async () => {
-    const connection = await sequence.connect((base) => activeRunSnapshot(sequence, base, readStored, null));
+    const connection = await sequence.connect((base) => activeRunSnapshot(sequence, base, readWindow, null));
     const after: unknown[] = [];
     connection.subscribe((frame) => after.push(frame.message.toJSON()));
     return { ...connection.snapshot, after };
   };
   /** How many sources carry the turn: its stored entries, its replayed frames, its frames after the base. */
   const sourcesOf = (result: Awaited<ReturnType<typeof snapshot>>, turnId: string) => [
-    result.stored.conversation.some((entry) => entry.turnId === turnId),
-    result.turn_frames.some((frame) => (frame.payload as { turn_id?: string }).turn_id === turnId),
+    storedFrames(result).some((frame) => frame.payload.turn_id === turnId),
+    turnFrames(result).some((frame) => frame.payload.turn_id === turnId),
     (result.after as { payload: { turn_id?: string } }[]).some((frame) => frame.payload.turn_id === turnId),
   ].filter(Boolean).length;
   return {
@@ -70,7 +83,7 @@ describe("AgentStreamSequence snapshot", () => {
     run.emit(...segment("t1", "s1"));
     const result = await run.snapshot();
     expect(run.sourcesOf(result, "t1")).toBe(1);
-    expect(result.turn_frames.map((frame) => frame.type)).toEqual(["SEGMENT_START", "SEGMENT_CONTENT", "SEGMENT_END"]);
+    expect(turnFrames(result).map((frame) => frame.type)).toEqual(["SEGMENT_START", "SEGMENT_CONTENT", "SEGMENT_END"]);
     expect(result.base_sequence).toBe(3);
   });
 
@@ -79,7 +92,7 @@ describe("AgentStreamSequence snapshot", () => {
     run.emit({ eventType: AgentRunEventType.ERROR_CLASSIFIED, runId: RUN, statusHint: null, occurredAt: 1795452909697,
       payload: { turn_id: "t9", error_kind: "usage_limit" } } as AgentRunEvent);
     const result = await run.snapshot();
-    expect(result.turn_frames).toEqual([]);
+    expect(turnFrames(result)).toEqual([]);
     expect(result.base_sequence).toBe(0);
   });
 
@@ -89,7 +102,7 @@ describe("AgentStreamSequence snapshot", () => {
     run.memory.push(stored("t1", "partly written"));
     const result = await run.snapshot();
     expect(run.sourcesOf(result, "t1")).toBe(1);
-    expect(result.stored.conversation).toEqual([]);
+    expect(storedFrames(result)).toEqual([]);
   });
 
   it("a segment written during the read appears once: its turn is unconfirmed at the base", async () => {
@@ -110,7 +123,7 @@ describe("AgentStreamSequence snapshot", () => {
     run.memory.push(stored("t1", "thinking", "reasoning"));
     const result = await run.snapshot();
     expect(run.sourcesOf(result, "t1")).toBe(1);
-    expect(result.stored.conversation).toEqual([]);
+    expect(storedFrames(result)).toEqual([]);
   });
 
   it("a turn confirmed during the read appears once: it is not in the base's confirmed set", async () => {
@@ -119,7 +132,7 @@ describe("AgentStreamSequence snapshot", () => {
     run.onRead(() => { run.memory.push(stored("t1", "s1-text")); run.persisted[0]!.resolve(); });
     const result = await run.snapshot();
     expect(run.sourcesOf(result, "t1")).toBe(1);
-    expect(result.turn_frames).toHaveLength(4);
+    expect(turnFrames(result)).toHaveLength(4);
   });
 
   it("a turn confirmed before the base comes from the stored read, and its frames are dropped", async () => {
@@ -130,15 +143,15 @@ describe("AgentStreamSequence snapshot", () => {
     await settle();
     const result = await run.snapshot();
     expect(run.sourcesOf(result, "t1")).toBe(1);
-    expect(result.stored.conversation).toEqual([stored("t1", "s1-text")]);
-    expect(result.turn_frames).toEqual([]);
+    expect(storedTexts(result)).toEqual(["s1-text"]);
+    expect(turnFrames(result)).toEqual([]);
   });
 
   it("a run restored after an idle shutdown or a restart keeps its whole earlier conversation", async () => {
     const run = harness({ predating: ["t0"], memory: [stored(null, "hello"), stored("t0", "earlier answer")] });
     run.emit(...segment("t1", "s1"));
     const result = await run.snapshot();
-    expect(result.stored.conversation.map((entry) => entry.content)).toEqual(["hello", "earlier answer"]);
+    expect(storedTexts(result)).toEqual(["hello", "earlier answer"]);
     expect(run.sourcesOf(result, "t1")).toBe(1);
   });
 
@@ -154,7 +167,7 @@ describe("AgentStreamSequence snapshot", () => {
     const pending = run.snapshot();
     run.emit(...segment("t2", "s2"));
     const result = await pending;
-    expect(result.stored.conversation).toEqual([]);
+    expect(storedFrames(result)).toEqual([]);
     expect(run.sourcesOf(result, "t2")).toBe(1);
   });
 
@@ -162,7 +175,7 @@ describe("AgentStreamSequence snapshot", () => {
     const run = harness({ memory: [stored(null, "user message")] });
     run.onRead(() => run.emit(...segment("t3", "s3")));
     const result = await run.snapshot();
-    expect(result.stored.conversation).toEqual([stored(null, "user message")]);
+    expect(storedTexts(result)).toEqual(["user message"]);
     expect((result.after as { sequence: number }[]).map((frame) => frame.sequence)).toEqual([1, 2, 3]);
   });
 
@@ -179,24 +192,25 @@ describe("AgentStreamSequence snapshot", () => {
       message_id: "client_msg-2", dedupe_key: "client_msg-2", turn_id: null, state: "queued" as const, content: "next",
       sender_type: "user" as const, file_attachments: [], accepted_at: "2026-11-23T16:55:09.000Z" }] };
     const connection = await run.sequence.connect((base) => activeRunSnapshot(run.sequence, base,
-      async (runId) => { order.push("stored"); return buildRunProjectionBundle(runId, [], []); },
+      async () => { order.push("stored"); return window([]); },
       () => { order.push("input_state"); return inputState; }));
     expect(connection.snapshot.input_state).toEqual(inputState);
     expect(order).toEqual(["stored", "input_state"]);
     connection.close();
   });
 
-  it("a stopped run's snapshot is its full stored conversation, with no frames", async () => {
-    const result = await storedRunSnapshot(RUN, async (runId) =>
-      buildRunProjectionBundle(runId, [stored("t9", "all of it")], []));
-    expect(result).toMatchObject({ stored: { conversation: [stored("t9", "all of it")] }, input_state: null, turn_frames: [], base_sequence: 0, live_sequence_id: null });
+  it("a stopped run's snapshot is its stored window's history frames, with no turn frames", async () => {
+    const result = await storedRunSnapshot(RUN, async () => window([stored("t9", "all of it")]));
+    expect(result).toMatchObject({ earlier: null, input_state: null, base_sequence: 0, live_sequence_id: null });
+    expect(storedTexts(result)).toEqual(["all of it"]);
+    expect(turnFrames(result)).toEqual([]);
   });
 
   it("a run whose stored turns could not be read refuses a snapshot instead of guessing", async () => {
     const sequence = new AgentStreamSequence(RUN, { storedTurnIds: () => { throw new Error("unreadable"); },
       whenPersisted: async () => undefined, map: (runEvent) => getAgentRunEventMessageMapper().map(runEvent) });
     sequence.recordPredating();
-    await expect(sequence.connect((base) => activeRunSnapshot(sequence, base, async (runId) => buildRunProjectionBundle(runId, [], []), null)))
+    await expect(sequence.connect((base) => activeRunSnapshot(sequence, base, async () => window([]), null)))
       .rejects.toThrow("no record of its stored turns");
   });
 
@@ -211,26 +225,28 @@ describe("AgentStreamSequence snapshot", () => {
     run.persisted[0]!.resolve();
     await settle();
     const result = await run.snapshot();
-    expect(result.turn_frames).toEqual([]);
-    expect(result.stored.conversation).toEqual([stored("t1", "s1-text")]);
+    expect(turnFrames(result)).toEqual([]);
+    expect(storedTexts(result)).toEqual(["s1-text"]);
     expect(run.sourcesOf(result, "t1")).toBe(1);
   });
 
   // CR-461-116 (F-91): after an agent runtime switch, the hand-over notice shows once live, at the marker's stored place,
   // as a reload shows it (base showed one): the marker is written before the sequence begins, so every snapshot carries it.
   it("CR-461-116: the runtime hand-over notice comes from the stored marker only, never also from its live echo", async () => {
-    const marker = { kind: "system_task_notification", role: null, senderId: "system.runtime_handover", content: "Agent runtime changed",
-      turnId: "runtime_switch" } as unknown as RunProjectionConversationEntry;
+    const marker = { eventId: "marker", turnGroupId: buildReplayTurnGroupId("runtime_switch", "marker"), kind: "system_task_notification",
+      senderId: "system.runtime_handover", content: "Agent runtime changed", messageId: null, ts: 1 } as unknown as HistoricalReplayEvent;
     const run = harness({ predating: ["t0", "runtime_switch"], memory: [stored("t0", "earlier answer"), marker] });
     const echo = (turnId: string) => event(AgentRunEventType.SYSTEM_TASK_NOTIFICATION,
       { sender_id: "system.runtime_handover", content: "Agent runtime changed", turn_id: turnId });
     run.emit(echo("t1"), ...segment("t1", "s1"));
     const result = await run.snapshot();
     const notices = [
-      ...result.stored.conversation.filter((entry) => entry.kind === "system_task_notification"),
-      ...result.turn_frames.filter((frame) => frame.type === "SYSTEM_TASK_NOTIFICATION"),
+      ...storedFrames(result).filter((frame) => frame.type === "SYSTEM_TASK_NOTIFICATION"),
+      ...turnFrames(result).filter((frame) => frame.type === "SYSTEM_TASK_NOTIFICATION"),
     ];
-    expect(notices).toEqual([marker]);
+    expect(notices.map((frame) => frame.payload)).toEqual([expect.objectContaining({ sender_id: "system.runtime_handover",
+      content: "Agent runtime changed", turn_id: "runtime_switch" })]);
+    expect(turnFrames(result).some((frame) => frame.type === "SYSTEM_TASK_NOTIFICATION")).toBe(false);
     run.emit(echo("t2"));
     expect((result.after as { type: string }[]).filter((frame) => frame.type === "SYSTEM_TASK_NOTIFICATION")).toEqual([]);
     // Any other notice is a frame of its turn, as before.

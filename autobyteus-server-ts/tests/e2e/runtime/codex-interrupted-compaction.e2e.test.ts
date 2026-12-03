@@ -1,3 +1,4 @@
+import { historyView } from "../../helpers/history-entries.js";
 import fsPromises from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -141,14 +142,13 @@ describeLive("Codex interrupted compaction (live E2E)", () => {
       .filter((marker) => marker.provider_event_id === providerEventId);
   };
 
-  /** Reopens the run through the production run-history service (active traces + projection dedupe). */
-  const reopenHistory = (memoryDir: string, historyRunId: string) =>
-    new AgentRunViewProjectionService(path.dirname(memoryDir)).getProjectionFromMetadata({
-      runId: historyRunId,
+  /** Reopens the run through the production history read (its stored window's frames, autobyteus-688 DEC-014). */
+  const reopenHistory = async (memoryDir: string, historyRunId: string) => historyView(historyRunId, (await new AgentRunViewProjectionService(path.dirname(memoryDir)).getHistoryFromMetadata({
+      runId: historyRunId, subject: { agentRunId: historyRunId, root: null },
       metadata: { runId: historyRunId, agentDefinitionId: "agent-def-codex-compaction", workspaceRootPath: os.tmpdir(),
         memoryDir, llmModelIdentifier: "codex", llmConfig: null, autoExecuteTools: false,
         runtimeKind: RuntimeKind.CODEX_APP_SERVER, platformAgentRunId: null },
-    });
+    })).replay);
 
   it("closes an interrupted automatic compaction as failed and archives only the later completed one", async () => {
     const started = await startRun();

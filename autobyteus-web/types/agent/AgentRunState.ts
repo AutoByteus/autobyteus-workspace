@@ -1,5 +1,5 @@
 import type { CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
-import type { Conversation, Message, AIMessage } from '~/types/conversation';
+import type { Conversation, Message, AIMessage, UserMessage } from '~/types/conversation';
 import { generateBaseInvocationId } from '~/utils/toolUtils';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 
@@ -48,9 +48,24 @@ export class AgentRunState {
   public agent_tool_invocation_counts = new Map<string, number>();
   public recoverableBlock: CompactionRecoveryBlockDto | null = null;
   public inputProjection: { runInstanceId: string; revision: number } | null = null;
+  /**
+   * The pending tray (autobyteus-688 C-3): the input not yet in a turn, shown after the rows and never among them. It
+   * holds the run's queued, held and forwarded input from its input state, and this page's own sends until the input
+   * state or their row shows them. An input's `USER_MESSAGE` row takes its entry out.
+   */
+  public pendingMessages: UserMessage[] = [];
   public compactionStatus: AgentCompactionStatus | null = null;
   public eventMonitorPresentationRevision = 0;
-  public hasEarlierActiveTraceEvents = false;
+  /**
+   * The view's earlier-history cursor (autobyteus-688 C-4, DEC-015): its snapshot's, bound to the run and the stored trace
+   * it was read from, with no position (a page names the view's first shown turn); `null` when the view's window starts
+   * at the run's beginning, or after the node called it expired.
+   */
+  public historyCursor: string | null = null;
+  /** An earlier page reached the run's beginning: nothing more to read until the view returns to its window. */
+  public historyBeginningShown = false;
+  /** Earlier pages are loaded: the view keeps them and does not trim until it returns to its latest edge (C-5). */
+  public earlierPagesLoaded = false;
 
   constructor(initialId: string, initialConversation: Conversation) {
     this.runId = initialId;

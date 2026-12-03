@@ -28,7 +28,6 @@ export interface TeamWorkspaceContextView {
   readonly focusedMemberAddress: AgentTeamAddress
   readonly focusedAgentRunId: string
   readonly focusedAgentContext: AgentContext
-  isFocusedProjectionAuthoritative(): boolean
   listMembers(): readonly Readonly<{
     address: AgentTeamAddress
     agentRunId: string

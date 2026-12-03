@@ -59,6 +59,7 @@ export class OrgViewSession {
   private recompose = false;
   private leaveMode: (() => void) | null = null;
   private readonly stopFollowing: () => void;
+  private readonly stopObserving: () => void;
   private readonly identity: RootExecutionIdentity;
   private order: Promise<void> = Promise.resolve();
   private closed = false;
@@ -79,6 +80,13 @@ export class OrgViewSession {
   ) {
     this.identity = createAgentOrgRootExecutionIdentity(orgRunId);
     this.stopFollowing = sources.registrations.onRegistrationChanged(this.identity, () => this.switchMode());
+    // An Org container's units changed: an in-band snapshot (the web accepts one after the first, SR-046). The event has
+    // no frame, so the view does not number it (autobyteus-688 F-API-10): the session observes it.
+    this.stopObserving = sources.streams.streamOf<AgentOrgRunEvent>(this.identity).observe((event) => {
+      if (event.kind !== "composition_changed" || this.closed || this.mode === null) return;
+      this.recompose = true;
+      this.switchMode();
+    });
   }
 
   /** As `TeamViewSession.whileRestoring`: the switch a restoring message causes waits for that message. */
@@ -116,6 +124,7 @@ export class OrgViewSession {
     if (this.closed) return;
     this.closed = true;
     this.stopFollowing();
+    this.stopObserving();
     this.leaveMode?.();
     this.leaveMode = null;
   }
@@ -196,8 +205,6 @@ export class OrgViewSession {
     const unsubscribe = connection.subscribe(inOrderViewDelivery((sequenced) => isReadBeforeSending(sequenced.event), async (sequenced) => {
       if (!open) return;
       try {
-        // An Org container's units changed: an in-band snapshot (the web accepts one after the first, SR-046).
-        if (sequenced.event.kind === "composition_changed") { this.recompose = true; this.switchMode(); return; }
         if (isRunTreeChangedEvent(sequenced.event)) {
           const change = await tree.next();
           if (open) this.send(CollaborationStreamServerMessageSchema.parse({ type: "ROOT_EXECUTION_EVENT", payload: { root_subject_kind: "agent_org",

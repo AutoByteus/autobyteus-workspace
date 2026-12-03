@@ -32,6 +32,7 @@ import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 const DEFAULT_LMSTUDIO_TEXT_MODEL = "qwen3.6-35b-a3b";
 const lmStudioRuntimeEnabled = process.env.RUN_LMSTUDIO_E2E === "1";
 const codexBinaryReady = spawnSync("codex", ["--version"], { stdio: "ignore" }).status === 0;
@@ -1197,14 +1198,10 @@ const defineRuntimeSuite = (input: {
           }
         }
       `;
+      // autobyteus-688 DEC-014: the run's stored history, through the one history read (the view's window).
       const getRunProjectionQuery = `
-        query GetRunProjection($runId: String!) {
-          getRunProjection(runId: $runId) {
-            runId
-            summary
-            lastActivityAt
-            conversation
-          }
+        query RunHistory($runId: String!) {
+          getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames }
         }
       `;
 
@@ -1257,16 +1254,11 @@ const defineRuntimeSuite = (input: {
         expect(matchingRunRow?.isActive).toBe(false);
 
         const firstProjectionResult = await execGraphql<{
-          getRunProjection: {
-            runId: string;
-            summary: string | null;
-            lastActivityAt: string | null;
-            conversation: Array<Record<string, unknown>>;
-          };
+          getRunProjection: { frames: HistoryFrame[] };
         }>(getRunProjectionQuery, { runId });
-        expect(firstProjectionResult.getRunProjection.runId).toBe(runId);
-        expect(firstProjectionResult.getRunProjection.conversation.length).toBeGreaterThanOrEqual(2);
-        expect(JSON.stringify(firstProjectionResult.getRunProjection.conversation)).toContain(firstToken);
+        const firstConversation = historyEntriesOfFrames(firstProjectionResult.getRunProjection.frames);
+        expect(firstConversation.length).toBeGreaterThanOrEqual(2);
+        expect(JSON.stringify(firstConversation)).toContain(firstToken);
 
         await restoreAgentRun(runId);
 
@@ -1293,16 +1285,11 @@ const defineRuntimeSuite = (input: {
         await terminateAgentRun(runId);
 
         const secondProjectionResult = await execGraphql<{
-          getRunProjection: {
-            runId: string;
-            summary: string | null;
-            lastActivityAt: string | null;
-            conversation: Array<Record<string, unknown>>;
-          };
+          getRunProjection: { frames: HistoryFrame[] };
         }>(getRunProjectionQuery, { runId });
-        const serializedConversation = JSON.stringify(secondProjectionResult.getRunProjection.conversation);
-        expect(secondProjectionResult.getRunProjection.runId).toBe(runId);
-        expect(secondProjectionResult.getRunProjection.conversation.length).toBeGreaterThanOrEqual(4);
+        const secondConversation = historyEntriesOfFrames(secondProjectionResult.getRunProjection.frames);
+        const serializedConversation = JSON.stringify(secondConversation);
+        expect(secondConversation.length).toBeGreaterThanOrEqual(4);
         expect(serializedConversation).toContain(firstToken);
         expect(serializedConversation).toContain(secondToken);
       } finally {

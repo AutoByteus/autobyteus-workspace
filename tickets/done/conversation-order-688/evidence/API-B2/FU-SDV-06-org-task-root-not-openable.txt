@@ -1,0 +1,18 @@
+# SDV-06 (stopped-delegator-views-probe --cases SDV-06), Org delegator
+
+## sdv06-alone
+SDV-06 Fail
+locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="right-side-projects-panel"]').locator('[data-testid="project-task-row-project_task_d829c9ef-a1d0-48d7-85a7-8e3965ef4226"] [data-testid^="project-task-root-"][data-openable="true"]').first() to be visible
+
+{"kind": "org", "record": {}, "out": {"agent": {"workspace: agent worker": "opened", "workspace: team worker": "opened", "projects: agent worker": "opened", "projects: team worker": "opened"}, "team": {"workspace: agent worker": "opened", "workspace: team worker": "opened", "projects: agent worker": "opened", "projects: team worker": "opened"}}}
+
+## sdv06-base
+SDV-06 Fail
+locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="right-side-projects-panel"]').locator('[data-testid="project-task-row-project_task_ca842515-ed11-4a1f-abfd-7a82198ccf14"] [data-testid^="project-task-root-"][data-openable="true"]').first() to be visible
+
+{"kind": "org", "record": {}, "out": {"agent": {"workspace: agent worker": "opened", "workspace: team worker": "opened", "projects: agent worker": "opened", "projects: team worker": "opened"}, "team": {"workspace: agent worker": "opened", "workspace: team worker": "opened", "projects: agent worker": "opened", "projects: team worker": "opened"}}}
+

@@ -1,0 +1,1332 @@
+{
+ "startedAt": "2026-12-02T22:47:59.753Z",
+ "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+ "cases": {
+  "TS-001": {
+   "result": "Pass",
+   "description": "Agent run: delegated Team idle \u2192 busy while collapsed \u2192 busy+error \u2192 error after Stop generation \u2192 gray when the run stops",
+   "startedAt": "2026-12-02T22:48:11.516Z",
+   "details": {
+    "root": {
+     "kind": "agent",
+     "rootId": "manager_tsagent_9888_ad0975bb680644dd8ae5b107bc1056b3",
+     "managerRunId": "manager_tsagent_9888_ad0975bb680644dd8ae5b107bc1056b3"
+    },
+    "team": "docs_review_team_tsagent_9888_39ab68de3cdb4e8d89ed8b8af54e56bb",
+    "idle": {
+     "members": {
+      "coordinator": "idle",
+      "member": "offline"
+     },
+     "dot": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": "Temporary task team, docs review team tsagent 9888, level 1, idle, Started by manager tsagent 9888, /docs_review_team_tsagent_9888, Task: Review the docs site.",
+      "beforeIcon": true
+     }
+    },
+    "layoutIdle": {
+     "dot": {
+      "left": 76,
+      "right": 84,
+      "top": 531,
+      "bottom": 539,
+      "width": 8,
+      "height": 8
+     },
+     "icon": {
+      "left": 90,
+      "right": 106,
+      "top": 527,
+      "bottom": 543,
+      "width": 16,
+      "height": 16
+     },
+     "name": {
+      "left": 112,
+      "right": 280,
+      "top": 525,
+      "bottom": 545,
+      "width": 168,
+      "height": 20
+     },
+     "summary": {
+      "left": 108,
+      "right": 227.1875,
+      "top": 547,
+      "bottom": 563,
+      "width": 119.1875,
+      "height": 16
+     },
+     "stop": {
+      "left": 288,
+      "right": 312,
+      "top": 532,
+      "bottom": 556,
+      "width": 24,
+      "height": 24
+     },
+     "stopLabel": "Stop docs review team tsagent 9888",
+     "row": {
+      "left": 36,
+      "right": 316,
+      "top": 521,
+      "bottom": 567,
+      "width": 280,
+      "height": 46
+     },
+     "dotStatus": "idle"
+    },
+    "busyLatencyMs": 117,
+    "requestsDuringChange": [],
+    "busyCollapsed": {
+     "count": 1,
+     "status": "running",
+     "ariaLabel": "Team status: Running",
+     "title": "Team status: Running",
+     "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+     "rowLabel": "Temporary task team, docs review team tsagent 9888, level 1, running, Started by manager tsagent 9888, /docs_review_team_tsagent_9888, Task: Review the docs site.",
+     "beforeIcon": true
+    },
+    "layoutBusy": {
+     "dot": {
+      "left": 76,
+      "right": 84,
+      "top": 531,
+      "bottom": 539,
+      "width": 8,
+      "height": 8
+     },
+     "icon": {
+      "left": 90,
+      "right": 106,
+      "top": 527,
+      "bottom": 543,
+      "width": 16,
+      "height": 16
+     },
+     "name": {
+      "left": 112,
+      "right": 280,
+      "top": 525,
+      "bottom": 545,
+      "width": 168,
+      "height": 20
+     },
+     "summary": {
+      "left": 108,
+      "right": 227.1875,
+      "top": 547,
+      "bottom": 563,
+      "width": 119.1875,
+      "height": 16
+     },
+     "stop": {
+      "left": 288,
+      "right": 312,
+      "top": 532,
+      "bottom": 556,
+      "width": 24,
+      "height": 24
+     },
+     "stopLabel": "Stop docs review team tsagent 9888",
+     "row": {
+      "left": 36,
+      "right": 316,
+      "top": 521,
+      "bottom": 567,
+      "width": 280,
+      "height": 46
+     },
+     "dotStatus": "running"
+    },
+    "busyAndError": {
+     "members": {
+      "coordinator": "running",
+      "member": "error"
+     },
+     "dot": {
+      "count": 1,
+      "status": "running",
+      "ariaLabel": "Team status: Running",
+      "title": "Team status: Running",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+      "rowLabel": "Temporary task team, docs review team tsagent 9888, level 1, running, Started by manager tsagent 9888, /docs_review_team_tsagent_9888, Task: Review the docs site.",
+      "beforeIcon": true
+     }
+    },
+    "errorAfterStop": {
+     "members": {
+      "coordinator": "offline",
+      "member": "error"
+     },
+     "dot": {
+      "count": 1,
+      "status": "error",
+      "ariaLabel": "Team status: Error",
+      "title": "Team status: Error",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-red-500",
+      "rowLabel": "Temporary task team, docs review team tsagent 9888, level 1, error, Started by manager tsagent 9888, /docs_review_team_tsagent_9888, Task: Review the docs site.",
+      "beforeIcon": true
+     }
+    },
+    "afterRunStop": {
+     "count": 1,
+     "status": "error",
+     "ariaLabel": "Team status: Error",
+     "title": "Team status: Error",
+     "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-red-500",
+     "rowLabel": "Temporary task team, docs review team tsagent 9888, level 1, error, Started by manager tsagent 9888, /docs_review_team_tsagent_9888, Task: Review the docs site.",
+     "beforeIcon": true
+    },
+    "stopped": {
+     "count": 1,
+     "status": "offline",
+     "ariaLabel": "Team status: Offline",
+     "title": "Team status: Offline",
+     "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+     "rowLabel": "Temporary task team, docs review team tsagent 9888, level 1, offline, Started by manager tsagent 9888, /docs_review_team_tsagent_9888, Task: Review the docs site.",
+     "beforeIcon": true
+    },
+    "layoutStopped": {
+     "dot": {
+      "left": 76,
+      "right": 84,
+      "top": 531,
+      "bottom": 539,
+      "width": 8,
+      "height": 8
+     },
+     "icon": {
+      "left": 90,
+      "right": 106,
+      "top": 527,
+      "bottom": 543,
+      "width": 16,
+      "height": 16
+     },
+     "name": {
+      "left": 112,
+      "right": 308,
+      "top": 525,
+      "bottom": 545,
+      "width": 196,
+      "height": 20
+     },
+     "summary": {
+      "left": 108,
+      "right": 227.1875,
+      "top": 547,
+      "bottom": 563,
+      "width": 119.1875,
+      "height": 16
+     },
+     "stop": null,
+     "stopLabel": null,
+     "row": {
+      "left": 36,
+      "right": 316,
+      "top": 521,
+      "bottom": 567,
+      "width": 280,
+      "height": 46
+     },
+     "dotStatus": "offline"
+    }
+   }
+  },
+  "TS-002": {
+   "result": "Pass",
+   "description": "TEAMS rows: idle run green, alive unstarted gray with Stop, group = highest run, Stop button \u2192 gray, all stopped \u2192 gray",
+   "startedAt": "2026-12-02T22:48:25.577Z",
+   "details": {
+    "runs": {
+     "idle": "delivery_team_tsteams_cabb_8598cae6eb4b4d35adcfa4c58a7caf9c",
+     "busy": "delivery_team_tsteams_cabb_15285d4720c4405997d7fa028459d73b",
+     "unstarted": "delivery_team_tsteams_cabb_9f5af19ba17f4609bbeb785561ea57c0"
+    },
+    "groupBusyCollapsed": {
+     "count": 1,
+     "status": "running",
+     "ariaLabel": "Team status: Running",
+     "title": "Team status: Running",
+     "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+     "rowLabel": null,
+     "beforeIcon": null
+    },
+    "alive": {
+     "idle": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": null,
+      "beforeIcon": null
+     },
+     "busy": {
+      "count": 1,
+      "status": "running",
+      "ariaLabel": "Team status: Running",
+      "title": "Team status: Running",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+      "rowLabel": null,
+      "beforeIcon": null
+     },
+     "unstarted": {
+      "count": 1,
+      "status": "offline",
+      "ariaLabel": "Team status: Offline",
+      "title": "Team status: Offline",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "rowLabel": null,
+      "beforeIcon": null
+     }
+    },
+    "afterBusyStopped": {
+     "group": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": null,
+      "beforeIcon": null
+     },
+     "busy": {
+      "count": 1,
+      "status": "offline",
+      "ariaLabel": "Team status: Offline",
+      "title": "Team status: Offline",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "rowLabel": null,
+      "beforeIcon": null
+     }
+    },
+    "allStopped": {
+     "group": {
+      "count": 1,
+      "status": "offline",
+      "ariaLabel": "Team status: Offline",
+      "title": "Team status: Offline",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "rowLabel": null,
+      "beforeIcon": null
+     }
+    },
+    "archiveDeleteOnStoppedRuns": true
+   }
+  },
+  "TS-003": {
+   "result": "Pass",
+   "description": "Team run: member-delegated Team row busy, the run row keeps its own status (SR-082); the delegated Team outlives the Stop (REQ-001), gray on its own Stop",
+   "startedAt": "2026-12-02T22:48:31.136Z",
+   "details": {
+    "root": {
+     "kind": "team",
+     "rootId": "delivery_team_tsteamroot_8ecc_f1bde32eee674d4ab4d216c5559d211b",
+     "managerRunId": "manager_tsteamroot_8ecc_acf8c3612e3a4aa997a6a7b4a4fc0d05"
+    },
+    "team": "docs_review_team_tsteamroot_8ecc_e3b10309e0544a5cbe0c93132879f9df",
+    "idle": {
+     "members": {
+      "coordinator": "idle",
+      "member": "offline"
+     },
+     "dot": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": "Temporary task team, docs review team tsteamroot 8ecc, level 2, idle, Started by manager, /docs_review_team_tsteamroot_8ecc, Task: Review the docs site.",
+      "beforeIcon": true
+     }
+    },
+    "layoutIdle": {
+     "dot": {
+      "left": 90,
+      "right": 98,
+      "top": 615.5,
+      "bottom": 623.5,
+      "width": 8,
+      "height": 8
+     },
+     "icon": {
+      "left": 104,
+      "right": 120,
+      "top": 611.5,
+      "bottom": 627.5,
+      "width": 16,
+      "height": 16
+     },
+     "name": {
+      "left": 126,
+      "right": 280,
+      "top": 609.5,
+      "bottom": 629.5,
+      "width": 154,
+      "height": 20
+     },
+     "summary": {
+      "left": 122,
+      "right": 241.1875,
+      "top": 631.5,
+      "bottom": 647.5,
+      "width": 119.1875,
+      "height": 16
+     },
+     "stop": {
+      "left": 288,
+      "right": 312,
+      "top": 616.5,
+      "bottom": 640.5,
+      "width": 24,
+      "height": 24
+     },
+     "stopLabel": "Stop docs review team tsteamroot 8ecc",
+     "row": {
+      "left": 36,
+      "right": 316,
+      "top": 605.5,
+      "bottom": 651.5,
+      "width": 280,
+      "height": 46
+     },
+     "dotStatus": "idle"
+    },
+    "busy": {
+     "team": {
+      "count": 1,
+      "status": "running",
+      "ariaLabel": "Team status: Running",
+      "title": "Team status: Running",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+      "rowLabel": "Temporary task team, docs review team tsteamroot 8ecc, level 2, running, Started by manager, /docs_review_team_tsteamroot_8ecc, Task: Review the docs site.",
+      "beforeIcon": true
+     },
+     "run": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": null,
+      "beforeIcon": null
+     },
+     "group": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": null,
+      "beforeIcon": null
+     }
+    },
+    "layoutBusy": {
+     "dot": {
+      "left": 90,
+      "right": 98,
+      "top": 615.5,
+      "bottom": 623.5,
+      "width": 8,
+      "height": 8
+     },
+     "icon": {
+      "left": 104,
+      "right": 120,
+      "top": 611.5,
+      "bottom": 627.5,
+      "width": 16,
+      "height": 16
+     },
+     "name": {
+      "left": 126,
+      "right": 280,
+      "top": 609.5,
+      "bottom": 629.5,
+      "width": 154,
+      "height": 20
+     },
+     "summary": {
+      "left": 122,
+      "right": 241.1875,
+      "top": 631.5,
+      "bottom": 647.5,
+      "width": 119.1875,
+      "height": 16
+     },
+     "stop": {
+      "left": 288,
+      "right": 312,
+      "top": 616.5,
+      "bottom": 640.5,
+      "width": 24,
+      "height": 24
+     },
+     "stopLabel": "Stop docs review team tsteamroot 8ecc",
+     "row": {
+      "left": 36,
+      "right": 316,
+      "top": 605.5,
+      "bottom": 651.5,
+      "width": 280,
+      "height": 46
+     },
+     "dotStatus": "running"
+    },
+    "afterRunStop": {
+     "count": 1,
+     "status": "running",
+     "ariaLabel": "Team status: Running",
+     "title": "Team status: Running",
+     "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+     "rowLabel": "Temporary task team, docs review team tsteamroot 8ecc, level 2, running, Started by manager, /docs_review_team_tsteamroot_8ecc, Task: Review the docs site.",
+     "beforeIcon": true
+    },
+    "stopped": {
+     "team": {
+      "count": 1,
+      "status": "offline",
+      "ariaLabel": "Team status: Offline",
+      "title": "Team status: Offline",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "rowLabel": "Temporary task team, docs review team tsteamroot 8ecc, level 2, offline, Started by manager, /docs_review_team_tsteamroot_8ecc, Task: Review the docs site.",
+      "beforeIcon": true
+     },
+     "run": {
+      "count": 1,
+      "status": "offline",
+      "ariaLabel": "Team status: Offline",
+      "title": "Team status: Offline",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "rowLabel": null,
+      "beforeIcon": null
+     }
+    },
+    "layoutStopped": {
+     "dot": {
+      "left": 90,
+      "right": 98,
+      "top": 615.5,
+      "bottom": 623.5,
+      "width": 8,
+      "height": 8
+     },
+     "icon": {
+      "left": 104,
+      "right": 120,
+      "top": 611.5,
+      "bottom": 627.5,
+      "width": 16,
+      "height": 16
+     },
+     "name": {
+      "left": 126,
+      "right": 308,
+      "top": 609.5,
+      "bottom": 629.5,
+      "width": 182,
+      "height": 20
+     },
+     "summary": {
+      "left": 122,
+      "right": 241.1875,
+      "top": 631.5,
+      "bottom": 647.5,
+      "width": 119.1875,
+      "height": 16
+     },
+     "stop": null,
+     "stopLabel": null,
+     "row": {
+      "left": 36,
+      "right": 316,
+      "top": 605.5,
+      "bottom": 651.5,
+      "width": 280,
+      "height": 46
+     },
+     "dotStatus": "offline"
+    }
+   }
+  },
+  "TS-004": {
+   "result": "Pass",
+   "description": "Org run: delegated and Org-internal Team rows, Org root row unchanged; stop \u2192 gray",
+   "startedAt": "2026-12-02T22:48:39.273Z",
+   "details": {
+    "root": {
+     "kind": "org",
+     "rootId": "delivery_org_tsorg_9a2b_3e29de2471f74b15891364e7a1f10401",
+     "managerRunId": "manager_tsorg_9a2b_5373ad0c3fb544188681b190dae14a24"
+    },
+    "team": "docs_review_team_tsorg_9a2b_dfb0b980f4ec400c89ff1bac41a283b8",
+    "idle": {
+     "members": {
+      "coordinator": "idle",
+      "member": "offline"
+     },
+     "dot": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": "Temporary task team, squad, level 2, idle, Started by manager, /squad",
+      "beforeIcon": true
+     }
+    },
+    "configured": [
+     {
+      "count": 1,
+      "status": "offline",
+      "ariaLabel": "Team status: Offline",
+      "title": "Team status: Offline",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "rowLabel": "squad. Team status: Offline",
+      "beforeIcon": true
+     }
+    ],
+    "layoutIdle": {
+     "dot": {
+      "left": 90,
+      "right": 98,
+      "top": 704,
+      "bottom": 712,
+      "width": 8,
+      "height": 8
+     },
+     "icon": {
+      "left": 104,
+      "right": 120,
+      "top": 700,
+      "bottom": 716,
+      "width": 16,
+      "height": 16
+     },
+     "name": {
+      "left": 126,
+      "right": 280,
+      "top": 698,
+      "bottom": 718,
+      "width": 154,
+      "height": 20
+     },
+     "summary": null,
+     "stop": {
+      "left": 288,
+      "right": 312,
+      "top": 696,
+      "bottom": 720,
+      "width": 24,
+      "height": 24
+     },
+     "stopLabel": "Stop squad",
+     "row": {
+      "left": 36,
+      "right": 316,
+      "top": 694,
+      "bottom": 722,
+      "width": 280,
+      "height": 28
+     },
+     "dotStatus": "idle"
+    },
+    "busy": {
+     "members": {
+      "coordinator": "running",
+      "member": "offline"
+     },
+     "dot": {
+      "count": 1,
+      "status": "running",
+      "ariaLabel": "Team status: Running",
+      "title": "Team status: Running",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+      "rowLabel": "Temporary task team, squad, level 2, running, Started by manager, /squad",
+      "beforeIcon": true
+     }
+    },
+    "afterOrgStop": {
+     "count": 1,
+     "status": "running",
+     "ariaLabel": "Team status: Running",
+     "title": "Team status: Running",
+     "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+     "rowLabel": "Temporary task team, squad, level 2, running, Started by manager, /squad",
+     "beforeIcon": true
+    },
+    "stopped": {
+     "count": 1,
+     "status": "offline",
+     "ariaLabel": "Team status: Offline",
+     "title": "Team status: Offline",
+     "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+     "rowLabel": "Temporary task team, squad, level 2, offline, Started by manager, /squad",
+     "beforeIcon": true
+    },
+    "layoutStopped": {
+     "dot": {
+      "left": 90,
+      "right": 98,
+      "top": 704,
+      "bottom": 712,
+      "width": 8,
+      "height": 8
+     },
+     "icon": {
+      "left": 104,
+      "right": 120,
+      "top": 700,
+      "bottom": 716,
+      "width": 16,
+      "height": 16
+     },
+     "name": {
+      "left": 126,
+      "right": 308,
+      "top": 698,
+      "bottom": 718,
+      "width": 182,
+      "height": 20
+     },
+     "summary": null,
+     "stop": null,
+     "stopLabel": null,
+     "row": {
+      "left": 36,
+      "right": 316,
+      "top": 694,
+      "bottom": 722,
+      "width": 280,
+      "height": 28
+     },
+     "dotStatus": "offline"
+    }
+   }
+  },
+  "TS-005": {
+   "result": "Pass",
+   "description": "Agent run: a task Team delegated by a task Team member; each Team dot = its shown agents, collapsed or expanded; stop \u2192 gray",
+   "startedAt": "2026-12-02T22:48:45.272Z",
+   "details": {
+    "kind": "agent",
+    "root": {
+     "kind": "agent",
+     "rootId": "manager_tsnestagent_8b56_f007b0ce268d47e7b294a41921caa4ba",
+     "managerRunId": "manager_tsnestagent_8b56_f007b0ce268d47e7b294a41921caa4ba"
+    },
+    "outer": {
+     "teamRunId": "docs_review_team_tsnestagent_8b56_0c437d773ef147ad80c4259641af9e00",
+     "address": "/docs_review_team_tsnestagent_8b56"
+    },
+    "inner": {
+     "teamRunId": "build_crew_tsnestagent_a27e_bcf14925ca624ef69b4c9b761c90ba52",
+     "address": "/build_crew_tsnestagent_a27e"
+    },
+    "idle": {
+     "dots": {
+      "outer": {
+       "count": 1,
+       "status": "idle",
+       "ariaLabel": "Team status: Idle",
+       "title": "Team status: Idle",
+       "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+       "rowLabel": "Temporary task team, docs review team tsnestagent 8b56, level 1, idle, Started by manager tsnestagent 8b56, /docs_review_team_tsnestagent_8b56, Task: CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/build_crew_tsnestagent_a27e\",\"description\":\"Check\u2026",
+       "beforeIcon": true
+      },
+      "inner": {
+       "count": 1,
+       "status": "idle",
+       "ariaLabel": "Team status: Idle",
+       "title": "Team status: Idle",
+       "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+       "rowLabel": "Temporary task team, build crew tsnestagent a27e, level 3, idle, Started by reviewer, /build_crew_tsnestagent_a27e",
+       "beforeIcon": true
+      }
+     },
+     "shown": {
+      "outer": [
+       "release_notes_writer_tsnestagent_8b56_1c001f442feb4ba6a03b90c123973b71",
+       "release_notes_writer_tsnestagent_8b56_0adb2e04fb67445f942ed23ca9fe8fd4",
+       "fact_checker_tsnestagent_8b56_44b322ba0c734ddca117eb8e7c3d7c52",
+       "fact_checker_tsnestagent_8b56_20e10b9396e0425ab2c5dfaa7aac48f3"
+      ],
+      "inner": [
+       "release_notes_writer_tsnestagent_8b56_0adb2e04fb67445f942ed23ca9fe8fd4",
+       "fact_checker_tsnestagent_8b56_44b322ba0c734ddca117eb8e7c3d7c52"
+      ]
+     },
+     "expected": {
+      "outer": "idle",
+      "inner": "idle"
+     },
+     "statuses": {
+      "reviewer": "idle",
+      "editor": "offline",
+      "builder": "idle",
+      "checker": "offline"
+     },
+     "placement": "inner Team shown inside the outer Team"
+    },
+    "requestsDuringChange": [
+     "GET http://127.0.0.1:63344/rest/health",
+     "POST http://127.0.0.1:63344/graphql ListWorkspaceRunHistory",
+     "POST http://127.0.0.1:63344/graphql ListCollaborationRootHistory"
+    ],
+    "busyCollapsed": {
+     "outer": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": "Temporary task team, docs review team tsnestagent 8b56, level 1, idle, Started by manager tsnestagent 8b56, /docs_review_team_tsnestagent_8b56, Task: CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/build_crew_tsnestagent_a27e\",\"description\":\"Check\u2026",
+      "beforeIcon": true
+     },
+     "inner": {
+      "count": 1,
+      "status": "running",
+      "ariaLabel": "Team status: Running",
+      "title": "Team status: Running",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+      "rowLabel": "Temporary task team, build crew tsnestagent a27e, level 3, running, Started by reviewer, /build_crew_tsnestagent_a27e",
+      "beforeIcon": true
+     }
+    },
+    "busyExpanded": {
+     "dots": {
+      "outer": {
+       "count": 1,
+       "status": "idle",
+       "ariaLabel": "Team status: Idle",
+       "title": "Team status: Idle",
+       "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+       "rowLabel": "Temporary task team, docs review team tsnestagent 8b56, level 1, idle, Started by manager tsnestagent 8b56, /docs_review_team_tsnestagent_8b56, Task: CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/build_crew_tsnestagent_a27e\",\"description\":\"Check\u2026",
+       "beforeIcon": true
+      },
+      "inner": {
+       "count": 1,
+       "status": "running",
+       "ariaLabel": "Team status: Running",
+       "title": "Team status: Running",
+       "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+       "rowLabel": "Temporary task team, build crew tsnestagent a27e, level 3, running, Started by reviewer, /build_crew_tsnestagent_a27e",
+       "beforeIcon": true
+      }
+     },
+     "shown": {
+      "outer": [
+       "release_notes_writer_tsnestagent_8b56_1c001f442feb4ba6a03b90c123973b71",
+       "release_notes_writer_tsnestagent_8b56_0adb2e04fb67445f942ed23ca9fe8fd4",
+       "fact_checker_tsnestagent_8b56_44b322ba0c734ddca117eb8e7c3d7c52",
+       "fact_checker_tsnestagent_8b56_20e10b9396e0425ab2c5dfaa7aac48f3"
+      ],
+      "inner": [
+       "release_notes_writer_tsnestagent_8b56_0adb2e04fb67445f942ed23ca9fe8fd4",
+       "fact_checker_tsnestagent_8b56_44b322ba0c734ddca117eb8e7c3d7c52"
+      ]
+     },
+     "expected": {
+      "outer": "idle",
+      "inner": "running"
+     },
+     "statuses": {
+      "reviewer": "idle",
+      "editor": "offline",
+      "builder": "running",
+      "checker": "offline"
+     },
+     "placement": "inner Team shown inside the outer Team"
+    },
+    "afterRunStop": {
+     "outer": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": "Temporary task team, docs review team tsnestagent 8b56, level 1, idle, Started by manager tsnestagent 8b56, /docs_review_team_tsnestagent_8b56, Task: CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/build_crew_tsnestagent_a27e\",\"description\":\"Check\u2026",
+      "beforeIcon": true
+     },
+     "inner": {
+      "count": 1,
+      "status": "running",
+      "ariaLabel": "Team status: Running",
+      "title": "Team status: Running",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+      "rowLabel": "Temporary task team, build crew tsnestagent a27e, level 3, running, Started by reviewer, /build_crew_tsnestagent_a27e",
+      "beforeIcon": true
+     }
+    },
+    "stopped": {
+     "outer": {
+      "count": 1,
+      "status": "offline",
+      "ariaLabel": "Team status: Offline",
+      "title": "Team status: Offline",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "rowLabel": "Temporary task team, docs review team tsnestagent 8b56, level 1, offline, Started by manager tsnestagent 8b56, /docs_review_team_tsnestagent_8b56, Task: CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/build_crew_tsnestagent_a27e\",\"description\":\"Check\u2026",
+      "beforeIcon": true
+     },
+     "inner": {
+      "count": 1,
+      "status": "offline",
+      "ariaLabel": "Team status: Offline",
+      "title": "Team status: Offline",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "rowLabel": "Temporary task team, build crew tsnestagent a27e, level 3, offline, Started by reviewer, /build_crew_tsnestagent_a27e",
+      "beforeIcon": true
+     }
+    }
+   }
+  },
+  "TS-006": {
+   "result": "Pass",
+   "description": "Team run: a task Team delegated by a task Team member; each Team dot = its shown agents; the run row keeps its own status (SR-082); stop \u2192 gray",
+   "startedAt": "2026-12-02T22:49:00.418Z",
+   "details": {
+    "kind": "team",
+    "root": {
+     "kind": "team",
+     "rootId": "delivery_team_tsnestteam_600d_99610721b32b49dca4bc165b8c60ce9d",
+     "managerRunId": "manager_tsnestteam_600d_9a2522ad38c343139ae94339696144d8"
+    },
+    "outer": {
+     "teamRunId": "docs_review_team_tsnestteam_600d_6834ce2a0fe7410b833a0b5a9bfec7b5",
+     "address": "/docs_review_team_tsnestteam_600d"
+    },
+    "inner": {
+     "teamRunId": "build_crew_tsnestteam_edcb_88015d313577424e8b107f6e6b84c533",
+     "address": "/build_crew_tsnestteam_edcb"
+    },
+    "idle": {
+     "dots": {
+      "outer": {
+       "count": 1,
+       "status": "idle",
+       "ariaLabel": "Team status: Idle",
+       "title": "Team status: Idle",
+       "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+       "rowLabel": "Temporary task team, docs review team tsnestteam 600d, level 2, idle, Started by manager, /docs_review_team_tsnestteam_600d, Task: CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/build_crew_tsnestteam_edcb\",\"description\":\"Check\u2026",
+       "beforeIcon": true
+      },
+      "inner": {
+       "count": 1,
+       "status": "idle",
+       "ariaLabel": "Team status: Idle",
+       "title": "Team status: Idle",
+       "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+       "rowLabel": "Temporary task team, build crew tsnestteam edcb, level 4, idle, Started by reviewer, /build_crew_tsnestteam_edcb",
+       "beforeIcon": true
+      }
+     },
+     "shown": {
+      "outer": [
+       "release_notes_writer_tsnestteam_600d_274e561a98e54fdbb7fbbb6b8cf42aa0",
+       "release_notes_writer_tsnestteam_600d_53e86a7eab244ab09ebc25857346d7d0",
+       "fact_checker_tsnestteam_600d_d5bf6ccf1750415496be2c6f15e80285",
+       "fact_checker_tsnestteam_600d_ecdc82b2b2aa429cb1d02b482dfcc255"
+      ],
+      "inner": [
+       "release_notes_writer_tsnestteam_600d_53e86a7eab244ab09ebc25857346d7d0",
+       "fact_checker_tsnestteam_600d_d5bf6ccf1750415496be2c6f15e80285"
+      ]
+     },
+     "expected": {
+      "outer": "idle",
+      "inner": "idle"
+     },
+     "statuses": {
+      "reviewer": "idle",
+      "editor": "offline",
+      "builder": "idle",
+      "checker": "offline"
+     },
+     "placement": "inner Team shown inside the outer Team"
+    },
+    "requestsDuringChange": [
+     "GET http://127.0.0.1:63344/rest/health",
+     "POST http://127.0.0.1:63344/graphql ListWorkspaceRunHistory",
+     "POST http://127.0.0.1:63344/graphql ListCollaborationRootHistory"
+    ],
+    "busyCollapsed": {
+     "outer": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": "Temporary task team, docs review team tsnestteam 600d, level 2, idle, Started by manager, /docs_review_team_tsnestteam_600d, Task: CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/build_crew_tsnestteam_edcb\",\"description\":\"Check\u2026",
+      "beforeIcon": true
+     },
+     "inner": {
+      "count": 1,
+      "status": "running",
+      "ariaLabel": "Team status: Running",
+      "title": "Team status: Running",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+      "rowLabel": "Temporary task team, build crew tsnestteam edcb, level 4, running, Started by reviewer, /build_crew_tsnestteam_edcb",
+      "beforeIcon": true
+     }
+    },
+    "busyExpanded": {
+     "dots": {
+      "outer": {
+       "count": 1,
+       "status": "idle",
+       "ariaLabel": "Team status: Idle",
+       "title": "Team status: Idle",
+       "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+       "rowLabel": "Temporary task team, docs review team tsnestteam 600d, level 2, idle, Started by manager, /docs_review_team_tsnestteam_600d, Task: CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/build_crew_tsnestteam_edcb\",\"description\":\"Check\u2026",
+       "beforeIcon": true
+      },
+      "inner": {
+       "count": 1,
+       "status": "running",
+       "ariaLabel": "Team status: Running",
+       "title": "Team status: Running",
+       "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+       "rowLabel": "Temporary task team, build crew tsnestteam edcb, level 4, running, Started by reviewer, /build_crew_tsnestteam_edcb",
+       "beforeIcon": true
+      }
+     },
+     "shown": {
+      "outer": [
+       "release_notes_writer_tsnestteam_600d_274e561a98e54fdbb7fbbb6b8cf42aa0",
+       "release_notes_writer_tsnestteam_600d_53e86a7eab244ab09ebc25857346d7d0",
+       "fact_checker_tsnestteam_600d_d5bf6ccf1750415496be2c6f15e80285",
+       "fact_checker_tsnestteam_600d_ecdc82b2b2aa429cb1d02b482dfcc255"
+      ],
+      "inner": [
+       "release_notes_writer_tsnestteam_600d_53e86a7eab244ab09ebc25857346d7d0",
+       "fact_checker_tsnestteam_600d_d5bf6ccf1750415496be2c6f15e80285"
+      ]
+     },
+     "expected": {
+      "outer": "idle",
+      "inner": "running"
+     },
+     "statuses": {
+      "reviewer": "idle",
+      "editor": "offline",
+      "builder": "running",
+      "checker": "offline"
+     },
+     "placement": "inner Team shown inside the outer Team"
+    },
+    "afterRunStop": {
+     "outer": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": "Temporary task team, docs review team tsnestteam 600d, level 2, idle, Started by manager, /docs_review_team_tsnestteam_600d, Task: CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/build_crew_tsnestteam_edcb\",\"description\":\"Check\u2026",
+      "beforeIcon": true
+     },
+     "inner": {
+      "count": 1,
+      "status": "running",
+      "ariaLabel": "Team status: Running",
+      "title": "Team status: Running",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+      "rowLabel": "Temporary task team, build crew tsnestteam edcb, level 4, running, Started by reviewer, /build_crew_tsnestteam_edcb",
+      "beforeIcon": true
+     }
+    },
+    "stopped": {
+     "outer": {
+      "count": 1,
+      "status": "offline",
+      "ariaLabel": "Team status: Offline",
+      "title": "Team status: Offline",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "rowLabel": "Temporary task team, docs review team tsnestteam 600d, level 2, offline, Started by manager, /docs_review_team_tsnestteam_600d, Task: CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/build_crew_tsnestteam_edcb\",\"description\":\"Check\u2026",
+      "beforeIcon": true
+     },
+     "inner": {
+      "count": 1,
+      "status": "offline",
+      "ariaLabel": "Team status: Offline",
+      "title": "Team status: Offline",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "rowLabel": "Temporary task team, build crew tsnestteam edcb, level 4, offline, Started by reviewer, /build_crew_tsnestteam_edcb",
+      "beforeIcon": true
+     }
+    }
+   }
+  },
+  "TS-007": {
+   "result": "Pass",
+   "description": "Org run: a task Team delegated by a member of a delegated Org Team copy; each Team dot = its shown agents; stop \u2192 gray",
+   "startedAt": "2026-12-02T22:49:16.382Z",
+   "details": {
+    "kind": "org",
+    "root": {
+     "kind": "org",
+     "rootId": "delivery_org_tsnestorg_d370_fc5b92a2a1dc4f59927238e5cf335518",
+     "managerRunId": "manager_tsnestorg_d370_d11ed6020c2444ff842e687094f6e528"
+    },
+    "outer": {
+     "teamRunId": "docs_review_team_tsnestorg_d370_6ffb68d8bba64590aab663062e98328c",
+     "address": "/squad"
+    },
+    "inner": {
+     "teamRunId": "build_crew_tsnestorg_7a9d_08a15d8f283d499e92e840bc5d1188dc",
+     "address": "/build_crew_tsnestorg_7a9d"
+    },
+    "idle": {
+     "dots": {
+      "outer": {
+       "count": 1,
+       "status": "idle",
+       "ariaLabel": "Team status: Idle",
+       "title": "Team status: Idle",
+       "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+       "rowLabel": "Temporary task team, squad, level 2, idle, Started by manager, /squad",
+       "beforeIcon": true
+      },
+      "inner": {
+       "count": 1,
+       "status": "idle",
+       "ariaLabel": "Team status: Idle",
+       "title": "Team status: Idle",
+       "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+       "rowLabel": "Temporary task team, build crew tsnestorg 7a9d, level 4, idle, Started by reviewer, /build_crew_tsnestorg_7a9d",
+       "beforeIcon": true
+      }
+     },
+     "shown": {
+      "outer": [
+       "release_notes_writer_tsnestorg_d370_caed88efebb84ecba32f1f02e8796da5",
+       "release_notes_writer_tsnestorg_d370_e9146c3e43eb4bcea74f79cecced1eaf",
+       "fact_checker_tsnestorg_d370_af145b5d311246439518fe7b7e61aa90",
+       "fact_checker_tsnestorg_d370_8ca9431761684592801f4a378d004165"
+      ],
+      "inner": [
+       "release_notes_writer_tsnestorg_d370_e9146c3e43eb4bcea74f79cecced1eaf",
+       "fact_checker_tsnestorg_d370_af145b5d311246439518fe7b7e61aa90"
+      ]
+     },
+     "expected": {
+      "outer": "idle",
+      "inner": "idle"
+     },
+     "statuses": {
+      "reviewer": "idle",
+      "editor": "offline",
+      "builder": "idle",
+      "checker": "offline"
+     },
+     "placement": "inner Team shown inside the outer Team"
+    },
+    "requestsDuringChange": [
+     "GET http://127.0.0.1:63344/rest/health",
+     "POST http://127.0.0.1:63344/graphql ListWorkspaceRunHistory",
+     "POST http://127.0.0.1:63344/graphql ListCollaborationRootHistory"
+    ],
+    "busyCollapsed": {
+     "outer": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": "Temporary task team, squad, level 2, idle, Started by manager, /squad",
+      "beforeIcon": true
+     },
+     "inner": {
+      "count": 1,
+      "status": "running",
+      "ariaLabel": "Team status: Running",
+      "title": "Team status: Running",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+      "rowLabel": "Temporary task team, build crew tsnestorg 7a9d, level 4, running, Started by reviewer, /build_crew_tsnestorg_7a9d",
+      "beforeIcon": true
+     }
+    },
+    "busyExpanded": {
+     "dots": {
+      "outer": {
+       "count": 1,
+       "status": "idle",
+       "ariaLabel": "Team status: Idle",
+       "title": "Team status: Idle",
+       "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+       "rowLabel": "Temporary task team, squad, level 2, idle, Started by manager, /squad",
+       "beforeIcon": true
+      },
+      "inner": {
+       "count": 1,
+       "status": "running",
+       "ariaLabel": "Team status: Running",
+       "title": "Team status: Running",
+       "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+       "rowLabel": "Temporary task team, build crew tsnestorg 7a9d, level 4, running, Started by reviewer, /build_crew_tsnestorg_7a9d",
+       "beforeIcon": true
+      }
+     },
+     "shown": {
+      "outer": [
+       "release_notes_writer_tsnestorg_d370_caed88efebb84ecba32f1f02e8796da5",
+       "release_notes_writer_tsnestorg_d370_e9146c3e43eb4bcea74f79cecced1eaf",
+       "fact_checker_tsnestorg_d370_af145b5d311246439518fe7b7e61aa90",
+       "fact_checker_tsnestorg_d370_8ca9431761684592801f4a378d004165"
+      ],
+      "inner": [
+       "release_notes_writer_tsnestorg_d370_e9146c3e43eb4bcea74f79cecced1eaf",
+       "fact_checker_tsnestorg_d370_af145b5d311246439518fe7b7e61aa90"
+      ]
+     },
+     "expected": {
+      "outer": "idle",
+      "inner": "running"
+     },
+     "statuses": {
+      "reviewer": "idle",
+      "editor": "offline",
+      "builder": "running",
+      "checker": "offline"
+     },
+     "placement": "inner Team shown inside the outer Team"
+    },
+    "afterRunStop": {
+     "outer": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": "Temporary task team, squad, level 2, idle, Started by manager, /squad",
+      "beforeIcon": true
+     },
+     "inner": {
+      "count": 1,
+      "status": "running",
+      "ariaLabel": "Team status: Running",
+      "title": "Team status: Running",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+      "rowLabel": "Temporary task team, build crew tsnestorg 7a9d, level 4, running, Started by reviewer, /build_crew_tsnestorg_7a9d",
+      "beforeIcon": true
+     }
+    },
+    "stopped": {
+     "outer": {
+      "count": 1,
+      "status": "offline",
+      "ariaLabel": "Team status: Offline",
+      "title": "Team status: Offline",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "rowLabel": "Temporary task team, squad, level 2, offline, Started by manager, /squad",
+      "beforeIcon": true
+     },
+     "inner": {
+      "count": 1,
+      "status": "offline",
+      "ariaLabel": "Team status: Offline",
+      "title": "Team status: Offline",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "rowLabel": "Temporary task team, build crew tsnestorg 7a9d, level 4, offline, Started by reviewer, /build_crew_tsnestorg_7a9d",
+      "beforeIcon": true
+     }
+    }
+   }
+  },
+  "TS-008": {
+   "result": "Pass",
+   "description": "Background tasks: an Agent run and a Team run idle with a background task show \"Background task running\" with the active dot and no Stop; Idle once it exits",
+   "startedAt": "2026-12-02T22:49:31.645Z",
+   "details": {
+    "runs": {
+     "agent": "manager_tsbackground_d4bb_367292f1938148258bf4dc09026b1079",
+     "team": "delivery_team_tsbackground_d4bb_dbad525ebb364f29b68682ff29a180f3",
+     "worker": "release_notes_writer_tsbackground_d4bb_456081bd8c934d36a3f7799b53269999"
+    },
+    "teamRow": {
+     "count": 1,
+     "status": "background",
+     "ariaLabel": "Background task running",
+     "title": "Background task running",
+     "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500",
+     "rowLabel": null,
+     "beforeIcon": null
+    },
+    "agentRowDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 mr-2",
+    "header": "Background task running",
+    "stop": 0,
+    "send": 1,
+    "after": {
+     "header": "Idle",
+     "team": {
+      "count": 1,
+      "status": "idle",
+      "ariaLabel": "Team status: Idle",
+      "title": "Team status: Idle",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500",
+      "rowLabel": null,
+      "beforeIcon": null
+     }
+    }
+   }
+  },
+  "TS-009": {
+   "result": "Pass",
+   "description": "Background tasks in an Org run: the Org agent row and the Org Team row of a member idle with a background task show \"Background task running\" with the active dot; Idle once it exits",
+   "startedAt": "2026-12-02T22:50:18.672Z",
+   "details": {
+    "root": "delivery_org_tsorgbackground_7e43_9592d09baf9d4cdf8a808d87f459c87a",
+    "manager": "manager_tsorgbackground_7e43_a8294db9e371455c91565233f020ba7a",
+    "reviewer": "release_notes_writer_tsorgbackground_7e43_1b7c5dc0a4734f72a6ef4145f47f452a",
+    "managerRow": {
+     "label": "manager, Background task running, /manager, manager_tsorgbackground_7e43_a8294db9e371455c91565233f020ba7a",
+     "dot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 mr-1.5"
+    },
+    "squadRow": {
+     "label": "squad. Background task running",
+     "dot": {
+      "count": 1,
+      "status": "background",
+      "ariaLabel": "Background task running",
+      "title": "Background task running",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500",
+      "rowLabel": "squad. Background task running",
+      "beforeIcon": true
+     }
+    },
+    "after": {
+     "manager": "manager, idle, /manager, manager_tsorgbackground_7e43_a8294db9e371455c91565233f020ba7a",
+     "squad": "squad. Team status: Idle"
+    }
+   }
+  }
+ },
+ "cleanup": {
+  "browser": "closed",
+  "frontend": {
+   "pid": 28116,
+   "status": "terminated",
+   "exit": "SIGTERM"
+  },
+  "backend": {
+   "pid": 28056,
+   "status": "terminated",
+   "exit": 0
+  },
+  "dataRootRemoved": true
+ },
+ "failures": [],
+ "stack": {
+  "backendUrl": "http://127.0.0.1:63344",
+  "frontendUrl": "http://127.0.0.1:63345",
+  "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-status-live-VS5v9y"
+ },
+ "browserVersion": "158.0.8127.89",
+ "result": "Pass",
+ "finishedAt": "2026-12-02T22:51:07.222Z"
+}

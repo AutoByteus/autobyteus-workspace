@@ -10,8 +10,8 @@ export type SequencedContentAggregate<I> = Readonly<{ item: I; text: string }>;
 export type SequencedStatus = Readonly<{ agentRunId: string; comparable: unknown }>;
 
 /**
- * Wire-format knowledge of one sequenced stream (Team, or the root execution envelope of Org and
- * delegated-agent sockets). The sequenced cadence scheduler depends only on this contract.
+ * Wire-format knowledge of an agent's own sequenced stream (`/ws/agent`; a root's view has no agent content to
+ * coalesce, autobyteus-688 C-6). The sequenced cadence scheduler depends only on this contract.
  */
 export interface SequencedStreamShape<M extends StreamEgressMessage, I> {
   /** The root change sequence the message stands for, or null for an unsequenced message. */

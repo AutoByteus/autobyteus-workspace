@@ -8,15 +8,12 @@ export const E2E_TEAM_RUN_RESUME_CONFIG_DOCUMENT = `
   }
 `;
 
-export const E2E_TEAM_MEMBER_RUN_PROJECTION_DOCUMENT = `
-  query E2eTeamMemberRunProjection($teamRunId: String!, $agentRunId: String!) {
-    getTeamMemberRunProjection(teamRunId: $teamRunId, agentRunId: $agentRunId) {
-      agentRunId
-      summary
-      lastActivityAt
-      conversation
-      activities
-      hasEarlierActiveTraceEvents
+/** A run's stored window, read as a view reads it (autobyteus-688 DEC-014); a Team member names its Team as its `root`. */
+export const E2E_AGENT_RUN_HISTORY_WINDOW_DOCUMENT = `
+  query E2eAgentRunHistoryWindow($agentRunId: String!, $root: AgentRunHistoryRoot) {
+    agentRunHistoryPage(agentRunId: $agentRunId, root: $root) {
+      frames
+      earlier
     }
   }
 `;

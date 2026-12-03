@@ -1,0 +1,8 @@
+     ↓ E2E-CF-001/004: uploaded image, .txt and .pdf reach AGY as one text with absolute paths; a later plain message is unchanged
+     ↓ E2E-CF-002: sending requires text; an attachments-only send is rejected before AGY and the same image then goes with text
+     ↓ E2E-CF-003: a remote image URL is named and a pasted absolute image path outside the workspace is listed as an image
+     × E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket 20450ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: [{"type":"CONNECTED","payload":{"agent_id":"agy_context_files_9fd098fc_d15f_4b9f_adbb_8fa74f_aa7830ff23b74b7ba39acf8b85235366","session_id":"a77dd33f-fec8-489f-8438-953495d50132"}},{"type":"AGENT_STATUS","payload":{"status":"offline","background_tasks_running":0,"recoverableBlock":null,"agent_id":"agy_context_files_9fd098fc_d15f_4b9f_adbb_8fa74f_aa7830ff23b74b7ba39acf8b85235366"}},{"type":"AGENT_STREAM_SNAPSHOT","payload":{"frames":[],"earlier":null,"input_state":null,"base_sequence":0,"live_sequence_id":null}}]: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)

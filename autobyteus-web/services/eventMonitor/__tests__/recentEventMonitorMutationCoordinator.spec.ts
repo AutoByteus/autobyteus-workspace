@@ -4,10 +4,7 @@ import { AgentContext } from '~/types/agent/AgentContext';
 import { AgentRunState } from '~/types/agent/AgentRunState';
 import type { AIMessage, Conversation } from '~/types/conversation';
 import type { AIResponseTextSegment, ToolCallSegment } from '~/types/segments';
-import {
-  markStreamSegmentPresentationComplete,
-  setStreamSegmentIdentity,
-} from '~/services/agentStreaming/handlers/segmentIdentity';
+import { setStreamSegmentIdentity } from '~/services/agentStreaming/handlers/segmentIdentity';
 import {
   commitRecentEventMonitorEffect,
   primeRecentEventMonitorBaseline,
@@ -25,11 +22,18 @@ const conversationWith = (messages: Conversation['messages']): Conversation => (
   updatedAt: new Date(0).toISOString(),
 });
 
-const mutableText = (index: number): AIResponseTextSegment => {
+const mutableText = (index: number, turnId = 'turn-1'): AIResponseTextSegment => {
   const segment: AIResponseTextSegment = { type: 'text', content: `segment-${index}` };
-  setStreamSegmentIdentity(segment, 'turn-1', `segment-${index}`, 'text');
+  setStreamSegmentIdentity(segment, turnId, `${turnId}-segment-${index}`, 'text');
   return segment;
 };
+
+/** A turn as the view holds it: its input's row, then the agent's message of `rows` segments. */
+const turn = (turnId: string, rows: number): Conversation['messages'] => [
+  { type: 'user', text: `input of ${turnId}`, timestamp: new Date(0), messageId: `${turnId}-input`, turnId },
+  { type: 'ai', text: '', timestamp: new Date(0), isComplete: true, turnId,
+    segments: Array.from({ length: rows }, (_, index) => mutableText(index, turnId)) },
+];
 
 const toolSegment = (): ToolCallSegment => ({
   type: 'tool_call', invocationId: 'tool-1', toolName: 'search', arguments: { query: 'weather' },
@@ -39,22 +43,36 @@ const toolSegment = (): ToolCallSegment => ({
 describe('recent Event Monitor mutation coordinator', () => {
   beforeEach(() => setActivePinia(createPinia()));
 
-  it('does not revise when a transient completed append is immediately evicted from 100 mutable events', () => {
-    const aiMessage: AIMessage = {
-      type: 'ai', text: '', timestamp: new Date(0), isComplete: false,
-      segments: Array.from({ length: 100 }, (_, index) => mutableText(index)),
-    };
-    const context = createContext(conversationWith([aiMessage]));
+  // autobyteus-688 C-5: the view keeps its newest whole turns holding at least 100 rows.
+  it('trims to the newest whole turns holding 100 rows, and revises once', () => {
+    const older = turn('turn-a', 3);
+    const newer = turn('turn-b', 100);
+    const context = createContext(conversationWith([...older, ...newer]));
     primeRecentEventMonitorBaseline(context);
 
-    context.conversation.messages.push({
-      type: 'user', text: 'transient atomic event', timestamp: new Date(1), messageId: 'transient',
-    });
+    context.conversation.messages.push(...turn('turn-c', 1));
     const result = commitRecentEventMonitorEffect(context, 'STRUCTURAL');
 
-    expect(result).toMatchObject({ retentionChanged: true, presentationChanged: false });
-    expect(context.state.eventMonitorPresentationRevision).toBe(0);
-    expect(context.conversation.messages).toEqual([aiMessage]);
+    expect(result).toMatchObject({ retentionChanged: true, presentationChanged: true });
+    expect(context.state.eventMonitorPresentationRevision).toBe(1);
+    expect(context.conversation.messages.map((message) => message.turnId)).toEqual(['turn-b', 'turn-b', 'turn-c', 'turn-c']);
+  });
+
+  it('never splits a turn: one turn above 100 rows stays whole', () => {
+    const context = createContext(conversationWith(turn('turn-a', 150)));
+    const result = commitRecentEventMonitorEffect(context, 'STRUCTURAL');
+
+    expect(result.retentionChanged).toBe(false);
+    expect((context.conversation.messages[1] as AIMessage).segments).toHaveLength(150);
+  });
+
+  it('does not trim while the view holds earlier pages (DEC-006)', () => {
+    const context = createContext(conversationWith([...turn('turn-a', 3), ...turn('turn-b', 100)]));
+    context.state.earlierPagesLoaded = true;
+    const result = commitRecentEventMonitorEffect(context, 'STRUCTURAL');
+
+    expect(result.retentionChanged).toBe(false);
+    expect(context.conversation.messages).toHaveLength(4);
   });
 
   it('revises once for a retained visible content change', () => {
@@ -69,24 +87,6 @@ describe('recent Event Monitor mutation coordinator', () => {
 
     expect(result.presentationChanged).toBe(true);
     expect(context.state.eventMonitorPresentationRevision).toBe(1);
-  });
-
-  it('revises once for a classification-only eviction that changes final membership', () => {
-    const segments = Array.from({ length: 101 }, (_, index) => mutableText(index));
-    const context = createContext(conversationWith([{
-      type: 'ai', text: '', timestamp: new Date(0), isComplete: false, segments,
-    }]));
-    primeRecentEventMonitorBaseline(context);
-    const completedSegment = segments[50]!;
-
-    markStreamSegmentPresentationComplete(completedSegment);
-    const result = commitRecentEventMonitorEffect(context, 'STRUCTURAL');
-
-    expect(result).toMatchObject({ retentionChanged: true, presentationChanged: true });
-    expect(context.state.eventMonitorPresentationRevision).toBe(1);
-    expect((context.conversation.messages[0] as AIMessage).segments).toHaveLength(100);
-    expect((context.conversation.messages[0] as AIMessage).segments).toContain(segments[0]);
-    expect((context.conversation.messages[0] as AIMessage).segments).not.toContain(completedSegment);
   });
 
   it('ignores result/log-only mutations and equal derived argument replacement', () => {
@@ -117,19 +117,5 @@ describe('recent Event Monitor mutation coordinator', () => {
 
     expect(result.presentationChanged).toBe(true);
     expect(context.state.eventMonitorPresentationRevision).toBe(1);
-  });
-
-  it('enforces retention and commits exactly one handler-known presentation change', () => {
-    const segments = Array.from({ length: 101 }, (_, index) => mutableText(index));
-    const context = createContext(conversationWith([{
-      type: 'ai', text: '', timestamp: new Date(0), isComplete: false, segments,
-    }]));
-
-    const result = commitRecentEventMonitorEffect(context, 'STRUCTURAL');
-
-    expect(result).toMatchObject({ retentionChanged: true, presentationChanged: true });
-    expect(context.state.eventMonitorPresentationRevision).toBe(1);
-    expect(context.state.hasEarlierActiveTraceEvents).toBe(true);
-    expect((context.conversation.messages[0] as AIMessage).segments).toHaveLength(100);
   });
 });

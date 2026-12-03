@@ -51,6 +51,7 @@ describe('runHistoryReadModel standalone status projection', () => {
                   createdAt: '2026-09-03T12:00:00.000Z',
                   updatedAt: '2026-09-03T12:00:00.000Z',
                 },
+                pendingMessages: [],
               },
             },
           ],

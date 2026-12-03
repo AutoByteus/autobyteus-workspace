@@ -12,6 +12,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * Live proof that a running agent takes a skill added to its definition, and hears about a removed one
  * (autobyteus-460: AC-001, AC-002, AC-003, AC-008, AC-011, AC-012; design Risk AR-003).
@@ -185,7 +186,7 @@ suite("a skill added to or removed from a running agent's definition (live E2E)"
     expect(created.success, created.message).toBe(true);
     const runId = created.runId as string;
     const conversation = async (): Promise<Entry[]> =>
-      ((await gql("query($id:String!){getRunProjection(runId:$id){conversation}}", { id: runId })).getRunProjection?.conversation ?? []) as Entry[];
+      (historyEntriesOfFrames((await gql("query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}", { id: runId })).getRunProjection?.conversation ?? []) ?? []) as Entry[];
 
     const socket = new WebSocket(`ws://${url.host}/ws/agent/${runId}`);
     const frames: Frame[] = [];

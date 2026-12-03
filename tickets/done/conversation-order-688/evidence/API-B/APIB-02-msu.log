@@ -1,0 +1,5 @@
+     ↓ UP-001: this build's first start converts the released runs, keeps every other byte, leaves no backup, and reads them back as notices and as alpha's owner; a second start changes nothing
+     ↓ UP-002: a rewrite that cannot write (a read-only run folder) fails the attempt, leaves the file byte-identical and keeps its copy; the next start converts it and leaves no backup; a third start changes nothing
+Error: alpha exited: AgentFactory (Singleton) initialized.
+ Test Files  1 failed (1)
+      Tests  2 skipped (2)

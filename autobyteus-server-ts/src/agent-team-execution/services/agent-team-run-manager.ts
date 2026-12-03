@@ -13,9 +13,7 @@ import { FlatTeamExecutionFactory } from "../local/flat-team-execution-factory.j
 import { MemberExecutionContextBuilder } from "./member-team-context-builder.js";
 import { RootTeamRun } from "../domain/root-team-run.js";
 import type { TeamRunConfig } from "../domain/team-run-config.js";
-import type { TeamRunEvent } from "../domain/team-run-event.js";
 import type { TeamRunEnding, TeamRunLifecycleListener, TeamRunLifecycleSnapshot, TeamRunLifecycleUnsubscribe } from "../domain/team-run-lifecycle.js";
-import type { RootEventListener } from "./team-run-event-publisher.js";
 import { buildInitialTeamRunExecutionTree, buildTeamRunConfigFromExecutionTree } from "./team-run-execution-tree-builder.js";
 import type { TeamCommunicationMessagesSnapshot } from "../../services/team-communication/team-communication-messages-file.js";
 import { TeamRunPackageCatalog } from "../../run-history/services/team-run-package-catalog.js";
@@ -368,10 +366,6 @@ export class AgentTeamRunManager {
       listeners.delete(listener);
       if (!listeners.size) this.lifecycleListeners.delete(teamRunId);
     };
-  }
-
-  subscribeToEvents(rootTeamRunId: string, listener: RootEventListener<TeamRunEvent>): (() => void) | null {
-    return this.getManagedTeamRun(rootTeamRunId)?.subscribeToEvents(listener) ?? null;
   }
 
   async terminateTeamRun(rootTeamRunIdInput: string): Promise<boolean> {

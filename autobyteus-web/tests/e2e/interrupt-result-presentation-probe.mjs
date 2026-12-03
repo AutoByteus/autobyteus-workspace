@@ -141,7 +141,7 @@ const evidence = {
 };
 
 let mode = 'standalone-failed';
-const connections = { standalone: new Set(), team: new Set() };
+const connections = { standalone: new Set(), team: new Set(), member: new Set() };
 const normalizeTarget = (kind, command) => kind === 'standalone'
   ? { target_kind: 'standalone_run', run_id: 'browser-agent-run' }
   : {
@@ -150,8 +150,8 @@ const normalizeTarget = (kind, command) => kind === 'standalone'
       agent_run_id: command.payload.agent_run_id,
     };
 
-// Every GraphQL operation the fixture page sends: the runs have no file changes, and the Team
-// member's stored projection is empty (its live context is built in the page).
+// Every GraphQL operation the fixture page sends: the runs have no file changes. The Team member's conversation is its own
+// stream's snapshot (autobyteus-688 C-6), answered by the WebSocket server below; its live context is built in the page.
 const graphqlAnswers = {
   GetRunFileChanges: () => ({ getRunFileChanges: [] }),
   // Baseline fix (autobyteus-533): the window also reads the node's update-checks setting and the member's file changes.
@@ -159,16 +159,8 @@ const graphqlAnswers = {
     updateChecksCapability: { enabled: true, settingKey: 'ENABLE_UPDATE_CHECKS', source: 'DEFAULT_ENABLED' },
   }),
   GetTeamMemberFileChanges: () => ({ getTeamMemberFileChanges: [] }),
-  GetTeamMemberRunProjection: () => ({
-    getTeamMemberRunProjection: {
-      agentRunId: TEAM_MEMBER_RUN_ID,
-      summary: null,
-      lastActivityAt: null,
-      conversation: [],
-      activities: [],
-      hasEarlierActiveTraceEvents: false,
-    },
-  }),
+  // Baseline fix (autobyteus-516, before 688): each window reads its node's extensions at start; none are installed here.
+  GetExtensions: () => ({ extensions: { catalog: 'verified', platform: 'darwin-arm64', extensions: [] } }),
 };
 
 const sendJson = (socket, message) => socket.send(JSON.stringify(message));
@@ -187,14 +179,20 @@ const startWsServer = async () => {
     server.once('error', reject);
   });
   server.on('connection', (socket, request) => {
-    const kind = request.url?.includes('/ws/agent-team/') ? 'team' : 'standalone';
+    // A member's own stream names its root (C-6): it carries the member's conversation only; its status and command
+    // acknowledgements stay on the Team stream.
+    const kind = request.url?.includes('/ws/agent-team/') ? 'team' : request.url?.includes('root_kind=') ? 'member' : 'standalone';
     connections[kind].add(socket);
     evidence.frames.push({ direction: 'connect', kind, url: request.url, at: Date.now() });
     socket.once('close', (code, reason) => {
       connections[kind].delete(socket);
       evidence.frames.push({ direction: 'close', kind, code, reason: reason.toString(), at: Date.now() });
     });
-    if (kind === 'standalone') {
+    if (kind === 'member') {
+      sendJson(socket, { type: 'CONNECTED', payload: { agent_id: TEAM_MEMBER_RUN_ID, session_id: 'browser-member-session' } });
+      sendJson(socket, { type: 'AGENT_STREAM_SNAPSHOT', payload: { frames: [], earlier: null, input_state: null, base_sequence: 0,
+        live_sequence_id: 'member-live-1' } });
+    } else if (kind === 'standalone') {
       sendJson(socket, { type: 'CONNECTED', payload: { agent_id: 'browser-agent-run' } });
       sendJson(socket, agentStatus('running'));
     } else {
@@ -546,7 +544,10 @@ try {
       const after = await snapshot(page);
       assert.equal(after.teamMemberStatus, 'idle');
       assert.equal((await toastTexts(page)).length, 0);
-      return { after, stopsSent: stopsSent(mode).length };
+      // C-6: the member's own stream carries its conversation only; its Stop goes on the Team stream.
+      const memberCommands = evidence.frames.filter((frame) => frame.kind === 'member' && frame.direction === 'client-to-server');
+      assert.deepEqual(memberCommands, []);
+      return { after, stopsSent: stopsSent(mode).length, memberStreams: evidence.frames.filter((frame) => frame.kind === 'member' && frame.direction === 'connect').length };
     } finally {
       await closeTrackedContext(context);
     }

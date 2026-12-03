@@ -31,6 +31,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import net from 'node:net';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const PHONE_HOST = '192.168.77.40';
 const MODEL = 'gemini-3.8-flash-low';
 const MiB = 1024 * 1024;
@@ -98,7 +99,7 @@ export const runContextFileSizeCases = async (probe) => {
     const created = (await eta.gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}', { i: { agentDefinitionId: definition, workspaceRootPath: workspace, autoExecuteTools: true, ...agy } })).createAgentRun;
     assert(created.success, created.message);
     const run = created.runId;
-    const conversationOf = async () => JSON.stringify((await eta.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: run })).getRunProjection?.conversation ?? []);
+    const conversationOf = async () => JSON.stringify(historyEntriesOfFrames((await eta.gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: run })).getRunProjection?.conversation ?? []) ?? []);
     {
       const socket = new WebSocket(ownerSocketUrl(`${eta.baseUrl.replace(/^http/, 'ws')}/ws/agent/${run}`));
       await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });

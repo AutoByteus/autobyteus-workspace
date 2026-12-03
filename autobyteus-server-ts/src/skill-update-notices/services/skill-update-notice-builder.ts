@@ -2,7 +2,6 @@ import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-u
 import { platformInputPrefaceMetadata } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
-import { AgentRunEventType, type AgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
 import { SKILL_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 import type { SkillChange } from "../domain/skill-update-notice-types.js";
 
@@ -91,17 +90,3 @@ export const buildSkillUpdateNoticeMessage = (text: string, noticeId: string): A
     [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
     ...platformInputPrefaceMetadata({ content: text, senderId: SKILL_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId }),
   });
-
-/** The run's system notice event (web presentation and external-runtime history). */
-/** `noticeId`: the notice's one id, the same as on its message (autobyteus-526). */
-export const buildSkillUpdateNoticeEvent = (runId: string, text: string, turnId: string | null, noticeId: string): AgentRunEvent => ({
-  eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION,
-  runId,
-  payload: {
-    sender_id: SKILL_UPDATE_NOTICE_SENDER_ID,
-    content: text,
-    message_id: noticeId,
-    ...(turnId ? { turn_id: turnId } : {}),
-  },
-  statusHint: null,
-});

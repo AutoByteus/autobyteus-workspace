@@ -1,0 +1,4 @@
+> node tests/e2e/mobile-shell-probe.mjs --cases=MSP-119 --output-dir=/tmp/s688/msp119
+[mobile-shell] MSP-119 …
+[mobile-shell] MSP-119 Pass
+mobile-shell probe: Pass

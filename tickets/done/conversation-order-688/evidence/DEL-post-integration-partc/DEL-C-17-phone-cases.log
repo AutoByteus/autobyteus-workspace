@@ -1,0 +1,21 @@
+# DEL-C-17 the phone probe, the ticket's own phone cases, on 8cf669241c with the bundle of DEL-C-16: MSP-13,MSP-21,MSP-22,MSP-23,MSP-32,MSP-82,MSP-85,MSP-86,MSP-87,MSP-88,MSP-124,MSP-684-1,MSP-685-1,MSP-685-2,MSP-685-3,MSP-688-1,MSP-688-2
+# date: 2026-12-03T18:27:50Z  load: 47.00 53.23 46.67
+[mobile-shell] MSP-685-1 Pass
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-688-2 Pass
+[mobile-shell] MSP-82 Pass
+[mobile-shell] MSP-85 Pass
+[mobile-shell] MSP-86 Pass
+[mobile-shell] MSP-87 Pass
+[mobile-shell] MSP-88 Pass
+[mobile-shell] MSP-684-1 Pass
+[mobile-shell] MSP-124 Fail: locator.click: Timeout 30000ms exceeded.
+[mobile-shell] MSP-685-2 Fail: Timed out waiting for the peer row
+[mobile-shell] MSP-685-3 Fail: Timed out waiting for the peer Team row
+[mobile-shell] MSP-13 Pass
+[mobile-shell] MSP-21 Pass
+[mobile-shell] MSP-22 Pass
+[mobile-shell] MSP-23 Pass
+[mobile-shell] MSP-32 Pass
+mobile-shell probe: Fail
+## exit: 1

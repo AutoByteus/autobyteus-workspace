@@ -84,7 +84,9 @@ const team = (): AgentTeamContext => buildTestTeamContext({
   focusedAgentRunId: WORKER,
 })
 const worker = (context: AgentTeamContext) => context.view.getAgentContext(WORKER)!
-const userRows = (context: AgentTeamContext) => worker(context).state.conversation.messages.filter((message) => message.type === 'user')
+// The person's messages the member's view shows: its rows, then its pending tray (autobyteus-688 C-3).
+const userRows = (context: AgentTeamContext) => [...worker(context).state.conversation.messages, ...worker(context).state.pendingMessages]
+  .filter((message) => message.type === 'user')
 const attachment: ContextAttachment = {
   kind: 'workspace_path', id: 'notes', locator: '/tmp/notes.md', displayName: 'notes.md', type: 'Text',
 }

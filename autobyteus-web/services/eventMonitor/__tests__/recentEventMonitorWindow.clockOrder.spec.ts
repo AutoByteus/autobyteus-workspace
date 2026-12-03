@@ -1,13 +1,14 @@
 // autobyteus-628 D-1: the conversation window shows rows in the conversation's own order, never by timestamps that come
 // from two clocks (a live agent message takes the viewer's clock, a user message echoed by the node takes the node's
 // received_at). Compaction rows are merged in by their own time, before the first later message row.
-// Production: the live handlers (handleMemberInputMessage, handleSystemTaskNotification) and
+// Production: the live handlers (handleUserMessageRow, handleSystemTaskNotification) and
 // buildRecentEventMonitorPresentation. The viewer's clock is set with fake timers.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
 import { handleSystemTaskNotification } from '~/services/agentStreaming/handlers/systemTaskNotificationHandler';
-import { handleMemberInputMessage } from '~/services/agentStreaming/handlers/memberInputMessageHandler';
+import { handleUserMessageRow } from '~/services/agentStreaming/handlers/userMessageProjection';
 import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
+import { showOwnSend } from '~/services/agentStreaming/pendingTray';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
 import type { Conversation } from '~/types/conversation';
@@ -28,16 +29,19 @@ const rows = (conversation: Conversation, compactions: CompactionActivity[] = []
  * receives the node's echo (another window, or a Team member's conversation it watches).
  */
 const liveTurn = (viewerOffsetMs: number, sender: boolean) => {
-  const context = { state: { runId: 'r' }, conversation: { messages: [
+  const state = { runId: 'r', pendingMessages: [], conversation: { messages: [
     { type: 'ai', text: 'please confirm', timestamp: new Date('2026-11-23T16:54:00Z'), isComplete: true,
       segments: [{ type: 'text', content: 'please confirm: go back to ACP?' }] },
-  ], updatedAt: '' } } as unknown as AgentContext;
+  ], updatedAt: '' } };
+  const context = { state, get conversation() { return state.conversation; } } as unknown as AgentContext;
   vi.setSystemTime(new Date(nodeMs + viewerOffsetMs));
   if (sender) {
-    context.conversation.messages.push({ type: 'user', text: 'You mean …?', timestamp: new Date(), messageId: 'client_b', contextFilePaths: [] } as never);
+    // The own send waits in the pending tray until its row comes (autobyteus-688 C-3).
+    showOwnSend(context.state, { type: 'user', text: 'You mean …?', timestamp: null, messageId: 'client_b', contextFilePaths: [] });
   }
-  handleMemberInputMessage({ message_id: 'client_b', dedupe_key: 'member_input:x', content: 'You mean …?', input_origin: 'user_message',
-    received_at: NODE_RECEIVED, context_file_paths: [] } as never, context);
+  // The node's user row (`USER_MESSAGE`, autobyteus-688 C-3), on the run's own stream: a member's too (C-6).
+  handleUserMessageRow({ turn_id: 't1', message_id: 'client_b', dedupe_key: 'member_input:x', content: 'You mean …?', context_file_paths: [],
+    image_urls: [], sender_peer_node: null, occurred_at: NODE_RECEIVED }, context);
   // 300 ms later (node time) the platform notice and the reply arrive; the viewer stamps the new AI message with its clock.
   vi.setSystemTime(new Date(nodeMs + 300 + viewerOffsetMs));
   handleSystemTaskNotification({ occurred_at: '2026-11-23T16:55:09.697Z', sender_id: 'system.skill_update_notifier', content: '[Platform notice — skill updated]', message_id: 'n1' }, context);

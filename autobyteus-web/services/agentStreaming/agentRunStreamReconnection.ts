@@ -1,7 +1,9 @@
+import { toRaw } from 'vue';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { LiveStreamReconnectScheduler } from '~/services/liveStreamLifecycle/liveStreamReconnectScheduler';
 import { AgentStreamingService, type AgentStreamingServiceOptions } from './AgentStreamingService';
 import { ConnectionState } from './transport';
+import type { AgentContext } from '~/types/agent/AgentContext';
 
 /**
  * The reconnection of one agent run's stream (autobyteus-434). Every connection starts with the run's own stream
@@ -12,29 +14,42 @@ import { ConnectionState } from './transport';
  * Every socket open is the success point, whoever started it. `agentRunStore.connectToAgentStream` is
  * the only connect entry; its `requestConnect()` never connects a stream in a loss streak outside an attempt.
  */
+/** Every open agent run stream, so a view can ask the stream that folds into it for a new snapshot (C-4). */
+const openStreams = new Set<AgentRunStreamReconnection>();
+
 export class AgentRunStreamReconnection {
   private readonly reconnect: LiveStreamReconnectScheduler;
   private readonly stopListening: () => void;
   private disposed = false;
+  /** The node refused this page's credential on this stream (autobyteus-688 F-API-9): it is closed for good. */
+  private credentialRefused = false;
 
   constructor(
     private readonly runId: string,
     private readonly service: AgentStreamingService,
+    /** The view the stream folds into: a standalone run's, or a member's in its Team or Org view (C-6). */
+    private readonly contextOf: () => AgentContext | null = () => useAgentContextsStore().getRun(runId) ?? null,
   ) {
     this.reconnect = new LiveStreamReconnectScheduler({
       attempt: () => { this.attempt(); },
       resynchronize: () => this.resynchronize(),
     });
+    openStreams.add(this);
     this.stopListening = service.onConnectionChange((event) => {
       if (event.kind === 'opened') this.reconnect.connected();
-      else if (event.kind === 'bound') return;
+      else if (event.kind !== 'lost') return;
       else if (event.retryable) this.reconnect.connectionLost();
-      else this.reconnect.startOver();
+      else {
+        // A credential the node refuses (4401) stays refused: no later connect request opens this stream again.
+        if (event.credentialRefused) this.credentialRefused = true;
+        this.reconnect.startOver();
+      }
     });
   }
 
-  /** The store's connect request, decided by the stream's reconnection state. */
+  /** The store's connect request, decided by the stream's reconnection state. A credential refusal ends it for good. */
   requestConnect(): void {
+    if (this.credentialRefused) return;
     switch (this.reconnect.state) {
       case 'waiting':
         // Lost with a wait pending: open now (its snapshot catches up).
@@ -47,7 +62,7 @@ export class AgentRunStreamReconnection {
         return;
       case 'idle': {
         // Never lost, or closed on purpose: a plain connect (its caller has just hydrated, or this is the first one).
-        const context = useAgentContextsStore().getRun(this.runId);
+        const context = this.contextOf();
         if (!context) return;
         this.reconnect.startOver();
         this.service.connect(this.runId, context);
@@ -55,7 +70,23 @@ export class AgentRunStreamReconnection {
     }
   }
 
+  /** The stream folds into `context`: a standalone run's view, or the shown member's. */
+  foldsInto(context: AgentContext): boolean {
+    // The store hands out its reactive view of a context: compare the contexts themselves.
+    const own = this.contextOf();
+    return !this.disposed && own !== null && toRaw(own) === toRaw(context);
+  }
+
+  /**
+   * A new snapshot for the view (autobyteus-688 C-4: its earlier-history cursor expired). A connected stream drops and
+   * opens again; one that is reconnecting gets its snapshot from that reconnection.
+   */
+  renewSnapshot(): void {
+    if (this.reconnect.state === 'connected') this.resynchronize();
+  }
+
   dispose(): void {
+    openStreams.delete(this);
     this.disposed = true;
     this.stopListening();
     this.reconnect.dispose();
@@ -63,7 +94,7 @@ export class AgentRunStreamReconnection {
 
   /** The scheduler's attempt: open the socket; its snapshot catches up (SR-087). The open reports `connected()`. */
   private attempt(): void {
-    const context = useAgentContextsStore().getRun(this.runId);
+    const context = this.contextOf();
     if (!context || this.disposed) {
       this.reconnect.startOver();
       return;
@@ -80,6 +111,17 @@ export class AgentRunStreamReconnection {
   }
 }
 
+/**
+ * The view's stream takes a new snapshot (autobyteus-688 C-4): the run's stored history changed since the view read it
+ * (a runtime switch, a compaction), so the view takes its window and a fresh cursor. Answers whether a stream folds into
+ * the view.
+ */
+export const renewViewSnapshot = (context: AgentContext): boolean => {
+  const streams = [...openStreams].filter((stream) => stream.foldsInto(context));
+  for (const stream of streams) stream.renewSnapshot();
+  return streams.length > 0;
+};
+
 export type AgentRunStream = Readonly<{
   service: AgentStreamingService;
   reconnection: AgentRunStreamReconnection;
@@ -90,7 +132,8 @@ export const createAgentRunStream = (
   runId: string,
   wsEndpoint: string,
   serviceOptions: AgentStreamingServiceOptions,
+  contextOf?: () => AgentContext | null,
 ): AgentRunStream => {
   const service = new AgentStreamingService(wsEndpoint, serviceOptions);
-  return Object.freeze({ service, reconnection: new AgentRunStreamReconnection(runId, service) });
+  return Object.freeze({ service, reconnection: new AgentRunStreamReconnection(runId, service, contextOf) });
 };

@@ -38,7 +38,8 @@ export function handleInterAgentMessage(
       return true;
     }
   }
-  const aiMessage = findOrCreateAIMessage(context, payload.occurred_at);
+  // In its turn (autobyteus-688 C-3): the turn's output continues the block it opens.
+  const aiMessage = findOrCreateAIMessage(context, payload.occurred_at, payload.turn_id ?? undefined);
   
   const segment: InterAgentMessageSegment = {
     type: 'inter_agent_message',

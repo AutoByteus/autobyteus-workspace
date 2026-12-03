@@ -1,3 +1,4 @@
+import { storedWindowEntries } from "../../helpers/history-entries.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -255,10 +256,9 @@ export const startCollaborationHarness = async (label: string) => {
       if (agentRunId !== rootId && agentRunId !== managerRunId && !Object.values(members).includes(agentRunId)) {
         return (await projectionByOwnRun(graphql, path.join(dataDir, "memory"), agentRunId))?.conversation ?? [];
       }
-      if (kind === "agent" && agentRunId === rootId) return (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: agentRunId })).getRunProjection?.conversation;
-      if (kind === "team") return (await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`, { id: rootId, a: agentRunId })).getTeamMemberRunProjection?.conversation;
-      return (await graphql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-        { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation;
+      // The stored window, read as a view reads it (autobyteus-688 DEC-014).
+      if (kind === "agent" && agentRunId === rootId) return storedWindowEntries(graphql, agentRunId);
+      return storedWindowEntries(graphql, agentRunId, { kind: kind === "team" ? "agent_team" : "agent_org", runId: rootId });
     };
     /** One scripted tool call by an agent of the root; returns the tool result it reports. */
     const calls = async (agentRunId: string, address: string, content: string, mentions?: Mention[]): Promise<Rec> => {

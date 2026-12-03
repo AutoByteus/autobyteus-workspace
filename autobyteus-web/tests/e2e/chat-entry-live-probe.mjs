@@ -26,6 +26,7 @@ import process from 'node:process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs'
+import { historyEntriesOfFrames } from './history-entries.mjs'
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess()
@@ -322,7 +323,7 @@ defineCase('C04', 'Send with two skill tags: D-13 permanent URL, server content,
   const exposure = SKILL_WORKSPACE_DIR ? await waitFor('workspace skill exposure', async () => { const l = await listDir(path.join(dataRoot, 'temp_workspace', SKILL_WORKSPACE_DIR, 'skills')); return l.includes('probe-bundled') ? l : null }, 60000).catch(async () => listDir(path.join(dataRoot, 'temp_workspace', SKILL_WORKSPACE_DIR, 'skills'))) : null
   if (exposure) assert(exposure.includes('probe-bundled') && !exposure.includes('probe-disabled'), 'ALL_INSTALLED exposure wrong', exposure)
   await page.waitForFunction(() => /ALPHA-OK/.test(document.querySelector('[data-testid="agent-workspace-surface"]')?.innerText ?? '') && /BUNDLED-OK/.test(document.querySelector('[data-testid="agent-workspace-surface"]')?.innerText ?? ''), null, { timeout: 300000 })
-  const projection = (await gql('query($runId:String!){getRunProjection(runId:$runId){conversation}}', { runId })).getRunProjection
+  const projection = { conversation: historyEntriesOfFrames((await gql('query($runId:String!){getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames }}', { runId })).getRunProjection.conversation) }
   const firstUser = projection.conversation.find((e) => e.role === 'user')?.content
   assert(firstUser?.startsWith('Use these skills for this request: probe-alpha, probe-bundled.\n\nReply with the two markers'), 'Composed content wrong', firstUser)
   const history = await gql('{ listWorkspaceRunHistory(limitPerAgent: 20) { agentDefinitions { runs { runId summary } } } }')

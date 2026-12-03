@@ -9,14 +9,14 @@ import {
   testAgentNode,
 } from '~/test-support/currentTeamTestFixtures';
 
-const { handleBrowserToolExecutionSucceededMock, runHistoryStoreMock, teamContextsStoreMock } = vi.hoisted(() => ({
+const { handleBrowserToolExecutionSucceededMock, runHistoryStoreMock, teamContextsStoreMock, showFocusedTeamMember } = vi.hoisted(() => ({
   handleBrowserToolExecutionSucceededMock: vi.fn(),
   runHistoryStoreMock: {
     applyRunNavigationEffect: vi.fn(),
     refreshRunNavigationTopology: vi.fn(),
-    reconcileFocusedTeamMemberProjection: vi.fn().mockResolvedValue(undefined),
   },
   teamContextsStoreMock: { getTeamContextById: vi.fn() },
+  showFocusedTeamMember: vi.fn(),
 }));
 
 vi.mock('../browser/browserToolExecutionSucceededHandler', () => ({
@@ -24,6 +24,8 @@ vi.mock('../browser/browserToolExecutionSucceededHandler', () => ({
 }));
 vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => runHistoryStoreMock }));
 vi.mock('~/stores/agentTeamContextsStore', () => ({ useAgentTeamContextsStore: () => teamContextsStoreMock }));
+// The shown member opens its own stream (autobyteus-688 C-6): the call is recorded.
+vi.mock('~/services/teamExecution/teamMemberStreams', () => ({ showFocusedTeamMember }));
 vi.mock('~/services/collaborationMessages/participantMessagesQuery', async () => (await import('~/test-support/participantMessagesStub')).participantMessagesQueryStub);
 
 const rootTeamRunId = 'classroom-run';
@@ -114,13 +116,12 @@ describe('TeamStreamingService current AgentRun event dispatch', () => {
     expect(service.isReady).toBe(false);
     emit(callbacks, 'CONNECTED', { session_id: 'team-session-1', root_team_run_id: rootTeamRunId });
     expect(service.isReady).toBe(false);
-    // A rebuilt view (a newer base): the focused member is reconciled (an unchanged one keeps it, CR-461-082).
+    // A rebuilt view (a newer base): the focused member is shown again (an unchanged one keeps it, CR-461-082).
     emit(callbacks, 'TEAM_EXECUTION_VIEW_SNAPSHOT', snapshotPayload(team, team.view.getChangeSequence() + 1));
     expect(service.isReady).toBe(true);
     expect(runHistoryStoreMock.refreshRunNavigationTopology)
       .toHaveBeenCalledWith('team-stream-structure');
-    expect(runHistoryStoreMock.reconcileFocusedTeamMemberProjection)
-      .toHaveBeenCalledWith(rootTeamRunId, teacherRunId);
+    expect(showFocusedTeamMember).toHaveBeenCalledExactlyOnceWith(team);
 
     emit(callbacks, 'TEAM_RUN_LIFECYCLE', { is_active: false });
     expect(team.view.isRootTeamActive()).toBe(false);
@@ -178,120 +179,25 @@ describe('TeamStreamingService current AgentRun event dispatch', () => {
     error.mockRestore();
   });
 
-  it('projects status and segment content only into the exact persistent AgentRun', () => {
+  // autobyteus-688 C-6: a member's conversation, tasks and errors are its own stream's; the Team's stream carries its status
+  // (folded into its view) and its token usage (the Team meter) only.
+  it('projects a member\'s status into the exact persistent AgentRun; a member\'s conversation is not a Team frame', () => {
     const { callbacks, team } = createHarness();
     admitReady(callbacks, team);
     const teacher = team.view.getAgentContext(teacherRunId)!;
-    const persistentStudent = team.view.getAgentContext(persistentStudentRunId)!;
-    const taskStudent = team.view.getAgentContext(taskStudentRunId)!;
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     emit(callbacks, 'AGENT_STATUS', statusPayload(1, teacherRunId, 'running'));
-    emit(callbacks, 'SEGMENT_START', { occurred_at: '2026-11-23T16:55:09.697Z',
-      change_sequence: 2,
-      agent_run_id: teacherRunId,
-      segment_id: 'teacher-segment',
-      turn_id: 'turn-1',
-      segment_type: 'text',
-      metadata: null,
-    });
-    emit(callbacks, 'SEGMENT_CONTENT', { occurred_at: '2026-11-23T16:55:09.697Z',
-      change_sequence: 3,
-      agent_run_id: teacherRunId,
-      segment_id: 'teacher-segment',
-      turn_id: 'turn-1',
-      segment_type: 'text',
-      delta: 'Exact teacher output',
-    });
+    emit(callbacks, 'SEGMENT_START', { occurred_at: '2026-11-23T16:55:09.697Z', change_sequence: 2, agent_run_id: teacherRunId,
+      segment_id: 'teacher-segment', turn_id: 'turn-1', segment_type: 'text', metadata: null });
+    emit(callbacks, 'SEGMENT_CONTENT_BATCH', { change_sequence: 2, change_sequence_through: 3, items: [] });
 
     expect(teacher.state.currentStatus).toBe(AgentStatus.Running);
-    expect((teacher.state.conversation.messages[0] as AIMessage | undefined)?.segments[0]).toMatchObject({
-      content: 'Exact teacher output',
-    });
-    expect(persistentStudent.state.conversation.messages).toHaveLength(0);
-    expect(taskStudent.state.conversation.messages).toHaveLength(0);
-  });
-
-  it('shows a member\'s failed message (a failed tool-list reopen) as an error in that member\'s conversation only (autobyteus-324 AC-007)', () => {
-    const { callbacks, team } = createHarness();
-    admitReady(callbacks, team);
-    const teacher = team.view.getAgentContext(teacherRunId)!;
-    const persistentStudent = team.view.getAgentContext(persistentStudentRunId)!;
-    const message = "Couldn't give this run its new tools (thread/resume refused). Send your message again to retry, or stop and resume the run.";
-
-    emit(callbacks, 'ERROR', { occurred_at: '2026-11-23T16:55:09.697Z',
-      change_sequence: 1,
-      agent_run_id: teacherRunId,
-      code: 'RUNTIME_SESSION_REOPEN_FAILED',
-      message,
-      error_scope: null,
-      error_effect: null,
-      turn_id: null,
-    });
-
-    const segments = (teacher.state.conversation.messages.at(-1) as AIMessage | undefined)?.segments ?? [];
-    expect(segments).toEqual([expect.objectContaining({ type: 'error', code: 'RUNTIME_SESSION_REOPEN_FAILED', message })]);
-    expect(persistentStudent.state.conversation.messages).toHaveLength(0);
-  });
-
-  it('applies a content batch per member in item order and continues after its covered range (autobyteus-139)', () => {
-    const { callbacks, team } = createHarness();
-    admitReady(callbacks, team);
-    const teacher = team.view.getAgentContext(teacherRunId)!;
-    const taskStudent = team.view.getAgentContext(taskStudentRunId)!;
-    const segment = (agentRunId: string) => ({ agent_run_id: agentRunId, segment_id: `${agentRunId}-segment`, turn_id: 'turn-1', segment_type: 'text', occurred_at: '2026-11-23T16:55:09.697Z' });
-    emit(callbacks, 'SEGMENT_START', { change_sequence: 1, ...segment(teacherRunId), metadata: null });
-    emit(callbacks, 'SEGMENT_START', { change_sequence: 2, ...segment(taskStudentRunId), metadata: null });
-    emit(callbacks, 'SEGMENT_CONTENT_BATCH', { change_sequence: 3, change_sequence_through: 8, items: [
-      { ...segment(teacherRunId), delta: 'xy' }, { ...segment(taskStudentRunId), delta: '12' },
-    ] });
-    emit(callbacks, 'SEGMENT_CONTENT_BATCH', { change_sequence: 9, change_sequence_through: 9, items: [{ ...segment(teacherRunId), delta: 'z' }] });
-
-    expect(teacher.state.conversation.messages[0]).toMatchObject({ segments: [{ content: 'xyz' }] });
-    expect(taskStudent.state.conversation.messages[0]).toMatchObject({ segments: [{ content: '12' }] });
-    expect(team.view.getChangeSequence()).toBe(9);
-    expect(team.view.needsStreamRecovery()).toBe(false);
-  });
-
-  it('adds a member background task only to that member AgentRun (AC-009)', () => {
-    const { callbacks, team } = createHarness();
-    admitReady(callbacks, team);
-    const backgroundTasks = useAgentBackgroundTaskStore();
-
-    emit(callbacks, 'BACKGROUND_TASK_UPDATED', {
-      change_sequence: 1,
-      agent_run_id: teacherRunId,
-      task_id: 'bg-1',
-      kind: 'shell',
-      description: 'Wait for the build',
-      command: 'sleep 20 && pnpm build',
-      status: 'running',
-      summary: null,
-      end_reason: null,
-      exit_code: null,
-      started_at: '2026-09-29T16:48:20.000Z',
-    });
-
-    expect(backgroundTasks.getTasks(teacherRunId).map((task) => [task.taskId, task.status, task.command]))
-      .toEqual([['bg-1', 'running', 'sleep 20 && pnpm build']]);
-
-    // autobyteus-483: a member's task carries why it ended through the team stream.
-    emit(callbacks, 'BACKGROUND_TASK_UPDATED', {
-      change_sequence: 2,
-      agent_run_id: teacherRunId,
-      task_id: 'bg-1',
-      kind: 'shell',
-      description: 'Wait for the build',
-      command: 'sleep 20 && pnpm build',
-      status: 'stopped',
-      summary: 'Background command "Wait for the build" was stopped after reaching its background time limit',
-      end_reason: 'time_limit',
-      exit_code: null,
-      started_at: '2026-09-29T16:48:20.000Z',
-    });
-    expect(backgroundTasks.getTasks(teacherRunId).map((task) => [task.status, task.endReason, task.exitCode]))
-      .toEqual([['stopped', 'time_limit', null]]);
-    expect(backgroundTasks.getTasks(persistentStudentRunId)).toEqual([]);
-    expect(team.view.getAgentContext(teacherRunId)!.state.currentStatus).not.toBe(AgentStatus.Running);
+    expect(teacher.state.conversation.messages).toHaveLength(0);
+    expect(useAgentBackgroundTaskStore().getTasks(teacherRunId)).toEqual([]);
+    expect(team.view.getChangeSequence()).toBe(1);
+    expect(error).toHaveBeenCalledWith('Rejected invalid Team WebSocket message:', expect.anything());
+    error.mockRestore();
   });
 
   it('rejects a legacy identity-less Agent event instead of using the focused AgentRun', () => {
@@ -316,52 +222,28 @@ describe('TeamStreamingService current AgentRun event dispatch', () => {
     error.mockRestore();
   });
 
-  it('routes successful tool execution through the browser owner for the exact AgentRun', () => {
+  // DEC-009: browser focus follows the shown agent only (its own stream's live frames); a member's tool frame is not a
+  // Team frame (C-6), so the Team's stream moves none.
+  it('moves no browser focus from a member\'s tool success on the Team\'s stream', () => {
     const { callbacks, team } = createHarness();
     admitReady(callbacks, team);
-    emit(callbacks, 'TOOL_EXECUTION_SUCCEEDED', { occurred_at: '2026-11-23T16:55:09.697Z',
-      change_sequence: 1,
-      agent_run_id: teacherRunId,
-      invocation_id: 'call-1',
-      tool_name: 'open_tab',
-      turn_id: 'turn-1',
-      arguments: null,
-      result: { tab_id: 'browser-session-1', url: 'https://example.com' },
-    });
-    expect(handleBrowserToolExecutionSucceededMock).toHaveBeenCalledWith(expect.objectContaining({
-      invocation_id: 'call-1',
-      tool_name: 'open_tab',
-      result: { tab_id: 'browser-session-1', url: 'https://example.com' },
-    }));
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    emit(callbacks, 'TOOL_EXECUTION_SUCCEEDED', { occurred_at: '2026-11-23T16:55:09.697Z', change_sequence: 1, agent_run_id: teacherRunId,
+      invocation_id: 'call-1', tool_name: 'open_tab', turn_id: 'turn-1', arguments: null,
+      result: { tab_id: 'browser-session-1', url: 'https://example.com' } });
+    expect(handleBrowserToolExecutionSucceededMock).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 
-  it('projects MEMBER_INPUT into the exact AgentRun without substitution', () => {
+  it('a MEMBER_INPUT_MESSAGE folds nothing into the member: its row comes from its own stream (autobyteus-688 C-6)', () => {
     const { callbacks, team } = createHarness();
     admitReady(callbacks, team);
     const taskStudent = team.view.getAgentContext(taskStudentRunId)!;
-    const persistentStudent = team.view.getAgentContext(persistentStudentRunId)!;
-    const teacher = team.view.getAgentContext(teacherRunId)!;
-
-    emit(callbacks, 'MEMBER_INPUT_MESSAGE', {
-      change_sequence: 1,
-      recipient_agent_run_id: taskStudentRunId,
-      message_id: 'member-input-1',
-      dedupe_key: 'member-input:1',
-      content: 'TASK_SCOPED_PEER_MESSAGE',
-      input_origin: 'inter_agent_delivery',
-      received_at: '2026-08-11T00:02:00.000Z',
-      context_file_paths: [],
-      sender_agent_run_id: teacherRunId,
-      parent_communication_message_id: 'team-message-1',
-    });
-
-    // RD-004: an agent-to-agent delivery shows its sender ("From <Sender>:"), not a user bubble.
-    expect(taskStudent.state.conversation.messages.at(-1)).toMatchObject({
-      type: 'ai',
-      segments: [{ type: 'inter_agent_message', messageId: 'member-input-1', senderAgentRunId: teacherRunId, content: 'TASK_SCOPED_PEER_MESSAGE' }],
-    });
-    expect(persistentStudent.state.conversation.messages).toHaveLength(0);
-    expect(teacher.state.conversation.messages).toHaveLength(0);
+    emit(callbacks, 'MEMBER_INPUT_MESSAGE', { change_sequence: 1, recipient_agent_run_id: taskStudentRunId, message_id: 'member-input-1',
+      dedupe_key: 'member-input:1', content: 'TASK_SCOPED_PEER_MESSAGE', input_origin: 'inter_agent_delivery',
+      received_at: '2026-08-11T00:02:00.000Z', context_file_paths: [], sender_agent_run_id: teacherRunId, parent_communication_message_id: 'team-message-1' });
+    expect(taskStudent.state.conversation.messages).toHaveLength(0);
+    expect(team.view.getChangeSequence()).toBe(1);
   });
 
   it('rejects removed recipient-address fallback before any AgentRun mutation', () => {

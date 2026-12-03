@@ -1,3 +1,4 @@
+import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject';
 /**
  * AgentStreamingService - Facade for single agent WebSocket streaming.
  * 
@@ -20,10 +21,11 @@ import {
 import { getActiveRemoteAccessCredential } from '~/utils/remoteAccess/authorizedTransport';
 import { buildAuthenticatedWebSocketUrl } from '~/utils/remoteAccess/websocketAuth';
 import { MessageNotDeliveredError } from '~/services/runSubmission/messageNotDelivered';
-import { dispatchAgentStreamMessage } from './agentStreamMessageProjector';
+import { applyLiveAgentFrame } from './agentStreamMessageProjector';
 import { parseAgentStreamMessage } from './protocol/agentStreamEnvelope';
 import { AgentStreamSequencing } from './agentStreamSequencing';
 import { applyAgentStreamSnapshot } from './agentStreamSnapshotApplication';
+import { isInputShown } from './pendingTray';
 import {
   admitInterruptCommand,
   holdPendingInterrupts,
@@ -54,21 +56,44 @@ export interface AgentStreamingServiceOptions {
   wsClient?: IWebSocketClient;
   /** Every SEND_MESSAGE acknowledgement, before it is projected onto the conversation. */
   onSendMessageCommandAck?: (ack: SendMessageCommandAckPayload) => void;
+  /**
+   * A Team or Org member's root (autobyteus-688 C-6): the stream names the member with it. A member's stream shows its
+   * conversation only; its commands go on its root's stream.
+   */
+  memberRoot?: MemberStreamRoot;
+  /**
+   * Whose stored reads the stream's snapshot makes (its file changes, autobyteus-688 C-6, F-API-7): a member's by its kind
+   * (`teamMember`, `agentOrgMember`), a peer's run none (`peerRun`); a run by its own id when not named.
+   */
+  readSubject?: AgentRunReadSubject;
 }
+
+/** The root a member's own stream names it with (`?root_kind=…&root_run_id=…`). */
+export type MemberStreamRoot = Readonly<{ kind: 'agent_team' | 'agent_org'; runId: string }>;
 
 /**
  * What the service tells its owner about its socket: opened, bound (the node's `CONNECTED`: its session follows the run
- * from here on), or lost without being asked to close.
+ * from here on), a snapshot applied to the view or one that could not be (autobyteus-688 DEC-016: a member's open
+ * succeeds at its first), or lost without being asked to close.
  */
 export type AgentStreamConnectionEvent =
   | Readonly<{ kind: 'opened' }>
   | Readonly<{ kind: 'bound' }>
-  | Readonly<{ kind: 'lost'; retryable: boolean }>;
+  | Readonly<{ kind: 'snapshot' }>
+  | Readonly<{ kind: 'snapshot_failed'; error: Error }>
+  | Readonly<{ kind: 'lost'; retryable: boolean; credentialRefused?: boolean }>;
+
+/** Whether a raw stream message is a snapshot, whatever its payload. */
+const isSnapshotMessage = (raw: string): boolean => {
+  try { return (JSON.parse(raw) as { type?: unknown })?.type === 'AGENT_STREAM_SNAPSHOT'; } catch { return false; }
+};
 
 export class AgentStreamingService {
   private wsClient: IWebSocketClient;
   private context: AgentContext | null = null;
   private wsEndpoint: string;
+  private readonly memberRoot: MemberStreamRoot | null;
+  private readonly readSubject: AgentRunReadSubject | null;
   private runId: string | null = null;
   private readonly pendingInterruptCommands = new Map<string, PendingInterruptCommand>();
   /** Stops lost with a connection this service reconnects: settled once the new connection's status is applied. */
@@ -93,6 +118,8 @@ export class AgentStreamingService {
     this.wsClient = options.wsClient || new WebSocketClient();
     this.wsEndpoint = wsEndpoint;
     this.onSendMessageCommandAck = options.onSendMessageCommandAck ?? (() => undefined);
+    this.memberRoot = options.memberRoot ?? null;
+    this.readSubject = options.readSubject ?? null;
   }
 
   get connectionState(): ConnectionState {
@@ -152,7 +179,9 @@ export class AgentStreamingService {
     this.wsClient.on('onDisconnect', this.handleDisconnect);
     this.wsClient.on('onError', this.handleError);
 
-    const baseUrl = `${this.wsEndpoint}/${agentRunId}`;
+    const root = this.memberRoot;
+    const baseUrl = `${this.wsEndpoint}/${agentRunId}${root
+      ? `?root_kind=${encodeURIComponent(root.kind)}&root_run_id=${encodeURIComponent(root.runId)}` : ''}`;
     const credential = getActiveRemoteAccessCredential();
     const url = credential ? buildAuthenticatedWebSocketUrl(baseUrl, credential) : baseUrl;
     this.wsClient.connect(url);
@@ -286,15 +315,17 @@ export class AgentStreamingService {
     try {
       const wire = parseAgentStreamMessage(raw);
       if (wire.type === 'AGENT_STREAM_SNAPSHOT') {
-        // The run's snapshot (SR-087): its stored part and unconfirmed turns, then the frames after its base.
+        // The run's snapshot (C-1): its frames (stored window, then unconfirmed turns), then the frames after its base.
         this.sequencing.reset(wire.payload.base_sequence, wire.payload.live_sequence_id);
         const context = this.context;
-        applyAgentStreamSnapshot(context.state.runId, context, wire.payload, (frame) => this.dispatchMessage(frame, context));
+        applyAgentStreamSnapshot(context.state.runId, context, wire.payload,
+          this.readSubject ?? { kind: 'run', runId: context.state.runId });
         // Sends lost with the previous connection: the node's view is on the context now (autobyteus-540 D-3).
         this.sends.decideHeld({
           inputStateKnown: wire.payload.input_state !== null,
-          has: (messageId) => context.state.conversation.messages.some((entry) => entry.type === 'user' && entry.messageId === messageId),
+          has: (messageId) => isInputShown(context.state, messageId),
         });
+        this.notifyConnection({ kind: 'snapshot' });
         return;
       }
       if (typeof wire.sequence === 'number') {
@@ -307,6 +338,10 @@ export class AgentStreamingService {
       this.receive(wire as ServerMessage);
     } catch (e) {
       console.error('Failed to parse WebSocket message:', e);
+      // A snapshot the view could not take (refused by the parser, or not applied): its owner decides (DEC-016).
+      if (isSnapshotMessage(raw)) {
+        this.notifyConnection({ kind: 'snapshot_failed', error: e instanceof Error ? e : new Error(String(e)) });
+      }
     }
   };
 
@@ -343,11 +378,11 @@ export class AgentStreamingService {
     this.notifyConnection({ kind: 'opened' });
   };
 
-  private handleDisconnect = (reason: string | undefined, retryable: boolean): void => {
+  private handleDisconnect = (reason: string | undefined, retryable: boolean, credentialRefused = false): void => {
     console.log('Agent WebSocket disconnected:', reason);
     this.sequencing.clear();
     this.rejectInFlight(retryable);
-    this.notifyConnection({ kind: 'lost', retryable });
+    this.notifyConnection({ kind: 'lost', retryable, credentialRefused });
   };
 
   /** The node's `CONNECTED`: the stream is bound; sends waiting for it may leave. */
@@ -433,7 +468,7 @@ export class AgentStreamingService {
    * Dispatch a parsed message to the appropriate handler.
    */
   private dispatchMessage(message: ServerMessage, context: AgentContext): void {
-    dispatchAgentStreamMessage(message, {
+    applyLiveAgentFrame(message, {
       kind: 'standalone',
       context,
       runId: context.state.runId,

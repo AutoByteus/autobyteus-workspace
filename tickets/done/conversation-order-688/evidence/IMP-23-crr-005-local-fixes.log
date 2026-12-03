@@ -1,0 +1,19 @@
+# IMP-23 CRR-005 Local Fixes (F-API-6 DEC-016 member open, F-API-7 member file-change read): web typecheck, wide web specs, harness
+# commit: 5360c290a9 + the uncommitted fixes (committed right after)
+# environment: env -i HOME PATH TMPDIR USER; --maxWorkers=2; synthesized data only; load 22-56
+# date: 2026-12-02T11:24:25Z
+## web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## web: test:nuxt --run --maxWorkers=2 services stores composables components demo graphql utils types
+ Test Files  2 failed | 760 passed (762)
+      Tests  19 failed | 6029 passed (6048)
+   the two failing files (RightSideTabs.workspaceTarget.spec.ts, WorkspaceToolShell.spec.ts) used the real member stream for an Org
+   selection, which now waits for a first snapshot (DEC-016); given the member-stream mock the other specs use, then rerun: Tests 19 passed (19)
+## pnpm test:conversation-order --maxWorkers=2
+ Test Files  2 passed (2)
+      Tests  44 passed (44)
+## server: not rerun. This round changes no server file; IMP-22's server results (dcd3419f89) stand.
+## new specs: memberAgentStreams.spec.ts (6: first snapshot commits and replaces the shown member; refusal AGENT_NOT_FOUND/4004;
+   a lost stream and an unparsable snapshot; superseded and joined opens; a reconnect after success; member-kind file-change reads),
+   teamMemberInspectionCoordinator.spec.ts (held snapshot keeps the earlier focus; refusal rejects; superseded)

@@ -39,10 +39,7 @@ import {
   hydrateLiveTeamRunContext,
   type TeamRunHydrationCandidate,
 } from '~/services/runHydration/teamRunContextHydrationService';
-import {
-  commitTeamRunHydration,
-  markCommittedTeamRunHydrationAuthority,
-} from '~/services/runHydration/teamRunHydrationCommit';
+import { markCommittedTeamRunHydrationAuthority } from '~/services/runHydration/teamRunHydrationCommit';
 import { ensureRunHistoryWorkspaceByRootPath, resolveRunHistoryWorkspaceMetadataByRootPath } from '~/stores/runHistoryLoadActions';
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore';
 import { useWorkspaceStore } from '~/stores/workspace';
@@ -352,7 +349,7 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
       }
     },
     /** A tool decision on the selected Team run, or on the loaded Team run `teamRunId` (a delegated Team, rule 2). */
-    async postToolExecutionApproval(invocationId: string, isApproved: boolean, reason: string | null = null, target: ToolApprovalTarget | null = null, teamRunId?: string) {
+    async postToolExecutionApproval(invocationId: string, isApproved: boolean, reason: string | null, target: ToolApprovalTarget, teamRunId?: string) {
       const contexts = useAgentTeamContextsStore();
       const team = teamRunId ? contexts.getTeamContextById(teamRunId) : contexts.activeTeamContext;
       if (!team) return;
@@ -470,7 +467,6 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
         transferDraftPendingInputs(currentDraft, context);
         const contexts = useAgentTeamContextsStore();
         if (contexts.getTeamContextById(result.teamRunId)) throw new Error(`TeamRun '${result.teamRunId}' is already registered.`);
-        commitTeamRunHydration(candidate);
         contexts.addTeamContext(context);
         markCommittedTeamRunHydrationAuthority(candidate);
         useAgentSelectionStore().promoteTeamDraftLaunch(currentDraft.draftId, result.teamRunId);

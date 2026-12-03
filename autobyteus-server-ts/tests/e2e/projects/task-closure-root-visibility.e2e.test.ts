@@ -17,6 +17,7 @@ import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadat
 import { readParticipantMessages } from "../../helpers/collaboration-participant-messages.js";
 import { delegatedRunsOf, delegatedRunsTree, removedRowKeysPerChange } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // Task closure (DONE) as a root view fact, through the real Studio HTTP/WebSocket server, scoped MCP,
 // Project/Task services, roots, publishers and projectors. Only the external AGY CLI is scripted:
 // a message containing `CALL_TOOL:{...}` makes it call that actual agent tool. No provider inference.
@@ -243,10 +244,10 @@ suite("Task DONE hides the Task's agent run resources in every root view (real H
       if (ownRead) return ownRead;
       // An agent root has no other agent of its own: the runs it delegated to are read by their own run (above).
       if (kind === "agent") throw new Error(`agent root ${rootId}: ${node.agentRunId} is neither the root nor a run it delegated to`);
-      if (kind === "team") return (await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-        { id: rootId, a: node.agentRunId })).getTeamMemberRunProjection?.conversation;
-      return (await graphql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-        { id: rootId, a: node.agentRunId, m: node.address })).getAgentOrgMemberRunProjection?.conversation;
+      if (kind === "team") return historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+        { id: rootId, a: node.agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
+      return historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+        { id: rootId, a: node.agentRunId, m: node.address })).getAgentOrgMemberRunProjection?.conversation ?? []);
     };
     const waitForNodes = async (label: string, predicate: (nodes: TaskNode[]) => boolean) => {
       let nodes: TaskNode[] = [];

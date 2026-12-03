@@ -1,0 +1,587 @@
+{
+ "mode": "real-stack-browser",
+ "label": "current",
+ "startedAt": "2026-12-02T12:30:31.634Z",
+ "stackRoot": "/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e",
+ "stackHead": "513d903416",
+ "probeHead": "513d903416",
+ "platform": "darwin-arm64",
+ "node": "v22.23.1",
+ "cpus": 10,
+ "loadAtStart": [
+  34,
+  42.1,
+  47.8
+ ],
+ "cases": {
+  "S-API": {
+   "result": "Pass",
+   "description": "Server timings over HTTP: hub view, hub conversation, a copy projection, a copy artifact list (generic and scoped)",
+   "ms": 132,
+   "load": [
+    29.9,
+    40.6,
+    47.1
+   ],
+   "details": {
+    "hubView": {
+     "samples": [
+      {
+       "ms": 4.5,
+       "bytes": 500,
+       "error": null
+      },
+      {
+       "ms": 4,
+       "bytes": 500,
+       "error": null
+      },
+      {
+       "ms": 4.3,
+       "bytes": 500,
+       "error": null
+      }
+     ],
+     "firstMs": 11.1,
+     "medianMs": 4.3,
+     "bytes": 500,
+     "supported": true,
+     "error": null
+    },
+    "hubConversation": {
+     "samples": [
+      {
+       "ms": 18.3,
+       "bytes": 584248,
+       "error": null
+      },
+      {
+       "ms": 16.3,
+       "bytes": 584248,
+       "error": null
+      },
+      {
+       "ms": 14.8,
+       "bytes": 584248,
+       "error": null
+      }
+     ],
+     "firstMs": 26.5,
+     "medianMs": 16.3,
+     "bytes": 584248,
+     "supported": true,
+     "error": null
+    },
+    "copyHistory": {
+     "samples": [
+      {
+       "ms": 2.7,
+       "bytes": 1610,
+       "error": null
+      },
+      {
+       "ms": 2.5,
+       "bytes": 1610,
+       "error": null
+      },
+      {
+       "ms": 2.6,
+       "bytes": 1610,
+       "error": null
+      }
+     ],
+     "firstMs": 4.2,
+     "medianMs": 2.6,
+     "bytes": 1610,
+     "supported": true,
+     "error": null
+    },
+    "copyArtifactsGeneric": {
+     "samples": [
+      {
+       "ms": 2.2,
+       "bytes": 33,
+       "error": null
+      },
+      {
+       "ms": 2.2,
+       "bytes": 33,
+       "error": null
+      },
+      {
+       "ms": 2.1,
+       "bytes": 33,
+       "error": null
+      }
+     ],
+     "firstMs": 2.6,
+     "medianMs": 2.2,
+     "bytes": 33,
+     "supported": true,
+     "error": null
+    },
+    "copyArtifactsScoped": {
+     "samples": [
+      {
+       "ms": 2,
+       "bytes": 33,
+       "error": null
+      },
+      {
+       "ms": 2,
+       "bytes": 33,
+       "error": null
+      },
+      {
+       "ms": 2.4,
+       "bytes": 33,
+       "error": null
+      }
+     ],
+     "firstMs": 2,
+     "medianMs": 2,
+     "bytes": 33,
+     "supported": true,
+     "error": null
+    }
+   }
+  },
+  "S-001": {
+   "result": "Pass",
+   "description": "Stopped hub cold sample 1: T-1, T-2, T-3 with request counts; reopen without refetch",
+   "ms": 8146,
+   "load": [
+    32.9,
+    40.9,
+    47.2
+   ],
+   "details": {
+    "teamRowsShown": 50,
+    "t1": {
+     "hubRowToCopyRowsMs": 53.29999999701977,
+     "hubRowAt": 1349.0999999940395,
+     "copyRowsAt": 1402.3999999910593,
+     "requestStart": 0,
+     "opsUntilRows": {
+      "GetExtensions": 1,
+      "GetUpdateNotifications": 1,
+      "GetUpdateAutomationSettings": 1,
+      "GetApplicationsCapability": 1,
+      "GetServerSettings": 1,
+      "ListWorkspaceRunHistory": 1,
+      "ListCollaborationRootHistory": 1,
+      "GetAllWorkspaces": 1,
+      "GetAgentDefinitions": 1,
+      "GetAgentTeamDefinitions": 1,
+      "GetAgentOrgDefinitions": 1,
+      "GetWorkspaceRunHistory": 1,
+      "GetAgentDefinitionAvatars": 1,
+      "GetAgentRunCollaboration": 2,
+      "GetRunTree": 2,
+      "GetAgentTeamDefinitionAvatars": 1,
+      "GetTaskWorkerTasks": 3
+     }
+    },
+    "hubClickToConversationMs": 187.1000000089407,
+    "hubClickOps": {
+     "GetAgentRunResumeConfig": 1,
+     "GetExtensions": 1,
+     "GetSkills": 1,
+     "GetPersonProfile": 1,
+     "GetRunFileChanges": 1
+    },
+    "hubClickSettledOps": {
+     "GetAgentRunResumeConfig": 1,
+     "GetExtensions": 2,
+     "GetSkills": 2,
+     "GetPersonProfile": 1,
+     "GetRunFileChanges": 1
+    },
+    "copyClickToConversationMs": 81.90000000596046,
+    "copyClickMemberOps": {
+     "MemberStream": 1,
+     "GetTeamMemberFileChanges": 1
+    },
+    "copyReopenMs": 12.900000005960464,
+    "copyReopenOps": {},
+    "state": {
+     "selected": "large_hub_manager_probe_ef162f906e90456dbe9f37c61ca0878b",
+     "child": "implementation_engineer_fac6f12b763048be98bbbcda24615d31",
+     "target": "implementation_engineer_fac6f12b763048be98bbbcda24615d31",
+     "conversationId": "implementation_engineer_fac6f12b763048be98bbbcda24615d31",
+     "messageCount": 1,
+     "pending": [],
+     "error": null,
+     "phase": "live",
+     "rows": 351,
+     "teams": 50
+    }
+   }
+  },
+  "S-002": {
+   "result": "Pass",
+   "description": "Stopped hub cold sample 2: T-1, T-2, T-3 with request counts; reopen without refetch",
+   "ms": 7989,
+   "load": [
+    31.6,
+    40.4,
+    47
+   ],
+   "details": {
+    "teamRowsShown": 50,
+    "t1": {
+     "hubRowToCopyRowsMs": 36.69999998807907,
+     "hubRowAt": 1291.4000000059605,
+     "copyRowsAt": 1328.0999999940395,
+     "requestStart": 41,
+     "opsUntilRows": {
+      "GetExtensions": 1,
+      "GetUpdateNotifications": 1,
+      "GetUpdateAutomationSettings": 1,
+      "GetApplicationsCapability": 1,
+      "GetServerSettings": 1,
+      "ListWorkspaceRunHistory": 1,
+      "ListCollaborationRootHistory": 1,
+      "GetAllWorkspaces": 1,
+      "GetAgentDefinitions": 1,
+      "GetAgentTeamDefinitions": 1,
+      "GetAgentOrgDefinitions": 1,
+      "GetWorkspaceRunHistory": 1,
+      "GetAgentDefinitionAvatars": 1,
+      "GetAgentRunCollaboration": 2,
+      "GetRunTree": 2,
+      "GetAgentTeamDefinitionAvatars": 1,
+      "GetTaskWorkerTasks": 3
+     }
+    },
+    "hubClickToConversationMs": 154.59999999403954,
+    "hubClickOps": {
+     "GetAgentRunResumeConfig": 1,
+     "GetExtensions": 1,
+     "GetSkills": 1,
+     "GetPersonProfile": 1,
+     "GetRunFileChanges": 1
+    },
+    "hubClickSettledOps": {
+     "GetAgentRunResumeConfig": 1,
+     "GetExtensions": 2,
+     "GetSkills": 2,
+     "GetPersonProfile": 1,
+     "GetRunFileChanges": 1
+    },
+    "copyClickToConversationMs": 113.5,
+    "copyClickMemberOps": {
+     "MemberStream": 1,
+     "GetTeamMemberFileChanges": 1
+    },
+    "copyReopenMs": 11.700000002980232,
+    "copyReopenOps": {},
+    "state": {
+     "selected": "large_hub_manager_probe_ef162f906e90456dbe9f37c61ca0878b",
+     "child": "implementation_engineer_fac6f12b763048be98bbbcda24615d31",
+     "target": "implementation_engineer_fac6f12b763048be98bbbcda24615d31",
+     "conversationId": "implementation_engineer_fac6f12b763048be98bbbcda24615d31",
+     "messageCount": 1,
+     "pending": [],
+     "error": null,
+     "phase": "live",
+     "rows": 351,
+     "teams": 50
+    }
+   }
+  },
+  "S-003": {
+   "result": "Pass",
+   "description": "Stopped hub cold sample 3: T-1, T-2, T-3 with request counts; reopen without refetch",
+   "ms": 8123,
+   "load": [
+    29,
+    39.6,
+    46.6
+   ],
+   "details": {
+    "teamRowsShown": 50,
+    "t1": {
+     "hubRowToCopyRowsMs": 36.6000000089407,
+     "hubRowAt": 1266.7000000029802,
+     "copyRowsAt": 1303.300000011921,
+     "requestStart": 82,
+     "opsUntilRows": {
+      "GetExtensions": 1,
+      "GetUpdateNotifications": 1,
+      "GetUpdateAutomationSettings": 1,
+      "GetApplicationsCapability": 1,
+      "GetServerSettings": 1,
+      "ListWorkspaceRunHistory": 1,
+      "ListCollaborationRootHistory": 1,
+      "GetAllWorkspaces": 1,
+      "GetAgentDefinitions": 1,
+      "GetAgentTeamDefinitions": 1,
+      "GetAgentOrgDefinitions": 1,
+      "GetWorkspaceRunHistory": 1,
+      "GetAgentDefinitionAvatars": 1,
+      "GetAgentRunCollaboration": 2,
+      "GetRunTree": 2,
+      "GetAgentTeamDefinitionAvatars": 1,
+      "GetTaskWorkerTasks": 3
+     }
+    },
+    "hubClickToConversationMs": 167.40000000596046,
+    "hubClickOps": {
+     "GetAgentRunResumeConfig": 1,
+     "GetExtensions": 1,
+     "GetSkills": 1,
+     "GetPersonProfile": 1,
+     "GetRunFileChanges": 1
+    },
+    "hubClickSettledOps": {
+     "GetAgentRunResumeConfig": 1,
+     "GetExtensions": 2,
+     "GetSkills": 2,
+     "GetPersonProfile": 1,
+     "GetRunFileChanges": 1
+    },
+    "copyClickToConversationMs": 110.5,
+    "copyClickMemberOps": {
+     "MemberStream": 1,
+     "GetTeamMemberFileChanges": 1
+    },
+    "copyReopenMs": 12.100000008940697,
+    "copyReopenOps": {},
+    "state": {
+     "selected": "large_hub_manager_probe_ef162f906e90456dbe9f37c61ca0878b",
+     "child": "implementation_engineer_fac6f12b763048be98bbbcda24615d31",
+     "target": "implementation_engineer_fac6f12b763048be98bbbcda24615d31",
+     "conversationId": "implementation_engineer_fac6f12b763048be98bbbcda24615d31",
+     "messageCount": 1,
+     "pending": [],
+     "error": null,
+     "phase": "live",
+     "rows": 351,
+     "teams": 50
+    }
+   }
+  },
+  "S-ROWS": {
+   "result": "Not Run (filtered)",
+   "description": "Every Team row and every member row with statuses and Task summaries (AC-005)"
+  },
+  "L-001": {
+   "result": "Pass",
+   "description": "Running large hub: hub row \u2192 copy rows and hub click \u2192 conversation (AC-003 running, QR-001/QR-002)",
+   "ms": 4014,
+   "load": [
+    28,
+    39.2,
+    46.4
+   ],
+   "details": {
+    "t1": {
+     "hubRowToCopyRowsMs": 39.29999999701977,
+     "hubRowAt": 1260.0999999940395,
+     "copyRowsAt": 1299.3999999910593,
+     "requestStart": 123,
+     "opsUntilRows": {
+      "GetExtensions": 1,
+      "GetUpdateNotifications": 1,
+      "GetUpdateAutomationSettings": 1,
+      "GetApplicationsCapability": 1,
+      "GetServerSettings": 1,
+      "ListWorkspaceRunHistory": 1,
+      "ListCollaborationRootHistory": 1,
+      "GetAllWorkspaces": 1,
+      "GetAgentDefinitions": 1,
+      "GetAgentTeamDefinitions": 1,
+      "GetAgentOrgDefinitions": 1,
+      "GetWorkspaceRunHistory": 1,
+      "GetAgentDefinitionAvatars": 1,
+      "GetAgentRunCollaboration": 2,
+      "GetRunTree": 2,
+      "GetAgentTeamDefinitionAvatars": 1,
+      "GetTaskWorkerTasks": 3
+     }
+    },
+    "hubClickToConversationMs": 178,
+    "ops": {
+     "GetAgentRunResumeConfig": 1,
+     "GetExtensions": 2,
+     "GetSkills": 2,
+     "GetPersonProfile": 1,
+     "GetRunFileChanges": 1
+    },
+    "participants": {},
+    "memberOps": {},
+    "state": {
+     "selected": "large_hub_manager_probe_ef162f906e90456dbe9f37c61ca0878b",
+     "child": null,
+     "target": "large_hub_manager_probe_ef162f906e90456dbe9f37c61ca0878b",
+     "conversationId": "large_hub_manager_probe_ef162f906e90456dbe9f37c61ca0878b",
+     "messageCount": 50,
+     "pending": [],
+     "error": null,
+     "phase": "live",
+     "rows": 351,
+     "teams": 50
+    }
+   }
+  },
+  "L-002": {
+   "result": "Not Run (filtered)",
+   "description": "New delegation while one copy is open: new row, opened copy keeps its conversation, exactly one projection and one artifact request (AC-007, AC-006)"
+  },
+  "L-003": {
+   "result": "Not Run (filtered)",
+   "description": "Composer send to the opened copy of the running hub: shown, delivered, answered and stored (AC-006)"
+  },
+  "L-004": {
+   "result": "Not Run (filtered)",
+   "description": "Queued input of a busy copy (sent by a second client) survives a reload and shows when the copy is opened (AC-006, Assumption 2)"
+  },
+  "L-008": {
+   "result": "Not Run (filtered)",
+   "description": "Status of a copy woken by a composer send into a held turn: row, header and server agree (REQ-005, REQ-006)"
+  },
+  "L-009": {
+   "result": "Not Run (filtered)",
+   "description": "Opening a copy while it works through a burst of turns: loads (or retries on reselect) and ends with its complete conversation (CAND-003 residual)"
+  },
+  "L-010": {
+   "result": "Pass",
+   "description": "Opening a copy whose stored conversation is several MB: shown within QR-002 with one member stream and one artifact request",
+   "ms": 17831,
+   "load": [
+    26.7,
+    38.3,
+    46
+   ],
+   "details": {
+    "clickToStoreLoadedMs": 411.5,
+    "clickToLastMessageInDomMs": 413.1000000089407,
+    "projectionBytes": 2392182,
+    "projectionServerMs": 25.1,
+    "ops": {
+     "MemberStream": 1,
+     "GetTeamMemberFileChanges": 1
+    },
+    "state": {
+     "selected": "large_hub_manager_probe_ef162f906e90456dbe9f37c61ca0878b",
+     "child": "code_reviewer_80ddb5cbb7d741ceb431fd38928e337a",
+     "target": "code_reviewer_80ddb5cbb7d741ceb431fd38928e337a",
+     "conversationId": "code_reviewer_80ddb5cbb7d741ceb431fd38928e337a",
+     "messageCount": 40,
+     "pending": [],
+     "error": null,
+     "phase": "live",
+     "rows": 351,
+     "teams": 50
+    }
+   }
+  },
+  "L-011": {
+   "result": "Not Run (filtered)",
+   "description": "A copy whose load fails (its member stream refused before its snapshot) is logged with its identity, stays not loaded, other copies open, reopening loads it (AC-004 alternate; DEC-016)"
+  },
+  "L-005": {
+   "result": "Not Run (filtered)",
+   "description": "Copy row of a hub that is not the selected run: at most two loads, ends loaded (MP-001, R-004)"
+  },
+  "L-006": {
+   "result": "Pass",
+   "description": "Project Task locate on the large hub selects the worker within the 5 s navigation wait (FU-4)",
+   "ms": 1633,
+   "load": [
+    28.6,
+    38.5,
+    46
+   ],
+   "details": {
+    "clickToWorkerSelectedMs": 443,
+    "state": {
+     "selected": "large_hub_manager_probe_ef162f906e90456dbe9f37c61ca0878b",
+     "child": "solution_designer_7048e9755a434a5fb4b069374edb1fcc",
+     "target": "solution_designer_7048e9755a434a5fb4b069374edb1fcc",
+     "conversationId": "solution_designer_7048e9755a434a5fb4b069374edb1fcc",
+     "messageCount": 3,
+     "pending": [],
+     "error": null,
+     "phase": "live",
+     "rows": 351,
+     "teams": 50
+    }
+   }
+  },
+  "L-012": {
+   "result": "Not Run (filtered)",
+   "description": "A delegation whose new copy reports to the hub at once: the hub's Messages list is fetched at most once more and shows the report once (large-runs-load-less SR-007; autobyteus-565: the hub is a standalone run, its tab is \"Messages\", its list the newest page plus live messages)"
+  },
+  "L-007": {
+   "result": "Not Run (filtered)",
+   "description": "Composer send to an opened copy of a stopped hub wakes the copy, which answers; stored (AC-006, REQ-006)"
+  }
+ },
+ "cleanup": {
+  "browserClosed": true,
+  "frontend": {
+   "pid": 33113,
+   "status": "terminated",
+   "exit": "SIGTERM"
+  },
+  "backend": {
+   "pid": 33057,
+   "status": "terminated",
+   "exit": 0
+  },
+  "runRootRemoved": true,
+  "backendPortClosed": true,
+  "frontendPortClosed": true
+ },
+ "failures": [],
+ "setup": {
+  "hostId": "large_hub_manager_probe_ef162f906e90456dbe9f37c61ca0878b",
+  "otherHostId": "large_hub_manager_probe_4a2eb045facb4b679de6b813713d85e8",
+  "shape": {
+   "teams": 50,
+   "childAgents": 300,
+   "unrelatedTeamRuns": 300,
+   "hubMessageLogBytes": 2614147,
+   "hubViewBytes": 500,
+   "memoryBytes": 18091948,
+   "memoryFolders": {
+    "agent_teams": 352,
+    "agents": 2,
+    "episodic": 4,
+    "run_history_index.json": 0,
+    "semantic": 3,
+    "semantic-global": 0,
+    "team_run_history_index.json": 0
+   }
+  },
+  "markers": [
+   {
+    "index": 2,
+    "teamRunId": "large_hub_engineering_team_db2b8a9e8d82408888260008790b6b5c",
+    "taskId": "project_task_14e50a7f-a28c-45b4-86bf-f6971d57e94b",
+    "address": "/implementation_engineer",
+    "agentRunId": "implementation_engineer_fac6f12b763048be98bbbcda24615d31",
+    "marker": "Persisted marker for copy 2"
+   },
+   {
+    "index": 3,
+    "teamRunId": "large_hub_engineering_team_4e3538b3f6d54c1095d575a7cbbedca8",
+    "taskId": "project_task_f39aa033-7171-4804-9659-b7ca67ac3aa0",
+    "address": "/implementation_engineer",
+    "agentRunId": "implementation_engineer_ee269e8259004a9db6cf979978dfbee5",
+    "marker": "Persisted marker for copy 3"
+   }
+  ]
+ },
+ "browser": "158.0.8127.89",
+ "result": "Pass",
+ "errors": [],
+ "warnings": [],
+ "loadAtEnd": [
+  28.6,
+  38.5,
+  46
+ ]
+}

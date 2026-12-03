@@ -22,6 +22,7 @@
 import { randomUUID } from 'node:crypto';
 import { readRunTree } from './fixtures/run-tree.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 /**
  * @param probe `runCase`, `page` (the paired phone), `stack`, `alpha`, `sel`, `toList`, `openRow`, `ensureUnfolded`,
  *   `rowsOf`, `menuOpen`, `runScreen`, `shot`, `sendOver`, `waitFor`, `sleep`, `assert`, `selected`.
@@ -248,8 +249,8 @@ export const runEveryRunSettingsCases = async (probe) => {
     assert(created.success, created.message);
     const teamRunId = created.teamRunId;
     const lead = (await teamRun(teamRunId)).members['/lead'].agentRunId;
-    const leadProjection = async () => JSON.stringify((await gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}',
-      { id: teamRunId, a: lead })).getTeamMemberRunProjection?.conversation ?? []);
+    const leadProjection = async () => JSON.stringify(historyEntriesOfFrames((await gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}',
+      { id: teamRunId, a: lead })).getTeamMemberRunProjection?.conversation ?? []) ?? []);
     await sendOver(stack.wsUrl(`agent-team/${teamRunId}`), { message_id: randomUUID(), dedupe_key: `team_member_input:probe:${randomUUID()}`, context_file_paths: [], image_urls: [],
       agent_run_id: lead, content: `CALL_TOOL:${JSON.stringify({ name: 'delegate_task', arguments: { recipient_address: '/changelog_helper', description: 'Draft the changelog. Marker 522-LEAD-TASK.' } })}` });
     let helper = null;
@@ -291,8 +292,8 @@ export const runEveryRunSettingsCases = async (probe) => {
     const taskAgent = rows.find((row) => row.kind === 'agent' && row.parentKey)?.openTarget?.agentRunId ?? null;
     const taskTeam = rows.find((row) => row.kind === 'team' && row.parentKey)?.openTarget?.runId ?? null;
     // U-002: what the planner's delegate_task calls answered, when a delegated run did not come.
-    const plannerProjection = async () => JSON.stringify((await gql('query($o:String!,$m:String!,$a:String!){getAgentOrgMemberRunProjection(orgRunId:$o,memberAddress:$m,agentRunId:$a){conversation}}',
-      { o: orgRunId, m: '/planner', a: planner })).getAgentOrgMemberRunProjection?.conversation ?? []);
+    const plannerProjection = async () => JSON.stringify(historyEntriesOfFrames((await gql('query($o:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $o }) { conversation: frames }}',
+      { o: orgRunId, m: '/planner', a: planner })).getAgentOrgMemberRunProjection?.conversation ?? []) ?? []);
     const plannerCalls = taskAgent && taskTeam ? null : (await plannerProjection().catch((error) => `read failed: ${error.message}`)).split('CALLED:').slice(1).map((entry) => entry.slice(0, 400));
     assert(taskAgent && taskTeam, 'the Org\'s planner delegated a task agent and a Team',
       { rows: rows.map((row) => `${row.kind}:${row.name}:${row.parentKey ? 'child' : 'own'}`), plannerCalls });

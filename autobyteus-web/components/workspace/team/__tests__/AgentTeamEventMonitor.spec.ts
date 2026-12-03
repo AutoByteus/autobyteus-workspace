@@ -7,17 +7,14 @@ import {
   testAgentNode,
 } from '~/test-support/currentTeamTestFixtures';
 
-const { state, teamContextsStoreMock, activityStoreMock, authorityMock } = vi.hoisted(() => {
+const { state, teamContextsStoreMock, activityStoreMock } = vi.hoisted(() => {
   const localState = { activeTeamContext: null as any, activities: [] as any[] };
   return { state: localState, teamContextsStoreMock: {
     get activeTeamContext() { return localState.activeTeamContext; },
-  }, activityStoreMock: { getActivities: vi.fn(() => localState.activities) }, authorityMock: vi.fn() };
+  }, activityStoreMock: { getActivities: vi.fn(() => localState.activities) } };
 });
 vi.mock('~/stores/agentTeamContextsStore', () => ({ useAgentTeamContextsStore: () => teamContextsStoreMock }));
 vi.mock('~/stores/agentActivityStore', () => ({ useAgentActivityStore: () => activityStoreMock }));
-vi.mock('~/services/runHydration/teamMemberProjectionHydrationService', () => ({
-  isTeamMemberProjectionAuthoritative: authorityMock,
-}));
 
 const agentDefinitionStoreMock = vi.hoisted(() => ({
   agentDefinitions: [{ id: 'agent-professor-def', name: 'Professor', avatarUrl: 'https://example.com/professor.png' }],
@@ -38,7 +35,6 @@ const mountSubject = () => shallowMount(AgentTeamEventMonitor, {
 describe('AgentTeamEventMonitor exact AgentRun focus', () => {
   beforeEach(() => {
     state.activities = [];
-    authorityMock.mockReturnValue(false);
     const professor = testAgentContext({ runId: 'professor-run', displayName: 'Professor', agentDefinitionId: 'agent-professor-def' });
     const student = testAgentContext({ runId: 'student-run', displayName: 'Student', agentDefinitionId: 'agent-student-def' });
     const professorNode = testAgentNode('/Professor', { agentRunId: 'professor-run', agentDefinitionId: 'agent-professor-def' });

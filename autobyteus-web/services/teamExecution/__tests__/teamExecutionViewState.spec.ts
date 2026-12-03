@@ -139,16 +139,30 @@ describe('TeamExecutionViewState', () => {
     expect(state.getChangeSequence()).toBe(0);
   });
 
-  it('invalidates projection authority and reconciles navigation and focus after a valid snapshot', () => {
+  it('shows its focused member again and reconciles navigation after a valid snapshot', () => {
     expect(createState().applySnapshot(snapshot())).toMatchObject({
       disposition: 'applied',
       effects: [
-        { kind: 'invalidate_team_member_projections' },
+        { kind: 'show_focused_team_member' },
         { kind: 'reload_collaboration_messages' },
         { kind: 'reconcile_team_navigation' },
-        { kind: 'reconcile_focused_team_member_projection' },
       ],
     });
+  });
+
+  it('autobyteus-688 C-6: a member\'s status folds into its context; its input settles a send and folds nothing (its row is its own stream\'s)', () => {
+    const state = createState();
+    state.applySnapshot(snapshot());
+    const base = state.getChangeSequence();
+    const statusFrame = { type: 'AGENT_STATUS' as const, payload: { change_sequence: base + 1, agent_run_id: 'teacher-run', status: AgentStatus.Running,
+      background_tasks_running: 0, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null } };
+    expect(state.applyMessage(statusFrame as never).effects).toEqual([{ kind: 'dispatch_agent', agentRunId: 'teacher-run', message: statusFrame }]);
+    const input = state.applyMessage({ type: 'MEMBER_INPUT_MESSAGE', payload: { change_sequence: base + 2, recipient_agent_run_id: 'teacher-run',
+      message_id: 'm1', dedupe_key: 'd1', content: 'hello', input_origin: 'user_message', received_at: '2026-12-01T10:00:00.000Z',
+      context_file_paths: [], sender_agent_run_id: null, parent_communication_message_id: null, sender_peer_node: null } } as never);
+    expectApplied(input);
+    expect(input.effects).toEqual([]);
+    expect(state.getChangeSequence()).toBe(base + 2);
   });
 
   it('CR-461-082 (F-64): a stopped Team\'s stream sends the view its open read: the loaded member and lists hold; a member running again rebuilds', () => {
@@ -159,7 +173,7 @@ describe('TeamExecutionViewState', () => {
     // One of its own members runs: the Team started since the read; the view rebuilds as before.
     expect(createStateFixture({ rootActive: false }).state.applySnapshot(snapshot({ base: 205,
       statuses: [status('teacher-run', '/Teacher', AgentStatus.Idle), offline[1]!] })).effects.map((effect) => effect.kind))
-      .toEqual(['invalidate_team_member_projections', 'reload_collaboration_messages', 'reconcile_team_navigation', 'reconcile_focused_team_member_projection']);
+      .toEqual(['show_focused_team_member', 'reload_collaboration_messages', 'reconcile_team_navigation']);
   });
 
   it('a membership snapshot adds a new member\'s row and context, keeps a leaving member\'s context, then drops it', () => {
@@ -199,45 +213,3 @@ describe('TeamExecutionViewState', () => {
   });
 });
 
-describe('SEGMENT_CONTENT_BATCH (autobyteus-139)', () => {
-  const item = (agentRunId: string, delta: string) => ({
-    agent_run_id: agentRunId, segment_id: `segment-${agentRunId}`, turn_id: 'turn-1', segment_type: 'text' as const, delta,
-    occurred_at: '2026-11-23T16:55:09.697Z',
-  });
-  const batch = (first: number, through: number, ...items: ReturnType<typeof item>[]): Extract<TeamStreamServerMessage, { type: 'SEGMENT_CONTENT_BATCH' }> => ({
-    type: 'SEGMENT_CONTENT_BATCH', payload: { change_sequence: first, change_sequence_through: through, items },
-  });
-
-  it('dispatches one SEGMENT_CONTENT per item in item order and advances past the whole range', () => {
-    const state = createState();
-    const result = state.applyMessage(batch(1, 6, item('teacher-run', 'xy'), item('root-student-run', '12')));
-    expectApplied(result);
-    expect(result.effects).toEqual([
-      { kind: 'dispatch_agent', agentRunId: 'teacher-run', message: { type: 'SEGMENT_CONTENT', payload: { occurred_at: '2026-11-23T16:55:09.697Z',
-        change_sequence: 1, agent_run_id: 'teacher-run', segment_id: 'segment-teacher-run', turn_id: 'turn-1', segment_type: 'text', delta: 'xy',
-      } } },
-      { kind: 'dispatch_agent', agentRunId: 'root-student-run', message: { type: 'SEGMENT_CONTENT', payload: { occurred_at: '2026-11-23T16:55:09.697Z',
-        change_sequence: 1, agent_run_id: 'root-student-run', segment_id: 'segment-root-student-run', turn_id: 'turn-1', segment_type: 'text', delta: '12',
-      } } },
-    ]);
-    expect(state.getChangeSequence()).toBe(6);
-    expectApplied(state.applyMessage(communication(7)));
-    expect(state.getChangeSequence()).toBe(7);
-  });
-
-  it('rejects a batch that does not start at the next sequence as a gap', () => {
-    const state = createState();
-    expect(state.applyMessage(batch(2, 4, item('teacher-run', 'x')))).toMatchObject({
-      disposition: 'rejected', code: 'TEAM_EXECUTION_CHANGE_SEQUENCE_GAP', effects: [{ kind: 'team_stream_recovery_required' }],
-    });
-    expect(state.getChangeSequence()).toBe(0);
-  });
-
-  it('rejects a batch naming an AgentRun that is not an own member without dispatching any item', () => {
-    const state = createState();
-    expect(state.applyMessage(batch(1, 2, item('teacher-run', 'x'), item('delegated-run', 'y')))).toMatchObject({
-      disposition: 'rejected', code: 'TEAM_EXECUTION_EVENT_INVALID', effects: [],
-    });
-    expect(state.getChangeSequence()).toBe(0);
-  });
-});

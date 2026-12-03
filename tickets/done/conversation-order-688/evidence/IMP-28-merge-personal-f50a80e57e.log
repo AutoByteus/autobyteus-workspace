@@ -1,0 +1,63 @@
+# IMP-28 merge of origin/personal f50a80e57e into codex/conversation-order-688 (delivery's second base refresh, Local Fix): the four-group rerun plan
+# merge commit: 649ed9c482 (parents 96eb0b381f, f50a80e57e; merge base 9a77fba5bc). Validated before it: 96eb0b381f (code 20e6791725, CRR-016)
+# environment: env -i HOME PATH TMPDIR USER (mktemp HOME for the probe); --maxWorkers=2; synthesized data and scripted runtimes only; load 27-41
+# date: 2026-12-02
+## gitleaks protect --staged (the merge): no leaks found
+
+## the three conflicts (test code only)
+agy-delegated-background-task.e2e.test.ts: 701's version (git checkout --theirs; equal to origin/personal)
+message-sender-upgrade.e2e.test.ts: the base's builtFileSetting lines; realOrEmpty dropped; the import line merged to the base's (no realpathSync left)
+large-runs-load-less-cases.mjs LRL-001 going back: the base's ownTeam filter, Part B's expectation (MemberStream and GetTeamMemberFileChanges of the focused member, once);
+  ownTeam keeps both: a MemberStream entry carries rootRunId, a file-change read teamRunId
+
+## GROUP 1 whole-tree checks
+### pnpm install --frozen-lockfile
+Done in 1.3s using pnpm v10.28.2
+### server typecheck (baseline auto-merged: 927 in 292; equal, nothing to shrink)
+[typecheck] production errors: 0; test-file errors: 927 in 292 files (baseline 927 in 292 files)
+[typecheck] PASS
+### web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+### server build
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+### build:mobile-web
+[nitro] ✔ Generated public dist/public
+### tests/e2e/__tests__/mobile-shell-case-ids.spec.ts: 4 passed
+### pnpm test:conversation-order
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+### fresh-start build (TESTING.md: lockfile, manifests and the server baseline moved; Part B's generated graphql): clone --no-local of 649ed9c482,
+### install --frozen-lockfile alone, build:electron:mac -- --arm64 (personal flavor), the job's two arm64 verify steps; then the server typecheck in the clone
+## clone 649ed9c482 into <clone>
+649ed9c482 merge(688): origin/personal f50a80e57e into Part B (delivery's second base refresh)
+## pnpm install --frozen-lockfile
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 7.8s using pnpm v10.28.2
+## build:electron:mac -- --arm64
+electron build exit 0
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## Verify bundled Prisma ARM64 engine target
+prisma OK
+## Verify packaged terminal runtime ARM64
+[terminal-runtime] ok: node-pty spawn probe
+terminal runtime OK
+## done: <clone>
+clone server [typecheck] production errors: 0; test-file errors: 927 in 292 files (baseline 927 in 292 files)
+clone server [typecheck] PASS
+### not tested: signing, notarization, the other operating systems and the server Docker job (runner only); the application SDK workflow
+###   (Part B changes no SDK package; the base's SDK changes are autobyteus-45's, verified and published by it)
+
+## GROUP 2 the files resolved by hand
+agy gate: compiles (server typecheck above); its own run is 701's evidence
+message-sender-upgrade.e2e: skipped with its gate closed (2 skipped), compiles; released-build-gate unit test: 3 passed
+LRL-001, LRL-002 (delegated-launch-defaults-probe --cases LRL-001,LRL-002):
+LRL-001 Pass AC-003, QR-005 (Team): opening a stopped six-member Team run loads only the focused member; another member loads when opened; the Team tab asks once for the focused participant
+LRL-002 Pass AC-003, QR-005 (Org): opening a stopped Org run loads at most the focused member (none with no selection); another member loads when opened
+Summary: 2 Pass, 0 Fail
+
+## GROUP 3 Part B's tests whose fixtures the base changed: message-sender-upgrade (released-build-gate) compiles and skips, above; no other ticket test uses the changed helpers
+## GROUP 4 incoming tests on code Part B changed: none by import (/tmp/del688b/group4c-output.txt: 13 incoming test files, 0 import a Part B source file)
+
+## stands: everything else (IMP-25..27, API/E2E rounds 1-7, CRR-016)

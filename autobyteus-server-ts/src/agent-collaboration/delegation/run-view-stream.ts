@@ -16,8 +16,14 @@ export type SequencedRootEvent<TEvent> = Readonly<{
  */
 export type RootLivePosition = Readonly<{ liveSequenceId: string; changeSequence: number; lastMessageChangeSequence: number }>;
 
-/** Which of a root's events are messages: the ones a client adds to its participant message lists (SR-008). */
-export type RunViewStreamOptions<TEvent> = Readonly<{ isMessageEvent(event: TEvent): boolean }>;
+/**
+ * Which of a root's events are messages: the ones a client adds to its participant message lists (SR-008); and which
+ * its view shows (autobyteus-688 C-6: a member's conversation is its own stream's), all of them when not given.
+ */
+export type RunViewStreamOptions<TEvent> = Readonly<{ isMessageEvent(event: TEvent): boolean; isViewEvent?(event: TEvent): boolean }>;
+
+/** One event of the run as published, numbered or not: what this node's own readers of the run follow. */
+export type RunEventObserver<TEvent> = (event: TEvent) => void;
 
 export type RootEventListener<TEvent> = (
   event: SequencedRootEvent<TEvent>,
@@ -42,6 +48,8 @@ export type RootSnapshotConnection<TSnapshot, TEvent> = Readonly<{
  * per run, from the composition root's `RunViewStreams`, living as long as the process, so the run's view exists
  * whether or not its root is loaded. Non-persisted; publication is synchronous and subscriber failures are isolated.
  * Its snapshot connection is the shared `SnapshotBarrier` (SR-063's rule, owned once).
+ * It numbers only the events its view shows (autobyteus-688 C-6), so a view's sequence has no gap where one was left out;
+ * the node's own readers of the run (its lifecycle, idle shutdown, statuses) `observe` every event, shown or not.
  */
 export class RunViewStream<TEvent> {
   /**
@@ -53,6 +61,7 @@ export class RunViewStream<TEvent> {
   private changeSequence = 0;
   private lastMessageChangeSequence = 0;
   private readonly frames = new SnapshotBarrier<SequencedRootEvent<TEvent>>();
+  private readonly observers = new Set<RunEventObserver<TEvent>>();
 
   constructor(private readonly options: RunViewStreamOptions<TEvent>) {}
 
@@ -66,19 +75,28 @@ export class RunViewStream<TEvent> {
       lastMessageChangeSequence: this.lastMessageChangeSequence });
   }
 
-  publish(event: TEvent): SequencedRootEvent<TEvent> {
-    const sequenced = Object.freeze({
-      changeSequence: this.changeSequence + 1,
-      event,
-    });
-    this.changeSequence = sequenced.changeSequence;
-    if (this.options.isMessageEvent(event)) this.lastMessageChangeSequence = sequenced.changeSequence;
-    this.frames.deliver(sequenced);
-    return sequenced;
+  publish(event: TEvent): void {
+    if (this.options.isViewEvent?.(event) ?? true) {
+      const sequenced = Object.freeze({ changeSequence: this.changeSequence + 1, event });
+      this.changeSequence = sequenced.changeSequence;
+      if (this.options.isMessageEvent(event)) this.lastMessageChangeSequence = sequenced.changeSequence;
+      this.frames.deliver(sequenced);
+    }
+    for (const observer of [...this.observers]) {
+      try { observer(event); }
+      catch (error) { console.warn(`A reader of a run's events failed: ${error instanceof Error ? error.message : String(error)}`); }
+    }
   }
 
+  /** The view's numbered frames (the events it shows), as its view sessions read them. */
   subscribe(listener: RootEventListener<TEvent>): () => void {
     return this.frames.subscribe(listener);
+  }
+
+  /** Every event of the run, shown in its view or not, for this node's own readers of it. */
+  observe(observer: RunEventObserver<TEvent>): () => void {
+    this.observers.add(observer);
+    return () => { this.observers.delete(observer); };
   }
 
   async openSnapshotConnection<TSnapshot>(
@@ -104,8 +122,9 @@ export class RunViewStream<TEvent> {
 /**
  * The composition root's view stream registry (SR-062): each run's one `RunViewStream`, created on its first use and
  * kept for the life of the process. A run's root, its view sessions, `ChildRowsFeed` and `PeerChildObservation` all
- * take the run's stream from here. Which events are messages, and each kind's message event, are each root kind's
- * rules, given by the composition root. It holds the node's message feed over these streams (`messages`, SR-072).
+ * take the run's stream from here. Which events are messages, which its view shows, and each kind's message event, are
+ * each root kind's rules, given by the composition root. It holds the node's message feed over these streams
+ * (`messages`, SR-072).
  */
 export class RunViewStreams {
   private readonly streams = new Map<string, RunViewStream<unknown>>();
@@ -115,6 +134,7 @@ export class RunViewStreams {
   constructor(
     private readonly isMessageEvent: Readonly<Record<RootExecutionIdentity["rootSubjectKind"], (event: never) => boolean>>,
     feed: Readonly<{ tree: Pick<DelegationIndex, "chainOf">; scope: Pick<MessageViewScope, "inView">; events: RunMessageEvents }>,
+    private readonly isViewEvent: Partial<Readonly<Record<RootExecutionIdentity["rootSubjectKind"], (event: never) => boolean>>> = {},
   ) {
     this.messages = new RunMessagesFeed({ ...feed, openStreamOf: (run) => this.streams.get(rootExecutionIdentityKey(run)) ?? null });
   }
@@ -124,7 +144,8 @@ export class RunViewStreams {
     const existing = this.streams.get(key);
     if (existing) return existing as RunViewStream<TEvent>;
     const isMessageEvent = this.isMessageEvent[run.rootSubjectKind] as (event: TEvent) => boolean;
-    const stream = new RunViewStream<TEvent>({ isMessageEvent });
+    const isViewEvent = this.isViewEvent[run.rootSubjectKind] as ((event: TEvent) => boolean) | undefined;
+    const stream = new RunViewStream<TEvent>({ isMessageEvent, ...(isViewEvent ? { isViewEvent } : {}) });
     this.streams.set(key, stream as RunViewStream<unknown>);
     return stream;
   }

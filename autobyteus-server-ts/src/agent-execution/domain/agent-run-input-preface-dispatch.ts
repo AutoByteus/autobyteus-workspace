@@ -3,7 +3,6 @@ import { platformInputPrefaceMetadata, readPlatformInputPreface } from "autobyte
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import type { AgentRunBackendInputDispatch } from "../input/agent-run-input-contract.js";
 import type { AgentRun } from "./agent-run.js";
-import { AgentRunEventType, type AgentRunEvent } from "./agent-run-event.js";
 import type { AgentRunInputPreface, AgentRunPreface, AgentRunPrefaceContext } from "./agent-run-input-preface.js";
 
 const logger = console;
@@ -54,7 +53,6 @@ export class AgentRunInputPrefaceDispatch {
   constructor(private readonly input: Readonly<{
     run: AgentRun;
     port: AgentRunInputPreface | null;
-    publishEvent: (event: AgentRunEvent) => Promise<void>;
   }>) {}
 
   async take(dispatchKind: AgentRunPrefaceContext["dispatchKind"]): Promise<AgentRunPreface | null> {
@@ -70,7 +68,8 @@ export class AgentRunInputPrefaceDispatch {
   /**
    * `forwardedTurnId` is the turn the provider accepted the dispatch into (undefined: not
    * forwarded; null: forwarded before the runtime reported its turn). A forwarded notice is
-   * published as the run's system notice; any other outcome returns it to pending.
+   * delivered; the run publishes it after its input's row (autobyteus-688 C-3). Any other
+   * outcome returns it to pending.
    */
   settle(preface: AgentRunPreface | null | undefined, forwardedTurnId: string | null | undefined): void {
     const { port, run } = this.input;
@@ -84,18 +83,5 @@ export class AgentRunInputPrefaceDispatch {
     } catch (error) {
       logger.warn(`[AgentRun] input preface settlement failed for run '${run.runId}': ${String(error)}`);
     }
-    if (forwardedTurnId === undefined) return;
-    // Not awaited: publication is serialized on the run's dispatch queue, which may be settling this dispatch.
-    void this.input.publishEvent({
-      eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION,
-      runId: run.runId,
-      payload: {
-        sender_id: preface.presentation.senderId,
-        content: preface.presentation.content,
-        message_id: preface.id,
-        ...(forwardedTurnId ? { turn_id: forwardedTurnId } : {}),
-      },
-      statusHint: null,
-    }).catch((error) => logger.warn(`[AgentRun] input preface notice could not be published for run '${run.runId}': ${String(error)}`));
   }
 }

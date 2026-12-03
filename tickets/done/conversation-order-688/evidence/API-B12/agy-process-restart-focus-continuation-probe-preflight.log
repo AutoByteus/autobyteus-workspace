@@ -1,0 +1,17 @@
+21:46  up 2 days,  4:10, 10 users, load averages: 20.47 28.70 34.75
+2026-12-03T20:46:37Z
+0b95f30d00
+AGY_E2E_MODEL=gemini-3.8-flash-low (retired: the preflight must stop before any AGY turn)
+{
+  "result": "Fail",
+  "cases": {},
+  "failures": [
+    {
+      "message": "The live AGY model 'gemini-3.8-flash-low' is not offered by the installed agy (offered: gemini-4-carbon-high, gemini-4-carbon-low, gemini-4-carbon-medium, gemini-4-hydrogen-high, gemini-4-hydrogen-low, gemini-4-hydrogen-medium, gemini-4-hydrogen-xhigh, gemini-4-neon-high, gemini-4-neon-low, gemini-4-neon-medium, gemini-4-neon-xhigh, gemini-pro-orchestrator-argon, gemini-pro-orchestrator, gemini-pro-orchestrator-neon, claude-opus-5-5-high, claude-opus-5-5-low, claude-opus-5-5-medium, claude-sonnet-5-5-high, claude-sonnet-5-5-low, claude-sonnet-5-5-medium). Run `agy models` and set AGY_E2E_MODEL to an offered model.",
+      "stack": "Error: The live AGY model 'gemini-3.8-flash-low' is not offered by the installed agy (offered: gemini-4-carbon-high, gemini-4-carbon-low, gemini-4-carbon-medium, gemini-4-hydrogen-high, gemini-4-hydrogen-low, gemini-4-hydrogen-medium, gemini-4-hydrogen-xhigh, gemini-4-neon-high, gemini-4-neon-low, gemini-4-neon-medium, gemini-4-neon-xhigh, gemini-pro-orchestrator-argon, gemini-pro-orchestrator, gemini-pro-orchestrator-neon, claude-opus-5-5-high, claude-opus-5-5-low, claude-opus-5-5-medium, claude-sonnet-5-5-high, claude-sonnet-5-5-low, claude-sonnet-5-5-medium). Run `agy models` and set AGY_E2E_MODEL to an offered model.\n    at pickOfferedAgyModel (file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/test-support/live-e2e/agy-live-model.mjs:28:11)\n    at model (file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/tests/e2e/agy-process-restart-focus-continuation-probe.mjs:50:29)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/tests/e2e/agy-process-restart-focus-continuation-probe.mjs:100:11"
+    }
+  ],
+  "outputDir": "/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/tickets/in-progress/conversation-order-688/evidence/API-B12/agy-process-restart-focus-continuation-probe-preflight"
+}
+exit 1
+2026-12-03T20:46:53Z

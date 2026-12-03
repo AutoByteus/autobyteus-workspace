@@ -1,6 +1,6 @@
 import type { MemoryTraceEvent } from "../../agent-memory/domain/models.js";
 import type { RuntimeTranslation } from "./runtimes/runtime-translation.js";
-import { parseTeammateMessage } from "./teammate-message-envelope.js";
+import { parseTeammateMessage } from "../../agent-collaboration/execution/communication/received-message-envelope.js";
 import { TASK_DELEGATION_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 
 /**

@@ -26,7 +26,7 @@ const seed = (answer: PeerAnswer = {}) => seedPeerRows(useRunTreeStore(), 'manag
   [{ agentRunId: 'publisher-run', address: '/studio_team/publisher' }], { nodeId: 'srv_docker', nodeName: 'docker', ...answer }))
 const context = (runId: string) => ({
   config: { agentDefinitionId: '', agentDefinitionName: 'publisher', agentAvatarUrl: null },
-  state: { runId, currentStatus: 'idle', conversation: { messages: [] }, eventMonitorPresentationRevision: 0, hasEarlierActiveTraceEvents: false },
+  state: { runId, currentStatus: 'idle', conversation: { messages: [] }, eventMonitorPresentationRevision: 0 },
 })
 const collaborationMessages = { memberIdentityByAgentRunId: () => ({}) }
 const team = { focusedMemberAddress: '/studio_team/publisher', teamDefinitionName: 'Studio Team' }

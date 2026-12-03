@@ -18,14 +18,11 @@ const inactiveView = () => ({ ...taskBearingView(), is_active: false })
 describe('AgentOrg whole model-only canonical adoption', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
-    io.query.mockImplementation(async ({ variables }: any) => ({ data: { getAgentOrgMemberRunProjection: {
-      ...variables, conversation: [], activities: [], hasEarlierActiveTraceEvents: false,
-    } } }))
+    io.query.mockImplementation(async () => ({ data: { getAgentOrgMemberFileChanges: [] } }))
   })
 
   it('stages the entire tree before one in-place publication and preserves retained conversation/state objects', async () => {
-    const staged = await stageAgentOrgExecutionContext({ focus: null, source: 'inspection', orgRunId: 'org-run', view: inactiveView() })
-    const org = staged.context
+    const org = await stageAgentOrgExecutionContext({ source: 'inspection', orgRunId: 'org-run', view: inactiveView() })
     const retained = org.listAgentContextEntries().map(entry => ({ entry,
       state: entry.context.state, conversation: entry.context.conversation, messages: entry.context.conversation.messages,
       files: entry.context.contextFilePaths }))
@@ -55,8 +52,7 @@ describe('AgentOrg whole model-only canonical adoption', () => {
   })
 
   it('CR-461-088: the Org\'s view and its configuration read are its own tree (rule 2): it adopts the Org\'s own settings', async () => {
-    const staged = await stageAgentOrgExecutionContext({ focus: null, source: 'inspection', orgRunId: 'org-run', view: inactiveView() })
-    const org = staged.context
+    const org = await stageAgentOrgExecutionContext({ source: 'inspection', orgRunId: 'org-run', view: inactiveView() })
     expect(JSON.stringify(org.executionTree)).not.toContain('taskExecutions')
     const read = JSON.parse(JSON.stringify(org.executionTree)) as any
     read.rootOrg.defaultLaunchConfiguration.llmModelIdentifier = 'root-next'
@@ -66,8 +62,7 @@ describe('AgentOrg whole model-only canonical adoption', () => {
   })
 
   it('rejects topology, handoff, binding, archive and locked-field drift without partial publication', async () => {
-    const staged = await stageAgentOrgExecutionContext({ focus: null, source: 'inspection', orgRunId: 'org-run', view: inactiveView() })
-    const org = staged.context
+    const org = await stageAgentOrgExecutionContext({ source: 'inspection', orgRunId: 'org-run', view: inactiveView() })
     for (const mutate of [
       (tree: any) => { tree.archivedAt = '2026-09-17T00:00:00Z' },
       (tree: any) => { tree.applicationBinding = { applicationId: 'app', bindingId: 'binding' } },
@@ -83,8 +78,7 @@ describe('AgentOrg whole model-only canonical adoption', () => {
 
   describe('an agent runtime switch of a configured Agent (autobyteus-348)', () => {
     const switchedTree = async (sessions: Record<string, string | null> = {}) => {
-      const staged = await stageAgentOrgExecutionContext({ focus: null, source: 'inspection', orgRunId: 'org-run', view: inactiveView() })
-      const org = staged.context
+      const org = await stageAgentOrgExecutionContext({ source: 'inspection', orgRunId: 'org-run', view: inactiveView() })
       const next = JSON.parse(JSON.stringify(org.executionTree)) as typeof org.executionTree
       const agents = configuredAgents(next)
       return { org, next, agents, switched: agents[0]!, others: agents.slice(1), sessions }

@@ -1,0 +1,10 @@
+     ✓ serves local replay dynamic and MCP Codex tool rows through getRunProjection 43ms
+     ✓ reopens a newly recorded provider-shaped Codex command failure with its enriched diagnostic 23ms
+     × projects an active name-bearing result without recovering archived call arguments 65ms
+     ✓ preserves Codex reasoning across runtime writes and reloads through getRunProjection 17ms
+     ✓ preserves the exact packaged tool-update reasoning sequence through GraphQL reload 22ms
+     ✓ returns empty standalone Codex projection instead of native recovery when local replay is absent 13ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { kind: 'tool_call', role: null, …(8) } to match object { kind: 'tool_call', …(3) }
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)

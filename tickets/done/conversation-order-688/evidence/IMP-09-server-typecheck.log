@@ -1,0 +1,40 @@
+# IMP-09 server typecheck (baseline shrunk 969 -> 967)
+# command: env -i HOME PATH TMPDIR USER pnpm -C autobyteus-server-ts typecheck:update-baseline
+# commit: def2d8e94b + uncommitted Step 1 working tree
+# environment: env -i allowlist
+# date: 2026-12-01T15:41:29Z
+
+
+> autobyteus-server-ts@0.1.1 typecheck:update-baseline /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts
+> pnpm prepare:source && node ./scripts/typecheck.mjs --update-baseline
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 13 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 92ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.3s
+[typecheck] server tests (tsconfig.tests.json): 967 errors, exit 2, 30.4s
+[typecheck] fewer errors than the baseline: tests/unit/agent-execution/agent-run-input-preface.test.ts (1, baseline 2)
+[typecheck] fewer errors than the baseline: tests/unit/agent-execution/agent-run.test.ts (1, baseline 2)
+[typecheck] production errors: 0; test-file errors: 967 in 298 files (baseline 969 in 298 files)
+[typecheck] baseline written: 967 errors in 298 files (was 969 in 298)

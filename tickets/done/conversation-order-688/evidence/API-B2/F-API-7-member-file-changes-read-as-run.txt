@@ -1,0 +1,23 @@
+# F-API-7: a Team or Org member's file changes are read as a standalone run's, which the node answers with none
+
+Design (design-spec.md line 287, C-6): "The member view opens the member's own stream and reads its file changes with the
+existing file-change read for its kind (`fetchRunFileChanges`, `teamMember` or `orgMember`), as `applyAgentStreamSnapshot`
+does for a run today."
+
+Code (dc76ec37c6):
+- autobyteus-web/services/agentStreaming/agentStreamSnapshotApplication.ts:48 — every applied snapshot, a member's too, calls
+  `fetchRunFileChanges({ kind: 'run', runId })` -> `GetRunFileChanges(runId)`. It is the only caller of fetchRunFileChanges.
+- autobyteus-server-ts/src/api/graphql/types/run-file-changes.ts:41 — `getRunFileChanges`: "A standalone run's artifact
+  list; any other run id (a team, org or hub member) has none."
+- No member-kind read (`GetTeamMemberFileChanges`, `GetAgentOrgMemberFileChanges`) is made any more: the member loader that
+  made it was removed in 4deb95fa7e (C-6).
+=> A member's stored file changes are never read; its Files tab is filled with the run-kind read's empty answer.
+
+Probe (autobyteus-web/tests/e2e/agent-org-draft-retention-probe.mjs, API-E2E-003-B, emulated node answering both reads):
+file-change reads per shown Org member (own kind / run kind):
+  org-a-director: 0 / 3
+  org-b-reviewer: 0 / 1
+  org-a-writer:   0 / 2
+
+Base (fd23fe4326): the member loader read `GetTeamMemberFileChanges` / `GetAgentOrgMemberFileChanges` on a member's open (the
+large-runs-load-less probe's LRL-001/002 count exactly one such read per opened member).

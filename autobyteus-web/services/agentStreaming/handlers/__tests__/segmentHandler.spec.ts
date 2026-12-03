@@ -469,7 +469,7 @@ describe('segmentHandler', () => {
       const aiMessage = mockContext.conversation.messages[0] as any;
       expect(aiMessage.segments.map((segment: any) => segment.type)).toEqual([
         'text',
-        'tool_call',
+        'terminal_command', // DEC-011: a Bash call draws the terminal card
         'text',
       ]);
       expect(aiMessage.segments[0].content).toBe('Pre-tool answer. ');
@@ -810,4 +810,34 @@ describe('segmentHandler', () => {
       ]);
     });
   });
+
+  describe('autobyteus-688 DEC-011: a generic tool segment draws the card its tool draws', () => {
+    const start = (id: string, toolName: string, args: Record<string, string>): SegmentStartPayload => ({
+      occurred_at: '2026-12-01T09:00:00.000Z', id, turn_id: 'turn-1', segment_type: 'tool_call', metadata: { tool_name: toolName, arguments: args },
+    });
+
+    it('a live Claude Bash, opened as its own generic tool_call segment, draws the terminal card', () => {
+      handleSegmentStart(start('toolu-1', 'Bash', { command: 'make build' }), mockContext);
+      const segment = findSegmentById(mockContext, 'toolu-1') as any;
+      expect(segment.type).toBe('terminal_command');
+      expect(segment.toolName).toBe('Bash');
+      expect(segment.arguments).toEqual({ command: 'make build' });
+      // The stream identity keeps the wire type: the runtime's later frames for the segment still find it.
+      expect(getStreamSegmentIdentity(segment)?.segmentType).toBe('tool_call');
+      expect(handleSegmentStart(start('toolu-1', 'Bash', { command: 'make build' }), mockContext)).toBe('NONE');
+    });
+
+    it('a file write and a file edit from a generic segment draw their cards', () => {
+      handleSegmentStart(start('call-write', 'write_file', { path: '/w/notes.md', content: 'hello' }), mockContext);
+      handleSegmentStart(start('call-edit', 'edit_file', { path: '/w/notes.md', patch: '@@ -1 +1 @@\n-hello\n+hi' }), mockContext);
+      expect((findSegmentById(mockContext, 'call-write') as any).type).toBe('write_file');
+      expect((findSegmentById(mockContext, 'call-edit') as any).type).toBe('edit_file');
+    });
+
+    it('a generic segment of any other tool stays a generic tool card', () => {
+      handleSegmentStart(start('call-read', 'read_file', { path: '/w/readme.md' }), mockContext);
+      expect((findSegmentById(mockContext, 'call-read') as any).type).toBe('tool_call');
+    });
+  });
 });
+

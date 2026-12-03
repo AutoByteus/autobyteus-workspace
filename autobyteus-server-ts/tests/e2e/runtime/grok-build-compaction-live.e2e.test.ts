@@ -12,6 +12,7 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
+import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Live Grok Build compaction through the real Studio server and the host's `grok` CLI (REQ-G1–G3).
 // Grok runs with a temporary GROK_HOME: a symlink to the user's auth.json and a config with
 // `auto_compact_threshold_percent = 10`. Grok checks the threshold with the incoming prompt
@@ -192,8 +193,8 @@ describeLive("Grok Build compaction (live E2E, temporary GROK_HOME)", () => {
 
     // Reopened history (production service via GraphQL): work since the latest (manual) compaction,
     // one completed compaction row, nothing left "started".
-    const history = (await graphql<{ getRunProjection: { conversation: unknown[]; activities: Array<Record<string, unknown>> } }>(
-      "query($runId: String!) { getRunProjection(runId: $runId) { conversation activities } }", { runId })).getRunProjection;
+    const history = historyViewOfFrames((await graphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
+      "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames } }", { runId })).getRunProjection.frames);
     expect(JSON.stringify(history.conversation)).not.toContain("OK A");
     const historyCompactions = history.activities.filter((activity) => activity.kind === "compaction");
     expect(historyCompactions.map((activity) => activity.phase)).toEqual(["completed"]);

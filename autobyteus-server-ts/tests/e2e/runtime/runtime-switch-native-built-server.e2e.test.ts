@@ -13,6 +13,7 @@ import { shownText } from "../helpers/agent-stream-frames.js";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { readRunTree } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // Agent runtime switch to and from the NATIVE runtime and to Grok, the stopped-run settings, a failed attempt and a server
 // restart, on the BUILT server (autobyteus-316: REQ-001, REQ-002, REQ-010, REQ-011, REQ-013, REQ-014; AC-001, AC-002, AC-009,
 // AC-010; invariants I-3, I-5, I-7, I-8, I-10, I-11). The server is `dist/app.js` as a child process on a synthesized data root
@@ -367,13 +368,13 @@ describe.runIf(ENABLED)("agent runtime switch, native runtime and stopped-run se
       await fs.cp(path.join(runDir(runId), "work_journal"), path.join(out, "work_journal"), { recursive: true });
       await fs.copyFile(path.join(runDir(runId), "raw_traces_manifest.json"), path.join(out, "raw_traces_manifest.json"));
       await fs.copyFile(path.join(runDir(runId), "run_metadata.json"), path.join(out, "run_metadata.json"));
-      await fs.writeFile(path.join(out, "chat-projection.json"), JSON.stringify((await gql("query($id: String!) { getRunProjection(runId: $id) { conversation } }", { id: runId })).getRunProjection.conversation, null, 2));
+      await fs.writeFile(path.join(out, "chat-projection.json"), JSON.stringify(historyEntriesOfFrames((await gql("query($id: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames } }", { id: runId })).getRunProjection.conversation ?? []), null, 2));
       for (const name of ["raw_traces_000001.jsonl", "raw_traces_000002.jsonl", "raw_traces_active.jsonl"]) {
         await fs.writeFile(path.join(out, `${name}.types.txt`), `${readRaw(path.join(runDir(runId), name)).map((record) => `${record.ts} ${record.trace_type} ${record.sender_id ?? ""} ${String(record.content ?? "").slice(0, 60).replace(/\n/g, " ")}`).join("\n")}\n`);
       }
       await fs.writeFile(path.join(out, "markers.json"), JSON.stringify(active.filter((record) => record.sender_id === "system.runtime_handover").map((record) => record.content), null, 2));
     }
-    const history = (await gql("query($id: String!) { getRunProjection(runId: $id) { conversation } }", { id: runId })).getRunProjection.conversation;
+    const history = historyEntriesOfFrames((await gql("query($id: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames } }", { id: runId })).getRunProjection.conversation ?? []);
     // BEH-005 / REQ-011: the reopened chat shows the earlier conversation unchanged and the markers (the projection is what the app hydrates from).
     expect(JSON.stringify(history), "the reopened chat keeps the earlier conversation").toContain("NATIVE-TURN-ONE");
     expect(JSON.stringify(history), "...and shows the first marker").toContain("Agent runtime changed from AutoByteus");
@@ -645,7 +646,7 @@ describe.runIf(ENABLED)("agent runtime switch, native runtime and stopped-run se
     const committed = await metadata(runId);
     expect(committed).toMatchObject({ runtimeKind: GROK, llmModelIdentifier: GROK_MODEL, platformAgentRunId: expect.any(String) });
     expect(Object.hasOwn(committed, "pendingRuntimeSwitch")).toBe(false);
-    const history = JSON.stringify((await gql("query($id: String!) { getRunProjection(runId: $id) { conversation } }", { id: runId })).getRunProjection.conversation);
+    const history = JSON.stringify(historyEntriesOfFrames((await gql("query($id: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames } }", { id: runId })).getRunProjection.conversation ?? []));
     expect(history, "the reopened chat keeps the native conversation").toContain("NATIVE-GROK-ONE");
     expect(history, "...and shows the marker").toContain("Agent runtime changed from AutoByteus");
   }, 300_000);

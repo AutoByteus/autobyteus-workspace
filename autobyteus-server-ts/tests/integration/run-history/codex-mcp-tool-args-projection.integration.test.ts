@@ -11,7 +11,7 @@ import { AgentMemoryService } from "../../../src/agent-memory/services/agent-mem
 import { RuntimeMemoryEventAccumulator } from "../../../src/agent-memory/services/runtime-memory-event-accumulator.js";
 import { MemoryFileStore } from "../../../src/agent-memory/store/memory-file-store.js";
 import { ExternalRuntimeMemoryWriter } from "../../../src/agent-memory/store/external-runtime-memory-writer.js";
-import { buildRunProjectionBundleFromEvents } from "../../../src/run-history/projection/run-projection-utils.js";
+import { historyEntries } from "../../helpers/history-entries.js";
 import { buildHistoricalReplayEvents } from "../../../src/run-history/projection/transformers/raw-trace-to-historical-replay-events.js";
 
 const tempDirs = new Set<string>();
@@ -144,19 +144,17 @@ describe("Codex MCP tool arguments memory/projection integration", () => {
     expect(traces[2]?.toolArgs).toBeNull();
 
     const replayEvents = buildHistoricalReplayEvents(traces);
-    const projection = buildRunProjectionBundleFromEvents("run-1", replayEvents);
-    const projectedTool = projection.conversation.find(
+    // Read back as every view reads it: its history frames (autobyteus-688 C-2, DEC-014).
+    const entries = historyEntries("run-1", replayEvents);
+    const projectedTool = entries.find(
       (entry) => entry.kind === "tool_call" && entry.invocationId === "call_generate_image",
     );
-    const projectedActivity = projection.activities.find(
-      (entry) => entry.invocationId === "call_generate_image",
-    );
 
-    expect(projection.conversation.map((entry) => entry.kind)).toEqual([
+    expect(entries.map((entry) => entry.kind)).toEqual([
       "reasoning",
       "tool_call",
     ]);
-    expect(projection.conversation[0]).toMatchObject({
+    expect(entries[0]).toMatchObject({
       kind: "reasoning",
       content: "I should generate the image via MCP.",
     });
@@ -164,12 +162,7 @@ describe("Codex MCP tool arguments memory/projection integration", () => {
       toolName: "generate_image",
       toolArgs,
       toolResult,
-    });
-    expect(projectedActivity).toMatchObject({
-      toolName: "generate_image",
-      arguments: toolArgs,
-      result: toolResult,
-      status: "success",
+      toolStatus: "success",
     });
   });
 });

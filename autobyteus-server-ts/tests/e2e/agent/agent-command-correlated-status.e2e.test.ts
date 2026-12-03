@@ -370,7 +370,7 @@ const startHarness = async (input: {
     projectionService,
     null,
     sequences,
-    async (runId) => ({ runId, conversation: [], activities: [], summary: null, lastActivityAt: null, hasEarlierActiveTraceEvents: false }),
+    async () => ({ replay: [], earlier: null }),
   );
 
   const app = fastify();

@@ -273,6 +273,13 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
     expect(anthropicStatuses[anthropicStatuses.length - 1], `${label}: Anthropic accepted the request`).toBe(200);
     return anthropicBodies[anthropicBodies.length - 1]!;
   };
+  /**
+   * A member's turn ended, read from its status on its root's stream (autobyteus-688 C-6: the root stream carries a member's
+   * status, not its conversation): running, then idle. `statusOf` gives the member's status a frame carries, if any.
+   */
+  const memberRanThenIdle = (frames: WsMessage[], from: number, statusOf: (frame: WsMessage) => string | null) =>
+    (frame: WsMessage) => statusOf(frame) === "idle"
+      && frames.slice(from, frames.indexOf(frame)).some((earlier) => statusOf(earlier) === "running");
   const createTeamDefinition = async (memberNames: string[]): Promise<string> => (await gql<{ createAgentTeamDefinition: { id: string } }>(
     "mutation($input: CreateAgentTeamDefinitionInput!) { createAgentTeamDefinition(input: $input) { id } }",
     { input: { name: `anthropic-stored-config-team-${randomUUID().slice(0, 8)}`, description: "Stored-config resume check.",
@@ -309,8 +316,8 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
       const callsBefore = anthropicBodies.length;
       const agentRunId = runIdOf(name);
       sendE2eSendMessageCommand(ws, { agent_run_id: agentRunId, content: "Reply with exactly: OK" });
-      const body = await awaitMemberTurn(frames, from, callsBefore, (frame) => frame.type === "TURN_COMPLETED"
-        && frame.payload.agent_run_id === agentRunId, `${label} ${name}`);
+      const body = await awaitMemberTurn(frames, from, callsBefore, memberRanThenIdle(frames, from, (frame) => frame.type === "AGENT_STATUS"
+        && frame.payload.agent_run_id === agentRunId ? String(frame.payload.status) : null), `${label} ${name}`);
       await waitFor(frames, from, (frame) => frame.type === "AGENT_STATUS" && frame.payload.agent_run_id === agentRunId
         && frame.payload.status === "idle", `${label} ${name} idle`);
       return body;
@@ -375,10 +382,14 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
       ws.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId,
         target_agent_run_id: target.agentRunId, command_id: randomUUID(), message_id: randomUUID(), dedupe_key: randomUUID(),
         context_file_paths: [], image_urls: [], content: "Reply with exactly: OK" } }));
+      const ranThenIdle = memberRanThenIdle(frames, from, (frame) => {
+        const event = presentation(frame);
+        return event && event.member_address === target.address && isRecord(event.message) && event.message.type === "AGENT_STATUS"
+          && isRecord(event.message.payload) ? String(event.message.payload.status) : null;
+      });
       return awaitMemberTurn(frames, from, callsBefore, (frame) => {
         const event = presentation(frame);
-        return Boolean(event && event.member_address === target.address && isRecord(event.message)
-          && (event.message.type === "TURN_COMPLETED" || event.message.type === "ERROR"));
+        return ranThenIdle(frame) || Boolean(event && event.member_address === target.address && isRecord(event.message) && event.message.type === "ERROR");
       }, `${label} ${target.address}`);
     };
     const orgReady = (frame: WsMessage) => frame.type === "ROOT_LIFECYCLE" && frame.payload.is_active === true;

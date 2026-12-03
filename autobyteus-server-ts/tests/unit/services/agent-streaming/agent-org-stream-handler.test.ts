@@ -295,18 +295,18 @@ describe("AgentOrgStreamHandler", () => {
     expect(JSON.parse(client.sent.at(-1)!)).toMatchObject({ type: "AGENT_COMMAND_ACK", payload: { command_id: "c-peer", state: "accepted", code: null } });
   });
 
-  it("sends pending reply text before the stopped Org's stored snapshot, and keeps the stream (autobyteus-139, SR-046)", async () => {
+  it("sends an agent's last status before the stopped Org's stored snapshot, in order, and keeps the stream (SR-046)", async () => {
     const test = harness(); const client = connection();
     expect(await test.handler.connect(client.socket, orgRunId)).toBeTruthy();
-    test.publisher.publish({ kind: "agent_presentation", execution, message: { type: "SEGMENT_CONTENT", payload: {
-      segment_id: "segment-1", turn_id: "turn-1", segment_type: "text", delta: "last words", occurred_at: "2026-11-23T16:55:09.697Z",
+    test.publisher.publish({ kind: "agent_presentation", execution, message: { type: "AGENT_STATUS", payload: {
+      status: "idle", background_tasks_running: 0, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null,
     } } });
     test.stop();
     for (let i = 0; i < 10; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
     const emitted = client.sent.slice(4).map((value) => CollaborationStreamServerMessageSchema.parse(JSON.parse(value)));
     expect(emitted).toMatchObject([
-      { type: "ROOT_EXECUTION_EVENT", payload: { change_sequence: 1, change_sequence_through: 1, event: {
-        kind: "agent_presentation_batch", items: [{ agent_run_id: agent.agentRunId, message: { payload: { delta: "last words" } } }],
+      { type: "ROOT_EXECUTION_EVENT", payload: { change_sequence: 1, event: {
+        kind: "agent_presentation", agent_run_id: agent.agentRunId, message: { type: "AGENT_STATUS", payload: { status: "idle" } },
       } } },
       // The switch is an in-band snapshot at the current sequence, in the same live sequence (SR-062, DS-8).
       { type: "ROOT_EXECUTION_VIEW_SNAPSHOT", payload: { root_org: { is_active: false, base_change_sequence: 1, live_sequence_id: test.publisher.liveSequenceId } } },
@@ -314,22 +314,6 @@ describe("AgentOrgStreamHandler", () => {
       { type: "ROOT_LIFECYCLE", payload: { is_active: false } },
     ]);
     expect(client.socket.close).not.toHaveBeenCalled();
-  });
-
-  it("drops pending reply text when the client disconnects (autobyteus-139)", async () => {
-    const test = harness(); const client = connection();
-    const sessionId = await test.handler.connect(client.socket, orgRunId);
-    vi.useFakeTimers();
-    try {
-      test.publisher.publish({ kind: "agent_presentation", execution, message: { type: "SEGMENT_CONTENT", payload: {
-        segment_id: "segment-1", turn_id: "turn-1", segment_type: "text", delta: "unsent", occurred_at: "2026-11-23T16:55:09.697Z",
-      } } });
-      test.handler.disconnect(sessionId!);
-      vi.advanceTimersByTime(2_000);
-      expect(client.sent).toHaveLength(4);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it("fails closed for an Org run that does not exist (no stored tree)", async () => {
@@ -433,6 +417,60 @@ describe("AgentOrgStreamHandler", () => {
       expect(peer.postMessage).toHaveBeenCalledOnce();
       expect(test.service.restoreForInput).not.toHaveBeenCalled();
       expect(test.executeAgentCommand).not.toHaveBeenCalled();
+      test.handler.disconnect(sessionId!);
+    });
+
+    /** Each snapshot's base, then each numbered frame: the numbers a page would find missing (autobyteus-688 F-API-10). */
+    const gapsOf = (client: ReturnType<typeof connection>) => {
+      let held: number | null = null;
+      const gaps: string[] = [];
+      for (const message of parse(client)) {
+        if (message.type === "ROOT_EXECUTION_VIEW_SNAPSHOT") { held = (message.payload as { root_org: { base_change_sequence: number } }).root_org.base_change_sequence; continue; }
+        if (message.type !== "ROOT_EXECUTION_EVENT" || held === null) continue;
+        const sequence = (message.payload as { change_sequence: number }).change_sequence;
+        if (sequence > held + 1) gaps.push(`${held} then ${sequence}`);
+        held = Math.max(held, sequence);
+      }
+      return { gaps, held };
+    };
+    const agentStatus = (status: "running" | "idle"): AgentOrgRunEvent => ({ kind: "agent_presentation", execution, message: { type: "AGENT_STATUS", payload: {
+      status, background_tasks_running: 0, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null } } } as AgentOrgRunEvent);
+
+    it("F-API-10: a stopped Org restored by a send keeps a contiguous sequence from its stored snapshot to the in-band live snapshot", async () => {
+      const test = harness(undefined, { stopped: true }); const client = connection();
+      // The restore, as the Org's: registered, its lifecycle (no frame), then its manager's status (a frame) while the send runs.
+      test.service.restoreForInput.mockImplementation(async () => {
+        test.registrations.register(createAgentOrgRootExecutionIdentity(orgRunId));
+        test.publisher.publish({ kind: "lifecycle", isActive: true });
+        test.publisher.publish(agentStatus("running"));
+        return test.run as unknown;
+      });
+      test.service.getActive.mockImplementation((id: string) => id === orgRunId && test.service.restoreForInput.mock.calls.length > 0 ? test.run : null);
+      const sessionId = await test.handler.connect(client.socket, orgRunId);
+      await test.handler.handleMessage(sessionId!, JSON.stringify({ type: "SEND_MESSAGE", payload: {
+        root_subject_kind: "agent_org", root_run_id: orgRunId, target_agent_run_id: agent.agentRunId, command_id: "c-restore",
+        content: "Start please", context_file_paths: [], image_urls: [], message_id: "m-r", dedupe_key: "d-r" } }));
+      await flush();
+      test.publisher.publish(agentStatus("idle"));
+      await flush();
+      const snapshots = parse(client).filter((message) => message.type === "ROOT_EXECUTION_VIEW_SNAPSHOT");
+      expect(snapshots.map((message) => (message.payload as { root_org: { is_active: boolean } }).root_org.is_active)).toEqual([false, true]);
+      expect(gapsOf(client)).toEqual({ gaps: [], held: 2 });
+      expect(parse(client).find((message) => message.type === "AGENT_COMMAND_ACK")).toMatchObject({ payload: { command_id: "c-restore", state: "accepted" } });
+      test.handler.disconnect(sessionId!);
+    });
+
+    it("F-API-10: a live Org's composition change, observed, gives an in-band snapshot; the frames around it stay contiguous", async () => {
+      const test = harness(); const client = connection();
+      const sessionId = await test.handler.connect(client.socket, orgRunId);
+      test.publisher.publish(agentStatus("running"));
+      test.publisher.publish({ kind: "composition_changed" });
+      test.publisher.publish(agentStatus("idle"));
+      await flush();
+      test.publisher.publish(agentStatus("running"));
+      await flush();
+      expect(parse(client).filter((message) => message.type === "ROOT_EXECUTION_VIEW_SNAPSHOT")).toHaveLength(2);
+      expect(gapsOf(client)).toEqual({ gaps: [], held: 3 });
       test.handler.disconnect(sessionId!);
     });
 

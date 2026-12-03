@@ -27,6 +27,7 @@ export function handleSystemTaskNotification(
     senderId: payload.sender_id,
     content: payload.content,
     messageId,
+    turnId: typeof payload.turn_id === 'string' && payload.turn_id.trim() ? payload.turn_id : null,
   };
 
   aiMessage.segments.push(segment);

@@ -20,6 +20,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 const codexBinaryReady = spawnSync("codex", ["--version"], { stdio: "ignore" }).status === 0;
 const liveCodexTestsEnabled = process.env.RUN_CODEX_E2E === "1";
 const describeCodexRuntime = codexBinaryReady && liveCodexTestsEnabled ? describe : describe.skip;
@@ -447,18 +448,16 @@ describeCodexRuntime("Codex single-agent run history title e2e (live runtime)", 
     const deadline = Date.now() + 60_000;
     let latest: RunProjection | null = null;
     while (Date.now() < deadline) {
-      const result = await execGraphql<{ getRunProjection: RunProjection }>(
+      // autobyteus-688 DEC-014: the conversation is the run's history read; its title is the run list's (C-8).
+      const result = await execGraphql<{ agentRunHistoryPage: { frames: HistoryFrame[] } }>(
         `
-          query RunProjection($runId: String!) {
-            getRunProjection(runId: $runId) {
-              summary
-              conversation
-            }
+          query RunHistory($runId: String!) {
+            agentRunHistoryPage(agentRunId: $runId) { frames }
           }
         `,
         { runId },
       );
-      latest = result.getRunProjection;
+      latest = { summary: (await findHistoryRow(runId)).summary, conversation: historyEntriesOfFrames(result.agentRunHistoryPage.frames) };
       const userContents = latest.conversation
         .filter((entry) => entry.role === "user")
         .map((entry) => String(entry.content ?? ""));

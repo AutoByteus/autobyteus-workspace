@@ -36,6 +36,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { pairNodes } from "../helpers/pair-nodes.js";
 import { readRunTree } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 const ENABLED = process.env.RUN_USAGE_LIMIT_PEER_E2E === "1" && process.platform !== "win32";
 const SERVER_DIR = path.resolve(__dirname, "../../..");
 const AGY_CLI = path.resolve(__dirname, "../../fixtures/agy-failure-cli.mjs");
@@ -192,7 +193,7 @@ describe.skipIf(!ENABLED)("A peer-started run switches runtime on its own node",
     const call = { name: "delegate_task", arguments: { node: "beta", recipient_address: `/${segment(workerName)}`, description: "Write the release notes." } };
     sendMessage(socket, delegatorRunId, `CALL_TOOL:${JSON.stringify(call)}`);
     const peerRunId = await until(async () => {
-      const conversation = JSON.stringify((await alpha!.gql("query($id:String!){getRunProjection(runId:$id){conversation}}", { id: delegatorRunId })).getRunProjection?.conversation ?? []);
+      const conversation = JSON.stringify(historyEntriesOfFrames((await alpha!.gql("query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}", { id: delegatorRunId })).getRunProjection?.conversation ?? []) ?? []);
       return conversation.match(/target_agent_run_id\\?"\s*:\s*\\?"([^"\\]+)/)?.[1] ?? null;
     }, "delegate_task result", 90_000);
 
@@ -246,7 +247,7 @@ describe.skipIf(!ENABLED)("A peer-started run switches runtime on its own node",
       role: "engineer", description: "A shared worker without history", instructions: "Follow the request.", toolNames: [], skillNames: [],
       defaultLaunchConfig: { runtimeKind: "codex_app_server", llmModelIdentifier: CODEX_MODEL, llmConfig: null } } })).createAgentDefinition.id as string;
     const codexTurnsBefore = (await jsonLines(path.join(betaRoot, "codex-turns.jsonl"))).length;
-    const conversationOf = async () => JSON.stringify((await alpha!.gql("query($id:String!){getRunProjection(runId:$id){conversation}}", { id: shared.delegatorRunId })).getRunProjection?.conversation ?? []);
+    const conversationOf = async () => JSON.stringify(historyEntriesOfFrames((await alpha!.gql("query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}", { id: shared.delegatorRunId })).getRunProjection?.conversation ?? []) ?? []);
     const before = await conversationOf();
     const call = { name: "delegate_task", arguments: { node: "beta", recipient_address: `/${segment(workerName)}`, description: "Draft the changelog." } };
     sendMessage(shared.socket!, shared.delegatorRunId!, `CALL_TOOL:${JSON.stringify(call)}`);

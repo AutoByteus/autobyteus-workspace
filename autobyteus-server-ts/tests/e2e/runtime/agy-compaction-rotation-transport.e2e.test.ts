@@ -12,6 +12,7 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // AGY automatic compaction (checkpoint DONE step) through the real server: WebSocket, memory and history
 // (REQ-A01/A02, AC-A01b). Fake AGY transport tests/fixtures/agy-failure-cli.mjs, case auto_compaction
 // (reports CLI 1.2.16; turn 2 streams user_input → checkpoint DONE → reply → result).
@@ -44,8 +45,9 @@ suite("AGY automatic compaction through app WebSocket, memory and history", () =
     `query($runId: String!, $includeArchive: Boolean!) { getAgentRunMemoryView(runId: $runId, includeRawTraces: true, includeRawTraceFiles: true,
       includeArchive: $includeArchive) { rawTraces { traceType content toolResult } rawTraceFiles { fileName kind } } }`,
     { runId, includeArchive })).getAgentRunMemoryView;
-  const projection = async () => (await graphql<{ getRunProjection: { conversation: Array<Record<string, unknown>> } }>(
-    "query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId })).getRunProjection;
+  // autobyteus-688 DEC-014: the run's stored history (its window), as entries.
+  const projection = async () => ({ conversation: historyEntriesOfFrames((await graphql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+    "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId })).getRunProjection.conversation) });
 
   beforeAll(async () => {
     // Set before the first run so the server's cached version probe reads the 1.2.16 fake.

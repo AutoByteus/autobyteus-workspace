@@ -115,7 +115,7 @@ describe("messages with a remote endpoint keep the root view stream consecutive 
         root, persistence: persistence() as never, initial: { schemaVersion: 1, subjectKind: "agent", agentRunId: LEAD, messages: [] },
         isOpen: () => true, isCurrentAgent: () => true, messageLogOwnerOf: () => OWN_RUN_LOG, assertDeliveryAllowed: () => undefined,
         reserveRecipientInput: vi.fn(async (agentRunId: string) => ({ reserved: true as const, reservation: reservation(agentRunId) })),
-        messageFeed: messageFeedInto(publisher, standaloneRootMessageEvent, root), presentCommittedMessage: vi.fn(), receivedFilesFor: vi.fn(async () => { throw new Error("No files in this test."); }),
+        messageFeed: messageFeedInto(publisher, standaloneRootMessageEvent, root), receivedFilesFor: vi.fn(async () => { throw new Error("No files in this test."); }),
       }),
       project: (event: SequencedRootEvent<StandaloneRootEvent>) => projectAgentCollaborationEvent(LEAD, event),
       // autobyteus-565: an Agent root's own view shows every message its agent sent or received, a remote one too.

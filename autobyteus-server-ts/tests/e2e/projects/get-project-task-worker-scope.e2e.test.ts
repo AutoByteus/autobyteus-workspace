@@ -17,6 +17,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // autobyteus-260 get_project_task (REQ-014..REQ-017; AC-012, AC-013, AC-014, AC-015; AR-006, AR-008, MP-003) through the
 // built server (`dist/app.js`) in separate processes on a test-owned data root: real Team root, task copies, the Agent Tools
 // MCP session authority (the caller identity of each runtime's MCP session) and the native AutoByteus tool resolver.
@@ -161,8 +162,8 @@ suite("get_project_task worker scope through real roots and runtimes (built serv
     // user's messages to it; the team's own members through the team.
     const memoryDir = path.join(root, "memory");
     const own = ownRunSender(`ws://${new URL(target.url).host}`, memoryDir, rootRunId);
-    const conversationOf = async (agentRunId: string) => await delegatedConversation(target.graphql, memoryDir, rootRunId, agentRunId) ?? (await target.graphql(
-      `query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`, { id: rootRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation;
+    const conversationOf = async (agentRunId: string) => await delegatedConversation(target.graphql, memoryDir, rootRunId, agentRunId) ?? historyEntriesOfFrames((await target.graphql(
+      `query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`, { id: rootRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
     const send = async (agentRunId: string, content: string) => {
       if (!(await own.send(agentRunId, content))) sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content });
     };

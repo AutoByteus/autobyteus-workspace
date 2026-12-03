@@ -1,0 +1,29 @@
+# F-API-8: an Org member's view drops its earlier turn when a later turn runs (DCR-002, LRL-002)
+
+Tree: c9572600a4 (+ my test commits), my own worktree; real stack (built server dist, Nuxt dev), scripted AGY runtime.
+Probe: autobyteus-web/tests/e2e/delegated-launch-defaults-probe.mjs --cases LRL-002 (alone, start load 45; first seen in
+the combined run at load 107). DCR-002 (another Org case) fails the same way; every Team case of the run passes
+(DCR-001, DCR-003, LRL-001, LRL-003, LRL-004, LRL-005).
+
+Steps (LRL-002): launch a new Org (manager, writer, analyst, a placed Team pair) from Agent Orgs -> Run; select its
+manager row; from the composer the manager calls send_message_to /writer, then /analyst, then /pair, each waiting for
+its CALLED: answer in the conversation.
+
+Observed: the first call's turn (to /writer) shows and completes. After the second call (to /analyst) the manager's
+conversation shows only the second turn: the first turn's message and its CALLED: answer are gone from the view
+(screenshot F-API-8-LRL-002-org-manager-view.png), while the Org tab still lists both messages ("to writer", "to
+analyst"). The probe's count of CALLED: answers so stays 1 and the wait times out (120 s). No browser error.
+
+Expected: one conversation holding both turns (C-1: the member's stream snapshot carries its stored window, then
+its frames continue it; C-5 whole turns).
+
+Not load: reproduced alone at load 45; Team members in the same flows keep every turn.
+Cause: not found here (failure-origin review). Candidates read: IR-008 changed the Org agent selection
+(agentOrgContextsStore.select commits at the member stream's first snapshot; a rebuilt view's focus opens a new
+stream beside the shown one and replaces the entry at its first snapshot). A view replaced by a snapshot whose window
+lacks the first turn, or a new context that receives only the live frames of the second turn, would show exactly this.
+
+DCR-002 (combined run, load 107; screenshot F-API-8-DCR-002-failure.png): after the stopped Org was edited and the
+manager selected again, its conversation is empty (none of its earlier turns), and the next composer send to it ends
+with "The connection to the node was lost while sending. Your message is back in the message box" (wait: "manager ->
+CP lead by run id: tool result in the conversation"). Same surface: an Org member's view and its own stream.

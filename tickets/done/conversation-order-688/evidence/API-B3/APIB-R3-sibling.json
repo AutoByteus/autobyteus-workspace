@@ -1,0 +1,632 @@
+{
+ "startedAt": "2026-12-02T11:31:24.510Z",
+ "scenarios": {
+  "SIBLING-001": {
+   "result": "Pass",
+   "description": "Sibling tasks under their delegator; mouse/keyboard exact own-run conversations; a member open refused with Retry, then loading until its first snapshot (DEC-016)",
+   "startedAt": "2026-12-02T11:31:34.380Z",
+   "details": {
+    "initial": {
+     "mode": "live",
+     "focus": "sibling-reviewer",
+     "delegated": null,
+     "rows": [
+      {
+       "key": "agent:sibling-worker",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-worker"
+      },
+      {
+       "key": "agent:sibling-reviewer",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-reviewer"
+      }
+     ],
+     "ancestors": [
+      "team:sibling-task-team"
+     ],
+     "taskAncestors": [],
+     "attempts": {
+      "sibling-task-a": null,
+      "sibling-task-b": null,
+      "sibling-worker": null,
+      "sibling-nested-task": null
+     },
+     "shown": null
+    },
+    "layout": [
+     {
+      "x": 56,
+      "padding": "28px",
+      "label": "Temporary task agent, worker, level 2, offline, Started by reviewer, /Worker"
+     },
+     {
+      "x": 56,
+      "padding": "28px",
+      "label": "Temporary task agent, worker, level 2, offline, Started by reviewer, /Worker"
+     },
+     {
+      "x": 56,
+      "padding": "14px",
+      "label": "Agent, Worker, level 1, idle, /Worker"
+     }
+    ],
+    "refused": {
+     "mode": "live",
+     "focus": "sibling-reviewer",
+     "delegated": "sibling-task-b",
+     "rows": [
+      {
+       "key": "agent:sibling-worker",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-worker"
+      },
+      {
+       "key": "agent:sibling-reviewer",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-reviewer"
+      }
+     ],
+     "ancestors": [
+      "team:sibling-task-team"
+     ],
+     "taskAncestors": [],
+     "attempts": {
+      "sibling-task-a": null,
+      "sibling-task-b": null,
+      "sibling-worker": {
+       "state": "error",
+       "detail": "AgentRun 'sibling-worker' could not be opened: its node refused it."
+      },
+      "sibling-nested-task": null
+     },
+     "shown": "sibling-reviewer"
+    },
+    "beforeSnapshot": {
+     "mode": "live",
+     "focus": "sibling-reviewer",
+     "delegated": "sibling-task-b",
+     "rows": [
+      {
+       "key": "agent:sibling-worker",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-worker"
+      },
+      {
+       "key": "agent:sibling-reviewer",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-reviewer"
+      }
+     ],
+     "ancestors": [
+      "team:sibling-task-team"
+     ],
+     "taskAncestors": [],
+     "attempts": {
+      "sibling-task-a": null,
+      "sibling-task-b": null,
+      "sibling-worker": {
+       "state": "loading",
+       "detail": null
+      },
+      "sibling-nested-task": null
+     },
+     "shown": "sibling-reviewer",
+     "busy": "true",
+     "snapshotSent": false
+    },
+    "final": {
+     "mode": "live",
+     "focus": "sibling-worker",
+     "delegated": null,
+     "rows": [
+      {
+       "key": "agent:sibling-worker",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-worker"
+      },
+      {
+       "key": "agent:sibling-reviewer",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-reviewer"
+      }
+     ],
+     "ancestors": [
+      "team:sibling-task-team"
+     ],
+     "taskAncestors": [],
+     "attempts": {
+      "sibling-task-a": null,
+      "sibling-task-b": null,
+      "sibling-worker": null,
+      "sibling-nested-task": null
+     },
+     "shown": "sibling-worker"
+    },
+    "streams": [
+     {
+      "agentRunId": "sibling-reviewer",
+      "root": {
+       "kind": "agent_team",
+       "runId": "sibling-root"
+      },
+      "path": "/ws/agent/sibling-reviewer?root_kind=agent_team&root_run_id=sibling-root",
+      "openedAt": "2026-12-02T11:31:34.477Z",
+      "events": [
+       "CONNECTED",
+       "AGENT_STREAM_SNAPSHOT",
+       "closed-by-page"
+      ]
+     },
+     {
+      "agentRunId": "sibling-task-a",
+      "root": null,
+      "path": "/ws/agent/sibling-task-a",
+      "openedAt": "2026-12-02T11:31:34.656Z",
+      "events": [
+       "CONNECTED",
+       "AGENT_STREAM_SNAPSHOT"
+      ]
+     },
+     {
+      "agentRunId": "sibling-task-b",
+      "root": null,
+      "path": "/ws/agent/sibling-task-b",
+      "openedAt": "2026-12-02T11:31:34.920Z",
+      "events": [
+       "CONNECTED",
+       "AGENT_STREAM_SNAPSHOT"
+      ]
+     },
+     {
+      "agentRunId": "sibling-worker",
+      "root": {
+       "kind": "agent_team",
+       "runId": "sibling-root"
+      },
+      "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+      "openedAt": "2026-12-02T11:31:35.178Z",
+      "events": [
+       "AGENT_NOT_FOUND",
+       "closed-by-page"
+      ]
+     },
+     {
+      "agentRunId": "sibling-worker",
+      "root": {
+       "kind": "agent_team",
+       "runId": "sibling-root"
+      },
+      "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+      "openedAt": "2026-12-02T11:31:35.414Z",
+      "events": [
+       "CONNECTED",
+       "AGENT_STREAM_SNAPSHOT"
+      ]
+     }
+    ]
+   }
+  },
+  "SIBLING-004": {
+   "result": "Pass",
+   "description": "After a successful open, a lost connection is the stream's reconnection: no error, the focus and conversation kept (DEC-016)",
+   "startedAt": "2026-12-02T11:31:36.984Z",
+   "details": {
+    "after": {
+     "mode": "live",
+     "focus": "sibling-worker",
+     "delegated": null,
+     "rows": [
+      {
+       "key": "agent:sibling-worker",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-worker"
+      },
+      {
+       "key": "agent:sibling-reviewer",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-reviewer"
+      }
+     ],
+     "ancestors": [
+      "team:sibling-task-team"
+     ],
+     "taskAncestors": [],
+     "attempts": {
+      "sibling-task-a": null,
+      "sibling-task-b": null,
+      "sibling-worker": null,
+      "sibling-nested-task": null
+     },
+     "shown": "sibling-worker"
+    },
+    "streams": [
+     {
+      "agentRunId": "sibling-worker",
+      "root": {
+       "kind": "agent_team",
+       "runId": "sibling-root"
+      },
+      "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+      "openedAt": "2026-12-02T11:31:37.987Z",
+      "events": [
+       "CONNECTED",
+       "AGENT_STREAM_SNAPSHOT"
+      ]
+     }
+    ]
+   }
+  },
+  "SIBLING-002": {
+   "result": "Pass",
+   "description": "Task-Team containment and actual ancestor auto-reveal; outer collapse preserves siblings",
+   "startedAt": "2026-12-02T11:31:38.157Z",
+   "details": {
+    "final": {
+     "mode": "live",
+     "focus": "sibling-reviewer",
+     "delegated": "sibling-nested-task",
+     "rows": [
+      {
+       "key": "agent:sibling-worker",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-worker"
+      },
+      {
+       "key": "agent:sibling-reviewer",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-reviewer"
+      }
+     ],
+     "ancestors": [
+      "team:sibling-task-team"
+     ],
+     "taskAncestors": [],
+     "attempts": {
+      "sibling-task-a": null,
+      "sibling-task-b": null,
+      "sibling-worker": null,
+      "sibling-nested-task": null
+     },
+     "shown": "sibling-reviewer"
+    }
+   }
+  },
+  "SIBLING-003": {
+   "result": "Pass",
+   "description": "Retained delegated execution reload uses exact conversation; no-delegation list unchanged",
+   "startedAt": "2026-12-02T11:31:38.993Z",
+   "details": {
+    "retained": {
+     "mode": "retained",
+     "focus": "sibling-reviewer",
+     "delegated": "sibling-task-b",
+     "rows": [
+      {
+       "key": "agent:sibling-worker",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-worker"
+      },
+      {
+       "key": "agent:sibling-reviewer",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-reviewer"
+      }
+     ],
+     "ancestors": [
+      "team:sibling-task-team"
+     ],
+     "taskAncestors": [],
+     "attempts": {
+      "sibling-task-a": null,
+      "sibling-task-b": null,
+      "sibling-worker": null,
+      "sibling-nested-task": null
+     },
+     "shown": "sibling-reviewer"
+    },
+    "empty": {
+     "mode": "empty",
+     "focus": "sibling-worker",
+     "delegated": null,
+     "rows": [
+      {
+       "key": "agent:sibling-worker",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-worker"
+      },
+      {
+       "key": "agent:sibling-reviewer",
+       "depth": 0,
+       "children": false,
+       "agent": "sibling-reviewer"
+      }
+     ],
+     "ancestors": [],
+     "taskAncestors": [],
+     "attempts": {
+      "sibling-task-a": null,
+      "sibling-task-b": null,
+      "sibling-worker": null,
+      "sibling-nested-task": null
+     },
+     "shown": "sibling-worker"
+    }
+   }
+  }
+ },
+ "graphQlOperations": [
+  "GetExtensions",
+  "GetAgentTeamDefinitionAvatars",
+  "GetAgentDefinitionAvatars",
+  "GetPersonProfile",
+  "GetAgentDefinitions",
+  "GetAgentTeamDefinitionAvatars",
+  "GetAgentDefinitionAvatars",
+  "GetTeamMemberFileChanges",
+  "GetAgentRunResumeConfig",
+  "GetExtensions",
+  "GetRunFileChanges",
+  "GetAgentRunResumeConfig",
+  "GetExtensions",
+  "GetRunFileChanges",
+  "GetTeamMemberFileChanges",
+  "GetTeamMemberFileChanges",
+  "GetTeamMemberFileChanges",
+  "GetAgentRunResumeConfig",
+  "GetExtensions",
+  "GetRunFileChanges",
+  "GetExtensions",
+  "GetAgentTeamDefinitionAvatars",
+  "GetAgentDefinitionAvatars",
+  "GetPersonProfile",
+  "GetAgentDefinitions",
+  "GetAgentTeamDefinitionAvatars",
+  "GetAgentDefinitionAvatars",
+  "GetTeamMemberFileChanges",
+  "GetAgentRunResumeConfig",
+  "GetExtensions",
+  "GetRunFileChanges",
+  "GetExtensions",
+  "GetAgentTeamDefinitionAvatars",
+  "GetAgentDefinitionAvatars",
+  "GetPersonProfile",
+  "GetAgentDefinitions",
+  "GetAgentTeamDefinitionAvatars",
+  "GetAgentDefinitionAvatars",
+  "GetTeamMemberFileChanges",
+  "GetAgentRunResumeConfig",
+  "GetExtensions",
+  "GetRunFileChanges",
+  "GetExtensions",
+  "GetAgentTeamDefinitionAvatars",
+  "GetAgentDefinitionAvatars",
+  "GetPersonProfile",
+  "GetAgentDefinitions",
+  "GetAgentTeamDefinitionAvatars",
+  "GetAgentDefinitionAvatars",
+  "GetTeamMemberFileChanges"
+ ],
+ "streams": [
+  {
+   "agentRunId": "sibling-reviewer",
+   "root": {
+    "kind": "agent_team",
+    "runId": "sibling-root"
+   },
+   "path": "/ws/agent/sibling-reviewer?root_kind=agent_team&root_run_id=sibling-root",
+   "openedAt": "2026-12-02T11:31:34.477Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT",
+    "closed-by-page",
+    "closed-by-page",
+    "closed-by-page",
+    "closed-by-page"
+   ]
+  },
+  {
+   "agentRunId": "sibling-task-a",
+   "root": null,
+   "path": "/ws/agent/sibling-task-a",
+   "openedAt": "2026-12-02T11:31:34.656Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT",
+    "closed-by-page",
+    "closed-by-page",
+    "closed-by-page"
+   ]
+  },
+  {
+   "agentRunId": "sibling-task-b",
+   "root": null,
+   "path": "/ws/agent/sibling-task-b",
+   "openedAt": "2026-12-02T11:31:34.920Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT",
+    "closed-by-page",
+    "closed-by-page",
+    "closed-by-page"
+   ]
+  },
+  {
+   "agentRunId": "sibling-worker",
+   "root": {
+    "kind": "agent_team",
+    "runId": "sibling-root"
+   },
+   "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+   "openedAt": "2026-12-02T11:31:35.178Z",
+   "events": [
+    "AGENT_NOT_FOUND",
+    "closed-by-page",
+    "closed-by-page",
+    "closed-by-page",
+    "closed-by-page"
+   ]
+  },
+  {
+   "agentRunId": "sibling-worker",
+   "root": {
+    "kind": "agent_team",
+    "runId": "sibling-root"
+   },
+   "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+   "openedAt": "2026-12-02T11:31:35.414Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT",
+    "dropped",
+    "closed-by-page",
+    "closed-by-page",
+    "closed-by-page",
+    "closed-by-page"
+   ]
+  },
+  {
+   "agentRunId": "sibling-worker",
+   "root": {
+    "kind": "agent_team",
+    "runId": "sibling-root"
+   },
+   "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+   "openedAt": "2026-12-02T11:31:37.987Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT",
+    "closed-by-page",
+    "closed-by-page",
+    "closed-by-page",
+    "closed-by-page"
+   ]
+  },
+  {
+   "agentRunId": "sibling-reviewer",
+   "root": {
+    "kind": "agent_team",
+    "runId": "sibling-root"
+   },
+   "path": "/ws/agent/sibling-reviewer?root_kind=agent_team&root_run_id=sibling-root",
+   "openedAt": "2026-12-02T11:31:38.515Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT",
+    "closed-by-page",
+    "closed-by-page",
+    "closed-by-page"
+   ]
+  },
+  {
+   "agentRunId": "sibling-nested-task",
+   "root": null,
+   "path": "/ws/agent/sibling-nested-task",
+   "openedAt": "2026-12-02T11:31:38.682Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT",
+    "closed-by-page",
+    "closed-by-page",
+    "closed-by-page"
+   ]
+  },
+  {
+   "agentRunId": "sibling-reviewer",
+   "root": {
+    "kind": "agent_team",
+    "runId": "sibling-root"
+   },
+   "path": "/ws/agent/sibling-reviewer?root_kind=agent_team&root_run_id=sibling-root",
+   "openedAt": "2026-12-02T11:31:39.734Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT",
+    "closed-by-page",
+    "closed-by-page"
+   ]
+  },
+  {
+   "agentRunId": "sibling-task-a",
+   "root": null,
+   "path": "/ws/agent/sibling-task-a",
+   "openedAt": "2026-12-02T11:31:39.902Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT",
+    "closed-by-page",
+    "closed-by-page"
+   ]
+  },
+  {
+   "agentRunId": "sibling-reviewer",
+   "root": {
+    "kind": "agent_team",
+    "runId": "sibling-root"
+   },
+   "path": "/ws/agent/sibling-reviewer?root_kind=agent_team&root_run_id=sibling-root",
+   "openedAt": "2026-12-02T11:31:40.716Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT",
+    "closed-by-page"
+   ]
+  },
+  {
+   "agentRunId": "sibling-task-b",
+   "root": null,
+   "path": "/ws/agent/sibling-task-b",
+   "openedAt": "2026-12-02T11:31:40.885Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT",
+    "closed-by-page"
+   ]
+  },
+  {
+   "agentRunId": "sibling-worker",
+   "root": {
+    "kind": "agent_team",
+    "runId": "sibling-root"
+   },
+   "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+   "openedAt": "2026-12-02T11:31:41.771Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT"
+   ]
+  }
+ ],
+ "cleanup": {
+  "browserContext": "closed",
+  "browser": "closed",
+  "nuxt": {
+   "status": "terminated",
+   "pid": 68653,
+   "exitCode": null,
+   "signalCode": null,
+   "finalExitCode": null,
+   "finalSignalCode": "SIGTERM"
+  },
+  "nuxtLog": "closed",
+  "installedFixture": "removed"
+ },
+ "failures": [],
+ "result": "Pass",
+ "finishedAt": "2026-12-02T11:31:43.177Z"
+}

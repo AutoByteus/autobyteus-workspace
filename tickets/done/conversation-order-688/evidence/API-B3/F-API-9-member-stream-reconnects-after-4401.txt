@@ -1,0 +1,20 @@
+# F-API-9: a Team member's own stream keeps reconnecting after the node refuses its credential (4401)
+
+Tree: c9572600a4 (+ my test commits), my own worktree; the whole phone probe (autobyteus-web/tests/e2e/mobile-shell-probe.mjs),
+real nodes from this worktree's dist, the phone bundle from this worktree; started at load 51.
+
+MSP-13 revokes the open phone (label `phone`); its page stays open through every later case. MSP-32 (autobyteus-435 REQ-010 (c))
+checks that from then on it sends no request the node refuses: its live streams closed with the session's end, and no
+stream reconnects after a credential-refusal close.
+
+Observed between 2026-12-02T14:28:36.981Z and 2026-12-02T14:54:31.221Z (26 minutes): 3004 WebSocket opens refused with 4401, all of them a
+Team member's own stream (autobyteus-688 C-6), two members:
+  /ws/agent/fact_checker_2703e73778ef4538a071404afed03bbc?root_kind=…  1502 refused opens
+  /ws/agent/fact_checker_6c61c83c47cc44bb802d0a2c3cea98f2?root_kind=…  1502 refused opens
+Per case during which they happened (top 10): MSP-37 380, MSP-21 214, MSP-23 178, MSP-99 168, MSP-24 160, MSP-35 130, MSP-34 124, MSP-91 82, MSP-58 80, MSP-100 80
+No plain HTTP request was refused (`refused: []`). Standalone and root streams do not do this (MSP-32 passed at Part A, 122/122,
+before member streams existed). About two refused opens a second for as long as the page stays open.
+
+Cause: not found here (failure-origin review). Candidates read: IR-008's member stream reconnection (after the first snapshot a
+`lost` is the reconnection's) or a rebuilt Team view's focus reopening the member (showFocusedTeamMember) after each failed
+open; a credential-refusal close (4401/4403) is not treated as final for a member stream.

@@ -32,8 +32,17 @@ describe('handleSystemTaskNotification', () => {
         senderId: 'system_task_runner',
         content: 'You have a new task.\n\nTask ID: task_0001',
         messageId: null,
+        // No turn in the frame: a notice of no turn, its own unit in the window (autobyteus-688 C-5).
+        turnId: null,
       },
     ]);
+  });
+
+  it('keeps the turn its frame names (autobyteus-688 C-5: counted with its turn)', () => {
+    const context = contextWith();
+    handleSystemTaskNotification({ occurred_at: '2026-11-23T16:55:09.697Z', sender_id: 'system.skill_update', content: 'Updated.',
+      message_id: 'n-turn', turn_id: 'turn-7' }, context);
+    expect((context.conversation.messages[0] as any).segments[0]).toMatchObject({ messageId: 'n-turn', turnId: 'turn-7' });
   });
 
   describe('a notice is shown once (autobyteus-526 SR-002)', () => {

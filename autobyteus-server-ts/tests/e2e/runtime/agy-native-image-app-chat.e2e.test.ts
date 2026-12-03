@@ -14,6 +14,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
+import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
 // fails before any run when the installed agy does not offer it, and each run must launch on it.
 const live = process.env["RUN_AGY_CAPABILITY_E2E"] === "1" &&
@@ -164,9 +165,8 @@ suite("real AutoByteus AGY standalone native image chat", () => {
     expect(Buffer.from(await preview.arrayBuffer()).equals(await fs.readFile(filePath))).toBe(true);
     // History restore/reopen replays the same tool result and Artifacts entry, live and after termination.
     const expectReopenedHistory = async () => {
-      const projection = (await graphql<{ getRunProjection: { conversation: Array<Record<string, unknown>>;
-        activities: Array<Record<string, unknown>> } }>(
-        "query($runId: String!) { getRunProjection(runId: $runId) { conversation activities } }", { runId })).getRunProjection;
+      const projection = historyViewOfFrames((await graphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
+        "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames } }", { runId })).getRunProjection.frames);
       expect(projection.conversation.find((row) => row["invocationId"] === invocationId)).toMatchObject({
         kind: "tool_call", toolName: "generate_image", toolArgs: startedEvent.payload["arguments"], toolResult: result });
       expect(projection.activities.find((row) => row["invocationId"] === invocationId)).toMatchObject({

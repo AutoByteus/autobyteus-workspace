@@ -13,6 +13,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { grokAcpFixturePath } from "../helpers/grok-fake-cli.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // autobyteus-324 REQ-010 / AC-007: a Grok run whose tools changed reopens its session (a new
 // `grok agent stdio` process, `session/load`) at its next message. When that reopen fails, the
 // message fails with a plain message, is not sent, and gets no tools notice; another open run is
@@ -51,7 +52,7 @@ describe("Grok tool-list reopen failure (scripted ACP agent, real server)", () =
       name, role: "assistant", description: "autobyteus-324 reopen failure e2e", instructions: "Follow the user's request.", toolNames,
     } })).createAgentDefinition.id as string;
   const conversation = async (runId: string): Promise<Entry[]> =>
-    ((await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation ?? []) as Entry[];
+    (historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []) ?? []) as Entry[];
   /** The scripted agent processes of a run, in launch order: the client methods each received. */
   const processesOf = async (run: Run): Promise<string[][]> => {
     const dir = path.join(run.workspace, ".fake-grok");

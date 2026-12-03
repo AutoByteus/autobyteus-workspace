@@ -9,6 +9,8 @@ import { StandaloneAgentRunLifecycleService } from "../../../src/agent-execution
 import { AgentRunMetadataService } from "../../../src/run-history/services/agent-run-metadata-service.js";
 import { AgentRunHistoryCatalogService } from "../../../src/run-history/services/agent-run-history-catalog-service.js";
 import { AgentRunViewProjectionService } from "../../../src/run-history/services/agent-run-view-projection-service.js";
+import { historyFrames } from "../../../src/services/agent-streaming/history-frames.js";
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { AgentRunConfig } from "../../../src/agent-execution/domain/agent-run-config.js";
 import { AgentRunActivationCandidate } from "../../../src/agent-execution/services/agent-run-activation-candidate.js";
@@ -228,27 +230,22 @@ describe("memory layout and projection integration", () => {
       turnId: "turn-1",
       seq: 3,
     }));
+    // The run's stored window, read by its history service as its snapshot reads it (autobyteus-688 C-5, DEC-014).
     const service = new AgentRunViewProjectionService(memoryDir);
-    const projection = await service.getProjection(runId);
+    const read = await service.getHistory(runId);
+    const frames = historyFrames(runId, read.replay).map((frame) => frame.toJSON() as { type: string; payload: Record<string, unknown> });
+    const entries = historyEntriesOfFrames(frames);
 
-    expect(projection.runId).toBe(runId);
     expect(runStore.readRawTraceArchiveManifest().segments).toHaveLength(1);
     expect(runStore.listTurnRawTracesOrdered().map((trace) => trace.id)).toEqual([
       "rt-boundary",
       "rt-active-assistant",
     ]);
-    expect(projection.summary).toBeNull();
-    expect(projection.conversation).toHaveLength(1);
-    expect(projection.activities).toEqual([
-      expect.objectContaining({
-        kind: "compaction",
-        activityId: "compaction:boundary:rt-boundary",
-        phase: "completed",
-        provider: "codex",
-      }),
+    expect(entries).toEqual([expect.objectContaining({ role: "assistant", content: "hello from active assistant" })]);
+    expect(frames.filter((frame) => frame.type === "COMPACTION_STATUS").map((frame) => frame.payload)).toEqual([
+      expect.objectContaining({ phase: "completed", provider: "codex" }),
     ]);
-    expect(projection.conversation[0]?.content).toBe("hello from active assistant");
-    expect(projection.lastActivityAt).toBe("1970-01-01T00:00:02.000Z");
+    expect(read.earlier).toBeNull();
     },
   );
 

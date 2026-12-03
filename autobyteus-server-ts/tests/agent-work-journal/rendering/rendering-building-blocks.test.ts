@@ -4,7 +4,6 @@ import { diffTexts, readPatch } from "../../../src/agent-work-journal/rendering/
 import { cutLongLine, splitLines } from "../../../src/agent-work-journal/rendering/output-shortener.js";
 import { formatOutcome } from "../../../src/agent-work-journal/rendering/tool-outcome.js";
 import { mediaMarker, normalizeRecordedResult } from "../../../src/agent-work-journal/rendering/result-envelopes.js";
-import { parseTeammateMessage } from "../../../src/agent-work-journal/rendering/teammate-message-envelope.js";
 
 describe("command text", () => {
   it("quotes words and patterns as they would be typed", () => {
@@ -72,9 +71,5 @@ describe("lines, outcomes and envelopes", () => {
       .toEqual({ outcome: { kind: "failed", error: null }, output: "no" });
     expect(normalizeRecordedResult({ value: { content: [], structuredContent: { a: 1 } }, error: null }).output).toBe("{\"a\":1}");
     expect(mediaMarker("image", null, null)).toBe("[image, not reproduced]");
-  });
-
-  it("an ordinary user message is not a teammate envelope", () => {
-    expect(parseTeammateMessage("You received a message from my boss")).toBeNull();
   });
 });

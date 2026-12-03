@@ -1,11 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { receivedMessageHeader } from "../../agent-collaboration/execution/communication/received-message-header.js";
+import { receivedMessageEnvelope } from "../../agent-collaboration/execution/communication/received-message-envelope.js";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
-import {
-  AgentRunEventType,
-  type AgentRunEvent,
-} from "../../agent-execution/domain/agent-run-event.js";
 import type { AgentRunMessageSenderContext } from "../domain/agent-run-message-sender.js";
 
 const resolveMessageType = (value: string | null | undefined): string => {
@@ -37,11 +33,6 @@ const normalizeReferenceFiles = (
   return normalized;
 };
 
-const buildReferenceFilesBlock = (referenceFiles: string[]): string =>
-  referenceFiles.length === 0
-    ? ""
-    : `\n\nReference files:\n${referenceFiles.map((filePath) => `- ${filePath}`).join("\n")}`;
-
 export type DirectAgentRunMessageRuntimeInput = {
   sender: AgentRunMessageSenderContext;
   targetAgentRunId: string;
@@ -58,11 +49,8 @@ export const buildDirectAgentRunMessageId = (): string =>
 export const buildDirectAgentRunVisibleMessageContent = (
   input: DirectAgentRunMessageRuntimeInput,
 ): string => {
-  const referenceFiles = normalizeReferenceFiles(input.referenceFiles);
-  return (
-    `${receivedMessageHeader({ runId: input.sender.senderRunId, address: null })}\n` +
-    `message:\n${input.content}${buildReferenceFilesBlock(referenceFiles)}`
-  );
+  return receivedMessageEnvelope({ runId: input.sender.senderRunId, address: null }, input.content,
+    normalizeReferenceFiles(input.referenceFiles));
 };
 
 export const buildDirectAgentRunInputMessage = (
@@ -86,29 +74,4 @@ export const buildDirectAgentRunInputMessage = (
       reference_files: referenceFiles,
     },
   );
-};
-
-export const buildDirectAgentRunInterAgentEvent = (
-  input: DirectAgentRunMessageRuntimeInput,
-): AgentRunEvent => {
-  const messageType = resolveMessageType(input.messageType);
-  const createdAt = input.createdAt?.trim() || new Date().toISOString();
-  const messageId = input.messageId?.trim() || buildDirectAgentRunMessageId();
-  const referenceFiles = normalizeReferenceFiles(input.referenceFiles);
-  return {
-    eventType: AgentRunEventType.INTER_AGENT_MESSAGE,
-    runId: input.targetAgentRunId,
-    payload: {
-      message_id: messageId,
-      sender_agent_id: input.sender.senderRunId,
-      sender_agent_name: input.sender.senderName,
-      sender_runtime_kind: input.sender.runtimeKind ?? null,
-      receiver_run_id: input.targetAgentRunId,
-      content: input.content,
-      message_type: messageType,
-      reference_files: referenceFiles,
-      created_at: createdAt,
-    },
-    statusHint: null,
-  };
 };

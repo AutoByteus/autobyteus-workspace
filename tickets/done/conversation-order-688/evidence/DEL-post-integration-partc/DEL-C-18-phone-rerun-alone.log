@@ -1,0 +1,7 @@
+# DEL-C-18 the three failed phone cases rerun alone (Rule 9: one test, not its suite), same bundle, tree 8cf669241c: MSP-124,MSP-685-2,MSP-685-3
+# date: 2026-12-03T18:38:59Z  load: 21.68 41.06 46.43
+[mobile-shell] MSP-124 Pass
+[mobile-shell] MSP-685-2 Pass
+[mobile-shell] MSP-685-3 Pass
+mobile-shell probe: Pass
+## exit: 0

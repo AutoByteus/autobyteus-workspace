@@ -35,6 +35,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, ownerHeaders, ownerSocketUrl, pairNodes, probeNodeEnvironment } from './fixtures/probe-node-access.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
 const WebSocket = createRequire(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'), 'autobyteus-server-ts', 'package.json'))('ws');
@@ -107,7 +108,7 @@ const definition = async (node, name, defaultLaunchConfig = null) => (await gql(
 const callTool = (name, args) => `CALL_TOOL:${JSON.stringify({ name, arguments: args })}`;
 /** The run calls one real tool (scripted AGY) and the probe reads its `CALLED:` result from the run's conversation. */
 const calls = async (node, runId, name, args) => {
-  const conversation = async () => JSON.stringify((await gql(node, 'query($id:String!){getRunProjection(runId:$id){conversation}}', { id: runId })).getRunProjection?.conversation ?? []);
+  const conversation = async () => JSON.stringify(historyEntriesOfFrames((await gql(node, 'query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: runId })).getRunProjection?.conversation ?? []) ?? []);
   const count = (text) => (text.match(/CALLED:/g) ?? []).length;
   const before = count(await conversation());
   const socket = new WebSocket(ownerSocketUrl(`ws://127.0.0.1:${node.port}/ws/agent/${runId}`));

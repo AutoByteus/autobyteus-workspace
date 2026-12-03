@@ -20,6 +20,7 @@ import {
 } from "../helpers/grok-fake-cli.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Zero-cost Grok Build coverage through the real Studio server (GraphQL, agent WebSocket,
 // AgentRunManager, ACP backend, token-usage ledger): `GROK_BUILD_COMMAND` points at the
 // recorded-fixture fake CLI, which replays real `grok agent stdio` traffic (Grok CLI 1.0.41).
@@ -227,9 +228,9 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
       });
       expect(Number(summary?.estimatedApiTotalCost)).toBeGreaterThan(0);
 
-      const projection = await graphql<{ getRunProjection: { conversation: unknown[] } }>(
-        "query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId: run.runId });
-      const history = JSON.stringify(projection.getRunProjection.conversation);
+      const projection = await graphql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+        "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId: run.runId });
+      const history = JSON.stringify(historyEntriesOfFrames(projection.getRunProjection.conversation ?? []));
       expect(history).toContain("List the current directory");
       expect(history).toContain("list_dir");
     } finally {
@@ -455,9 +456,9 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
         await waitFor(messages, () => statusAt(messages.length) === "idle", "idle after Grok's own turn");
 
         // AC-003: the notice is in the run's memory, so its history shows it (what a reload reads).
-        const projection = await graphql<{ getRunProjection: { conversation: Array<Record<string, unknown>> } }>(
-          "query($id: String!) { getRunProjection(runId: $id) { conversation } }", { id: run.runId });
-        expect(projection.getRunProjection.conversation).toEqual(expect.arrayContaining([expect.objectContaining({
+        const projection = await graphql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+          "query($id: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames } }", { id: run.runId });
+        expect(historyEntriesOfFrames(projection.getRunProjection.conversation ?? [])).toEqual(expect.arrayContaining([expect.objectContaining({
           kind: "system_task_notification", senderId: "system.grok_provider_turn", content: script.notice })]));
       } finally {
         run.restore();

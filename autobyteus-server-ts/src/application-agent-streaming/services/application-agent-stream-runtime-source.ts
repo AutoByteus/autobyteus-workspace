@@ -36,7 +36,7 @@ export class ApplicationAgentStreamRuntimeSource implements ApplicationExecution
     const run = this.dependencies.teamRunManager
       .getActiveTeamRun(target.teamRunId);
     if (!run) throw runtimeNotActive();
-    return run.subscribeToEvents(({ event }) => {
+    return run.subscribeToEvents((event) => {
       try {
         if (target.targetAgentRunId) {
           if (event.eventSourceType !== TeamRunEventSourceType.AGENT) return;

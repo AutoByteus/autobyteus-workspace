@@ -3,7 +3,6 @@ import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-u
 import { platformInputPrefaceMetadata } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
-import { AgentRunEventType, type AgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
 import { BACKGROUND_TASK_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 
 export const BACKGROUND_TASK_NOTICE_HEADER = "[Platform notice — background tasks finished]";
@@ -59,17 +58,3 @@ export const buildBackgroundTaskNoticeMessage = (text: string, noticeId: string)
     [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
     ...platformInputPrefaceMetadata({ content: text, senderId: BACKGROUND_TASK_NOTICE_SENDER_ID, originalContent: null, noticeId }),
   });
-
-/** The run's system notice event (web presentation and history). */
-/** `noticeId`: the notice's one id, the same as on its message (autobyteus-526). */
-export const buildBackgroundTaskNoticeEvent = (runId: string, text: string, turnId: string | null, noticeId: string): AgentRunEvent => ({
-  eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION,
-  runId,
-  payload: {
-    sender_id: BACKGROUND_TASK_NOTICE_SENDER_ID,
-    content: text,
-    message_id: noticeId,
-    ...(turnId ? { turn_id: turnId } : {}),
-  },
-  statusHint: null,
-});

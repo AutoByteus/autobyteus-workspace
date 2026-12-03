@@ -1,0 +1,9 @@
+# DEL-C-02 web typecheck on 8cf669241c
+# date: 2026-12-03T18:12:54Z  load: 39.53 27.56 34.79
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 43.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 24.9s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## exit: 0

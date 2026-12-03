@@ -1,0 +1,14 @@
+# IMP-17 Step 3c, web: Team and Org views fold an agent's status and token usage only; no ACTIVITY frame effect; the run list reads lastActivityAt; member input conversion removed; the demo numbers root-view frames only
+# commit: 4deb95fa7e + the uncommitted Step 3c tree (committed as Step 3c right after)
+# environment: env -i HOME PATH TMPDIR USER; --maxWorkers=2
+# date: 2026-12-01T23:03:21Z
+
+## NUXT_TEST=true vitest run: services/agentStreaming teamExecution agentOrgExecution runStatus eventMonitor runSubmission runHydration runOpen, stores, components/runList, components/workspace/history, utils/collaboration, demo
+ Test Files  223 passed (223)
+      Tests  2116 passed (2116)
+## web typecheck (scripts/typecheck.mjs)
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## NUXT_TEST=true vitest run: composables, components/conversation, components/workspace, components/mobile, utils
+ Test Files  291 passed (291)
+      Tests  2313 passed (2313)

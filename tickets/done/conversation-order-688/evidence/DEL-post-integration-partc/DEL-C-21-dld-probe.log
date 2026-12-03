@@ -1,0 +1,36 @@
+# DEL-C-21 delegated-launch-defaults-probe, all cases (SIR-001/002 included; changed on both sides: 705 and the ticket) on 8cf669241c
+# date: 2026-12-03T18:50:22Z  load: 21.65 25.77 32.78
+DLP-001 Pass AC-011/AC-013: New chat for a Team seeds members from their defaults; root changes keep seeded rows; member
+DLP-002 Pass AC-012: Org launch page seeds the placed team from its team default and agents from their agent defaults; R
+DLP-003 Pass AC-001/003/004/005/010: Manager chat from the UI; copies and a second Pair copy from its composer; teammate
+DLP-004 Pass AC-010: Team run (New chat) and Org run (Org launch page) whose manager delegates the Squad and the Pair fr
+DLP-005 Pass AC-006/REQ-004: the root model is retired mid-run; delegation that needs the inherited layer fails in the c
+DLP-006 Pass AC-009/QR-002: runs saved before this change (stripped while the backend is down, as after an upgrade) reop
+DLP-008 Pass SR-005 (AC-011): plain New chat → typed text → heading switcher → a Team with member defaults: its me
+DLP-009 Pass SR-005 (AC-011, AC-012): carried starts seed members: Team A → Team B (B's seeds only), New chat → Org 
+DLP-010 Pass Preserved (DS-006): "+" on a Team run copies its recorded member settings and seeds nothing
+DLP-007 Pass AC-008/DEC-008: copy A; the engineer's default edited in the Agents editor; copy B; Settings shows each cop
+DCP-001 Pass delegated-copy-model-change AC-001/002/004/011, DEC-010: a running copy is locked with a stop icon; Stop fr
+DCP-002 Pass delegated-copy-model-change AC-002/003, IR-002 (Team root, UI): a Team copy stopped from its sidebar row; i
+DCP-003 Pass delegated-copy-model-change AC-001/002 (Org root, UI): a copy stopped from its Settings row (its Org sideba
+DCP-004 Pass delegated-copy-model-change AC-011, AC-005 (UI): the delegating agent wakes the copy while the user edits: 
+DCP-005 Pass delegated-copy-model-change REQ-001 (any member), AC-010 scenario (Team root, UI): one member of a Team cop
+DCR-001 Pass AC-001..AC-004 (Team root): a copy of the configured member /worker records its own snapshot; after /worker
+DCR-002 Pass AC-001..AC-004 (Org root): copies of the direct agent /writer and the mounted Team /pair record their snaps
+DCR-003 Pass AC-011(a): a mounted Team member with its own auto-approve but the Team's model is recorded as following th
+SIR-001 Pass BEH-003: send_message_to by run id through real tool calls: standalone → standalone delivered, unknown ru
+SIR-002 Pass AC-003/AC-004: an upgrade around real runs deletes exactly the feature data once; other files and .env byte
+TLU-001 Pass AC-001, AC-003, AC-006: tools edited in the app reach the open run: added tool works with a "Tools updated"
+LRL-001 Pass AC-003, QR-005 (Team): opening a stopped six-member Team run loads only the focused member; another member 
+LRL-002 Fail AC-003, QR-005 (Org): opening a stopped Org run loads at most the focused member (none with no selection); 
+LRL-003 Pass AC-002 live: a message sent while the Team tab loads, and while the stream is down, appears once; the list 
+LRL-004 Pass AC-006: a Team run with a damaged stored message log opens; its Team tab and the phone show the messages as
+LRL-005 Pass Reload rule (SR-004…SR-006): a running Team opens with one participant request; a live message adds none;
+AFS-001 Pass AC-001, AC-003, AC-005, D-IMP-1, D-IMP-3: a hub and its copies each show one card; a running copy is locked
+AFS-002 Pass AC-002, AC-003, REQ-004, D-IMP-2: an Org's direct agent, placed Team member and copy each show one card; "O
+AFS-003 Pass AC-004, AC-005 (Team): one member's edit leaves the others; a Team-wide model change reaches followers, and
+G5-001 Pass G-5/AC-012: a Team member whose saved model is retired: its Settings row shows the note; a message is refuse
+G5-002 Pass G-5/AC-012: a standalone run on a retired model: Settings shows the note; restoring it by a message is refus
+G5-003 Pass G-5/D-12: an unreadable model list (slower than the 8 s budget, then failing) starts the stopped run as toda
+Summary: 31 Pass, 1 Fail
+## exit: 1

@@ -1,0 +1,8 @@
+# DEL-D-09 delegated-launch-defaults-probe --cases SIR-001,SIR-002,LRL-001,LRL-002 on the final tree 66048fe83e (SIR = the skill-improvement removal cases; LRL-002 timed out once in an earlier full run)
+# date: 2026-12-03T21:05:35Z  load: 26.18 39.24 37.59
+SIR-001 Pass BEH-003: send_message_to by run id through real tool calls: standalone → standalone delivered, unknown run not active, Team member → member, a Team copy'
+SIR-002 Pass AC-003/AC-004: an upgrade around real runs deletes exactly the feature data once; other files and .env byte-identical; a second start changes nothing; runs l
+LRL-001 Pass AC-003, QR-005 (Team): opening a stopped six-member Team run loads only the focused member; another member loads when opened; the Team tab asks once for the 
+LRL-002 Pass AC-003, QR-005 (Org): opening a stopped Org run loads at most the focused member (none with no selection); another member loads when opened
+Summary: 4 Pass, 0 Fail
+## exit: 0

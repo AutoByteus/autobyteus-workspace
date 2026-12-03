@@ -5,7 +5,6 @@ import type { CollaborationMessagesContextView } from '~/types/workspace/collabo
 import { projectTeamCommunicationMemberIdentity } from '~/utils/teamCommunication/teamCommunicationPerspective'
 import { messageReferenceContentPath, projectParticipantMessageRows } from '~/services/collaborationMessages/participantMessageRows'
 import { testTeamMessagesOf } from '~/test-support/currentTeamTestFixtures'
-import { isTeamMemberProjectionAuthoritative } from '~/services/runHydration/teamMemberProjectionHydrationService'
 
 export const testTeamWorkspaceContextView = (
   team: AgentTeamContext,
@@ -27,8 +26,6 @@ export const testTeamWorkspaceContextView = (
     focusedMemberAddress: memberAddress,
     focusedAgentRunId,
     focusedAgentContext: context,
-    isFocusedProjectionAuthoritative: () =>
-      isTeamMemberProjectionAuthoritative(team, focusedAgentRunId),
     listMembers: () => entries.map((entry) => ({
       address: entry.memberAddress,
       agentRunId: entry.agentRunId,

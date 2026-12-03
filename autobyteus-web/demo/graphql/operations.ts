@@ -23,7 +23,6 @@ export type DemoOperations = {
   GetAgentOrgDefinitions: [G.GetAgentOrgDefinitionsQueryVariables, G.GetAgentOrgDefinitionsQuery];
   GetAgentOrgExecutionCheckpoint: [G.GetAgentOrgExecutionCheckpointQueryVariables, G.GetAgentOrgExecutionCheckpointQuery];
   GetAgentOrgMemberFileChanges: [G.GetAgentOrgMemberFileChangesQueryVariables, G.GetAgentOrgMemberFileChangesQuery];
-  GetAgentOrgMemberRunProjection: [G.GetAgentOrgMemberRunProjectionQueryVariables, G.GetAgentOrgMemberRunProjectionQuery];
   GetAgentOrgRootHistory: [G.GetAgentOrgRootHistoryQueryVariables, G.GetAgentOrgRootHistoryQuery];
   GetAgentOrgRunInspection: [G.GetAgentOrgRunInspectionQueryVariables, G.GetAgentOrgRunInspectionQuery];
   GetAgentRunCollaboration: [G.GetAgentRunCollaborationQueryVariables, G.GetAgentRunCollaborationQuery];
@@ -37,13 +36,11 @@ export type DemoOperations = {
   GetPersonProfile: [G.GetPersonProfileQueryVariables, G.GetPersonProfileQuery];
   GetProviderModelCatalogSnapshots: [G.GetProviderModelCatalogSnapshotsQueryVariables, G.GetProviderModelCatalogSnapshotsQuery];
   GetRunFileChanges: [G.GetRunFileChangesQueryVariables, G.GetRunFileChangesQuery];
-  GetRunProjection: [G.GetRunProjectionQueryVariables, G.GetRunProjectionQuery];
   GetRunTree: [G.GetRunTreeQueryVariables, G.GetRunTreeQuery];
   GetRuntimeAvailability: [G.GetRuntimeAvailabilityQueryVariables, G.GetRuntimeAvailabilityQuery];
   GetRuntimeAvailabilityKinds: [G.GetRuntimeAvailabilityKindsQueryVariables, G.GetRuntimeAvailabilityKindsQuery];
   GetTaskWorkerTasks: [G.GetTaskWorkerTasksQueryVariables, G.GetTaskWorkerTasksQuery];
   GetTeamMemberFileChanges: [G.GetTeamMemberFileChangesQueryVariables, G.GetTeamMemberFileChangesQuery];
-  GetTeamMemberRunProjection: [G.GetTeamMemberRunProjectionQueryVariables, G.GetTeamMemberRunProjectionQuery];
   GetTeamRunExecutionCheckpoint: [G.GetTeamRunExecutionCheckpointQueryVariables, G.GetTeamRunExecutionCheckpointQuery];
   GetTeamRunResumeConfig: [G.GetTeamRunResumeConfigQueryVariables, G.GetTeamRunResumeConfigQuery];
   ListCollaborationRootHistory: [G.ListCollaborationRootHistoryQueryVariables, G.ListCollaborationRootHistoryQuery];

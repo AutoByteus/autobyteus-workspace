@@ -1,13 +1,14 @@
 /**
  * `/ws/agent/:runId` (autobyteus-279), as the node serves it (`autobyteus-server-ts/src/services/agent-streaming`):
- * `CONNECTED`, the agent's `AGENT_STATUS`, then its `AGENT_STREAM_SNAPSHOT` (its stored projection; for a live run its
+ * `CONNECTED`, the agent's `AGENT_STATUS`, then its `AGENT_STREAM_SNAPSHOT` (its stored history as frames; for a live run its
  * input state and the base of its own numbered sequence). Then each frame the demo's runtime publishes for the agent;
  * when the run starts or stops, a snapshot in its new mode first.
  * `SEND_MESSAGE` and `INTERRUPT_GENERATION` go to the runtime, and their acknowledgements to this socket only.
  */
 import type { DemoStreamSession } from '../demoTransport';
 import { statusPayload } from '../runtime';
-import { activitiesOf, conversationOf } from '../world/conversations';
+import { conversationOf } from '../world/conversations';
+import { demoHistoryFrames } from '../world/historyFrames';
 import type { DemoAgent } from '../world/DemoWorld';
 import type { DemoStreamContext } from './index';
 
@@ -19,20 +20,18 @@ export const openAgentStream = (context: DemoStreamContext, agent: DemoAgent): D
   const send = (message: unknown) => context.send(JSON.stringify(message));
   const sessionId = `demo-session-${agent.agentRunId}-${Math.random().toString(36).slice(2, 10)}`;
 
-  /** The agent's snapshot: its stored projection; for a live run its input state and the base of its own sequence. */
+  /** The agent's snapshot: its stored history as frames (C-1); for a live run its input state and the base of its own sequence. */
   const snapshot = () => {
     const live = agent.status !== 'offline';
     const stream = runtime.streamOf(agent);
     send({
       type: 'AGENT_STREAM_SNAPSHOT',
       payload: {
-        stored: {
-          runId: agent.agentRunId, conversation: conversationOf(world, agent), activities: activitiesOf(world, agent),
-          summary: agent.run.summary, lastActivityAt: agent.lastActivityAt, hasEarlierActiveTraceEvents: false,
-        },
-        // A stopped run's snapshot is its whole stored conversation, with no sequence and no input state.
+        // The demo keeps no frames of its running turn: a snapshot taken mid-turn shows what it has stored so far.
+        frames: demoHistoryFrames(agent.agentRunId, conversationOf(world, agent)),
+        earlier: null,
+        // A stopped run's snapshot has no sequence and no input state.
         input_state: live ? runtime.inputState(agent) : null,
-        turn_frames: [],
         base_sequence: stream.sequence,
         live_sequence_id: live ? stream.liveSequenceId : null,
       },

@@ -436,11 +436,7 @@ export declare const RootExecutionViewDtoSchema: z.ZodDiscriminatedUnion<[z.ZodO
         }, z.core.$strict>;
     }, z.core.$strict>;
 }, z.core.$strict>], "root_subject_kind">;
-/**
- * One root event, or a batch covering the contiguous root sequences
- * `[change_sequence, change_sequence_through]`. `change_sequence_through` is required with and only
- * allowed with the `agent_presentation_batch` event kind.
- */
+/** One root event, at its root sequence. */
 export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     root_subject_kind: z.ZodLiteral<"agent_team">;
     root_run_id: z.ZodString;
@@ -450,36 +446,262 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
     root_subject_kind: z.ZodLiteral<"agent_org">;
     root_run_id: z.ZodString;
     change_sequence: z.ZodNumber;
-    change_sequence_through: z.ZodOptional<z.ZodNumber>;
     event: z.ZodDiscriminatedUnion<[z.ZodObject<{
         kind: z.ZodLiteral<"agent_presentation">;
         member_address: z.ZodString;
         agent_run_id: z.ZodString;
-        message: z.ZodType<import("@autobyteus/agent-presentation-contracts").AgentPresentationMessage, unknown, z.core.$ZodTypeInternals<import("@autobyteus/agent-presentation-contracts").AgentPresentationMessage, unknown>>;
-    }, z.core.$strict>, z.ZodObject<{
-        kind: z.ZodLiteral<"agent_presentation_batch">;
-        items: z.ZodArray<z.ZodObject<{
-            member_address: z.ZodString;
-            agent_run_id: z.ZodString;
-            message: z.ZodObject<{
-                type: z.ZodLiteral<"SEGMENT_CONTENT">;
-                payload: z.ZodObject<{
-                    occurred_at: z.ZodISODateTime;
-                    segment_id: z.ZodString;
-                    turn_id: z.ZodString;
-                    segment_type: z.ZodEnum<{
-                        text: "text";
-                        tool_call: "tool_call";
-                        write_file: "write_file";
-                        edit_file: "edit_file";
-                        run_bash: "run_bash";
-                        reasoning: "reasoning";
-                        media: "media";
+        message: z.ZodDiscriminatedUnion<[z.ZodObject<{
+            type: z.ZodLiteral<"AGENT_STATUS">;
+            payload: z.ZodObject<{
+                recoverableBlock: z.ZodNullable<z.ZodObject<{
+                    operationId: z.ZodString;
+                    failureEpoch: z.ZodNumber;
+                    position: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                        kind: z.ZodLiteral<"held_turn">;
+                        turnId: z.ZodString;
+                    }, z.core.$strict>, z.ZodObject<{
+                        kind: z.ZodLiteral<"next_turn">;
+                        failedTurnId: z.ZodString;
+                    }, z.core.$strict>], "kind">;
+                    state: z.ZodEnum<{
+                        awaiting_user: "awaiting_user";
+                        authorized: "authorized";
+                        recovering: "recovering";
                     }>;
-                    delta: z.ZodString;
-                }, z.core.$strict>;
+                    code: z.ZodString;
+                    message: z.ZodString;
+                }, z.core.$strict>>;
+                status: z.ZodEnum<{
+                    error: "error";
+                    offline: "offline";
+                    initializing: "initializing";
+                    idle: "idle";
+                    running: "running";
+                }>;
+                background_tasks_running: z.ZodNumber;
+                trigger: z.ZodNullable<z.ZodString>;
+                tool_name: z.ZodNullable<z.ZodString>;
+                error_message: z.ZodNullable<z.ZodString>;
+                error_details: z.ZodNullable<z.ZodString>;
             }, z.core.$strict>;
-        }, z.core.$strict>>;
+        }, z.core.$strict>, z.ZodObject<{
+            type: z.ZodLiteral<"TOKEN_USAGE_UPDATED">;
+            payload: z.ZodObject<{
+                usage_event_id: z.ZodString;
+                idempotency_key: z.ZodString;
+                observed_at: z.ZodString;
+                turn_id: z.ZodNullable<z.ZodString>;
+                llm_call_id: z.ZodNullable<z.ZodString>;
+                model_provider: z.ZodNullable<z.ZodString>;
+                model_identifier: z.ZodNullable<z.ZodString>;
+                model_value: z.ZodNullable<z.ZodString>;
+                usage_scope: z.ZodEnum<{
+                    per_call: "per_call";
+                    per_turn: "per_turn";
+                    cumulative_snapshot: "cumulative_snapshot";
+                }>;
+                input_token_semantic: z.ZodEnum<{
+                    unknown: "unknown";
+                    gross_includes_cache: "gross_includes_cache";
+                    base_excludes_cache: "base_excludes_cache";
+                }>;
+                standard_input_tokens: z.ZodNullable<z.ZodNumber>;
+                cache_miss_input_tokens: z.ZodNullable<z.ZodNumber>;
+                cache_read_input_tokens: z.ZodNullable<z.ZodNumber>;
+                cache_creation_input_tokens: z.ZodNullable<z.ZodNumber>;
+                cache_creation_5m_input_tokens: z.ZodNullable<z.ZodNumber>;
+                cache_creation_1h_input_tokens: z.ZodNullable<z.ZodNumber>;
+                cache_state: z.ZodEnum<{
+                    unknown: "unknown";
+                    positive: "positive";
+                    zero_reported: "zero_reported";
+                    not_reported: "not_reported";
+                    unsupported_or_local: "unsupported_or_local";
+                }>;
+                reasoning_output_tokens: z.ZodNullable<z.ZodNumber>;
+                billable_output_tokens: z.ZodNullable<z.ZodNumber>;
+                meter_delta_input_tokens: z.ZodNullable<z.ZodNumber>;
+                meter_delta_output_tokens: z.ZodNullable<z.ZodNumber>;
+                meter_delta_total_tokens: z.ZodNullable<z.ZodNumber>;
+                input_price_per_million: z.ZodNullable<z.ZodNumber>;
+                output_price_per_million: z.ZodNullable<z.ZodNumber>;
+                cached_input_read_price_per_million: z.ZodNullable<z.ZodNumber>;
+                cached_input_write_price_per_million: z.ZodNullable<z.ZodNumber>;
+                cached_input_write_5m_price_per_million: z.ZodNullable<z.ZodNumber>;
+                cached_input_write_1h_price_per_million: z.ZodNullable<z.ZodNumber>;
+                estimated_api_input_cost: z.ZodNullable<z.ZodNumber>;
+                estimated_api_standard_input_cost: z.ZodNullable<z.ZodNumber>;
+                estimated_api_cache_read_input_cost: z.ZodNullable<z.ZodNumber>;
+                estimated_api_cache_creation_input_cost: z.ZodNullable<z.ZodNumber>;
+                estimated_api_cache_creation_5m_input_cost: z.ZodNullable<z.ZodNumber>;
+                estimated_api_cache_creation_1h_input_cost: z.ZodNullable<z.ZodNumber>;
+                estimated_api_output_cost: z.ZodNullable<z.ZodNumber>;
+                estimated_api_reasoning_output_cost: z.ZodNullable<z.ZodNumber>;
+                estimated_api_total_cost: z.ZodNullable<z.ZodNumber>;
+                currency: z.ZodNullable<z.ZodString>;
+                api_cost_status: z.ZodEnum<{
+                    mixed: "mixed";
+                    local_no_api_bill: "local_no_api_bill";
+                    estimated: "estimated";
+                    price_missing: "price_missing";
+                    partial_price_missing: "partial_price_missing";
+                }>;
+                missing_price_dimensions: z.ZodArray<z.ZodString>;
+                pricing_policy_key: z.ZodNullable<z.ZodString>;
+                selected_pricing_tier_id: z.ZodNullable<z.ZodString>;
+                latest_prompt_tokens: z.ZodNullable<z.ZodNumber>;
+                effective_context_window_tokens: z.ZodNullable<z.ZodNumber>;
+                context_window_usage_percent: z.ZodNullable<z.ZodNumber>;
+                context_compaction_threshold_tokens: z.ZodNullable<z.ZodNumber>;
+                reports_model_call: z.ZodBoolean;
+                output_throughput: z.ZodNullable<z.ZodObject<{
+                    method: z.ZodEnum<{
+                        generation: "generation";
+                        end_to_end: "end_to_end";
+                    }>;
+                    output_tokens: z.ZodNumber;
+                    duration_ms: z.ZodNumber;
+                }, z.core.$strict>>;
+                run_summary_after_event: z.ZodNullable<z.ZodObject<{
+                    run_id: z.ZodString;
+                    agent_definition_id: z.ZodNullable<z.ZodString>;
+                    workspace_id: z.ZodNullable<z.ZodString>;
+                    gross_input_tokens: z.ZodNumber;
+                    standard_input_tokens: z.ZodNumber;
+                    cache_miss_input_tokens: z.ZodNumber;
+                    cache_read_input_tokens: z.ZodNumber;
+                    cache_creation_input_tokens: z.ZodNumber;
+                    cache_creation_5m_input_tokens: z.ZodNumber;
+                    cache_creation_1h_input_tokens: z.ZodNumber;
+                    output_tokens: z.ZodNumber;
+                    reasoning_output_tokens: z.ZodNumber;
+                    billable_output_tokens: z.ZodNumber;
+                    total_tokens: z.ZodNumber;
+                    cache_read_input_token_rate: z.ZodNullable<z.ZodNumber>;
+                    standard_input_token_rate: z.ZodNullable<z.ZodNumber>;
+                    cache_creation_input_token_rate: z.ZodNullable<z.ZodNumber>;
+                    cache_state: z.ZodEnum<{
+                        unknown: "unknown";
+                        positive: "positive";
+                        zero_reported: "zero_reported";
+                        not_reported: "not_reported";
+                        unsupported_or_local: "unsupported_or_local";
+                    }>;
+                    estimated_api_input_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_standard_input_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_cache_read_input_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_cache_creation_input_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_cache_creation_5m_input_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_cache_creation_1h_input_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_output_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_reasoning_output_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_total_cost: z.ZodNullable<z.ZodNumber>;
+                    currency: z.ZodNullable<z.ZodString>;
+                    api_cost_status: z.ZodEnum<{
+                        mixed: "mixed";
+                        local_no_api_bill: "local_no_api_bill";
+                        estimated: "estimated";
+                        price_missing: "price_missing";
+                        partial_price_missing: "partial_price_missing";
+                    }>;
+                    missing_price_dimensions: z.ZodArray<z.ZodString>;
+                    pricing_policy_key: z.ZodNullable<z.ZodString>;
+                    selected_pricing_tier_id: z.ZodNullable<z.ZodString>;
+                    unit_prices: z.ZodObject<{
+                        standard_input: z.ZodObject<{
+                            status: z.ZodEnum<{
+                                single: "single";
+                                mixed: "mixed";
+                                missing: "missing";
+                                partial_missing: "partial_missing";
+                                not_applicable: "not_applicable";
+                                local_no_api_bill: "local_no_api_bill";
+                            }>;
+                            price_per_million: z.ZodNullable<z.ZodNumber>;
+                        }, z.core.$strict>;
+                        cache_read_input: z.ZodObject<{
+                            status: z.ZodEnum<{
+                                single: "single";
+                                mixed: "mixed";
+                                missing: "missing";
+                                partial_missing: "partial_missing";
+                                not_applicable: "not_applicable";
+                                local_no_api_bill: "local_no_api_bill";
+                            }>;
+                            price_per_million: z.ZodNullable<z.ZodNumber>;
+                        }, z.core.$strict>;
+                        cache_creation_input: z.ZodObject<{
+                            status: z.ZodEnum<{
+                                single: "single";
+                                mixed: "mixed";
+                                missing: "missing";
+                                partial_missing: "partial_missing";
+                                not_applicable: "not_applicable";
+                                local_no_api_bill: "local_no_api_bill";
+                            }>;
+                            price_per_million: z.ZodNullable<z.ZodNumber>;
+                        }, z.core.$strict>;
+                        cache_creation_5m_input: z.ZodObject<{
+                            status: z.ZodEnum<{
+                                single: "single";
+                                mixed: "mixed";
+                                missing: "missing";
+                                partial_missing: "partial_missing";
+                                not_applicable: "not_applicable";
+                                local_no_api_bill: "local_no_api_bill";
+                            }>;
+                            price_per_million: z.ZodNullable<z.ZodNumber>;
+                        }, z.core.$strict>;
+                        cache_creation_1h_input: z.ZodObject<{
+                            status: z.ZodEnum<{
+                                single: "single";
+                                mixed: "mixed";
+                                missing: "missing";
+                                partial_missing: "partial_missing";
+                                not_applicable: "not_applicable";
+                                local_no_api_bill: "local_no_api_bill";
+                            }>;
+                            price_per_million: z.ZodNullable<z.ZodNumber>;
+                        }, z.core.$strict>;
+                        output: z.ZodObject<{
+                            status: z.ZodEnum<{
+                                single: "single";
+                                mixed: "mixed";
+                                missing: "missing";
+                                partial_missing: "partial_missing";
+                                not_applicable: "not_applicable";
+                                local_no_api_bill: "local_no_api_bill";
+                            }>;
+                            price_per_million: z.ZodNullable<z.ZodNumber>;
+                        }, z.core.$strict>;
+                        reasoning_output: z.ZodObject<{
+                            status: z.ZodEnum<{
+                                single: "single";
+                                mixed: "mixed";
+                                missing: "missing";
+                                partial_missing: "partial_missing";
+                                not_applicable: "not_applicable";
+                                local_no_api_bill: "local_no_api_bill";
+                            }>;
+                            price_per_million: z.ZodNullable<z.ZodNumber>;
+                        }, z.core.$strict>;
+                    }, z.core.$strict>;
+                    latest_prompt_tokens: z.ZodNullable<z.ZodNumber>;
+                    effective_context_window_tokens: z.ZodNullable<z.ZodNumber>;
+                    context_window_usage_percent: z.ZodNullable<z.ZodNumber>;
+                    context_compaction_threshold_tokens: z.ZodNullable<z.ZodNumber>;
+                    latest_model_provider: z.ZodNullable<z.ZodString>;
+                    latest_model_identifier: z.ZodNullable<z.ZodString>;
+                    latest_selected_raw_model_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    has_cache_write_rate_assumption: z.ZodOptional<z.ZodBoolean>;
+                    latest_runtime_kind: z.ZodNullable<z.ZodString>;
+                    usage_report_count: z.ZodNumber;
+                    revision: z.ZodNumber;
+                    updated_at: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>>;
+                quality_flags: z.ZodArray<z.ZodString>;
+            }, z.core.$strict>;
+        }, z.core.$strict>], "type">;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"communication">;
         message: z.ZodObject<{
@@ -1161,36 +1383,262 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
         root_subject_kind: z.ZodLiteral<"agent_org">;
         root_run_id: z.ZodString;
         change_sequence: z.ZodNumber;
-        change_sequence_through: z.ZodOptional<z.ZodNumber>;
         event: z.ZodDiscriminatedUnion<[z.ZodObject<{
             kind: z.ZodLiteral<"agent_presentation">;
             member_address: z.ZodString;
             agent_run_id: z.ZodString;
-            message: z.ZodType<import("@autobyteus/agent-presentation-contracts").AgentPresentationMessage, unknown, z.core.$ZodTypeInternals<import("@autobyteus/agent-presentation-contracts").AgentPresentationMessage, unknown>>;
-        }, z.core.$strict>, z.ZodObject<{
-            kind: z.ZodLiteral<"agent_presentation_batch">;
-            items: z.ZodArray<z.ZodObject<{
-                member_address: z.ZodString;
-                agent_run_id: z.ZodString;
-                message: z.ZodObject<{
-                    type: z.ZodLiteral<"SEGMENT_CONTENT">;
-                    payload: z.ZodObject<{
-                        occurred_at: z.ZodISODateTime;
-                        segment_id: z.ZodString;
-                        turn_id: z.ZodString;
-                        segment_type: z.ZodEnum<{
-                            text: "text";
-                            tool_call: "tool_call";
-                            write_file: "write_file";
-                            edit_file: "edit_file";
-                            run_bash: "run_bash";
-                            reasoning: "reasoning";
-                            media: "media";
+            message: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                type: z.ZodLiteral<"AGENT_STATUS">;
+                payload: z.ZodObject<{
+                    recoverableBlock: z.ZodNullable<z.ZodObject<{
+                        operationId: z.ZodString;
+                        failureEpoch: z.ZodNumber;
+                        position: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                            kind: z.ZodLiteral<"held_turn">;
+                            turnId: z.ZodString;
+                        }, z.core.$strict>, z.ZodObject<{
+                            kind: z.ZodLiteral<"next_turn">;
+                            failedTurnId: z.ZodString;
+                        }, z.core.$strict>], "kind">;
+                        state: z.ZodEnum<{
+                            awaiting_user: "awaiting_user";
+                            authorized: "authorized";
+                            recovering: "recovering";
                         }>;
-                        delta: z.ZodString;
-                    }, z.core.$strict>;
+                        code: z.ZodString;
+                        message: z.ZodString;
+                    }, z.core.$strict>>;
+                    status: z.ZodEnum<{
+                        error: "error";
+                        offline: "offline";
+                        initializing: "initializing";
+                        idle: "idle";
+                        running: "running";
+                    }>;
+                    background_tasks_running: z.ZodNumber;
+                    trigger: z.ZodNullable<z.ZodString>;
+                    tool_name: z.ZodNullable<z.ZodString>;
+                    error_message: z.ZodNullable<z.ZodString>;
+                    error_details: z.ZodNullable<z.ZodString>;
                 }, z.core.$strict>;
-            }, z.core.$strict>>;
+            }, z.core.$strict>, z.ZodObject<{
+                type: z.ZodLiteral<"TOKEN_USAGE_UPDATED">;
+                payload: z.ZodObject<{
+                    usage_event_id: z.ZodString;
+                    idempotency_key: z.ZodString;
+                    observed_at: z.ZodString;
+                    turn_id: z.ZodNullable<z.ZodString>;
+                    llm_call_id: z.ZodNullable<z.ZodString>;
+                    model_provider: z.ZodNullable<z.ZodString>;
+                    model_identifier: z.ZodNullable<z.ZodString>;
+                    model_value: z.ZodNullable<z.ZodString>;
+                    usage_scope: z.ZodEnum<{
+                        per_call: "per_call";
+                        per_turn: "per_turn";
+                        cumulative_snapshot: "cumulative_snapshot";
+                    }>;
+                    input_token_semantic: z.ZodEnum<{
+                        unknown: "unknown";
+                        gross_includes_cache: "gross_includes_cache";
+                        base_excludes_cache: "base_excludes_cache";
+                    }>;
+                    standard_input_tokens: z.ZodNullable<z.ZodNumber>;
+                    cache_miss_input_tokens: z.ZodNullable<z.ZodNumber>;
+                    cache_read_input_tokens: z.ZodNullable<z.ZodNumber>;
+                    cache_creation_input_tokens: z.ZodNullable<z.ZodNumber>;
+                    cache_creation_5m_input_tokens: z.ZodNullable<z.ZodNumber>;
+                    cache_creation_1h_input_tokens: z.ZodNullable<z.ZodNumber>;
+                    cache_state: z.ZodEnum<{
+                        unknown: "unknown";
+                        positive: "positive";
+                        zero_reported: "zero_reported";
+                        not_reported: "not_reported";
+                        unsupported_or_local: "unsupported_or_local";
+                    }>;
+                    reasoning_output_tokens: z.ZodNullable<z.ZodNumber>;
+                    billable_output_tokens: z.ZodNullable<z.ZodNumber>;
+                    meter_delta_input_tokens: z.ZodNullable<z.ZodNumber>;
+                    meter_delta_output_tokens: z.ZodNullable<z.ZodNumber>;
+                    meter_delta_total_tokens: z.ZodNullable<z.ZodNumber>;
+                    input_price_per_million: z.ZodNullable<z.ZodNumber>;
+                    output_price_per_million: z.ZodNullable<z.ZodNumber>;
+                    cached_input_read_price_per_million: z.ZodNullable<z.ZodNumber>;
+                    cached_input_write_price_per_million: z.ZodNullable<z.ZodNumber>;
+                    cached_input_write_5m_price_per_million: z.ZodNullable<z.ZodNumber>;
+                    cached_input_write_1h_price_per_million: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_input_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_standard_input_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_cache_read_input_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_cache_creation_input_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_cache_creation_5m_input_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_cache_creation_1h_input_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_output_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_reasoning_output_cost: z.ZodNullable<z.ZodNumber>;
+                    estimated_api_total_cost: z.ZodNullable<z.ZodNumber>;
+                    currency: z.ZodNullable<z.ZodString>;
+                    api_cost_status: z.ZodEnum<{
+                        mixed: "mixed";
+                        local_no_api_bill: "local_no_api_bill";
+                        estimated: "estimated";
+                        price_missing: "price_missing";
+                        partial_price_missing: "partial_price_missing";
+                    }>;
+                    missing_price_dimensions: z.ZodArray<z.ZodString>;
+                    pricing_policy_key: z.ZodNullable<z.ZodString>;
+                    selected_pricing_tier_id: z.ZodNullable<z.ZodString>;
+                    latest_prompt_tokens: z.ZodNullable<z.ZodNumber>;
+                    effective_context_window_tokens: z.ZodNullable<z.ZodNumber>;
+                    context_window_usage_percent: z.ZodNullable<z.ZodNumber>;
+                    context_compaction_threshold_tokens: z.ZodNullable<z.ZodNumber>;
+                    reports_model_call: z.ZodBoolean;
+                    output_throughput: z.ZodNullable<z.ZodObject<{
+                        method: z.ZodEnum<{
+                            generation: "generation";
+                            end_to_end: "end_to_end";
+                        }>;
+                        output_tokens: z.ZodNumber;
+                        duration_ms: z.ZodNumber;
+                    }, z.core.$strict>>;
+                    run_summary_after_event: z.ZodNullable<z.ZodObject<{
+                        run_id: z.ZodString;
+                        agent_definition_id: z.ZodNullable<z.ZodString>;
+                        workspace_id: z.ZodNullable<z.ZodString>;
+                        gross_input_tokens: z.ZodNumber;
+                        standard_input_tokens: z.ZodNumber;
+                        cache_miss_input_tokens: z.ZodNumber;
+                        cache_read_input_tokens: z.ZodNumber;
+                        cache_creation_input_tokens: z.ZodNumber;
+                        cache_creation_5m_input_tokens: z.ZodNumber;
+                        cache_creation_1h_input_tokens: z.ZodNumber;
+                        output_tokens: z.ZodNumber;
+                        reasoning_output_tokens: z.ZodNumber;
+                        billable_output_tokens: z.ZodNumber;
+                        total_tokens: z.ZodNumber;
+                        cache_read_input_token_rate: z.ZodNullable<z.ZodNumber>;
+                        standard_input_token_rate: z.ZodNullable<z.ZodNumber>;
+                        cache_creation_input_token_rate: z.ZodNullable<z.ZodNumber>;
+                        cache_state: z.ZodEnum<{
+                            unknown: "unknown";
+                            positive: "positive";
+                            zero_reported: "zero_reported";
+                            not_reported: "not_reported";
+                            unsupported_or_local: "unsupported_or_local";
+                        }>;
+                        estimated_api_input_cost: z.ZodNullable<z.ZodNumber>;
+                        estimated_api_standard_input_cost: z.ZodNullable<z.ZodNumber>;
+                        estimated_api_cache_read_input_cost: z.ZodNullable<z.ZodNumber>;
+                        estimated_api_cache_creation_input_cost: z.ZodNullable<z.ZodNumber>;
+                        estimated_api_cache_creation_5m_input_cost: z.ZodNullable<z.ZodNumber>;
+                        estimated_api_cache_creation_1h_input_cost: z.ZodNullable<z.ZodNumber>;
+                        estimated_api_output_cost: z.ZodNullable<z.ZodNumber>;
+                        estimated_api_reasoning_output_cost: z.ZodNullable<z.ZodNumber>;
+                        estimated_api_total_cost: z.ZodNullable<z.ZodNumber>;
+                        currency: z.ZodNullable<z.ZodString>;
+                        api_cost_status: z.ZodEnum<{
+                            mixed: "mixed";
+                            local_no_api_bill: "local_no_api_bill";
+                            estimated: "estimated";
+                            price_missing: "price_missing";
+                            partial_price_missing: "partial_price_missing";
+                        }>;
+                        missing_price_dimensions: z.ZodArray<z.ZodString>;
+                        pricing_policy_key: z.ZodNullable<z.ZodString>;
+                        selected_pricing_tier_id: z.ZodNullable<z.ZodString>;
+                        unit_prices: z.ZodObject<{
+                            standard_input: z.ZodObject<{
+                                status: z.ZodEnum<{
+                                    single: "single";
+                                    mixed: "mixed";
+                                    missing: "missing";
+                                    partial_missing: "partial_missing";
+                                    not_applicable: "not_applicable";
+                                    local_no_api_bill: "local_no_api_bill";
+                                }>;
+                                price_per_million: z.ZodNullable<z.ZodNumber>;
+                            }, z.core.$strict>;
+                            cache_read_input: z.ZodObject<{
+                                status: z.ZodEnum<{
+                                    single: "single";
+                                    mixed: "mixed";
+                                    missing: "missing";
+                                    partial_missing: "partial_missing";
+                                    not_applicable: "not_applicable";
+                                    local_no_api_bill: "local_no_api_bill";
+                                }>;
+                                price_per_million: z.ZodNullable<z.ZodNumber>;
+                            }, z.core.$strict>;
+                            cache_creation_input: z.ZodObject<{
+                                status: z.ZodEnum<{
+                                    single: "single";
+                                    mixed: "mixed";
+                                    missing: "missing";
+                                    partial_missing: "partial_missing";
+                                    not_applicable: "not_applicable";
+                                    local_no_api_bill: "local_no_api_bill";
+                                }>;
+                                price_per_million: z.ZodNullable<z.ZodNumber>;
+                            }, z.core.$strict>;
+                            cache_creation_5m_input: z.ZodObject<{
+                                status: z.ZodEnum<{
+                                    single: "single";
+                                    mixed: "mixed";
+                                    missing: "missing";
+                                    partial_missing: "partial_missing";
+                                    not_applicable: "not_applicable";
+                                    local_no_api_bill: "local_no_api_bill";
+                                }>;
+                                price_per_million: z.ZodNullable<z.ZodNumber>;
+                            }, z.core.$strict>;
+                            cache_creation_1h_input: z.ZodObject<{
+                                status: z.ZodEnum<{
+                                    single: "single";
+                                    mixed: "mixed";
+                                    missing: "missing";
+                                    partial_missing: "partial_missing";
+                                    not_applicable: "not_applicable";
+                                    local_no_api_bill: "local_no_api_bill";
+                                }>;
+                                price_per_million: z.ZodNullable<z.ZodNumber>;
+                            }, z.core.$strict>;
+                            output: z.ZodObject<{
+                                status: z.ZodEnum<{
+                                    single: "single";
+                                    mixed: "mixed";
+                                    missing: "missing";
+                                    partial_missing: "partial_missing";
+                                    not_applicable: "not_applicable";
+                                    local_no_api_bill: "local_no_api_bill";
+                                }>;
+                                price_per_million: z.ZodNullable<z.ZodNumber>;
+                            }, z.core.$strict>;
+                            reasoning_output: z.ZodObject<{
+                                status: z.ZodEnum<{
+                                    single: "single";
+                                    mixed: "mixed";
+                                    missing: "missing";
+                                    partial_missing: "partial_missing";
+                                    not_applicable: "not_applicable";
+                                    local_no_api_bill: "local_no_api_bill";
+                                }>;
+                                price_per_million: z.ZodNullable<z.ZodNumber>;
+                            }, z.core.$strict>;
+                        }, z.core.$strict>;
+                        latest_prompt_tokens: z.ZodNullable<z.ZodNumber>;
+                        effective_context_window_tokens: z.ZodNullable<z.ZodNumber>;
+                        context_window_usage_percent: z.ZodNullable<z.ZodNumber>;
+                        context_compaction_threshold_tokens: z.ZodNullable<z.ZodNumber>;
+                        latest_model_provider: z.ZodNullable<z.ZodString>;
+                        latest_model_identifier: z.ZodNullable<z.ZodString>;
+                        latest_selected_raw_model_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                        has_cache_write_rate_assumption: z.ZodOptional<z.ZodBoolean>;
+                        latest_runtime_kind: z.ZodNullable<z.ZodString>;
+                        usage_report_count: z.ZodNumber;
+                        revision: z.ZodNumber;
+                        updated_at: z.ZodNullable<z.ZodString>;
+                    }, z.core.$strict>>;
+                    quality_flags: z.ZodArray<z.ZodString>;
+                }, z.core.$strict>;
+            }, z.core.$strict>], "type">;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"communication">;
             message: z.ZodObject<{

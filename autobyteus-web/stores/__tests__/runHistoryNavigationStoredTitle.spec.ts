@@ -34,16 +34,15 @@ const submitLocally = (summary: string) => {
     runId: 'run-a',
     currentStatus: AgentStatus.Running,
     summary: 'You have a new task from Planner on node alpha. Task: Write the report',
-  }, { kind: 'PRESENTATION', occurredAt: '2026-07-01T10:05:00.000Z' });
+  }, { kind: 'PRESENTATION' });
   return result.state.workspaceNodes[0]?.agents[0]?.runs[0];
 };
 
 describe('a local submission on a history row with a stored title', () => {
-  it('keeps the stored title and still applies status and activity', () => {
+  it('keeps the stored title and still applies the status (its time is the node\'s, autobyteus-688 C-8)', () => {
     expect(submitLocally('Write the report')).toMatchObject({
       summary: 'Write the report',
       currentStatus: AgentStatus.Running,
-      lastActivityAt: '2026-07-01T10:05:00.000Z',
     });
   });
 

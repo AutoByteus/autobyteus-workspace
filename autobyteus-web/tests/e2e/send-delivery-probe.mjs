@@ -499,7 +499,9 @@ try {
         await waitNotice(40_000);
         const first = await view(marker);
         await shot('SDD-10-first-not-delivered');
-        const refused = wire.since(from).filter((f) => f.type === 'REFUSED (path down)' && f.url.startsWith('/ws/agent/') && !f.url.endsWith(target.runId)).map((f) => f.url);
+        // A mounted Team's shown member has its own agent stream (autobyteus-688 C-6), retried with its Team's stream: not the new run.
+        const refused = wire.since(from).filter((f) => f.type === 'REFUSED (path down)' && f.url.startsWith('/ws/agent/') && !f.url.endsWith(target.runId)
+          && !targets.team.runIds.some((id) => f.url.endsWith(id))).map((f) => f.url);
         const upAt = Date.now();
         wire.up();
         await until('the new run\'s stream bound', async () => wire.log.some((f) => f.at >= upAt && f.dir === 'down' && f.type === 'CONNECTED' && refused.includes(f.url)), 90_000).catch(() => undefined);
@@ -673,6 +675,9 @@ try {
           released = true;
           const recovery = await waitForTeamStreamReplacement(gap, { wire, until, consoleLines, timeoutMs: 60_000 });
           await until('the notice gone', async () => (await exhausted()) === 0, 10_000).catch(() => undefined);
+          // C-6: the member's conversation is its own stream's; the recovery rebuilt the view, and the member's stream reopens
+          // on the rebuilt context, so the other window's message shows at that stream's first snapshot (CRR-013).
+          await until('the other window\'s message in the member\'s view', async () => (await view(marker)).count >= 1, 30_000).catch(() => undefined);
           const after = await view(marker);
           const details = { refusedReads: reads.refused(), failuresAtNotice, noticeAfterGapMs, shownStatus, sendable, noticeAfterMs,
             during: { status: during.status, notice: during.notice, draft: during.draft, count: during.count },

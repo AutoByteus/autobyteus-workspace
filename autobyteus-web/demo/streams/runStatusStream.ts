@@ -21,6 +21,8 @@ const agentState = (world: DemoWorld, agent: DemoAgent) => ({ agentRunId: agent.
 const runState = (world: DemoWorld, run: DemoRun) => ({
   answer: 'ok' as const, node: null, status: world.statusOf(run),
   backgroundTasksRunning: run.agents.reduce((sum, agent) => sum + backgroundTasksRunningOf(world, agent), 0),
+  // The demo's list keeps its rows' own times (autobyteus-688 C-8: the node tells a run's last activity).
+  lastActivityAt: null,
 });
 
 export const openRunStatusStream = (context: DemoStreamContext): DemoStreamSession => {
@@ -53,7 +55,7 @@ export const openRunStatusStream = (context: DemoStreamContext): DemoStreamSessi
         payload: {
           runs: [
             ...runs.map((run) => ({ ...refOf(run), ...runState(world, run), agents: run.agents.map((agent) => agentState(world, agent)) })),
-            ...unknown.map((ref) => ({ ...ref, answer: 'not_found' as const, node: null, status: null, backgroundTasksRunning: 0, agents: [] })),
+            ...unknown.map((ref) => ({ ...ref, answer: 'not_found' as const, node: null, status: null, backgroundTasksRunning: 0, lastActivityAt: null, agents: [] })),
           ],
         },
       });

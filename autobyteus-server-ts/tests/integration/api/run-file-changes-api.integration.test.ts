@@ -177,7 +177,7 @@ describe("Run file changes API integration", () => {
       setProcessTeamRunHistoryService(new TeamRunHistoryService(getMemoryDir(), {
         tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(), teamRunManager: ownedTeamRunManager,
       })),
-      setProcessTeamMemberRunViewProjectionService(new TeamMemberRunViewProjectionService({ memoryDir: getMemoryDir(), tree: noDelegations(), peerRunOf: () => null })),
+      setProcessTeamMemberRunViewProjectionService(new TeamMemberRunViewProjectionService({ memoryDir: getMemoryDir(), peerRunOf: () => null })),
     ];
 
     processRunFileChanges = new RunFileChangeService();

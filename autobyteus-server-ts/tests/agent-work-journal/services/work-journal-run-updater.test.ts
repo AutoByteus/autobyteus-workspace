@@ -28,7 +28,12 @@ const newRunDir = (): string => {
 };
 
 /** A real AgentRun over a scripted backend (the shape of agent-run-memory-recorder.test.ts). */
-const createRun = (input: { runtimeKind: RuntimeKind; memoryDir: string | null; recorder?: AgentRunMemoryRecorder }) => {
+const sourceListeners = new Set<(events: unknown[]) => void>();
+/** A batch of the runtime's events, as the backend publishes it to the run (the run's pipeline adds the input's row). */
+const emitSource = (events: unknown[]) => { for (const listener of sourceListeners) listener(events); };
+const dispatchUserInput = vi.fn(async () => ({ forwarded: true, turnId: "turn-1" }));
+
+const createRun = (input: { runtimeKind: RuntimeKind; memoryDir: string | null }) => {
   const config = new AgentRunConfig({
     runtimeKind: input.runtimeKind,
     agentDefinitionId: "agent-def-1",
@@ -48,8 +53,8 @@ const createRun = (input: { runtimeKind: RuntimeKind; memoryDir: string | null; 
     backgroundTaskInspection: { kind: "unsupported" } as const,
     getPlatformAgentRunId: () => "platform-run-1",
     getLifecycleSnapshot: () => ({ availability: "active", phase: "idle", currentTurn: { kind: "NONE" } }),
-    subscribeToSourceEventBatches: () => () => undefined,
-    dispatchUserInput: vi.fn(async () => ({ forwarded: true, turnId: "turn-1" })),
+    subscribeToSourceEventBatches: (listener: (events: unknown[]) => void) => { sourceListeners.add(listener); return () => sourceListeners.delete(listener); },
+    dispatchUserInput,
     approveToolInvocation: vi.fn(async () => ({ accepted: true })),
     interrupt: vi.fn(async () => ({ accepted: true })),
     terminate: vi.fn(async () => ({ accepted: true })),
@@ -58,7 +63,6 @@ const createRun = (input: { runtimeKind: RuntimeKind; memoryDir: string | null; 
     providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
     context,
     backend,
-    commandObservers: input.recorder ? [input.recorder] : [],
   });
 };
 
@@ -78,7 +82,7 @@ describe("WorkJournalRunUpdater (DS-001)", () => {
     const memoryDir = newRunDir();
     const recorder = new AgentRunMemoryRecorder();
     const updater = new WorkJournalRunUpdater({ memoryRecorder: recorder, journalService: new WorkJournalService() });
-    const run = createRun({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, memoryDir, recorder });
+    const run = createRun({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, memoryDir });
     const resources = new AgentRunResourceManager({
       runSessions: { deactivateForRun: () => 0 },
       runFileChangeService: { attachToRun: () => () => undefined },
@@ -89,10 +93,10 @@ describe("WorkJournalRunUpdater (DS-001)", () => {
     });
     resources.attach(run);
 
-    const forwarded = vi.spyOn(recorder, "onUserMessageForwarded");
     await run.postUserMessage(new AgentInputUserMessage("Summarize the repo"));
-    await vi.waitFor(() => expect(forwarded).toHaveBeenCalledOnce());
-    await run.publishEvent(event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-1", origin: "input" }));
+    await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledOnce());
+    // The input's turn starts: the run publishes its row right after it (autobyteus-688 C-3), which the recorder keeps.
+    emitSource([event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", turn_id: "turn-1", origin: "input" })]);
     await run.publishEvent(event(AgentRunEventType.SEGMENT_START, { turn_id: "turn-1", id: "seg-1", segment_type: "text" }));
     await run.publishEvent(event(AgentRunEventType.SEGMENT_CONTENT, { turn_id: "turn-1", id: "seg-1", delta: "The repo has two packages." }));
     // No SEGMENT_END: the recorder flushes the open segment when the turn completes.

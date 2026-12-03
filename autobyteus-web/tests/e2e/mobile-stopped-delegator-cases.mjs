@@ -25,6 +25,7 @@ import fs from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { ownerSocketUrl } from './fixtures/probe-node-access.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const PHONE_HOST = '192.168.77.31';
 const MODEL = 'gemini-3.8-flash-low';
 const RUNNING = new Set(['running', 'initializing', 'idle', 'active']);
@@ -60,10 +61,10 @@ export const runStoppedDelegatorCases = async (probe) => {
       socket.close();
     };
     const projection = async (root) => JSON.stringify(root.kind === 'agent'
-      ? (await eta.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: root.rootId })).getRunProjection?.conversation ?? []
+      ? historyEntriesOfFrames((await eta.gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: root.rootId })).getRunProjection?.conversation ?? []) ?? []
       : root.kind === 'team'
-        ? (await eta.gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}', { t: root.rootId, a: root.managerRunId })).getTeamMemberRunProjection?.conversation ?? []
-        : (await eta.gql('query($o:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$o,agentRunId:$a,memberAddress:$m){conversation}}', { o: root.rootId, a: root.managerRunId, m: '/manager' })).getAgentOrgMemberRunProjection?.conversation ?? []);
+        ? historyEntriesOfFrames((await eta.gql('query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $t }) { conversation: frames }}', { t: root.rootId, a: root.managerRunId })).getTeamMemberRunProjection?.conversation ?? []) ?? []
+        : historyEntriesOfFrames((await eta.gql('query($o:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $o }) { conversation: frames }}', { o: root.rootId, a: root.managerRunId, m: '/manager' })).getAgentOrgMemberRunProjection?.conversation ?? []) ?? []);
     /** The Manager's own tool call, as the agent makes it; returns its result once stored. */
     const managerCall = async (root, name, args) => {
       const before = (await projection(root)).split('CALLED:').length;
@@ -207,7 +208,7 @@ export const runStoppedDelegatorCases = async (probe) => {
       await waitFor('Send enabled', async () => (await send.count()) > 0 && await send.isEnabled(), 20_000);
       await send.click();
     };
-    const workerHas = async (root, marker) => JSON.stringify((await eta.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: root.worker })).getRunProjection?.conversation ?? []).includes(marker);
+    const workerHas = async (root, marker) => JSON.stringify(historyEntriesOfFrames((await eta.gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: root.worker })).getRunProjection?.conversation ?? []) ?? []).includes(marker);
 
     const journey = (id, kind) => runCase(id, async () => {
       const root = roots[kind];

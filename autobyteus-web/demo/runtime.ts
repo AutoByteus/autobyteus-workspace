@@ -13,18 +13,23 @@ import { agentPresentationPayloadSchemas } from '@autobyteus/agent-presentation-
 import { TIMED_MESSAGE_TYPES, validateCanonicalBoundary } from '~/services/agentStreaming/protocol/messageParser';
 import { backgroundTasksRunningOf } from './world/backgroundTasks';
 import { replyFor, words } from './world/content/replies';
-import { activitiesOf, conversationOf } from './world/conversations';
+import { conversationOf } from './world/conversations';
 import type { DemoAgent, DemoRun, DemoStatus, DemoWorld } from './world/DemoWorld';
 
-type PresentationType = keyof typeof agentPresentationPayloadSchemas;
+/** The frames the demo publishes: the presentation contract's, and the input's row (autobyteus-688 C-3, not presented to roots yet). */
+type PresentationType = keyof typeof agentPresentationPayloadSchemas | 'USER_MESSAGE';
 
 /**
- * One frame of an agent: numbered in the agent's own stream (`sequence`, `/ws/agent`) and in its run's one change sequence
- * (`changeSequence`, the Team and Org streams).
+ * One frame of an agent: numbered in the agent's own stream (`sequence`, `/ws/agent`), and, when its Team's or Org's view
+ * shows it (a member's status or token usage, autobyteus-688 C-6), in the run's one change sequence (`changeSequence`;
+ * `null` for a frame only its own stream sends).
  */
-export type DemoAgentFrame = { type: PresentationType; payload: Record<string, unknown>; sequence: number; changeSequence: number };
+export type DemoAgentFrame = { type: PresentationType; payload: Record<string, unknown>; sequence: number; changeSequence: number | null };
 
-/** A member's input, as a Team or Org run publishes it (`MEMBER_INPUT_MESSAGE`), numbered in the run's change sequence. */
+/** The member frames a Team's or Org's view shows (autobyteus-688 C-6); the rest are the member's own stream's. */
+const ROOT_VIEW_FRAMES: ReadonlySet<PresentationType> = new Set(['AGENT_STATUS', 'TOKEN_USAGE_UPDATED']);
+
+/** A member's input, as a Team run publishes it (`MEMBER_INPUT_MESSAGE`, its send's settlement), numbered in the run's change sequence. */
 export type DemoMemberInput = {
   changeSequence: number; recipientAgentRunId: string; messageId: string; dedupeKey: string; content: string; receivedAt: string;
   contextFilePaths: Array<{ path: string; type: string | null }>;
@@ -103,10 +108,11 @@ export class DemoRuntime {
     const payload = TIMED_MESSAGE_TYPES.has(type) ? { ...untimed, occurred_at: new Date().toISOString() } : untimed;
     validateCanonicalBoundary(type, payload);
     // The frames outside the boundary check share the presentation contract's wire shape (a segment's differs: its id).
-    if (!type.startsWith('SEGMENT_')) (agentPresentationPayloadSchemas[type] as { parse(value: unknown): unknown }).parse(payload);
+    if (!type.startsWith('SEGMENT_') && type !== 'USER_MESSAGE') (agentPresentationPayloadSchemas[type] as { parse(value: unknown): unknown }).parse(payload);
     const stream = this.streamOf(agent);
     stream.sequence += 1;
-    this.world.emit({ type: 'agent_frame', agent, frame: { type, payload, sequence: stream.sequence, changeSequence: this.nextChange(agent.run) } });
+    const changeSequence = agent.memberName && ROOT_VIEW_FRAMES.has(type) ? this.nextChange(agent.run) : null;
+    this.world.emit({ type: 'agent_frame', agent, frame: { type, payload, sequence: stream.sequence, changeSequence } });
   }
 
   private setStatus(agent: DemoAgent, status: DemoStatus): void {
@@ -147,7 +153,7 @@ export class DemoRuntime {
     const turnId = nextId('demo-turn');
     const sentAt = Date.now();
 
-    if (agent.memberName) {
+    if (agent.memberName && agent.run.kind === 'team') {
       this.world.emit({ type: 'member_input', agent, input: {
         changeSequence: this.nextChange(agent.run), recipientAgentRunId: agent.agentRunId, messageId, dedupeKey, content,
         receivedAt: new Date(sentAt).toISOString(), contextFilePaths: attached.map((path) => ({ path, type: null })),
@@ -163,12 +169,13 @@ export class DemoRuntime {
       file_attachments: attached.map((path, index) => ({ uri: path, file_type: 'Text', file_name: names[index]! })),
       accepted_at: new Date(sentAt).toISOString(),
     }]));
-    this.play(agent, turnId, content, names);
+    this.play(agent, turnId, content, names, { message_id: messageId, dedupe_key: dedupeKey,
+      context_file_paths: attached.map((path, index) => ({ uri: path, file_type: 'Text', file_name: names[index]! })) });
     return { command_type: 'SEND_MESSAGE', run_id: agent.agentRunId, message_id: messageId, dedupe_key: dedupeKey, state: 'accepted', accepted: true, duplicate: false, occurred_at: new Date(sentAt).toISOString() };
   }
 
   /** The scripted turn; `attached` holds the names of the files the message carries. */
-  private play(agent: DemoAgent, turnId: string, content: string, attached: string[]): void {
+  private play(agent: DemoAgent, turnId: string, content: string, attached: string[], input: Record<string, unknown>): void {
     const stream = this.streamOf(agent);
     const reply = replyFor({ showcase: agent.run === this.world.showcaseRun, member: agent.memberName !== null }, content, attached);
     const toolId = `${turnId}-tool`;
@@ -178,6 +185,8 @@ export class DemoRuntime {
       [100, () => {
         stream.turnId = turnId;
         this.publish(agent, 'TURN_STARTED', { turn_id: turnId });
+        // The input's row right after its turn's start, as the node's row step publishes it (autobyteus-688 C-3).
+        this.publish(agent, 'USER_MESSAGE', { turn_id: turnId, content, image_urls: [], sender_peer_node: null, ...input });
         stream.inputRevision += 1;
         this.publish(agent, 'AGENT_INPUT_STATE', this.inputState(agent));
       }],
@@ -188,8 +197,6 @@ export class DemoRuntime {
         this.publish(agent, 'TOOL_EXECUTION_SUCCEEDED', { invocation_id: toolId, tool_name: reply.tool, turn_id: turnId, arguments: reply.args, result: reply.result });
         const ts = Math.floor(Date.now() / 1000);
         conversationOf(this.world, agent).push({ kind: 'tool_call', invocationId: toolId, toolName: reply.tool, toolArgs: reply.args, toolResult: reply.result, ts });
-        activitiesOf(this.world, agent).push({ kind: 'tool', invocationId: toolId, toolName: reply.tool, type: 'tool_call', status: 'success',
-          arguments: reply.args, logs: [], result: reply.result, error: null, ts });
       }],
       [300, () => this.publish(agent, 'SEGMENT_START', { id: textId, turn_id: turnId, segment_type: 'text', metadata: null })],
       ...words(reply.text).map((delta): [number, () => void] => [70, () => this.publish(agent, 'SEGMENT_CONTENT', { id: textId, turn_id: turnId, segment_type: 'text', delta })]),

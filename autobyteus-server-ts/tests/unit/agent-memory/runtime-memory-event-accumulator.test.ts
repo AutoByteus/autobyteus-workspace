@@ -10,7 +10,7 @@ import { ExternalRuntimeMemoryWriter } from "../../../src/agent-memory/store/ext
 import { AgentRunEventType, type AgentRunEvent } from "../../../src/agent-execution/domain/agent-run-event.js";
 import { AgentMemoryService } from "../../../src/agent-memory/services/agent-memory-service.js";
 import { MemoryFileStore } from "../../../src/agent-memory/store/memory-file-store.js";
-import { AgentRunConfig } from "../../../src/agent-execution/domain/agent-run-config.js";
+import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-store.js";
 
@@ -614,21 +614,12 @@ describe("RuntimeMemoryEventAccumulator", () => {
   });
 
 
-  it("records the sender of a forwarded agent-to-agent delivery on its user trace (RD-004)", async () => {
+  it("records the sender of an agent-to-agent delivery on its user trace, from its row (RD-004, C-3)", async () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
-    const forward = (message: AgentInputUserMessage, turnId: string) => accumulator.recordForwardedUserMessage({
-      runId: "run-1",
-      runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
-      config: new AgentRunConfig({
-        runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, agentDefinitionId: "agent-def-1", llmModelIdentifier: "claude",
-        autoExecuteTools: false, memoryDir,
-      }),
-      platformAgentRunId: "session-1",
-      message,
-      result: { accepted: true, turnId },
-      acceptedAt: new Date(1000),
-    });
+    const forward = (message: AgentInputUserMessage, turnId: string) => {
+      for (const row of inputRowEvents("run-1", { message, turnId, preface: null })) accumulator.recordRunEvent({ ...row, occurredAt: 1000 });
+    };
     forward(new AgentInputUserMessage("From the researcher", SenderType.AGENT, null, {
       input_origin: "inter_agent_delivery", sender_agent_id: "run-researcher",
     }), "turn-a");
@@ -640,48 +631,23 @@ describe("RuntimeMemoryEventAccumulator", () => {
   it("autobyteus-646 R-10: an input presented as a notice is recorded once, as the notice the run publishes, never as a user trace", async () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
-    accumulator.recordForwardedUserMessage({
-      runId: "run-1",
-      runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
-      config: new AgentRunConfig({
-        runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, agentDefinitionId: "agent-def-1", llmModelIdentifier: "claude",
-        autoExecuteTools: false, memoryDir,
-      }),
-      platformAgentRunId: "session-1",
+    // Its turn's row events (autobyteus-688 C-3): the notice only.
+    for (const row of inputRowEvents("run-1", { turnId: "turn-c", preface: null,
       message: new AgentInputUserMessage("Continue the task where you left off.", SenderType.SYSTEM, null, {
         sender_id: "system.usage_limit", message_id: "continue-1", ...presentAsNoticeMetadata({ senderId: "system.usage_limit" }),
-      }),
-      result: { accepted: true, turnId: "turn-c" },
-      acceptedAt: new Date(1000),
-    });
-    accumulator.recordRunEvent(event(AgentRunEventType.SYSTEM_TASK_NOTIFICATION, {
-      sender_id: "system.usage_limit", content: "Continue the task where you left off.", message_id: "continue-1", turn_id: "turn-c",
-    }));
+      }) })) accumulator.recordRunEvent({ ...row, occurredAt: 1000 });
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(readView(memoryDir).rawTraces?.map((trace) => [trace.traceType, trace.senderId ?? null, trace.content]))
       .toEqual([["system_task_notification", "system.usage_limit", "Continue the task where you left off."]]);
   });
 
-  it("does not substitute an active turn when forwarded input lacks its exact turn identity", async () => {
+  it("does not substitute the active turn for an input row without its exact turn identity", async () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
     accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-claude", origin: "input" }));
-    accumulator.recordForwardedUserMessage({
-      runId: "run-1",
-      runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
-      config: new AgentRunConfig({
-        runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
-        agentDefinitionId: "agent-def-1",
-        llmModelIdentifier: "claude",
-        autoExecuteTools: false,
-        memoryDir,
-      }),
-      platformAgentRunId: "session-1",
-      message: new AgentInputUserMessage("hello after lifecycle"),
-      result: { accepted: true, turnId: null },
-      acceptedAt: new Date(1000),
-    });
+    accumulator.recordRunEvent(event(AgentRunEventType.USER_MESSAGE, { turn_id: null, message_id: "m-1", dedupe_key: null,
+      content: "hello after lifecycle", context_file_paths: [], image_urls: [], sender_peer_node: null }));
 
     expect(readView(memoryDir).rawTraces).toEqual([]);
   });

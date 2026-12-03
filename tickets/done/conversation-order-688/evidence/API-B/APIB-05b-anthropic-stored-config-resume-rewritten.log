@@ -1,0 +1,6 @@
+ ✓ tests/e2e/runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts (4 tests) 3857ms
+     ✓ claude-opus-5-5: restore succeeds and the request after restore carries no stored stale key  374ms
+     ✓ claude-sonnet-5-5: restore succeeds and the request after restore carries no stored stale key  379ms
+     ✓ team run: restore succeeds and every member's request after restore carries no stored stale key  647ms
+     ✓ Org run: restore succeeds and the member requests after restore carry no stored stale key  2162ms
+      Tests  4 passed (4)

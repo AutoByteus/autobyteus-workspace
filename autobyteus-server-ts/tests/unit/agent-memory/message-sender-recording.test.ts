@@ -5,11 +5,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { RuntimeMemoryEventAccumulator } from "../../../src/agent-memory/services/runtime-memory-event-accumulator.js";
 import { ExternalRuntimeMemoryWriter } from "../../../src/agent-memory/store/external-runtime-memory-writer.js";
-import { AgentRunConfig } from "../../../src/agent-execution/domain/agent-run-config.js";
-import { AgentRunEventType } from "../../../src/agent-execution/domain/agent-run-event.js";
+import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 import { buildTaskAssigneeWorkPacket } from "../../../src/agent-collaboration/execution/task/task-execution-input.js";
 import { remoteOwnerUserMessage } from "../../../src/agent-collaboration/execution/remote/run-agent-access.js";
 import { LocalMemoryRunViewProjectionProvider } from "../../../src/run-history/projection/providers/local-memory-run-view-projection-provider.js";
+import { windowEntries } from "../../helpers/history-entries.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { buildAgentRunMessageSenderContext } from "../../../src/agent-communication/domain/agent-run-message-sender.js";
 import { buildDirectAgentRunInputMessage } from "../../../src/agent-communication/services/global-agent-run-message-runtime-builders.js";
@@ -34,25 +34,22 @@ describe("who wrote a message, as an external runtime records it and a reload re
   });
   afterEach(() => { fs.rmSync(root, { recursive: true, force: true }); });
 
-  const forward = (message: AgentInputUserMessage, turnId: string, acceptedAt: number) => accumulator.recordForwardedUserMessage({
-    runId: "run-1", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, platformAgentRunId: "session-1", message,
-    config: new AgentRunConfig({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, agentDefinitionId: "agent-def-1", llmModelIdentifier: "claude",
-      autoExecuteTools: false, memoryDir: runDir }),
-    result: { accepted: true, turnId }, acceptedAt: new Date(acceptedAt),
-  });
+  /** The input entering its turn: the run's row events for it (autobyteus-688 C-3), recorded as the run delivers them. */
+  const forward = (message: AgentInputUserMessage, turnId: string, at: number) => {
+    for (const event of inputRowEvents("run-1", { message, turnId, preface: null })) accumulator.recordRunEvent({ ...event, occurredAt: at });
+  };
   const records = () => fs.readdirSync(runDir).filter((name) => name.startsWith("raw_traces") && name.endsWith(".jsonl"))
     .flatMap((name) => fs.readFileSync(path.join(runDir, name), "utf8").split("\n").filter(Boolean))
     .map((line) => JSON.parse(line) as Record<string, unknown>);
-  const conversation = async () => (await new LocalMemoryRunViewProjectionProvider(root).buildProjection({
+  // Read back as every view reads it: the stored window's history frames (autobyteus-688 C-2, DEC-014).
+  const conversation = async () => windowEntries(new LocalMemoryRunViewProjectionProvider(root), {
     source: { runId: "run-1", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, workspaceRootPath: "/w", memoryDir: runDir, platformRunId: "p" } as never,
-  })).conversation;
+  });
 
-  it("S-3: the packet records no user trace; its published notice is the one notice trace, from system.task_delegation, with its id", async () => {
+  it("S-3: the packet records no user trace; its row step's notice is the one notice trace, from system.task_delegation, with its id", async () => {
     const packet = buildTaskAssigneeWorkPacket({ delegator: { agentRunId: "lead_run_1" }, delegatorAddress: "/lead", description: "Draft the plan.", referenceFiles: [] });
+    // Its turn's row events are its notice only (C-3): no user trace.
     forward(packet, "turn-1", 1_000);
-    expect(records()).toEqual([]);
-    accumulator.recordRunEvent({ eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: "run-1", statusHint: null, occurredAt: 1_001,
-      payload: { sender_id: "system.task_delegation", content: packet.content, message_id: packet.metadata.message_id, turn_id: "turn-1" } });
     expect(records().map((record) => [record.trace_type, record.sender_id, record.message_id, record.content]))
       .toEqual([["system_task_notification", "system.task_delegation", packet.metadata.message_id, packet.content]]);
     const entries = await conversation();

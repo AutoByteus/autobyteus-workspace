@@ -21,6 +21,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { attachToBrowserContext, ownerSocketUrl } from './fixtures/probe-node-access.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const PHONE_HOST = '192.168.77.40';
 const MODEL = 'gemini-3.8-flash-low';
 /** The run list's re-read interval on the desktop and the phone (`RUN_HISTORY_REFRESH_INTERVAL_MS`), plus render time. */
@@ -50,7 +51,7 @@ export const runClosedDelegationCases = async (probe) => {
     assert(created.success, created.message);
     const manager = created.runId;
     // One tool call by beta's manager, as the agent makes it; its result once stored in its conversation.
-    const conversation = async () => JSON.stringify((await beta.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: manager })).getRunProjection?.conversation ?? []);
+    const conversation = async () => JSON.stringify(historyEntriesOfFrames((await beta.gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: manager })).getRunProjection?.conversation ?? []) ?? []);
     const callTool = async (name, args) => {
       const before = (await conversation()).split('CALLED:').length;
       const socket = new WebSocket(ownerSocketUrl(`${beta.baseUrl.replace(/^http/, 'ws')}/ws/agent/${manager}`));

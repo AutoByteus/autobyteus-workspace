@@ -79,7 +79,7 @@ import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { useContextFileUploadStore } from '~/stores/contextFileUploadStore';
 import { useVoiceInputStore } from '~/stores/voiceInputStore';
-import { dispatchAgentStreamMessage, type AgentStreamProjectionTarget } from '~/services/agentStreaming/agentStreamMessageProjector';
+import { applyLiveAgentFrame, type AgentStreamProjectionTarget } from '~/services/agentStreaming/agentStreamMessageProjector';
 import type { ServerMessage } from '~/services/agentStreaming/protocol';
 import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
 import { createUploadedContextAttachment } from '~/utils/contextFiles/contextAttachmentModel';
@@ -217,7 +217,7 @@ const loadTargets: AgentStreamProjectionTarget[] = Array.from(teamContextsStore.
       : team.view.getFocusedAgentRunId();
     const context = team.view.getAgentContext(agentRunId)!;
     const memberAddress = team.view.getMemberAddress(agentRunId)!;
-    dispatchAgentStreamMessage({
+    applyLiveAgentFrame({
       type: 'SEGMENT_START',
       payload: { id: `load-${teamRunId}`, turn_id: `turn-${teamRunId}`, segment_type: 'text' },
     } as ServerMessage, {
@@ -254,8 +254,8 @@ const switchSurface = async (surface: 'files' | 'teams') => {
 };
 const dispatchWindow = (target: AgentStreamProjectionTarget, index: number) => {
   const runId = target.context.state.runId;
-  dispatchAgentStreamMessage({ type: 'AGENT_STATUS', payload: { status: 'running', background_tasks_running: 0, agent_id: runId } } as ServerMessage, target);
-  dispatchAgentStreamMessage({
+  applyLiveAgentFrame({ type: 'AGENT_STATUS', payload: { status: 'running', background_tasks_running: 0, agent_id: runId } } as ServerMessage, target);
+  applyLiveAgentFrame({
     type: 'SEGMENT_CONTENT',
     payload: {
       id: `load-${target.kind === 'team_member' ? target.teamRunId : runId}`,
@@ -329,8 +329,8 @@ const waitLoad = async () => loadPromise ? await loadPromise : null;
 const runNoEffectCheck = () => {
   const target = loadTargets[0]!;
   const before = loadSnapshot();
-  dispatchAgentStreamMessage({ type: 'CONNECTED', payload: { agent_id: target.context.state.runId, session_id: 'probe' } } as ServerMessage, target);
-  dispatchAgentStreamMessage({ type: 'AGENT_STATUS', payload: { status: 'running', background_tasks_running: 0, agent_id: target.context.state.runId } } as ServerMessage, target);
+  applyLiveAgentFrame({ type: 'CONNECTED', payload: { agent_id: target.context.state.runId, session_id: 'probe' } } as ServerMessage, target);
+  applyLiveAgentFrame({ type: 'AGENT_STATUS', payload: { status: 'running', background_tasks_running: 0, agent_id: target.context.state.runId } } as ServerMessage, target);
   const after = loadSnapshot();
   return {
     topologyDelta: after.topologyRevision - before.topologyRevision,
@@ -344,9 +344,9 @@ const runLatest100 = () => {
   for (let index = 0; index < 110; index += 1) {
     const id = `retained-${index}`;
     const turnId = `retention-turn-${index}`;
-    dispatchAgentStreamMessage({ type: 'SEGMENT_START', payload: { id, turn_id: turnId, segment_type: 'text' } } as ServerMessage, target);
-    dispatchAgentStreamMessage({ type: 'SEGMENT_CONTENT', payload: { id, turn_id: turnId, segment_type: 'text', delta: id } } as ServerMessage, target);
-    dispatchAgentStreamMessage({ type: 'SEGMENT_END', payload: { id, turn_id: turnId, segment_type: 'text' } } as ServerMessage, target);
+    applyLiveAgentFrame({ type: 'SEGMENT_START', payload: { id, turn_id: turnId, segment_type: 'text' } } as ServerMessage, target);
+    applyLiveAgentFrame({ type: 'SEGMENT_CONTENT', payload: { id, turn_id: turnId, segment_type: 'text', delta: id } } as ServerMessage, target);
+    applyLiveAgentFrame({ type: 'SEGMENT_END', payload: { id, turn_id: turnId, segment_type: 'text' } } as ServerMessage, target);
   }
   const segments = retentionContext.conversation.messages.flatMap((message) => message.type === 'ai' ? message.segments : []);
   const presentation = buildRecentEventMonitorPresentation(

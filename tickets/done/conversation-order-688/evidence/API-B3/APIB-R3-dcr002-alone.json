@@ -1,0 +1,75 @@
+{
+ "startedAt": "2026-12-02T13:39:53.721Z",
+ "cases": {
+  "DCR-002": {
+   "title": "AC-001..AC-004 (Org root): copies of the direct agent /writer and the mounted Team /pair record their snapshots; after both slots are edited in the stopped Org, the copies restore on their started values and new copies start on the edits",
+   "result": "Fail",
+   "ms": 172858,
+   "error": "Timed out waiting for manager \u2192 CP lead by run id: tool result in the conversation",
+   "details": null
+  }
+ },
+ "cleanup": [
+  {
+   "pid": 71434,
+   "stop": "SIGTERM"
+  },
+  {
+   "pid": 71349,
+   "stop": "SIGTERM"
+  },
+  {
+   "removed": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-gY9Xzt"
+  }
+ ],
+ "observations": [],
+ "ownedRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-gY9Xzt",
+ "backendUrl": "http://127.0.0.1:56789",
+ "frontUrl": "http://127.0.0.1:56790",
+ "definitions": {
+  "ids": {
+   "manager": "manager-19a5",
+   "lead": "lead-7106",
+   "worker": "worker-a120",
+   "plain": "plain-4d37",
+   "engineer": "engineer-b9aa",
+   "reviewer": "reviewer-aa7b",
+   "writer": "writer-81af",
+   "offline": "offline-85d0",
+   "unoffered": "unoffered-6d7e",
+   "badsettings": "badsettings-5cc8",
+   "incomplete": "incomplete-8b19",
+   "build": "build-team-375d",
+   "pair": "pair-team-9b1d",
+   "squad": "squad-team-0099",
+   "home": "home-team-d658",
+   "launchOrg": "launchorg-org-e33f",
+   "hostOrg": "hostorg-org-085b"
+  },
+  "names": {
+   "manager": "Manager 19a5",
+   "lead": "Lead 7106",
+   "worker": "Worker a120",
+   "plain": "Plain 4d37",
+   "engineer": "Engineer b9aa",
+   "reviewer": "Reviewer aa7b",
+   "writer": "Writer 81af",
+   "offline": "Offline 85d0",
+   "unoffered": "Unoffered 6d7e",
+   "badsettings": "Badsettings 5cc8",
+   "incomplete": "Incomplete 8b19",
+   "build": "Build Team 375d",
+   "pair": "Pair Team 9b1d",
+   "squad": "Squad Team 0099",
+   "home": "Home Team d658",
+   "launchOrg": "LaunchOrg Org e33f",
+   "hostOrg": "HostOrg Org 085b"
+  }
+ },
+ "browserErrors": [],
+ "summary": {
+  "pass": 0,
+  "fail": 1
+ },
+ "completedAt": "2026-12-02T13:43:22.229Z"
+}

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { createTeamAgentStatusDetails } from "../../../src/agent-team-execution/domain/team-agent-status.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../src/agent-execution/domain/agent-run-event.js";
 import { createAgentRootExecutionIdentity, createCollaborationMemberExecutionIdentity, createTeamRootExecutionIdentity }
   from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
@@ -110,22 +111,24 @@ describe("StandaloneRunAgentAccess (a remote Agent)", () => {
 });
 
 const teamRoot = (members: string[]) => {
-  const listeners = new Set<(sequenced: { event: TeamRunEvent }) => void>();
+  const listeners = new Set<(event: TeamRunEvent) => void>();
   return {
     listeners,
     isActive: () => true,
     getExecutionTreeSnapshot: () => ({ rootTeam: { members: members.map((agentRunId) => ({ address: `/team/${agentRunId}`, agentRunId })) } }),
-    subscribeToEvents: (listener: (sequenced: { event: TeamRunEvent }) => void) => { listeners.add(listener); return () => listeners.delete(listener); },
+    subscribeToEvents: (listener: (event: TeamRunEvent) => void) => { listeners.add(listener); return () => listeners.delete(listener); },
     getLeafAgentStatusSnapshots: () => ["lead-run", "copy-run"].map((agentRunId) => ({ execution: { agentRunId }, details: { status: "running" } })),
     executeAgentCommand: vi.fn(async () => ({ accepted: true })),
-    emit: (event: TeamRunEvent) => listeners.forEach((listener) => listener({ event })),
+    emit: (event: TeamRunEvent) => listeners.forEach((listener) => listener(event)),
   };
 };
-const agentEvent = (agentRunId: string): TeamRunEvent => ({
+const memberEvent = (agentRunId: string, payload: unknown): TeamRunEvent => ({
   eventSourceType: TeamRunEventSourceType.AGENT,
   execution: createCollaborationMemberExecutionIdentity({ root: createTeamRootExecutionIdentity("team-run"), memberAddress: `/team/${agentRunId}` as never, agentRunId }),
-  payload: { eventType: "TURN_STARTED", details: { turnId: "t1" }, statusHint: null, occurredAt: 1795452909697 },
+  payload,
 } as never);
+const agentEvent = (agentRunId: string): TeamRunEvent => memberEvent(agentRunId, { eventType: "AGENT_STATUS", statusHint: "running", occurredAt: 1795452909697,
+  details: createTeamAgentStatusDetails({ status: "running", backgroundTasksRunning: 0 }) });
 
 describe("TeamRunAgentAccess (a remote Team)", () => {
   it("sends its members' output only, and follows the root across a quiet shutdown (each member then offline, CR-461-061) and a restore", async () => {
@@ -151,7 +154,7 @@ describe("TeamRunAgentAccess (a remote Team)", () => {
     lifecycle.forEach((listener) => listener({ isActive: true, ending: null }));
     managed.emit(agentEvent("writer-run"));
     // The quiet shutdown reports each member offline (a member whose start failed has no runtime to report it).
-    expect(frames).toEqual(["lead-run", "lead-run:offline", "writer-run:offline", "writer-run"]);
+    expect(frames).toEqual(["lead-run:running", "lead-run:offline", "writer-run:offline", "writer-run:running"]);
     expect(access.runAgentStatuses("team-run")).toEqual([{ agentRunId: "lead-run", status: "running" }]);
     expect(onEnded).not.toHaveBeenCalled();
     observation.close();
@@ -187,14 +190,13 @@ describe("TeamRunAgentAccess (a remote Team)", () => {
     expect(terminateTeamRun).toHaveBeenCalledWith("team-run");
   });
 
-  it("a member input becomes the presentation MEMBER_INPUT_MESSAGE of its recipient", () => {
-    const frame = teamMemberPresentationOf({ eventSourceType: TeamRunEventSourceType.MEMBER_INPUT, agentRunId: "lead-run", payload: {
+  it("presents a member's status and token usage only: its conversation and its input are its own stream's (autobyteus-688 C-6)", () => {
+    expect(teamMemberPresentationOf(agentEvent("lead-run"))).toMatchObject({ agentRunId: "lead-run", message: { type: "AGENT_STATUS" } });
+    expect(teamMemberPresentationOf(memberEvent("lead-run", { eventType: "TURN_STARTED", details: { turnId: "t1" }, statusHint: null, occurredAt: 1 }))).toBeNull();
+    expect(teamMemberPresentationOf({ eventSourceType: TeamRunEventSourceType.MEMBER_INPUT, agentRunId: "lead-run", payload: {
       recipientAgentRunId: "lead-run", messageId: "m1", dedupeKey: "d1", content: "status?", inputOrigin: "user_message",
       receivedAt: "2026-10-23T08:00:00.000Z", contextFilePaths: [], senderAgentRunId: null, senderPeerNode: null, parentCommunicationMessageId: null,
-    } });
-    expect(frame).toEqual({ agentRunId: "lead-run", message: { type: "MEMBER_INPUT_MESSAGE", payload: {
-      message_id: "m1", dedupe_key: "d1", content: "status?", input_origin: "user_message", received_at: "2026-10-23T08:00:00.000Z",
-      context_file_paths: [], sender_agent_run_id: null, parent_communication_message_id: null, sender_peer_node: null,
-    } } });
+    } })).toBeNull();
   });
+
 });

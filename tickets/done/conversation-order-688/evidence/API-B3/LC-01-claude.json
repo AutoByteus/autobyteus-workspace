@@ -1,0 +1,31 @@
+{
+  "runId": "lc01_b8dd84_260654717ef44e649f7b3cf444d8d273",
+  "lost": "24e08d5d-70d4-402e-a1b0-c326a7b81494",
+  "fresh": "3a48f901-40fc-4840-947d-005d85880b34",
+  "model": "haiku",
+  "answerAfterLoss": "The codeword is PLUM-8f0a8e.",
+  "answerAgain": "OK",
+  "answerRecallsCodeword": true,
+  "refusedFailures": [
+    {
+      "code": "CLAUDE_RUNTIME_TURN_FAILED",
+      "message": "CLAUDE_RUNTIME_AUTHENTICATION_FAILED: Not logged in · Please run /login",
+      "error_scope": "turn",
+      "error_effect": "terminal",
+      "turn_id": "lc01_b8dd84_260654717ef44e649f7b3cf444d8d273:turn:68712170-6365-46e5-b773-63e68c5eec6f",
+      "occurred_at": "2026-12-02T11:54:32.059Z"
+    }
+  ],
+  "firstInputStart": "{\"type\":\"user\",\"uuid\":\"23d64f3c-f7ef-4ec9-97ff-9e389560beb2\",\"parent_tool_use_id\":null,\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"[System: runtime hand-over]\\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\\n\\nThe journals are in /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts/",
+  "marker": {
+    "id": "rt_runtime_switch_cb57fd1b619adfaa1a7b2174",
+    "ts": 1796212460.558,
+    "turn_id": "runtime_switch",
+    "seq": 1,
+    "trace_type": "system_task_notification",
+    "content": "The saved Claude Agent SDK session of this run was no longer available, so a new session continues from the work journal.",
+    "source_event": "runtime_switch",
+    "correlation_id": "session_renewal:lc01_b8dd84_260654717ef44e649f7b3cf444d8d273:24e08d5d-70d4-402e-a1b0-c326a7b81494",
+    "sender_id": "system.runtime_handover"
+  }
+}

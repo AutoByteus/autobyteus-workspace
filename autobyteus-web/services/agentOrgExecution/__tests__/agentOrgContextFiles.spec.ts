@@ -13,6 +13,9 @@ const mocks = vi.hoisted(() => ({
   post: vi.fn(), fetch: vi.fn(), query: vi.fn(), mutate: vi.fn(), historyRefresh: vi.fn(), navigation: vi.fn(),
   route: { query: { rootSubjectKind: 'agent_org', orgRunId: 'org-run', mode: 'active' } },
 }))
+// A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release }))
 vi.mock('vue-router', async (original) => ({ ...await original<typeof import('vue-router')>(), useRoute: () => mocks.route }))
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({ initialized: true, nodeBaseUrl: 'http://example.test', getBoundEndpoints: () => ({ orgWs: 'ws://example.test/org', rest: 'http://example.test/rest' }) }),
@@ -51,6 +54,7 @@ class Socket {
   emit(message: unknown) { this.onmessage?.({ data: JSON.stringify(message) }) }
 }
 
+import { foldAgentFrames } from '~/services/agentStreaming/agentStreamMessageProjector'
 vi.mock('~/services/api', () => ({ default: { post: mocks.post } }))
 
 const mounted: ReturnType<typeof mount>[] = []
@@ -91,7 +95,7 @@ beforeEach(() => {
   activeView = taskBearingView()
   mocks.query.mockImplementation(async ({ variables }: any) => !variables.agentRunId
     ? { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: activeView } } }
-    : { data: { getAgentOrgMemberRunProjection: { agentRunId: variables.agentRunId, memberAddress: variables.memberAddress, conversation: [], activities: [], hasEarlierActiveTraceEvents: false } } })
+    : { data: { getAgentOrgMemberFileChanges: [] } })
   mocks.post.mockImplementation(async (url: string, body: any) => {
     if (url === '/context-files/upload') {
       const owner = JSON.parse(body.get('owner')), input = body.get('file') as File
@@ -140,7 +144,6 @@ describe('actual shared Org file input -> active target -> attachment upload own
   })
   it.each(['agent-director', 'agent-team-worker-configured'])('finalizes captured %s attachments only on deliberate continuation and opens the canonical sent file', async (id) => {
     const context = await open(id); await choose()
-    const address = store.contextFor('org-run')!.index.requireAgent(id).address
     const composer = mount(withActiveComposerTarget(AgentUserInputTextArea), { global: { stubs: { Icon: true } } }); mounted.push(composer)
     await composer.find('textarea').setValue('Use this file')
     await composer.find('button[title="Send message"]').trigger('click'); await flushPromises()
@@ -157,12 +160,10 @@ describe('actual shared Org file input -> active target -> attachment upload own
     const command = socket.sent[0].payload
     expect(command.target_agent_run_id).toBe(id)
     expect(command.context_file_paths).toEqual([ownerPath({ orgRunId: 'org-run', agentRunId: id }, false) + '1-notes.txt'])
-    socket.emit({ type: 'ROOT_EXECUTION_EVENT', payload: { root_subject_kind: 'agent_org', root_run_id: 'org-run', change_sequence: activeView.base_change_sequence + 1,
-      event: { kind: 'agent_presentation', agent_run_id: id, member_address: address, message: { type: 'MEMBER_INPUT_MESSAGE', payload: {
-        message_id: command.message_id, dedupe_key: command.dedupe_key, content: command.content, input_origin: 'user_message',
-        received_at: '2026-09-12T00:00:00.000Z', context_file_paths: command.context_file_paths.map((path: string) => ({ path, type: 'Text' })),
-        sender_agent_run_id: null, parent_communication_message_id: null,
-      } } } } })
+    // The agent's row is its own stream's USER_MESSAGE (autobyteus-688 C-3, C-6); the Org's stream carries no member input.
+    foldAgentFrames(context, [{ type: 'USER_MESSAGE', payload: { turn_id: 't1', message_id: command.message_id, dedupe_key: command.dedupe_key,
+      content: command.content, image_urls: [], sender_peer_node: null, occurred_at: '2026-09-12T00:00:00.000Z',
+      context_file_paths: command.context_file_paths.map((uri: string) => ({ uri, file_type: 'Text', file_name: null })) } } as never])
     socket.emit({ type: 'AGENT_COMMAND_ACK', payload: { root_subject_kind: 'agent_org', root_run_id: 'org-run', command_id: command.command_id,
       command_type: 'SEND_MESSAGE', target_agent_run_id: id, state: 'accepted', code: null, message: null } })
     await flushPromises()
@@ -232,15 +233,11 @@ describe('actual shared Org file input -> active target -> attachment upload own
   })
   it('hydrates and opens an inactive retained member image through the same UserMessage preview, without Restore or upload', async () => {
     const locator = '/rest/agent-org-runs/org-run/agent-runs/agent-team-worker-configured/context-files/retained.png'
-    const query = mocks.query.getMockImplementation()!
-    mocks.query.mockImplementation(async (input) => {
-      const result = await query(input)
-      if (input.variables.agentRunId === 'agent-team-worker-configured') result.data.getAgentOrgMemberRunProjection.conversation = [
-        { kind: 'message', role: 'user', content: 'Retained attachment', ts: 1789000000, media: { images: [locator] } },
-      ]
-      return result
-    })
     const context = await open('agent-team-worker-configured')
+    // The member's stored row, as its own stream's snapshot gives it (autobyteus-688 C-6).
+    foldAgentFrames(context, [{ type: 'USER_MESSAGE', payload: { turn_id: 't1', message_id: 'retained-1', dedupe_key: null,
+      content: 'Retained attachment', context_file_paths: [{ uri: locator, file_type: 'image', file_name: null }], image_urls: [locator],
+      sender_peer_node: null, occurred_at: '2026-09-11T23:06:40.000Z' } } as never])
     expect(context.conversation.messages[0]).toMatchObject({ contextFilePaths: [{ kind: 'uploaded', phase: 'final', locator }] })
     const message = mount(UserMessage, { props: { message: context.conversation.messages[0] as any } }); mounted.push(message)
     const opened = vi.spyOn(window, 'open').mockImplementation(() => null)

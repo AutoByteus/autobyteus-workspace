@@ -24,6 +24,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const PHONE_HOST = '192.168.77.80';
 
 export const runConversationOrderLiveCases = async (probe) => {
@@ -222,8 +223,8 @@ export const runConversationOrderLiveCases = async (probe) => {
       const tree = JSON.stringify((await gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}', { id: team.teamRunId })).getTeamRunResumeConfig.executionTree);
       const leadRun = /"address":"\/lead"[^}]*"agent_run_id":"([^"]+)"/.exec(tree)?.[1];
       assert(leadRun, 'the Team\'s /lead run', tree);
-      const entries = async () => (await gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}',
-        { id: team.teamRunId, a: leadRun })).getTeamMemberRunProjection?.conversation ?? [];
+      const entries = async () => historyEntriesOfFrames((await gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}',
+        { id: team.teamRunId, a: leadRun })).getTeamMemberRunProjection?.conversation ?? []) ?? [];
       const teamSay = (content) => sendOver(wsUrl(`agent-team/${team.teamRunId}`), { message_id: randomUUID(), dedupe_key: `team_member_input:probe:${randomUUID()}`,
         context_file_paths: [], image_urls: [], agent_run_id: leadRun, content });
       await teamSay('ORDER-628-LIVE-FIRST Say hello in one short sentence.');
@@ -266,7 +267,7 @@ export const runConversationOrderLiveCases = async (probe) => {
       const created = (await gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}', { i: { agentDefinitionId: definition, workspaceRootPath: workspace, autoExecuteTools: true, ...launch } })).createAgentRun;
       assert(created.success, created.message);
       const run = created.runId;
-      const entries = async () => (await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: run })).getRunProjection?.conversation ?? [];
+      const entries = async () => historyEntriesOfFrames((await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: run })).getRunProjection?.conversation ?? []) ?? [];
       const agentSay = (content) => sendOver(wsUrl(`agent/${run}`), { message_id: randomUUID(), dedupe_key: `agent_run_input:probe:${randomUUID()}`, context_file_paths: [], image_urls: [], agent_run_id: run, content });
       await agentSay('ORDER-628-NATIVE-FIRST Say hello in one short sentence.');
       await waitFor('the native run\'s first reply', async () => (await entries()).some((entry) => entry.kind === 'message' && entry.role === 'assistant'), 180_000);

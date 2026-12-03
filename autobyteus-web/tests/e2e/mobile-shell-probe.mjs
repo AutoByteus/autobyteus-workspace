@@ -289,6 +289,7 @@ import { runDefinitionAvatarPeerCases } from './mobile-definition-avatar-cases.m
 import { runTaskContextToolCases } from './mobile-task-context-tool-cases.mjs';
 import { runPersonAvatarPeerCases } from './mobile-person-avatar-cases.mjs';
 import { createStopWire } from './fixtures/stop-generation-wire.mjs';
+import { storedWindowEntries } from './history-entries.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
@@ -488,7 +489,8 @@ const setUp = async () => {
     assert(r.success, r.message);
     return r.runId;
   };
-  const projection = async runId => JSON.stringify((await alpha.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: runId })).getRunProjection?.conversation ?? []);
+  // A run's stored window as entries (autobyteus-688 DEC-014: the history read), as text the cases search.
+  const projection = async runId => JSON.stringify(await storedWindowEntries(alpha.gql, runId));
   const agentSay = async (runId, content) => sendOver(wsUrl(`agent/${runId}`), { message_id: randomUUID(), dedupe_key: `agent_run_input:probe:${randomUUID()}`,
     context_file_paths: [], image_urls: [], agent_run_id: runId, content });
   const agentCall = async (runId, name, args) => {
@@ -531,8 +533,7 @@ const setUp = async () => {
   const deliveryTree = JSON.stringify((await alpha.gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}', { id: delivery.teamRunId })).getTeamRunResumeConfig.executionTree);
   const deliveryLead = /"address":"\/lead"[^}]*"agent_run_id":"([^"]+)"/.exec(deliveryTree)?.[1];
   const deliveryMate = /"address":"\/mate"[^}]*"agent_run_id":"([^"]+)"/.exec(deliveryTree)?.[1];
-  const leadProjection = async () => JSON.stringify((await alpha.gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}',
-    { id: delivery.teamRunId, a: deliveryLead })).getTeamMemberRunProjection?.conversation ?? []);
+  const leadProjection = async () => JSON.stringify(await storedWindowEntries(alpha.gql, deliveryLead, { kind: 'agent_team', runId: delivery.teamRunId }));
   const leadSay = content => sendOver(wsUrl(`agent-team/${delivery.teamRunId}`), { message_id: randomUUID(), dedupe_key: `team_member_input:probe:${randomUUID()}`,
     context_file_paths: [], image_urls: [], agent_run_id: deliveryLead, content });
   const notesPath = path.join(workspace, 'notes.md');
@@ -791,14 +792,14 @@ const menuOpen = async (page, view) => {
   await page.locator(sel('mobile-run-menu')).waitFor({ timeout: 10_000 });
   if (view) await page.locator(sel(`mobile-run-menu-${view}`)).click();
 };
-/** Where a run's conversation is stored on its node: the first projection that has the marker. */
+/** Where a run's conversation is stored on its node: the first stored window (the history read) that has the marker. */
 const storedHas = async (node, ids, marker) => {
   const reads = [];
-  if (ids.runId) reads.push(['query($id:String!){getRunProjection(runId:$id){conversation}}', { id: ids.runId }, data => data.getRunProjection?.conversation]);
-  if (ids.teamRunId && ids.agentRunId) reads.push(['query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}', { id: ids.teamRunId, a: ids.agentRunId }, data => data.getTeamMemberRunProjection?.conversation]);
-  if (ids.orgRunId) reads.push(['query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}', { id: ids.orgRunId, a: ids.agentRunId, m: ids.memberAddress }, data => data.getAgentOrgMemberRunProjection?.conversation]);
-  for (const [query, variables, pick] of reads) {
-    const text = JSON.stringify(pick(await node.gql(query, variables).catch(() => ({}))) ?? '');
+  if (ids.runId) reads.push([ids.runId, null]);
+  if (ids.teamRunId && ids.agentRunId) reads.push([ids.agentRunId, { kind: 'agent_team', runId: ids.teamRunId }]);
+  if (ids.orgRunId) reads.push([ids.agentRunId, { kind: 'agent_org', runId: ids.orgRunId }]);
+  for (const [agentRunId, root] of reads) {
+    const text = JSON.stringify(await storedWindowEntries(node.gql, agentRunId, root).catch(() => ''));
     if (text.includes(marker)) return true;
   }
   return false;
@@ -1907,7 +1908,7 @@ const runCases = async () => {
   await runEarlierPageNoticeCases({ runCase, page, stack, alpha, browser, toList, openRow, ensureUnfolded, shot, waitFor, sleep, assert, selected });
   // autobyteus-628: the conversation keeps its order whatever the phone's clock (`mobile-conversation-order-cases.mjs`).
   await runConversationOrderCases({ runCase, page, stack, alpha, openPhone, paired, shot, waitFor, sleep, assert, selected, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
-  await runConversationOrder688Cases({ runCase, page, stack, alpha, shot, waitFor, sleep, assert, selected, sendOver, toList, ensureUnfolded, openRow, rowsOf, childRow });
+  await runConversationOrder688Cases({ runCase, page, stack, alpha, browser, desktopRunsView, shot, waitFor, sleep, assert, selected, sendOver, toList, ensureUnfolded, openRow, rowsOf, childRow });
   // autobyteus-628, gated (real models): the order and the node's row times on Claude and native runs (`mobile-conversation-order-live-cases.mjs`).
   await runConversationOrderLiveCases({ runCase, serverAt, freePort, chromium, executablePath, root, waitFor, sleep, assert, selected, shot, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
 

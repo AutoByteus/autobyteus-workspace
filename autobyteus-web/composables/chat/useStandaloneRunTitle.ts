@@ -1,7 +1,7 @@
 import { computed, type Ref } from 'vue'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
 import type { AgentContext } from '~/types/agent/AgentContext'
-import { resolveFirstUserMessageSummary, resolveStoredTitleSummary } from '~/utils/runTreeSummary'
+import { resolveRunTitleSummary, resolveStoredTitleSummary } from '~/utils/runTreeSummary'
 import { truncateChatTitle } from '~/utils/chat/chatDefaults'
 
 /**
@@ -27,7 +27,7 @@ export function useStandaloneRunTitle(context: Ref<AgentContext | null>) {
   })
 
   const fullTitle = computed(() => (context.value
-    ? historySummary.value || resolveFirstUserMessageSummary(context.value.state.conversation) || null
+    ? historySummary.value || resolveRunTitleSummary(context.value.state) || null
     : null))
   const title = computed(() => (fullTitle.value ? truncateChatTitle(fullTitle.value) : null))
 

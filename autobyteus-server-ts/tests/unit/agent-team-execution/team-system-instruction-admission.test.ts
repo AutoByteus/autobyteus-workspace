@@ -30,16 +30,8 @@ describe("Team SYSTEM_INSTRUCTIONS_SUPPLIED admission", () => {
       details: { traceId: "raw-team-system-id", content, ts: 42.25 },
       statusHint: null, occurredAt: 1795452909697,
     });
-    expect(projectTeamAgentEventMessage(execution, admitted.event, 7)).toEqual({
-      type: "SYSTEM_INSTRUCTIONS_SUPPLIED",
-      payload: {
-        change_sequence: 7,
-        agent_run_id: runId,
-        trace_id: "raw-team-system-id",
-        content,
-        ts: 42.25,
-      },
-    });
+    // The Team's view does not show it: the member's own stream does (autobyteus-688 C-6).
+    expect(() => projectTeamAgentEventMessage(execution, admitted.event, 7)).toThrow("not a Team view frame");
   });
 
   it("rejects non-canonical extra payload fields", () => {

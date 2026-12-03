@@ -14,6 +14,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // The retired built-in Project Task Manager through both actual built startup entrypoints (Studio
 // `dist/app.js`, standalone host `dist/index.js`): the registered STARTUP_ONLY migration
 // `20261006_remove_built_in_project_task_manager` over the real SQLite record store, the built-in
@@ -208,7 +209,7 @@ const historyGroup = async (app: Studio, agentDefinitionId: string) =>
     .listWorkspaceRunHistory.flatMap((workspace: { agentDefinitions: unknown[] }) => workspace.agentDefinitions)
     .find((group: { agentDefinitionId: string }) => group.agentDefinitionId === agentDefinitionId);
 const conversationText = async (app: Studio, runId: string) =>
-  JSON.stringify((await app.gql(`query($id:String!){getRunProjection(runId:$id){runId conversation}}`, { id: runId })).getRunProjection.conversation);
+  JSON.stringify(historyEntriesOfFrames((await app.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId:$id){conversation: frames}}`, { id: runId })).getRunProjection.conversation ?? []));
 
 const standalone = async (name: string): Promise<{ text: string; projectTaskManagers: string[] }> => {
   const app = path.join(root, "host-fixture-package", "applications", "fixture");

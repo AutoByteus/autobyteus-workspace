@@ -1,3 +1,4 @@
+import { historyEntries } from "../../helpers/history-entries.js";
 import "reflect-metadata";
 import path from "node:path";
 import os from "node:os";
@@ -17,6 +18,7 @@ import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadat
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 const agyBinaryReady =
   spawnSync("agy", ["--version"], {
     stdio: "ignore",
@@ -24,6 +26,24 @@ const agyBinaryReady =
 const liveAgyTestsEnabled = process.env["RUN_AGY_E2E"] === "1";
 const describeAgyRuntime =
   agyBinaryReady && liveAgyTestsEnabled ? describe : describe.skip;
+
+type StreamFrame = { type: string; payload: Record<string, unknown> };
+/**
+ * A member's own stream (autobyteus-688 C-6): `/ws/agent/<run>` named with its Team or Org. Its conversation frames
+ * (segments, tool calls, turns) are there; the root stream carries its status and token usage only.
+ */
+const openMemberStream = async (url: URL, agentRunId: string, rootKind: "agent_team" | "agent_org", rootRunId: string) => {
+  const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent/${agentRunId}?root_kind=${rootKind}&root_run_id=${rootRunId}`);
+  const frames: StreamFrame[] = [];
+  socket.on("message", (raw: unknown) => { try { frames.push(JSON.parse(String(raw)) as StreamFrame); } catch { /* diagnostic capture */ } });
+  await waitForSocketOpen(socket);
+  return { socket, frames };
+};
+
+/** An Org member's stored history, through its Org (autobyteus-688 C-4, DEC-014). */
+const ORG_MEMBER_HISTORY_QUERY = `query($orgRunId: String!, $agentRunId: String!) {
+  agentRunHistoryPage(agentRunId: $agentRunId, root: { kind: "agent_org", runId: $orgRunId }) { frames }
+}`;
 
 const wait = (ms: number): Promise<void> =>
   new Promise((resolve) => {
@@ -411,6 +431,22 @@ Rules:
         }
       });
 
+      // autobyteus-688 C-6: each member's conversation frames are on its own stream, named with its Team.
+      const memberStreams = new Map<string, { socket: WebSocket; frames: StreamFrame[] }>();
+      for (const name of ["ping", "pong"] as const) {
+        const runId = memberRunIdByName.get(name) as string;
+        memberStreams.set(runId, await openMemberStream(streamUrl, runId, "agent_team", teamRunId));
+      }
+      const memberFramesOf = (runId: unknown) => memberStreams.get(String(runId))?.frames ?? [];
+      const waitForMemberFrame = async (runId: unknown, from: number, predicate: (frame: StreamFrame) => boolean, label: string) => {
+        const deadline = Date.now() + 120_000;
+        while (Date.now() < deadline) {
+          if (memberFramesOf(runId).slice(from).some(predicate)) return;
+          await wait(500);
+        }
+        throw new Error(`Timed out waiting for member stream event '${label}': ${memberFramesOf(runId).slice(-20).map((f) => `${f.type}:${JSON.stringify(f.payload).slice(0, 160)}`).join(" | ")}`);
+      };
+
       const sendRelayInstruction = async (input: {
         targetMemberRouteKey: "ping" | "pong";
         recipientName: "ping" | "pong";
@@ -475,12 +511,15 @@ Rules:
         recipientMemberName: "ping" | "pong";
         content: string;
         startIndex: number;
+        senderStartIndex: number;
+        recipientStartIndex: number;
       }): Promise<void> => {
         const senderRunId = memberRunIdByName.get(input.senderMemberName);
         const recipientRunId = memberRunIdByName.get(input.recipientMemberName);
+        const senderStart = input.senderStartIndex;
+        const recipientStart = input.recipientStartIndex;
         const isMatchingMcpCall = (message: { type: string; payload: Record<string, unknown> }): boolean => {
           if (message.type !== "TOOL_EXECUTION_STARTED" ||
-              message.payload["agent_run_id"] !== senderRunId ||
               message.payload["tool_name"] !== "send_message_to") return false;
           const toolArguments = message.payload["arguments"];
           if (!toolArguments || typeof toolArguments !== "object" || Array.isArray(toolArguments)) return false;
@@ -489,17 +528,12 @@ Rules:
             call["recipient_address"] === `/${input.recipientMemberName}` &&
             call["content"] === input.content;
         };
-        await waitForTeamStreamEvent(
-          (message) => streamMessages.indexOf(message) >= input.startIndex && isMatchingMcpCall(message),
-          `${input.senderMemberName} AGY send_message_to start`,
-        );
-        const started = streamMessages.find((message) =>
-          streamMessages.indexOf(message) >= input.startIndex && isMatchingMcpCall(message));
+        await waitForMemberFrame(senderRunId, senderStart, isMatchingMcpCall, `${input.senderMemberName} AGY send_message_to start`);
+        const started = memberFramesOf(senderRunId).slice(senderStart).find(isMatchingMcpCall);
         expect(started).toBeDefined();
         const invocationId = started?.payload["invocation_id"];
         expect(typeof invocationId).toBe("string");
         const isMatchingToolTerminal = (message: { type: string; payload: Record<string, unknown> }): boolean =>
-          message.payload["agent_run_id"] === senderRunId &&
           message.payload["tool_name"] === "send_message_to" &&
           message.payload["invocation_id"] === invocationId;
         const isReceipt = (message: { type: string; payload: Record<string, unknown> }): boolean =>
@@ -516,37 +550,30 @@ Rules:
           streamMessages.indexOf(message) >= input.startIndex && isReceipt(message));
         const receiptIndex = receipt ? streamMessages.indexOf(receipt) : -1;
         expect(receiptIndex).toBeGreaterThanOrEqual(input.startIndex);
-        await waitForTeamStreamEvent(
+        await waitForMemberFrame(senderRunId, senderStart,
           (message) => message.type === "TOOL_EXECUTION_SUCCEEDED" && isMatchingToolTerminal(message),
-          `${input.senderMemberName} AGY send_message_to success`,
-        );
-        await waitForTeamStreamEvent(
-          (message) => streamMessages.indexOf(message) > receiptIndex &&
-            message.type === "TURN_COMPLETED" && message.payload["agent_run_id"] === recipientRunId,
-          `${input.recipientMemberName} response TURN_COMPLETED`,
-        );
-        expect(streamMessages.filter((message) => isMatchingMcpCall(message))).toHaveLength(1);
-        expect(streamMessages.filter((message) => message.type === "TOOL_EXECUTION_SUCCEEDED" &&
-          isMatchingToolTerminal(message))).toHaveLength(1);
-        expect(streamMessages.filter((message) => message.type === "TOOL_EXECUTION_FAILED" &&
-          isMatchingToolTerminal(message))).toHaveLength(0);
+          `${input.senderMemberName} AGY send_message_to success`);
+        // The recipient was idle: its next turn is the delivered message's.
+        await waitForMemberFrame(recipientRunId, recipientStart, (message) => message.type === "TURN_COMPLETED",
+          `${input.recipientMemberName} response TURN_COMPLETED`);
+        const senderFrames = memberFramesOf(senderRunId).slice(senderStart);
+        expect(senderFrames.filter((message) => isMatchingMcpCall(message))).toHaveLength(1);
+        expect(senderFrames.filter((message) => message.type === "TOOL_EXECUTION_SUCCEEDED" && isMatchingToolTerminal(message))).toHaveLength(1);
+        expect(senderFrames.filter((message) => message.type === "TOOL_EXECUTION_FAILED" && isMatchingToolTerminal(message))).toHaveLength(0);
+        // C-6: the Team stream carried no member conversation frame.
+        expect(streamMessages.filter((message) => ["SEGMENT_START", "SEGMENT_CONTENT", "TOOL_EXECUTION_STARTED", "TOOL_EXECUTION_SUCCEEDED",
+          "TURN_COMPLETED", "MEMBER_INPUT_MESSAGE"].includes(message.type)).map((message) => message.type), "no member conversation on the Team stream").toEqual([]);
       };
 
       const activateMember = async (memberName: "ping" | "pong"): Promise<void> => {
         const agentRunId = memberRunIdByName.get(memberName);
         expect(agentRunId).toBeTruthy();
-        const startIndex = streamMessages.length;
+        const startIndex = memberFramesOf(agentRunId).length;
         sendTeamMessageOverSocket(teamSocket, {
           agentRunId: agentRunId as string,
           content: "Reply with exactly READY and nothing else.",
         });
-        await waitForTeamStreamEvent(
-          (message) =>
-            streamMessages.indexOf(message) >= startIndex &&
-            message.type === "TURN_COMPLETED" &&
-            message.payload["agent_run_id"] === agentRunId,
-          `${memberName} activation TURN_COMPLETED`,
-        );
+        await waitForMemberFrame(agentRunId, startIndex, (message) => message.type === "TURN_COMPLETED", `${memberName} activation TURN_COMPLETED`);
       };
 
       try {
@@ -555,6 +582,8 @@ Rules:
         await activateMember("ping");
         await activateMember("pong");
         const relayStartIndex = streamMessages.length;
+        const senderStartIndex = memberFramesOf(memberRunIdByName.get("ping")).length;
+        const recipientStartIndex = memberFramesOf(memberRunIdByName.get("pong")).length;
         await sendRelayInstruction({
           targetMemberRouteKey: "ping",
           recipientName: "pong",
@@ -566,12 +595,15 @@ Rules:
           recipientMemberName: "pong",
           content: `PING-TO-PONG ${pingToken}`,
           startIndex: relayStartIndex,
+          senderStartIndex,
+          recipientStartIndex,
         });
         const waitForPersistedToken = async (memberName: "ping" | "pong"): Promise<void> => {
           const agentRunId = memberRunIdByName.get(memberName) as string;
           for (let attempt = 0; attempt < 120; attempt++) {
-            const projection = await getTeamMemberRunViewProjectionService().getProjection(teamRunId, agentRunId);
-            if (JSON.stringify(projection.conversation).includes(pingToken)) return;
+            // The member's stored window, as its view reads it (autobyteus-688 DEC-014).
+            const read = await getTeamMemberRunViewProjectionService().getHistory(teamRunId, agentRunId);
+            if (JSON.stringify(historyEntries(agentRunId, read.replay)).includes(pingToken)) return;
             await wait(500);
           }
           throw new Error(`Missing persisted ${pingToken} in ${memberName} member projection`);
@@ -641,25 +673,22 @@ Rules:
           afterRestore.getTeamRunResumeConfig.executionTree,
         )).toEqual(boundBeforeRestore);
 
-        const continuationStartIndex = streamMessages.length;
+        // pong's own stream, opened again on the restored Team.
+        const pongRunId = memberRunIdByName.get("pong") as string;
+        await closeSocket(memberStreams.get(pongRunId)!.socket);
+        memberStreams.set(pongRunId, await openMemberStream(streamUrl, pongRunId, "agent_team", teamRunId));
+        const continuationStartIndex = memberFramesOf(pongRunId).length;
         sendTeamMessageOverSocket(teamSocket, {
-          agentRunId: memberRunIdByName.get("pong") as string,
+          agentRunId: pongRunId,
           content: `After Team restore, reply with exactly ACK-RESTORED ${pingToken}.`,
         });
-        await waitForTeamStreamEvent(
-          (message) => streamMessages.indexOf(message) >= continuationStartIndex &&
-            message.type === "TURN_COMPLETED" &&
-            message.payload["agent_run_id"] === memberRunIdByName.get("pong"),
-          "pong attributed post-restore TURN_COMPLETED",
-        );
+        await waitForMemberFrame(pongRunId, continuationStartIndex, (message) => message.type === "TURN_COMPLETED",
+          "pong post-restore TURN_COMPLETED");
         let continuedConversation: unknown[] | null = null;
         for (let attempt = 0; attempt < 120; attempt++) {
-          const projection = await getTeamMemberRunViewProjectionService().getProjection(
-            teamRunId,
-            memberRunIdByName.get("pong") as string,
-          );
-          if (JSON.stringify(projection.conversation).includes(`ACK-RESTORED ${pingToken}`)) {
-            continuedConversation = projection.conversation;
+          const conversation = historyEntries(pongRunId, (await getTeamMemberRunViewProjectionService().getHistory(teamRunId, pongRunId)).replay);
+          if (JSON.stringify(conversation).includes(`ACK-RESTORED ${pingToken}`)) {
+            continuedConversation = conversation;
             break;
           }
           await wait(500);
@@ -667,6 +696,7 @@ Rules:
         expect(continuedConversation).not.toBeNull();
       } finally {
         await closeSocket(teamSocket);
+        for (const stream of memberStreams.values()) await closeSocket(stream.socket);
       }
     }, 300_000);
 
@@ -743,6 +773,15 @@ On a teammate message, do not use tools; reply with exactly ACK.`;
         } catch { /* Ignore malformed frames only in the diagnostic capture. */ }
       });
       await waitForSocketOpen(socket);
+      // autobyteus-688 C-6: a member's conversation is on its own stream (named with its Org); the Org stream carries its
+      // agents' status and token usage only.
+      const memberStreams = new Map<string, { socket: WebSocket; frames: StreamFrame[] }>();
+      for (const runId of [direct?.agentRunId, nested?.agentRunId] as string[]) {
+        memberStreams.set(runId, await openMemberStream(runtimeServerUrl, runId, "agent_org", orgRunId));
+      }
+      const memberFramesOf = (runId: unknown) => memberStreams.get(String(runId))?.frames ?? [];
+      const memberTurnCompletedSince = (runId: unknown, from: number) =>
+        memberFramesOf(runId).slice(from).some((frame) => frame.type === "TURN_COMPLETED");
       try {
         // The Org handler installs its command listener after publishing its
         // snapshot. A client command sent merely on TCP/WS open can race it.
@@ -764,6 +803,7 @@ On a teammate message, do not use tools; reply with exactly ACK.`;
           memberMarkers.push({ address, runId: runId as string, marker });
           const commandId = randomUUID();
           const start = frames.length;
+          const memberStart = memberFramesOf(runId).length;
           socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: {
             root_subject_kind: "agent_org", root_run_id: orgRunId,
             target_agent_run_id: runId, command_id: commandId,
@@ -774,30 +814,20 @@ On a teammate message, do not use tools; reply with exactly ACK.`;
           while (Date.now() < deadline) {
             const accepted = frames.slice(start).some((frame) => frame.type === "AGENT_COMMAND_ACK" &&
               frame.payload.command_id === commandId && frame.payload.state === "accepted");
-            const attributed = frames.slice(start).some((frame) => {
-              if (frame.type !== "ROOT_EXECUTION_EVENT") return false;
-              const event = frame.payload.event as Record<string, unknown> | undefined;
-              return frame.payload.root_run_id === orgRunId && event?.kind === "agent_presentation" &&
-                event.member_address === address && event.agent_run_id === runId &&
-                (event.message as Record<string, unknown> | undefined)?.type === "TURN_COMPLETED";
-            });
+            const attributed = memberTurnCompletedSince(runId, memberStart);
             if (accepted && attributed) break;
             await wait(500);
           }
           expect(frames.slice(start).some((frame) => frame.type === "AGENT_COMMAND_ACK" &&
             frame.payload.command_id === commandId && frame.payload.state === "accepted"),
           JSON.stringify(frames.slice(start).slice(-10))).toBe(true);
-          expect(frames.slice(start).some((frame) => {
-            if (frame.type !== "ROOT_EXECUTION_EVENT") return false;
-            const event = frame.payload.event as Record<string, unknown> | undefined;
-            return frame.payload.root_run_id === orgRunId && event?.kind === "agent_presentation" &&
-              event.member_address === address && event.agent_run_id === runId &&
-              (event.message as Record<string, unknown> | undefined)?.type === "TURN_COMPLETED";
-          }), JSON.stringify(frames.slice(start).slice(-10))).toBe(true);
+          expect(memberTurnCompletedSince(runId, memberStart), JSON.stringify(memberFramesOf(runId).slice(memberStart).slice(-10))).toBe(true);
         }
 
         const relayContent = `ORG-RELAY-${unique}`;
         const relayStart = frames.length;
+        const directorRelayStart = memberFramesOf(direct?.agentRunId).length;
+        const workerRelayStart = memberFramesOf(nested?.agentRunId).length;
         const relayCommandId = randomUUID();
         socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: {
           root_subject_kind: "agent_org", root_run_id: orgRunId,
@@ -817,13 +847,7 @@ On a teammate message, do not use tools; reply with exactly ACK.`;
               message?.senderAgentRunId === direct?.agentRunId &&
               message?.receiverAgentRunId === nested?.agentRunId && message?.content === relayContent;
           });
-          const workerTurn = frames.slice(relayStart).some((frame) => {
-            if (frame.type !== "ROOT_EXECUTION_EVENT") return false;
-            const event = frame.payload.event as Record<string, unknown> | undefined;
-            return event?.kind === "agent_presentation" && event.member_address === "/team/worker" &&
-              event.agent_run_id === nested?.agentRunId &&
-              (event.message as Record<string, unknown> | undefined)?.type === "TURN_COMPLETED";
-          });
+          const workerTurn = memberTurnCompletedSince(nested?.agentRunId, workerRelayStart);
           if (receipt && workerTurn) break;
           await wait(500);
         }
@@ -839,69 +863,36 @@ On a teammate message, do not use tools; reply with exactly ACK.`;
         });
         expect(receipt, JSON.stringify(frames.slice(relayStart).slice(-20))).toBeDefined();
         const findDirectorTool = (type: string, invocationId?: string) =>
-          frames.slice(relayStart).find((frame) => {
-            if (frame.type !== "ROOT_EXECUTION_EVENT") return false;
-            const event = frame.payload.event as Record<string, unknown> | undefined;
-            const message = event?.message as Record<string, unknown> | undefined;
-            const payload = message?.payload as Record<string, unknown> | undefined;
-            return event?.kind === "agent_presentation" && event.member_address === "/director" &&
-              event.agent_run_id === direct?.agentRunId && message?.type === type &&
-              payload?.tool_name === "send_message_to" &&
-              (invocationId ? payload.invocation_id === invocationId :
-                JSON.stringify(payload.arguments).includes(relayContent));
+          memberFramesOf(direct?.agentRunId).slice(directorRelayStart).find((frame) => {
+            const payload = frame.payload;
+            return frame.type === type && payload?.tool_name === "send_message_to" &&
+              (invocationId ? payload.invocation_id === invocationId : JSON.stringify(payload.arguments).includes(relayContent));
           });
         const toolStart = findDirectorTool("TOOL_EXECUTION_STARTED");
-        expect(toolStart, JSON.stringify(frames.slice(relayStart).slice(-20))).toBeDefined();
-        const startedEvent = toolStart?.payload.event as Record<string, unknown> | undefined;
-        const startedMessage = startedEvent?.message as Record<string, unknown> | undefined;
-        const invocationId = (startedMessage?.payload as Record<string, unknown> | undefined)?.invocation_id;
+        expect(toolStart, JSON.stringify(memberFramesOf(direct?.agentRunId).slice(directorRelayStart).slice(-20))).toBeDefined();
+        const invocationId = toolStart?.payload.invocation_id;
         expect(typeof invocationId).toBe("string");
         expect(findDirectorTool("TOOL_EXECUTION_SUCCEEDED", invocationId as string)).toBeDefined();
-        expect(frames.slice(relayStart).some((frame) => {
-          if (frame.type !== "ROOT_EXECUTION_EVENT") return false;
-          const event = frame.payload.event as Record<string, unknown> | undefined;
-          return event?.kind === "agent_presentation" && event.member_address === "/team/worker" &&
-            event.agent_run_id === nested?.agentRunId &&
-            (event.message as Record<string, unknown> | undefined)?.type === "TURN_COMPLETED";
-        }), JSON.stringify(frames.slice(relayStart).slice(-20))).toBe(true);
+        expect(memberTurnCompletedSince(nested?.agentRunId, workerRelayStart),
+          JSON.stringify(memberFramesOf(nested?.agentRunId).slice(workerRelayStart).slice(-20))).toBe(true);
+        // C-6: the Org stream carried its agents' status and token usage only, never a member's conversation.
+        const orgAgentFrames = frames.filter((frame) => frame.type === "ROOT_EXECUTION_EVENT"
+          && (frame.payload.event as Record<string, unknown> | undefined)?.kind === "agent_presentation")
+          .map((frame) => ((frame.payload.event as Record<string, unknown>).message as Record<string, unknown> | undefined)?.type);
+        expect(orgAgentFrames.filter((type) => type !== "AGENT_STATUS" && type !== "TOKEN_USAGE_UPDATED"), "no member conversation on the Org stream").toEqual([]);
 
         for (const { address, runId, marker } of memberMarkers) {
           let outputFound = false;
           for (let attempt = 0; attempt < 120; attempt++) {
-            const projectionQuery = `query($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
-              getAgentOrgMemberRunProjection(orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId) {
-                agentRunId memberAddress conversation
-              }
-            }`;
-            const projectionVariables = { orgRunId, memberAddress: address, agentRunId: runId };
-            const projection = await execGraphql<{ getAgentOrgMemberRunProjection: {
-              agentRunId: string; memberAddress: string; conversation: unknown[];
-            } }>(projectionQuery, projectionVariables);
-            expect(projection.getAgentOrgMemberRunProjection).toMatchObject({ agentRunId: runId, memberAddress: address });
-            if (JSON.stringify(projection.getAgentOrgMemberRunProjection.conversation).includes(marker)) {
+            const history = await execGraphql<{ agentRunHistoryPage: { frames: HistoryFrame[] } }>(ORG_MEMBER_HISTORY_QUERY,
+              { orgRunId, agentRunId: runId });
+            if (JSON.stringify(historyEntriesOfFrames(history.agentRunHistoryPage.frames)).includes(marker)) {
               outputFound = true;
               break;
             }
             await wait(500);
           }
           expect(outputFound).toBe(true);
-          const trace = await execGraphql<{ getAgentOrgMemberEventMonitorActiveTracePage: {
-            events: Array<{ eventId: string; visuals: Array<{ kind: string; content?: string; text?: string }> }>;
-            cursorStatus: string; activeGeneration: string;
-          } }>(`query($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
-            getAgentOrgMemberEventMonitorActiveTracePage(
-              orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId
-            ) {
-              cursorStatus activeGeneration
-              events { eventId visuals {
-                ... on EventMonitorUserVisual { kind text }
-                ... on EventMonitorAssistantTextVisual { kind content }
-              } }
-            }
-          }`, { orgRunId, memberAddress: address, agentRunId: runId });
-          expect(trace.getAgentOrgMemberEventMonitorActiveTracePage.cursorStatus).toBe("VALID");
-          expect(trace.getAgentOrgMemberEventMonitorActiveTracePage.activeGeneration).toBeTruthy();
-          expect(trace.getAgentOrgMemberEventMonitorActiveTracePage.events.length).toBeGreaterThan(0);
         }
         // A member TURN_COMPLETED can precede full root-level work settlement.
         // Restore coverage should stop a quiescent Org, not race an in-flight turn.
@@ -922,6 +913,7 @@ On a teammate message, do not use tools; reply with exactly ACK.`;
         expect(settled).toBe(true);
       } finally {
         await closeSocket(socket);
+        for (const stream of memberStreams.values()) await closeSocket(stream.socket);
       }
       const beforeStop = await execGraphql<{ getAgentOrgRunConfig: { isActive: boolean } }>(
         `query($orgRunId: String!) { getAgentOrgRunConfig(orgRunId: $orgRunId) { isActive } }`,
@@ -951,26 +943,11 @@ On a teammate message, do not use tools; reply with exactly ACK.`;
       for (const [address, runId] of [
         ["/director", direct?.agentRunId], ["/team/worker", nested?.agentRunId],
       ] as const) {
-        const variables = { orgRunId, memberAddress: address, agentRunId: runId };
-        const projection = await execGraphql<{ getAgentOrgMemberRunProjection: {
-          agentRunId: string; memberAddress: string; conversation: unknown[];
-        } }>(`query($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
-          getAgentOrgMemberRunProjection(orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId) {
-            agentRunId memberAddress conversation
-          }
-        }`, variables);
-        expect(projection.getAgentOrgMemberRunProjection).toMatchObject({ agentRunId: runId, memberAddress: address });
-        expect(JSON.stringify(projection.getAgentOrgMemberRunProjection.conversation))
+        // The stopped Org's member reads its stored history through its Org (the one history read).
+        const history = await execGraphql<{ agentRunHistoryPage: { frames: HistoryFrame[] } }>(ORG_MEMBER_HISTORY_QUERY,
+          { orgRunId, agentRunId: runId });
+        expect(JSON.stringify(historyEntriesOfFrames(history.agentRunHistoryPage.frames)), address)
           .toContain(`ORG-${address.replaceAll("/", "-")}-${unique}`);
-        const trace = await execGraphql<{ getAgentOrgMemberEventMonitorActiveTracePage: {
-          cursorStatus: string; events: Array<{ eventId: string }>;
-        } }>(`query($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
-          getAgentOrgMemberEventMonitorActiveTracePage(
-            orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId
-          ) { cursorStatus events { eventId } }
-        }`, variables);
-        expect(trace.getAgentOrgMemberEventMonitorActiveTracePage.cursorStatus).toBe("VALID");
-        expect(trace.getAgentOrgMemberEventMonitorActiveTracePage.events.length).toBeGreaterThan(0);
       }
     }, 300_000);
   });

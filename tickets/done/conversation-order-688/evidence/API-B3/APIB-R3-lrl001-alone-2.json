@@ -1,0 +1,114 @@
+{
+ "startedAt": "2026-12-02T13:33:04.091Z",
+ "cases": {
+  "LRL-001": {
+   "title": "AC-003, QR-005 (Team): opening a stopped six-member Team run loads only the focused member; another member loads when opened; the Team tab asks once for the focused participant",
+   "result": "Pass",
+   "ms": 44531,
+   "details": {
+    "names": {
+     "team": "LRL Team 2b48"
+    },
+    "teamDefinitionId": "lrl-team-2b48",
+    "teamRunId": "lrl_team_2b48_61a705404c6046bf9d54c4d6c0c422f7",
+    "members": {
+     "lead": "lrl_lead_2b48_b986c84e5dd041cea50acce5f005053f",
+     "designer": "lrl_designer_2b48_7aadf731bd304a45b60605e99b647201",
+     "builder": "lrl_builder_2b48_4dd32bc1475e42519d194dfb2560ab24",
+     "reviewer": "lrl_reviewer_2b48_8fc602e548d741a6aa45003d7afc4043",
+     "tester": "lrl_tester_2b48_ff7f21cd44824678bbc251040fb6e88e",
+     "writer": "lrl_writer_2b48_03dd06c778134163b46d02291123f0c2"
+    },
+    "openMs": 9957,
+    "openOps": {
+     "CollaborationParticipantMessages:lrl_lead_2b48_b986c84e5dd041cea50acce5f005053f": 1,
+     "MemberStream:lrl_lead_2b48_b986c84e5dd041cea50acce5f005053f": 1,
+     "GetTeamMemberFileChanges:lrl_lead_2b48_b986c84e5dd041cea50acce5f005053f": 1
+    },
+    "loadedAtOpen": [
+     "lrl_lead_2b48_b986c84e5dd041cea50acce5f005053f"
+    ],
+    "focused": "lrl_lead_2b48_b986c84e5dd041cea50acce5f005053f",
+    "memberRowsShown": 6,
+    "opened": "lrl_designer_2b48_7aadf731bd304a45b60605e99b647201",
+    "otherOps": {
+     "MemberStream:lrl_designer_2b48_7aadf731bd304a45b60605e99b647201": 1,
+     "GetTeamMemberFileChanges:lrl_designer_2b48_7aadf731bd304a45b60605e99b647201": 1
+    },
+    "backOps": {
+     "MemberStream:lrl_lead_2b48_b986c84e5dd041cea50acce5f005053f": 1,
+     "GetTeamMemberFileChanges:lrl_lead_2b48_b986c84e5dd041cea50acce5f005053f": 1
+    },
+    "tabOps": {},
+    "participantRequestsTotal": {
+     "CollaborationParticipantMessages:lrl_lead_2b48_b986c84e5dd041cea50acce5f005053f": 1,
+     "CollaborationParticipantMessages:lrl_designer_2b48_7aadf731bd304a45b60605e99b647201": 1
+    },
+    "storedForFocused": 5
+   }
+  }
+ },
+ "cleanup": [
+  {
+   "pid": 470,
+   "stop": "SIGTERM"
+  },
+  {
+   "pid": 328,
+   "stop": "SIGTERM"
+  },
+  {
+   "removed": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-MovuKe"
+  }
+ ],
+ "observations": [],
+ "ownedRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-MovuKe",
+ "backendUrl": "http://127.0.0.1:54197",
+ "frontUrl": "http://127.0.0.1:54198",
+ "definitions": {
+  "ids": {
+   "manager": "manager-a150",
+   "lead": "lead-3573",
+   "worker": "worker-b808",
+   "plain": "plain-2572",
+   "engineer": "engineer-3cf0",
+   "reviewer": "reviewer-0db8",
+   "writer": "writer-0cea",
+   "offline": "offline-0aaf",
+   "unoffered": "unoffered-5a51",
+   "badsettings": "badsettings-69d8",
+   "incomplete": "incomplete-00b5",
+   "build": "build-team-8b67",
+   "pair": "pair-team-d7ed",
+   "squad": "squad-team-c2e5",
+   "home": "home-team-eaaa",
+   "launchOrg": "launchorg-org-eef3",
+   "hostOrg": "hostorg-org-4733"
+  },
+  "names": {
+   "manager": "Manager a150",
+   "lead": "Lead 3573",
+   "worker": "Worker b808",
+   "plain": "Plain 2572",
+   "engineer": "Engineer 3cf0",
+   "reviewer": "Reviewer 0db8",
+   "writer": "Writer 0cea",
+   "offline": "Offline 0aaf",
+   "unoffered": "Unoffered 5a51",
+   "badsettings": "Badsettings 69d8",
+   "incomplete": "Incomplete 00b5",
+   "build": "Build Team 8b67",
+   "pair": "Pair Team d7ed",
+   "squad": "Squad Team c2e5",
+   "home": "Home Team eaaa",
+   "launchOrg": "LaunchOrg Org eef3",
+   "hostOrg": "HostOrg Org 4733"
+  }
+ },
+ "browserErrors": [],
+ "summary": {
+  "pass": 1,
+  "fail": 0
+ },
+ "completedAt": "2026-12-02T13:34:25.309Z"
+}

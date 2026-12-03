@@ -1,0 +1,4 @@
+ ✓ tests/e2e/runtime/agy-background-task-live.e2e.test.ts (3 tests | 2 skipped) 32314ms
+     ✓ Stop during a turn with a backgrounded daemon interrupts the turn, stops the daemon and never closes it as a background success  31465ms
+      Tests  1 passed | 2 skipped (3)
+   Duration  47.59s (transform 10.39s, setup 110ms, import 14.40s, tests 32.31s, environment 0ms)

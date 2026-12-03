@@ -4,7 +4,6 @@ import { peerRunIdOf, type PeerRunLink } from "./peer-run-link.js";
 import { REMOTE_REFUSAL, REMOTE_ROOT_REFUSAL_TEXT } from "./remote-refusal-codes.js";
 import type {
   RemoteAgentLaunch,
-  RemoteAgentProjection,
   RemoteOwnerCommand,
   RemoteRunChannel,
   RemoteRunMembers,
@@ -35,15 +34,6 @@ export const peerOwnerCommand = async (link: PeerRunLink, channel: PeerChannel, 
   if (!current) return off;
   const receipt = await current.ownerCommand(link.nodeId, peerTargetRootOf(link), agentRunId, command);
   return receipt.accepted ? { accepted: true } : { accepted: false, code: receipt.code, message: receipt.message };
-};
-
-/** One agent's stored conversation on its node; a refusal throws (the window shows "Couldn't reach {node}."). */
-export const peerReadConversation = async (link: PeerRunLink, channel: PeerChannel, agentRunId: string): Promise<RemoteAgentProjection> => {
-  const current = channel();
-  if (!current) throw Object.assign(new Error(REMOTE_ROOT_REFUSAL_TEXT.off), { code: REMOTE_REFUSAL.OFF });
-  const answer = await current.agentProjection(link.nodeId, peerTargetRootOf(link), agentRunId);
-  if (!answer.accepted) throw Object.assign(new Error(answer.message), { code: answer.code ?? REMOTE_REFUSAL.PEER_UNREACHABLE });
-  return answer.projection;
 };
 
 /** The run's live output while observed; it never reconnects (DEC-807). `null` without a channel. */

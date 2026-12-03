@@ -16,8 +16,10 @@ const TEAM = { rootSubjectKind: "agent_team" as const, rootRunId: "squad" };
 describe("a run's view sequence", () => {
   it("own events, row events and status events are consecutive frames of one sequence; only the run's own messages move lastMessageChangeSequence", () => {
     const stream = streams().streamOf<Frame>(TEAM);
-    expect([stream.publish({ kind: "row" }), stream.publish({ kind: "message" }), stream.publish({ kind: "status" }), stream.publish({ kind: "row" })]
-      .map((frame) => frame.changeSequence)).toEqual([1, 2, 3, 4]);
+    const numbered: number[] = [];
+    stream.subscribe((frame) => numbered.push(frame.changeSequence));
+    for (const kind of ["row", "message", "status", "row"] as const) stream.publish({ kind });
+    expect(numbered).toEqual([1, 2, 3, 4]);
     expect(stream.getLivePosition()).toMatchObject({ changeSequence: 4, lastMessageChangeSequence: 2 });
   });
 
@@ -60,7 +62,8 @@ describe("a run's view sequence", () => {
     const live = await registry.streamOf<Frame>(TEAM).openSnapshotConnection(() => "live");
     expect(live.baseChangeSequence).toBe(2);
     expect(live.liveSequenceId).toBe(first.liveSequenceId);
-    expect(registry.streamOf<Frame>(TEAM).publish({ kind: "message" }).changeSequence).toBe(3);
+    registry.streamOf<Frame>(TEAM).publish({ kind: "message" });
+    expect(registry.streamOf<Frame>(TEAM).getCurrentChangeSequence()).toBe(3);
   });
 
   it("a checkpoint around a stored hydration sees a child's status frame move the sequence, so the recovery retries", () => {

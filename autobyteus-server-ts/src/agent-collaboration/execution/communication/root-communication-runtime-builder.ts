@@ -7,7 +7,7 @@ import {
   type RootExecutionIdentity,
 } from "../domain/root-execution-identity.js";
 import type { RootCommunicationDeliveryInput } from "./root-communication-port.js";
-import { receivedMessageHeader } from "./received-message-header.js";
+import { receivedMessageEnvelope } from "./received-message-envelope.js";
 import type { CollaborationCommunicationMessage } from "./collaboration-communication-message.js";
 
 const references = (values: readonly string[] | null | undefined): readonly string[] => Object.freeze([
@@ -16,18 +16,13 @@ const references = (values: readonly string[] | null | undefined): readonly stri
 const hash = (values: readonly string[]): string => createHash("sha256")
   .update(values.join("\0")).digest("base64url").slice(0, 32);
 
-/** The "Reference files:" block that follows a received message's text, one path per line (empty without files). */
-const referenceFileBlock = (files: readonly string[]): string =>
-  files.length ? `\n\nReference files:\n${files.map((file) => `- ${file}`).join("\n")}` : "";
-
 export const buildRootCommunicationInputMessage = (input: {
   delivery: RootCommunicationDeliveryInput;
   message: CollaborationCommunicationMessage;
 }): AgentInputUserMessage => {
   const files = references(input.message.referenceFiles);
-  const fileBlock = referenceFileBlock(files);
-  const header = receivedMessageHeader({ runId: input.delivery.senderIdentity.agentRunId, address: input.delivery.senderAddress });
-  const content = `${header}\nmessage:\n${input.message.content}${fileBlock}`;
+  const content = receivedMessageEnvelope({ runId: input.delivery.senderIdentity.agentRunId, address: input.delivery.senderAddress },
+    input.message.content, files);
   const rootKey = rootExecutionIdentityKey(input.delivery.senderIdentity.root);
   const messageId = `memberinput_${hash([rootKey, input.delivery.receiverIdentity.agentRunId, input.message.messageId, content])}`;
   return new AgentInputUserMessage(content, SenderType.AGENT, null, {
@@ -58,9 +53,9 @@ export const buildRemoteCommunicationInputMessage = (input: {
   receiverIdentity: CollaborationMemberExecutionIdentity;
   senderNodeName: string;
 }): AgentInputUserMessage => {
-  const header = receivedMessageHeader({ runId: input.message.senderAgentRunId, address: null, node: input.senderNodeName });
   const files = references(input.message.referenceFiles);
-  const content = `${header}\nmessage:\n${input.message.content}${referenceFileBlock(files)}`;
+  const content = receivedMessageEnvelope({ runId: input.message.senderAgentRunId, address: null, node: input.senderNodeName },
+    input.message.content, files);
   const rootKey = rootExecutionIdentityKey(input.root);
   const messageId = `memberinput_${hash([rootKey, input.receiverIdentity.agentRunId, input.message.messageId, content])}`;
   return new AgentInputUserMessage(content, SenderType.AGENT, null, {

@@ -116,7 +116,8 @@ export const useActiveContextStore = defineStore('activeContext', () => {
               reason: string | null,
               target?: ToolApprovalTarget | null,
             ) => {
-              await agentTeamRunStore.postToolExecutionApproval(invocationId, approved, reason, target);
+              // The decision names the member whose view shows the card (autobyteus-688 C-6).
+              await agentTeamRunStore.postToolExecutionApproval(invocationId, approved, reason, target ?? { agentRunId: context.state.runId });
             },
           }),
         });

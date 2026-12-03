@@ -323,7 +323,7 @@ export class TeamRunService {
     const offLifecycle = this.manager.subscribeToLifecycle(root.teamRunId, (snapshot) => {
       if (!snapshot.isActive) listener({ runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase: "TERMINATED", occurredAt: new Date().toISOString() });
     });
-    const offEvents = root.subscribeToEvents(({ event }) => {
+    const offEvents = root.subscribeToEvents((event) => {
       if (event.eventSourceType === TeamRunEventSourceType.AGENT && event.payload.eventType === "ERROR") {
         listener({ runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase: "FAILED", occurredAt: new Date().toISOString(), errorMessage: event.payload.details.message });
       }

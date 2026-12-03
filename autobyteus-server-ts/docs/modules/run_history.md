@@ -35,7 +35,7 @@ and AgentOrg roots.
   run identity and surface status projection without restoring the runtime.
   Team follow-up sends remain owned by the team restore/resolve boundary.
 - Project standalone visible status through `AgentRunStatusProjectionService`, with precedence `COMMAND_OVERLAY` first, active runtime second, prepared/historical metadata fallback third.
-- Normalize local application-owned replay traces into the canonical run-history replay bundle:
+- Read a run's stored history from its local memory traces, normalized into historical replay events and sent as history frames (History Read below):
   - agent: `agent-run-view-projection-service.ts`
   - team member: `team-member-run-view-projection-service.ts`
 - Group agent and team history by workspace:
@@ -52,7 +52,8 @@ Workspace + agent operations:
 
 - `listWorkspaceRunHistory(limitPerAgent)` for global/default history grouping, such as recent-history style surfaces. It is not the authority for desktop top-level workspace rows. `limitPerAgent` keeps the newest runs of each agent in each folder (default 6); an explicit `null` keeps every run (the desktop's Runs view).
 - `workspaceRunHistory(workspaceId, limitPerAgent)` for history under one visible workspace (`null` as above). The resolver resolves registered filesystem workspace ids through the workspace registry, resolves the fixed default temp workspace id through the temp workspace lifecycle, and rejects missing, unregistered, removed filesystem, or unrelated transient workspace ids.
-- `getRunProjection`
+- `agentRunHistoryPage(agentRunId, root, before, beforeTurnId)`, the one read of a run's stored history
+  (autobyteus-688 C-4; see [History Read](#history-read))
 - `getAgentRunResumeConfig`
 - `agentRunModelOptions(agentRunId)`
 - `updateStoppedAgentRunSelection(input)`
@@ -69,7 +70,6 @@ Team operations:
 - `getTeamRunResumeConfig`
 - `teamRunModelOptions(teamRunId)`
 - `updateStoppedTeamRunSelections(input)`
-- `getTeamMemberRunProjection`
 - `archiveStoredTeamRun`
 - `deleteStoredTeamRun`
 
@@ -911,44 +911,55 @@ authority. It stores `rootOrg`, direct Org Agents, direct mounted Teams and thei
 direct Agents, exact identities/configuration, handoffs, and delegated children. Restore in
 both families uses stored snapshots and never recompiles current definitions.
 
-## Projection Model
+## History Read
 
-Normal UI history projection is local-replay authoritative for every runtime.
-`getRunProjection(runId)` and
-`getTeamMemberRunProjection(teamRunId, memberAddress)` read the
-application-owned raw/replay trace corpus and convert it into the canonical
-run-history replay bundle. Runtime-native history providers are not selected,
-merged, or used as fallback by the normal display path. If local replay history
-is absent or incomplete, the UI projection may be empty or incomplete.
+A run's stored history reaches every view one way (autobyteus-688 C-2, C-4, C-5): its replay events become the run's
+own events (`historyRunEvents`), and the node's one live mapper turns them into frames (`historyFrames`), which the web
+folds as it folds live frames. There is no separate conversation or Activity projection.
 
-Run-history owns the replay bundle contract:
+- **The window (C-5).** A view's window is its newest whole turns holding at least 100 rows (`readHistoryByTurns`,
+  `HISTORY_WINDOW_ROWS`); a row with no turn is its own unit; a run's system instructions are always in it. A runtime
+  switch's marker is a row of no turn (its recorder's `runtime_switch` turn id names none): each marker is its own unit
+  in its stored place, an active run's snapshot keeps it as a stored row, and a page never anchors at it. The agent
+  stream snapshot's `frames` start with it, and its `earlier` is the cursor of what lies before (`null`: nothing).
+- **Earlier pages (C-4, DEC-014, DEC-015).** `agentRunHistoryPage(agentRunId, root, before, beforeTurnId)` returns
+  `{ frames, earlier }`. Without `before` it reads the window (the read a test or a tool uses for what a run stored).
+  With `before` and `beforeTurnId` (the view's first shown turn, since the view trims itself live) it reads the whole
+  turns before that turn holding at least 100 rows. `root` names the run's Team or Org for a member. The cursor binds
+  its subject (the run, with its root) and the trace it was made on (its file and generation): it expires when the trace
+  was rewritten or compacted (`HISTORY_PAGE_EXPIRED`), and one of another subject is refused.
+- **Owners.** `LocalMemoryRunViewProjectionProvider.readHistory` reads the active trace; `AgentRunViewProjectionService`
+  (a standalone or delegated run), `TeamMemberRunViewProjectionService` and `AgentOrgMemberRunViewProjectionService`
+  (a member, found at its location) give it its source and subject. A stored tool outcome's frame carries what its live
+  frame carried: the call's arguments, its result (a failed or denied call's too) and the provider's state where the
+  result holds one. A run a peer started keeps its trace on its node:
+  the peer's view gets its window, with no earlier pages.
 
-- `conversation`
-- `activities`
-- `summary`
-- `lastActivityAt`
+The replay rules below decide the stored rows; the history frames follow them. Runtime-native history providers are
+not selected, merged, or used as fallback. If local replay history is absent or incomplete, the view may be empty or
+incomplete.
 
-The `agent-memory` subsystem no longer owns the canonical replay DTO. It
-supplies raw traces and memory-inspector views only; run-history is the only
-subsystem that may normalize those raw traces into the historical replay bundle
-used by reopen/hydration.
+The `agent-memory` subsystem supplies raw traces and memory-inspector views only; run-history is the only subsystem
+that normalizes those raw traces into historical replay events.
 
 Local replay normalization model:
 
 ```text
-standalone run metadata -> memoryDir/runId -> active raw traces -> historical replay events -> replay bundle
-team member metadata -> member memoryDir -> active raw traces -> historical replay events -> replay bundle
+standalone run metadata -> memoryDir/runId -> chat raw traces -> historical replay events -> history frames
+team member metadata -> member memoryDir -> chat raw traces -> historical replay events -> history frames
 ```
 
 - `AgentRunViewProjectionService` owns the normal UI source policy and always
-  delegates to `LocalMemoryRunViewProjectionProvider` for display projection,
+  delegates to `LocalMemoryRunViewProjectionProvider` for the history read,
   regardless of `runtimeKind` (`autobyteus`, `codex_app_server`,
   `claude_agent_sdk`, or future runtimes).
 - `TeamMemberRunViewProjectionService` resolves team/member metadata, including
   the member memory directory, then delegates to `AgentRunViewProjectionService`
   so team members use the same local replay display path as standalone runs.
-- `LocalMemoryRunViewProjectionProvider` reads only `raw_traces_active.jsonl`
-  from the declared run or team-member memory directory. Explicit `memoryDir`
+- `LocalMemoryRunViewProjectionProvider` reads the chat's records from the
+  declared run or team-member memory directory: the run's runtime-switch
+  segments, then `raw_traces_active.jsonl` (`MemoryFileStore.readChatRawTraces`;
+  compaction segments are not read). Explicit `memoryDir`
   basenames keep local run
   ids aligned with storage, so a team-member replay reads `<agentRunId>` inside
   the resolved root-hierarchical team directory, such as
@@ -959,21 +970,18 @@ team member metadata -> member memoryDir -> active raw traces -> historical repl
 - Agent-to-agent deliveries (RD-004): a `user` raw trace with `senderId` (the
   sender AgentRun of an `inter_agent_delivery` input, recorded by native
   AutoByteus memory and by the external-runtime recorder) replays as an
-  `inter_agent_message` conversation item `{kind, role: "user",
-  senderAgentRunId, senderAddress, content, media, ts, fileAttachments?}`. The
-  Team-member, Org-member and Agent-root member projections fill
-  `senderAddress` from their root's execution index; the standalone projection
-  leaves it null. A `user` trace without `senderId` (a user message, or an older
-  inter-agent message recorded before this field) stays a user message.
-- A strict run-scoped `system_instruction` row becomes only a
-  `system_instruction` Activity entry using its raw trace ID, exact content, and
-  timestamp. It has no turn group and is excluded before every Event Monitor
-  latest-window, count, cursor, generation, and earlier-page policy. Activity
-  still keeps the row in chronological order within the same active-file
-  horizon: if fewer than 100 Event Monitor-compatible events exist, all active
-  Activity events are eligible; otherwise the Activity slice begins at the
-  oldest selected Event Monitor-compatible event. No separate prompt pin or
-  archive scan is performed.
+  `INTER_AGENT_MESSAGE` history frame (`interAgentMessageRowPayload`:
+  `sender_agent_id`, the sender's name from the delivery's header, the receiving
+  run, and the text without its header), which the web folds into the same
+  inter-agent row as the live delivery; the frame carries no sender address (the
+  Team tab's messages do, from their own log). A `user` trace without `senderId`
+  (a user message, or an older inter-agent message recorded before this field)
+  stays a user message.
+- A strict run-scoped `system_instruction` row is a `SYSTEM_INSTRUCTIONS_SUPPLIED`
+  history frame with its raw trace ID, exact content, and timestamp, and the web
+  folds it into a `system_instruction` Activity entry. It is run-scoped, so it is
+  always in the window (History Read above). No separate prompt pin or archive
+  scan is performed.
 - Tool projection first builds physical lifecycle groups across that active
   corpus using compound `(turn_id, tool_call_id)` identity. A current call row
   owns canonical name/arguments; its separate minimal result row repeats the
@@ -991,7 +999,7 @@ team member metadata -> member memoryDir -> active raw traces -> historical repl
   or (b) both were written by the native input processor (`LLMUserMessageReadyEvent` source, which writes a
   notice there only as a preface). A notice that opened its own turn (a restart or task notice) with an input appended to
   that turn later, and any other notice, keep their stored place. The stored traces are not changed, so old and new runs read alike, and the
-  earlier-events page follows the same order.
+  earlier pages (`agentRunHistoryPage`, the same history frames) follow the same order.
 - The hand-over preface of a runtime switch to the native AutoByteus runtime is not a row of its own: the switch's marker is that
   notice's row (autobyteus-654 I1). Native ingest keeps only the input trace for a notice tagged not to be recorded, and the replay
   leaves out a `system_task_notification` trace with sender `system.runtime_handover` and the native input source event that an
@@ -1051,7 +1059,7 @@ follow-up activity should refresh live status and selected-context activity in
 memory without rewriting durable team catalog activity/status fields or
 changing a stable non-empty title.
 
-Produced-file Artifacts are not part of the replay bundle, but their historical
+Produced-file Artifacts are not part of a run's history frames, but their historical
 read path must resolve the same run identity. Every read names its owner.
 `getRunFileChanges(runId)` and `/runs/:runId/file-change-content` serve
 standalone runs only, decided by `AgentRunMetadataService` (standalone run
@@ -1067,14 +1075,17 @@ memory directories. Org members use the org-scoped equivalents (see
 team, org or standalone trees, and produced files are not message-reference rows.
 
 `TeamMemberRunViewProjectionService.requireLocation` locates a team member by
-`{ rootTeamRunId, agentRunId }`, so `getTeamMemberRunProjection` and the
-team-member event-monitor pages also read only the named team run's tree. A run
+`{ rootTeamRunId, agentRunId }`, so a member's history read (its own stream's window, `agentRunHistoryPage` with its
+Team as `root`) also reads only the named team run's tree. A run
 id that is not in that team gives the same not-found error as before.
 
-Team Communication messages are also outside the member replay bundle. Accepted
-team communication events are processor input; derived
-`TEAM_COMMUNICATION_MESSAGE` events are projected once per team run into
-the team run's message log (`agent_teams/<teamRunId>/team_communication_messages_*.jsonl`). The Team tab
+Team Communication messages are also outside a member's history frames. The Team
+root's persistence coordinator appends each committed message (prepared by
+`RootCommunicationEngine`, `root-message-append.ts`) to the logs it belongs to,
+the team run's own log
+(`agent_teams/<teamRunId>/team_communication_messages_*.jsonl`) among them, and
+`RunMessagesFeed` publishes it once to the open views as the Team stream's
+`TEAM_COMMUNICATION_MESSAGE` (autobyteus-461 SR-072). The Team tab
 reads one participant's messages when it is shown, through
 `collaborationParticipantMessages(rootKind: "agent_team", rootRunId, agentRunId)` (autobyteus-358),
 and referenced content opens through the one route
@@ -1102,72 +1113,44 @@ history.
 
 The `agent-memory` subsystem no longer owns the canonical replay DTO. It supplies
 raw traces and memory-inspector views only; run-history is the only subsystem
-that may normalize those raw traces into the historical replay bundle used by
-reopen/hydration.
+that may normalize those raw traces into the historical replay events that the history read
+sends as history frames (reopen, the agent stream snapshot and earlier pages).
 
 Local replay is the display authority for normal run-history UI. The Claude
 runtime-native replay provider may still be useful for diagnostics and provider
 protocol investigation, but it is not
-reachable from normal `getRunProjection` / `getTeamMemberRunProjection` UI
-history and must not be used to recover missing display rows. Missing Codex,
+reachable from the history read (`agentRunHistoryPage`, the agent stream snapshot) and must not be used to recover
+missing display rows. Missing Codex,
 Claude, or AutoByteus display rows should be fixed by ensuring live normalized
 events and local raw traces are written correctly, not by merging native runtime
-history into UI projection.
+history into the history read.
 
 ### Accepted Input Presentation Identity
 
-Projection dedupe is identity-aware at the run-history boundary. For accepted
-user/inter-agent inputs, the pure shared presentation-contract helper chooses a
-normalized, **tagged primary key**: `messageId` when present, otherwise
-`dedupeKey`. Both sides must have the same key type and value, in the same
-recipient conversation and kind/role/sender scope. Different message IDs never
-merge because text/time matches or a secondary dedupe token is shared. An
-ID-bearing row does not automatically join a dedupe-only or keyless row. Tool
-invocation and non-input projection policies remain separate.
+A stored input's row keeps its identity on the way back: `messageId` when present, otherwise `dedupeKey`, through the
+raw normalizer, the typed replay event and its history frame (`USER_MESSAGE` / `INTER_AGENT_MESSAGE` `message_id` and
+`dedupe_key`; a row without its own id is named by its stored row's id). The web's fold matches a row it already shows
+by that identity (the same primary-key policy as live rows), so a page or a snapshot never shows an input twice. Keyless
+history stays unknown; no migration/backfill or old-row repair is performed. Reading saved history must not imply
+admission, a retry permit, parent dispatch or a new summary.
 
-The raw normalizer → typed historical replay → conversation chain preserves the
-optional keys from new native writes. Exact input matches preserve original
-timestamp and sender facts, media and attachment metadata; files match by exact
-locator plus type, retaining richer names. Browser history hydration uses the
-same primary-key policy rather than a second OR/semantic identity rule.
+Local memory resolves the local run id from the basename of the explicit `memoryDir`, so a team-member replay reads
+`<agentRunId>` inside the resolved root-hierarchical team directory, for example
+`memory/agent_teams/<rootTeamRunId>/<...ancestorTeamRunIds>/...`, rather than confusing runtime-native ids with local
+storage ids. Provider-boundary marker traces are provenance and are ignored as rows by the historical replay
+transformer.
 
-Keyless history stays unknown; no migration/backfill or old-row repair is
-performed. Existing semantic fallback applies only when neither input has a
-known key, never to bridge identified and unknown inputs. Repeated keyless
-user/assistant rows with no timestamps remain separate. Reading saved history
-must not imply admission, a retry permit, parent dispatch or a new summary.
+The web folds a snapshot's frames and every earlier page's frames with the same handlers as live frames: the
+conversation and the Activity come from one fold, never from two sibling hydrations. The Team pane reads the focused
+member's messages from `collaborationParticipantMessages(rootKind, rootRunId, agentRunId, before)`, loaded when the
+Team (or, for a standalone run, Messages) tab is shown, a page of 50 at a time, newest first (autobyteus-565), with
+their reference files.
 
-Normalization model:
+History read files:
 
-- Local memory: raw trace rows -> historical replay events -> replay bundle
-
-Local-memory projection resolves the local run id from the basename of the
-explicit `memoryDir`, so a team-member replay reads `<agentRunId>` inside the
-resolved root-hierarchical team directory, for example
-`memory/agent_teams/<rootTeamRunId>/<...ancestorTeamRunIds>/...`, rather than confusing
-runtime-native ids with local storage ids. Provider-boundary marker traces are provenance and are
-ignored as conversation/activity content by the historical replay transformer.
-
-
-Frontend restore uses that bundle in two sibling hydration paths:
-
-- middle pane: conversation hydration
-- right pane: activity hydration
-- team pane: the focused member's messages from
-  `collaborationParticipantMessages(rootKind, rootRunId, agentRunId, before)`, loaded when the Team (or, for a standalone run, Messages) tab is shown,
-  a page of 50 at a time, newest first (autobyteus-565), with their reference files
-
-Those sibling paths must stay synchronized. Reopen/hydration code should apply
-the projected `conversation` and `activities` from the same replay bundle, or
-preserve both existing live surfaces when a subscribed live context is kept. It
-must not hydrate projected Activity rows while preserving a different live
-conversation, because that creates Activity-only tool calls after restart. For
-active team reopen, only newly materialized member contexts may receive
-projected Activity rows, and only alongside that member's projected
-conversation.
-
-Projection files:
-
+- `src/run-history/projection/history-window.ts` (the whole-turn window, pages and the cursor)
+- `src/run-history/projection/history-run-events.ts`, `src/services/agent-streaming/history-frames.ts`
+- `src/api/graphql/types/agent-run-history-page.ts`
 - `src/run-history/projection/providers/local-memory-run-view-projection-provider.ts`
 - `src/run-history/projection/transformers/raw-trace-to-historical-replay-events.ts`
 - `src/run-history/services/agent-run-view-projection-service.ts`
@@ -1282,9 +1265,9 @@ visibility/projection contract, not a standalone privacy certification.
 
 For both families, `platformAgentRunId` identifies only the exact external
 Codex thread or Claude session. Native nodes keep it null and restore from local
-AgentRun identity plus native memory. Member projection resolves the exact
+AgentRun identity plus native memory. A member's history read resolves the exact
 configured/task Agent and rooted memory location, then delegates to
-`AgentRunViewProjectionService` for the same local replay bundle used by
+`AgentRunViewProjectionService` for the same local history read used by
 standalone runs. Codex and Claude do not merge provider-native display history.
 
 Predecessor metadata, exact Team V1 packages, and the formerly released fixed-

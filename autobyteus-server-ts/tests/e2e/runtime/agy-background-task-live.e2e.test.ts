@@ -14,6 +14,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
+import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Real AGY background-task liveness through the real server (opt-in; about 10+ minutes; uses the local `agy` login).
 // Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
 // fails before any run when the installed agy does not offer it, and each run must launch on it.
@@ -82,8 +83,8 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
     if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
     return body.data;
   };
-  const projection = async (runId: string): Promise<Projection> => (await graphql<{ getRunProjection: Projection }>(
-    "query($runId: String!) { getRunProjection(runId: $runId) { conversation activities } }", { runId })).getRunProjection;
+  const projection = async (runId: string): Promise<Projection> => historyViewOfFrames((await graphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
+    "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames } }", { runId })).getRunProjection.frames);
   const terminate = async (runId: string) => (await graphql<{ terminateAgentRun: { success: boolean } }>(
     "mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }",
     { agentRunId: runId })).terminateAgentRun.success;
@@ -154,7 +155,28 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
       invocation_id: m.payload["invocation_id"] ?? null, command: command(m) || null,
       result: m.type.startsWith("TOOL_EXECUTION_S") ? m.payload["result"] ?? null : null, code: m.payload["code"] ?? null,
       delta: m.type === "SEGMENT_CONTENT" ? String(m.payload["delta"] ?? "").slice(0, 300) : null }));
-    return { runId, socket, workspace, messages, send, untilTurnEnd, simplified };
+    /**
+     * What ran, from the run's own record (its stored metadata), not from this test's input; and the `agy` processes
+     * working in the run's capsule (its folder names the run: `agy-stream-process.ts` starts `agy` there) (autobyteus-706: a
+     * retired default model can make a copy fall back to another runtime silently).
+     */
+    const record = async () => {
+      const config = (await graphql<{ getAgentRunResumeConfig: { isActive: boolean; metadataConfig: { runtimeKind: string;
+        llmModelIdentifier: string; runtimeReference: { runtimeKind: string; sessionId: string | null; threadId: string | null } | null } } }>(
+        `query($runId: String!) { getAgentRunResumeConfig(runId: $runId) { isActive metadataConfig { runtimeKind llmModelIdentifier
+          runtimeReference { runtimeKind sessionId threadId } } } }`, { runId })).getAgentRunResumeConfig;
+      const pids = spawnSync("pgrep", ["-f", "agy"], { encoding: "utf8" }).stdout.trim().split("\n").filter(Boolean);
+      const cwds = pids.length ? spawnSync("lsof", ["-a", "-d", "cwd", "-p", pids.join(","), "-Fpn"], { encoding: "utf8" }).stdout : "";
+      const agyProcessesForRun = cwds.split("\n").filter((line) => line.startsWith("n") && line.includes(runId)).length;
+      return { runtimeKind: config.metadataConfig.runtimeKind, llmModelIdentifier: config.metadataConfig.llmModelIdentifier,
+        runtimeReference: config.metadataConfig.runtimeReference, isActive: config.isActive, agyProcessesForRun };
+    };
+    const expectAgyRan = (stored: Awaited<ReturnType<typeof record>>) => {
+      expect(stored.runtimeKind, JSON.stringify(stored)).toBe("antigravity_cli");
+      expect(stored.llmModelIdentifier, JSON.stringify(stored)).toBe(AGY_LIVE_MODEL);
+      expect(stored.runtimeReference?.runtimeKind, JSON.stringify(stored)).toBe("antigravity_cli");
+    };
+    return { runId, socket, workspace, messages, send, untilTurnEnd, simplified, record, expectAgyRan };
   };
   /** Every started tool invocation received exactly one terminal event. */
   const expectNoDanglingTools = (list: Wire[]) => {
@@ -176,6 +198,8 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
       const turn = run.messages.slice(from);
       evidence.turn = run.simplified(turn);
       evidence.turnEnd = end?.type ?? null;
+      evidence.runRecord = await run.record();
+      run.expectAgyRan(evidence.runRecord as Awaited<ReturnType<typeof run.record>>);
       expect(end?.type, JSON.stringify(evidence.turn)).toBe("TURN_COMPLETED");
       expect(turn.some((m) => m.type === "ERROR" || m.type === "TURN_INTERRUPTED")).toBe(false);
       const daemonStarts = turn.filter((m) => m.type === "TOOL_EXECUTION_STARTED" && command(m).includes(`http.server ${port}`));
@@ -246,6 +270,8 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
       const gaps = times.slice(1).map((at, i) => at - times[i]!);
       evidence.turn = run.simplified(turn);
       evidence.turnEnd = end?.type ?? null;
+      evidence.runRecord = await run.record();
+      run.expectAgyRan(evidence.runRecord as Awaited<ReturnType<typeof run.record>>);
       evidence.maxSilentGapMs = Math.max(0, ...gaps);
       evidence.turnDurationMs = times.length ? times[times.length - 1]! - times[0]! : 0;
       expect(end?.type, JSON.stringify(evidence.turn)).toBe("TURN_COMPLETED");
@@ -281,6 +307,8 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
       // Stop only after AGY has backgrounded the daemon (well past WaitMsBeforeAsync), the case that used to leak.
       await wait(10_000);
       evidence.daemonOwnerBeforeStop = portOwner(port);
+      evidence.runRecord = await run.record();
+      run.expectAgyRan(evidence.runRecord as Awaited<ReturnType<typeof run.record>>);
       expect(run.messages.slice(from).some((m) => m.type === "TURN_COMPLETED")).toBe(false);
       const commandId = `interrupt-${randomUUID()}`;
       run.socket.send(JSON.stringify({ type: "INTERRUPT_GENERATION", payload: { command_id: commandId } }));

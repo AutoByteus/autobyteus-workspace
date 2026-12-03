@@ -9,7 +9,7 @@ import { runReferenceOf } from "../agent-collaboration/execution/task/task-execu
 import type { CollaborationRootResolver } from "../compositions/collaboration-root-resolver.js";
 import type { StandaloneAgentRunRoot } from "../standalone-agent-run-root/domain/standalone-agent-run-root.js";
 import { readBusyRunRecord, removeBusyRunRecord, type BusyRunEntry } from "./busy-run-record.js";
-import { buildRestartNotice, restartNoticeLifecycleObserver } from "./restart-notice.js";
+import { buildRestartNotice } from "./restart-notice.js";
 import { restartCauseOf } from "./restart-cause.js";
 import { createConcurrencyLimiter } from "./concurrency-limiter.js";
 import type { PendingRestartReminder } from "./restart-reminder-record.js";
@@ -176,7 +176,6 @@ export class RestartResumer {
       if (!claim) return this.skipped(label, "its next input carried the reminder");
       const message = buildRestartNotice({ agentRunId: entry.agentRunId, facts: claim.reminder, resumedDelegated });
       const postOptions: AgentRunInputOptions = {
-        lifecycleObserver: restartNoticeLifecycleObserver(() => readyAgent ?? this.dependencies.liveRuns.getActiveRun(entry.agentRunId), message),
         onlyAsFirstInput: true,
       };
       // A standalone root has one agent, its own; a Team or Org root posts to its member.

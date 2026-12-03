@@ -1,0 +1,9 @@
+     × MS-01: a Team member native -> Antigravity: the save marks that member only, the first message archives exactly the native agent's records and starts the new file with one marker, the reopened chat shows both 2265ms
+     ↓ MS-02: a Team member Antigravity -> native with a failed start leaves the previous agent's file as it was, and the retry completes with one marker and one segment
+     ↓ MS-03: after a server restart the member keeps its agent runtime with no pending field, restores and answers, and the earlier segments are unchanged
+     ↓ MS-05: a Team member native -> Antigravity -> native -> Antigravity: the fourth hop back to Antigravity completes on a fresh capsule, with one segment and one marker per switch (autobyteus-440)
+     ↓ MS-04: Org members, a direct Agent and an Agent of a mounted Team, switched in one save: each switches by its own first message with its own segment and marker
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: the worker's view (its own stream, reopened on the restored Team) shows the marker once (saw ["CONNECTED","AGENT_STATUS",["SYSTEM_INSTRUCTIONS_SUPPLIED","TURN_STARTED","USER_MESSAGE","SEGMENT_START","SEGMENT_CONTENT","SEGMENT_END","TURN_COMPLETED","TURN_STARTED","USER_MESSAGE","SEGMENT_START","SEGMENT_CONTENT","SEGMENT_END","TURN_COMPLETED"]]): expected +0 to be 1 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)

@@ -16,7 +16,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import ProgressPanel from '~/components/progress/ProgressPanel.vue';
-import { dispatchAgentStreamMessage } from '~/services/agentStreaming/agentStreamMessageProjector';
+import { applyLiveAgentFrame } from '~/services/agentStreaming/agentStreamMessageProjector';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
 import { AgentContext } from '~/types/agent/AgentContext';
@@ -67,7 +67,7 @@ onMounted(() => {
     deliver: (runId: string, message: ServerMessage) => {
       const context = contexts.get(runId);
       if (!context) throw new Error(`unknown run ${runId}`);
-      return dispatchAgentStreamMessage(message, { kind: 'standalone', runId, context });
+      return applyLiveAgentFrame(message, { kind: 'standalone', runId, context });
     },
     status: (runId: string) => contexts.get(runId)?.state.currentStatus,
   };

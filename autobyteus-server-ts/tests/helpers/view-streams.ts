@@ -4,20 +4,21 @@ import { MessageViewScope } from "../../src/agent-collaboration/delegation/messa
 import type { MessageParties, MessagePublication } from "../../src/agent-collaboration/execution/communication/message-publication.js";
 import type { RootExecutionIdentity } from "../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import type { CollaborationCommunicationMessage } from "../../src/agent-collaboration/execution/communication/collaboration-communication-message.js";
-import { agentOrgMessageEvent, isAgentOrgMessageEvent } from "../../src/agent-org-execution/domain/agent-org-run-event.js";
-import { isTeamRunMessageEvent, teamRunMessageEvent } from "../../src/agent-team-execution/domain/team-run-event.js";
+import { agentOrgMessageEvent, isAgentOrgMessageEvent, isAgentOrgViewEvent } from "../../src/agent-org-execution/domain/agent-org-run-event.js";
+import { isTeamRunMessageEvent, isTeamRunViewEvent, teamRunMessageEvent } from "../../src/agent-team-execution/domain/team-run-event.js";
 import { isStandaloneRootMessageEvent, standaloneRootMessageEvent } from "../../src/standalone-agent-run-root/domain/standalone-root-event.js";
 
 /** A tree with no delegations: each run is its own chain (its messages reach only its own view). */
 const NO_DELEGATIONS: Pick<DelegationIndex, "chainOf" | "collaborationTreeOf"> = { chainOf: (run) => [run], collaborationTreeOf: () => ({ rows: () => [] }) as never };
 
 /**
- * Each run's view stream, with each root kind's message rule and message event, as the composition root creates them
- * (SR-062), and the node's message feed over them (SR-072), over `tree` (none by default).
+ * Each run's view stream, with each root kind's message rule, view rule (autobyteus-688 C-6) and message event, as the
+ * composition root creates them (SR-062), and the node's message feed over them (SR-072), over `tree` (none by default).
  */
 export const testViewStreams = (tree: Pick<DelegationIndex, "chainOf" | "collaborationTreeOf"> = NO_DELEGATIONS): RunViewStreams =>
   new RunViewStreams({ agent: isStandaloneRootMessageEvent, agent_team: isTeamRunMessageEvent, agent_org: isAgentOrgMessageEvent },
-    { tree, scope: new MessageViewScope({ tree }), events: { agent: standaloneRootMessageEvent, agent_team: teamRunMessageEvent, agent_org: agentOrgMessageEvent } });
+    { tree, scope: new MessageViewScope({ tree }), events: { agent: standaloneRootMessageEvent, agent_team: teamRunMessageEvent, agent_org: agentOrgMessageEvent } },
+    { agent_team: isTeamRunViewEvent, agent_org: isAgentOrgViewEvent });
 
 /** A message feed for a port or root built alone in a test, publishing into `streams` (its own view, none by default). */
 export const testMessageFeed = (streams: RunViewStreams = testViewStreams()) => streams.messages;

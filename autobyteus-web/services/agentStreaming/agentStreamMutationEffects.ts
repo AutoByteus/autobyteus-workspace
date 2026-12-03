@@ -1,9 +1,10 @@
 export type RecentEventMonitorEffect = 'NONE' | 'PRESENTATION' | 'STRUCTURAL';
 
-export type RunNavigationEffect =
-  | { kind: 'NONE' }
-  | { kind: 'ACTIVITY'; occurredAt: string }
-  | { kind: 'PRESENTATION'; occurredAt?: string };
+/**
+ * A frame's effect on the run list's row: its status changed (`PRESENTATION`), or none. The row's time is the node's
+ * (`lastActivityAt` on `/ws/run-status`, autobyteus-688 C-8), never a frame's.
+ */
+export type RunNavigationEffect = { kind: 'NONE' } | { kind: 'PRESENTATION' };
 
 export interface AgentStreamMutationEffects {
   conversationChanged: boolean;
@@ -26,16 +27,7 @@ const eventMonitorSeverity: Record<RecentEventMonitorEffect, number> = {
 const mergeRunNavigationEffects = (
   left: RunNavigationEffect,
   right: RunNavigationEffect,
-): RunNavigationEffect => {
-  if (left.kind === 'NONE') return right;
-  if (right.kind === 'NONE') return left;
-  if (left.kind === 'ACTIVITY' && right.kind === 'ACTIVITY') return right;
-  const occurredAt = right.occurredAt ?? left.occurredAt;
-  return {
-    kind: 'PRESENTATION',
-    ...(occurredAt ? { occurredAt } : {}),
-  };
-};
+): RunNavigationEffect => left.kind === 'NONE' ? right : left;
 
 export const mergeAgentStreamMutationEffects = (
   left: AgentStreamMutationEffects,
@@ -48,18 +40,13 @@ export const mergeAgentStreamMutationEffects = (
   navigation: mergeRunNavigationEffects(left.navigation, right.navigation),
 });
 
-/**
- * A conversation change. `occurredAt` is the node's time of the frame that caused it (autobyteus-688 DEC-005): the run
- * list's activity time moves to it. A frame with no node time (it ends or restates a row whose start gave its time)
- * passes null and leaves the run list's time as it is; the viewer's clock is never used.
- */
+/** A conversation change: the run's view only (the run list's time is the node's, C-8). */
 export const conversationMutationEffects = (
   eventMonitor: Exclude<RecentEventMonitorEffect, 'NONE'>,
-  occurredAt: string | null,
 ): AgentStreamMutationEffects => ({
   conversationChanged: true,
   eventMonitor,
-  navigation: occurredAt ? { kind: 'ACTIVITY', occurredAt } : { kind: 'NONE' },
+  navigation: { kind: 'NONE' },
 });
 
 export const presentationMutationEffects = (
