@@ -1,6 +1,6 @@
 # Code Review Report
 
-Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-catalog`, worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, base `5dd41fbd33`. Round 2 reviewed code `6114ffe9ae` + spec-only `94ca435779` (handoff/evidence `463c0c9a22`). Round 1 reviewed `d475aff472`; its full report is this file at commit `d69d64b549`. The sections below that round 2 did not reach keep round 1's evidence.
+Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-catalog`, worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, base `5dd41fbd33`. Round 3 reviewed the OA-001 delta: code `1c296cbb7b`, `0d5a69ced4`, ticket-folder script `3b6e586f66`, at head `2dc8260453`. Round 2 reviewed code `6114ffe9ae` + spec-only `94ca435779`. Round 1 reviewed `d475aff472`; its full report is this file at commit `d69d64b549`. The sections below that round 2 did not reach keep round 1's evidence.
 
 ## Review Round Meta
 
@@ -16,15 +16,15 @@ Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-ca
 - Relevant Architecture Review Revision IDs: ARCH-REV-001…ARCH-REV-004
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: `2`
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: `3`
 - Review Scope: `Targeted Delta Review`
-- Review Scope Evidence (round >1): `git diff d475aff472..94ca435779` outside `tickets/` touches 10 files, all inside CR-001 (web file client, `ownerRefusal.ts`, `applicationPackagesStore.ts`, their specs, one `ApplicationsManager` spec case) and CR-002 (`application-packages-composition.ts`, one name in `build-studio-server.ts`, the composition test); no spine, shared interface or data shape changed. CR-003 was decided by SR-006 (`f13ce93855`, requirements wording only).
-- Trigger: IR-003 handoff from `/implementation_engineer` (CRR-001 Local Fixes)
-- Prior Review Round Reviewed: round 1 (CRR-001, `d69d64b549`)
-- Latest Authoritative Round: 2
+- Review Scope Evidence (round >1): round 3: `git diff d55e159137..2dc8260453` outside the ticket folder touches `application-listing-source.ts` (the key constant and its comment), one new case in `application-listing-entry.test.ts`, and `.gitleaks.toml` (two allowlists). The ticket folder adds the founder setup script and its stub probe (not shipped). Round 2: `git diff d475aff472..94ca435779` outside `tickets/` touches 10 files, all inside CR-001 (web file client, `ownerRefusal.ts`, `applicationPackagesStore.ts`, their specs, one `ApplicationsManager` spec case) and CR-002 (`application-packages-composition.ts`, one name in `build-studio-server.ts`, the composition test); no spine, shared interface or data shape changed. CR-003 was decided by SR-006 (`f13ce93855`, requirements wording only).
+- Trigger: IR-004 handoff from `/implementation_engineer` (OA-001 closed)
+- Prior Review Round Reviewed: round 2 (CRR-002, `d55e159137`)
+- Latest Authoritative Round: 3
 - Failure-origin fields: N/A
 
 ## Routing Classification Review
@@ -120,7 +120,7 @@ Round 1's candidates; round 2 added none. C-01, C-02 and C-03 are resolved (see 
 | Test scenarios and assertions requirement-aligned | Pass | the store spec now feeds the four gate codes with their real statuses and checks that package, busy and unreachable answers are not owner refusals; client spec checks `{ error, code, message }` keeps `status`; `ownerRefusal.spec.ts` new; MUT-10…13 caught (IMP-26) | — |
 | Test fixtures/helpers reusable, structure coherent | Pass | `application-listing-publisher.ts`, `application-package-archive.ts` shared by unit, composition and e2e tests | — |
 | No stale / compatibility-only tests | Pass | the GitHub-row store test is the design's "not read" rule, not a compatibility test; GitHub cases removed elsewhere | — |
-| API/E2E readiness | Fail | built-in key still empty (OA-001): the design's gate; the code is otherwise ready | OA-001 |
+| API/E2E readiness | Pass | round 3: the built-in key is the published one (OA-001 closed); the first real-listing check waits for the `listing` release (OA-002, delivery) and is handed to API/E2E as a residual | — |
 
 ## Source File Size And Structure Audit
 
@@ -167,8 +167,8 @@ None new or reclassified. Architecture premises (interrupted swap not recovered;
 
 ## Review Scorecard (Mandatory)
 
-- Overall score: 9.6
-- Score calculation note: simple average; the decision follows the findings, the design's OA-001 gate and the team's per-category bar (9.4). Round 2 rescored categories 7, 8 and 10 (reached by CR-001/CR-002); the others carry round 1's evidence.
+- Overall score: 9.6 (9.55)
+- Score calculation note: simple average; the decision follows the findings, the design's OA-001 gate and the team's per-category bar (9.4). Round 2 rescored categories 7, 8 and 10 (reached by CR-001/CR-002); round 3 rescored category 7 (OA-001); the others carry round 1's evidence.
 
 | Priority | Category | Score | Why This Score | What Is Weak | What Should Improve |
 | --- | --- | --- | --- | --- | --- |
@@ -178,7 +178,7 @@ None new or reclassified. Architecture premises (interrupted swap not recovered;
 | 4 | Separation of Concerns and File Placement | 9.5 | one concern per file; sizes fine | command service is the largest new owner (assessed) | — |
 | 5 | Shared-Structure / Data-Model Tightness | 9.5 | `SignedListSource` base, per-kind record union | — | — |
 | 6 | Naming Quality and Local Readability | 9.5 | listing/catalog kept apart everywhere | — | — |
-| 7 | API/E2E Readiness | 9.0 | unit, e2e, probe and mutation evidence all current (IMP-19…30) | built-in listing key empty (OA-001), so the published listing cannot be exercised | the key with its valid-Ed25519 test |
+| 7 | API/E2E Readiness | 9.5 | evidence current (IMP-19…39); the key is built in, tested (Ed25519, fingerprint, not the Extensions key) and byte-identical to the published pem | no node has verified a real signed listing yet (no release until OA-002) | API/E2E runs the first real-listing check after OA-002 |
 | 8 | Runtime Correctness And Behavioral Fidelity | 9.6 | install, update, rollback, remove, file replace correct and mutation-proven; a gate refusal of the upload now shows the owner note | — | — |
 | 9 | No Backward-Compatibility / No Legacy Retention | 9.7 | clean GitHub removal, no mapping | — | — |
 | 10 | Cleanup Completeness | 9.6 | no dead branch or test-only parameter left in the change | FU-006 (pre-existing, follow-up) | — |
@@ -199,9 +199,11 @@ Round 1's findings in full: this file at commit `d69d64b549`.
 
 - Requirements now list name, kind, path or file name, Reload/Remove and no version (`f13ce93855`); the code already matches.
 
-### OA-001 — Built-in listing public key still empty (blocker by design S6 / ARCH-REV-004) — Open
+### OA-001 — Built-in listing public key (blocker by design S6 / ARCH-REV-004) — Closed (round 3)
 
-- `APPLICATIONS_LISTING_PUBLIC_KEY_PEM = ""` (`application-listing-source.ts` l.21). Pass needs the key from Ryan's founder setup and the test that it is a valid Ed25519 key verifying a published fixture. Nothing else is open.
+- `APPLICATIONS_LISTING_PUBLIC_KEY_PEM` now holds the key of `AutoByteus/autobyteus-applications`. I checked it myself: Node `createPublicKey` gives `ed25519` and SPKI SHA-256 `691c15d1…6d30bd36`, and `raw.githubusercontent.com/AutoByteus/autobyteus-applications/main/listing-public-key.pem` (HTTP 200) is byte-identical to the constant. The new test pins type and fingerprint, and checks that the key differs from the Extensions key. The repository's "Check the signing key" run passed on GitHub (IMP-37), so the secret signs what this key verifies. A published signed fixture cannot exist before the first `listing` release (OA-002); the fingerprint test plus the GitHub signing check stand in for it, and the first real-listing verification is a residual for API/E2E after OA-002.
+- `.gitleaks.toml`: the two allowlists are narrow. The first allows only `password-in-url`, with `condition = "AND"` on two commits and two paths (the made-up `s3cretTOKEN` probe value, now built at run time, and its redacted quote in IMP-31). The second allows only `generic-api-key`, on `regexTarget = "secret"` and exactly the public key's fingerprint (with an optional trailing period). Both follow the file's existing allowlist shape. IMP-38's negative check shows another value in the same places is still found. No private key appears in the branch history (`git log -p` has no `BEGIN … PRIVATE KEY`).
+- Ticket-folder setup script (not shipped; already run): the push address is accepted only for `AutoByteus/autobyteus-applications`, a token is stripped from what is printed, and the key folder must be outside every repository. An existing local folder is used only if it is empty or is a git repository with no origin or this origin; the no-origin case lets an interrupted run resume. Probe: 93 PASS (IMP-31). No finding.
 
 ## Follow-ups
 
@@ -209,25 +211,26 @@ Round 1's findings in full: this file at commit `d69d64b549`.
 
 ## Classification
 
-- No code finding open. OA-001: owner action outstanding; the review is `Blocked` on it, not failed on the code.
+- None: the review passes. CR-001, CR-002 and CR-003 are resolved, and OA-001 is closed.
 
 ## Recommended Recipient
 
-- `/implementation_engineer`: puts the key in with its test when the Solution Designer sends it, then returns for a targeted check of that change. `/solution_designer` informed (it owns obtaining the key).
+- `/api_e2e_engineer` (primary pass rule); then an informational note to `/implementation_engineer`.
 
 ## Residual Risks
 
-- The real listing, real key and a published package are unexercised until OA-001 (API/E2E after Ryan's setup).
+- No node has verified a real signed listing: the first `listing` release is OA-002 (delivery). After it, a built node with no override must show the listing as verified (empty). Until then it shows unreachable (HTTP 404, IMP-39).
+- origin/personal is 173 commits ahead of the base, and six files changed on both sides (handoff); this is for delivery's merge.
 - Electron's file dialog and a Docker node window for the upload are not rendered (handoff "Not run").
 - An interrupted swap is not recovered (accepted in design).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Blocked` (OA-001 only)
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.6 overall; only API/E2E Readiness (9.0) is below the bar, solely because of OA-001
+- Score Summary: 9.6 overall; every category ≥ 9.5 (lowest: categories 3–7 at 9.5)
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer` (key and its test when it arrives); `/solution_designer` informed
-- Notes: CR-001, CR-002 resolved; CR-003 resolved by SR-006. The next round checks only the key change: the constant, its valid-Ed25519 test, and that nothing else moved.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: Large / High unchanged. The first real-listing verification after OA-002 and the base merge are the residuals for the next stages.

@@ -8,6 +8,7 @@ The latest `code-review-report.md` is authoritative for its current result.
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-002 handoff, code `d475aff472`) | N/A | Fail | CR-001, CR-002 (Local Fix); CR-003 (Requirement Gap); OA-001 (blocker) |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2, Targeted Delta (IR-003, code `6114ffe9ae` + spec `94ca435779`; SR-006) | Fail | Blocked (OA-001 only) | CR-001, CR-002, CR-003 resolved; OA-001 open |
+| CRR-003 | `code-review-report.md` | Implementation Review, round 3, Targeted Delta (IR-004, code `1c296cbb7b`, `0d5a69ced4`; head `2dc8260453`) | Blocked | Pass | OA-001 closed |
 
 ## Revision Entries
 
@@ -65,3 +66,30 @@ None.
 - Material score or classification changes: 9.6 overall; Runtime Correctness 9.3 → 9.6, Cleanup 9.2 → 9.6; API/E2E Readiness 9.0 (OA-001)
 - Recommended recipient: `/implementation_engineer` (key and test when it arrives); `/solution_designer` informed
 - Remaining risks or uncertainty: real listing and key unexercised until OA-001.
+
+### CRR-003 — The listing key is built in; Pass
+
+- Canonical review report updated: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/code-review-report.md`
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review` (key constant and comment, one test case, `.gitleaks.toml`, the ticket-folder setup script and probe)
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` (IR-004); OA-001
+- Relevant solution revision IDs: SR-005, SR-006 (and the OA-001/OA-002 delegation in `solution-revision-record.md`)
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Blocked` (CRR-002)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: I verified the key myself: Ed25519, fingerprint `691c15d1…6d30bd36`, byte-identical to the published `listing-public-key.pem`. The GitHub signing-key check passed (IMP-37). The new test pins type and fingerprint and rules out the Extensions key. The gitleaks allowlists are limited to one rule each, with exact commits and paths or the exact value. No private key is in the history. Nothing else in the product changed, so the round-2 suites stand.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| OA-001 | Open (blocker) | Closed | IR-004, `1c296cbb7b`, `0d5a69ced4` | constant = published pem (HTTP 200, byte-identical); `ed25519`; fingerprint test; GitHub run "Check the signing key" success (IMP-37); gate PASS (IMP-38) |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: API/E2E Readiness 9.0 → 9.5; decision Blocked → Pass
+- Recommended recipient: `/api_e2e_engineer`; informational to `/implementation_engineer`
+- Remaining risks or uncertainty: first real-listing verification after OA-002; the base merge (six files changed on both sides) at delivery.
