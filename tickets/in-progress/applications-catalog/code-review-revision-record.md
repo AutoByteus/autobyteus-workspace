@@ -12,6 +12,7 @@ The latest `code-review-report.md` is authoritative for its current result.
 | CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review, round 4 (API-REV-001, F-1 BRW-01a, `e00f3e9d9e`) | Pass | Fail | CR-004 (Local Fix, implementation) |
 | CRR-005 | `code-review-report.md` | Implementation Review, round 5, Targeted Delta (IR-005, code `3cd635773a`) | Fail | Fail | CR-004 resolved; CR-005 (Low, Local Fix) |
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6, Targeted Delta (IR-006, code `3c29decadd`) | Fail | Pass | CR-005 resolved |
+| CRR-007 | `api-e2e-test-review-report.md` | API/E2E test-code review, round 1 (API-REV-002 Pass, `e389447f84`) | N/A | Pass | None |
 
 ## Revision Entries
 
@@ -177,3 +178,28 @@ None.
 - Material score or classification changes: 9.6 overall; Runtime Correctness 9.5, API/E2E Readiness 9.5; decision Fail → Pass
 - Recommended recipient: `/api_e2e_engineer`; informational to `/implementation_engineer`
 - Remaining risks or uncertainty: DSK-02 and the first real-listing check after OA-002; the TESTING.md `codegen:check` line for API/E2E to add.
+
+### CRR-007 — Proportional review of the API/E2E test code: Pass
+
+- Canonical review report updated: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E test-code review, round 1
+- Review scope: the six durable paths API/E2E added or changed (the lifecycle E2E, the listing harness, the journey E2E, the Extensions signed-catalog E2E, the browser probe, TESTING.md)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-002 Pass)
+- Relevant solution revision IDs: SR-004, SR-005, SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: N/A (first test-code review)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: the cases assert contract-level outcomes on built nodes and enter through real triggers. Each case has its own node; the busy case uses no sleeps. The harness extraction removes duplication instead of copying it. API-46-19's registry rows match the base version's record shape. The TESTING.md additions are accurate.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None (no test-review findings before).
+
+- New or remaining finding IDs: None
+- Material score or classification changes: none (test review has no scorecard)
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: as the API/E2E report lists: post-OA-002 real listing, origin/personal merge, gitleaks on a machine that has it, DOC-01 wording; not tested on macOS, Windows, x64 or Docker.
