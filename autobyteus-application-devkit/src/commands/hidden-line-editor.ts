@@ -4,7 +4,10 @@
  * - Enter (CR or LF) ends the line; Ctrl-C cancels; Ctrl-D cancels on an empty line and is ignored otherwise.
  * - Backspace (DEL or BS) removes the last character; Ctrl-U clears the line.
  * - An escape sequence (arrow keys, Delete, Home, function keys, bracketed-paste markers: CSI `ESC [ … final`, SS3
- *   `ESC O x`, or `ESC x`) is ignored as a whole, also when it arrives split across chunks.
+ *   `ESC O x`, or `ESC x`) is ignored as a whole; a CSI or SS3 sequence is ignored whole also when it arrives split
+ *   across writes.
+ * - A bare Escape key (an ESC that ends its write) has no effect: it is dropped at the end of the write, so the text
+ *   and the Enter after it are read as typed (CR-007). A terminal sends a key's whole sequence in one write.
  * - Every other control character (C0, DEL, C1) is ignored. Printable text, pasted text included, is kept as it is.
  */
 export type HiddenLineState = 'editing' | 'done' | 'cancelled';
@@ -29,12 +32,13 @@ export class HiddenLineEditor {
     return this.characters.join('');
   }
 
-  /** Feeds typed text; returns the state after it. Text after Enter or a cancel is not read. */
+  /** Feeds one write of typed text; returns the state after it. Text after Enter or a cancel is not read. */
   feed(text: string): HiddenLineState {
     for (const character of text) {
       if (this.current !== 'editing') break;
       this.take(character);
     }
+    if (this.escape === 'escape') this.escape = 'none';
     return this.current;
   }
 
