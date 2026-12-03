@@ -1,0 +1,17 @@
+# DEL-C-14 web guards on 8cf669241c (TESTING.md: once per ticket; the base changed localization files the phone bundle includes)
+# date: 2026-12-03T18:26:13Z  load: 59.34 54.71 46.27
+## pnpm -C autobyteus-web guard:web-boundary
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+## exit: 0
+## pnpm -C autobyteus-web guard:localization-boundary
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+## exit: 0
+## pnpm -C autobyteus-web audit:localization-literals
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-delivery/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+## exit: 0

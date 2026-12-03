@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | API/E2E engineer: ready for delivery after API-REV-001 Pass (94%) on the direct route, Part A (2026-12-01) | N/A | Part A verified from evidence and finalized on `personal`, no release; the folder, worktree and branch stay for Part B | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `release-notes.md`, `delivery-revision-record.md` |
 | DR-002 | Code reviewer: validated and ready for delivery after the post-API/E2E test review, Part B (CRR-009, 2026-12-02), re-sent after each of delivery's refreshes and its evidence request (last: CRR-019, `e8e815dce2`, 2026-12-03) | DR-001 (Part A) | Part B verified from the evidence on a reviewed tree merged with `origin/personal` `8b912c1ee4`; **merge into `personal` held by DEC-019**; no release | all five delivery documents, `evidence/DEL-post-integration-partb/` |
+| DR-003 | Solution Designer: GO for Part B (DEC-022, the founder lifted the hold; the PM's details 2026-12-04), then the code reviewer's handoffs after each of refreshes 4 to 7 (last: CRR-025, `989b2a3eee`) | DR-002 (verified, held) | Part B verified on the final tree, finalized on `personal`, no release; ticket folder archived to `tickets/done/conversation-order-688/` | all five delivery documents, `evidence/DEL-post-integration-partc/` |
 
 ## Revision Entries
 
@@ -42,3 +43,21 @@
 - Why this baseline was recorded: it fixes what Part B's verified state was while the PM's hold lasts, so the hold's end starts from a known tree.
 - Next recipient/action: the Solution Designer tells the PM; at the PM's word, delivery does the fourth refresh and finalizes (the handoff summary lists the steps).
 - Remaining blockers, rollback concerns, or untested scope: the hold; the untested scope in the handoff summary (`native-video-node` under DEC-021, DEC-017's other families, DEC-020, runner-only release steps). Rollback: revert the merge; the desktop app and the node together (rule 9).
+
+### DR-003 — Part B, finalized without a release
+
+- Delivery round and trigger: the Solution Designer's GO (DEC-022) and the PM's details; then, four times, the code reviewer's "validated and ready" after implementation's merges of refreshes 4, 6 and 7 (Local Fixes) and my own clean refresh 5.
+- Triggering upstream report, verification, or evidence: `api-e2e-execution-coverage-report.md` (API-REV-011, 012, 013 and rounds 10–12), `code-review-report.md` (rounds 15–17: CRR-020, 022, 024), `api-e2e-test-review-report.md` (CRR-021, 023, 025), `implementation-handoff.md` (IR-014, 015, 016; IMP-29, 30, 31).
+- Prior authoritative result: DR-002 (Part B verified, merge held by DEC-019).
+- Current authoritative result: Part B verified on the final tree (the code is implementation's merge `b730f7fbdf` of `origin/personal` `464bda0e9b`), docs synced, ticket folder moved to `tickets/done/conversation-order-688/`, finalized on `personal` by a `--no-ff` merge from `finalize/conversation-order-688-part-b` (hashes in the Finalization Record of the release/deployment report), no release.
+- Docs sync report: `docs-sync-report.md` (DR-003 section: three more "replay bundle" lines fixed)
+- Handoff summary: `handoff-summary.md`
+- Release/publication/deployment report: `release-deployment-report.md` (refreshes 4 to 7, final-tree verification, Finalization Record)
+- Integration and post-integration verification: seven refreshes in all. Delivery's own: the fifth (clean, `8cf669241c`: the full plan including the iOS demo build) and the final-tree checks (both typechecks at baseline 925 in 291 and 85 in 35, `codegen:check`, `check:contract-dist`, the harness 52/52, `message-sender-built-server` 5/5, `runtime-switch-native-built-server` RS-01…10, SDV-01…08, RSM-01…07, SIR-001/002, LRL-001/002). Implementation's: IMP-29, 30, 31 with a fresh-start build each.
+- Verification and finalization state: AC-B1…B3 and the design's use cases proven; accepted risks DEC-017 (partly), DEC-020, DEC-021; no user check; no release asked for.
+- Decisions that came with the refreshes: 695's turn origin is carried into Part B's row step (a turn the runtime starts on its own gets no input row), decided in refresh 4 and reviewed; the base's rule that a delegated work packet counts as saved conversation carries through Part B's recorder (refresh 7), proven by RS-10 and by the code review. Neither needed a design change.
+- Terminal return to the Solution Designer: `Delivery Completed` after the push, with the Solution Designer's eight items.
+- Why this baseline was recorded: the finalization of the ticket's last part.
+- Next recipient/action: the Solution Designer verifies the package, makes the record copy with checksums, and asks API/E2E to remove its worktree and branch.
+- Remaining blockers, rollback concerns, or untested scope: none blocking. Untested scope: `native-video-node` (DEC-021), the live suites of DeepSeek, LM Studio and Grok live (DEC-017), DEC-009's browser focus (DEC-020), the runner-only release steps. FU-005 and FU-007 are open outside the ticket. Rollback: revert the merge; the desktop app and the node together (rule 9).
+

@@ -1,0 +1,9 @@
+# DEL-C-08 server integration: the file both sides changed (run-file-changes-api) and the two incoming GraphQL integration tests that import a ticket-changed file; run without the prerequisite builds to see which need them
+# date: 2026-12-03T18:21:17Z  load: 59.77 46.69 41.23
+ ✓ tests/integration/api/run-file-changes-api.integration.test.ts (6 tests) 269ms
+ ✓ tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts (4 tests) 433ms
+Error updating agent team definition: Error: The Team definition changed after this draft was loaded. Refresh and apply the draft again.
+ ✓ tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts (1 test) 75ms
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+## exit: 0

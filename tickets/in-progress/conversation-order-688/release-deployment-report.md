@@ -163,40 +163,48 @@ Written after the push, on 2026-12-01.
 
 ---
 
-# Part B (DR-002)
+# Part B (DR-002 and DR-003)
 
 ## Release / Publication / Deployment Scope (Part B)
 
 - Ticket `conversation-order-688` (Project Task `autobyteus-688`), Part B, the last part. `task_size: Large`, `architectural_risk: High`, the reviewed route (architecture review, source review, API/E2E, test-code review).
-- Scope of this round: three base refreshes (two by implementation as delivery's Local Fixes, one by delivery), docs sync, delivery's own evidence request to API/E2E, verification from the evidence, and the preparation of finalization. **Not in scope now: the merge into `personal`, which DEC-019 holds** until the PM says the stable v1.5.15 is released. No release.
+- DR-002 (2026-12-03): three base refreshes, docs sync, delivery's evidence request to API/E2E, verification from the evidence. The merge was held by DEC-019 (the PM, until the stable v1.5.15).
+- DR-003 (2026-12-04): the founder lifted the hold (DEC-022). Four more base refreshes (three of them Local Fixes by implementation), the final verification, the move of the ticket folder to `tickets/done/`, finalization onto `personal`, the founder's checkout and the cleanup. The PM froze merges into `origin/personal` from implementation's last merge until the push. No release.
 
 ## Project Release Guide (Part B)
 
-- Release guide path and revision: `RELEASE.md` at `origin/personal` @ `8b912c1ee4` (it gained the Application SDK packages section; Finalization Target, Secret Gate and Release Decision are as in Part A).
+- Release guide path and revision: `RELEASE.md` at `origin/personal` @ `464bda0e9b` (it gained the Application SDK packages section; Finalization Target, Secret Gate and Release Decision are as in Part A).
 - Deviations from the guide and why:
-  - The ticket folder stays in `tickets/in-progress/` until the finalization commit. The guide archives before the final commit; the merge is held, so the archive happens with it.
-  - The hold itself (DEC-019) is a decision of the PM, with the founder's delegated yes/no, not a guide rule.
-  - "Delivery audits; it does not redo" held, with the three exceptions the guide names: new base commits (the third refresh's plan ran), an evidence gap (sent to API/E2E, closed by its round 9), and nothing the guide asked by name.
+  - During DR-002 the ticket folder stayed in `tickets/in-progress/` while the merge was held; the guide archives before the final commit, and DR-003 did that in the finalization commit.
+  - The hold itself (DEC-019) was a decision of the PM, with the founder's delegated yes/no, and its lifting (DEC-022) was the founder's own, not guide rules.
+  - "Delivery audits; it does not redo" held, with the exceptions the guide names: new base commits (each refresh's plan ran: three by delivery, four by implementation as Local Fixes), an evidence gap (sent to API/E2E, closed by its round 9), and nothing the guide asked by name. Delivery's runs on the finished tree are the status checks the Solution Designer asked for (SDV, RSM, SIR), the cheap gates and the built-server suites the last base change reaches.
 - Proposed guide fixes: `None`.
 
 ## Handoff Summary (Part B)
 
-- Handoff summary artifact: `tickets/in-progress/conversation-order-688/handoff-summary.md` (ticket-level summary, Part A, Part B)
+- Handoff summary artifact: `tickets/done/conversation-order-688/handoff-summary.md` (ticket-level summary, Part A, Part B)
 - Handoff summary status: `Updated`
-- Delivery revision record: `tickets/in-progress/conversation-order-688/delivery-revision-record.md`
-- Current delivery revision ID: `DR-002`
+- Delivery revision record: `tickets/done/conversation-order-688/delivery-revision-record.md`
+- Current delivery revision ID: `DR-003`
+- Notes: the ticket documents are archived under `tickets/done/conversation-order-688/`; paths in earlier documents that say `tickets/in-progress/conversation-order-688/` mean this folder.
 
 ## Integration Refreshes (Part B)
 
-Base refreshed three times. The first two found conflicts in reviewed code and tests; delivery routed each to implementation as a `Local Fix` with the plan's groups, and implementation merged on the ticket branch (delivery does not edit reviewed code).
+Base refreshed seven times. Five of them found conflicts in reviewed code and tests; delivery routed each to implementation as a `Local Fix` with the plan's groups, and implementation merged on the ticket branch (delivery does not edit reviewed code). The clean ones delivery ran itself.
 
 | Refresh | Base | Result | Plan run by | Plan record |
 | --- | --- | --- | --- | --- |
 | 1 | `9a77fba5bc` (218 commits; 80 non-ticket files changed on both sides) | 15 conflicts, among them 7 modify/delete of files Part B deletes (autobyteus-685 D1's notices on earlier pages, D2's peer-run authorship) | implementation, IR-010, merge `f0011483bd` | IMP-25; reviewed CRR-011 (a complete review) |
 | 2 | `f50a80e57e` (46 commits: autobyteus-701, -45, -697) | 3 conflicts, all test code (701's gate, `builtFileSetting`, LRL-001's `ownTeam`) | implementation, IR-013, merge `649ed9c482` | IMP-28; reviewed CRR-017 |
 | 3 | `8b912c1ee4` (23 commits: autobyteus-705, -707) | clean; 12 files changed on both sides, all tests, merged as unions | delivery | below |
+| 4 | `c91d5ce471` (autobyteus-695, 718, 706, 696, 704, 705, 703, 721 round 1, the Linux node's 19) | 3 conflicts; one in production code (`agent-run-input-admission-state.ts`): 695's `observeTurnStarted(turnId, origin)` against Part B's `inputStartingTurn`. Decided: the row step asks only for an `"input"` start, so a turn the runtime starts on its own gets no input row | implementation, IR-014, merge `2ee980e082` (+ `93c0f97868`, the contract dist) | IMP-29; reviewed CRR-020 (round 15) |
+| 5 | `cea3d26c5b` (autobyteus-46 the applications catalog, 710) | clean; five files both sides changed (GraphQL schema, generated client, demo operation list, a composition file, one integration test) | delivery, on `8cf669241c` | `DEL-C-*` |
+| 6 | `bade199959` (autobyteus-725 Round A) | 5 conflicts, all test code: four fixtures (kept Part B's input-row events, added 725's `origin: "input"`) and `runtime-switch-members-probe.mjs` (725's version kept) | implementation, IR-015, merge `41dc2ade92` | IMP-30; reviewed CRR-022 |
+| 7 | `464bda0e9b` (autobyteus-725 Round B, runtime-switch-delegated-restore) | 3 conflicts; one in production source (`non-tool-record-lines.ts`: Part B's moved envelope reader and the base's "New task:" journal line). The base's rule that a delegated work packet counts as saved conversation carries through Part B's recorder: RS-10 | implementation, IR-016, merge `b730f7fbdf` | IMP-31; reviewed CRR-024 |
 
-Between refreshes 2 and 3, **delivery found a gap in the plan**: the import-based computation of group 4 cannot see browser probes. Delivery listed the base's probes that reach rewritten surfaces and asked API/E2E to run them on the merged tree (API-REV-010, `evidence/API-B9/`); all passed (below).
+Between refreshes 2 and 3, **delivery found a gap in the plan**: the import-based computation of group 4 cannot see browser probes. Delivery listed the base's probes that reach rewritten surfaces and asked API/E2E to run them on the merged tree (API-REV-010, `evidence/API-B9/`); all passed (below). From refresh 4 on, the plan names the probes explicitly, as the merged TESTING.md's "Rerun by impact" asks.
+
+The fifth refresh's plan (`evidence/DEL-post-integration-partc/DEL-C-*`, tree `8cf669241c`) and the final-tree runs (`DEL-D-*`, below) are delivery's; the plans of refreshes 4, 6 and 7 are implementation's (IMP-29, IMP-30, IMP-31), each with a fresh-start build. The merged TESTING.md's three sets for the fifth refresh: own = the ticket's files since the merge base; incoming = the base's 496 files; both = five files (the GraphQL schema, the generated client, the demo operation list, `build-studio-server.ts`, `run-file-changes-api.integration.test.ts`). What ran: the cheap gates (both typechecks 925 in 291 and 85 in 35, `codegen:check`, `check:contract-dist`, the three web guards, the iOS demo build "answers all 271 compiled operations"); the tests of both (the integration test, the 37 GraphQL unit files, the demo spec); the ticket's own 149 server unit files and 152 web specs (137 ran; the other 15 are Electron specs under their own config, and the ticket changes no Electron file); the 15 incoming tests that import a ticket-changed file; step 5 judged not triggered (the helper `studio-application-api-services` gained an `applicationListing` service key that tests not using it never touch, and the other `tests/helpers` changes are new files); step 6: no migration-order change and no new phone case ID.
 
 ### Third refresh (delivery): the rerun plan, once
 
@@ -220,7 +228,7 @@ Between refreshes 2 and 3, **delivery found a gap in the plan**: the import-base
 ## Verification (Part B)
 
 - Evidence judged: `Sufficient`.
-- Evidence relied on: `api-e2e-execution-coverage-report.md` (rounds 1–9, the Cases tables, the Product Findings tables and the files they name under `evidence/API-B`, `API-B2`…`API-B9`), `code-review-report.md` (round 9 traces the design to the code; round 14 the union check), `api-e2e-test-review-report.md`, `implementation-handoff.md` (IMP-25…28), and the third refresh above. Mocked or emulated: the agent runtimes are scripted (the AGY CLI, an LM Studio stand-in) except the DEC-017 live suites; the harness has no socket (by design). The Part B API/E2E rounds carry no numeric confidence score; the review says "high for the server, the web and the phone".
+- Evidence relied on: `api-e2e-execution-coverage-report.md` (rounds 1–12, the Cases tables, the Product Findings tables and the files they name under `evidence/API-B`, `API-B2`…`API-B12`), `code-review-report.md` (round 9 traces the design to the code; rounds 14 to 17 the union checks of refreshes 4 to 7), `api-e2e-test-review-report.md` (rounds 1–8), `implementation-handoff.md` (IMP-25…31), and delivery's own runs (the fifth refresh `DEL-C-*` and the final tree `DEL-D-*`, under `evidence/DEL-post-integration-partc/`). Mocked or emulated: the agent runtimes are scripted (the AGY CLI, an LM Studio stand-in) except the DEC-017 live suites; the harness has no socket (by design). The Part B API/E2E rounds carry no numeric confidence score; the review says "high for the server, the web and the phone".
 - Accepted unverified risks (a `DEC-*` evidence decision): **DEC-017** (live proof is one suite per runtime family: Claude, Codex, AGY; the live suites of DeepSeek, LM Studio and Grok live are rewritten, typecheck, and are not run), **DEC-020** (DEC-009's browser focus is proven by its spec only) and **DEC-021** (`native-video-node`, below).
 - **DEC-021** (the Solution Designer's evidence decision, asked by delivery): `native-video-node` (the iOS app's native media UI tests against a real node, `docs/ios_mobile_access.md:67`) is not run for Part B; native iOS media playback and a Team's message references on a simulator or device are accepted untested scope. I checked the decision against the change: Part B's diff touches no file under `autobyteus-ios` or `autobyteus-android` and no node media route, and a Team's message references still come from the root-owned message lists (C-6). One thing the decision should know: the node harness the iOS tests run against, `autobyteus-web/tests/e2e/native-video-node.mjs`, changed by two lines in the DEC-014 rewrite (it reads the run's history through `agentRunHistoryPage` instead of `getRunProjection`), and it was not run; the phone-probe media case `mobile-file-viewer-media-cases.mjs` changed the same way and ran in the whole phone probe. It is listed in the accepted risks above as `Accepted Risk (DEC-021)`.
 - The Part B acceptance basis: `requirements-doc.md` lists AC-B1…B3 (the design); the built behavior is acceptance-tested by Part A's harness at full equality (the design: "Part A's invariant test is the acceptance test of every step") and the design's use cases UC-1…UC-5, contract rows C-1…C-8 and the preserved behaviors. I judge against those.
@@ -239,28 +247,31 @@ Between refreshes 2 and 3, **delivery found a gap in the plan**: the import-base
 | History read by real runtimes (DEC-017) | `API-B3` L01 (Claude), L02 (Codex), L04 (live AGY); `API-B8/APIB-R8-agy-delegated.log` | Claude 2/2, Codex 1/1, live AGY 3/3 each read the stored history on the branch; the AGY delegated background-task gate passes 1/1 in 701's version (268 s) | Proven for the three families; DeepSeek, LM Studio and Grok live: `Accepted Risk (DEC-017)` |
 | The server end to end (DEC-014: 94 suites rewritten to the one read) | `API-B2/APIB-R2-09`, `…09b`, `APIB-R2-11`, `API-B/APIB-06`; `API-B7/APIB-R7-server-membership.log`; `DEL-B-05`, `DEL-B-06` | Whole ungated server e2e on `dc76ec37c6`: 132 of 133 files, 597 tests; the one failure was the test's file walker racing an atomic write, rerun 5/5; the two-server suite 62/62 (peers read through `/ws/peer-run`); the later server change (IR-012) was rerun on the membership suites (22 pass); the third refresh's suites pass on the final tree | Proven |
 | The base's browser probes on the merged tree (delivery's evidence request) | `evidence/API-B9/`, `APIB-R9-run-summary.txt`, `evidence/DEL-post-integration-partb/delivery-evidence-request-probe-gap.md` | SGD-01…08, RSW-01/02, RSM-01/04/05/06, TS-001…009, BTR-01, T-API and B-001…007 (500 ms bound), SDV-01…07 (**SDV-06 included**) pass; RSM-02/03/07 fail on the base itself (FU-006, urgent, sent); RSM-01/05 needed a test fix that CRR-019 passed | Proven |
+| 695's turn origin in the row step (refresh 4): a turn the runtime starts on its own gets no input row; a message's own turn shows its row right after its start; a message joined to the runtime's open turn shows its row at its forward, in that turn | `evidence/IMP-29-*`; `code-review-report.md` round 15 (CRR-020); `api-e2e-execution-coverage-report.md` round 10 (API-REV-011) | the code reviewer traces the three cases to the row step; API/E2E ran `claude-self-turn-input` 9/9 with a real Claude on the test vault (Team cases read the member's own stream, C-6; the row placement asserted on live frames), `agy-background-task-live` 3/3 and `agy-native-image-app-chat` 1/1; the unit order gate covers the case of a joined message arriving after its turn's earlier output was not seen live (API/E2E's stated residual) | Proven |
+| The base's rule that a delegated work packet counts as saved conversation (refresh 7), against Part B's recorder | `evidence/IMP-31-*`; `DEL-D-06`; `code-review-report.md` round 17 (CRR-024) | implementation traced every writer: external runtimes record the notice row event as a `system_task_notification` with `sender_id` `TASK_DELEGATION_NOTICE_SENDER_ID` right after the turn start, native's `MemoryIngestInputProcessor` is unchanged; `runtime-switch-native-built-server` RS-01…10 pass on my final tree (RS-10 is the base's own case: a delegated copy whose first turn fails before any reply continues with its Task, on its own runtime and after a switch); the base's unit tests pass (202 server files in IMP-31) | Proven |
+| The status of the follow-ups' probes after the last refresh (the Solution Designer's request) | `DEL-D-07`, `DEL-D-08`, `DEL-D-09` on the final tree `66048fe83e` | SDV-01…08 Pass (SDV-06, FU-003's, and 704's SDV-08 included); RSM-01…07 Pass, the Org cases included, with 725's version of the probe (I did not touch autobyteus-711); SIR-001/002 Pass; LRL-001/002 Pass | Proven |
 | UC-6, SC-6: the run list's order by last activity | Part A's AC-A2 (on `personal`); `evidence/IMP-16-step3c-server.log` (C-8: `AgentRunActivity`, `RunStatusService`; the step's server unit run, 1727 tests) | The web's viewer-clock effect is gone (`RunNavigationEffect` is `NONE`/`PRESENTATION`); `last_activity_at` comes from the node on `/ws/run-status` (code review round 9 traces it). No dedicated browser case | Proven at unit and integration level |
 | DEC-009: an unfocused member's `open_tab` no longer moves the browser panel | `AgentStreamingService.spec` (both cases; the unseen case fails with the fix stashed, IMP-26, CRR-012) | The spec is the evidence by decision | `Accepted Risk (DEC-020)` |
 
 - More evidence requested (from whom, what, result): API/E2E, the base's six browser probes and SDV-06 on the merged tree (`/tmp/del688b/probe-gap.md`, kept as `evidence/DEL-post-integration-partb/delivery-evidence-request-probe-gap.md`). Result: all passed, round 9 / API-REV-010 / CRR-019.
 - User check needed: `No`.
-- Re-verification after later re-integration: a fourth refresh follows when the hold ends (the handoff summary lists its steps).
+- Re-verification after later re-integration: done (DR-003): refreshes 4 to 7, above.
 
 ## Release Decision (Part B)
 
 - Decision: `No release`
-- Decided by: no release was asked for and RELEASE.md's default is no release. DEC-019 holds the merge until the stable v1.5.15; the PM then wants Part B in its own beta.
+- Decided by: no release was asked for and RELEASE.md's default is no release. The founder lifted the merge hold (DEC-022); the PM cuts the next release from `personal` as it decides.
 
 ## Docs Sync Result (Part B)
 
-- Docs sync artifact: `tickets/in-progress/conversation-order-688/docs-sync-report.md` (Part B)
+- Docs sync artifact: `tickets/done/conversation-order-688/docs-sync-report.md` (Part B, DR-002 and DR-003)
 - Docs sync result: `Updated`
-- Docs updated: seven long-lived docs (web: `agent_execution_architecture.md`, `agent_teams.md`, `agent_orgs.md`, `agent_artifacts.md`; server: `run_history.md`, `agent_artifacts.md`, `codex_integration.md`) on top of the ticket's own 17.
+- Docs updated: eight long-lived docs: web `agent_execution_architecture.md`, `agent_teams.md`, `agent_orgs.md`, `agent_artifacts.md`; server `run_history.md` (DR-003: two more lines), `agent_artifacts.md`, `codex_integration.md`, and (DR-003) `agent_memory.md`, on top of the ticket's own 17.
 
 ## Ticket State Transition (Part B)
 
-- Ticket moved to `tickets/done/conversation-order-688`: `No`, deliberately: the merge is held. Part B is the last part, so the move is part of the finalization commit after the hold.
-- Archived ticket path: none yet.
+- Ticket moved to `tickets/done/conversation-order-688`: `Yes`, in the finalization commit (Part B was the last part).
+- Archived ticket path: `tickets/done/conversation-order-688/`
 
 ## Version / Tag / Release Commit (Part B)
 
@@ -269,17 +280,11 @@ None (no release).
 ## Repository Finalization (Part B)
 
 - Bootstrap context source: the Solution Designer's bootstrap (`handoff-part-b.md`); the worktrees are `conversation-order-688` (implementation's), `conversation-order-688-api-e2e` (API/E2E's) and `conversation-order-688-delivery` (mine).
-- Ticket branch: `codex/conversation-order-688` (implementation's, reviewed through `e8e815dce2`; its tip is `a99c95bdff`, which adds DEC-021); finalization is from `delivery/conversation-order-688-part-b`.
-- Ticket branch commit result: `Completed` for the delivery commits (docs sync, the base merge, the delivery documents); the commits that came from other roles are cherry-picks that I checked to be patch-identical (`git patch-id`): `b7119a0f35`, `47ea375c53`, `3bc865078f`, `abae7d4ffd`, `deeb8054b3`.
-- Ticket branch push result: `Not done`, held with the merge. The delivery branch is 87 commits ahead of `origin/personal` (Secret Gate over that range: pass, `scripts/check_secrets.sh origin/personal..HEAD`, 2026-12-03); nothing of Part B is on any remote.
-- Finalization target remote / branch: `origin` / `personal`.
-- Target advanced after verification / acceptance: not applicable yet (it moves while the hold lasts; the fourth refresh comes at its end).
-- Delivery-owned edits protected before re-integration: `Completed` (committed on the delivery branch).
-- Re-integration before the final merge: `Not needed` now, `required` at the hold's end.
-- Target branch update / merge into target / push target branch: `Not done`, held by DEC-019.
-- User's checkout of the target branch: `Not updated`: nothing was pushed to `personal`.
-- Repository finalization status: `Blocked by the PM's hold (DEC-019)`, not by a defect.
-- Blocker: the PM's word that the stable v1.5.15 is released.
+- Ticket branch: `codex/conversation-order-688` (implementation's, reviewed through `989b2a3eee`). Finalization is from `delivery/conversation-order-688-part-b` = that tip + API/E2E's eleven commits, cherry-picked in the order the code reviewer gave (`9700658e3e 24bccc7aa7 e37a887ea0 952859f9ef 8e89710af2 a1a9aa68db 3d40fe8a7a c4da00b61e 0b95f30d00 ec1dcb3aac a7ca6d8aa5`; each checked patch-identical to its original with `git patch-id`) + my docs syncs and delivery documents. API/E2E's older runtime-switch-members change was not taken: 725's version of that probe stands.
+- Base: `origin/personal` `464bda0e9b`, the same commit implementation merged in IR-016 (`b730f7fbdf`). It is an ancestor of the delivery branch, so no further merge is needed; the PM froze merges into `origin/personal` from that merge until the push.
+- Code identity: the delivery branch's non-ticket-folder files differ from implementation's merge `b730f7fbdf` in seven docs (mine), `claude-self-started-turn-lifecycle.e2e.test.ts` and `claude-self-turn-input.e2e.test.ts` (API/E2E's reviewed test commits) and `agent_memory.md` and `run_history.md` (DR-003 docs); no product source differs.
+- Rule files: the ticket changes none of `DESIGN.md`, `TESTING.md`, `RELEASE.md`, `AGENTS.md` (`git diff origin/personal HEAD -- <the four>` is empty).
+- The Secret Gate, the pushes, the merge into `personal`, the founder's checkout and the cleanup are in the Part B Finalization Record at the end of this report, written after the push.
 
 ## Release / Publication / Deployment (Part B)
 
@@ -289,12 +294,12 @@ None (no release).
 
 ## Post-Finalization Cleanup (Part B)
 
-- Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688` (implementation's); API/E2E's `conversation-order-688-api-e2e` and `base-688-sdv06-check`; my `conversation-order-688-delivery`.
-- Cleanup result: `Not required yet`. At the end: remove the ticket worktree and the local `codex/` branch after confirming nobody has uncommitted work there; my own worktree and delivery branch; the other two are API/E2E's, with its word.
+- Done by delivery, by exact name (the results are in the Finalization Record): the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/finalize-conversation-order-688-part-b` and the branch `finalize/conversation-order-688-part-b`; my worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-delivery` and the branches `delivery/conversation-order-688-part-b`, `backup/del688-fourth-2cb5778141`, `backup/del688-fourth-626696ec31`, `backup/del688-fifth-8cf669241c`, `backup/del688-sixth-d882148cf1`; the ticket worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688` and the local branch `codex/conversation-order-688`, after confirming nobody has uncommitted work there; my temporary folders `/tmp/del688b` (and the earlier `/tmp/del688*`). The remote ticket branch stays.
+- Not delivery's, to be removed with API/E2E's word (the Solution Designer asks it): the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e` and its branch `codex/conversation-order-688-api-e2e`, and the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/base-688-sdv06-check` (a detached checkout of `fd23fe4326`, kept for FU-003, which closed).
 
 ## Escalation / Reroute (Part B)
 
-- Reroutes made this round: refresh 1 and refresh 2 to `/implementation_engineer` (`Local Fix`, conflicts); delivery's evidence request to `/api_e2e_engineer`. No `Design Impact` or `Requirement Gap` was found. No further reroute is open.
+- Reroutes made: refreshes 1, 2, 4, 6 and 7 to `/implementation_engineer` (`Local Fix`, conflicts), each with a brief; delivery's evidence request to `/api_e2e_engineer`; a request to the Solution Designer for a freeze on merges into `origin/personal` (granted by the PM). No `Design Impact` or `Requirement Gap` was found: the two production-code collisions (695's turn origin; the delegated work packet as saved conversation) carried into Part B's design without a design change.
 
 ## Release Notes Summary (Part B)
 
@@ -311,12 +316,13 @@ None (no release).
 
 Revert the finalization merge. Part B migrates no data; a rolled-back node reads the same traces. The desktop app and the node must be rolled back together (rule 9).
 
-## Final Status (Part B, as of this report)
+## Final Status (Part B)
 
 - Verification complete (from the evidence): `Yes`
-- Repository finalization complete: `No`: held by DEC-019
+- Repository finalization complete: `Yes` once the Finalization Record below is written (it is, after the push)
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: `Yes` (nothing to clean yet)
-- Unresolved blocker: the PM's hold
-- Successful terminal package eligible for return: `No` (finalization is not done)
-- Terminal package sent to the Solution Designer: `No`. A `Blocked`-class report ("verified, ready, merge held") goes to the Solution Designer instead.
+- Applicable safe cleanup complete or not required: see the Finalization Record (API/E2E's worktree and branch are left to it)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`, after the push and the record
+- Terminal package sent to the Solution Designer: see the Finalization Record
+

@@ -145,3 +145,14 @@ Delivery edited no long-lived doc: the three above were checked against the code
 - Result: `Pass`
 - Next delivery action: verified from the evidence (`release-deployment-report.md` § Verification, Part B); the merge into `personal` is held by DEC-019.
 - Notes: no out-of-scope doc problem was found that is not already a follow-up; I added no row to `follow-ups.md` (it is the Solution Designer's). FU-006 and the follow-up statuses are in the handoff summary.
+
+## DR-003 (2026-12-04): after refreshes 4 to 7
+
+- Trigger: the founder lifted the hold (DEC-022); four more base refreshes (`c91d5ce471`, `bade199959`, `464bda0e9b` by implementation, `cea3d26c5b` by delivery), the last `origin/personal` `464bda0e9b`. Docs edits were made after that state was the integrated one.
+- Method repeated on the final tree: every file the ticket deletes (against `origin/personal`) by basename, every removed GraphQL operation name (case-insensitive), and the words of the removed flow ("replay bundle", "projection", "hydration", "agentProjection", `teammate-message-envelope`, `memberRunStateHydration`) across the long-lived docs.
+- Found and fixed: three lines that still said the history is a "replay bundle": `run_history.md` (the responsibilities list and the sentence about the `agent-memory` subsystem) and `agent_memory.md` line 7. They now say historical replay events sent as history frames. The base's own new docs (the applications catalog, `agent_work_journal.md`, the delegated-restore sections of `agent_memory.md` and `agent_orgs.md`, `GLOSSARY.md`) name nothing that Part B removed; I did not edit them.
+- Left as written: the two names that appear in docs from deletions by the base's own tickets (`utils/github-repository-source.ts`, `extensions/catalog/extension-catalog.ts`); they are not this ticket's.
+- Rule files: the ticket changed none of `DESIGN.md`, `TESTING.md`, `RELEASE.md`, `AGENTS.md`, `GLOSSARY.md`. The base changed `TESTING.md` and `RELEASE.md` (its tickets' work); I followed the merged TESTING.md's "Rerun by impact" for the plan.
+- Docs sync commits: the DR-002 docs sync (seven docs) and the DR-003 commit "delivery docs sync after the last refreshes: three more replay bundle passages" (two docs).
+- Delivery Continuation: `Pass`. No out-of-scope doc problem was found that is not already a follow-up; I added no row to `follow-ups.md`.
+

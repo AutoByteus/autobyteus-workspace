@@ -1,0 +1,5 @@
+# DEL-D-04 server build on the final tree 66048fe83e (the base's runtime-switch-delegated-restore changed server source)
+# date: 2026-12-03T20:53:30Z  load: 34.62 31.63 33.47
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+## exit: 0

@@ -1,0 +1,12 @@
+# DEL-D-05 built-server suites on 66048fe83e: message-sender-built-server (MS-E2E-001..005) and runtime-switch-native-built-server (RS-01..10, RS-10 is the base's delegated-packet case)
+# date: 2026-12-03T20:53:51Z  load: 28.26 30.36 32.97
+ ↓ tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts (10 tests | 10 skipped)
+ ✓ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts (5 tests) 26115ms
+     ✓ MS-E2E-001: a delegated agent run opens with a New task notice (on opening and read back), never a user message; the model still reads the packet  648ms
+     ✓ MS-E2E-002: a delegated Team's coordinator records and reads back a New task notice, and is no member input on the Team stream; the model still reads the packet  2149ms
+     ✓ MS-E2E-003: alpha delegates to an agent and a Team on beta (their packets: New task notices); alpha's owner's message into each names alpha on beta, live and read back; the model st
+     ✓ MS-E2E-005: a message between two standalone runs (the receiver on an external runtime) is stored with its sender and read back as from that agent (688 REQ-A5)  1089ms
+     ✓ MS-E2E-004: a stored run in the released shapes is converted at startup, once; the next startup changes nothing  5996ms
+ Test Files  1 passed | 1 skipped (2)
+      Tests  5 passed | 10 skipped (15)
+## exit: 0

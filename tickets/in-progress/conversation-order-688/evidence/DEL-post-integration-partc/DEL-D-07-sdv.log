@@ -1,0 +1,5 @@
+# DEL-D-07 stopped-delegator-views-probe, all cases (SDV-06 was FU-003; SDV-08 is autobyteus-704's) on the final tree 66048fe83e
+# date: 2026-12-03T20:55:44Z  load: 34.09 32.78 33.64
+Stopped delegator views probe: Pass. Evidence: /tmp/del688b/run6/sdv-out/evidence.json
+## exit: 0
+{'SDV-01': 'Pass', 'SDV-02': 'Pass', 'SDV-03': 'Pass', 'SDV-04': 'Pass', 'SDV-05': 'Pass', 'SDV-06': 'Pass', 'SDV-07': 'Pass', 'SDV-08': 'Pass'} error: None

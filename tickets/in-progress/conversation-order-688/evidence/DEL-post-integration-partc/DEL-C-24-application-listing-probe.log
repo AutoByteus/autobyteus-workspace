@@ -1,0 +1,4 @@
+# DEL-C-24 application-listing-probe (autobyteus-46, a new base probe that no import list shows) on 8cf669241c; generated GraphQL and the demo operation list changed on both sides. (First attempt failed on my argument form: this probe takes --name=value.)
+# date: 2026-12-03T19:23:55Z  load: 30.05 37.46 44.89
+Pass: /tmp/del688b/run5/listing-out/result.json
+## exit: 0

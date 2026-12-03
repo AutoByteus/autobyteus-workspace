@@ -1,0 +1,10 @@
+# DEL-C-20 runtime-switch-members-probe, all cases on 8cf669241c (RSM-02/03/07 are the Org cases: autobyteus-711, FU-006; not fixed here)
+# date: 2026-12-03T18:47:58Z  load: 37.77 23.71 33.18
+RSM-01 Pass
+RSM-02 Fail — Cannot read properties of undefined (reading 'agentRunId')
+RSM-03 Fail — Cannot read properties of undefined (reading 'agentRunId')
+RSM-04 Pass
+RSM-05 Pass
+RSM-06 Pass
+RSM-07 Fail — Cannot read properties of undefined (reading 'agentRunId')
+## exit: 1
