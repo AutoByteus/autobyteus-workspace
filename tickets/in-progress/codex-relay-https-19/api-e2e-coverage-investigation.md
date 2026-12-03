@@ -15,14 +15,14 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Implementation Revision Record: [implementation-revision-record.md](implementation-revision-record.md)
 - Code Review Report: [code-review-report.md](code-review-report.md) (CRR-001 Pass, no findings)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Delivery Revision Record (delivery re-entry only): N/A
-- Relevant Delivery Revision IDs: N/A
+- Delivery Revision Record (delivery re-entry only): [delivery-revision-record.md](delivery-revision-record.md); [release-deployment-report.md](release-deployment-report.md)
+- Relevant Delivery Revision IDs: `DR-001` (Local Fix: the base's autobyteus-623 change to `test-support/live-e2e/test-runtime-bootstrap` broke this ticket's gated suite; fixed in IR-002 `1435d16b90`, test-code review CRR-003 Pass)
 - API/E2E Revision Record: [api-e2e-revision-record.md](api-e2e-revision-record.md)
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: CRR-001 Pass, routed by `/code_reviewer` (Medium / High)
-- Prior Investigation Reviewed: N/A (first round)
-- Latest Authoritative Investigation: this document, round 1
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: round 1, CRR-001 Pass, routed by `/code_reviewer` (Medium / High). Round 2, CRR-003 Pass of delivery's DR-001 Local Fix (IR-002 `1435d16b90`, on merge `bc23191b1a` of `origin/personal` @ `8e1609ec00`), routed by `/code_reviewer`: rerun the gated suite once on the merged state
+- Prior Investigation Reviewed: round 1 (this document)
+- Latest Authoritative Investigation: this document, round 2
 
 ## Current Requirement And Design Basis
 
@@ -145,6 +145,16 @@ The code reviewer and the implementation handoff leave to API/E2E: AC-001's cont
 | API-12 | AC-005 (routing part) | same pair | Durable (CRD-05, the same test as CRD-04 when the vault is missing) | Claude and Gemini on the pair without the credentials: each turn shows the relay node's refusal (`RELAY_LOGIN_TOKEN_NOT_SET`, `RELAY_KEY_NOT_SET`) and the matching activity line, which shows the unchanged routing reaches the relay node with the right kind; never a pass for "answers" | AC-005 evidence under DEC-007 |
 | API-13 | — (suite hygiene) | `tests/architecture` (node credential paths in E2E, tracked imports) | Existing Test | `pnpm -C autobyteus-server-ts exec vitest run tests/architecture --no-watch` | the new E2E file must pass the architecture rules about how E2E reaches nodes |
 
+Round 2 (merged state `1435d16b90`). The rerun plan is delivery's, recorded in [release-deployment-report.md](release-deployment-report.md) (Initial Delivery Integration Refresh): after the fix only the server typecheck, API-13 and the gated suite rerun; every other result stands.
+
+| Case ID | Round 2 decision | Why |
+| --- | --- | --- |
+| API-01 | Reused: IMP-09 (server typecheck on `1435d16b90`, 965 in 296 = the base's baseline) | ran on the commit under test |
+| API-13 | Reused: IMP-10 (`tests/architecture` 73/73 on `1435d16b90`) | ran on the commit under test |
+| API-02..API-07 | Stand (round 1 and delivery's DEL-01..07 on `bc23191b1a`) | delivery's rerun plan; `1435d16b90` changes only the gated suite file and `tickets/**` |
+| API-08..API-10, API-12 (CRD-01, CRD-02, CRD-03, CRD-05) and CRD-06 | Rerun, all cases in one run | the incoming bootstrap helper (data-root database, `removeOwnedTestRuntime`, account-data-folder guard) and the incoming server package, `docker/entrypoint.sh` and `docker/starter/self-check.mjs` reach the suite. Relay node: `dist/app.js` built from `1435d16b90`. Image: `autobyteus/autobyteus-server:beta` (system level 2, Codex 0.172.0) + the server package built from `1435d16b90` + this worktree's `entrypoint.sh` and `starter/*.mjs` (compared with `beta`: only `entrypoint.sh` and `self-check.mjs` differ, both the base's `DB_TYPE` removal; `system-level.json` level 2 on both) |
+| API-11 | Not Tested (DEC-007) | unchanged |
+
 - Test progress log needed: `Yes`
 
 ## Durable Coverage To Add
@@ -190,4 +200,5 @@ None.
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (one gated E2E suite added)
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: N/A
+- Round 2: proceed, no reroute; no durable coverage change by API/E2E (IR-002 already changed the suite).
 - Notes: the AC-005 evidence decision was requested as soon as the plan was written and decided as DEC-007. During execution the settings path changed from the settings API to `.env` (FU-003), and API-13 was added.

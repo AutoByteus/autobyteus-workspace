@@ -17,3 +17,6 @@
 | 2026-12-03 | API-08, API-12 | Started | — | r4, evidence/API-08-12-live-r4/, log /tmp/api19/live-r4.log |
 | 2026-12-03 | API-08, API-12 | Completed | Pass | r4 exit 0: CRD-01, CRD-04/05 (routing), CRD-06 pass; CRD-02 (API-09), CRD-03 (API-10) Pass in r3 |
 | 2026-12-03 | — | Checkpoint | — | Report, revision record written; images and /tmp/api19 removed; committing and handing off to /code_reviewer |
+| 2026-12-03 | — | Checkpoint | — | Round 2 (DR-001 Local Fix, IR-002 1435d16b90 on merge bc23191b1a, CRR-003 Pass): rerun CRD-01..06 once on the merged state. Image autobyteus-server:api19-1435d16b90 = beta + merged server package + merged entrypoint.sh and starter/*.mjs (the base's only Docker changes; system level 2 unchanged); build log /tmp/api19/image-build.log |
+| 2026-12-03 12:15 | API-08..API-12 | Started | — | r5 (round 2), all of CRD-01..06, image autobyteus-server:api19-1435d16b90, relay node dist/app.js from 1435d16b90, evidence/API-08-12-live-r5/; log /tmp/api19/live-r5.log |
+| 2026-12-03 12:18 | API-08..API-12 | Completed | Pass | r5 exit 0: CRD-01, CRD-02, CRD-03, CRD-04/05 (routing), CRD-06 all pass in one run on the merged state (5 tests, 186.6s). Test images and /tmp/api19 removed |
