@@ -3375,6 +3375,21 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const backLinksBefore = await Promise.all([ids.r1, ids.team.r2, ids.org.r5].map(async (id) => (await betaMetadata(id)).delegatedFrom));
     const studioBackLinkBefore = (await betaTeamTree(ids.studio.teamRunId)).delegatedFrom;
     const studioCoordinator = teamActor(beta, ids.studio.teamRunId, ids.studio.coord, "beta studio coordinator");
+    /** The owner's Stop of alpha roots (the standard terminate), awaited until each root's entry agent has no process. */
+    const ownerStops = async (roots: ReadonlyArray<readonly ["agent" | "agent_team", string, string]>) => {
+      for (const [kind, rootRunId, entryAgentRunId] of roots) {
+        const stopped = kind === "agent"
+          ? (await alpha.gql(`mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}`, { id: rootRunId })).terminateAgentRun
+          : (await alpha.gql(`mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success message}}`, { id: rootRunId })).terminateAgentTeamRun;
+        expect(stopped, `the owner stops ${kind} ${rootRunId}`).toMatchObject({ success: true });
+        await until(async () => !(await processLive(entryAgentRunId)), `${kind} ${rootRunId} stopped`, 30_000);
+      }
+    };
+    /** The roots alpha's next start brings back: its running-run record (638), read while alpha is stopped. */
+    const alphaRecordedRunning = async (): Promise<string[]> => {
+      const text = await fsp.readFile(path.join(alpha.dataDir, "restart-resume", "running-runs.json"), "utf8").catch(() => null);
+      return text === null ? [] : ((JSON.parse(text) as { runs: Rec[] }).runs).map((run) => String(run.rootRunId));
+    };
 
     // Restart of the receiving node: the delegator's follow-up restores the remote run with its conversation.
     await beta.stop();
@@ -3390,7 +3405,14 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     expect((await beta.launches()).slice(betaLaunches).filter((launch) => launch.cwd.includes(ids.studio.coord) && launch.argv.includes("--conversation")), "remote Team coordinator restored").toHaveLength(1);
 
     // Restart of the delegating node: each remote run replies; the reply restores its coordinating root on alpha.
+    // 725 CR-001: since 638 a node's start brings back, in the background after it listens, the runs a person started that
+    // were running when it stopped (`RunningRunRestorer`): the solo delegator and alpha's Team would be relaunched before
+    // any reply (seen under load: "standalone delegator woken: expected []"). Their owner stops them first, so only the
+    // replies can wake them; the running-run record alpha starts from must hold neither. An Org is never recorded (638 DEC-004).
+    await ownerStops([["agent", ids.solo, ids.solo], ["agent_team", ids.team.teamRunId, ids.team.lead]]);
     await alpha.stop();
+    expect((await alphaRecordedRunning()).filter((runId) => [ids.solo, ids.team.teamRunId].includes(runId)),
+      "alpha's running-run record brings back neither delegator root").toEqual([]);
     await alpha.start();
     const alphaLaunches = (await alpha.launches()).length;
     const replies: Rec = {};
@@ -3440,7 +3462,10 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     expect((await betaTeamTree(ids.studio.teamRunId)).delegatedFrom, "beta's Team back-link unchanged").toEqual(studioBackLinkBefore);
     // 247 AC-304, cold: alpha restarts again and the remote Team's reply is the first thing alpha receives, so the Team
     // link alone restores alpha's Team root and wakes the lead (nothing on alpha is opened before the relaunch is seen).
+    // 725 CR-001: the reply above woke alpha's Team again, so its owner stops it again before this restart (as above).
+    await ownerStops([["agent_team", ids.team.teamRunId, ids.team.lead]]);
     await alpha.stop();
+    expect((await alphaRecordedRunning()).filter((runId) => runId === ids.team.teamRunId), "alpha's running-run record does not bring the Team back").toEqual([]);
     await alpha.start();
     const coldLaunches = (await alpha.launches()).length;
     const coldReply = await calls(studioCoordinator, "send_message_to", { node: LABEL.alpha, target_agent_run_id: ids.team.lead, content: "COLD-WAKE-FROM-STUDIO" });

@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
  * The shared file-event probe (autobyteus-579 I-3, AC-004): a timed-out file-event wait is labeled `ENVIRONMENT` when a
  * fresh raw `fs.watch` gets no event, `INCONCLUSIVE` when it gets one; the wait's own message follows the label. The
  * no-event case is made by a raw watch that never fires (the busy-host case, without a busy host).
+ * The cases whose answer needs a real OS file event wait for it as long as any OS file event (TESTING.md "File watching on a
+ * busy Mac", os-latency-under-load.ts; autobyteus-725 A1b): under load FSEvents delivered one only after vitest's 5 s.
  */
 const fsState = vi.hoisted(() => ({ silent: false }));
 vi.mock("node:fs", async (importOriginal) => {
@@ -18,6 +20,7 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 const { ENVIRONMENT_LABEL, INCONCLUSIVE_LABEL, labelFileEventTimeout } = await import("../../helpers/os-file-event-probe.js");
+const { FILE_EVENT_TEST_TIMEOUT_MS, OS_FILE_EVENT_WAIT_MS } = await import("../../helpers/os-latency-under-load.js");
 
 describe("labelFileEventTimeout", () => {
   const dirs: string[] = [];
@@ -31,18 +34,18 @@ describe("labelFileEventTimeout", () => {
   });
 
   it("labels INCONCLUSIVE when a fresh raw watch gets its event", async () => {
-    const error = await labelFileEventTimeout("the notes.md event: not met within 15000 ms");
+    const error = await labelFileEventTimeout("the notes.md event: not met within 15000 ms", { probeMs: OS_FILE_EVENT_WAIT_MS });
     expect(error.message).toBe(`${INCONCLUSIVE_LABEL}\nthe notes.md event: not met within 15000 ms`);
-  });
+  }, FILE_EVENT_TEST_TIMEOUT_MS);
 
   it("probes in the watched folder when it exists, and leaves no sentinel there", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "os-file-event-probe-test-"));
     dirs.push(dir);
     fs.writeFileSync(path.join(dir, "keep.md"), "keep\n");
-    const error = await labelFileEventTimeout("x", { dir });
+    const error = await labelFileEventTimeout("x", { dir, probeMs: OS_FILE_EVENT_WAIT_MS });
     expect(error.message.startsWith("INCONCLUSIVE:")).toBe(true);
     expect(fs.readdirSync(dir)).toEqual(["keep.md"]);
-  });
+  }, FILE_EVENT_TEST_TIMEOUT_MS);
 
   it("probes in a new temp folder when the watched folder is gone (a moved package)", async () => {
     fsState.silent = true;

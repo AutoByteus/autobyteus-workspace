@@ -134,7 +134,7 @@ describe("AgentRun input preface (DS-003)", () => {
       .mockResolvedValueOnce({ forwarded: true, turnId: "turn-A" });
     const harness = createHarness({ append: "supported", dispatchUserInput, inputPreface: port });
     await harness.run.postUserMessage(new AgentInputUserMessage("A"));
-    await harness.emit([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-A" })]);
+    await harness.emit([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-A", origin: "input" })]);
     await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledTimes(1));
     harness.setSnapshot({ availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId: "turn-A" } });
     port.takePreface.mockResolvedValueOnce({ id: "preface-2", text: NOTICE, presentation: { senderId: SENDER, content: NOTICE } });
@@ -180,7 +180,7 @@ describe("AgentRun input preface (DS-003)", () => {
       .mockResolvedValueOnce({ forwarded: true, turnId: "turn-B" });
     const harness = createHarness({ append: "supported", dispatchUserInput, inputPreface: port });
     await harness.run.postUserMessage(new AgentInputUserMessage("A"));
-    await harness.emit([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-A" })]);
+    await harness.emit([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-A", origin: "input" })]);
     await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledTimes(1));
     harness.setSnapshot({ availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId: "turn-A" } });
     port.takePreface.mockResolvedValueOnce({ id: "preface-3", text: NOTICE, presentation: { senderId: SENDER, content: NOTICE } });
