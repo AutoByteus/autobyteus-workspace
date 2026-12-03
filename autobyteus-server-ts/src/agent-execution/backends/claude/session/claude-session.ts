@@ -46,6 +46,7 @@ import type { ClaudeSdkQueryKind, ClaudeSdkSelectedBinding } from "../../../doma
 import type { AgentBackgroundTask } from "../../../domain/agent-background-task.js";
 import type { RuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import { verifyClaudeSessionResumable } from "./claude-session-resume-check.js";
+import type { AgentRunTurnStartOrigin } from "../../../domain/agent-run-event-turn-id.js";
 
 type ClaudeSessionStatus = "OFFLINE" | "IDLE" | "RUNNING" | "ERROR";
 
@@ -447,7 +448,7 @@ export class ClaudeSession {
     };
   }
 
-  private handleTurnStarted(turnId: string, origin: "input" | "provider"): void {
+  private handleTurnStarted(turnId: string, origin: AgentRunTurnStartOrigin): void {
     this.runContext.runtimeContext.activeTurnId = turnId;
     this.currentStatus = "RUNNING";
     this.isInterruptingActiveTurn = false;

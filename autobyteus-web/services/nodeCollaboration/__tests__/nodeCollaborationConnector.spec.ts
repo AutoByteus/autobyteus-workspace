@@ -3,6 +3,7 @@ import { createNodeCollaborationConnector, registrationName, type NodeCollaborat
 import type { NodeCollaborationApi } from '../nodeCollaborationApi'
 import type { NodeChangeTarget } from '../nodeChangePlan'
 import type { PeerNode } from '~/stores/remoteCollaborationStore'
+import type { NodeCredentialRevocation } from '~/types/node'
 import { NodeSettingsError } from '~/utils/nodeSettingsError'
 import type { PrivateNetworkMachines } from '~/utils/privateNetworkMachines'
 
@@ -182,7 +183,7 @@ describe('nodeCollaborationConnector run rules (§ Run Rules)', () => {
 
   it('disconnect continues: removeThere runs even when removeHere failed, and each failure is reported', async () => {
     const f = world({ herePeers: [peer(B, '8003')], therePeers: [peer(A, 'Embedded Node')] })
-    vi.mocked(f.deps.here.unpairPeer).mockRejectedValueOnce(refusal('PEER_NOT_FOUND'))
+    vi.mocked(f.deps.here.unpairPeer).mockRejectedValueOnce(refusal('REMOTE_COLLABORATION_SETTINGS_FAILED'))
     const plan = await f.connector.plan('disconnect', target, here)
     await f.connector.run(plan)
     expect(statuses(plan)).toEqual(['removeHere:failed', 'removeThere:done'])
@@ -222,5 +223,72 @@ describe('nodeCollaborationConnector run rules (§ Run Rules)', () => {
     const failed = await f.connector.plan('changeAddress', target, here, { address: 'http://127.0.0.1:29695' })
     await f.connector.run(failed)
     expect(failed.steps[0]).toMatchObject({ status: 'failed', error: { code: 'PEER_UNREACHABLE', address: 'http://127.0.0.1:29695', loopbackInContainer: true } })
+  })
+})
+
+/**
+ * autobyteus-685 E3-1: a removal step's goal is "the record is absent", so a node that has no such peer answers that
+ * step done; a real refusal keeps its reason and an unanswered request its cause; the revocation of this app's
+ * credential on a removed node is a step with its real outcome (the desktop app only).
+ */
+describe('removal outcomes (autobyteus-685 E3-1)', () => {
+  const paired = () => world({ herePeers: [peer(B, '8003')], therePeers: [peer(A, 'Embedded Node')] })
+
+  it('PEER_NOT_FOUND on either removal step is done (the other node removed this node first, on being told)', async () => {
+    const f = paired()
+    vi.mocked(f.deps.here.unpairPeer).mockRejectedValueOnce(refusal('PEER_NOT_FOUND'))
+    vi.mocked(f.there.unpairPeer).mockRejectedValueOnce(refusal('PEER_NOT_FOUND'))
+    const plan = await f.connector.plan('remove', target, here)
+    await f.connector.run(plan)
+    expect(statuses(plan)).toEqual(['removeHere:done', 'removeThere:done', 'removeFromList:done'])
+    expect(plan.phase).toBe('done')
+  })
+
+  it('another refusal fails the step with the node\'s code and words; an unanswered request is PEER_UNREACHABLE with its cause', async () => {
+    const f = paired()
+    vi.mocked(f.there.unpairPeer).mockRejectedValueOnce(new NodeSettingsError({ code: 'NODE_ROUTE_NOT_PERMITTED', message: 'Peers only.' }))
+    const refused = await f.connector.plan('remove', target, here)
+    await f.connector.run(refused)
+    expect(refused.steps.find((step) => step.id === 'removeThere')).toMatchObject({ status: 'failed', error: { code: 'NODE_ROUTE_NOT_PERMITTED', message: 'Peers only.' } })
+    const g = paired()
+    vi.mocked(g.there.unpairPeer).mockRejectedValueOnce(refusal('PEER_UNREACHABLE', { reason: 'timeout' }))
+    const unreachable = await g.connector.plan('remove', target, here)
+    await g.connector.run(unreachable)
+    expect(unreachable.steps.find((step) => step.id === 'removeThere')).toMatchObject({ status: 'failed', error: { code: 'PEER_UNREACHABLE', reason: 'timeout' } })
+  })
+
+  const withRevocation = (revocation: NodeCredentialRevocation | null) => {
+    const f = paired()
+    f.deps.list.revokesAccess = () => true
+    vi.mocked(f.deps.list.remove).mockImplementation(async (id) => { f.calls.push(`list.remove(${id})`); return revocation })
+    return f
+  }
+
+  it('in the desktop app a remove ends with the revocation step: revoked (or no credential held) is done', async () => {
+    for (const revocation of [{ outcome: 'revoked' }, { outcome: 'noCredential' }] as const) {
+      const f = withRevocation(revocation)
+      const plan = await f.connector.plan('remove', target, here)
+      expect(ids(plan)).toEqual(['removeHere', 'removeThere', 'removeFromList', 'revokeAccess'])
+      await f.connector.run(plan)
+      expect(statuses(plan)).toEqual(['removeHere:done', 'removeThere:done', 'removeFromList:done', 'revokeAccess:done'])
+    }
+  })
+
+  it('a refused revocation fails its step with the node\'s words; an unanswered one is PEER_UNREACHABLE; the list entry is gone either way', async () => {
+    const refused = withRevocation({ outcome: 'refused', code: 'HTTP_500', message: 'The node answered HTTP 500.' })
+    const plan = await refused.connector.plan('remove', target, here)
+    await refused.connector.run(plan)
+    expect(statuses(plan)).toEqual(['removeHere:done', 'removeThere:done', 'removeFromList:done', 'revokeAccess:failed'])
+    expect(plan.steps.at(-1)!.error).toMatchObject({ code: 'HTTP_500', message: 'The node answered HTTP 500.' })
+    const unreachable = withRevocation({ outcome: 'unreachable', message: 'net::ERR_CONNECTION_REFUSED', reason: 'refused' })
+    const down = await unreachable.connector.plan('remove', target, here)
+    await unreachable.connector.run(down)
+    expect(down.steps.at(-1)).toMatchObject({ status: 'failed', error: { code: 'PEER_UNREACHABLE', reason: 'refused', address: 'http://localhost:8003' } })
+    expect(unreachable.calls).toContain('list.remove(remote-8003)')
+  })
+
+  it('a browser keeps no credential: no revocation step', async () => {
+    const plan = await paired().connector.plan('remove', target, here)
+    expect(ids(plan)).toEqual(['removeHere', 'removeThere', 'removeFromList'])
   })
 })

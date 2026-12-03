@@ -1,0 +1,20 @@
+{"at":"2026-12-02T08:20:18.600Z","note":"listening http://127.0.0.1:47619/relay/openai","wsMode":"refuse404"}
+{"at":"2026-12-02T08:20:19.872Z","method":"GET","path":"/backend-api/ps/plugins/installed","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":13386,"ms":191}
+{"at":"2026-12-02T08:20:20.080Z","method":"GET","path":"/backend-api/ps/plugins/installed","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":14623,"ms":391}
+{"at":"2026-12-02T08:20:20.092Z","method":"GET","path":"/backend-api/codex/models","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":182198,"ms":400}
+{"at":"2026-12-02T08:20:20.180Z","method":"GET","path":"/backend-api/codex/models","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":182093,"ms":490}
+{"at":"2026-12-02T08:20:20.253Z","method":"POST","path":"/backend-api/ps/mcp","status":200,"callerHadAuth":false,"contentType":"application/json","bytes":196,"ms":112}
+{"at":"2026-12-02T08:20:20.265Z","method":"POST","path":"/backend-api/codex/analytics-events/events","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":76,"ms":134}
+{"at":"2026-12-02T08:20:20.284Z","method":"GET","path":"/backend-api/ps/plugins/suggested/codex","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":605,"ms":174}
+{"at":"2026-12-02T08:20:20.377Z","method":"POST","path":"/backend-api/ps/mcp","status":204,"callerHadAuth":false,"bytes":0,"ms":124}
+{"at":"2026-12-02T08:20:20.395Z","method":"GET","path":"/backend-api/wham/accounts/check","status":200,"callerHadAuth":true,"contentType":"application/json","accounts":[{"isLoginAccount":true,"workspace_backend_origin":"NO_CONSTRAINT","account_routing_override":"NO_CONSTRAINT"}],"ms":704}
+{"at":"2026-12-02T08:20:20.758Z","method":"POST","path":"/backend-api/ps/mcp","status":200,"callerHadAuth":false,"contentType":"application/json","bytes":112358,"ms":378}
+{"at":"2026-12-02T08:20:21.137Z","method":"GET","path":"/backend-api/wham/accounts/check","status":200,"callerHadAuth":true,"contentType":"application/json","accounts":[{"isLoginAccount":true,"workspace_backend_origin":"NO_CONSTRAINT","account_routing_override":"NO_CONSTRAINT"}],"ms":701}
+{"at":"2026-12-02T08:20:21.208Z","method":"GET","path":"/backend-api/wham/settings/user","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":323,"ms":259}
+{"at":"2026-12-02T08:20:21.282Z","method":"POST","path":"/backend-api/codex/responses","status":403,"note":"refused by probe"}
+{"at":"2026-12-02T08:20:21.509Z","method":"POST","path":"/backend-api/codex/responses","status":403,"note":"refused by probe"}
+{"at":"2026-12-02T08:20:21.979Z","method":"POST","path":"/backend-api/codex/responses","status":403,"note":"refused by probe"}
+{"at":"2026-12-02T08:20:22.888Z","method":"POST","path":"/backend-api/codex/responses","status":403,"note":"refused by probe"}
+{"at":"2026-12-02T08:20:24.611Z","method":"POST","path":"/backend-api/codex/responses","status":403,"note":"refused by probe"}
+{"at":"2026-12-02T08:20:27.951Z","method":"POST","path":"/backend-api/codex/responses","status":403,"note":"refused by probe"}
+{"at":"2026-12-02T08:20:28.151Z","method":"POST","path":"/backend-api/codex/analytics-events/events","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":76,"ms":180}

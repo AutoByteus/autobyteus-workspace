@@ -1,0 +1,16 @@
+# clean pnpm -C autobyteus-server-ts exec vitest run tests/unit/config/server-database-location.test.ts tests/unit/config/app-config.test.ts tests/unit/config/application-database-location.test.ts --no-watch ; start 2026-12-03T01:28:24Z ; merged head 7b405d5227 ; load 47.07 37.28 38.25
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-5tlH67/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-5tlH67/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/speech-setting-5tlH67/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+
+ [32m✓[39m tests/unit/config/app-config.test.ts [2m([22m[2m45 tests[22m[2m)[22m[32m 122[2mms[22m[39m
+ [32m✓[39m tests/unit/config/application-database-location.test.ts [2m([22m[2m11 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/config/server-database-location.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m60 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (61)[39m
+[2m   Start at [22m 02:28:24
+[2m   Duration [22m 960ms[2m (transform 112ms, setup 187ms, import 26ms, tests 127ms, environment 0ms)[22m
+
+# exit=0 end 2026-12-03T01:28:25Z

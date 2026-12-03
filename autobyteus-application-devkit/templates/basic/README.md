@@ -13,9 +13,19 @@ This is a custom AutoByteus application source project.
 
 ```bash
 pnpm install
-pnpm build
-pnpm validate
-pnpm dev
+pnpm build      # autobyteus-app pack: builds dist/importable-package; needs no AutoByteus installation
+pnpm validate   # the devkit's checks, then the engine's standalone check in your AutoByteus installation
+pnpm dev        # standalone host in your AutoByteus installation's engine; rebuilds on change
+pnpm dev:studio # imports into a running AutoByteus and reloads on change
+pnpm start      # runs an existing build in your AutoByteus installation's engine
 ```
 
-Do not import this source repository root into AutoByteus. Import `dist/importable-package` after packing.
+(With npm: `npm install`, `npm run build`, and so on.)
+
+`pnpm dev` opens the application in a Chrome or Edge window that it controls. Without Chrome or Edge (a server, a container, a CI job) run `pnpm dev --no-open` (npm: `npm run dev -- --no-open`): it starts the host, prints the URL and keeps running until Ctrl-C.
+
+`pnpm-workspace.yaml` approves esbuild's install script, which pnpm 11 and later require before they install. Keep it; npm ignores it.
+
+`validate`, `dev` and `start` need an AutoByteus installation: the desktop app, found at its standard location, or given with `--autobyteus <path>` or the `AUTOBYTEUS_INSTALLATION` environment variable (Linux: an AppImage extracted with `--appimage-extract`, then `squashfs-root`). `pnpm validate --target package` (npm: `npm run validate -- --target package`) runs only the devkit's checks and needs none.
+
+Do not import this source repository root into AutoByteus. Import `dist/importable-package` after packing: Settings → Application Packages → Import Package.

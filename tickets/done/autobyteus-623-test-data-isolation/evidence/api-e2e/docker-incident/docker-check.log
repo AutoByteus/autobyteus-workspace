@@ -1,0 +1,90 @@
+## 1. released launcher + released image 10:55:13
+new-container exit 1
+error: new-container always chooses the next indexed name; do not pass --name.
+grep: /tmp/623-api/docker/state/nodes/api623dock.env: No such file or directory
+NOT healthy on 
+grep: /tmp/623-api/docker/state/nodes/api623dock.env: No such file or directory
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+image: 
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+container env names: 
+data mount: <none>
+Error response from daemon: No such container: sh
+data .env keys: 
+Error response from daemon: No such container: sh
+db folder: 
+marker: 
+grep: /tmp/623-api/docker/state/nodes/api623dock.env: No such file or directory
+## marker and an older installation's location lines in the data .env 10:58:18
+marker written: 1
+Error response from daemon: No such container: sh
+grep: /tmp/623-api/docker/state/nodes/api623dock.env: No such file or directory
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+image: 
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+container env names: 
+data mount: <none>
+Error response from daemon: No such container: sh
+data .env keys: 
+Error response from daemon: No such container: sh
+db folder: 
+marker: 
+## 2. this commit's launcher: upgrade --all to this commit's image 10:58:18
+upgrade exit 0
+Shared folder: /home/autobyteus/shared -> /tmp/623-api/docker/shared/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-0-data (Docker named volume)
+[AutoByteus Docker] Removed unused AutoByteus server image sha256:8c29c938dec13e8e19fcd8ae5a0382920871332a92467c85f76cc608d19a17aa.
+grep: /tmp/623-api/docker/state/nodes/api623dock.env: No such file or directory
+NOT healthy on 
+grep: /tmp/623-api/docker/state/nodes/api623dock.env: No such file or directory
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+image: 
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+container env names: 
+data mount: <none>
+Error response from daemon: No such container: sh
+data .env keys: 
+Error response from daemon: No such container: sh
+db folder: 
+marker: 
+grep: /tmp/623-api/docker/state/nodes/api623dock.env: No such file or directory
+## done 11:02:17

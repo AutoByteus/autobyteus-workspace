@@ -39,8 +39,7 @@ const start = (entry: string, args: string[] = []) => {
     ["HOME", "PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"]
       .flatMap(key => process.env[key] === undefined ? [] : [[key, process.env[key]]]),
   );
-  Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`,
-    AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
+  Object.assign(env, { HOME: path.join(root, "home"),     AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
   const child = spawn(process.execPath, [entry, ...args], { env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
   children.push(child); const index = logs.push("") - 1;
   const capture = (data: Buffer) => { logs[index] += data.toString(); };

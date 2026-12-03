@@ -1,8 +1,10 @@
 import path from 'node:path';
 import {
-  startStandaloneApplicationHost,
-  type StandaloneApplicationHostHandle,
-} from 'autobyteus-server-ts';
+  ENGINE_COMMAND_SHUTDOWN_BUDGET_MS,
+  startEngineHost,
+  type EngineHost,
+} from '../engine/autobyteus-engine-controller.js';
+import { resolveAutoByteusInstallation } from '../engine/autobyteus-installation.js';
 import { resolveApplicationDevelopmentProjectState } from './application-development-project-state.js';
 import { packApplicationProjectAtomically } from './atomic-application-pack.js';
 import { watchApplicationProject } from './application-project-watch.js';
@@ -10,22 +12,21 @@ import {
   openDevelopmentBrowserSession,
   type DevelopmentBrowserSession,
 } from './development-browser-session.js';
-import {
-  closeWithinTimeout,
-  waitForDevelopmentShutdown,
-} from './development-process-lifetime.js';
+import { waitForDevelopmentShutdown } from './development-process-lifetime.js';
 
 export const runStandaloneDevelopmentSession = async (input: {
   projectRoot: string;
   host: string;
   portOverride: number | null;
   publicBaseUrl: string | null;
+  autobyteusPath: string | null;
   openBrowser: boolean;
 }): Promise<void> => {
   const projectRoot = path.resolve(input.projectRoot);
   const packageRoot = path.join(projectRoot, '.autobyteus', 'dev', 'package');
   const appDataDir = path.join(projectRoot, '.autobyteus', 'dev', 'data');
-  let hostHandle: StandaloneApplicationHostHandle | null = null;
+  const installation = await resolveAutoByteusInstallation({ explicitPath: input.autobyteusPath });
+  let hostHandle: EngineHost | null = null;
   let browserSession: DevelopmentBrowserSession | null = null;
   let watcher: Awaited<ReturnType<typeof watchApplicationProject>> | null = null;
   let closePromise: Promise<void> | null = null;
@@ -35,7 +36,7 @@ export const runStandaloneDevelopmentSession = async (input: {
       try {
         await browserSession?.close();
       } finally {
-        await hostHandle?.close();
+        await hostHandle?.stop();
       }
     })();
     return closePromise;
@@ -48,11 +49,11 @@ export const runStandaloneDevelopmentSession = async (input: {
       );
     }
     if (hostHandle) {
-      await closeWithinTimeout(hostHandle.close, 'Standalone development host');
+      await hostHandle.stop();
       hostHandle = null;
     }
     await packApplicationProjectAtomically({ projectRoot, packageRoot });
-    hostHandle = await startStandaloneApplicationHost({
+    const host = await startEngineHost(installation, {
       packageRoot,
       localApplicationId: state.manifest.id,
       appDataDir,
@@ -60,12 +61,18 @@ export const runStandaloneDevelopmentSession = async (input: {
       port: input.portOverride ?? state.config.config.dev.port,
       publicBaseUrl: input.publicBaseUrl,
     });
-    console.log(`Standalone application ready: ${hostHandle.url}`);
+    hostHandle = host;
+    // An engine that stops by itself is reported; the watcher keeps running and the next
+    // source change starts a new host.
+    void host.exited.then((error) => {
+      console.error(`${error.message} Change a source file to start it again.`);
+    });
+    console.log(`Standalone application ready: ${host.url}`);
     if (input.openBrowser) {
       if (browserSession && reloadBrowser) {
-        await browserSession.reload(hostHandle.url);
+        await browserSession.reload(host.url);
       } else if (!browserSession) {
-        browserSession = await openDevelopmentBrowserSession(hostHandle.url);
+        browserSession = await openDevelopmentBrowserSession(host.url);
       }
     }
   };
@@ -78,7 +85,7 @@ export const runStandaloneDevelopmentSession = async (input: {
         await buildAndStart(true);
       },
     });
-    await waitForDevelopmentShutdown(closeSession);
+    await waitForDevelopmentShutdown(closeSession, ENGINE_COMMAND_SHUTDOWN_BUDGET_MS);
   } catch (error) {
     await closeSession();
     throw error;

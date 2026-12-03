@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -69,8 +70,7 @@ const exists = (target: string) => fs.lstat(target).then(() => true, () => false
 const environment = (): NodeJS.ProcessEnv => {
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"]
     .flatMap(key => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  return Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`,
-    AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
+  return Object.assign(env, { HOME: path.join(root, "home"),     AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
 };
 
 const setupRoot = async (envLines: readonly string[]) => {
@@ -141,7 +141,7 @@ describe("Removal of the Skill Improvement feature's data on startup (built Stud
     // earlier migration recorded, this one and every later one not; made before the feature's data is placed. (SID-1 starts
     // on a new folder: a new install's ledger is empty.)
     await faithfulUpgradeLedger({
-      databaseFile: path.join(root, "db", "production.db"),
+      databaseFile: serverDatabasePath(root, "test"),
       firstStart: async () => { const fresh = await studio(); const ids = await fresh.migrationIds(); await stop(fresh.child); return ids; },
       neverRan: migrationsFrom(MIGRATION_ID),
     });

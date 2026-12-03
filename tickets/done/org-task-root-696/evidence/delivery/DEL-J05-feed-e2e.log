@@ -1,0 +1,21 @@
+# DEL-J05 the change-feed e2e under env -i (RUN_AGY_FAILURE_E2E=1, the scripted AGY CLI)
+tree: 1b1d6aed5e
+load at start: 16:21  up 22:45, 10 users, load averages: 49.18 54.08 44.39
+command: env -i PATH=<the shell's PATH> HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.ZwnzpYGFk3 TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/org-task-root-696-delivery/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs bash -c cd /Users/normy/autobyteus_org/autobyteus-worktrees/org-task-root-696-delivery/autobyteus-server-ts && pnpm exec vitest run tests/e2e/projects/project-change-feed.e2e.test.ts
+
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/org-task-root-696-delivery/autobyteus-server-ts
+ ✓ tests/e2e/projects/project-change-feed.e2e.test.ts (8 tests) 11833ms
+     ✓ feed contract: `connected` first on every connection, no replay, remote-access rejection like the sibling sockets  917ms
+     ✓ Agent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot  1955ms
+     ✓ Team root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members  1345ms
+     ✓ Org root: an Org-hosted root reports its worker's status and goes Offline at DONE  811ms
+     ✓ Org Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run  1000ms
+     ✓ Temp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks  1824ms
+     ✓ QR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded  3125ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  16:21:09
+   Duration  20.86s (transform 6.36s, setup 106ms, import 8.23s, tests 11.83s, environment 0ms)
+exit 0
+(1141 lines of the in-process servers' own output omitted)

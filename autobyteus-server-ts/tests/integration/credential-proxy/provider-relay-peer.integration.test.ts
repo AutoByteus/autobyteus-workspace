@@ -6,7 +6,8 @@
  * `fetch` to the relayed node's local relay with its pass in the provider's own credential header.
  *
  * Covers: the credential attached per declared kind (API key; Claude login token with its OAuth beta; Grok's own
- * login), the body and the streamed reply unchanged, the
+ * login; Codex's own ChatGPT login with its account over the caller's placeholder, autobyteus-19), the body and the
+ * streamed reply unchanged, the
  * query kept without the peer envelope, the reply marking (a provider 401 stays the provider's), every refusal before a
  * provider call (relay node's switch off, an expired login, a missing key, unpaired on either side, another node's key,
  * the relay node unreachable), one C5 line per call with no secret in any line or log, and
@@ -41,8 +42,11 @@ const OTHER_KEY = testNodeKey();
 const ANTHROPIC_KEY = "sk-relay-anthropic-dummy-581";
 const CLAUDE_LOGIN_TOKEN = "oat-relay-login-dummy-581";
 const GROK_LOGIN = "grok-login-dummy-581";
+const CODEX_ACCESS = "codex-access-dummy-19";
+const CODEX_ACCOUNT = "acct-relay-dummy-19";
 const GEMINI_KEY = "gemini-relay-dummy-581";
-const SECRETS = [ANTHROPIC_KEY, CLAUDE_LOGIN_TOKEN, GROK_LOGIN, GEMINI_KEY];
+const SECRETS = [ANTHROPIC_KEY, CLAUDE_LOGIN_TOKEN, GROK_LOGIN, CODEX_ACCESS, CODEX_ACCOUNT, GEMINI_KEY];
+const CODEX_FOUND: RelayLoginRead = { kind: "found", credential: { secret: CODEX_ACCESS, accountId: CODEX_ACCOUNT } };
 const BODY = JSON.stringify({ model: "claude-sonnet-5", stream: true, messages: [{ role: "user", content: "hi" }] });
 const SSE = ['event: message_start\ndata: {"type":"message_start"}\n\n', 'event: message_stop\ndata: {"type":"message_stop"}\n\n'];
 
@@ -57,7 +61,8 @@ describe("provider relay through a paired relay node (C4)", () => {
   let relayPeerKeys: Record<string, string> = {};
   let loginTokensOn = false;
   let claudeLoginStored = true;
-  let grokLogin: RelayLoginRead = { kind: "found", credential: { secret: GROK_LOGIN } };
+  let grokLogin: RelayLoginRead = { kind: "found", credential: { secret: GROK_LOGIN, accountId: null } };
+  let codexLogin: RelayLoginRead = CODEX_FOUND;
   let activityDir = "";
   let host: CredentialProxyHost;
   let pairedHere = true;
@@ -71,6 +76,12 @@ describe("provider relay through a paired relay node (C4)", () => {
       request.on("data", (chunk: Buffer) => chunks.push(chunk));
       request.on("end", () => {
         seen.push({ method: request.method ?? "", url: request.url ?? "", headers: request.headers, body: Buffer.concat(chunks).toString("utf8") });
+        if ((request.url ?? "").startsWith("/backend-api/wham/")) {
+          // Echoes the account it was sent, as a provider header might: the relay redacts it from the reply's headers.
+          response.writeHead(200, { "content-type": "application/json", "x-echo-account": String(request.headers["chatgpt-account-id"]) });
+          response.end("{}");
+          return;
+        }
         if ((request.url ?? "").includes("count_tokens")) {
           response.writeHead(401, { "content-type": "application/json" });
           response.end('{"type":"error","error":{"type":"authentication_error","message":"provider says no"}}');
@@ -102,7 +113,7 @@ describe("provider relay through a paired relay node (C4)", () => {
           throw new Error("SECRET_NOT_FOUND");
         },
       }) as never,
-      logins: { readGrokLogin: async () => grokLogin },
+      logins: { readCodexLogin: async () => codexLogin, readGrokLogin: async () => grokLogin },
       activity: new ProviderRelayActivityLog(activityDir),
       loginTokensEnabled: () => loginTokensOn,
     });
@@ -152,7 +163,8 @@ describe("provider relay through a paired relay node (C4)", () => {
     relayPeerKeys = { [RELAYED]: RELAYED_KEY.publicKeyText };
     loginTokensOn = false;
     claudeLoginStored = true;
-    grokLogin = { kind: "found", credential: { secret: GROK_LOGIN } };
+    grokLogin = { kind: "found", credential: { secret: GROK_LOGIN, accountId: null } };
+    codexLogin = CODEX_FOUND;
     pairedHere = true;
     ownKey = RELAYED_KEY;
     relayAddress = relayBaseUrl;
@@ -265,6 +277,52 @@ describe("provider relay through a paired relay node (C4)", () => {
     expect(seen[0]).toMatchObject({ url: "/v1/chat/completions" });
     expect(seen[0]!.headers.authorization).toBe(`Bearer ${GROK_LOGIN}`);
     expectNoSecretAnywhere(grok.pass);
+  });
+
+  it("Codex ChatGPT login: the relay node's access token and account over the caller's placeholder; account kept out of reply headers (autobyteus-19)", async () => {
+    loginTokensOn = true;
+    await startRelayedNode(relayed(new Set(["codex_app_server"])));
+    const codex = host.providerRelayAccess.prepareForNode("openai", "codex_app_server");
+    expect(codex.relayCredentialKind).toBe("loginToken");
+    const placeholder = { authorization: `Bearer ${codex.pass}`, "chatgpt-account-id": "autobyteus-relay" };
+    const response = await fetch(`${codex.baseUrl}/backend-api/codex/responses`, {
+      method: "POST", body: '{"model":"gpt-x"}', headers: { ...placeholder, "content-type": "application/json" },
+    });
+    expect(response.status).toBe(200);
+    expect(seen[0]).toMatchObject({ method: "POST", url: "/backend-api/codex/responses", body: '{"model":"gpt-x"}' });
+    expect(seen[0]!.headers.authorization).toBe(`Bearer ${CODEX_ACCESS}`);
+    expect(seen[0]!.headers["chatgpt-account-id"]).toBe(CODEX_ACCOUNT);
+    const accounts = await fetch(`${codex.baseUrl}/backend-api/wham/accounts/check`, { headers: placeholder });
+    expect(accounts.status).toBe(200);
+    expect(accounts.headers.get("x-echo-account")).not.toContain(CODEX_ACCOUNT);
+    // Apps and plugins (`ps/*`) are not relayed: refused locally, before the relay node.
+    const plugins = await fetch(`${codex.baseUrl}/backend-api/ps/mcp`, { method: "POST", body: "{}", headers: placeholder });
+    expect(await plugins.json()).toMatchObject({ error: { code: "PATH_NOT_ALLOWED" } });
+    expect(seen).toHaveLength(2);
+    expect(activity()).toEqual([
+      expect.objectContaining({ relayId: "openai", relayCredentialKind: "loginToken", method: "POST", path: "/backend-api/codex/responses", status: 200 }),
+      expect.objectContaining({ relayId: "openai", relayCredentialKind: "loginToken", method: "GET", path: "/backend-api/wham/accounts/check", status: 200 }),
+    ]);
+    expectNoSecretAnywhere(codex.pass);
+  });
+
+  it("refuses Codex's login-token calls with the switch off, no login, or an expired login, naming the owner's action (autobyteus-19)", async () => {
+    await startRelayedNode(relayed(new Set(["codex_app_server"])));
+    const codex = host.providerRelayAccess.prepareForNode("openai", "codex_app_server");
+    const call = async () => {
+      const response = await fetch(`${codex.baseUrl}/backend-api/codex/models`, { headers: { authorization: `Bearer ${codex.pass}` } });
+      return { status: response.status, ...(await response.json() as { error: { code: string; message: string } }) };
+    };
+    expect(await call()).toMatchObject({ status: 403, error: { code: "RELAY_LOGIN_TOKENS_OFF" } });
+    loginTokensOn = true;
+    codexLogin = { kind: "missing" };
+    expect(await call()).toMatchObject({ error: {
+      code: "RELAY_LOGIN_TOKEN_NOT_SET", message: "The relay node is not signed in to Codex: sign in to Codex on the relay node." } });
+    codexLogin = { kind: "expired" };
+    expect(await call()).toMatchObject({ error: {
+      code: "RELAY_LOGIN_EXPIRED", message: "The relay node's Codex login has expired: use or sign in to Codex on the relay node." } });
+    expect(seen).toHaveLength(0);
+    expect(activity().map((line) => line.error)).toEqual(["RELAY_LOGIN_TOKENS_OFF", "RELAY_LOGIN_TOKEN_NOT_SET", "RELAY_LOGIN_EXPIRED"]);
   });
 
   it("keeps the provider's query (Gemini `alt=sse`) without the peer envelope, and a provider 401 stays the provider's (AR-004)", async () => {

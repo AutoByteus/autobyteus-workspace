@@ -1,6 +1,6 @@
 import { AgentRunEventType, type AgentRunEvent } from "../domain/agent-run-event.js";
 import { resolveAgentRunErrorEvidence } from "../domain/agent-run-error-evidence.js";
-import { resolveAgentRunEventTurnId } from "../domain/agent-run-event-turn-id.js";
+import { resolveAgentRunEventTurnId, resolveAgentRunTurnStartOrigin } from "../domain/agent-run-event-turn-id.js";
 import type { AgentRunInterruptState } from "../domain/agent-run-interrupt-state.js";
 import type { AgentRunInputAdmissionState } from "./agent-run-input-admission-state.js";
 
@@ -13,7 +13,7 @@ export const RUN_EVENT_INPUT_FAILURE_CODES: ReadonlySet<string> = new Set(["RUNT
 export function observeAgentRunInputEvents(events: readonly AgentRunEvent[], inputState: AgentRunInputAdmissionState, interruptState: AgentRunInterruptState): void {
     for (const event of events) {
       if (event.eventType === AgentRunEventType.TURN_STARTED) {
-        inputState.observeTurnStarted(resolveAgentRunEventTurnId(event));
+        inputState.observeTurnStarted(resolveAgentRunEventTurnId(event), resolveAgentRunTurnStartOrigin(event));
         continue;
       }
       if (event.eventType === AgentRunEventType.TURN_COMPLETED) {

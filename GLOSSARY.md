@@ -362,10 +362,28 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `AutoByteus/autobyteus-applications`; shown in Settings → Applications as the available applications.
 - **Listing entry:** one application in the application listing and its one released application package file.
 - **Listing ID:** a listing entry's identity, `<publisher id>/<application id>` (for example `autobyteus/lead-radar`).
-- **Application package file:** a released `.tar.gz` holding exactly one `applications/<id>/` folder: what a listing
-  entry points at and what "Install from a file" takes.
+- **Application package file:** a released `.tar.gz` holding one `applications/<id>/` folder (and, at its root, plain
+  files such as a README): what a listing entry points at and what "Install from a file" takes.
 - **Install kinds** (of an application package): from the listing (`LISTING`), from a file (`FILE`), from a folder
   (`LOCAL_PATH`, linked in place, for developers). The UI does not say "package".
+- **AutoByteus installation** (application devkit): a place on the developer's machine that carries a built AutoByteus
+  server the devkit can run: a desktop install (macOS `.app`, the Windows install folder, an extracted Linux AppImage) or
+  a built server folder (a repository checkout's `autobyteus-server-ts`). A *Managed Linux desktop installation* (below)
+  is one kind of the first. The devkit finds it from `--autobyteus`, `AUTOBYTEUS_INSTALLATION`, then the standard desktop
+  location. It is not an application's installation into AutoByteus (an imported package).
+- **Engine** (application devkit): the AutoByteus server code of an installation as the devkit runs it, in a separate
+  process, through the engine entry. It is not the "workflow engine" of other sections.
+- **Engine entry:** the server's `validateStandaloneApplicationPackage` and `startStandaloneApplicationHost` (its
+  `dist/index.js` exports), with their inputs and results, plus the installation's place for the server
+  (`resources/server`), starting its executable in Node mode and the version in `resources/app.asar/package.json`.
+  It is the one part of the devkit ↔ AutoByteus boundary that stays stable across versions (DESIGN.md rule 9,
+  third exception).
+- **Engine process:** the child OS process the devkit starts in an installation to run the engine. One per operation;
+  it never outlives its devkit command.
+- **Engine controller:** the devkit owner that starts, talks to and stops engine processes
+  (`autobyteus-engine-controller.ts`). **Runner:** the devkit script that runs inside the engine process.
+- **Minimum AutoByteus version:** per devkit version, the earliest AutoByteus release whose engine understands the
+  packages that devkit writes. The devkit refuses an older installation.
 
 ## Application Configuration
 
@@ -478,8 +496,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   start. Always written with "relay"; not the credential of node access.
 - **Login token:** a subscription credential from a provider's own sign-in: a
   Claude `setup-token` token in the relay node's vault
-  (`provider.anthropic.login-token`), or the relay node's own Grok login, read and
-  never renewed by AutoByteus (Codex has none through a relay, DEC-115). Used for relayed calls only when the relay
+  (`provider.anthropic.login-token`), or the relay node's own Codex (ChatGPT) or
+  Grok login, read and never renewed by AutoByteus. Used for relayed calls only when the relay
   node's `AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS` is `true`.
 - **Provider relay activity:** one line of
   `<app-data-dir>/provider-relays/activity.jsonl` on a relay node per relayed

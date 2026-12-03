@@ -1,0 +1,83 @@
+# IMP-03-LS-04-after-the-loss
+# What: what the chat received for the message after the loss (ERROR, command ack, status and turn frames), from IMP-03's run on the red-first build 849850edb1 (base behavior)
+# Source: LOST_SESSION_E2E_EVIDENCE_DIR=/tmp/t718/ev-IMP-03 of evidence/IMP-03-*.log (scripted CLI, no inference); runtime root shown as <RUNTIME_ROOT>
+# Date: 2026-12-03
+# ----
+{
+  "agy": "1.5.22",
+  "label": "after the loss",
+  "completed": false,
+  "failures": [
+    {
+      "command_type": "SEND_MESSAGE",
+      "run_id": "ls_standalone_1_5_22_d4ed8e_a905596c23e14915b8005fc849490445",
+      "message_id": "e2e-3c04549f-1900-4693-ae4a-f8d1fc37d846",
+      "dedupe_key": "agent_run_input:e2e:e2e-3c04549f-1900-4693-ae4a-f8d1fc37d846",
+      "state": "failed",
+      "accepted": false,
+      "duplicate": false,
+      "code": "ACTIVATION_FAILED",
+      "message": "AGY_STREAM_BEFORE_INIT",
+      "status": {
+        "status": "error",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_22_d4ed8e_a905596c23e14915b8005fc849490445",
+        "error_message": "AGY_STREAM_BEFORE_INIT"
+      },
+      "occurred_at": "2026-12-03T06:23:51.346Z"
+    }
+  ],
+  "received": [
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "offline",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_22_d4ed8e_a905596c23e14915b8005fc849490445"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_22_d4ed8e_a905596c23e14915b8005fc849490445"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "error",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_22_d4ed8e_a905596c23e14915b8005fc849490445",
+        "error_message": "AGY_STREAM_BEFORE_INIT"
+      }
+    },
+    {
+      "type": "AGENT_COMMAND_ACK",
+      "payload": {
+        "command_type": "SEND_MESSAGE",
+        "run_id": "ls_standalone_1_5_22_d4ed8e_a905596c23e14915b8005fc849490445",
+        "message_id": "e2e-3c04549f-1900-4693-ae4a-f8d1fc37d846",
+        "dedupe_key": "agent_run_input:e2e:e2e-3c04549f-1900-4693-ae4a-f8d1fc37d846",
+        "state": "failed",
+        "accepted": false,
+        "duplicate": false,
+        "code": "ACTIVATION_FAILED",
+        "message": "AGY_STREAM_BEFORE_INIT",
+        "status": {
+          "status": "error",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "ls_standalone_1_5_22_d4ed8e_a905596c23e14915b8005fc849490445",
+          "error_message": "AGY_STREAM_BEFORE_INIT"
+        },
+        "occurred_at": "2026-12-03T06:23:51.346Z"
+      }
+    }
+  ]
+}

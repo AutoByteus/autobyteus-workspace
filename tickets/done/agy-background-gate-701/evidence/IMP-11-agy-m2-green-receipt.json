@@ -1,0 +1,42 @@
+{
+  "delegatorRunId": "delegator_d4fc4425_748a2b3d8371479290b4a63ed35a5beb",
+  "childRunId": "delegated_worker_d4fc4425_a77c9e32e9894dca81c7233fcb063d0a",
+  "copyRuntimeKind": "antigravity_cli",
+  "taskId": "1c569a44-acc0-4452-85d8-c9a5d50a6a5b/task-2",
+  "agyModel": "gemini-4-neon-medium",
+  "claudeModel": "haiku",
+  "graceMs": 60000,
+  "daemonSeconds": 180,
+  "statuses": [
+    "offline@-28075",
+    "initializing@-24851",
+    "running@-24851",
+    "running@0",
+    "idle@0",
+    "initializing@75117",
+    "running@75117",
+    "idle@78671",
+    "idle@172134",
+    "offline@232282"
+  ],
+  "backgroundTask": [
+    "running@-1",
+    "completed@172134"
+  ],
+  "taskRunningAfterQuiet": true,
+  "pidsBefore": [
+    "59768"
+  ],
+  "pidsAfterQuiet": [
+    "59768"
+  ],
+  "pidsAfterFollowUp": [
+    "59768"
+  ],
+  "replyText": "ALIVE",
+  "followUpIdleToTaskEndMs": 93463,
+  "taskEndStatus": "completed",
+  "taskEndSummary": "Command exited with code 0.\n\nNo output from the command.",
+  "taskEndToOfflineMs": 60148,
+  "idleToTaskEndMs": 172134
+}

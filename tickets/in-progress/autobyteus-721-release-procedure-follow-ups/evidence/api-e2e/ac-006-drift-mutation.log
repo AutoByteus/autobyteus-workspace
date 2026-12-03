@@ -1,0 +1,529 @@
+TAP version 13
+# Subtest: current generation with both verified architectures; unrelated failed run not authoritative
+ok 1 - current generation with both verified architectures; unrelated failed run not authoritative
+  ---
+  duration_ms: 4.861959
+  type: 'test'
+  ...
+# Subtest: missing secret refuses
+ok 2 - missing secret refuses
+  ---
+  duration_ms: 0.445167
+  type: 'test'
+  ...
+# Subtest: branch policy refuses
+ok 3 - branch policy refuses
+  ---
+  duration_ms: 0.382334
+  type: 'test'
+  ...
+# Subtest: extra policy refuses
+ok 4 - extra policy refuses
+  ---
+  duration_ms: 0.298625
+  type: 'test'
+  ...
+# Subtest: review gate refuses
+ok 5 - review gate refuses
+  ---
+  duration_ms: 0.280084
+  type: 'test'
+  ...
+# Subtest: setup claim refuses
+ok 6 - setup claim refuses
+  ---
+  duration_ms: 0.191042
+  type: 'test'
+  ...
+# Subtest: public-only input refuses
+ok 7 - public-only input refuses
+  ---
+  duration_ms: 0.337375
+  type: 'test'
+  ...
+# Subtest: secret updated at job start refuses
+ok 8 - secret updated at job start refuses
+  ---
+  duration_ms: 0.380334
+  type: 'test'
+  ...
+# Subtest: later creation refuses
+ok 9 - later creation refuses
+  ---
+  duration_ms: 0.503458
+  type: 'test'
+  ...
+# Subtest: recreated env refuses
+ok 10 - recreated env refuses
+  ---
+  duration_ms: 0.574584
+  type: 'test'
+  ...
+# Subtest: anchor overwritten refuses
+ok 11 - anchor overwritten refuses
+  ---
+  duration_ms: 0.459875
+  type: 'test'
+  ...
+# Subtest: job failed refuses
+ok 12 - job failed refuses
+  ---
+  duration_ms: 0.311041
+  type: 'test'
+  ...
+# Subtest: wrong attempt refuses
+ok 13 - wrong attempt refuses
+  ---
+  duration_ms: 0.241333
+  type: 'test'
+  ...
+# Subtest: wrong repo refuses
+ok 14 - wrong repo refuses
+  ---
+  duration_ms: 0.228417
+  type: 'test'
+  ...
+# Subtest: manual run refuses
+ok 15 - manual run refuses
+  ---
+  duration_ms: 0.220125
+  type: 'test'
+  ...
+# Subtest: unbound tag refuses
+ok 16 - unbound tag refuses
+  ---
+  duration_ms: 0.244333
+  type: 'test'
+  ...
+# Subtest: different signer code refuses
+ok 17 - different signer code refuses
+  ---
+  duration_ms: 0.235958
+  type: 'test'
+  ...
+# Subtest: label only refuses
+ok 18 - label only refuses
+  ---
+  duration_ms: 0.229584
+  type: 'test'
+  ...
+# Subtest: missing arch refuses
+ok 19 - missing arch refuses
+  ---
+  duration_ms: 0.363667
+  type: 'test'
+  ...
+# Subtest: wrong version refuses
+ok 20 - wrong version refuses
+  ---
+  duration_ms: 0.285541
+  type: 'test'
+  ...
+# Subtest: superseded asset refuses
+ok 21 - superseded asset refuses
+  ---
+  duration_ms: 0.714
+  type: 'test'
+  ...
+# Subtest: wrong public key refuses
+ok 22 - wrong public key refuses
+  ---
+  duration_ms: 0.661708
+  type: 'test'
+  ...
+# Subtest: invalid arm64 signature refuses
+ok 23 - invalid arm64 signature refuses
+  ---
+  duration_ms: 0.613958
+  type: 'test'
+  ...
+# Subtest: metadata not record refuses
+ok 24 - metadata not record refuses
+  ---
+  duration_ms: 0.310792
+  type: 'test'
+  ...
+# Subtest: permission failure refuses
+ok 25 - permission failure refuses
+  ---
+  duration_ms: 0.265125
+  type: 'test'
+  ...
+# Subtest: no successful current witness, including first bootstrap
+ok 26 - no successful current witness, including first bootstrap
+  ---
+  duration_ms: 0.365667
+  type: 'test'
+  ...
+# Subtest: (a) a witness that ran an older reviewed version is accepted and names it
+ok 27 - (a) a witness that ran an older reviewed version is accepted and names it
+  ---
+  duration_ms: 1.018459
+  type: 'test'
+  ...
+# Subtest: (b) a witness whose files equal no single reviewed version is refused
+ok 28 - (b) a witness whose files equal no single reviewed version is refused
+  ---
+  duration_ms: 0.493833
+  type: 'test'
+  ...
+# Subtest: (c) the commit to tag with the latest digests passes and returns its reviewedAt
+ok 29 - (c) the commit to tag with the latest digests passes and returns its reviewedAt
+  ---
+  duration_ms: 0.086667
+  type: 'test'
+  ...
+# Subtest: (d) one changed file at the commit to tag is refused, naming that file
+ok 30 - (d) one changed file at the commit to tag is refused, naming that file
+  ---
+  duration_ms: 0.093042
+  type: 'test'
+  ...
+# Subtest: (e) a commit to tag equal to an older reviewed version only is refused
+ok 31 - (e) a commit to tag equal to an older reviewed version only is refused
+  ---
+  duration_ms: 0.069833
+  type: 'test'
+  ...
+# Subtest: (f) repository drift: the signing files on disk equal the latest reviewed version
+not ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+  ---
+  duration_ms: 1.186
+  type: 'test'
+  location: '/private/tmp/721-api/scratch/scripts/desktop-package/desktop-signing-witness.test.mjs:81:1'
+  failureType: 'testCodeFailure'
+  error: 'Signing code at the commit to tag is not the latest reviewed version: scripts/desktop-package/sign-release.mjs. Review the change and append it to reviewedSigningCode; no tag created.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    requireState (file:///private/tmp/721-api/scratch/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    checkSigningCodeToTag (file:///private/tmp/721-api/scratch/scripts/desktop-package/check-release-trust.mjs:42:3)
+    TestContext.<anonymous> (file:///private/tmp/721-api/scratch/scripts/desktop-package/desktop-signing-witness.test.mjs:83:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: (g) every reviewed version lists exactly the five signing files
+ok 33 - (g) every reviewed version lists exactly the five signing files
+  ---
+  duration_ms: 0.549792
+  type: 'test'
+  ...
+# Subtest: ordered first setup, sole backup, no accidental replacement
+ok 34 - ordered first setup, sole backup, no accidental replacement
+  ---
+  duration_ms: 32.605708
+  type: 'test'
+  ...
+# Subtest: interruption after material write 1 cannot regenerate
+ok 35 - interruption after material write 1 cannot regenerate
+  ---
+  duration_ms: 0.642542
+  type: 'test'
+  ...
+# Subtest: interruption after material write 2 cannot regenerate
+ok 36 - interruption after material write 2 cannot regenerate
+  ---
+  duration_ms: 11.019791
+  type: 'test'
+  ...
+# Subtest: interruption after material write 3 cannot regenerate
+ok 37 - interruption after material write 3 cannot regenerate
+  ---
+  duration_ms: 8.373334
+  type: 'test'
+  ...
+# Subtest: interruption after material write 4 cannot regenerate
+ok 38 - interruption after material write 4 cannot regenerate
+  ---
+  duration_ms: 7.314083
+  type: 'test'
+  ...
+# Subtest: interruption after material write 5 cannot regenerate
+ok 39 - interruption after material write 5 cannot regenerate
+  ---
+  duration_ms: 8.235916
+  type: 'test'
+  ...
+# Subtest: interruption after material write 6 cannot regenerate
+ok 40 - interruption after material write 6 cannot regenerate
+  ---
+  duration_ms: 7.271541
+  type: 'test'
+  ...
+# Subtest: claimed or partial setup refuses before generation
+ok 41 - claimed or partial setup refuses before generation
+  ---
+  duration_ms: 0.560708
+  type: 'test'
+  ...
+# Subtest: stdin-only exact destination; child diagnostics not surfaced on failure
+ok 42 - stdin-only exact destination; child diagnostics not surfaced on failure
+  ---
+  duration_ms: 4.798125
+  type: 'test'
+  ...
+# Subtest: claim race is create-only; second operator cannot create file
+ok 43 - claim race is create-only; second operator cannot create file
+  ---
+  duration_ms: 1.09775
+  type: 'test'
+  ...
+# Subtest: explicit saved confirmation and exact backup identity required
+ok 44 - explicit saved confirmation and exact backup identity required
+  ---
+  duration_ms: 9.009542
+  type: 'test'
+  ...
+# Subtest: inventory fails closed on wider declarations, shadow/claim, denied or truncated lists
+ok 45 - inventory fails closed on wider declarations, shadow/claim, denied or truncated lists
+  ---
+  duration_ms: 0.641833
+  type: 'test'
+  ...
+# Subtest: disposable rotation checks the prior witness and fingerprint; unused on production
+ok 46 - disposable rotation checks the prior witness and fingerprint; unused on production
+  ---
+  duration_ms: 16.469916
+  type: 'test'
+  ...
+# Subtest: unsafe directory or existing destination never overwritten
+ok 47 - unsafe directory or existing destination never overwritten
+  ---
+  duration_ms: 1.360834
+  type: 'test'
+  ...
+# Subtest: changed protection or lost claim refuses before upload and preserves custody
+ok 48 - changed protection or lost claim refuses before upload and preserves custody
+  ---
+  duration_ms: 16.132667
+  type: 'test'
+  ...
+# Subtest: CLI refuses tracing before it can acquire a claim or generate material
+ok 49 - CLI refuses tracing before it can acquire a claim or generate material
+  ---
+  duration_ms: 41.502208
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: one prior signed sidecar on an older release
+ok 50 - empty settings do not allow first provisioning: one prior signed sidecar on an older release
+  ---
+  duration_ms: 0.605
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: prior signer executed but assets absent
+ok 51 - empty settings do not allow first provisioning: prior signer executed but assets absent
+  ---
+  duration_ms: 0.365292
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: prior ambiguous execution
+ok 52 - empty settings do not allow first provisioning: prior ambiguous execution
+  ---
+  duration_ms: 0.313334
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: active managed release
+ok 53 - empty settings do not allow first provisioning: active managed release
+  ---
+  duration_ms: 0.299167
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: release metadata denied
+ok 54 - empty settings do not allow first provisioning: release metadata denied
+  ---
+  duration_ms: 0.300417
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: job metadata denied
+ok 55 - empty settings do not allow first provisioning: job metadata denied
+  ---
+  duration_ms: 0.304458
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: release disappeared
+ok 56 - empty settings do not allow first provisioning: release disappeared
+  ---
+  duration_ms: 0.317042
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: previously observed run unavailable
+ok 57 - empty settings do not allow first provisioning: previously observed run unavailable
+  ---
+  duration_ms: 0.300458
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: unknown workflow code
+ok 58 - empty settings do not allow first provisioning: unknown workflow code
+  ---
+  duration_ms: 0.729042
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: partial release page
+ok 59 - empty settings do not allow first provisioning: partial release page
+  ---
+  duration_ms: 0.336084
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: partial asset listing
+ok 60 - empty settings do not allow first provisioning: partial asset listing
+  ---
+  duration_ms: 0.297375
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: attempt mismatch
+ok 61 - empty settings do not allow first provisioning: attempt mismatch
+  ---
+  duration_ms: 0.309875
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: missing signer
+ok 62 - empty settings do not allow first provisioning: missing signer
+  ---
+  duration_ms: 0.293125
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: earlier successful attempt later skipped
+ok 63 - empty settings do not allow first provisioning: earlier successful attempt later skipped
+  ---
+  duration_ms: 0.411542
+  type: 'test'
+  ...
+# Subtest: complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+ok 64 - complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+  ---
+  duration_ms: 9.644042
+  type: 'test'
+  ...
+# Subtest: scope conflict appearing during read-only history inspection still refuses before claim
+ok 65 - scope conflict appearing during read-only history inspection still refuses before claim
+  ---
+  duration_ms: 0.597667
+  type: 'test'
+  ...
+# Subtest: custody reserved during history inspection is preserved before any provisioning write
+ok 66 - custody reserved during history inspection is preserved before any provisioning write
+  ---
+  duration_ms: 0.962583
+  type: 'test'
+  ...
+# Subtest: production trust cannot use absent provisioning or a build-only key implicitly
+ok 67 - production trust cannot use absent provisioning or a build-only key implicitly
+  ---
+  duration_ms: 120.936334
+  type: 'test'
+  ...
+# Subtest: build-only trust is fresh, separate from supplied production public key
+ok 68 - build-only trust is fresh, separate from supplied production public key
+  ---
+  duration_ms: 42.369709
+  type: 'test'
+  ...
+# Subtest: signing/metadata CLI binds exact final bytes, canonical asset, version, arch and key
+ok 69 - signing/metadata CLI binds exact final bytes, canonical asset, version, arch and key
+  ---
+  duration_ms: 1027.482709
+  type: 'test'
+  ...
+# Subtest: canonical
+ok 70 - canonical
+  ---
+  duration_ms: 1.504
+  type: 'test'
+  ...
+# Subtest: duplicate
+ok 71 - duplicate
+  ---
+  duration_ms: 0.247416
+  type: 'test'
+  ...
+# Subtest: unknown
+ok 72 - unknown
+  ---
+  duration_ms: 0.071625
+  type: 'test'
+  ...
+# Subtest: missing
+ok 73 - missing
+  ---
+  duration_ms: 0.199292
+  type: 'test'
+  ...
+# Subtest: float
+ok 74 - float
+  ---
+  duration_ms: 0.090209
+  type: 'test'
+  ...
+# Subtest: channel
+ok 75 - channel
+  ---
+  duration_ms: 0.162709
+  type: 'test'
+  ...
+# Subtest: version
+ok 76 - version
+  ---
+  duration_ms: 0.109792
+  type: 'test'
+  ...
+# Subtest: writer
+ok 77 - writer
+  ---
+  duration_ms: 0.050084
+  type: 'test'
+  ...
+# Subtest: too-large
+ok 78 - too-large
+  ---
+  duration_ms: 0.291709
+  type: 'test'
+  ...
+# Subtest: no-newline
+ok 79 - no-newline
+  ---
+  duration_ms: 0.356459
+  type: 'test'
+  ...
+# Subtest: wrong-product
+ok 80 - wrong-product
+  ---
+  duration_ms: 0.112625
+  type: 'test'
+  ...
+# Subtest: wrong-signature
+ok 81 - wrong-signature
+  ---
+  duration_ms: 0.250792
+  type: 'test'
+  ...
+# Subtest: runs the image read-only in a networkless stock ubuntu:24.04 container after asserting libz.so is absent
+ok 82 - runs the image read-only in a networkless stock ubuntu:24.04 container after asserting libz.so is absent
+  ---
+  duration_ms: 235.902542
+  type: 'test'
+  ...
+# Subtest: a container failure fails the check with the container message
+ok 83 - a container failure fails the check with the container message
+  ---
+  duration_ms: 332.555208
+  type: 'test'
+  ...
+# Subtest: a missing IMAGE argument or a missing docker fails loudly
+ok 84 - a missing IMAGE argument or a missing docker fails loudly
+  ---
+  duration_ms: 74.78025
+  type: 'test'
+  ...
+1..84
+# tests 84
+# suites 0
+# pass 83
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1249.162833
+exit 1

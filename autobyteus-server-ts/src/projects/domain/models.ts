@@ -115,9 +115,9 @@ export interface TaskRootView {
   /** The run that delegated it (one hop), for display. */
   delegatingRun: { kind: "agent" | "agent_team" | "agent_org"; runId: string };
   /**
-   * The run at the top of its tree, whose view lists its row (SR-080, DS-11): the Task page opens this run's view with the
-   * worker's row selected, as base opened its host. Derived from the delegation tree, never stored; null when the tree
-   * is not known (the card is then not openable).
+   * The run whose view lists its row (SR-080, DS-11): the top of its delegation tree, or, when that top is a unit run of an
+   * Org (CM-3), the Org run that holds the unit (`listedTopRunOf`, autobyteus-696). The Task page opens this run's view
+   * with the worker's row selected, as base opened its host. Derived, never stored.
    */
   topRun: { kind: "agent" | "agent_team" | "agent_org"; runId: string } | null;
   /**

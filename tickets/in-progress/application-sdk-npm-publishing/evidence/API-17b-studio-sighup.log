@@ -1,0 +1,38 @@
+# API-17b (AC-005/AC-006, QR-003): terminal close (SIGHUP to the devkit's process group) under dev --host studio, controlled rerun; run 1 and run 2
+# Command / steps: scripts/api17b-hup.sh (kept as API-17b-studio-sighup.script.sh); 'alive' counts processes still in the devkit's own process group; pid read from a pid file written by the launching bash
+# Commit: e994f45b01 (code 9214f64a94) (devkit from the packed tarballs of API-01, served by a local scoped registry)
+# Environment: Linux aarch64 root container; devkit on Node v22.23.5; node under test = the extracted released AutoByteus v1.5.15-beta.7 server (Electron Node 24.19.0) started by this test on port 18990, launch credential in a 0600 file (never printed); the production AutoByteus on port 8000 is not used
+# Date: 2026-12-02
+===== run 1
+[hup-after-ready] devkit pid 31624 group 31624 alive=2; sending SIGHUP x1 at 19:06:33
+  kill -HUP (group 31624, as a closed terminal does) -> exit 0 at 19:06:33
+[hup-after-ready] devkit processes left after close: 0 (monotonic wait 1 s)
+  node still answers: 200
+[hup-after-edit] devkit pid 31687 group 31687 alive=2; sending SIGHUP x1 at 19:06:35
+  kill -HUP (group 31687, as a closed terminal does) -> exit 0 at 19:06:35
+[hup-after-edit] devkit processes left after close: 0 (monotonic wait 1 s)
+  node still answers: 200
+[hup-twice] devkit pid 31796 group 31796 alive=2; sending SIGHUP x2 at 19:06:37
+  kill -HUP (group 31796, as a closed terminal does) -> exit 0 at 19:06:37
+api17b-hup.sh: line 22: kill: (-31796) - No such process
+  kill -HUP (group 31796, as a closed terminal does) -> exit 1 at 19:06:37
+[hup-twice] devkit processes left after close: 0 (monotonic wait 0 s)
+  node still answers: 200
+script exit 0
+
+===== run 2 (reproducibility)
+[hup-after-ready] devkit pid 32109 group 32109 alive=2; sending SIGHUP x1 at 19:07:04
+  kill -HUP (group 32109, as a closed terminal does) -> exit 0 at 19:07:04
+[hup-after-ready] devkit processes left after close: 0 (monotonic wait 1 s)
+  node still answers: 200
+[hup-after-edit] devkit pid 32202 group 32202 alive=2; sending SIGHUP x1 at 19:07:06
+  kill -HUP (group 32202, as a closed terminal does) -> exit 0 at 19:07:06
+[hup-after-edit] devkit processes left after close: 0 (monotonic wait 1 s)
+  node still answers: 200
+[hup-twice] devkit pid 32289 group 32289 alive=2; sending SIGHUP x2 at 19:07:08
+  kill -HUP (group 32289, as a closed terminal does) -> exit 0 at 19:07:08
+api17b-hup.sh: line 22: kill: (-32289) - No such process
+  kill -HUP (group 32289, as a closed terminal does) -> exit 1 at 19:07:08
+[hup-twice] devkit processes left after close: 0 (monotonic wait 0 s)
+  node still answers: 200
+script exit 0

@@ -1,0 +1,38 @@
+PowerShell launcher access code	Set up job	2026-12-02T11:19:38.5825117Z Image: windows-2025-vs2026
+PowerShell launcher access code	Checkout	2026-12-02T11:19:43.0404525Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin
+PowerShell launcher access code	Checkout	2026-12-02T11:21:01.6191646Z  * [new ref]             3bf901faf5f7a90b4662361c02d3874cd55ffb87 -> pull/3/merge
+PowerShell launcher access code	Checkout	2026-12-02T11:21:01.7233643Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force refs/remotes/pull/3/merge
+PowerShell launcher access code	Checkout	2026-12-02T11:22:29.6123461Z Note: switching to 'refs/remotes/pull/3/merge'.
+2026-12-02T11:22:30.7489336Z 7.6.10
+2026-12-02T11:22:30.9024746Z Python 3.12.10
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:34.1291786Z PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:35.7540605Z PASS  new-container exits 0
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:35.7569837Z PASS  new-container prints the access code
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:35.7599923Z PASS  the code carries 127.0.0.1:<backend port>
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:35.7609394Z PASS  the "this computer only" note
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:37.1720514Z PASS  new-container with 1 existing node(s) creates autobyteus-server-s6151a8c3f7-1
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:38.5127408Z PASS  new-container with 2 existing node(s) creates autobyteus-server-s6151a8c3f7-2
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:38.5205478Z PASS  three nodes, three different backend ports (57240, 57241, 57243)
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:39.6589100Z PASS  access-code prints a new code
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:39.6599859Z PASS  access-code prints its validity
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:39.6610351Z PASS  the line before the code says where to paste it
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:40.2111711Z PASS  setup-code points to access-code
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:41.3661157Z PASS  an older node is asked to update it
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:41.3692829Z PASS  no wait for an older node (1 s)
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:48.5222457Z PASS  new-container --allow-local-network exits 0
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:48.5225956Z PASS  the runner has a default-route IPv4 address
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:48.5256843Z PASS  the code carries the local-network address 10.1.0.46
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:48.5262926Z PASS  no "this computer only" note
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:49.3548933Z PASS  temporary state: 'upgrade --all' leaves the default state's three nodes and volumes 
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:50.0766910Z PASS  temporary state: 'destroy --all' leaves the default state's three nodes and volumes 
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:50.6775442Z PASS  temporary state: 'stop --all' leaves the default state's three nodes and volumes alo
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:51.8986941Z PASS  temporary state: 'reset --image autobyteus/test --tag v1' leaves the default state's
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:52.5821920Z PASS  temporary state: 'destroy --name autobyteus-server-0' leaves the default state's thr
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:53.3236646Z PASS  temporary state: 'workspace apply --name autobyteus-server-0' leaves the default sta
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:53.9136978Z PASS  temporary state: 'access-code --name autobyteus-server-0' leaves the default state's
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:55.2091858Z PASS  temporary state: 'new-container --image autobyteus/test --tag v1' leaves the default
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:55.2121260Z PASS  new-container in a temporary state creates autobyteus-server-s6151a8c3f7-0 and its v
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:55.2186961Z PASS  the new container carries the state label
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:56.6251241Z PASS  upgrade keeps the existing node's name and volumes and gives it this state's label
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:57.3905357Z PASS  destroy removes that node
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-02T11:22:57.3976678Z All launcher access-code checks passed.

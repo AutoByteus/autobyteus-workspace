@@ -1,0 +1,811 @@
+{
+  "startedAt": "2026-12-02T09:46:48.933Z",
+  "completedAt": "2026-12-02T09:47:35.369Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "webRoot": "/private/tmp/623-api/clone/autobyteus-web",
+  "skipBuild": true,
+  "artifact": {
+    "executablePath": "/private/tmp/623-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+    "size": 33968,
+    "sha256": "29e85d235aa71c138b1fbddc1e66260c8d086815a2ed7d88325ce3c8ca536e26",
+    "reusedAcrossAllPreparedScenarios": true
+  },
+  "ordinaryApplication": {
+    "before": {
+      "label": "before packaged validation",
+      "listenerPids": [
+        91210
+      ],
+      "health": {
+        "ok": true,
+        "status": 200
+      },
+      "identities": [
+        {
+          "pid": 91210,
+          "fingerprint": "6bf8b1062a93f0ad387d8ea62db2d41f51180786599004538121d08e89a6767e",
+          "commandIsAutoByteus": true
+        }
+      ]
+    },
+    "after": {
+      "label": "after all packaged validation",
+      "listenerPids": [
+        91210
+      ],
+      "health": {
+        "ok": true,
+        "status": 200
+      },
+      "identities": [
+        {
+          "pid": 91210,
+          "fingerprint": "6bf8b1062a93f0ad387d8ea62db2d41f51180786599004538121d08e89a6767e",
+          "commandIsAutoByteus": true
+        }
+      ]
+    },
+    "identityPreserved": true
+  },
+  "scenarios": {
+    "E2E-PKG-001": {
+      "id": "E2E-PKG-001",
+      "title": "Direct same-artifact coexistence, isolated paths, and caller-root retention",
+      "startedAt": "2026-12-02T09:46:49.531Z",
+      "completedAt": "2026-12-02T09:47:01.307Z",
+      "result": "pass",
+      "details": {
+        "metadata": {
+          "executablePath": "/private/tmp/623-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+          "port": 57534,
+          "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-electron-profile-probe-GA4fOC/caller-retained-direct-root",
+          "ownsDataRoot": false,
+          "clientBaseUrl": "http://127.0.0.1:57534",
+          "healthUrl": "http://127.0.0.1:57534/rest/health"
+        },
+        "preparedEnvironment": {
+          "preservedMarkerKeys": [
+            "CODEX_HOME"
+          ],
+          "droppedCallerKeys": [
+            "OPENAI_API_KEY",
+            "GOOGLE_API_KEY",
+            "SERPER_API_KEY",
+            "AUTOBYTEUS_E2E_CALLER_SENTINEL",
+            "AUTOBYTEUS_MEMORY_DIR",
+            "AUTOBYTEUS_AGENT_PACKAGE_ROOTS",
+            "AUTOBYTEUS_SKILLS_PATHS",
+            "AUTOBYTEUS_FEATURED_CATALOG_ITEMS",
+            "DB_NAME",
+            "APP_ENV"
+          ],
+          "isolationKeysForced": true,
+          "inheritedRunAsNodeRemoved": true
+        },
+        "ordinaryDuring": {
+          "label": "during direct E2E",
+          "listenerPids": [
+            91210
+          ],
+          "health": {
+            "ok": true,
+            "status": 200
+          },
+          "identities": [
+            {
+              "pid": 91210,
+              "fingerprint": "6bf8b1062a93f0ad387d8ea62db2d41f51180786599004538121d08e89a6767e",
+              "commandIsAutoByteus": true
+            }
+          ]
+        },
+        "ordinaryAfter": {
+          "label": "after direct E2E",
+          "listenerPids": [
+            91210
+          ],
+          "health": {
+            "ok": true,
+            "status": 200
+          },
+          "identities": [
+            {
+              "pid": 91210,
+              "fingerprint": "6bf8b1062a93f0ad387d8ea62db2d41f51180786599004538121d08e89a6767e",
+              "commandIsAutoByteus": true
+            }
+          ]
+        },
+        "processTree": {
+          "supported": true,
+          "rootPid": 11549,
+          "processTreeIdentity": "posix-process-group:11549",
+          "processCount": 7,
+          "backendPid": 11555,
+          "backendSelectedPort": true,
+          "backendSelectedDataRoot": true,
+          "backendHostOverrideAbsent": true,
+          "chromiumUserDataIsolated": true,
+          "backendEnvironment": {
+            "supported": true,
+            "inherited": {
+              "HOME": true,
+              "CODEX_HOME": true
+            },
+            "dropped": {
+              "OPENAI_API_KEY": true,
+              "GOOGLE_API_KEY": true,
+              "SERPER_API_KEY": true,
+              "AUTOBYTEUS_E2E_CALLER_SENTINEL": true,
+              "AUTOBYTEUS_MEMORY_DIR": true,
+              "AUTOBYTEUS_AGENT_PACKAGE_ROOTS": true,
+              "AUTOBYTEUS_SKILLS_PATHS": true,
+              "AUTOBYTEUS_FEATURED_CATALOG_ITEMS": true,
+              "DB_NAME": true,
+              "APP_ENV": true
+            },
+            "locationSettings": {
+              "DATABASE_URL": false,
+              "DB_TYPE": false,
+              "AUTOBYTEUS_DATA_DIR": false,
+              "AUTOBYTEUS_MEMORY_DIR": false,
+              "AUTOBYTEUS_LOG_DIR": false
+            },
+            "ownDatabase": true
+          }
+        },
+        "isolatedPaths": {
+          "baseDataRoot": true,
+          "serverData": true,
+          "logs": true,
+          "browserArtifacts": true,
+          "userData": true,
+          "sessionData": true,
+          "crashDumps": true,
+          "downloads": true
+        },
+        "registryBaseUrlMatches": true,
+        "cleanupResult": {
+          "processTreeCompletion": {
+            "status": "complete",
+            "identity": "posix-process-group:11549",
+            "forced": true,
+            "gracefulError": null
+          },
+          "portObservation": {
+            "status": "available",
+            "port": 57534,
+            "detail": null
+          }
+        },
+        "callerRootRetained": true,
+        "sentinel": {
+          "unchanged": true,
+          "count": 3
+        }
+      }
+    },
+    "E2E-PKG-002": {
+      "id": "E2E-PKG-002",
+      "title": "Playwright renderer endpoint, provider, environment, profile, and updater journey",
+      "startedAt": "2026-12-02T09:47:01.308Z",
+      "completedAt": "2026-12-02T09:47:20.769Z",
+      "result": "pass",
+      "details": {
+        "metadata": {
+          "executablePath": "/private/tmp/623-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+          "port": 57666,
+          "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-e2e-SA2Jkf",
+          "ownsDataRoot": true,
+          "clientBaseUrl": "http://127.0.0.1:57666",
+          "healthUrl": "http://127.0.0.1:57666/rest/health"
+        },
+        "preparedEnvironment": {
+          "preservedMarkerKeys": [
+            "CODEX_HOME"
+          ],
+          "droppedCallerKeys": [
+            "OPENAI_API_KEY",
+            "GOOGLE_API_KEY",
+            "SERPER_API_KEY",
+            "AUTOBYTEUS_E2E_CALLER_SENTINEL",
+            "AUTOBYTEUS_MEMORY_DIR",
+            "AUTOBYTEUS_AGENT_PACKAGE_ROOTS",
+            "AUTOBYTEUS_SKILLS_PATHS",
+            "AUTOBYTEUS_FEATURED_CATALOG_ITEMS",
+            "DB_NAME",
+            "APP_ENV"
+          ],
+          "isolationKeysForced": true,
+          "inheritedRunAsNodeRemoved": true
+        },
+        "journey": {
+          "bridge": {
+            "status": "running",
+            "statusBaseUrlMatches": true,
+            "healthUrlMatches": true,
+            "registryBaseUrlMatches": true,
+            "health": "ok"
+          },
+          "rendererGraphql": {
+            "ok": true,
+            "status": 200
+          },
+          "rendererWebSocket": {
+            "opened": true
+          },
+          "providerSettings": {
+            "visible": true,
+            "loadFailureAbsent": true,
+            "screenshot": "/tmp/623-api/ev/electron-isolation/provider-settings.png"
+          },
+          "updater": {
+            "disabledBeforeDelay": "disabled",
+            "disabledAfterDelay": "disabled",
+            "actionsRefused": true,
+            "logActivityAbsent": true
+          },
+          "mainSnapshot": {
+            "isPackaged": true,
+            "paths": {
+              "userData": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-e2e-SA2Jkf/electron/user-data",
+              "sessionData": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-e2e-SA2Jkf/electron/session-data",
+              "logs": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-e2e-SA2Jkf/logs",
+              "crashDumps": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-e2e-SA2Jkf/electron/crash-dumps",
+              "downloads": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-e2e-SA2Jkf/electron/downloads"
+            },
+            "environmentMatches": {
+              "CODEX_HOME": true
+            },
+            "droppedPresent": []
+          },
+          "endpointTraffic": {
+            "observedSelectedEndpoint": true,
+            "observedProductionEndpoint": false
+          },
+          "traffic": {
+            "requests": [
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "method": "POST",
+                "url": "http://127.0.0.1:57666/graphql"
+              }
+            ],
+            "responses": [
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              },
+              {
+                "status": 200,
+                "url": "http://127.0.0.1:57666/graphql"
+              }
+            ],
+            "websockets": [
+              "ws://127.0.0.1:57666/graphql",
+              "ws://127.0.0.1:57666/ws/agent-package-definitions",
+              "ws://127.0.0.1:57666/ws/update-notifications"
+            ],
+            "failures": [],
+            "pageErrors": []
+          }
+        },
+        "processTree": {
+          "supported": true,
+          "rootPid": 11854,
+          "processTreeIdentity": "posix-process-group:11854",
+          "processCount": 7,
+          "backendPid": 11861,
+          "backendSelectedPort": true,
+          "backendSelectedDataRoot": true,
+          "backendHostOverrideAbsent": true,
+          "chromiumUserDataIsolated": true,
+          "backendEnvironment": {
+            "supported": true,
+            "inherited": {
+              "HOME": true,
+              "CODEX_HOME": true
+            },
+            "dropped": {
+              "OPENAI_API_KEY": true,
+              "GOOGLE_API_KEY": true,
+              "SERPER_API_KEY": true,
+              "AUTOBYTEUS_E2E_CALLER_SENTINEL": true,
+              "AUTOBYTEUS_MEMORY_DIR": true,
+              "AUTOBYTEUS_AGENT_PACKAGE_ROOTS": true,
+              "AUTOBYTEUS_SKILLS_PATHS": true,
+              "AUTOBYTEUS_FEATURED_CATALOG_ITEMS": true,
+              "DB_NAME": true,
+              "APP_ENV": true
+            },
+            "locationSettings": {
+              "DATABASE_URL": false,
+              "DB_TYPE": false,
+              "AUTOBYTEUS_DATA_DIR": false,
+              "AUTOBYTEUS_MEMORY_DIR": false,
+              "AUTOBYTEUS_LOG_DIR": false
+            },
+            "ownDatabase": true
+          }
+        },
+        "isolatedPaths": {
+          "baseDataRoot": true,
+          "serverData": true,
+          "logs": true,
+          "browserArtifacts": true,
+          "userData": true,
+          "sessionData": true,
+          "crashDumps": true,
+          "downloads": true
+        },
+        "cleanupResult": {
+          "processTreeCompletion": {
+            "status": "complete",
+            "identity": "posix-process-group:11854",
+            "forced": true,
+            "gracefulError": null
+          },
+          "portObservation": {
+            "status": "available",
+            "port": 57666,
+            "detail": null
+          }
+        },
+        "ownedRootDisposed": true,
+        "ordinaryAfter": {
+          "label": "after Playwright E2E",
+          "listenerPids": [
+            91210
+          ],
+          "health": {
+            "ok": true,
+            "status": 200
+          },
+          "identities": [
+            {
+              "pid": 91210,
+              "fingerprint": "6bf8b1062a93f0ad387d8ea62db2d41f51180786599004538121d08e89a6767e",
+              "commandIsAutoByteus": true
+            }
+          ]
+        },
+        "sentinel": {
+          "unchanged": true,
+          "count": 3
+        }
+      }
+    },
+    "E2E-PKG-003": {
+      "id": "E2E-PKG-003",
+      "title": "Two simultaneous Playwright instances keep ports, roots, and renderer state isolated",
+      "startedAt": "2026-12-02T09:47:20.770Z",
+      "completedAt": "2026-12-02T09:47:31.576Z",
+      "result": "pass",
+      "details": {
+        "exactArtifactPaths": [
+          "/private/tmp/623-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+          "/private/tmp/623-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus"
+        ],
+        "distinctPorts": [
+          57878,
+          57877
+        ],
+        "distinctRoots": [
+          "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-e2e-uVKODZ",
+          "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-e2e-ooM4H7"
+        ],
+        "localStorageMarkers": [
+          "parallel-instance-one",
+          "parallel-instance-two"
+        ],
+        "distinctUserData": true,
+        "health": [
+          {
+            "ok": true,
+            "status": 200
+          },
+          {
+            "ok": true,
+            "status": 200
+          }
+        ],
+        "ordinaryDuring": {
+          "label": "during parallel E2E",
+          "listenerPids": [
+            91210
+          ],
+          "health": {
+            "ok": true,
+            "status": 200
+          },
+          "identities": [
+            {
+              "pid": 91210,
+              "fingerprint": "6bf8b1062a93f0ad387d8ea62db2d41f51180786599004538121d08e89a6767e",
+              "commandIsAutoByteus": true
+            }
+          ]
+        },
+        "ordinaryAfter": {
+          "label": "after parallel E2E",
+          "listenerPids": [
+            91210
+          ],
+          "health": {
+            "ok": true,
+            "status": 200
+          },
+          "identities": [
+            {
+              "pid": 91210,
+              "fingerprint": "6bf8b1062a93f0ad387d8ea62db2d41f51180786599004538121d08e89a6767e",
+              "commandIsAutoByteus": true
+            }
+          ]
+        },
+        "cleanupResults": [
+          {
+            "processTreeCompletion": {
+              "status": "complete",
+              "identity": "posix-process-group:12139",
+              "forced": true,
+              "gracefulError": null
+            },
+            "portObservation": {
+              "status": "available",
+              "port": 57878,
+              "detail": null
+            }
+          },
+          {
+            "processTreeCompletion": {
+              "status": "complete",
+              "identity": "posix-process-group:12146",
+              "forced": true,
+              "gracefulError": null
+            },
+            "portObservation": {
+              "status": "available",
+              "port": 57877,
+              "detail": null
+            }
+          }
+        ],
+        "ownedRootsDisposed": true
+      }
+    },
+    "E2E-PKG-004": {
+      "id": "E2E-PKG-004",
+      "title": "Raw packaged invalid and partial profiles fail closed",
+      "startedAt": "2026-12-02T09:47:31.576Z",
+      "completedAt": "2026-12-02T09:47:33.391Z",
+      "result": "pass",
+      "details": {
+        "cases": [
+          {
+            "name": "missing-root",
+            "exitCode": 1,
+            "signal": null,
+            "expectedDiagnosticObserved": true,
+            "processGroupAbsent": true
+          },
+          {
+            "name": "missing-port",
+            "exitCode": 1,
+            "signal": null,
+            "expectedDiagnosticObserved": true,
+            "processGroupAbsent": true
+          },
+          {
+            "name": "production-port",
+            "exitCode": 1,
+            "signal": null,
+            "expectedDiagnosticObserved": true,
+            "processGroupAbsent": true
+          },
+          {
+            "name": "production-root",
+            "exitCode": 1,
+            "signal": null,
+            "expectedDiagnosticObserved": true,
+            "processGroupAbsent": true
+          },
+          {
+            "name": "relative-root",
+            "exitCode": 1,
+            "signal": null,
+            "expectedDiagnosticObserved": true,
+            "processGroupAbsent": true
+          },
+          {
+            "name": "occupied-port",
+            "exitCode": 1,
+            "signal": null,
+            "expectedDiagnosticObserved": true,
+            "processGroupAbsent": true
+          }
+        ],
+        "foreignFixtureSurvivedEveryCase": true,
+        "sentinel": {
+          "unchanged": true,
+          "count": 3
+        },
+        "ordinaryAfter": {
+          "label": "after invalid profiles",
+          "listenerPids": [
+            91210
+          ],
+          "health": {
+            "ok": true,
+            "status": 200
+          },
+          "identities": [
+            {
+              "pid": 91210,
+              "fingerprint": "6bf8b1062a93f0ad387d8ea62db2d41f51180786599004538121d08e89a6767e",
+              "commandIsAutoByteus": true
+            }
+          ]
+        }
+      }
+    },
+    "E2E-PKG-005": {
+      "id": "E2E-PKG-005",
+      "title": "Foreign allocation-race owner survives and does not veto owned-root disposal",
+      "startedAt": "2026-12-02T09:47:33.392Z",
+      "completedAt": "2026-12-02T09:47:34.763Z",
+      "result": "pass",
+      "details": {
+        "startupFailedClosed": true,
+        "readinessErrorMentionsExit": true,
+        "cleanupResult": {
+          "processTreeCompletion": {
+            "status": "complete",
+            "identity": "posix-process-group:12536",
+            "forced": false,
+            "gracefulError": null
+          },
+          "portObservation": {
+            "status": "occupied-after-owned-tree-exit",
+            "port": 58022,
+            "detail": "listen EADDRINUSE: address already in use 0.0.0.0:58022"
+          }
+        },
+        "foreignListenerStillRunning": true,
+        "ownedRootDisposed": true,
+        "ordinaryAfter": {
+          "label": "after allocation race",
+          "listenerPids": [
+            91210
+          ],
+          "health": {
+            "ok": true,
+            "status": 200
+          },
+          "identities": [
+            {
+              "pid": 91210,
+              "fingerprint": "6bf8b1062a93f0ad387d8ea62db2d41f51180786599004538121d08e89a6767e",
+              "commandIsAutoByteus": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "failures": [],
+  "cleanup": [
+    {
+      "label": "direct Electron session",
+      "result": "pass"
+    },
+    {
+      "label": "Playwright Electron session",
+      "result": "pass"
+    },
+    {
+      "label": "parallel Playwright session 1",
+      "result": "pass"
+    },
+    {
+      "label": "parallel Playwright session 2",
+      "result": "pass"
+    },
+    {
+      "label": "invalid-profile occupied-port fixture",
+      "result": "pass"
+    },
+    {
+      "label": "allocation-race direct session",
+      "result": "pass"
+    },
+    {
+      "label": "allocation-race foreign listener",
+      "result": "pass"
+    },
+    {
+      "label": "controlled caller root",
+      "result": "pass"
+    },
+    {
+      "label": "probe temporary root",
+      "result": "pass"
+    }
+  ],
+  "controlledSentinels": {
+    "unchanged": true,
+    "count": 3
+  }
+}

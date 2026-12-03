@@ -1,0 +1,106 @@
+{
+  "tag": "STI3_58660b38",
+  "claimDelayMs": 2500,
+  "sent": [
+    {
+      "n": 1,
+      "at": 6481,
+      "selfTurnsStartedWhileWaiting": 0
+    },
+    {
+      "n": 2,
+      "at": 9862,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 3,
+      "at": 13245,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 4,
+      "at": 16758,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 5,
+      "at": 20282,
+      "selfTurnsStartedWhileWaiting": 1
+    },
+    {
+      "n": 6,
+      "at": 23709,
+      "selfTurnsStartedWhileWaiting": 1
+    }
+  ],
+  "turns": [
+    "start:-@2973",
+    "end:-@6432",
+    "start:-@8988",
+    "end:-@9828",
+    "start:-@9934",
+    "end:-@10766",
+    "start:-@12370",
+    "end:-@13209",
+    "start:-@14019",
+    "end:-@14868",
+    "start:-@15751",
+    "end:-@16728",
+    "start:-@18046",
+    "end:-@20255",
+    "start:-@21961",
+    "end:-@23670",
+    "start:-@25982",
+    "end:-@27835"
+  ],
+  "errors": [
+    {
+      "code": "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+      "message": "Provider input result conflicted with the canonical turn identity.",
+      "occurred_at": "2026-12-03T07:12:21.626Z",
+      "error_scope": null,
+      "error_effect": null,
+      "turn_id": null,
+      "change_sequence": 85,
+      "agent_run_id": "sti3_lead_ec2f0026_cf63a28e25774b1288cb117d8fdccd96"
+    },
+    {
+      "code": "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+      "message": "Provider input result conflicted with the canonical turn identity.",
+      "occurred_at": "2026-12-03T07:12:25.009Z",
+      "error_scope": null,
+      "error_effect": null,
+      "turn_id": null,
+      "change_sequence": 122,
+      "agent_run_id": "sti3_lead_ec2f0026_cf63a28e25774b1288cb117d8fdccd96"
+    }
+  ],
+  "failed": [
+    {
+      "type": "ERROR",
+      "payload": {
+        "code": "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+        "message": "Provider input result conflicted with the canonical turn identity.",
+        "occurred_at": "2026-12-03T07:12:21.626Z",
+        "error_scope": null,
+        "error_effect": null,
+        "turn_id": null,
+        "change_sequence": 85,
+        "agent_run_id": "sti3_lead_ec2f0026_cf63a28e25774b1288cb117d8fdccd96"
+      }
+    },
+    {
+      "type": "ERROR",
+      "payload": {
+        "code": "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+        "message": "Provider input result conflicted with the canonical turn identity.",
+        "occurred_at": "2026-12-03T07:12:25.009Z",
+        "error_scope": null,
+        "error_effect": null,
+        "turn_id": null,
+        "change_sequence": 122,
+        "agent_run_id": "sti3_lead_ec2f0026_cf63a28e25774b1288cb117d8fdccd96"
+      }
+    }
+  ]
+}

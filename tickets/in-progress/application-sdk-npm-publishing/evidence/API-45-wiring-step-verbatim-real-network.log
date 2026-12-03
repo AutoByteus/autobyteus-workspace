@@ -1,0 +1,60 @@
+# API-45: the verify job's wiring step run verbatim in a clean export, with its own npm install (autobyteus-45, round 7)
+# Commands: scripts/api45-wiring-step-verbatim.sh <worktree> 4699529d37 <scratch>/r45 (see API-45-wiring-step-verbatim.script.sh)
+# Date: 2026-12-03 13:07 UTC (a first run of the earlier commit 10f5cff79f at 12:59 is not kept: a second local commit changed the assertion and the run was repeated on the final one)
+# ----
+commit 4699529d372afff5e3549260d3571b071f6f8c8c; exported files: 110867; node_modules or dist in the export: 3
+--- the wiring step (verbatim):
+set -euo pipefail
+echo "runner's npm: $(npm --version)"
+python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+mkdir -p "${RUNNER_TEMP}/publish-job-npm"
+npm install --prefix "${RUNNER_TEMP}/publish-job-npm" --no-audit --no-fund npm@^11.5.1
+export PATH="${RUNNER_TEMP}/publish-job-npm/node_modules/.bin:${PATH}"
+test "$(command -v npm)" = "${RUNNER_TEMP}/publish-job-npm/node_modules/.bin/npm"
+echo "the publish job's npm: $(npm --version)"
+python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+
+--- running it: bash -e, env -i PATH HOME RUNNER_TEMP LANG; machine npm 10.9.9; 13:07:26 UTC; load 3.01
+runner's npm: 10.9.9
+test_each_package_names_the_repository_the_provenance_statement_will_name ... ok
+test_a_failed_publish_stops_the_packages_that_depend_on_it ... ok
+test_a_package_already_on_npm_is_skipped ... ok
+test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order ... ok
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment ... ok
+test_publish_order_is_dependency_order ... ok
+test_the_check_also_runs_with_the_npm_the_publish_job_installs ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only ... ok
+test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags ... ok
+test_verify_runs_the_checks_and_publishes_nothing ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 4.053s
+
+OK
+
+added 1 package in 3s
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+the publish job's npm: 11.21.3
+test_each_package_names_the_repository_the_provenance_statement_will_name ... ok
+test_a_failed_publish_stops_the_packages_that_depend_on_it ... ok
+test_a_package_already_on_npm_is_skipped ... ok
+test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order ... ok
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment ... ok
+test_publish_order_is_dependency_order ... ok
+test_the_check_also_runs_with_the_npm_the_publish_job_installs ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only ... ok
+test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags ... ok
+test_verify_runs_the_checks_and_publishes_nothing ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 7.554s
+
+OK
+step exit 0
+--- the installed npm: 11.21.3 at <scratch>/runner-temp/publish-job-npm/node_modules/.bin/npm

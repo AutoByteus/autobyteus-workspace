@@ -1,0 +1,15 @@
+at 8754accb99
+start 07:17:20 { 52.23 44.19 38.06 }
+end 07:20:18 exit 0
+[probe] MN-01 Pass
+[probe] MN-02 Pass
+[probe] MN-03 Pass
+[probe] MN-04 Pass
+[probe] MN-05 Pass
+[probe] MN-E3-2 Pass
+[probe] MN-06 Pass
+[probe] MN-07 Pass
+[probe] MN-08 Pass
+[probe] MN-P Pass
+[probe] MN-C2 Pass
+remote-nodes-page probe: Pass

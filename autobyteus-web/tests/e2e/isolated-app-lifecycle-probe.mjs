@@ -172,7 +172,6 @@ async function createCallerEnvironment(runRoot) {
     AUTOBYTEUS_SKILLS_PATHS: path.join(productionRoot, 'skills'),
     AUTOBYTEUS_SERVER_HOST: 'http://127.0.0.1:29695',
     DB_NAME: productionDatabase,
-    DATABASE_URL: `file:${productionDatabase}`,
     APP_ENV: 'isolated-app-probe-app-env',
     OPENAI_API_KEY: 'non-secret-isolated-app-probe-openai',
     AUTOBYTEUS_PROBE_CALLER_SENTINEL: 'non-secret-isolated-app-probe-caller',
@@ -213,8 +212,12 @@ async function assertInstanceIsolated(instance, caller) {
   const serverEnv = await processEnvironment(server.pid)
   const leaked = Object.entries(caller.dropped).filter(([key, value]) => serverEnv.includes(`${key}=${value}`)).map(([key]) => key)
   assert(leaked.length === 0, 'Isolated server inherited production-specific caller settings', leaked)
-  assert(serverEnv.includes(`DATABASE_URL=${instance.databaseUrl}`), 'Server DATABASE_URL is not the reported isolated database')
-  assert(serverEnv.includes(`AUTOBYTEUS_DATA_DIR=${path.join(instance.dataRoot, 'server-data')}`), 'Server data dir is not isolated')
+  // The server's database, memory and logs are its data folder's own (autobyteus-623): no location setting reaches it.
+  const locationSettings = ['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_DATA_DIR', 'AUTOBYTEUS_MEMORY_DIR', 'AUTOBYTEUS_LOG_DIR']
+    .filter((key) => new RegExp(`(?:^|\\s)${key}=`).test(serverEnv))
+  assert(locationSettings.length === 0, 'Isolated server received location settings', locationSettings)
+  assert(server.command.includes(`--data-dir ${path.join(instance.dataRoot, 'server-data')}`), 'Server data dir is not isolated', server.command)
+  assert(existsSync(instance.databaseUrl.replace(/^file:/, '')), 'Server database is not the reported isolated database', instance.databaseUrl)
 
   // QR-002: the control (CDP) endpoint listens on loopback only. The embedded backend keeps the
   // server's own binding (unchanged by this feature), so only its presence is asserted.

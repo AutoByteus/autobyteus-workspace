@@ -1,0 +1,33 @@
+2026-12-03T06:22:55.4753808Z PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\docker.ps1)
+2026-12-03T06:22:57.1455289Z PASS  new-container exits 0
+2026-12-03T06:22:57.1486023Z PASS  new-container prints the access code
+2026-12-03T06:22:57.1515050Z PASS  the code carries 127.0.0.1:<backend port>
+2026-12-03T06:22:57.1525274Z PASS  the "this computer only" note
+2026-12-03T06:22:58.4836366Z PASS  new-container with 1 existing node(s) creates autobyteus-server-sa7daeac3a5-1
+2026-12-03T06:22:59.7815934Z PASS  new-container with 2 existing node(s) creates autobyteus-server-sa7daeac3a5-2
+2026-12-03T06:22:59.7889891Z PASS  three nodes, three different backend ports (52429, 52430, 52431)
+2026-12-03T06:23:00.8437739Z PASS  access-code prints a new code
+2026-12-03T06:23:00.8447272Z PASS  access-code prints its validity
+2026-12-03T06:23:00.8455944Z PASS  the line before the code says where to paste it
+2026-12-03T06:23:01.4191361Z PASS  setup-code points to access-code
+2026-12-03T06:23:02.5235168Z PASS  an older node is asked to update it
+2026-12-03T06:23:02.5264636Z PASS  no wait for an older node (1 s)
+2026-12-03T06:23:09.6306288Z PASS  new-container --allow-local-network exits 0
+2026-12-03T06:23:09.6310394Z PASS  the runner has a default-route IPv4 address
+2026-12-03T06:23:09.6341342Z PASS  the code carries the local-network address 10.1.0.208
+2026-12-03T06:23:09.6348329Z PASS  no "this computer only" note
+2026-12-03T06:23:10.3921971Z PASS  temporary state: 'upgrade --all' leaves the default state's three nodes and volumes alone
+2026-12-03T06:23:11.0980805Z PASS  temporary state: 'destroy --all' leaves the default state's three nodes and volumes alone
+2026-12-03T06:23:11.6767808Z PASS  temporary state: 'stop --all' leaves the default state's three nodes and volumes alone
+2026-12-03T06:23:12.8762572Z PASS  temporary state: 'reset --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+2026-12-03T06:23:13.5517236Z PASS  temporary state: 'destroy --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+2026-12-03T06:23:14.2066648Z PASS  temporary state: 'workspace apply --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+2026-12-03T06:23:14.7710473Z PASS  temporary state: 'access-code --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+2026-12-03T06:23:15.9917570Z PASS  temporary state: 'new-container --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+2026-12-03T06:23:15.9955773Z PASS  no docker run of the launcher sets DB_TYPE or DATABASE_URL (new-container, upgrade)
+2026-12-03T06:23:15.9982988Z PASS  new-container in a temporary state creates autobyteus-server-sa7daeac3a5-0 and its volumes
+2026-12-03T06:23:16.0044047Z PASS  the new container carries the state label
+2026-12-03T06:23:17.3642552Z PASS  upgrade keeps the existing node's name and volumes and gives it this state's label
+2026-12-03T06:23:17.3649315Z PASS  upgrade recreates the node without DB_TYPE or DATABASE_URL
+2026-12-03T06:23:18.1185922Z PASS  destroy removes that node
+2026-12-03T06:23:18.1263218Z All launcher access-code checks passed.

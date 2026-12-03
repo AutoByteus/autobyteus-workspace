@@ -1,0 +1,28 @@
+diff --git a/autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts b/autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts
+index f227eb17c2..fd1a67f4ad 100644
+--- a/autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts
++++ b/autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts
+@@ -77,7 +77,8 @@ export class AgentRunTermination {
+       if (this.prepared) return this.prepared;
+       this.options.lifecycleState.reconcileRuntimeSnapshot(this.options.backend.getLifecycleSnapshot());
+       if (this.options.inputDispatch.active() || this.options.interruptState.hasActiveReservation
+-        || this.options.lifecycleState.activeTurn.kind !== "NONE" || this.options.lifecycleState.hasPendingCommand
++        // M-C (autobyteus-702, temporary, never committed): a turn waiting for tool approval is no longer work.
++        || this.options.lifecycleState.hasPendingCommand
+         // Idle shutdown only: a running background task is still work (DONE and root stop do not ask).
+         || runningBackgroundTaskCount(this.options.backend.backgroundTaskInspection) > 0
+         || !this.options.inputAdmissionState.tryQuiesceIfAlreadyQuiescent()) return null;
+diff --git a/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts b/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts
+index c0d2bb435a..dcb7de7206 100644
+--- a/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts
++++ b/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts
+@@ -49,6 +49,9 @@ export class DelegatedRunIdleShutdown {
+         const status = normalizeAgentApiStatus(event.payload.status);
+         if (status === "running" || status === "initializing") this.schedule.cancel(this.reference);
+         else this.schedule.arm(this.reference);
++      } else if (event.eventType === AgentRunEventType.TOOL_APPROVAL_REQUESTED) {
++        // M-C (autobyteus-702, temporary, never committed): a pending approval arms the idle timer like a quiet status.
++        this.schedule.arm(this.reference);
+       } else if (event.eventType === AgentRunEventType.BACKGROUND_TASK_UPDATED
+         && parseBackgroundTaskUpdatedPayload(event.payload).status !== "running") {
+         this.schedule.arm(this.reference);

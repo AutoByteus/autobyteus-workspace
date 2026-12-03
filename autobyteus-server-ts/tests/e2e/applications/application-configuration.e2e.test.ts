@@ -45,7 +45,7 @@ import {
   createSanitizedTestEnvironment,
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -56,7 +56,7 @@ import {
 } from "../../fixtures/application-configuration/build-package.mjs";
 
 type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
-type Database = ReturnType<typeof resolveTestDatabaseLocation>;
+type Database = ReturnType<typeof testRuntimeDatabase>;
 type Json = Record<string, any>;
 
 const MARK = "<redacted-secret>";
@@ -119,7 +119,7 @@ const makeRuntime = (label: string) => {
   const suffix = `${label}-${process.pid}-${Date.now()}-${randomBytes(3).toString("hex")}`;
   const target = {
     runtimeRoot: path.join(testRuntimeRoot, `app-config-${suffix}`),
-    database: resolveTestDatabaseLocation(`file:./db/app-config-${suffix}.db`),
+    database: testRuntimeDatabase(path.join(testRuntimeRoot, `app-config-${suffix}`)),
   };
   owned.push(target);
   return target;
@@ -231,7 +231,6 @@ const startStudio = async (runtime: { runtimeRoot: string; database: Database },
   const port = options.port ?? await reserveLoopbackPort();
   const server = await startBuiltTestServer({
     runtimeRoot: runtime.runtimeRoot,
-    databaseUrlOverride: runtime.database.databaseUrl,
     port,
     timeoutMs: 240_000, // the host is shared: a start under load takes minutes, not seconds
     testVaultSetting: options.testVaultSetting,
@@ -253,7 +252,7 @@ afterAll(async () => {
   writeReceipt();
   for (const server of servers) if (server.child.exitCode === null) server.child.kill("SIGKILL");
   for (const service of fakeServices) await new Promise<void>((resolve) => service.close(() => resolve()));
-  for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+  for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot);
   for (const folder of tempFolders) fs.rmSync(folder, { recursive: true, force: true });
 }, 60_000);
 

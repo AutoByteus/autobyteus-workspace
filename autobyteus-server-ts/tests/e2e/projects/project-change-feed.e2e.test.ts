@@ -88,7 +88,7 @@ suite("Projects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AG
   let dataDir = "", workspace = "", app: FastifyInstance | undefined, url!: URL;
   const sockets: WebSocket[] = [];
   const active: Array<{ kind: Kind; rootId: string }> = [];
-  const ids = { manager: "", worker: "", helper: "", squad: "", team: "", org: "" };
+  const ids = { manager: "", worker: "", helper: "", squad: "", team: "", org: "", crewOrg: "" };
   const names = { worker: "", helper: "", squad: "" };
   const savedEnv = new Map<string, string | undefined>();
   const evidence: Record<string, unknown> = {};
@@ -210,6 +210,12 @@ suite("Projects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AG
         members: [{ memberName: "manager", ref: ids.manager, refType: "AGENT", refScope: "SHARED" },
           { memberName: "worker", ref: ids.worker, refType: "AGENT", refScope: "SHARED" }] } },
     )).createAgentOrgDefinition.id;
+    // autobyteus-696: an Org whose delegating unit is a Team (its coordinator is the Manager, at /crew/manager).
+    ids.crewOrg = (await graphql(`mutation($input:CreateAgentOrgDefinitionInput!){createAgentOrgDefinition(input:$input){id}}`,
+      { input: { name: `PCF Crew Org ${suffix}`, description: "Org with a Team unit", instructions: "Follow requests.", handoffs: [],
+        members: [{ memberName: "crew", ref: ids.team, refType: "AGENT_TEAM", refScope: "SHARED" },
+          { memberName: "worker", ref: ids.worker, refType: "AGENT", refScope: "SHARED" }] } },
+    )).createAgentOrgDefinition.id;
   }, 120000);
 
   afterAll(async () => {
@@ -232,7 +238,8 @@ suite("Projects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AG
   }, 120000);
 
   /** A root of one kind with the Manager and readers of its tree and conversations. */
-  const startRoot = async (kind: Kind) => {
+  const startRoot = async (kind: Kind, org: { definitionId?: string; managerAddress?: string } = {}) => {
+    const managerAddress = org.managerAddress ?? "/manager";
     let rootId: string, managerRunId: string;
     if (kind === "agent") {
       const created = (await graphql(`mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}`,
@@ -249,11 +256,13 @@ suite("Projects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AG
       managerRunId = flattenE2eConfiguredAgentExecutions(tree).find((member) => member.memberAddress === "/manager")!.agentRunId;
     } else {
       const created = (await graphql(`mutation($input:CreateAgentOrgRunInput!){createAgentOrgRun(input:$input){success message agentOrgRunId}}`,
-        { input: { agentOrgDefinitionId: ids.org, rootConfiguration: config(), agentOverrides: [], teamOverrides: [] } })).createAgentOrgRun;
+        { input: { agentOrgDefinitionId: org.definitionId ?? ids.org, rootConfiguration: config(), agentOverrides: [], teamOverrides: [] } })).createAgentOrgRun;
       expect(created.success, created.message).toBe(true);
       rootId = created.agentOrgRunId;
       const tree = (await graphql(`query($id:String!){getAgentOrgRunConfig(orgRunId:$id){executionTree}}`, { id: rootId })).getAgentOrgRunConfig.executionTree;
-      managerRunId = tree.rootOrg.members.find((member: any) => member.address === "/manager").agentRunId;
+      // The Manager by its Org address: a direct agent (/manager) or a Team unit's member (/crew/manager).
+      const members = (tree.rootOrg.members as any[]).flatMap((member) => [member, ...((member.members ?? []) as any[])]);
+      managerRunId = members.find((member: any) => member.address === managerAddress).agentRunId;
     }
     active.push({ kind, rootId });
     const route = kind === "agent" ? "agent" : kind === "team" ? "agent-team" : "agent-org";
@@ -272,7 +281,7 @@ suite("Projects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AG
       if (kind === "team") return (await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
         { id: rootId, a: managerRunId })).getTeamMemberRunProjection?.conversation;
       return (await graphql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-        { id: rootId, a: managerRunId, m: "/manager" })).getAgentOrgMemberRunProjection?.conversation;
+        { id: rootId, a: managerRunId, m: managerAddress })).getAgentOrgMemberRunProjection?.conversation;
     };
     /** One scripted tool call by the Manager; returns its tool result. */
     const managerCalls = async (content: string) => {
@@ -480,11 +489,31 @@ suite("Projects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AG
     // (Collaboration Model CM-3: "a delegation's delegating run is the unit run"; autobyteus-685 B-1).
     expect(task.root).toMatchObject({ kind: "agent", recipientAddress: "/worker", displayName: "worker", ingressAgentRunId: delegated.target_agent_run_id,
       delegatingRun: { kind: "agent", runId: root.managerRunId }, start: "started", closed: false });
+    // autobyteus-696 (SR-080 under CM-3): the worker's row is listed in the Org's view, so the root's top run is the Org,
+    // in the snapshot and in the feed alike (`settledTask` compares them).
+    expect(task.root.topRun).toEqual({ kind: "agent_org", runId: root.rootId });
     await root.managerCalls(callTool("update_task", { task_id: taskId, status: "DONE" }));
     await settledTask(scope, taskId, "org DONE", (t) => t.root?.closed === true && t.root?.status === "offline");
     root.close();
     await terminate("org", root.rootId);
     evidence.org = { rootId: root.rootId, projectId, root: task.root };
+  }, 300000);
+
+  it("Org Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run", async () => {
+    const root = await startRoot("org", { definitionId: ids.crewOrg, managerAddress: "/crew/manager" });
+    const projectId = await createProject(`PCF crew org ${randomUUID().slice(0, 6)}`);
+    const scope = { kind: "project", projectId };
+    const taskId = await createTask(projectId, "Draft the crew notes.");
+    const delegated = await root.managerCalls(callTool("delegate_task", { recipient_address: "/worker", task_id: taskId }));
+    const task = await settledTask(scope, taskId, "crew org root", (t) => t.root?.status === "idle");
+    // The delegating run is the Team unit's run (CM-3); the worker's row is listed in the Org's view.
+    expect(task.root).toMatchObject({ kind: "agent", ingressAgentRunId: delegated.target_agent_run_id, delegatingRun: { kind: "agent_team" },
+      topRun: { kind: "agent_org", runId: root.rootId }, start: "started", closed: false });
+    await root.managerCalls(callTool("update_task", { task_id: taskId, status: "DONE" }));
+    await settledTask(scope, taskId, "crew org DONE", (t) => t.root?.closed === true);
+    root.close();
+    await terminate("org", root.rootId);
+    evidence.crewOrg = { rootId: root.rootId, projectId, root: task.root };
   }, 300000);
 
   it("Temp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks", async () => {

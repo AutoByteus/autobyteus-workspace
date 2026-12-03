@@ -1,0 +1,55 @@
+# API-20 literal 'pnpm dev' on a machine without Chrome or Edge (the doc says dev opens the browser)
+# Command / steps: AUTOBYTEUS_INSTALLATION=<extracted beta.7>; pnpm dev   (DISPLAY unset, in the starter created with the docs' create line)
+# Commit: e994f45b01 (code 9214f64a94) (devkit and SDK packages from the tarballs of API-01, served by the local scoped registry)
+# Environment: Linux aarch64 root container; Node v22.23.5, npm 10.9.9, pnpm 12.25.1 (corepack default) and 10.28.2 (Part A2); engine = extracted released AutoByteus v1.5.15-beta.7 (Electron Node 24.19.0); import target = the test-owned beta.7 node on port 18990 (launch credential in a 0600 file, never printed); the production AutoByteus on port 8000 is not used
+# Date: 2026-12-02
+$ autobyteus-app dev
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+AgentFactory (Singleton) initialized.
+Platform detection: Windows=false
+App root directory: /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root/resources/server
+App data directory: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/dev/data
+Config file path: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/dev/data/.env
+Loading environment from: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/dev/data/.env
+◇ injected env (0) from .autobyteus/dev/data/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:43124
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root/resources/server/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:43124
+APP ROOT DIRECTORY: /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root/resources/server
+APP DATA DIRECTORY: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/dev/data
+DB DIRECTORY: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/dev/data/db
+LOGS DIRECTORY: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/dev/data/logs
+DOWNLOAD DIRECTORY: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/dev/data/download
+MEMORY DIRECTORY: /root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/dev/data/memory
+============================================================
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-linux-arm64-openssl-3.0.x.so.node, schema=schema-engine-linux-arm64-openssl-3.0.x)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "production.db" at "file:/root/.autobyteus-e2e/ab45-api/final/walk/a/my-app/.autobyteus/dev/data/db/production.db"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+Database migrations completed successfully.
+prisma:info Starting a sqlite pool with 21 connections.
+[2026-12-02T19:16:14.353Z] [INFO] [secret-management.vault] Secret vault: application database
+AgentRunManager initialized.
+AgentRunManager initialized.
+Loading workspace packages to trigger registration...
+Creating temp workspace at: /home/autobyteus/workspace
+Created metadata-only FileSystemWorkspace at /home/autobyteus/workspace.
+Initialized TempWorkspace at /home/autobyteus/workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Agent customization processor registration complete.
+Standalone application ready: http://127.0.0.1:43124
+Unable to launch a controlled Chrome or Edge development browser. Install one of those browsers, set AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE, or run pnpm dev -- --no-open.
+[ELIFECYCLE] Command failed with exit code 1.
+[exit] the command ended with exit code 1 ([ELIFECYCLE]); no devkit or engine process was left

@@ -1,0 +1,24 @@
+{
+  "shell": {
+    "ok": false,
+    "ms": 2504,
+    "text": "",
+    "errors": [
+      "RUNTIME_ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:31 AM.",
+      "CODEX_TURN_FAILED: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:31 AM."
+    ],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "TURN_STARTED",
+      "ERROR"
+    ],
+    "relayLines": [
+      "openai/loginToken POST /backend-api/codex/responses -> 429",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200"
+    ],
+    "toolFrames": [],
+    "toolOutputHasValue": false
+  }
+}

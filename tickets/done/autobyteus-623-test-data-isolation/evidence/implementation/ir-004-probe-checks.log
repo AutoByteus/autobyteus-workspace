@@ -1,0 +1,72 @@
+== node --check (51 probes)
+== whitespace-only lines left by the codemods
+== leftover database variables
+e2e/run-settings-live-probe.mjs:895:  await fs.mkdir(path.join(dataRoot, 'db'), { recursive: true })
+e2e/runtime-switch-members-probe.mjs:717:    await fs.mkdir(path.join(dataRoot, 'db'), { recursive: true }); await fs.mkdir(path.join(ownedRoot, 'home'), { recursive: true })
+e2e/electron-launch-profile-probe.mjs:307:  const ownDatabase = existsSync(path.join(serverDataPath, 'db', 'production.db'))
+e2e/electron-launch-profile-probe.mjs:354:    assert(backendEnvironment.ownDatabase, 'The server did not open its own <server-data>/db/production.db')
+e2e/electron-launch-profile-probe.mjs:728:  const productionDatabase = path.join(productionRoot, 'server-data', 'db', 'production.db')
+e2e/composer-context-file-removal-probe.mjs:156:  for (const dir of ['db', 'logs', 'memory', 'temp_workspace', 'workspace']) await fsp.mkdir(path.join(stack.dataRoot, dir));
+e2e/composer-context-file-removal-probe.mjs:339:      if (entry.isDirectory()) { if (!['db', 'logs', 'node_modules'].includes(entry.name)) await walk(full); }
+e2e/isolated-app-lifecycle-probe.mjs:166:  await fs.mkdir(path.join(serverData, 'db'), { recursive: true, mode: 0o700 })
+e2e/isolated-app-lifecycle-probe.mjs:167:  const productionDatabase = path.join(serverData, 'db', 'production.db')
+e2e/isolated-app-lifecycle-probe.mjs:215:  // The server's database, memory and logs are its data folder's own (autobyteus-623): no location setting reaches it.
+e2e/isolated-app-lifecycle-probe.mjs:220:  assert(existsSync(instance.databaseUrl.replace(/^file:/, '')), 'Server database is not the reported isolated database', instance.databaseUrl)
+e2e/isolated-app-lifecycle-probe.mjs:258:      for (const key of ['instanceId', 'pid', 'executablePath', 'backendUrl', 'graphqlUrl', 'controlEndpoint', 'dataRoot', 'databaseUrl', 'logPath
+e2e/blocked-team-root-reason-probe.mjs:76:  await fsp.mkdir(path.join(dataDir, 'db'), { recursive: true });
+e2e/blocked-team-root-reason-probe.mjs:77:  const dbPath = path.join(dataDir, 'db', 'production.db');
+e2e/blocked-team-root-reason-probe.mjs:78:  await fsp.copyFile(path.join(keptDir, 'production.db'), dbPath);
+e2e/blocked-team-root-reason-probe.mjs:81:  // The kept root's settings, with this copy's ports. APP_ENV production names the copied database: the server opens
+e2e/blocked-team-root-reason-probe.mjs:82:  // its data folder's own <data dir>/db/<APP_ENV>.db (autobyteus-623).
+e2e/stopped-delegator-views-probe.mjs:114:  for (const dir of ['db', 'logs', 'memory', 'temp_workspace', 'workspace']) await fsp.mkdir(path.join(stack.dataRoot, dir));
+e2e/internal-agents-probe.mjs:189:  for (const folder of ['db', 'logs', 'memory', 'temp_workspace', 'home', path.join('agents', INTERNAL_ID)]) await fs.mkdir(path.join(dataRoot, fo
+e2e/github-skill-sources-probe.mjs:68:  const data = path.join(owned, 'data'); await fs.mkdir(path.join(data, 'db'), { recursive: true });
+e2e/model-list-journeys-probe.mjs:755:    await fs.mkdir(path.join(dataRoot, 'db'), { recursive: true }); await fs.mkdir(path.join(ownedRoot, 'home'), { recursive: true })
+e2e/team-status-live-probe.mjs:106:  for (const dir of ['db', 'logs', 'memory', 'temp_workspace', 'workspace']) await fsp.mkdir(path.join(stack.dataRoot, dir));
+e2e/project-manager-ux-probe.mjs:101:  for (const dir of ['db', 'logs', 'memory', 'temp_workspace', 'workspace']) await fsp.mkdir(path.join(stack.dataRoot, dir));
+e2e/provider-api-key-save-probe.mjs:125:  // This probe saves keys: its backend always uses its own database vault, never a selected test vault.
+e2e/cross-scope-agent-mentions-live-probe.mjs:1295:  await fs.mkdir(path.join(dataRoot, 'db'), { recursive: true })
+e2e/model-routing-decisions-probe.mjs:82:  for (const folder of ['db', 'logs', 'memory', 'temp_workspace', 'home', 'workspace']) await fs.mkdir(path.join(dataRoot, folder), { recursive: tr
+e2e/token-statistics-ui-probe.mjs:311:  // The server's own database for APP_ENV=development (autobyteus-623): migrated and seeded here before it starts.
+e2e/token-statistics-ui-probe.mjs:312:  const databasePath = path.join(dataRoot, 'db', 'development.db');
+e2e/token-statistics-ui-probe.mjs:313:  await fs.mkdir(path.dirname(databasePath), { recursive: true });
+e2e/token-statistics-ui-probe.mjs:314:  const databaseUrl = pathToFileURL(databasePath).href;
+e2e/token-statistics-ui-probe.mjs:335:    // Prisma's input, given to the migration only: never an inherited or `.env` database.
+e2e/token-statistics-ui-probe.mjs:336:    env: { ...serverEnvironment, DATABASE_URL: databaseUrl },
+e2e/token-statistics-ui-probe.mjs:337:    logPath: path.join(outputDir, 'database-migrate.log'),
+e2e/token-statistics-ui-probe.mjs:339:  evidence.fixture = await seedTokenStatisticsFixture({ serverDir, databaseUrl, now: fixedInstant ?? new Date() });
+e2e/runtime-switch-probe.mjs:316:  await fs.mkdir(path.join(dataRoot, 'db'), { recursive: true }); await fs.mkdir(path.join(ownedRoot, 'home'), { recursive: true })
+e2e/chat-composer-polish-probe.mjs:563:  await fs.mkdir(path.join(dataRoot, 'db'), { recursive: true })
+e2e/projects-left-navigation-probe.mjs:134:  for (const dir of ['db', 'logs', 'memory', 'temp_workspace', 'home', 'p-folder', 'r-first', 'r-second', 'picked-folder']) await fsp.mkdir(path.j
+e2e/chat-composer-menus-open-upward-probe.mjs:632:  await fs.mkdir(path.join(dataRoot, 'db'), { recursive: true })
+e2e/response-blocks-probe.mjs:211:/** Never a server on the user's own data (autobyteus-681 S-5, after autobyteus-675): refuse a data root or database under ~/.autobyteus. */
+e2e/response-blocks-probe.mjs:215:  // The server's database is its data folder's own: <data dir>/db/<APP_ENV>.db (autobyteus-623).
+e2e/response-blocks-probe.mjs:216:  const database = path.join(stack.dataDir, 'db', `${env.APP_ENV}.db`);
+e2e/response-blocks-probe.mjs:217:  assert(!under(database) && !under(stack.dataDir), 'Refusing to start a server on data under ~/.autobyteus', { dataDir: stack.dataDir, database }
+e2e/send-delivery-probe.mjs:164:  for (const dir of ['db', 'logs', 'memory', 'temp_workspace', 'workspace', 'home']) await fsp.mkdir(path.join(stack.dataRoot, dir));
+e2e/stop-generation-probe.mjs:135:  for (const dir of ['db', 'logs', 'memory', 'temp_workspace', 'workspace', 'home']) await fsp.mkdir(path.join(stack.dataRoot, dir));
+e2e/chat-draft-rows-live-probe.mjs:849:  await fs.mkdir(path.join(dataRoot, 'db'), { recursive: true })
+e2e/application-configuration-probe.mjs:4:// A probe-owned built node (own data root, own database vault) imports the configuration fixture application
+e2e/application-configuration-probe.mjs:105:  const databasePath = path.join(dataRoot, 'db', 'development.db');
+e2e/application-configuration-probe.mjs:115:  // This probe saves a secret: its node always uses its own database vault, never a selected test vault.
+e2e/application-configuration-probe.mjs:314:  const filesHolding = [dataRoot, path.dirname(databasePath), packageRoot]
+e2e/application-configuration-probe.mjs:317:  evidence.search.dataFilesSearched = [dataRoot, path.dirname(databasePath), packageRoot].flatMap(folder => walk(folder)).length;
+e2e/github-connection-line-probe.mjs:72:  const data = path.join(owned, 'data'); await fs.mkdir(path.join(data, 'db'), { recursive: true });
+e2e/delegated-launch-defaults-probe.mjs:191:let ownedRoot, dataRoot, workspace, backendUrl, frontUrl, browser, backend, backendPort, dbUrl, agyModelsFile, argvLog, agyToolLog, missingCodex
+e2e/delegated-launch-defaults-probe.mjs:879:      if (entry.isDirectory()) { if (!['agy-project', '.agents', 'db'].includes(entry.name)) await visit(file); continue }
+e2e/delegated-launch-defaults-probe.mjs:901:  const db = new DatabaseSync(fileURLToPath(dbUrl))
+e2e/delegated-launch-defaults-probe.mjs:902:  try { db.prepare('DELETE FROM app_data_migration_records WHERE migration_id = ?').run(OWN_FILE_COMPLETION_MIGRATION_ID) } finally { db.close() }
+e2e/delegated-launch-defaults-probe.mjs:1721:  env: () => ({ frontUrl, dataRoot, outDir, dbUrl }) })
+e2e/delegated-launch-defaults-probe.mjs:1756:  for (const dir of [path.join(dataRoot, 'db'), workspace, home, toolsDir]) await fs.mkdir(dir, { recursive: true })
+e2e/delegated-launch-defaults-probe.mjs:1770:  // The server's own database for APP_ENV=development, which the probe reads too (autobyteus-623).
+e2e/delegated-launch-defaults-probe.mjs:1771:  dbUrl = pathToFileURL(path.join(dataRoot, 'db', 'development.db')).href
+e2e/delegated-team-default-collapse-probe.mjs:106:  for (const dir of ['db', 'logs', 'memory', 'temp_workspace', 'workspace']) await fsp.mkdir(path.join(stack.dataRoot, dir));
+e2e/file-explorer-pending-save-draft-probe.mjs:177:  await fs.mkdir(root); await fs.mkdir(path.join(data, 'db'), { recursive: true }); await fs.mkdir(home);
+e2e/task-closure-tree-probe.mjs:118:  for (const dir of ['db', 'logs', 'memory', 'temp_workspace', 'workspace']) await fsp.mkdir(path.join(stack.dataRoot, dir));
+e2e/chat-entry-live-probe.mjs:1288:  await fs.mkdir(path.join(dataRoot, 'db'), { recursive: true })
+== unused pathToFileURL imports
+== git grep DATABASE_URL / DB_TYPE in autobyteus-web/tests/e2e
+autobyteus-web/tests/e2e/blocked-team-root-reason-probe.mjs:87:  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('AUTOBYTEUS_') && k !== 'DATABASE_URL')),
+autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:304:    ['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_DATA_DIR', 'AUTOBYTEUS_MEMORY_DIR', 'AUTOBYTEUS_LOG_DIR']
+autobyteus-web/tests/e2e/isolated-app-lifecycle-probe.mjs:216:  const locationSettings = ['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_DATA_DIR', 'AUTOBYTEUS_MEMORY_DIR', 'AUTOBYTEUS_LOG_DIR']
+autobyteus-web/tests/e2e/token-statistics-ui-probe.mjs:336:    env: { ...serverEnvironment, DATABASE_URL: databaseUrl },

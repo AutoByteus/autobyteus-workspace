@@ -11,6 +11,7 @@ import {
   ProviderRelayUnavailableError,
 } from "../../../src/credential-proxy/provider-relays/provider-relay-access.js";
 import { ProviderRelays } from "../../../src/credential-proxy/provider-relays/provider-relays.js";
+import type { RelayedNodeSettings } from "../../../src/credential-proxy/provider-relays/provider-relay-settings.js";
 import type { ProviderCallObservation } from "../../../src/credential-proxy/provider-relays/provider-call-observation.js";
 
 const RUN = { runId: "run-1", agentDefinitionId: "agent-a" };
@@ -76,12 +77,12 @@ describe("provider call observers", () => {
 });
 
 describe("provider relay access", () => {
-  const RELAYED = {
+  const RELAYED: RelayedNodeSettings = {
     relayPeerNodeId: "srv_relay",
     relays: new Set(["anthropic", "openai", "deepseek"]),
     loginTokenRuntimes: new Set(["claude_agent_sdk" as const]),
   };
-  const accessWith = (status: "CONFIGURED" | "MISSING", relayed: typeof RELAYED | null = null) => {
+  const accessWith = (status: "CONFIGURED" | "MISSING", relayed: RelayedNodeSettings | null = null) => {
     const passes = new RunPassRegistry();
     const management = { getStatusForConsumer: vi.fn(async () => status) };
     const access = new DefaultProviderRelayAccess({
@@ -149,6 +150,15 @@ describe("provider relay access", () => {
     const node = access.prepareForNode("openai", "codex_app_server");
     expect(passes.lookup(node.pass)).toEqual({ kind: "node", providerRelays: new Map([["openai", "apiKey"]]) });
   });
+
+  it("relayed: Codex listed for the login token uses the openai relay's login token, never its API key (autobyteus-19)", () => {
+    const { access, passes } = accessWith("MISSING", { ...RELAYED, loginTokenRuntimes: new Set(["codex_app_server" as const]) });
+    expect(access.routeFor("codex_app_server")).toEqual({ kind: "relay", relayId: "openai", relayCredentialKind: "loginToken" });
+    expect(access.statusOf("codex_app_server")).toEqual({ state: "signedIn" });
+    const node = access.prepareForNode("openai", "codex_app_server");
+    expect(node).toMatchObject({ baseUrl: "http://127.0.0.1:5000/relay/openai", relayCredentialKind: "loginToken" });
+    expect(passes.lookup(node.pass)).toEqual({ kind: "node", providerRelays: new Map([["openai", "loginToken"]]) });
+  });
 });
 
 describe("the relay table (C3)", () => {
@@ -160,21 +170,34 @@ describe("the relay table (C3)", () => {
     expect(route.route.allows("POST", "/chat/completions")).toBe(true);
     expect(route.route.allows("GET", "/anthropic/v1/messages")).toBe(false);
     expect(route.route.allows("POST", "/anthropic/v1/models")).toBe(false);
-    expect(route.attach({ secret: "k" })).toEqual({ "x-api-key": "k" });
+    expect(route.attach({ secret: "k", accountId: null })).toEqual({ "x-api-key": "k" });
     expect(relays.get("deepseek")!.routes.loginToken).toBeNull();
     expect(relays.get("deepseek")!.observation).toEqual({ streamReader: "anthropic-messages", compactionHeader: "x-deepseek-harness-compact" });
   });
 
-  it("per-kind routes: Anthropic key vs login token, Grok login; OpenAI API key only (P-4, DEC-115)", () => {
+  it("per-kind routes: Anthropic key vs login token, Grok login; OpenAI key vs Codex's ChatGPT login (P-4, autobyteus-19)", () => {
     const anthropic = relays.get("anthropic")!;
-    expect(anthropic.routes.apiKey.attach({ secret: "k" })).toEqual({ "x-api-key": "k" });
-    expect(anthropic.routes.loginToken!.attach({ secret: "t" })).toEqual({ authorization: "Bearer t" });
+    expect(anthropic.routes.apiKey.attach({ secret: "k", accountId: null })).toEqual({ "x-api-key": "k" });
+    expect(anthropic.routes.loginToken!.attach({ secret: "t", accountId: null })).toEqual({ authorization: "Bearer t" });
     expect(anthropic.routes.loginToken!.source).toEqual({ kind: "vault", consumer: { kind: "providerRelay", relayId: "anthropic", relayCredentialKind: "loginToken" } });
-    // No Codex login token (DEC-115): OpenAI has an API-key route only.
-    expect(relays.get("openai")!.routes.loginToken).toBeNull();
     expect(relays.get("xai")!.routes.loginToken!.source).toEqual({ kind: "grokLogin" });
     expect(relays.get("openai")!.routes.apiKey.route.allows("POST", "/v1/files")).toBe(false);
-    expect(relays.get("gemini")!.routes.apiKey.attach({ secret: "g" })).toEqual({ "x-goog-api-key": "g" });
+    expect(relays.get("gemini")!.routes.apiKey.attach({ secret: "g", accountId: null })).toEqual({ "x-goog-api-key": "g" });
+  });
+
+  it("Codex's ChatGPT login route: chatgpt.com, only `codex/*` and `wham/*` reads, the access token and account attached", () => {
+    const chatgpt = relays.get("openai")!.routes.loginToken!;
+    expect(chatgpt.source).toEqual({ kind: "codexLogin" });
+    expect(chatgpt.route).toMatchObject({ id: "openai-login-token", origin: "https://chatgpt.com", basePath: "" });
+    for (const [method, pathname] of [["POST", "/backend-api/codex/responses"], ["GET", "/backend-api/codex/models"],
+      ["POST", "/backend-api/codex/analytics-events/events"], ["GET", "/backend-api/wham/accounts/check"], ["GET", "/backend-api/wham/settings/user"]]) {
+      expect(chatgpt.route.allows(method!, pathname!), `${method} ${pathname}`).toBe(true);
+    }
+    for (const [method, pathname] of [["POST", "/backend-api/ps/mcp"], ["GET", "/backend-api/ps/plugins/list"], ["POST", "/backend-api/wham/accounts/check"],
+      ["POST", "/backend-api/conversation"], ["GET", "/backend-api/codex"], ["POST", "/v1/responses"]]) {
+      expect(chatgpt.route.allows(method!, pathname!), `${method} ${pathname}`).toBe(false);
+    }
+    expect(chatgpt.attach({ secret: "t", accountId: "acct" })).toEqual({ authorization: "Bearer t", "chatgpt-account-id": "acct" });
   });
 });
 
@@ -214,7 +237,7 @@ describe("credential proxy forwarder with an x-api-key route", () => {
     const route = new ProviderRelays().get("deepseek")!.routes.apiKey;
     const response = await forwarder.forward({
       route: route.route,
-      credential: { headers: route.attach({ secret: "sk-vault-key" }), secrets: ["sk-vault-key"] },
+      credential: { headers: route.attach({ secret: "sk-vault-key", accountId: null }), secrets: ["sk-vault-key"] },
       request: {
         method: "POST", rawPathAndQuery: "/anthropic/v1/messages",
         headers: { "x-api-key": "rp_pass", authorization: "Bearer other", "content-type": "application/json", "anthropic-version": "2023-06-01" },

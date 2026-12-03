@@ -1,0 +1,197 @@
+# API-08..API-12 live DEC-006 (a) pair, run r1 (vitest console, ANSI stripped)
+# Command (repository root): env -i PATH HOME USER LOGNAME TMPDIR RUN_CODEX_RELAY_DOCKER_E2E=1 CODEX_RELAY_DOCKER_E2E_IMAGE=autobyteus-server:api19-766024702f CODEX_RELAY_DOCKER_E2E_EVIDENCE_DIR=<ticket>/evidence/API-08-12-live-r1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts --no-watch
+# Code: ccc09d2282 (HEAD 766024702f/0076ccdac7, docs only after it); relay node = worktree dist/app.js; container image autobyteus-server:api19-766024702f (autobyteus/autobyteus-server:beta 6afd5fcec183 + this worktree's server package), Codex 0.172.0; Linux x86_64, Docker 29.8.1, Node 22.23.2; 2026-12-02/03
+# Suite revision: r1/r2 = earlier harness revisions (see the execution report's Cases notes); r3, r4 = the committed suite less the two r3 fixes (r3) / the committed suite (r4)
+
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/codex-relay-https-19/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/codex-relay-https-19/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:533844) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts (5 tests | 5 failed) 98966ms
+     × CRD-01: Codex not listed is signed out; listed, a Codex run answers through the relay node's login; the container holds no Codex credential 16105ms
+     × CRD-02: the same run takes a shell tool call, compacts a long conversation and answers after it 1ms
+     × CRD-03: the relay node's refusals reach the owner in the run (login missing, then back; C2 off), and nothing is forwarded 1ms
+     × CRD-04 / CRD-05: Claude on the login token and Gemini on the API-key relay (answers with the test vault's credentials, else the routing) 135ms
+     × CRD-06 (AC-004): after every relayed call, the relay node's Codex login file is unchanged (content and mtime) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts > Codex on the relay node's ChatGPT login, on a relayed Docker node (DEC-006 a) > CRD-01: Codex not listed is signed out; listed, a Codex run answers through the relay node's login; the container holds no Codex credential
+AssertionError: expected 'SIGNED_OUT' to be 'SIGNED_IN' // Object.is equality
+
+Expected: "SIGNED_IN"
+Received: "SIGNED_OUT"
+
+ ❯ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts:373:52
+    371|       await restartContainer();
+    372|       summary.statesAfter = await runtimeStates();
+    373|       expect(summary.statesAfter.codex_app_server).toBe("SIGNED_IN");
+       |                                                    ^
+    374|
+    375|       const models = await modelsOf("codex_app_server");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts > Codex on the relay node's ChatGPT login, on a relayed Docker node (DEC-006 a) > CRD-02: the same run takes a shell tool call, compacts a long conversation and answers after it
+AssertionError: CRD-01 created the run: expected '' to be truthy
+
+- Expected:
+true
+
++ Received:
+""
+
+ ❯ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts:459:50
+    457|
+    458|   it("CRD-02: the same run takes a shell tool call, compacts a long co…
+    459|     expect(codexRunId, "CRD-01 created the run").toBeTruthy();
+       |                                                  ^
+    460|     const summary: Json = {};
+    461|     try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts > Codex on the relay node's ChatGPT login, on a relayed Docker node (DEC-006 a) > CRD-03: the relay node's refusals reach the owner in the run (login missing, then back; C2 off), and nothing is forwarded
+AssertionError: CRD-01 created the run: expected '' to be truthy
+
+- Expected:
+true
+
++ Received:
+""
+
+ ❯ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts:495:50
+    493|
+    494|   it("CRD-03: the relay node's refusals reach the owner in the run (lo…
+    495|     expect(codexRunId, "CRD-01 created the run").toBeTruthy();
+       |                                                  ^
+    496|     const summary: Json = {};
+    497|     try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts > Codex on the relay node's ChatGPT login, on a relayed Docker node (DEC-006 a) > CRD-04 / CRD-05: Claude on the login token and Gemini on the API-key relay (answers with the test vault's credentials, else the routing)
+Error: GraphQL: Claude Agent SDK returned no models.
+ ❯ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts:183:48
+    181|   const body = await (await fetch(`${url}/graphql`, { method: "POST", …
+    182|     body: JSON.stringify({ query, variables }) })).json() as { data?: …
+    183|   if (!body.data || body.errors?.length) throw new Error(`GraphQL: ${(…
+       |                                                ^
+    184|   return body.data;
+    185| };
+ ❯ modelsOf tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts:219:11
+ ❯ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts:531:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts > Codex on the relay node's ChatGPT login, on a relayed Docker node (DEC-006 a) > CRD-06 (AC-004): after every relayed call, the relay node's Codex login file is unchanged (content and mtime)
+AssertionError: expected 0 to be greater than 0
+ ❯ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts:576:38
+    574|       relayedCallsSeen: activity().length };
+    575|     evidence("CRD-06", summary);
+    576|     expect(summary.relayedCallsSeen).toBeGreaterThan(0);
+       |                                      ^
+    577|     expect(summary.stillSymlink).toBe(true);
+    578|     // The user's own Codex may renew this file during the run; that w…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  10:41:17
+   Duration  140.75s (transform 161ms, setup 81ms, import 156ms, tests 98.97s, environment 0ms)
+
+exit=1

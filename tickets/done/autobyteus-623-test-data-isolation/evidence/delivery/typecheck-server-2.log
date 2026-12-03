@@ -1,0 +1,3 @@
+[typecheck] server tests (tsconfig.tests.json): 969 errors, exit 2, 31.0s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS

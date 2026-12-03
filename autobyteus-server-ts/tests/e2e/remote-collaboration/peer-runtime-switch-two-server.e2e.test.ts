@@ -130,7 +130,7 @@ class NodeServer {
     // The node keeps its settings (Remote Collaboration on) in this file: write it on the first start only.
     if (!existsSync(path.join(this.root, ".env"))) await fs.writeFile(path.join(this.root, ".env"), `AUTOBYTEUS_SERVER_HOST=${this.url}\nAPP_ENV=test\n`);
     const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-    Object.assign(env, { HOME: path.join(this.root, "home"), DATABASE_URL: `file:${path.join(this.root, "db", "production.db")}`, AUTOBYTEUS_SERVER_HOST: this.url,
+    Object.assign(env, { HOME: path.join(this.root, "home"), AUTOBYTEUS_SERVER_HOST: this.url,
       AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills",
       AGY_FAKE_ARGV_LOG: path.join(this.root, "agy-launches.jsonl"), ...this.extraEnv, ...builtServerLaunchEnvironment() });
     const child = spawn(process.execPath, [path.join(SERVER_DIR, "dist", "app.js"), "--data-dir", this.root, "--host", "127.0.0.1", "--port", String(this.port)],

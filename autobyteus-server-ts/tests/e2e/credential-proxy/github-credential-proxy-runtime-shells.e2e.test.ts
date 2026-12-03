@@ -31,6 +31,7 @@
  *   - Codex, auto-execute off (`workspace-write`) and on: RUN_CODEX_E2E=1 (CODEX_E2E_TOOL_MODEL); use a temp CODEX_HOME
  *   - Grok Build: RUN_GROK_E2E=1 (GROK_E2E_MODEL; paid on the user's plan)
  *   - Antigravity live (host login, adds to the user's agy history): RUN_AGY_E2E=1 without ANTIGRAVITY_CLI_COMMAND
+ *     (AGY_E2E_MODEL, the shared live AGY model, default gemini-4-hydrogen-medium; not offered: the case fails)
  *   - Grok scripted (no model): RUN_GROK_SCRIPTED_E2E=1. `GROK_BUILD_COMMAND` is pointed at a wrapper that runs the probe
  *     with the Grok process's own environment and then replays `tests/fixtures/grok-acp/prompt.jsonl` (fake-grok-cli)
  * Signed-in CLIs need the real HOME, USER and LOGNAME (TESTING.md). Network access to api.github.com and github.com.
@@ -53,11 +54,13 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { createFakeGrokCommand, grokAcpFixturePath, overrideEnv } from "../helpers/grok-fake-cli.js";
 import { buildTeamLocalAgentDefinitionId } from "../../../src/agent-team-definition/utils/team-local-definition-id.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { pickOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 type Wire = { type: string; payload: Record<string, unknown> };
 type Live = "native" | "claude" | "codex-workspace-write" | "codex-full-access" | "grok" | "agy-live";
@@ -94,7 +97,7 @@ const LIVE: Record<Live, { kind: RuntimeKind; enabled: boolean; autoExecute: boo
   grok: { kind: RuntimeKind.GROK_BUILD, enabled: ENABLED.grok, autoExecute: true, toolNames: [],
     preferred: [process.env["GROK_E2E_MODEL"]] },
   "agy-live": { kind: RuntimeKind.ANTIGRAVITY_CLI, enabled: ENABLED.agyLive, autoExecute: true, toolNames: [],
-    preferred: [process.env["AGY_E2E_MODEL"], "flash-low", "flash"] },
+    preferred: [] }, // the shared live AGY model (`../helpers/agy-live-model.ts`, AGY_E2E_MODEL), picked in pickModel
 };
 const LLM_CONFIG: Partial<Record<RuntimeKind, Record<string, unknown>>> = {
   [RuntimeKind.AUTOBYTEUS]: { temperature: 0 }, [RuntimeKind.CODEX_APP_SERVER]: { reasoning_effort: "low" } };
@@ -118,6 +121,7 @@ const mask = (text: string) => text.replace(/rp_[A-Za-z0-9_-]+/g, "rp_<pass>");
 
 suite("Runtime shells use GitHub through the credential proxy (live GitHub)", () => {
   let dataDir = "";
+  let restoreSharedDatabase: (() => Promise<void>) | undefined;
   let probeRoot = "";
   let integrationSource = "";
   let app: FastifyInstance | null = null;
@@ -169,6 +173,8 @@ suite("Runtime shells use GitHub through the credential proxy (live GitHub)", ()
       : (await gql<{ providerModelCatalogSnapshots: Array<{ llmModels: Array<{ modelIdentifier: string }> }> }>(
         "query($r: String) { providerModelCatalogSnapshots(runtimeKind: $r) { llmModels { modelIdentifier } } }", { r: kind }))
         .providerModelCatalogSnapshots.flatMap((p) => p.llmModels.map((m) => m.modelIdentifier));
+    // Live AGY: the shared model, or a failure when the installed agy does not offer it (never another offered model).
+    if (kind === RuntimeKind.ANTIGRAVITY_CLI) return pickOfferedAgyModel(models);
     const fragments = preferred.map((m) => m?.trim()).filter((m): m is string => Boolean(m));
     const model = fragments.map((f) => models.find((m) => m.includes(f))).find(Boolean)
       ?? (kind === RuntimeKind.AUTOBYTEUS ? undefined : models[0]);
@@ -300,6 +306,10 @@ suite("Runtime shells use GitHub through the credential proxy (live GitHub)", ()
     process.env["AGY_SHELL_PROBE_DIR"] = probeRoot;
     process.env["AGY_FAKE_CASE"] = "linked_skills";
     appConfigProvider.config.setCustomAppDataDir(dataDir);
+    appConfigProvider.config.initialize();
+    // The server's database is its data folder's own (autobyteus-623), where the vault opens: a migrated copy, with
+    // Prisma bound to it before the server starts.
+    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;
@@ -316,6 +326,7 @@ suite("Runtime shells use GitHub through the credential proxy (live GitHub)", ()
       await app.close();
     }
     await resetSecretVaultRuntimeForTests();
+    await restoreSharedDatabase?.();
     for (const [key, value] of [["LMSTUDIO_HOSTS", previous.lmStudioHosts], ["AGY_SHELL_PROBE_SCRIPT", previous.probeScript],
       ["AGY_SHELL_PROBE_DIR", previous.probeDir], ["AGY_FAKE_CASE", previous.agyCase]] as const) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;

@@ -1,0 +1,70 @@
+{
+  "relayNodeId": "srv_NiGSofND",
+  "containerNodeId": "srv_Y_iglEr_",
+  "pairing": {
+    "relaySeesContainerAt": "http://127.0.0.1:35375",
+    "containerSeesRelayAt": "http://host.docker.internal:42671"
+  },
+  "relayC2": [
+    "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS=true"
+  ],
+  "statesBefore": {
+    "codex_app_server": "SIGNED_OUT",
+    "claude_agent_sdk": "SIGNED_IN",
+    "antigravity_cli": "SIGNED_OUT",
+    "grok_build": "SIGNED_OUT",
+    "deepseek_harness": "NOT_INSTALLED"
+  },
+  "c1After": [
+    "AUTOBYTEUS_PROVIDER_RELAYS=gemini",
+    "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES=claude_agent_sdk,codex_app_server"
+  ],
+  "c1PeerSet": "1",
+  "statesAfter": {
+    "codex_app_server": "SIGNED_IN",
+    "claude_agent_sdk": "SIGNED_IN",
+    "antigravity_cli": "SIGNED_OUT",
+    "grok_build": "SIGNED_OUT",
+    "deepseek_harness": "NOT_INSTALLED"
+  },
+  "codexModels": [
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-5.6-terra",
+  "turn1": {
+    "ok": false,
+    "ms": 3008,
+    "text": "",
+    "errors": [
+      "RUNTIME_ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:31 AM.",
+      "CODEX_TURN_FAILED: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:31 AM."
+    ],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "SYSTEM_INSTRUCTIONS_SUPPLIED",
+      "TURN_STARTED",
+      "ERROR"
+    ],
+    "relayLines": [
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200",
+      "openai/loginToken GET /backend-api/codex/models -> 200",
+      "openai/loginToken GET /backend-api/wham/accounts/check -> 200",
+      "openai/loginToken GET /backend-api/wham/settings/user -> 200",
+      "openai/loginToken GET /backend-api/wham/accounts/check -> 200",
+      "openai/loginToken POST /backend-api/codex/responses -> 429",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200"
+    ]
+  },
+  "turn1PromptTokens": []
+}

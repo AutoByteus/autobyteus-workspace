@@ -547,7 +547,7 @@ describe("AgentRun-owned Team segment lifecycle", () => {
 
     backend.setTurn("turn-2");
     await backend.emit([
-      sourceEvent(AgentRunEventType.TURN_STARTED, { turn_id: "turn-2" }),
+      sourceEvent(AgentRunEventType.TURN_STARTED, { turn_id: "turn-2", origin: "input" }),
       sourceEvent(AgentRunEventType.SEGMENT_START, {
         id: "segment-turn-2",
         turn_id: "turn-2",

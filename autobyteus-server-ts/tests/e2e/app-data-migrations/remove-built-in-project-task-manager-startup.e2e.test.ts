@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -62,8 +63,7 @@ const packageRoot = () => path.join(root, "agent-repository");
 const environment = (): NodeJS.ProcessEnv => {
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"]
     .flatMap(key => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  return Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`,
-    AUTOBYTEUS_AGENT_PACKAGE_ROOTS: packageRoot(), LMSTUDIO_HOSTS: providerOrigin });
+  return Object.assign(env, { HOME: path.join(root, "home"),     AUTOBYTEUS_AGENT_PACKAGE_ROOTS: packageRoot(), LMSTUDIO_HOSTS: providerOrigin });
 };
 
 /** A beta install's data folder plus a configured agent repository that ships `project-task-manager`. */
@@ -75,7 +75,7 @@ const setupRoot = async (options: { installedCopy: boolean }) => {
   // The ledger of an install of the release before this migration (TESTING.md, autobyteus-619; autobyteus-546 A10): every
   // earlier migration recorded, this one and every later one not. Made before the beta's data and repository are placed.
   await faithfulUpgradeLedger({
-    databaseFile: path.join(root, "db", "production.db"),
+    databaseFile: serverDatabasePath(root, "test"),
     firstStart: async () => {
       const fresh = await studio();
       const ids = (await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);

@@ -1,0 +1,89 @@
+{
+  "uv1": {
+    "success": false,
+    "message": "Error: AGY_MODEL_UNAVAILABLE: uv-never-offered-model",
+    "runId": null
+  },
+  "uv2": {
+    "runId": "uv_agent_bc56de_1924110ff6ff4e03a3aa36859252c7e3",
+    "resumeBefore": {
+      "isActive": false,
+      "metadataConfig": {
+        "runtimeKind": "antigravity_cli",
+        "llmModelIdentifier": "uv-retiring-model"
+      }
+    },
+    "refusal": {
+      "type": "AGENT_COMMAND_ACK",
+      "payload": {
+        "command_type": "SEND_MESSAGE",
+        "run_id": "uv_agent_bc56de_1924110ff6ff4e03a3aa36859252c7e3",
+        "message_id": "e2e-50577c76-2046-4267-89be-a559b8858938",
+        "dedupe_key": "agent_run_input:e2e:e2e-50577c76-2046-4267-89be-a559b8858938",
+        "state": "failed",
+        "accepted": false,
+        "duplicate": false,
+        "code": "ACTIVATION_FAILED",
+        "message": "uv-agent-bc56de can't start: its saved model 'uv-retiring-model' is not offered by Antigravity CLI now. Stop it, then choose a runtime and model for uv-agent-bc56de in Settings.",
+        "status": {
+          "status": "error",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "uv_agent_bc56de_1924110ff6ff4e03a3aa36859252c7e3",
+          "error_message": "uv-agent-bc56de can't start: its saved model 'uv-retiring-model' is not offered by Antigravity CLI now. Stop it, then choose a runtime and model for uv-agent-bc56de in Settings."
+        },
+        "occurred_at": "2026-12-03T02:06:54.921Z"
+      }
+    },
+    "framesAfterTheMessage": [
+      {
+        "type": "AGENT_STATUS",
+        "payload": {
+          "status": "initializing",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "uv_agent_bc56de_1924110ff6ff4e03a3aa36859252c7e3"
+        }
+      },
+      {
+        "type": "AGENT_STATUS",
+        "payload": {
+          "status": "error",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "uv_agent_bc56de_1924110ff6ff4e03a3aa36859252c7e3",
+          "error_message": "uv-agent-bc56de can't start: its saved model 'uv-retiring-model' is not offered by Antigravity CLI now. Stop it, then choose a runtime and model for uv-agent-bc56de in Settings."
+        }
+      },
+      {
+        "type": "AGENT_COMMAND_ACK",
+        "payload": {
+          "command_type": "SEND_MESSAGE",
+          "run_id": "uv_agent_bc56de_1924110ff6ff4e03a3aa36859252c7e3",
+          "message_id": "e2e-50577c76-2046-4267-89be-a559b8858938",
+          "dedupe_key": "agent_run_input:e2e:e2e-50577c76-2046-4267-89be-a559b8858938",
+          "state": "failed",
+          "accepted": false,
+          "duplicate": false,
+          "code": "ACTIVATION_FAILED",
+          "message": "uv-agent-bc56de can't start: its saved model 'uv-retiring-model' is not offered by Antigravity CLI now. Stop it, then choose a runtime and model for uv-agent-bc56de in Settings.",
+          "status": {
+            "status": "error",
+            "background_tasks_running": 0,
+            "recoverableBlock": null,
+            "agent_id": "uv_agent_bc56de_1924110ff6ff4e03a3aa36859252c7e3",
+            "error_message": "uv-agent-bc56de can't start: its saved model 'uv-retiring-model' is not offered by Antigravity CLI now. Stop it, then choose a runtime and model for uv-agent-bc56de in Settings."
+          },
+          "occurred_at": "2026-12-03T02:06:54.921Z"
+        }
+      }
+    ],
+    "resumeAfter": {
+      "isActive": false,
+      "metadataConfig": {
+        "runtimeKind": "antigravity_cli",
+        "llmModelIdentifier": "uv-retiring-model"
+      }
+    }
+  }
+}

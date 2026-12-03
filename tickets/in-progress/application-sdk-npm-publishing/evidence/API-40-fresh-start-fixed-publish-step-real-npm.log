@@ -1,0 +1,478 @@
+# API-40: the fixed publish step with the real npm from a fresh start (autobyteus-45, round 6, head 04550afa04)
+# Commands: scripts/api40-fresh-start-fixed-publish.sh <worktree> 04550afa04 <scratch>/r40 18941 (see API-40-fresh-start-fixed-publish-step.script.sh; the stand-in registry is API-35-probe-registry.script.mjs)
+# Date: 2026-12-03 12:30-12:34 UTC (a first run, 12:27, stopped at the publish leg for a path defect of my script; its checkpoint is in api-e2e-test-progress.md)
+# ----
+
+=== STEP: checkout (git clone --no-local, full history and tags like fetch-depth: 0) (12:30:04; load 7.62)
+HEAD 04550afa04827969f263ba700466a58b1fdcd589; untracked build output: 0; node v22.23.5; pnpm 10.28.2; verify-job npm 10.9.9
+
+=== STEP: Install dependencies: pnpm install --frozen-lockfile (12:32:11; load 8.98)
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 4.4s using pnpm v10.28.2
+exit 0
+
+=== STEP: Build the four packages (12:32:16; load 9.39)
+four packages built
+
+=== STEP: Check the versions and the tag: pnpm application-sdk:verify --tag application-sdk-v0.1.0 (12:32:22; load 9.19)
+> autobyteus-workspace@ application-sdk:verify /root/.autobyteus-e2e/ab45-api6/r40/clone
+> node scripts/application-sdk/application-sdk-release.mjs verify --tag application-sdk-v0.1.0
+
+Application SDK versions are consistent.
+exit 0
+
+=== STEP: Pack, inspect and install the packed packages from an empty folder (the job's keep folder; the corepack legs skipped: they do not change the tarballs) (12:32:22; load 8.78)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
+exit 0
+total 152
+-rw-r--r-- 1 root root 11186 Dec  3 12:32 autobyteus-application-backend-sdk-0.1.0.tgz
+-rw-r--r-- 1 root root 63724 Dec  3 12:32 autobyteus-application-devkit-0.1.0.tgz
+-rw-r--r-- 1 root root 36480 Dec  3 12:32 autobyteus-application-frontend-sdk-0.1.0.tgz
+-rw-r--r-- 1 root root 38395 Dec  3 12:32 autobyteus-application-sdk-contracts-0.1.0.tgz
+artifact directory the publish job downloads to (the test module's reading of the download-artifact step, work=/W, runner.temp=/RT): /RT/application-sdk-tarballs
+
+--- the verify job's dry-run step (verbatim):
+set -euo pipefail
+for tarball in "${RUNNER_TEMP}"/application-sdk-tarballs/*.tgz; do
+  npm publish "${tarball}" --access public --dry-run
+done
+
+--- the publish step (verbatim):
+set -euo pipefail
+# An absolute path: npm would read `tarballs/x.tgz` as a GitHub `user/repo` (see the dry run).
+directory="${RUNNER_TEMP}/application-sdk-tarballs"
+for base in \
+  autobyteus-application-sdk-contracts \
+  autobyteus-application-frontend-sdk \
+  autobyteus-application-backend-sdk \
+  autobyteus-application-devkit; do
+  tarball="$(ls "${directory}/${base}"-*.tgz)"
+  manifest="$(tar -xzOf "${tarball}" package/package.json)"
+  name="$(node -p 'JSON.parse(process.argv[1]).name' "${manifest}")"
+  version="$(node -p 'JSON.parse(process.argv[1]).version' "${manifest}")"
+  # A rerun after a partial publish skips what is already on npm.
+  if npm view "${name}@${version}" version >/dev/null 2>&1; then
+    echo "${name}@${version} is already published; skipping."
+    continue
+  fi
+  npm publish "${tarball}" --access public --provenance
+done
+
+work folder has a ./tarballs: no (no: the step must find the artifact where the job downloaded it)
+
+=== STEP: the verify job's dry-run step, real npm 10.9.9 (the verify job's), dry-run, as the job runs it (12:32:33; load 8.75)
+npm notice Publishing to http://127.0.0.1:18941/ with tag latest and public access (dry-run)
++ @autobyteus/application-backend-sdk@0.1.0
+npm notice Publishing to http://127.0.0.1:18941/ with tag latest and public access (dry-run)
++ @autobyteus/application-devkit@0.1.0
+npm notice Publishing to http://127.0.0.1:18941/ with tag latest and public access (dry-run)
++ @autobyteus/application-frontend-sdk@0.1.0
+npm notice Publishing to http://127.0.0.1:18941/ with tag latest and public access (dry-run)
++ @autobyteus/application-sdk-contracts@0.1.0
+exit 0
+git/ssh calls: 0
+
+=== STEP: the publish step, real npm 11.21.3 (the publish job's), bash -e, token in the environment, NPM_CONFIG_DRY_RUN=true (12:32:35; load 8.75)
+npm notice
+npm notice 📦  @autobyteus/application-sdk-contracts@0.1.0
+npm notice Tarball Contents
+npm notice 11.4kB LICENSE
+npm notice 10.5kB README.md
+npm notice 2.2kB dist/application-agent-bindings.d.ts
+npm notice 1.9kB dist/application-agent-bindings.d.ts.map
+npm notice 65B dist/application-agent-bindings.js
+npm notice 144B dist/application-agent-bindings.js.map
+npm notice 3.8kB dist/application-agent-communication.d.ts
+npm notice 2.7kB dist/application-agent-communication.d.ts.map
+npm notice 752B dist/application-agent-communication.js
+npm notice 738B dist/application-agent-communication.js.map
+npm notice 696B dist/application-agent-events.d.ts
+npm notice 703B dist/application-agent-events.d.ts.map
+npm notice 63B dist/application-agent-events.js
+npm notice 140B dist/application-agent-events.js.map
+npm notice 349B dist/application-agent-member-address.d.ts
+npm notice 336B dist/application-agent-member-address.d.ts.map
+npm notice 688B dist/application-agent-member-address.js
+npm notice 895B dist/application-agent-member-address.js.map
+npm notice 473B dist/application-agent-target-url.d.ts
+npm notice 380B dist/application-agent-target-url.d.ts.map
+npm notice 1.9kB dist/application-agent-target-url.js
+npm notice 2.1kB dist/application-agent-target-url.js.map
+npm notice 3.0kB dist/application-agent-tools.d.ts
+npm notice 2.7kB dist/application-agent-tools.d.ts.map
+npm notice 9.9kB dist/application-agent-tools.js
+npm notice 9.6kB dist/application-agent-tools.js.map
+npm notice 6.8kB dist/application-configuration.d.ts
+npm notice 4.3kB dist/application-configuration.d.ts.map
+npm notice 11.7kB dist/application-configuration.js
+npm notice 10.8kB dist/application-configuration.js.map
+npm notice 3.6kB dist/application-iframe-contract.d.ts
+npm notice 2.5kB dist/application-iframe-contract.d.ts.map
+npm notice 6.2kB dist/application-iframe-contract.js
+npm notice 5.3kB dist/application-iframe-contract.js.map
+npm notice 635B dist/application-page.d.ts
+npm notice 244B dist/application-page.d.ts.map
+npm notice 55B dist/application-page.js
+npm notice 124B dist/application-page.js.map
+npm notice 804B dist/application-runtime-bootstrap.d.ts
+npm notice 683B dist/application-runtime-bootstrap.d.ts.map
+npm notice 2.9kB dist/application-runtime-bootstrap.js
+npm notice 2.8kB dist/application-runtime-bootstrap.js.map
+npm notice 1.3kB dist/application-websockets.d.ts
+npm notice 1.4kB dist/application-websockets.d.ts.map
+npm notice 61B dist/application-websockets.js
+npm notice 136B dist/application-websockets.js.map
+npm notice 8.6kB dist/execution-resources.d.ts
+npm notice 6.8kB dist/execution-resources.d.ts.map
+npm notice 58B dist/execution-resources.js
+npm notice 130B dist/execution-resources.js.map
+npm notice 12.9kB dist/index.d.ts
+npm notice 10.5kB dist/index.d.ts.map
+npm notice 961B dist/index.js
+npm notice 596B dist/index.js.map
+npm notice 2.4kB dist/manifests.d.ts
+npm notice 1.9kB dist/manifests.d.ts.map
+npm notice 86B dist/manifests.js
+npm notice 151B dist/manifests.js.map
+npm notice 1.1kB dist/standalone-application-bootstrap.d.ts
+npm notice 783B dist/standalone-application-bootstrap.d.ts.map
+npm notice 2.9kB dist/standalone-application-bootstrap.js
+npm notice 2.7kB dist/standalone-application-bootstrap.js.map
+npm notice 1.0kB package.json
+npm notice Tarball Details
+npm notice name: @autobyteus/application-sdk-contracts
+npm notice version: 0.1.0
+npm notice filename: autobyteus-application-sdk-contracts-0.1.0.tgz
+npm notice package size: 38.4 kB
+npm notice unpacked size: 183.9 kB
+npm notice shasum: 62276db6b366793994e60899da4b62bdd17e94da
+npm notice integrity: sha512-bMX93hoX2RJo7[...]wHVkxB1RgHt9Q==
+npm notice total files: 63
+npm notice
+npm notice Publishing to http://127.0.0.1:18941/ with tag latest and public access (dry-run)
++ @autobyteus/application-sdk-contracts@0.1.0
+npm notice
+npm notice 📦  @autobyteus/application-frontend-sdk@0.1.0
+npm notice Tarball Contents
+npm notice 11.4kB LICENSE
+npm notice 4.0kB README.md
+npm notice 1.1kB dist/application-agent-connection-transport.d.ts
+npm notice 1.2kB dist/application-agent-connection-transport.d.ts.map
+npm notice 1.2kB dist/application-agent-connection-transport.js
+npm notice 1.4kB dist/application-agent-connection-transport.js.map
+npm notice 1.3kB dist/application-agent-connection.d.ts
+npm notice 1.1kB dist/application-agent-connection.d.ts.map
+npm notice 11.0kB dist/application-agent-connection.js
+npm notice 9.5kB dist/application-agent-connection.js.map
+npm notice 390B dist/application-agent-event-validator.d.ts
+npm notice 353B dist/application-agent-event-validator.d.ts.map
+npm notice 2.5kB dist/application-agent-event-validator.js
+npm notice 2.8kB dist/application-agent-event-validator.js.map
+npm notice 446B dist/application-agent-server-frame-parser.d.ts
+npm notice 379B dist/application-agent-server-frame-parser.d.ts.map
+npm notice 3.4kB dist/application-agent-server-frame-parser.js
+npm notice 3.6kB dist/application-agent-server-frame-parser.js.map
+npm notice 2.3kB dist/application-backend-websocket-connection.d.ts
+npm notice 1.9kB dist/application-backend-websocket-connection.d.ts.map
+npm notice 8.7kB dist/application-backend-websocket-connection.js
+npm notice 7.9kB dist/application-backend-websocket-connection.js.map
+npm notice 1.2kB dist/application-backend-websocket-transport.d.ts
+npm notice 1.2kB dist/application-backend-websocket-transport.d.ts.map
+npm notice 2.0kB dist/application-backend-websocket-transport.js
+npm notice 2.4kB dist/application-backend-websocket-transport.js.map
+npm notice 1.9kB dist/application-client-transport.d.ts
+npm notice 1.5kB dist/application-client-transport.d.ts.map
+npm notice 67B dist/application-client-transport.js
+npm notice 148B dist/application-client-transport.js.map
+npm notice 2.0kB dist/application-client.d.ts
+npm notice 928B dist/application-client.d.ts.map
+npm notice 2.0kB dist/application-client.js
+npm notice 1.8kB dist/application-client.js.map
+npm notice 923B dist/application-startup/application-bootstrap-provider.d.ts
+npm notice 960B dist/application-startup/application-bootstrap-provider.d.ts.map
+npm notice 301B dist/application-startup/application-bootstrap-provider.js
+npm notice 382B dist/application-startup/application-bootstrap-provider.js.map
+npm notice 873B dist/application-startup/application-startup-coordinator.d.ts
+npm notice 622B dist/application-startup/application-startup-coordinator.d.ts.map
+npm notice 3.1kB dist/application-startup/application-startup-coordinator.js
+npm notice 2.5kB dist/application-startup/application-startup-coordinator.js.map
+npm notice 912B dist/application-startup/application-startup-types.d.ts
+npm notice 799B dist/application-startup/application-startup-types.d.ts.map
+npm notice 64B dist/application-startup/application-startup-types.js
+npm notice 165B dist/application-startup/application-startup-types.js.map
+npm notice 325B dist/application-startup/default-application-startup-screen.d.ts
+npm notice 384B dist/application-startup/default-application-startup-screen.d.ts.map
+npm notice 3.8kB dist/application-startup/default-application-startup-screen.js
+npm notice 1.9kB dist/application-startup/default-application-startup-screen.js.map
+npm notice 316B dist/application-startup/resolve-application-bootstrap-provider.d.ts
+npm notice 313B dist/application-startup/resolve-application-bootstrap-provider.d.ts.map
+npm notice 1.2kB dist/application-startup/resolve-application-bootstrap-provider.js
+npm notice 946B dist/application-startup/resolve-application-bootstrap-provider.js.map
+npm notice 764B dist/application-startup/standalone-same-origin-bootstrap-provider.d.ts
+npm notice 590B dist/application-startup/standalone-same-origin-bootstrap-provider.d.ts.map
+npm notice 2.5kB dist/application-startup/standalone-same-origin-bootstrap-provider.js
+npm notice 2.2kB dist/application-startup/standalone-same-origin-bootstrap-provider.js.map
+npm notice 788B dist/application-startup/studio-iframe-bootstrap-provider.d.ts
+npm notice 528B dist/application-startup/studio-iframe-bootstrap-provider.d.ts.map
+npm notice 4.7kB dist/application-startup/studio-iframe-bootstrap-provider.js
+npm notice 3.5kB dist/application-startup/studio-iframe-bootstrap-provider.js.map
+npm notice 501B dist/application-websocket-url.d.ts
+npm notice 510B dist/application-websocket-url.d.ts.map
+npm notice 1.9kB dist/application-websocket-url.js
+npm notice 2.1kB dist/application-websocket-url.js.map
+npm notice 2.6kB dist/create-application-backend-mount-transport.d.ts
+npm notice 2.3kB dist/create-application-backend-mount-transport.d.ts.map
+npm notice 11.5kB dist/create-application-backend-mount-transport.js
+npm notice 10.0kB dist/create-application-backend-mount-transport.js.map
+npm notice 2.0kB dist/index.d.ts
+npm notice 977B dist/index.d.ts.map
+npm notice 540B dist/index.js
+npm notice 342B dist/index.js.map
+npm notice 1.1kB package.json
+npm notice Tarball Details
+npm notice name: @autobyteus/application-frontend-sdk
+npm notice version: 0.1.0
+npm notice filename: autobyteus-application-frontend-sdk-0.1.0.tgz
+npm notice package size: 36.5 kB
+npm notice unpacked size: 167.7 kB
+npm notice shasum: 13058534200fbb4312cd2c030be0106f6b3d693a
+npm notice integrity: sha512-L+9UPco7DAZpk[...]AXmdsAck1z+EA==
+npm notice total files: 75
+npm notice
+npm notice Publishing to http://127.0.0.1:18941/ with tag latest and public access (dry-run)
++ @autobyteus/application-frontend-sdk@0.1.0
+npm notice
+npm notice 📦  @autobyteus/application-backend-sdk@0.1.0
+npm notice Tarball Contents
+npm notice 11.4kB LICENSE
+npm notice 8.3kB README.md
+npm notice 583B dist/application-agent-target-address.d.ts
+npm notice 393B dist/application-agent-target-address.d.ts.map
+npm notice 1.9kB dist/application-agent-target-address.js
+npm notice 1.7kB dist/application-agent-target-address.js.map
+npm notice 2.9kB dist/index.d.ts
+npm notice 1.4kB dist/index.d.ts.map
+npm notice 273B dist/index.js
+npm notice 261B dist/index.js.map
+npm notice 505B dist/launch-profile.d.ts
+npm notice 364B dist/launch-profile.d.ts.map
+npm notice 2.5kB dist/launch-profile.js
+npm notice 2.3kB dist/launch-profile.js.map
+npm notice 1.0kB package.json
+npm notice Tarball Details
+npm notice name: @autobyteus/application-backend-sdk
+npm notice version: 0.1.0
+npm notice filename: autobyteus-application-backend-sdk-0.1.0.tgz
+npm notice package size: 11.2 kB
+npm notice unpacked size: 35.8 kB
+npm notice shasum: bb73a1f2596d106498343195a6b7590c9e720a6c
+npm notice integrity: sha512-UuCQUlHHQ/f8g[...]PEZZ0W5TvtGBw==
+npm notice total files: 15
+npm notice
+npm notice Publishing to http://127.0.0.1:18941/ with tag latest and public access (dry-run)
++ @autobyteus/application-backend-sdk@0.1.0
+npm notice
+npm notice 📦  @autobyteus/application-devkit@0.1.0
+npm notice Tarball Contents
+npm notice 11.4kB LICENSE
+npm notice 5.8kB README.md
+npm notice 118B dist/cli.d.ts
+npm notice 174B dist/cli.d.ts.map
+npm notice 2.7kB dist/cli.js
+npm notice 1.7kB dist/cli.js.map
+npm notice 537B dist/commands/command-options.d.ts
+npm notice 554B dist/commands/command-options.d.ts.map
+npm notice 1.4kB dist/commands/command-options.js
+npm notice 1.9kB dist/commands/command-options.js.map
+npm notice 110B dist/commands/create.d.ts
+npm notice 191B dist/commands/create.d.ts.map
+npm notice 1.2kB dist/commands/create.js
+npm notice 1.1kB dist/commands/create.js.map
+npm notice 104B dist/commands/dev.d.ts
+npm notice 183B dist/commands/dev.d.ts.map
+npm notice 1.3kB dist/commands/dev.js
+npm notice 1.1kB dist/commands/dev.js.map
+npm notice 106B dist/commands/pack.d.ts
+npm notice 184B dist/commands/pack.d.ts.map
+npm notice 634B dist/commands/pack.js
+npm notice 629B dist/commands/pack.js.map
+npm notice 108B dist/commands/start.d.ts
+npm notice 188B dist/commands/start.d.ts.map
+npm notice 2.6kB dist/commands/start.js
+npm notice 2.1kB dist/commands/start.js.map
+npm notice 114B dist/commands/validate.d.ts
+npm notice 195B dist/commands/validate.d.ts.map
+npm notice 2.1kB dist/commands/validate.js
+npm notice 1.7kB dist/commands/validate.js.map
+npm notice 2.3kB dist/config/application-devkit-config.d.ts
+npm notice 2.1kB dist/config/application-devkit-config.d.ts.map
+npm notice 3.6kB dist/config/application-devkit-config.js
+npm notice 3.2kB dist/config/application-devkit-config.js.map
+npm notice 565B dist/config/load-application-devkit-config.d.ts
+npm notice 480B dist/config/load-application-devkit-config.d.ts.map
+npm notice 1.4kB dist/config/load-application-devkit-config.js
+npm notice 1.4kB dist/config/load-application-devkit-config.js.map
+npm notice 560B dist/development/application-development-project-state.d.ts
+npm notice 493B dist/development/application-development-project-state.d.ts.map
+npm notice 755B dist/development/application-development-project-state.js
+npm notice 736B dist/development/application-development-project-state.js.map
+npm notice 491B dist/development/application-project-watch.d.ts
+npm notice 569B dist/development/application-project-watch.d.ts.map
+npm notice 3.8kB dist/development/application-project-watch.js
+npm notice 3.5kB dist/development/application-project-watch.js.map
+npm notice 189B dist/development/atomic-application-pack.d.ts
+npm notice 275B dist/development/atomic-application-pack.d.ts.map
+npm notice 1.4kB dist/development/atomic-application-pack.js
+npm notice 1.6kB dist/development/atomic-application-pack.js.map
+npm notice 1.0kB dist/development/development-browser-session.d.ts
+npm notice 1.1kB dist/development/development-browser-session.d.ts.map
+npm notice 3.0kB dist/development/development-browser-session.js
+npm notice 2.9kB dist/development/development-browser-session.js.map
+npm notice 415B dist/development/development-process-lifetime.d.ts
+npm notice 461B dist/development/development-process-lifetime.d.ts.map
+npm notice 2.3kB dist/development/development-process-lifetime.js
+npm notice 2.0kB dist/development/development-process-lifetime.js.map
+npm notice 316B dist/development/standalone-development-session.d.ts
+npm notice 423B dist/development/standalone-development-session.d.ts.map
+npm notice 3.5kB dist/development/standalone-development-session.js
+npm notice 2.9kB dist/development/standalone-development-session.js.map
+npm notice 425B dist/development/studio-application-client.d.ts
+npm notice 453B dist/development/studio-application-client.d.ts.map
+npm notice 3.5kB dist/development/studio-application-client.js
+npm notice 2.9kB dist/development/studio-application-client.js.map
+npm notice 185B dist/development/studio-development-session.d.ts
+npm notice 281B dist/development/studio-development-session.d.ts.map
+npm notice 1.8kB dist/development/studio-development-session.js
+npm notice 1.4kB dist/development/studio-development-session.js.map
+npm notice 1.2kB dist/engine/autobyteus-engine-controller.d.ts
+npm notice 1.2kB dist/engine/autobyteus-engine-controller.d.ts.map
+npm notice 9.2kB dist/engine/autobyteus-engine-controller.js
+npm notice 7.2kB dist/engine/autobyteus-engine-controller.js.map
+npm notice 65B dist/engine/autobyteus-engine-runner.d.ts
+npm notice 152B dist/engine/autobyteus-engine-runner.d.ts.map
+npm notice 7.5kB dist/engine/autobyteus-engine-runner.js
+npm notice 6.5kB dist/engine/autobyteus-engine-runner.js.map
+npm notice 865B dist/engine/autobyteus-installation.d.ts
+npm notice 823B dist/engine/autobyteus-installation.d.ts.map
+npm notice 6.9kB dist/engine/autobyteus-installation.js
+npm notice 5.7kB dist/engine/autobyteus-installation.js.map
+npm notice 1.1kB dist/engine/engine-protocol.d.ts
+npm notice 1.2kB dist/engine/engine-protocol.d.ts.map
+npm notice 318B dist/engine/engine-protocol.js
+npm notice 169B dist/engine/engine-protocol.js.map
+npm notice 123B dist/engine/minimum-autobyteus-version.d.ts
+npm notice 189B dist/engine/minimum-autobyteus-version.d.ts.map
+npm notice 488B dist/engine/minimum-autobyteus-version.js
+npm notice 247B dist/engine/minimum-autobyteus-version.js.map
+npm notice 1.8kB dist/index.d.ts
+npm notice 956B dist/index.d.ts.map
+npm notice 962B dist/index.js
+npm notice 568B dist/index.js.map
+npm notice 291B dist/package/backend-builder.d.ts
+npm notice 310B dist/package/backend-builder.d.ts.map
+npm notice 2.4kB dist/package/backend-builder.js
+npm notice 2.5kB dist/package/backend-builder.js.map
+npm notice 691B dist/package/backend-bundle-manifest-writer.d.ts
+npm notice 564B dist/package/backend-bundle-manifest-writer.d.ts.map
+npm notice 1.4kB dist/package/backend-bundle-manifest-writer.js
+npm notice 1.2kB dist/package/backend-bundle-manifest-writer.js.map
+npm notice 322B dist/package/frontend-builder.d.ts
+npm notice 366B dist/package/frontend-builder.d.ts.map
+npm notice 2.7kB dist/package/frontend-builder.js
+npm notice 2.9kB dist/package/frontend-builder.js.map
+npm notice 672B dist/package/package-assembler.d.ts
+npm notice 651B dist/package/package-assembler.d.ts.map
+npm notice 3.7kB dist/package/package-assembler.js
+npm notice 3.3kB dist/package/package-assembler.js.map
+npm notice 312B dist/package/resource-copier.d.ts
+npm notice 332B dist/package/resource-copier.d.ts.map
+npm notice 1.3kB dist/package/resource-copier.js
+npm notice 1.5kB dist/package/resource-copier.js.map
+npm notice 1.1kB dist/paths/application-project-paths.d.ts
+npm notice 1.0kB dist/paths/application-project-paths.d.ts.map
+npm notice 6.0kB dist/paths/application-project-paths.js
+npm notice 5.6kB dist/paths/application-project-paths.js.map
+npm notice 524B dist/template/template-materializer.d.ts
+npm notice 563B dist/template/template-materializer.d.ts.map
+npm notice 4.0kB dist/template/template-materializer.js
+npm notice 4.1kB dist/template/template-materializer.js.map
+npm notice 299B dist/validation/application-root-validator.d.ts
+npm notice 367B dist/validation/application-root-validator.d.ts.map
+npm notice 6.0kB dist/validation/application-root-validator.js
+npm notice 5.1kB dist/validation/application-root-validator.js.map
+npm notice 495B dist/validation/backend-manifest-validator.d.ts
+npm notice 522B dist/validation/backend-manifest-validator.d.ts.map
+npm notice 5.5kB dist/validation/backend-manifest-validator.js
+npm notice 4.2kB dist/validation/backend-manifest-validator.js.map
+npm notice 480B dist/validation/local-application-id.d.ts
+npm notice 358B dist/validation/local-application-id.d.ts.map
+npm notice 982B dist/validation/local-application-id.js
+npm notice 923B dist/validation/local-application-id.js.map
+npm notice 460B dist/validation/manifest-paths.d.ts
+npm notice 442B dist/validation/manifest-paths.d.ts.map
+npm notice 1.7kB dist/validation/manifest-paths.js
+npm notice 1.8kB dist/validation/manifest-paths.js.map
+npm notice 212B dist/validation/package-validator.d.ts
+npm notice 263B dist/validation/package-validator.d.ts.map
+npm notice 1.8kB dist/validation/package-validator.js
+npm notice 1.6kB dist/validation/package-validator.js.map
+npm notice 1.7kB dist/validation/validation-helpers.d.ts
+npm notice 1.4kB dist/validation/validation-helpers.d.ts.map
+npm notice 3.9kB dist/validation/validation-helpers.js
+npm notice 4.2kB dist/validation/validation-helpers.js.map
+npm notice 656B dist/validation/validation-result.d.ts
+npm notice 656B dist/validation/validation-result.d.ts.map
+npm notice 780B dist/validation/validation-result.js
+npm notice 964B dist/validation/validation-result.js.map
+npm notice 1.4kB package.json
+npm notice 424B templates/basic/application.json
+npm notice 761B templates/basic/autobyteus-app.config.mjs
+npm notice 33B templates/basic/gitignore
+npm notice 589B templates/basic/package.json
+npm notice 302B templates/basic/pnpm-workspace.yaml
+npm notice 1.9kB templates/basic/README.md
+npm notice 0B templates/basic/src/agent-teams/.gitkeep
+npm notice 0B templates/basic/src/agents/.gitkeep
+npm notice 0B templates/basic/src/backend/assets/.gitkeep
+npm notice 891B templates/basic/src/backend/index.ts
+npm notice 0B templates/basic/src/backend/migrations/.gitkeep
+npm notice 1.3kB templates/basic/src/frontend/app.ts
+npm notice 237B templates/basic/src/frontend/icon.svg
+npm notice 358B templates/basic/src/frontend/index.html
+npm notice 820B templates/basic/src/frontend/styles.css
+npm notice Tarball Details
+npm notice name: @autobyteus/application-devkit
+npm notice version: 0.1.0
+npm notice filename: autobyteus-application-devkit-0.1.0.tgz
+npm notice package size: 63.7 kB
+npm notice unpacked size: 265.6 kB
+npm notice shasum: 7cb8aba27c21d668417bfa71a8224b76234858b2
+npm notice integrity: sha512-8jCkW1V+Hd0mn[...]5JWHvKs7rAwtQ==
+npm notice total files: 166
+npm notice
+npm notice Publishing to http://127.0.0.1:18941/ with tag latest and public access (dry-run)
++ @autobyteus/application-devkit@0.1.0
+exit 0
+git/ssh calls: 0
+--- requests the stand-in registry saw
+{"method":"GET","url":"/@autobyteus%2fapplication-sdk-contracts","name":"@autobyteus/application-sdk-contracts","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-sdk-contracts","name":"@autobyteus/application-sdk-contracts","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-sdk-contracts","name":"@autobyteus/application-sdk-contracts","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-frontend-sdk","name":"@autobyteus/application-frontend-sdk","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-frontend-sdk","name":"@autobyteus/application-frontend-sdk","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-frontend-sdk","name":"@autobyteus/application-frontend-sdk","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-backend-sdk","name":"@autobyteus/application-backend-sdk","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-backend-sdk","name":"@autobyteus/application-backend-sdk","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-backend-sdk","name":"@autobyteus/application-backend-sdk","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-devkit","name":"@autobyteus/application-devkit","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-devkit","name":"@autobyteus/application-devkit","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-devkit","name":"@autobyteus/application-devkit","authorization":"Bearer <token>","bytes":0}
+
+JOB STEPS DONE
+script exit 0

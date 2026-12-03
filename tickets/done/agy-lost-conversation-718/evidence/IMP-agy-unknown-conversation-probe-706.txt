@@ -1,0 +1,10 @@
+# IMP-agy-unknown-conversation-probe
+# Command: echo '{"type":"user","content":"hi"}' | perl -e 'alarm 30; exec @ARGV' agy --conversation 00000000-0000-4000-8000-000000000000 --add-dir <throwaway folder> --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions
+# (the argv AgyStreamProcess uses for a restore, agy-stream-process.ts:60-66, without --agent)
+# Environment: macOS (Darwin 25.5.0), agy 1.5.22, host login; no inference (agy refused before any turn)
+# Date: 2026-12-03
+# exit: 1
+# ---- stderr ----
+error: conversation "00000000-0000-4000-8000-000000000000" not found
+# ---- stdout (stream-json) ----
+{"event":"result","result":{"conversation_id":"00000000-0000-4000-8000-000000000000","status":"ERROR","response":"","error":"conversation \"00000000-0000-4000-8000-000000000000\" not found","duration_seconds":0.0000785,"num_turns":0,"usage":{"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"total_tokens":0},"finished_reason":"error"}}

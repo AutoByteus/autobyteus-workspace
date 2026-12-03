@@ -76,6 +76,22 @@ The generated package still uses this module's production bundle contract:
 `application.json`, runtime `ui/` assets, and runtime `backend/` bundle files
 inside each `applications/<application-id>/` package root.
 
+### The devkit runs this server as its engine
+
+The published devkit contains no server code. For `validate` (standalone check),
+`dev` and `start` it starts the AutoByteus installation's executable in Node mode
+(`ELECTRON_RUN_AS_NODE=1`) as a separate process, loads `resources/server/dist/index.js`
+and calls two of this package's exports: `validateStandaloneApplicationPackage` and
+`startStandaloneApplicationHost` (`src/index.ts`). Because a devkit from npm meets whatever
+AutoByteus a developer has installed, these two exports, their inputs and results, the
+`resources/server` location and the version in `resources/app.asar/package.json` are a
+contract kept stable across versions: they grow only by optional fields, and a deliberate
+break needs a new major devkit version with a raised minimum AutoByteus version
+([DESIGN.md](../../../DESIGN.md) rule 9, third exception; guide:
+[Choose the AutoByteus installation](../../../docs/custom-application-development.md#choose-the-autobyteus-installation)).
+The package format itself (manifest, backend bundle and SDK contract versions) is not part of
+that exception.
+
 ## Current Authoring Samples
 
 The current in-repo teaching/sample applications live only under the shared repo-root `applications/` container:

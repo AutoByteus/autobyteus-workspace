@@ -4,7 +4,7 @@ import { initializePrisma, rootPrismaClient, shutdownPrisma } from 'repository_p
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
@@ -48,7 +48,7 @@ type Summary = {
 const runningServers = new Set<RunningTestServer>();
 const ownedTargets: Array<{
   runtimeRoot: string;
-  database: ReturnType<typeof resolveTestDatabaseLocation>;
+  database: ReturnType<typeof testRuntimeDatabase>;
 }> = [];
 
 const summaryFields = `
@@ -126,7 +126,7 @@ afterEach(async () => {
   }
   runningServers.clear();
   for (const target of ownedTargets.splice(0)) {
-    await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    await removeOwnedTestRuntime(target.runtimeRoot);
   }
 });
 
@@ -134,12 +134,11 @@ describe('token usage current-record process restart', () => {
   it('reopens unchanged standalone and exact team-member records through built-server GraphQL', async () => {
     const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const runtimeRoot = path.join(testRuntimeRoot, `token-usage-restart-${suffix}`);
-    const database = resolveTestDatabaseLocation(`file:./db/token-usage-restart-${suffix}.db`);
+    const database = testRuntimeDatabase(runtimeRoot);
     ownedTargets.push({ runtimeRoot, database });
 
     const firstServer = await startBuiltTestServer({
       runtimeRoot,
-      databaseUrlOverride: database.databaseUrl,
     });
     runningServers.add(firstServer);
 
@@ -328,7 +327,6 @@ describe('token usage current-record process restart', () => {
 
     const restartedServer = await startBuiltTestServer({
       runtimeRoot,
-      databaseUrlOverride: database.databaseUrl,
     });
     runningServers.add(restartedServer);
     const afterRestart = await querySummaries(restartedServer.serverUrl, variables);

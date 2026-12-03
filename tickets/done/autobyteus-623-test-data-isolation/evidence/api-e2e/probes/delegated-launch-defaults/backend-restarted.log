@@ -1,0 +1,467 @@
+Platform detection: Windows=false
+App root directory: /private/tmp/623-api/clone/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/.env
+◇ injected env (1) from ../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:59612
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/623-api/clone/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:59612
+APP ROOT DIRECTORY: /private/tmp/623-api/clone/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /private/tmp/623-api/clone/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "development.db" at "file:/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/db/development.db"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.0-rc.36                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+Database migrations completed successfully.
+(node:43858) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prisma:info Starting a sqlite pool with 21 connections.
+[2026-12-02T08:56:16.497Z] [INFO] [secret-management.vault] Secret vault: application database
+Initialized server settings service with 39 predefined settings
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 124 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 121 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/private-network/caller.sock. Use a shorter data folder path.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+Registered required tool unit: Agent Runtime Tools
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1796201776879,"pid":43858,"hostname":"normys-MacBook-Pro.local","msg":"Server listening at http://127.0.0.1:60767"}
+{"level":30,"time":1796201776904,"pid":43858,"hostname":"normys-MacBook-Pro.local","msg":"Server listening at http://127.0.0.1:59612"}
+[2026-12-02T08:56:16.904Z] [INFO] [server.runtime] Server listening on 127.0.0.1:59612
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 33 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.
+RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE {
+  root: 'agent_team:pair_team_7770_122743368e7f4f4db9dc8aa582683e2d',
+  record: 'team_run_execution_tree.json',
+  reason: 'ROOT_RUN_PACKAGE_CURRENT_VALIDATION_FAILED: rootTeam.members[0] is missing required field(s): launchConfiguration.',
+  runFolders: 1
+}
+RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE {
+  root: 'agent_team:squad_team_bceb_087712ab5de344b882afdc0e89cbf17e',
+  record: 'team_run_execution_tree.json',
+  reason: 'ROOT_RUN_PACKAGE_CURRENT_VALIDATION_FAILED: rootTeam.members[0] is missing required field(s): launchConfiguration.',
+  runFolders: 1
+}
+RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE {
+  root: 'agent_team:squad_team_bceb_ca36d8dea0134a42ad3a9777b0b818ab',
+  record: 'team_run_execution_tree.json',
+  reason: 'ROOT_RUN_PACKAGE_CURRENT_VALIDATION_FAILED: rootTeam.members[0] is missing required field(s): launchConfiguration.',
+  runFolders: 1
+}
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf/raw_traces_manifest.json
+The run 'squad_team_bceb_ca36d8dea0134a42ad3a9777b0b818ab' was left out of the tree of agent run 'manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf': rootTeam.members[0] is missing required field(s): launchConfiguration.
+The run 'pair_team_7770_122743368e7f4f4db9dc8aa582683e2d' was left out of the tree of agent run 'manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf': rootTeam.members[0] is missing required field(s): launchConfiguration.
+The run 'squad_team_bceb_ca36d8dea0134a42ad3a9777b0b818ab' was left out of the tree of agent run 'manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf': rootTeam.members[0] is missing required field(s): launchConfiguration.
+The run 'pair_team_7770_122743368e7f4f4db9dc8aa582683e2d' was left out of the tree of agent run 'manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf': rootTeam.members[0] is missing required field(s): launchConfiguration.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+Created terminal session 1a8741b3-dc50-490b-be48-1295cf0140b2 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/home
+Terminal WebSocket connected: 1a8741b3-dc50-490b-be48-1295cf0140b2
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/home
+Closed PTY session 1a8741b3-dc50-490b-be48-1295cf0140b2
+Terminal WebSocket disconnected: 1a8741b3-dc50-490b-be48-1295cf0140b2
+Created terminal session 870e6729-37be-4837-8686-dace7be45dd9 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/home
+Terminal WebSocket connected: 870e6729-37be-4837-8686-dace7be45dd9
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/build_team_faf2_dbad3ec0e80b4a01bcc8605e7c476ead/lead_3605_148cb74b3d8a4836bd1bf6b79b7eb2ea/raw_traces_manifest.json
+Created agent session 46dc26ae-f942-4f7b-bde1-892fb8086293 for run build_team_faf2_dbad3ec0e80b4a01bcc8605e7c476ead
+Agent team websocket attached for team run build_team_faf2_dbad3ec0e80b4a01bcc8605e7c476ead
+Agent Team WebSocket connected: session=46dc26ae-f942-4f7b-bde1-892fb8086293, run=build_team_faf2_dbad3ec0e80b4a01bcc8605e7c476ead
+Closed PTY session 870e6729-37be-4837-8686-dace7be45dd9
+Terminal WebSocket disconnected: 870e6729-37be-4837-8686-dace7be45dd9
+Closed agent session 46dc26ae-f942-4f7b-bde1-892fb8086293
+Resolved configured temp workspace root to TempWorkspace.
+The run 'squad_team_bceb_ca36d8dea0134a42ad3a9777b0b818ab' was left out of the tree of agent run 'manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf': rootTeam.members[0] is missing required field(s): launchConfiguration.
+The run 'pair_team_7770_122743368e7f4f4db9dc8aa582683e2d' was left out of the tree of agent run 'manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf': rootTeam.members[0] is missing required field(s): launchConfiguration.
+Agent websocket attached for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Created agent session 72238726-526b-46d8-820e-c8376739be9c for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Agent WebSocket connected: session=72238726-526b-46d8-820e-c8376739be9c, run=manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run lead_3605_53911bb8b0a549d58c9a85817f8d8ea3: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/squad_team_bceb_ea3971f35c384bf5992b793493cbdc75/lead_3605_53911bb8b0a549d58c9a85817f8d8ea3/raw_traces_manifest.json
+Closed agent session 72238726-526b-46d8-820e-c8376739be9c
+Agent WebSocket disconnected: 72238726-526b-46d8-820e-c8376739be9c
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Agent websocket attached for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Created agent session a1cca519-ab33-41e8-9d0e-4011caaf05e3 for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Agent WebSocket connected: session=a1cca519-ab33-41e8-9d0e-4011caaf05e3, run=manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Agent Definition with ID engineer-d888 updated successfully.
+Closed agent session a1cca519-ab33-41e8-9d0e-4011caaf05e3
+Agent WebSocket disconnected: a1cca519-ab33-41e8-9d0e-4011caaf05e3
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Agent websocket attached for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Created agent session ac6a2b94-b410-4721-aea1-65f9415f97db for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Agent WebSocket connected: session=ac6a2b94-b410-4721-aea1-65f9415f97db, run=manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+The run 'squad_team_bceb_ca36d8dea0134a42ad3a9777b0b818ab' was left out of the tree of agent run 'manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf': rootTeam.members[0] is missing required field(s): launchConfiguration.
+The run 'pair_team_7770_122743368e7f4f4db9dc8aa582683e2d' was left out of the tree of agent run 'manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf': rootTeam.members[0] is missing required field(s): launchConfiguration.
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run lead_3605_0c6a0297ea0648c4984d89641af7b8ae: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/squad_team_bceb_bfb3efdd4be94e41ba6b61589bb3b1ba/lead_3605_0c6a0297ea0648c4984d89641af7b8ae/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/squad_team_bceb_ea3971f35c384bf5992b793493cbdc75/lead_3605_53911bb8b0a549d58c9a85817f8d8ea3/raw_traces_manifest.json
+Created agent session 1cb09940-f81f-48db-9879-65e07831e9a1 for run squad_team_bceb_ea3971f35c384bf5992b793493cbdc75
+Agent team websocket attached for team run squad_team_bceb_ea3971f35c384bf5992b793493cbdc75
+Agent Team WebSocket connected: session=1cb09940-f81f-48db-9879-65e07831e9a1, run=squad_team_bceb_ea3971f35c384bf5992b793493cbdc75
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/squad_team_bceb_ea3971f35c384bf5992b793493cbdc75/lead_3605_53911bb8b0a549d58c9a85817f8d8ea3/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/squad_team_bceb_bfb3efdd4be94e41ba6b61589bb3b1ba/lead_3605_0c6a0297ea0648c4984d89641af7b8ae/raw_traces_manifest.json
+Created agent session 727b7885-c8da-4450-8f7f-3fc04cdecb86 for run squad_team_bceb_bfb3efdd4be94e41ba6b61589bb3b1ba
+Agent team websocket attached for team run squad_team_bceb_bfb3efdd4be94e41ba6b61589bb3b1ba
+Agent Team WebSocket connected: session=727b7885-c8da-4450-8f7f-3fc04cdecb86, run=squad_team_bceb_bfb3efdd4be94e41ba6b61589bb3b1ba
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/squad_team_bceb_bfb3efdd4be94e41ba6b61589bb3b1ba/lead_3605_0c6a0297ea0648c4984d89641af7b8ae/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Closed agent session ac6a2b94-b410-4721-aea1-65f9415f97db
+Agent WebSocket disconnected: ac6a2b94-b410-4721-aea1-65f9415f97db
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Agent websocket attached for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Created agent session 5dc39596-ed90-46c2-b544-fdc21cfe4e89 for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Agent WebSocket connected: session=5dc39596-ed90-46c2-b544-fdc21cfe4e89, run=manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/squad_team_bceb_ea3971f35c384bf5992b793493cbdc75/engineer_d888_1c60ad0bca9a4ba9bd69b3937d0b8c40/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/squad_team_bceb_ea3971f35c384bf5992b793493cbdc75/engineer_d888_1c60ad0bca9a4ba9bd69b3937d0b8c40/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Closed agent session 5dc39596-ed90-46c2-b544-fdc21cfe4e89
+Agent WebSocket disconnected: 5dc39596-ed90-46c2-b544-fdc21cfe4e89
+Closed agent session 727b7885-c8da-4450-8f7f-3fc04cdecb86
+Closed agent session 1cb09940-f81f-48db-9879-65e07831e9a1
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Agent websocket attached for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Created agent session d06aaa87-19a3-49d9-8b33-36916f6c228a for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Agent WebSocket connected: session=d06aaa87-19a3-49d9-8b33-36916f6c228a, run=manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+The run 'squad_team_bceb_ca36d8dea0134a42ad3a9777b0b818ab' was left out of the tree of agent run 'manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf': rootTeam.members[0] is missing required field(s): launchConfiguration.
+The run 'pair_team_7770_122743368e7f4f4db9dc8aa582683e2d' was left out of the tree of agent run 'manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf': rootTeam.members[0] is missing required field(s): launchConfiguration.
+Agent websocket attached for run manager_6752_f4e8712bf54d4905aae64614aa78c389
+Created agent session 1a4fd3f2-486b-4fa4-bd82-9bcc9625e3e6 for run manager_6752_f4e8712bf54d4905aae64614aa78c389
+Agent WebSocket connected: session=1a4fd3f2-486b-4fa4-bd82-9bcc9625e3e6, run=manager_6752_f4e8712bf54d4905aae64614aa78c389
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_f4e8712bf54d4905aae64614aa78c389/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run manager_6752_f4e8712bf54d4905aae64614aa78c389: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_f4e8712bf54d4905aae64614aa78c389/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_f4e8712bf54d4905aae64614aa78c389/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run writer_e46b_2c765c13080c4f05832f2c97484de18b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_2c765c13080c4f05832f2c97484de18b/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_2c765c13080c4f05832f2c97484de18b/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_f4e8712bf54d4905aae64614aa78c389/raw_traces_manifest.json
+Agent websocket attached for run writer_e46b_2c765c13080c4f05832f2c97484de18b
+Created agent session d009e4c4-5145-4d64-977d-0b64e3562311 for run writer_e46b_2c765c13080c4f05832f2c97484de18b
+Agent WebSocket connected: session=d009e4c4-5145-4d64-977d-0b64e3562311, run=writer_e46b_2c765c13080c4f05832f2c97484de18b
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_2c765c13080c4f05832f2c97484de18b/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_f4e8712bf54d4905aae64614aa78c389/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_f4e8712bf54d4905aae64614aa78c389/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_f4e8712bf54d4905aae64614aa78c389/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run writer_e46b_2c765c13080c4f05832f2c97484de18b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_2c765c13080c4f05832f2c97484de18b/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_2c765c13080c4f05832f2c97484de18b/raw_traces_manifest.json
+Closed agent session 1a4fd3f2-486b-4fa4-bd82-9bcc9625e3e6
+Agent WebSocket disconnected: 1a4fd3f2-486b-4fa4-bd82-9bcc9625e3e6
+Closed agent session d009e4c4-5145-4d64-977d-0b64e3562311
+Agent WebSocket disconnected: d009e4c4-5145-4d64-977d-0b64e3562311
+Closed agent session d06aaa87-19a3-49d9-8b33-36916f6c228a
+Agent WebSocket disconnected: d06aaa87-19a3-49d9-8b33-36916f6c228a
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Agent websocket attached for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Created agent session c4fe0dd9-d5c3-4d74-a191-dd9cefa6abbc for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Agent WebSocket connected: session=c4fe0dd9-d5c3-4d74-a191-dd9cefa6abbc, run=manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/home_team_121d_4820a4f287984789bd9ffbad0362125d/manager_6752_1f8d82f9e1cf40179170f16c453824e7/raw_traces_manifest.json
+Created agent session 27dea6bd-3256-4348-82cc-dc7126a2546b for run home_team_121d_4820a4f287984789bd9ffbad0362125d
+Agent team websocket attached for team run home_team_121d_4820a4f287984789bd9ffbad0362125d
+Agent Team WebSocket connected: session=27dea6bd-3256-4348-82cc-dc7126a2546b, run=home_team_121d_4820a4f287984789bd9ffbad0362125d
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run manager_6752_1f8d82f9e1cf40179170f16c453824e7: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/home_team_121d_4820a4f287984789bd9ffbad0362125d/manager_6752_1f8d82f9e1cf40179170f16c453824e7/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run lead_3605_a2514fac11a24d45a487a26793ccd185: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/pair_team_7770_0898daf82b0942aab3bb6b07f2209e06/lead_3605_a2514fac11a24d45a487a26793ccd185/raw_traces_manifest.json
+Closed agent session c4fe0dd9-d5c3-4d74-a191-dd9cefa6abbc
+Agent WebSocket disconnected: c4fe0dd9-d5c3-4d74-a191-dd9cefa6abbc
+Closed agent session 27dea6bd-3256-4348-82cc-dc7126a2546b
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Agent websocket attached for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Created agent session f28b8d52-f8d9-4331-8fab-4d27f5f8e0db for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Agent WebSocket connected: session=f28b8d52-f8d9-4331-8fab-4d27f5f8e0db, run=manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Created terminal session 0ef52ab5-1175-4758-a5ab-2e7f3f5856e6 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/home
+Terminal WebSocket connected: 0ef52ab5-1175-4758-a5ab-2e7f3f5856e6
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/home_team_121d_4820a4f287984789bd9ffbad0362125d/manager_6752_1f8d82f9e1cf40179170f16c453824e7/raw_traces_manifest.json
+Created agent session 7273c5f6-05d4-4d5e-8d1c-9ba93f03416c for run home_team_121d_4820a4f287984789bd9ffbad0362125d
+Agent team websocket attached for team run home_team_121d_4820a4f287984789bd9ffbad0362125d
+Agent Team WebSocket connected: session=7273c5f6-05d4-4d5e-8d1c-9ba93f03416c, run=home_team_121d_4820a4f287984789bd9ffbad0362125d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/home_team_121d_4820a4f287984789bd9ffbad0362125d/manager_6752_1f8d82f9e1cf40179170f16c453824e7/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/pair_team_7770_0898daf82b0942aab3bb6b07f2209e06/lead_3605_a2514fac11a24d45a487a26793ccd185/raw_traces_manifest.json
+Created agent session eb47e879-ec8a-44b1-ab08-0b7fcd814230 for run pair_team_7770_0898daf82b0942aab3bb6b07f2209e06
+Agent team websocket attached for team run pair_team_7770_0898daf82b0942aab3bb6b07f2209e06
+Agent Team WebSocket connected: session=eb47e879-ec8a-44b1-ab08-0b7fcd814230, run=pair_team_7770_0898daf82b0942aab3bb6b07f2209e06
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/pair_team_7770_0898daf82b0942aab3bb6b07f2209e06/lead_3605_a2514fac11a24d45a487a26793ccd185/raw_traces_manifest.json
+Closed agent session f28b8d52-f8d9-4331-8fab-4d27f5f8e0db
+Agent WebSocket disconnected: f28b8d52-f8d9-4331-8fab-4d27f5f8e0db
+Closed agent session eb47e879-ec8a-44b1-ab08-0b7fcd814230
+Closed agent session 7273c5f6-05d4-4d5e-8d1c-9ba93f03416c
+Closed PTY session 0ef52ab5-1175-4758-a5ab-2e7f3f5856e6
+Terminal WebSocket disconnected: 0ef52ab5-1175-4758-a5ab-2e7f3f5856e6
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Agent websocket attached for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Created agent session cfd52d87-acb7-40f8-bab8-b8faebc3fb7b for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Agent WebSocket connected: session=cfd52d87-acb7-40f8-bab8-b8faebc3fb7b, run=manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Created terminal session b5b4c579-7117-481b-b505-4d4b5b8aa327 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/home
+Terminal WebSocket connected: b5b4c579-7117-481b-b505-4d4b5b8aa327
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/home_team_121d_4820a4f287984789bd9ffbad0362125d/manager_6752_1f8d82f9e1cf40179170f16c453824e7/raw_traces_manifest.json
+Created agent session 3ff9482e-e767-4b0b-bccc-4f88cd62c2ba for run home_team_121d_4820a4f287984789bd9ffbad0362125d
+Agent team websocket attached for team run home_team_121d_4820a4f287984789bd9ffbad0362125d
+Agent Team WebSocket connected: session=3ff9482e-e767-4b0b-bccc-4f88cd62c2ba, run=home_team_121d_4820a4f287984789bd9ffbad0362125d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/home_team_121d_4820a4f287984789bd9ffbad0362125d/manager_6752_1f8d82f9e1cf40179170f16c453824e7/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/pair_team_7770_0898daf82b0942aab3bb6b07f2209e06/lead_3605_a2514fac11a24d45a487a26793ccd185/raw_traces_manifest.json
+Created agent session c1986908-dec9-4703-a0e9-8495b8e67af7 for run pair_team_7770_0898daf82b0942aab3bb6b07f2209e06
+Agent team websocket attached for team run pair_team_7770_0898daf82b0942aab3bb6b07f2209e06
+Agent Team WebSocket connected: session=c1986908-dec9-4703-a0e9-8495b8e67af7, run=pair_team_7770_0898daf82b0942aab3bb6b07f2209e06
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/pair_team_7770_0898daf82b0942aab3bb6b07f2209e06/lead_3605_a2514fac11a24d45a487a26793ccd185/raw_traces_manifest.json
+Closed PTY session b5b4c579-7117-481b-b505-4d4b5b8aa327
+Terminal WebSocket disconnected: b5b4c579-7117-481b-b505-4d4b5b8aa327
+Closed agent session c1986908-dec9-4703-a0e9-8495b8e67af7
+Closed agent session 3ff9482e-e767-4b0b-bccc-4f88cd62c2ba
+Closed agent session cfd52d87-acb7-40f8-bab8-b8faebc3fb7b
+Agent WebSocket disconnected: cfd52d87-acb7-40f8-bab8-b8faebc3fb7b
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Agent websocket attached for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Created agent session 52707d11-a025-4fb5-b8b3-604968508c81 for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Agent WebSocket connected: session=52707d11-a025-4fb5-b8b3-604968508c81, run=manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/home_team_121d_4820a4f287984789bd9ffbad0362125d/manager_6752_1f8d82f9e1cf40179170f16c453824e7/raw_traces_manifest.json
+Created terminal session 3d4bd38a-63d7-451b-900f-4b409fc80ee1 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/home
+Terminal WebSocket connected: 3d4bd38a-63d7-451b-900f-4b409fc80ee1
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/home
+Created agent session 21162b55-c5ad-4c2c-b87e-ff790db86034 for run home_team_121d_4820a4f287984789bd9ffbad0362125d
+Agent team websocket attached for team run home_team_121d_4820a4f287984789bd9ffbad0362125d
+Agent Team WebSocket connected: session=21162b55-c5ad-4c2c-b87e-ff790db86034, run=home_team_121d_4820a4f287984789bd9ffbad0362125d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/home_team_121d_4820a4f287984789bd9ffbad0362125d/manager_6752_1f8d82f9e1cf40179170f16c453824e7/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run lead_3605_a2514fac11a24d45a487a26793ccd185: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agent_teams/pair_team_7770_0898daf82b0942aab3bb6b07f2209e06/lead_3605_a2514fac11a24d45a487a26793ccd185/raw_traces_manifest.json
+Closed agent session 21162b55-c5ad-4c2c-b87e-ff790db86034
+Closed agent session 52707d11-a025-4fb5-b8b3-604968508c81
+Agent WebSocket disconnected: 52707d11-a025-4fb5-b8b3-604968508c81
+Closed PTY session 3d4bd38a-63d7-451b-900f-4b409fc80ee1
+Terminal WebSocket disconnected: 3d4bd38a-63d7-451b-900f-4b409fc80ee1
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Agent websocket attached for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Created agent session c28fdb6e-cfef-4144-9cc3-737b1befe08b for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Agent WebSocket connected: session=c28fdb6e-cfef-4144-9cc3-737b1befe08b, run=manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+Created terminal session e0d0aac0-a64b-42ba-9a85-ca2f2a8b2bf6 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/home
+Terminal WebSocket connected: e0d0aac0-a64b-42ba-9a85-ca2f2a8b2bf6
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_bb2b275075ab4fd08d65870b6f833dd1/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_bb2b275075ab4fd08d65870b6f833dd1/raw_traces_manifest.json
+AGY compaction detection off for run manager_6752_bb2b275075ab4fd08d65870b6f833dd1: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_bb2b275075ab4fd08d65870b6f833dd1/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run writer_e46b_397d185644ef4f90993d1a3184454ae6: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_397d185644ef4f90993d1a3184454ae6/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_397d185644ef4f90993d1a3184454ae6/raw_traces_manifest.json
+Agent websocket attached for run writer_e46b_397d185644ef4f90993d1a3184454ae6
+Created agent session 837e5030-a3ad-4ef4-8c7f-13d93be5cfb5 for run writer_e46b_397d185644ef4f90993d1a3184454ae6
+Agent WebSocket connected: session=837e5030-a3ad-4ef4-8c7f-13d93be5cfb5, run=writer_e46b_397d185644ef4f90993d1a3184454ae6
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_397d185644ef4f90993d1a3184454ae6/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run writer_e46b_397d185644ef4f90993d1a3184454ae6: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_397d185644ef4f90993d1a3184454ae6/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_397d185644ef4f90993d1a3184454ae6/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run writer_e46b_397d185644ef4f90993d1a3184454ae6: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_397d185644ef4f90993d1a3184454ae6/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_397d185644ef4f90993d1a3184454ae6/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_bb2b275075ab4fd08d65870b6f833dd1/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_bb2b275075ab4fd08d65870b6f833dd1/raw_traces_manifest.json
+Closed agent session c28fdb6e-cfef-4144-9cc3-737b1befe08b
+Agent WebSocket disconnected: c28fdb6e-cfef-4144-9cc3-737b1befe08b
+Closed agent session 837e5030-a3ad-4ef4-8c7f-13d93be5cfb5
+Agent WebSocket disconnected: 837e5030-a3ad-4ef4-8c7f-13d93be5cfb5
+Closed PTY session e0d0aac0-a64b-42ba-9a85-ca2f2a8b2bf6
+Terminal WebSocket disconnected: e0d0aac0-a64b-42ba-9a85-ca2f2a8b2bf6
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Agent websocket attached for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Created agent session f4d1696b-9268-481b-a9dd-cb87d80a070f for run manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Agent WebSocket connected: session=f4d1696b-9268-481b-a9dd-cb87d80a070f, run=manager_6752_a5a7a2163fd541a7a821d54c9f409e4d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_a5a7a2163fd541a7a821d54c9f409e4d/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+The run 'pair_team_7770_122743368e7f4f4db9dc8aa582683e2d' was left out of the tree of agent run 'manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf': rootTeam.members[0] is missing required field(s): launchConfiguration.
+The run 'squad_team_bceb_ca36d8dea0134a42ad3a9777b0b818ab' was left out of the tree of agent run 'manager_6752_b2e31fed9bbf44c6b3856822f82f7ecf': rootTeam.members[0] is missing required field(s): launchConfiguration.
+Agent websocket attached for run manager_6752_978aeb5bb53048e0b3b8367b035360cd
+Created agent session 0d9a23f3-2088-4515-b26f-5377984d11a8 for run manager_6752_978aeb5bb53048e0b3b8367b035360cd
+Agent WebSocket connected: session=0d9a23f3-2088-4515-b26f-5377984d11a8, run=manager_6752_978aeb5bb53048e0b3b8367b035360cd
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_978aeb5bb53048e0b3b8367b035360cd/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run manager_6752_978aeb5bb53048e0b3b8367b035360cd: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_978aeb5bb53048e0b3b8367b035360cd/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_978aeb5bb53048e0b3b8367b035360cd/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run writer_e46b_836dcfe1d45c4e1cbc1cd8a6065ae0f9: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_836dcfe1d45c4e1cbc1cd8a6065ae0f9/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_836dcfe1d45c4e1cbc1cd8a6065ae0f9/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_978aeb5bb53048e0b3b8367b035360cd/raw_traces_manifest.json
+Agent websocket attached for run writer_e46b_836dcfe1d45c4e1cbc1cd8a6065ae0f9
+Created agent session 853366e7-390e-43f0-ae8d-97ba056e7d86 for run writer_e46b_836dcfe1d45c4e1cbc1cd8a6065ae0f9
+Agent WebSocket connected: session=853366e7-390e-43f0-ae8d-97ba056e7d86, run=writer_e46b_836dcfe1d45c4e1cbc1cd8a6065ae0f9
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_836dcfe1d45c4e1cbc1cd8a6065ae0f9/raw_traces_manifest.json
+Agent websocket attached for run manager_6752_978aeb5bb53048e0b3b8367b035360cd
+Created agent session 5f514222-6ccf-4988-bc27-788621931971 for run manager_6752_978aeb5bb53048e0b3b8367b035360cd
+Agent WebSocket connected: session=5f514222-6ccf-4988-bc27-788621931971, run=manager_6752_978aeb5bb53048e0b3b8367b035360cd
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/manager_6752_978aeb5bb53048e0b3b8367b035360cd/raw_traces_manifest.json
+Resolved configured temp workspace root to TempWorkspace.
+AGY compaction detection off for run writer_e46b_836dcfe1d45c4e1cbc1cd8a6065ae0f9: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_836dcfe1d45c4e1cbc1cd8a6065ae0f9/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-cDH0Qv/server-data/memory/agents/writer_e46b_836dcfe1d45c4e1cbc1cd8a6065ae0f9/raw_traces_manifest.json
+Closed agent session 5f514222-6ccf-4988-bc27-788621931971
+Agent WebSocket disconnected: 5f514222-6ccf-4988-bc27-788621931971
+Recorded 1 running run(s) to bring back after the restart
+Closed agent session f4d1696b-9268-481b-a9dd-cb87d80a070f
+Agent WebSocket disconnected: f4d1696b-9268-481b-a9dd-cb87d80a070f
+Closed agent session 853366e7-390e-43f0-ae8d-97ba056e7d86
+Agent WebSocket disconnected: 853366e7-390e-43f0-ae8d-97ba056e7d86
+Closed agent session 0d9a23f3-2088-4515-b26f-5377984d11a8
+Agent WebSocket disconnected: 0d9a23f3-2088-4515-b26f-5377984d11a8
+Server process-tree sweep: 1 process(es) and 0 process group(s) still running; sending SIGTERM.

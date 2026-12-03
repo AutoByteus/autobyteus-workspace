@@ -40,8 +40,8 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
 | Server unit / integration | Backend logic and in-process integration | `pnpm -C autobyteus-server-ts test:unit`; `test:integration:prepare` once, then `test:integration`; one file: `pnpm -C autobyteus-server-ts exec vitest run <path> --no-watch` |
 | Server typecheck | `src` and the test files (`tests/`, `../test-support/`) under the build type policy, so a test that calls a removed or renamed API fails it. Production files must have no errors; test files may not exceed `typecheck-baseline.json`. A lower count also fails until `pnpm -C autobyteus-server-ts typecheck:update-baseline` shrinks the baseline; the update refuses growth. It builds the shared packages first | `pnpm -C autobyteus-server-ts typecheck` |
 | Docker starter | The starter in the server image (`autobyteus-server-ts/docker/starter/`): package selection, supervision, its socket and command, with fake server packages | `pnpm -C autobyteus-server-ts test:starter` |
-| Docker launcher (offline) | `scripts/public/docker/` bash launcher commands against a fake Docker, with a real `node` client against a real Unix socket where a case needs it; no daemon. The PowerShell launcher is only parsed (when `pwsh` is installed) and text-checked here | `python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'` |
-| Docker launcher on Windows | The PowerShell launcher executed on a Windows runner against a PowerShell fake Docker (`scripts/tests/windows/`): parse, `new-container` with no, one and two existing nodes, `access-code`, the real `Get-NetIPConfiguration`; no daemon | Workflow `.github/workflows/docker-launcher-windows.yml` (pushes to `personal` and `codex/autobyteus-661-**` touching the launcher); locally `pwsh -File scripts/tests/windows/launcher-access-code-smoke.ps1` |
+| Docker launcher (offline) | `scripts/public/docker/` bash launcher commands against a fake Docker, with a real `node` client against a real Unix socket where a case needs it; no daemon. The helper (`fake_docker_environment`) puts the fake first on `PATH`, sets `DOCKER_HOST` to a socket that does not exist in the test folder, unsets `DOCKER_CONTEXT` and sets `DOCKER_CONFIG` to the test folder, so a real `docker` that runs anyway finds no daemon. Its default state is the scratch home's, through a fake `id` that names an account without an OS record; no launcher test reads or writes the real `~/.autobyteus/docker-server`. The PowerShell launcher is only parsed (when `pwsh` is installed) and text-checked here | `python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'` |
+| Docker launcher on Windows | The PowerShell launcher executed on a Windows runner against a PowerShell fake Docker (`scripts/tests/windows/`): parse, `new-container` with no, one and two existing nodes, `access-code`, the real `Get-NetIPConfiguration`, and state ownership from a temporary state directory; no daemon (`DOCKER_HOST` an unused pipe, no `DOCKER_CONTEXT`, `DOCKER_CONFIG` in the work folder). Everything but the `Get-NetIPConfiguration` step also runs in `pwsh` on macOS or Linux | Workflow `.github/workflows/docker-launcher-windows.yml` (pushes to `personal` touching the launcher, pull requests, or by hand for any branch: `gh workflow run docker-launcher-windows.yml --ref <branch>`); locally `pwsh -File scripts/tests/windows/launcher-access-code-smoke.ps1` |
 | Server Docker Release workflow steps | The workflow's job graph and the `run:` blocks of its steps (publish metadata, disk guard, multi-arch index check, package extraction by digest, wait, upload, `Move beta tag`), run with bash against a fake `docker`, `gh` and `df`; no daemon, network or registry. Timing, native arm64 and the registry are proven only by the build-only run (RELEASE.md) | `python3 -m unittest scripts/tests/test_server_package_release.py scripts/tests/test_release_channel_workflow_steps.py scripts/tests/test_server_docker_cli_latest_defaults.py scripts/tests/test_docker_build_context_sources.py` |
 | Server E2E | Real HTTP/GraphQL/WebSocket boundaries on a test-owned server and database (`tests/e2e/`). A suite that needs a prepared build output names it when it is missing | `pnpm test:e2e`, or one file with `vitest run` as above |
 | Gated runtime suites | Real or scripted runtimes and providers (gates, usually `RUN_*`, in `autobyteus-server-ts/tests/e2e/`) | The gate and command are in the test file |
@@ -49,6 +49,8 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
 | Core library tests | `autobyteus-ts` runtime, tools, LLM layer (credential-free; live provider tests stay skipped without their gate) | `pnpm -C autobyteus-ts test`; one folder: `pnpm -C autobyteus-ts exec vitest run tests/unit` |
 | Core library MCP integration | The MCP client against the repository's tiny real MCP servers (Python via `uv`, else Node), stdio and HTTP; an opt-in check against a real `uv` server folder | `env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-ts exec vitest run tests/integration/tools/mcp`; the opt-in gate is in the file header |
 | Other packages | SDKs, contracts, message gateway | `pnpm -C <package> test` |
+| Application SDK and devkit | The four `@autobyteus/application-*` packages and the standalone devkit: their tests, the release checks, and the packed packages installed into empty folders with npm and with pnpm 10 (the repository's), 11 and the latest (the last two through corepack; `--installed-pnpm-only` skips them when corepack or the network is missing) (a starter created, packed and validated with `--target package`; its `.gitignore` and `pnpm-workspace.yaml` checked). The devkit needs no built server; its pseudo-terminal tests need POSIX with `python3` and `bash`. Engine commands (`validate`, `dev`, `start`) are proven against an extracted released AutoByteus ([Rule 13](#rules)). The release workflow's `publish` step is run verbatim with the real `npm` against a stand-in registry on 127.0.0.1 and the four packages' real manifests (needs `npm`, `node` and `python3`; the SDK `verify` job runs it twice, with the runner's npm and with the `npm@^11.5.1` the `publish` job installs, [Rule 14](#rules)) | `pnpm -C autobyteus-application-devkit test` (builds first; the other three: `pnpm -C <package> test`), `pnpm application-sdk:verify`, `pnpm application-sdk:verify-packed`, `python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py` |
+| In-repository applications | `applications/brief-studio` and `applications/socratic-math-teacher` pack and validate with the devkit. They name the repository's server in their scripts (`--autobyteus ../../autobyteus-server-ts`), so `validate`, `dev` and `start` need the server built; the `autobyteus-app` bin links only after the devkit is built and `pnpm install --frozen-lockfile --offline` ran again | `pnpm -C autobyteus-server-ts build`, `pnpm -C autobyteus-application-devkit build`, then `pnpm -C applications/<app> build` and `validate` |
 | Browser probes | Renderer journeys in headless Chrome, against fixture pages or a probe-owned real stack | `pnpm -C autobyteus-web test:e2e:<name>` (sources in `autobyteus-web/tests/e2e/`) |
 | Packaged Electron harness | Packaged launch, isolation and cleanup | `pnpm -C autobyteus-web test:e2e:electron`, `test:e2e:electron:isolation`, `test:e2e:isolated-app` |
 | Isolated desktop instance | The real desktop app of a worktree build, driven like a user | `pnpm --silent isolated-app start --build`; see [Isolated AutoByteus Instances](docs/isolated-app-instances.md) |
@@ -106,32 +108,91 @@ These are separate evidence layers; none substitutes for another. A browser prob
 web-equivalent behavior, not the Electron shell. A scripted runtime proves the transport,
 not paid inference. Agent-run testing is not the user's verification.
 
-**Rerun by impact.** A run that passed stays valid for the code it ran on. Plan each later
-round (review fixes, a merge or rebase of the base, including delivery's integration
-refresh) before running anything:
+**Rerun by impact.** A run that passed stays valid for the code it ran on. Every stage
+records each case with the commit it last passed on (implementation's Checks Run, the
+validation report's cases, the delivery report), and plans each later round from those
+records before running anything. Run only the cases marked Rerun or new, and record their
+new commit.
 
-1. Record every case with the commit it last passed on, in the ticket's validation ledger.
-2. List what changed since then: `git diff --name-only <validated> HEAD`.
-3. Mark each recorded case **Still valid** (nothing it exercises changed) or **Rerun**
-   (its own files or the code it exercises changed), with the reason. Add cases for new
-   behavior. Find what a test exercises by reading what it drives. For server E2E,
-   `vitest --changed` does not narrow anything, because every test starts the whole server.
-   Tests under `autobyteus-server-ts/tests/architecture/` read source text by path, so moving,
-   renaming or splitting a source file marks them **Rerun**, even when no behavior changed.
-4. Mark everything **Rerun** when a shared foundation changed: dependencies or the
-   lockfile, the database schema or migrations, `autobyteus-ts`, the contract packages,
-   the test harness or fixtures, or build configuration. A large diff without such a
-   change is not a reason to rerun everything: plan by what the cases exercise.
-5. After a merge or rebase, also rerun both typechecks (web and server, as [Choosing the path](#choosing-the-path) says) and rebuild every built output the
-   planned cases use (`dist/`, `electron-dist/`): they are cheap and catch a broken merge,
-   and a build made before the merge is stale.
-6. Run only the cases marked Rerun or new, and record their new commit.
+- **After changes to the ticket's own code** (review fixes, a Local Fix): list
+  `git diff --name-only <validated> HEAD` and mark each recorded case **Still valid**
+  (nothing it exercises changed) or **Rerun** (its own files or the code it exercises
+  changed), with the reason. Add cases for new behavior. Find what a test exercises by
+  reading what it drives. For server E2E, `vitest --changed` does not narrow anything,
+  because every test starts the whole server. Tests under
+  `autobyteus-server-ts/tests/architecture/` read source text by path, so moving, renaming
+  or splitting a source file marks them **Rerun**, even when no behavior changed. When the
+  ticket's own change alters how a layer runs (the list in step 5 below), that layer's
+  whole suite reruns.
+- **After a base refresh** (a merge or rebase of `origin/personal`, by any stage): the
+  base's commits already passed their own tickets' checks, and the ticket's change passed
+  its own, so plan from where the two changes meet, not from the whole diff. After a
+  refresh, `vitest --changed` selects nearly every web and server test, because the GraphQL
+  schema, the generated types and the stores reach everything. List the sets:
+  - own: `git diff --name-only <merge-base> <ticket head before the merge>`;
+  - incoming: `git diff --name-only <ticket head before the merge> <merge commit>`;
+  - both: the files in both lists, and every file whose conflict was resolved.
 
-The plan, with the validated commit and the diff, goes in the validation report (for
-delivery, its delivery report).
+  Then:
+  1. Run the cheap gates ([below](#cheap-gates-and-whole-suites)).
+  2. Rerun the tests of *both*, including the probe cases in a probe file both sides changed.
+  3. Rerun the ticket's own tests that exercise an incoming file (read what the incoming
+     change touched and what each test drives). The ticket's own unit spec files are cheap:
+     run them all.
+  4. Rerun the incoming tests that exercise one of the ticket's files.
+  5. When the incoming change alters how a layer runs, rerun all of the ticket's own tests
+     in that layer: `pnpm-lock.yaml` or a dependency version; the layer's setup or a shared
+     helper its tests import (`autobyteus-server-ts/tests/setup/`, `tests/e2e/helpers/`,
+     `autobyteus-web/tests/e2e/fixtures/`); its `tsconfig`, `vitest` or Nuxt
+     configuration; the Prisma schema or a migration (then also the migration tests and
+     the startup E2E files). Not such changes: a `package.json` script line, a new folder
+     of another suite under `test-support/`, a `typecheck-baseline.json` that only shrinks,
+     contract `dist/` that `pnpm check:contract-dist` accepts, documents, tickets.
+  6. Rerun the checks of lists both sides add to: phone probe case IDs
+     (`autobyteus-web/tests/e2e/mobile-shell-case-ids.mjs` refuses duplicates when the probe
+     starts with any one case; its spec checks the same),
+     `autobyteus-server-ts/src/app-data-migrations/released-migration-order.json` with the
+     migration registry order tests, and tests that assert a list the base extends.
+
+  Everything else stands with the commit it passed on, whole-suite results included; a
+  large merge is not a reason to rerun it. Rebuild only the built outputs (`dist/`,
+  `electron-dist/`, the phone bundle) the planned cases use: a build made before the merge
+  is stale for them.
+
+The stage that merges records the plan with its results: the merge commit, the commit
+validated before it, the three sets, what each step reran with its result, what stands,
+and the product behavior a conflict resolution decided. Later stages read that plan and
+rerun only their own cases it reaches; a list of checks another stage asks for is input to
+the plan, not the plan.
 
 **One run per case per round.** When a case fails, find its cause (Rule 9) and rerun that
 test, not its whole suite. A second full run of a suite proves nothing the first did not.
+
+## Cheap gates and whole suites
+
+**Cheap gates** (after every change and every merge): `pnpm -C autobyteus-web typecheck` and
+`pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web codegen:check` when
+GraphQL operations or `autobyteus-web/generated/` changed on either side;
+`pnpm check:contract-dist` when a contract package changed on either side.
+
+**Whole suites run once per ticket**, on the ticket's own change before it goes to
+delivery, by what the ticket changed, plus the whole suites a row of
+[Choosing the path](#choosing-the-path) requires. Run them one after another, in the
+background, under [Machine load](#environments-credentials-and-data). Later rounds and
+merges reuse their results by impact (above).
+
+| The ticket changed… | Once per ticket |
+| --- | --- |
+| anything | `pnpm -C autobyteus-web guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` |
+| server source | the whole server unit suite and `test:integration` (implementation); the whole server E2E suite, `pnpm test:e2e` (API/E2E) |
+| `autobyteus-ts` source | `pnpm -C autobyteus-ts test` (implementation), and the server suites above |
+| a contract package's source | that package's `pnpm -C <package> test`, and the server suites above |
+| web source | `test:nuxt`; `test:electron` when `autobyteus-web/electron/` changed; `pnpm test:conversation-order` when conversation, streaming, run-history or hydration code changed; the whole phone probe, `pnpm -C autobyteus-web test:e2e:mobile-shell`, when renderer code the phone bundle includes changed (API/E2E) |
+
+A whole suite runs again only when a later change alters how its layer runs (step 5
+above); otherwise a later round reruns only the cases it reaches. A whole-suite failure the change did not cause
+follows Rule 9. Gated suites stay out unless the change needs real-provider proof
+([Gates](#environments-credentials-and-data)).
 
 ## Fresh-start build
 
@@ -148,12 +209,18 @@ or because Gradle's cache already holds a dependency the runner must download.
     `autobyteus-web/generated/**`, `autobyteus-server-ts/prisma/**`, `autobyteus-server-ts/docker/**`;
   - the contract packages `autobyteus-*-contracts/**` (their tracked `src/` and `dist/`, which other
     packages' builds and type checks import);
+  - the application SDK packages `autobyteus-application-*/**` and the starter template in the devkit (the SDK workflow's `verify` job builds, packs and installs them);
   - `.github/workflows/**`;
   - the Android build: `autobyteus-android/**/*.gradle.kts`, `autobyteus-android/gradle/**`,
     `autobyteus-android/gradle.properties`, `autobyteus-android/gradlew`;
   - and, whatever the path, a new import of another workspace package in any file the build
     type-checks (the web build's `pnpm typecheck` reads the app, Electron main, build scripts and
     the test files, so a test file can break the release build).
+
+  Not a build input on its own: a `package.json` change limited to `test:*` script
+  lines (no release job runs them; the typechecks still run). A `typecheck-baseline.json`
+  that only shrinks needs only the typecheck gate on the fresh clone
+  (`pnpm install --frozen-lockfile`, then both typechecks), not the packaging.
 - **How.** A fresh clone of the commit under test (`git clone --no-local <worktree> <new dir>`,
   checkout the commit), `pnpm install --frozen-lockfile` alone, then the job's build command in
   the job's order. For desktop on macOS ARM64: `cd autobyteus-web` and
@@ -166,6 +233,14 @@ or because Gradle's cache already holds a dependency the runner must download.
   `GRADLE_USER_HOME=<new empty folder> ./gradlew --no-daemon clean :app:assembleDebug` (the job's
   unsigned command; the empty Gradle home makes Gradle download what the runner downloads). The
   signed `:app:assembleRelease` needs the runner's keystore secrets: record it as not tested.
+- **The application SDK workflow** (`.github/workflows/release-application-sdk.yml`) runs a `verify` job on a branch push
+  that touches the packages (the dry run) and again before `publish`: the same fresh clone and
+  `pnpm install --frozen-lockfile`, then the job's steps in its order (build the four packages, their tests,
+  `pnpm application-sdk:verify`, `pnpm application-sdk:verify-packed --keep` (which also runs the starter with pnpm 11 and the
+  latest pnpm through corepack, so the job needs the network for them), `npm publish --dry-run` per tarball).
+  Run them from the clone, then read the branch's own `verify` run on GitHub. The `publish` job
+  needs the npm credential and a tag: its step is run from the clone with the real npm as
+  [Rule 14](#rules) says, and what only the first real publish shows is recorded as not tested.
 - **A change to a build step or gate** also needs the build-only release run on the ticket
   branch before the merge, as [DESIGN.md](DESIGN.md) rule 12 and RELEASE.md say. The desktop
   build's run is `pnpm release:test`; a change to `.github/workflows/release-server-docker.yml` or
@@ -191,9 +266,20 @@ or because Gradle's cache already holds a dependency the runner must download.
   build input, prove it as [Fresh-start build](#fresh-start-build) says.
 - **Serialize builds and dev servers within one worktree.** Parallel builds or Nuxt dev
   servers in the same package overwrite each other's outputs.
-- **One heavy run at a time.** Do not run server `test:unit`, an E2E folder, a build or a
-  probe alongside another of them, in any worktree: they compete for CPU, and timing
-  assertions then fail for reasons that are not in the code under test.
+- **Machine load.** Several agents test on this machine, which is also the user's (a load
+  of about 320 on 10 cores once stalled the keychain during an app update). Keep the load
+  bounded by how runs start, not by waiting for it to fall:
+  - one heavy run of yours at a time (server `test:unit`, an E2E folder, a build, a probe),
+    in any worktree; check `uptime` and the heavy runs already going before you start one;
+  - cap workers: web suites with `--maxWorkers=2` (vitest's default is one worker per core
+    minus one); the server suites already run one file at a time; one browser probe at a
+    time;
+  - when the 1-minute load is above twice the core count (20 here) or two heavy runs are
+    going, start a narrower check now, or continue with other work and start the heavy run
+    when you come back to it. Never write a loop that waits for the load to fall or for
+    another agent's run to end;
+  - never generate load to provoke a failure. A timing failure under load is the test's to
+    fix (Rule 12).
 - **File watching on a busy Mac.** Folder-watcher tests, and any test of a server that starts or
   closes folder watchers, depend on macOS FSEvents. When `fseventsd` is busy (high CPU in `ps`),
   watch events arrive seconds late or never, and closing a recursive `fs.watch` blocks Node's main
@@ -241,9 +327,12 @@ or because Gradle's cache already holds a dependency the runner must download.
   opt-in gate variable for those folders goes into `TEST_ENVIRONMENT_ALLOWLIST`.
 - **Clean environment elsewhere.** E2E folders, `autobyteus-ts` integration tests and live
   suites inherit the shell, which carries the live app's variables (their setups delete
-  inherited `*_API_KEY` variables, see [Test vault](#test-vault)). Run
-  them with a clean environment, e.g. `env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" …`,
-  or unset the inherited `AUTOBYTEUS_*` roots, as the test file states. Give the temp `HOME`
+  inherited `*_API_KEY` variables, see [Test vault](#test-vault)). Run every E2E, live
+  suite or probe that starts a server under `env -i` with an explicit allowlist:
+  `env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" …` plus the test's own gate
+  variables. Never unset single variables instead: a partial unset leaves `DATABASE_URL`,
+  `ENABLE_*` and `*_API_KEY` from the live app's shell, and a server started with the live
+  `DATABASE_URL` runs its migrations against the user's database. Give the temp `HOME`
   its resolved path (`HOME="$(cd "$(mktemp -d)" && pwd -P)"`): on macOS `/var` is a symlink to
   `/private/var`, and the terminal e2e compares the shell's `$PWD` with `HOME`. A live suite that
   uses a signed-in CLI (`claude`, `codex`) also needs the real `HOME` and, on macOS,
@@ -371,6 +460,36 @@ or because Gradle's cache already holds a dependency the runner must download.
   stream only its credential file from a node container into the test container without
   writing it to the host, e.g. `docker exec <node> tar -C <dir> -cf - <file> | docker exec -i
   <test> tar -C <dir> -xf -`. Remove the container with `docker rm -f -v` afterwards.
+- **The public Docker launcher can reach the user's nodes.** Launchers before autobyteus-623
+  find the nodes they manage through Docker, by the container label
+  `com.autobyteus.launcher=server-docker`, not through their state folder:
+  `AUTOBYTEUS_DOCKER_STATE_DIR`, a scratch `HOME` or a test image do not narrow them, and an
+  installed `autobyteus-docker` may be one of them. From autobyteus-623 on, a state folder
+  manages only its own nodes (its node files, its `com.autobyteus.launcher.state` label), but
+  the default state folder, under the account's home from the OS account record, still owns
+  every node without that label: run as the user, without an override, it is the user's
+  launcher. So never run the launcher (`scripts/public/docker/autobyteus-docker.sh`,
+  `.ps1`, or the installed `autobyteus-docker`) against the real Docker daemon, with any
+  command (REQ-013 of autobyteus-623): a command that acts on several nodes (`upgrade --all`,
+  `update --all`, `stop --all`, `destroy --all`, workspace apply to all) recreates, retargets
+  or stops the user's own nodes and removes their image. In autobyteus-623's API/E2E (2026-12-02) one `upgrade --all --image <test
+  image>` with its own state folder recreated the user's three nodes on the test image, moved
+  their workspaces to the test folder, changed two ports and deleted their `:beta` image.
+  - Test launcher commands only against the fake Docker (the Docker launcher rows above):
+    through `fake_docker_environment` in `scripts/tests` (an unreachable `DOCKER_HOST`, no
+    `DOCKER_CONTEXT`, a temporary `DOCKER_CONFIG`) and on the Windows runner. A launcher change
+    is never tried on the real daemon.
+  - To try an image on the real daemon, start it with plain `docker run` on test-owned volumes
+    and a free port bound to `127.0.0.1`, as under Docker server nodes. Give every container,
+    volume and image the run creates a name of its own, and remove each by that name when the
+    run ends; record `docker ps -a` and `docker volume ls` before and after. No `--all`, label
+    filters or prune commands.
+  - A test script with several steps stops at the first step that fails (`set -e`, or check
+    each exit). A failed setup step must never let a later step run on whatever the machine
+    already holds.
+  - If a run touched a user's node anyway, stop at once, tell the user, and restore it only
+    with their OK, with their own launcher and saved state (`autobyteus-docker upgrade --all`
+    in their own shell recreates each node from its saved image, port and workspace).
 - **Sandbox nodes.** A test that creates sandboxes (`create_sandbox`) does it from a test-owned host node, never the
   user's AutoByteus, with `AUTOBYTEUS_SANDBOX_IMAGE` set to an image that runs this worktree's server package (the
   published image of the base release with the worktree's server package copied over
@@ -402,7 +521,7 @@ or because Gradle's cache already holds a dependency the runner must download.
   Exception: the three contract packages (`autobyteus-agent-presentation-contracts`,
   `autobyteus-team-stream-contracts`, `autobyteus-collaboration-stream-contracts`) track
   their `dist/`, which their consumers import. After changing any contract package's source,
-  run `pnpm check:contract-dist`: it builds all three in dependency order and fails, naming
+  run that package's own suite (`pnpm -C <package> test`) and `pnpm check:contract-dist`: it builds all three in dependency order and fails, naming
   the files, when a tracked `dist/` differs from the build. Commit the `dist/` changes of
   every package it names (a dependent package's declarations can change too), then run it
   again until it passes.
@@ -568,7 +687,10 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
    - A cause in the test, or a small local fix: fix it in the same branch as its own commit,
      labelled as a baseline fix, and name the test and cause in your report.
    - A product defect not caused by your change and too large for the current work: report
-     it to the accountable owner as its own item, with the cause you found.
+     it to the accountable owner as its own item, with the cause you found. A failure of a
+     whole suite or the whole phone probe that no ticket of yours caused is reported the same
+     day as an urgent item (its own Task, or confirmed as no regression), and every later
+     report that runs it names it with that item, so a new failure is not hidden behind it.
 
    Never close a failure as "pre-existing" or "flaky" without its cause. A pass when
    rerun alone, under less load or on the base narrows the search; it is not the cause.
@@ -585,17 +707,69 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     text checks are not enough: a PowerShell function that returns a collection arrives
     unrolled (`$null`, a bare value or an array, by its size), and only a run shows it.
 
-11. **Assert what the product defines, and wait for what the assertion reads.** A case that
+12. **Assert what the product defines, and wait for what the assertion reads.** A case that
     checks an order asserts the order the product defines (for a message list, newest
     `createdAt` first, then message ID), computed from the node's own record of each message,
     and never the order the test sent them in: messages of one turn can share a millisecond.
+    A check that a receiver saw a message reads that receiver's own conversation (the run the
+    message targeted), not a search over every run: the same text sent twice would pass the
+    second check on the first message.
     A case that reads something the product writes when a turn or step ends (a raw trace, a
     metadata file) waits for it with `until` and a bounded, labelled limit, and does not read
     it the moment the message that causes it arrives: the write comes after. A `beforeAll`
     that loads something heavy (a Monaco import) gets its own hook timeout, not the default
-    10 s. Load changes when things happen, not what happens: a failure that only a slow
-    machine causes is the test's to fix (Rule 9: find the cause first), not one to rerun until
-    it passes.
+    10 s. A case that edits a watched file waits until the watcher is up: a line a command
+    prints before that ("ready", a crash report) is not that proof, and a watcher never
+    reports what was written before it started. Where only the speed of a start decides a
+    case, make that start late on purpose in the test, so the mistake fails every time: the
+    application devkit's `dev` cases run with `tests/helpers/slow-watcher.mjs`, which starts
+    the watcher late and prints a line when it is up: each case asserts the first line and
+    waits for the second before its first edit. Load changes when things happen,
+    not what happens: a failure that only a slow machine causes is the test's to fix (Rule 9:
+    find the cause first), not one to rerun until it passes.
+
+13. **Prove an outside-the-repository path from an empty folder with the tools users have.** The
+    application SDK's starter and its packed packages are installed with npm and with the current major
+    of pnpm as well as the repository's: pnpm 11 and later fail an install that has ignored build
+    scripts (`ERR_PNPM_IGNORED_BUILDS`) where pnpm 10 only warns. `verify-packed-packages.mjs` is that
+    check: it runs the starter with pnpm 10, 11 and the latest, so a new pnpm default that breaks the
+    starter fails the SDK `verify` job before a release. When a registry proof is run by hand, give
+    corepack an empty `COREPACK_HOME` so its default is the newest pnpm: a warm cache pins an older one.
+    The starter does not run `dev` without a Chrome or Edge: give the proof `--no-open`, or
+    `AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE` for a browser at a non-standard path.
+    The devkit's engine commands run
+    against an extracted released AutoByteus (on Linux an extracted AppImage's `squashfs-root`, given
+    with `--autobyteus`) started by the test, with its own data folders and port, never the AutoByteus
+    that is running on the machine. A starter project made through a local registry is the check
+    before the first publish; the release run is the check after it.
+
+14. **Run a release step with the tool it calls, never against a fake that records the argument.**
+    A fake `npm` proves the step passes what the test expects, not what npm makes of it. The first
+    publish of the application SDK (tag `application-sdk-v0.1.0`) failed because
+    `npm publish tarballs/x.tgz` reads a path with a slash and no leading `./` as a GitHub
+    `user/repo` and clones it over ssh; the workflow test asserted that very call against a fake, and
+    the `verify` job's dry run passed an absolute path. The `publish` step is therefore run verbatim
+    (its `run:` block extracted from the workflow) with the real `npm` on `PATH`, the four real
+    manifests packed as tarballs in the folder the `download-artifact` step names, a stand-in
+    registry on 127.0.0.1 that answers 401 without the token, an `.npmrc` like `setup-node`'s, and
+    `NPM_CONFIG_DRY_RUN=true` (npm then does everything but the final `PUT`). `git` and `ssh` are
+    failing stubs that record their calls, so a tarball read as a repository fails the case at once,
+    offline. The check runs in CI with the tool the step calls: the `verify` job runs it with the
+    runner's npm and again with the npm the `publish` job installs (the same `npm@^11.5.1` spec,
+    installed under `${RUNNER_TEMP}`; a structure assertion keeps the two specs equal, because a
+    floating spec lets a new minor read the step differently first in a tag run), and the check's own
+    file is in the workflow's `push.paths`, so a branch that changes only the check still runs it.
+    A new release step that hands a path, a name or a flag to a package manager gets the
+    same kind of case before it is tagged. A real attempt from a fresh start (the ticket's API-38)
+    shows what a local run does not reach: outside GitHub `--provenance` stops at `Automatic
+    provenance generation not supported for provider: null`; with `GITHUB_ACTIONS` and no ID-token
+    variables at `requires "write" access to the "id-token" permission`; with the variables npm asks
+    the endpoint for a token (audience `sigstore`) and then needs Sigstore. So GitHub issuing the ID
+    token, Sigstore signing the statement, and npmjs.org accepting the token (valid and not expired,
+    the organization's two-factor policy, write permission to create packages in the scope) and
+    the provenance (a public repository, the package's `repository.url` naming it) are shown only
+    by the first real publish of a new package. The check covers the last of these statically
+    (each package's `repository.url`); the rest is the release's own risk: record it as not tested.
 
 ## Evidence and cleanup
 

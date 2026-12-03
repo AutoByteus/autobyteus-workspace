@@ -63,7 +63,7 @@ export class ProviderRelayPeerHandler {
     relays: ProviderRelays;
     forwarder: CredentialProxyForwarder;
     management: () => Pick<SecretManagementService, "resolveForUse">;
-    logins: Pick<RelayLoginTokenReader, "readGrokLogin">;
+    logins: Pick<RelayLoginTokenReader, "readCodexLogin" | "readGrokLogin">;
     activity: Pick<ProviderRelayActivityLog, "append">;
     /** C2 now (read per call). */
     loginTokensEnabled: () => boolean;
@@ -118,7 +118,8 @@ export class ProviderRelayPeerHandler {
         route: route.route,
         credential: Object.freeze({
           headers: route.attach(credential),
-          secrets: Object.freeze([credential.secret]),
+          // The account is an identifier, not a credential; it is still kept out of the reply's headers.
+          secrets: Object.freeze([credential.secret, ...(credential.accountId ? [credential.accountId] : [])]),
         }),
         request: {
           method: request.method,
@@ -149,7 +150,7 @@ export class ProviderRelayPeerHandler {
     if (source.kind === "vault") {
       try {
         const secret = await this.deps.management().resolveForUse(source.consumer);
-        return { kind: "found", credential: Object.freeze({ secret: secret.revealToTrustedConsumer() }) };
+        return { kind: "found", credential: Object.freeze({ secret: secret.revealToTrustedConsumer(), accountId: null }) };
       } catch {
         return kind === "apiKey"
           ? providerRelayRefusal("RELAY_KEY_NOT_SET", `The relay node has no ${relay.providerName} API key.`)
@@ -157,11 +158,17 @@ export class ProviderRelayPeerHandler {
             `The relay node has no ${relay.providerName} login token. Its owner stores one from \`claude setup-token\` with \`pnpm secrets:import\` (CLAUDE_CODE_OAUTH_TOKEN).`);
       }
     }
-    const runtime = "Grok";
+    if (source.kind === "codexLogin") {
+      const read: RelayLoginRead = await this.deps.logins.readCodexLogin();
+      if (read.kind === "found") return read;
+      return read.kind === "expired"
+        ? providerRelayRefusal("RELAY_LOGIN_EXPIRED", "The relay node's Codex login has expired: use or sign in to Codex on the relay node.")
+        : providerRelayRefusal("RELAY_LOGIN_TOKEN_NOT_SET", "The relay node is not signed in to Codex: sign in to Codex on the relay node.");
+    }
     const read: RelayLoginRead = await this.deps.logins.readGrokLogin();
     if (read.kind === "found") return read;
     return read.kind === "expired"
-      ? providerRelayRefusal("RELAY_LOGIN_EXPIRED", `The relay node's ${runtime} login has expired: sign in again in ${runtime} on the relay node.`)
-      : providerRelayRefusal("RELAY_LOGIN_TOKEN_NOT_SET", `The relay node is not signed in to ${runtime}: sign in in ${runtime} on the relay node.`);
+      ? providerRelayRefusal("RELAY_LOGIN_EXPIRED", "The relay node's Grok login has expired: sign in again in Grok on the relay node.")
+      : providerRelayRefusal("RELAY_LOGIN_TOKEN_NOT_SET", "The relay node is not signed in to Grok: sign in in Grok on the relay node.");
   }
 }

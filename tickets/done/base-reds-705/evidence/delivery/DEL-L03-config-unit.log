@@ -1,0 +1,12 @@
+# DEL-L03 the ticket's own unit spec and the helper's users' tests (config folder, legacy-source test)
+tree: 7cb870756e
+load at start: 23:23  up 1 day,  5:47, 10 users, load averages: 27.80 29.15 31.12
+command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/config tests/unit/secret-management/legacy-source-non-authority.test.ts --maxWorkers=2
+
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/base-reds-705-delivery/autobyteus-server-ts
+ Test Files  9 passed (9)
+      Tests  119 passed | 1 skipped (120)
+   Start at  23:23:24
+   Duration  7.43s (transform 2.98s, setup 405ms, import 4.80s, tests 676ms, environment 1ms)
+exit 0

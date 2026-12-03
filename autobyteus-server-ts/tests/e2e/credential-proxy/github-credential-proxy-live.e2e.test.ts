@@ -33,7 +33,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import type { AgentDefinition } from "../../../src/agent-definition/domain/models.js";
 import {
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -104,19 +104,19 @@ const run = (command: string, args: string[], cwd: string, home: string, env: Re
 describe.skipIf(!GATE)("GitHub through the Integrations page against real GitHub (live)", () => {
   const suffix = `${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, `github-proxy-live-${suffix}`);
-  const database = resolveTestDatabaseLocation(`file:./db/github-proxy-live-${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const localRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "github-proxy-live-")));
   let server: RunningTestServer | null = null;
 
   afterAll(async () => {
     if (server && server.child.exitCode === null) await server.stop().catch(() => server?.child.kill("SIGKILL"));
-    await removeOwnedTestRuntime(runtimeRoot, database);
+    await removeOwnedTestRuntime(runtimeRoot);
     fs.rmSync(localRoot, { recursive: true, force: true });
   }, 60_000);
 
   it("imports the integrations repository by its link on a built server, connects, tests, and removes it with its connection", async (context) => {
     const token = await readLiveTestSecret(context, "test.github.token");
-    server = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl });
+    server = await startBuiltTestServer({ runtimeRoot});
     const responses: string[] = [];
     const gql = async <T>(query: string, variables: Record<string, unknown> = {}): Promise<T> => {
       const response = await fetch(`${server!.serverUrl}/graphql`, {

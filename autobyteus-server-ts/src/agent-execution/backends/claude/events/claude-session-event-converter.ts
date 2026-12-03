@@ -229,8 +229,10 @@ export class ClaudeSessionEventConverter {
         }];
       }
       case ClaudeSessionEventName.TURN_STARTED:
+        // The tracker's origin: whether a message opened the turn or Claude started it on its own (autobyteus-695).
         return this.createLifecycleEvents(claudeEventName, AgentRunEventType.TURN_STARTED, {
           ...(turnId ? { turnId } : {}),
+          origin: payload.origin,
         });
       case ClaudeSessionEventName.TURN_COMPLETED:
         return this.createLifecycleEvents(claudeEventName, AgentRunEventType.TURN_COMPLETED, {

@@ -1,0 +1,12 @@
+# Delivery check DEL-18: the verify job on the release preparation commit (autobyteus-45, DR-002)
+# Commands: gh run view 47060902738 --json status,conclusion,headSha,event,headBranch,jobs; gh run view 47060902738 --log (scanned, excerpted)
+# Commit: 15afd6528f63356f9862a1edae7762841e7ed3b7 (ticket branch)
+# Date: 2026-12-03
+# ----
+{"conclusion":"success","event":"push","headBranch":"codex/application-sdk-npm-publishing","headSha":"15afd6528f63356f9862a1edae7762841e7ed3b7","jobs":[{"conclusion":"success","name":"Verify the four packages"},{"conclusion":"skipped","name":"Publish to npm"}],"status":"completed"}
+== devkit suite lines (the case that failed locally is ok 29)
+# Subtest: Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+ok 29 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+# pass 72
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
+== lines naming NPM_TOKEN, NODE_AUTH_TOKEN or _authToken in the full log (2096 lines): 0

@@ -1,0 +1,76 @@
+# API-12 + API-13 (AC-003, AC-007; REQ-003, REQ-005, REQ-007, REQ-013): validate on the real released engines
+# Command / steps: scripts/api12-13-validate.sh (kept as API-12-13-validate.script.sh)
+# Commit: e994f45b01 (code 9214f64a94) (devkit built from the packed tarballs of API-01: autobyteus-application-devkit-0.1.0.tgz sha256 23e3efb5d3e705e1…)
+# Environment: Linux aarch64 root container, system Node v22.23.5 runs the devkit; the engines are the extracted released AppImages v1.5.15-beta.7 (sha256 27072464…) and v1.5.14 (sha256 324b9461…) in Electron Node 24.19.0; project p12 = starter created through a scoped local registry serving the API-01 tarballs, plus Brief Studio's Team slot as the engine-only-defect fixture; no AUTOBYTEUS_INSTALLATION
+# Date: 2026-12-02
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/p12
+Application id: p12
+added 11 packages in 907ms
+devkit used: 0.1.0 (installed from the packed tarballs through the scoped registry)
+
+=== API-12 (AC-003): validate against the real released engine v1.5.15-beta.7 (extracted AppImage, Electron Node 24.19.0)
+$ npx autobyteus-app pack
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/p12/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/p12/dist/importable-package/applications/p12
+exit 0
+--- a valid package with a Team slot
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+AgentFactory (Singleton) initialized.
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/p12/dist/importable-package
+exit 0
+--- a defect only the engine detects: the Team's package default launch config is incomplete (null)
+(a) devkit checks only:
+$ npx autobyteus-app validate --package-root dist/importable-package --target package
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/p12/dist/importable-package
+exit 0
+(b) with the engine (beta.7):
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+AgentFactory (Singleton) initialized.
+Application slot 'draftingTeam' has unknown package runtime 'null'.
+exit 1
+(c) the same engine's own diagnostics, called directly (control; what the engine says without the devkit):
+engine says: Application slot 'draftingTeam' has unknown package runtime 'null'.
+--- restored defaults pass again
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+AgentFactory (Singleton) initialized.
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/p12/dist/importable-package
+exit 0
+
+=== API-13 (AC-007): v1.5.14 is older than the devkit's minimum; a configuration-declaring package
+configurationFields entries in the packed manifest (lines): 1
+(control) what the v1.5.14 engine says to this package when asked directly, without the devkit's refusal:
+engine says: Standalone application 'p12' is invalid: Application manifest contains unsupported key 'configurationFields'.
+--- validate
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root
+Using AutoByteus 1.5.14 at /root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root
+This devkit needs AutoByteus 1.5.15-beta.7 or later; /root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root is 1.5.14. Update AutoByteus.
+exit 1
+--- dev
+$ timeout 120 npx autobyteus-app dev --no-open --port 18960 --autobyteus /root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root
+Using AutoByteus 1.5.14 at /root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root
+This devkit needs AutoByteus 1.5.15-beta.7 or later; /root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root is 1.5.14. Update AutoByteus.
+exit 1
+--- start
+$ timeout 120 npx autobyteus-app start --port 18961 --autobyteus /root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root
+Using AutoByteus 1.5.14 at /root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root
+This devkit needs AutoByteus 1.5.15-beta.7 or later; /root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root is 1.5.14. Update AutoByteus.
+exit 1
+--- AUTOBYTEUS_INSTALLATION names v1.5.14 (no option)
+$ env AUTOBYTEUS_INSTALLATION=/root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root npx autobyteus-app validate --package-root dist/importable-package
+Using AutoByteus 1.5.14 at /root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root
+This devkit needs AutoByteus 1.5.15-beta.7 or later; /root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root is 1.5.14. Update AutoByteus.
+exit 1
+--- --target package on v1.5.14 needs no installation and passes
+$ npx autobyteus-app validate --package-root dist/importable-package --target package --autobyteus /root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/p12/dist/importable-package
+exit 0
+processes running from an extracted installation, before: 0, after: 0; port 18960 refused: 000; port 18961 refused: 000
+--- control: the same package on beta.7 (the engine accepts configurationFields)
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+AgentFactory (Singleton) initialized.
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/p12/dist/importable-package
+exit 0

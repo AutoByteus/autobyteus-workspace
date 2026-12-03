@@ -1,0 +1,13 @@
+# IMP-E3-2-02 the nodes-page probe, final run with E3-1 and E3-2 (server rebuilt): beta started with AUTOBYTEUS_RELEASE_VERSION=9.9.9-probe
+[probe] MN-01 Pass
+[probe] MN-02 Pass
+[probe] MN-03 Pass
+[probe] MN-04 Pass
+[probe] MN-05 Pass
+[probe] MN-E3-2 Pass
+[probe] MN-06 Pass
+[probe] MN-07 Pass
+[probe] MN-08 Pass
+[probe] MN-P Pass
+[probe] MN-C2 Pass
+remote-nodes-page probe: Pass

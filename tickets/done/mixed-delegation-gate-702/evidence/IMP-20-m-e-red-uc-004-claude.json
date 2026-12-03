@@ -1,0 +1,19 @@
+{
+  "runtime": "claude",
+  "delegatorRunId": "delegator_f6e1c011_9056d5f0ebfe47638bfd515f9da7abf0",
+  "copyRunId": "delegated_worker_f6e1c011_d20c27baef7644939996acb06db3e7a8",
+  "copyRuntimeKind": "claude_agent_sdk",
+  "stopSucceeded": true,
+  "idleToStopMs": 233,
+  "changedByStop": [
+    "offline@6"
+  ],
+  "stopToOfflineMs": 6,
+  "quietToOfflineMs": 239,
+  "statusesAfterReply": [
+    "idle@514",
+    "offline@753"
+  ],
+  "wokeAfterMs": 5475,
+  "recalledContent": "RECALLED RECALL_STOP_CLAUDE_18dff533"
+}

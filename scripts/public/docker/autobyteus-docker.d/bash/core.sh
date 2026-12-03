@@ -3,7 +3,7 @@ LAUNCHER_LABEL_KEY="com.autobyteus.launcher"
 LAUNCHER_LABEL_VALUE="server-docker"
 NODE_LABEL_KEY="com.autobyteus.nodeName"
 CONFIG_LABEL_KEY="com.autobyteus.configHash"
-CONFIG_HASH_VERSION="v10"
+CONFIG_HASH_VERSION="v11"
 NODE_NAME_PREFIX="autobyteus-server"
 DEFAULT_NODE_NAME="${NODE_NAME_PREFIX}-0"
 DEFAULT_IMAGE="autobyteus/autobyteus-server"
@@ -87,6 +87,8 @@ State:
   Default state directory: \$HOME/.autobyteus/docker-server
   Shared workspace: \$HOME/.autobyteus/docker-server/shared-workspace
   Overrides: AUTOBYTEUS_DOCKER_INSTALL_DIR, AUTOBYTEUS_DOCKER_STATE_DIR, AUTOBYTEUS_DOCKER_SHARED_WORKSPACE_DIR
+  A state directory manages only its own nodes. Nodes a state directory other than the default one creates are named
+  autobyteus-server-<state id>-<n>, and so are their volumes.
 USAGE
 }
 
@@ -128,7 +130,7 @@ state_path_for() { printf '%s/%s.env\n' "$(state_dir)" "$(normalize_node_name "$
 
 load_state() {
   local file="$1"
-  NODE_NAME="" CONTAINER_NAME="" BACKEND_PORT="" IMAGE_REF="" CREATED_AT="" CONFIG_HASH="" ALLOW_LOCAL_NETWORK=""
+  NODE_NAME="" CONTAINER_NAME="" BACKEND_PORT="" IMAGE_REF="" CREATED_AT="" CONFIG_HASH="" ALLOW_LOCAL_NETWORK="" VOLUME_PREFIX=""
   unset PROFILE
   if [[ -f "$file" ]]; then
     # shellcheck disable=SC1090
@@ -138,10 +140,11 @@ load_state() {
 }
 
 write_state() {
-  local file="$1" node_name="$2" container_name="$3" backend="$4" image_ref="$5" created_at="$6" config_hash="$7"
+  local file="$1" node_name="$2" container_name="$3" backend="$4" image_ref="$5" created_at="$6" config_hash="$7" volume_prefix
+  volume_prefix="$(volume_prefix_for "$node_name")"
   {
-    printf 'NODE_NAME=%s\nCONTAINER_NAME=%s\nBACKEND_PORT=%s\nIMAGE_REF=%s\nCREATED_AT=%s\nCONFIG_HASH=%s\nALLOW_LOCAL_NETWORK=%s\nUPDATED_AT=%s\n' \
-      "$node_name" "$container_name" "$backend" "$image_ref" "$created_at" "$config_hash" "${ALLOW_LOCAL_NETWORK:-0}" "$(now_utc)"
+    printf 'NODE_NAME=%s\nCONTAINER_NAME=%s\nBACKEND_PORT=%s\nIMAGE_REF=%s\nCREATED_AT=%s\nCONFIG_HASH=%s\nALLOW_LOCAL_NETWORK=%s\nVOLUME_PREFIX=%s\nUPDATED_AT=%s\n' \
+      "$node_name" "$container_name" "$backend" "$image_ref" "$created_at" "$config_hash" "${ALLOW_LOCAL_NETWORK:-0}" "$volume_prefix" "$(now_utc)"
   } > "$file"
   chmod 600 "$file" 2>/dev/null || true
 }

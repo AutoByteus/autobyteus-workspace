@@ -1,0 +1,45 @@
+# API-33 round 4 (AC-009): the GitHub verify run of the fix (the check that went red in API-29 is green)
+# Command / steps: Secret Gate (scripts/check_secrets.sh origin/personal..HEAD -> "secret gate: PASS (no secrets found)", 14 commits); git push origin codex/application-sdk-npm-publishing; gh run view 47088828729 --repo AutoByteus/autobyteus-workspace (--json, --log); gh api .../actions/runs/47088828729/artifacts
+# Commit: b5ed7b1d2889986782cc102591c714c02c453ea6 (fix 27d0c1a6f8)
+# Environment: GitHub Actions ubuntu-latest runner
+# Date: 2026-12-03
+{'status': 'completed', 'conclusion': 'success', 'headSha': 'b5ed7b1d2889986782cc102591c714c02c453ea6', 'event': 'push', 'headBranch': 'codex/application-sdk-npm-publishing', 'url': 'https://github.com/AutoByteus/autobyteus-workspace/actions/runs/47088828729', 'createdAt': '2026-12-03T10:43:06Z', 'updatedAt': '2026-12-03T10:45:48Z'}
+Verify the four packages -> success
+    1 success Set up job
+    2 success Run actions/checkout@v4
+    3 success Setup pnpm
+    4 success Setup Node
+    5 success Install dependencies
+    6 success Build the four packages
+    7 success Test the four packages
+    8 success Check the versions and, for a tag, the tag and the minimum AutoByteus version
+    9 success Pack, inspect and install the packed packages from an empty folder
+    10 success Dry-run npm publish for each tarball
+    11 success Keep the verified tarballs
+    20 success Post Setup Node
+    21 success Post Setup pnpm
+    22 success Post Run actions/checkout@v4
+    23 success Complete job
+Publish to npm -> skipped
+== artifacts
+{"expired":false,"name":"application-sdk-tarballs","size_in_bytes":150576}
+== lines naming NODE_AUTH_TOKEN, NPM_TOKEN, an npm token or an _authToken value in the full log (2086 lines): 0
+== key lines of the test step and the verify-packed legs
+Verify the four packages	Test the four packages	2026-12-03T10:44:47.6847242Z # tests 11
+Verify the four packages	Test the four packages	2026-12-03T10:44:47.6848333Z # pass 11
+Verify the four packages	Test the four packages	2026-12-03T10:44:47.6848876Z # fail 0
+Verify the four packages	Test the four packages	2026-12-03T10:44:49.5684660Z # tests 12
+Verify the four packages	Test the four packages	2026-12-03T10:44:49.5685325Z # pass 12
+Verify the four packages	Test the four packages	2026-12-03T10:44:49.5685666Z # fail 0
+Verify the four packages	Test the four packages	2026-12-03T10:45:23.3802667Z # tests 72
+Verify the four packages	Test the four packages	2026-12-03T10:45:23.3803087Z # pass 72
+Verify the four packages	Test the four packages	2026-12-03T10:45:23.3803713Z # fail 0
+Verify the four packages	Test the four packages	2026-12-03T10:45:23.9962214Z # tests 13
+Verify the four packages	Test the four packages	2026-12-03T10:45:23.9963540Z # pass 13
+Verify the four packages	Test the four packages	2026-12-03T10:45:23.9964147Z # fail 0
+Verify the four packages	Check the versions and, for a tag, the tag and the minimum AutoByteus version	2026-12-03T10:45:24.3417587Z Application SDK versions are consistent.
+Verify the four packages	Pack, inspect and install the packed packages from an empty folder	2026-12-03T10:45:31.3947463Z [verify-packed] npm: installing the starter
+Verify the four packages	Pack, inspect and install the packed packages from an empty folder	2026-12-03T10:45:34.9148122Z [verify-packed] pnpm 10.28.2: installing the starter
+Verify the four packages	Pack, inspect and install the packed packages from an empty folder	2026-12-03T10:45:39.3966739Z [verify-packed] pnpm 11.29.0: installing the starter
+Verify the four packages	Pack, inspect and install the packed packages from an empty folder	2026-12-03T10:45:42.5787262Z [verify-packed] pnpm 12.25.1: installing the starter
+Verify the four packages	Pack, inspect and install the packed packages from an empty folder	2026-12-03T10:45:43.3168680Z [verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate

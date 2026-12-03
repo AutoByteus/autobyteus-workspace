@@ -148,9 +148,9 @@ const stopGroup = async (child) => {
 };
 const startBackend = async () => {
   const env = withNodeCredential({ PATH: process.env.PATH, HOME: stack.home, TMPDIR: process.env.TMPDIR ?? os.tmpdir(), APP_ENV: 'production',
-    DB_TYPE: 'sqlite', DATABASE_URL: `file:${path.join(stack.dataDir, 'db', 'production.db')}`, AUTOBYTEUS_SERVER_HOST: stack.baseUrl,
+    AUTOBYTEUS_SERVER_HOST: stack.baseUrl,
     AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl, LMSTUDIO_HOSTS: lm.origin, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '' });
-  const fileEnv = ['APP_ENV', 'DB_TYPE', 'DATABASE_URL', 'AUTOBYTEUS_SERVER_HOST', 'AUTOBYTEUS_ALLOWED_ORIGINS'].map((k) => `${k}=${env[k]}`).join('\n');
+  const fileEnv = ['APP_ENV', 'AUTOBYTEUS_SERVER_HOST', 'AUTOBYTEUS_ALLOWED_ORIGINS'].map((k) => `${k}=${env[k]}`).join('\n');
   await fsp.writeFile(path.join(stack.dataDir, '.env'), `${fileEnv}\n`, { mode: 0o600 });
   stack.backend = spawnLogged(process.execPath, [appEntry, '--host', '127.0.0.1', '--port', String(stack.port), '--data-dir', stack.dataDir], serverDir, env, 'backend');
   await waitFor('backend health', async () => { if (exited(stack.backend)) throw new Error('backend exited'); return (await fetch(`${stack.baseUrl}/rest/health`)).ok; }, 300_000);
@@ -292,9 +292,9 @@ const live = {}; // sockets the later cases reuse (alpha's peer-run link)
 const alpha = { backend: null, port: 0, baseUrl: '', dataDir: '', home: '' };
 const startAlpha = async () => {
   const env = withNodeCredential({ PATH: process.env.PATH, HOME: alpha.home, TMPDIR: process.env.TMPDIR ?? os.tmpdir(), APP_ENV: 'production',
-    DB_TYPE: 'sqlite', DATABASE_URL: `file:${path.join(alpha.dataDir, 'db', 'production.db')}`, AUTOBYTEUS_SERVER_HOST: alpha.baseUrl,
+    AUTOBYTEUS_SERVER_HOST: alpha.baseUrl,
     LMSTUDIO_HOSTS: lm.origin, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '' });
-  await fsp.writeFile(path.join(alpha.dataDir, '.env'), ['APP_ENV', 'DB_TYPE', 'DATABASE_URL', 'AUTOBYTEUS_SERVER_HOST'].map((k) => `${k}=${env[k]}`).join('\n') + '\n', { mode: 0o600 });
+  await fsp.writeFile(path.join(alpha.dataDir, '.env'), ['APP_ENV', 'AUTOBYTEUS_SERVER_HOST'].map((k) => `${k}=${env[k]}`).join('\n') + '\n', { mode: 0o600 });
   alpha.backend = spawnLogged(process.execPath, [appEntry, '--host', '127.0.0.1', '--port', String(alpha.port), '--data-dir', alpha.dataDir], serverDir, env, 'alpha');
   await waitFor('alpha health', async () => { if (exited(alpha.backend)) throw new Error('alpha exited'); return (await fetch(`${alpha.baseUrl}/rest/health`)).ok; }, 300_000);
 };

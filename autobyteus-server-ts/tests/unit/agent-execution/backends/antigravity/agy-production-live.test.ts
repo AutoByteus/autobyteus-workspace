@@ -1,12 +1,18 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expect, it, onTestFinished } from "vitest";
+import { beforeAll, expect, it, onTestFinished } from "vitest";
 import { createAgyRunCapsule } from "../../../../../src/agent-execution/backends/antigravity/capsule/agy-run-capsule.js";
 import { AgyStreamProcess } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-stream-process.js";
 import type { AgyStreamMessage } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-stream-message.js";
 import { Skill } from "../../../../../src/skills/domain/models.js";
 import { activateAgentToolsMcpTestRun, startAgentToolsMcpTestHost } from "../../../../helpers/agent-tools-mcp-test-host.js";
+import { AGY_LIVE_MODEL, requireOfferedAgyModel } from "../../../../e2e/helpers/agy-live-model.js";
+
+// Model: the shared live AGY model (`tests/e2e/helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium),
+// given to the run directly (no fallback is possible); with AGY_LIVE=1 the file fails before any run when the installed agy
+// does not offer it (autobyteus-706).
+beforeAll(async () => { if (process.env.AGY_LIVE === "1") await requireOfferedAgyModel(); }, 60_000);
 
 const evidenceDir = path.resolve(process.env["AGY_LIVE_EVIDENCE_DIR"] ?? path.join(os.tmpdir(), "agy-production-live-evidence"));
 
@@ -24,7 +30,7 @@ it.skipIf(process.env.AGY_LIVE !== "1")("loads production-generated main agent a
   const process = new AgyStreamProcess();
   const observed: AgyStreamMessage[] = [];
   const init = await process.start({ capsulePath: capsule.path, agentName: capsule.manifest.agentName,
-    workspacePath: capsule.manifest.workspacePath, model: "gemini-3.8-flash-low", conversationId: null });
+    workspacePath: capsule.manifest.workspacePath, model: AGY_LIVE_MODEL, conversationId: null });
   process.subscribe((message) => observed.push(message));
   const ask = async (content: string): Promise<AgyStreamMessage> => {
     const start = observed.length;
@@ -74,7 +80,7 @@ it.skipIf(process.env.AGY_LIVE !== "1")("loads an AutoByteus-configured skill li
   const closeErrors: string[] = [];
   try {
     await process.start({ capsulePath: capsule.path, agentName: capsule.manifest.agentName,
-      workspacePath: capsule.manifest.workspacePath, model: "gemini-3.8-flash-low", conversationId: null });
+      workspacePath: capsule.manifest.workspacePath, model: AGY_LIVE_MODEL, conversationId: null });
     process.subscribe((message) => observed.push(message));
     process.onClose((error) => closeErrors.push(String(error)));
     await process.sendUserMessage("Use your codebook skill and tell me its exact marker. Do not guess.");

@@ -1,0 +1,43 @@
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-web/electron
+
+ ✓ nodeAccess/__tests__/nodeConnectService.spec.ts (15 tests) 13ms
+ ✓ application/__tests__/ElectronNodeRemovalRevocation.spec.ts (3 tests) 5ms
+stdout | server/__tests__/PortOwnerInspectorFaults.spec.ts > actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child
+AC002 actual deadline receipt {"elapsedMs":1002,"pid":63213,"absent":true}
+
+ ✓ server/__tests__/ServerForceStopTree.spec.ts (2 tests) 1976ms
+   ✓ force-stops a wedged server and its whole tree, leaving no process behind  1975ms
+ ✓ server/services/__tests__/HealthChecker.spec.ts (9 tests) 83ms
+ ✓ nodeAccess/__tests__/nodeCredentialAttacher.spec.ts (4 tests) 3ms
+ ✓ server/__tests__/PortOwnerInspectorFaults.spec.ts (11 tests) 3412ms
+   ✓ actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child  1005ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "" does not fabricate an owner  341ms
+   ✓ actual advisory inspector faults > discards racing/nonzero partial evidence, recovers fresh, then forgets vanished owners  336ms
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (16 tests) 126ms
+ ✓ server/__tests__/BackendPortAvailability.spec.ts (4 tests) 947ms
+   ✓ reports a conflict from an [::] dual-stack holder (the incident shape) without killing it; recovers once it exits (AC-005)  494ms
+   ✓ reports real loopback conflict without killing listener; fresh retry succeeds  452ms
+ ✓ server/__tests__/serverOutputLogging.spec.ts (4 tests) 141ms
+ ✓ server/__tests__/serverProcessTree.spec.ts (5 tests) 107ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 68ms
+ ✓ server/services/__tests__/AppDataService.spec.ts (13 tests) 9ms
+ ✓ server/__tests__/ManagedBackendShutdown.spec.ts (7 tests) 9ms
+ ✓ server/__tests__/platformServerEnvironment.spec.ts (4 tests) 13ms
+ ✓ server/__tests__/BackendPortBindFaults.spec.ts (5 tests) 6ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (2 tests) 6ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts (19 tests) 5ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 4ms
+ ✓ nodeAccess/__tests__/nodeCredentialStore.spec.ts (3 tests) 5ms
+ ✓ browser/__tests__/browser-tab-observers.spec.ts (1 test) 2ms
+
+ Test Files  20 passed (20)
+      Tests  136 passed (136)
+   Start at  12:09:26
+   Duration  5.52s (transform 325ms, setup 0ms, collect 900ms, tests 6.94s, environment 3ms, prepare 864ms)
+
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

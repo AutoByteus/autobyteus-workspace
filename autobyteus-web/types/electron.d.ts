@@ -10,6 +10,7 @@ import type { NodeAccessActionResult, NodeAccessStates } from '../shared/nodeAcc
 import type { ServerHealthResult, ServerStatusSnapshot } from './serverStatus';
 import type {
   NodeRegistryChange,
+  NodeRegistryChangeResult,
   NodeRegistrySnapshot,
   WindowNodeContext,
 } from './node';
@@ -42,7 +43,7 @@ declare global {
       focusNodeWindow: (entryId: string) => Promise<{ focused: boolean; reason?: string }>;
       listNodeWindows: () => Promise<Array<{ windowId: number; entryId: string }>>;
       getWindowContext: () => Promise<WindowNodeContext>;
-      upsertNodeRegistry: (change: NodeRegistryChange) => Promise<NodeRegistrySnapshot>;
+      upsertNodeRegistry: (change: NodeRegistryChange) => Promise<NodeRegistryChangeResult>;
       getNodeRegistrySnapshot: () => Promise<NodeRegistrySnapshot>;
       onNodeRegistryUpdated: (callback: (snapshot: NodeRegistrySnapshot) => void) => Cleanup;
       getBrowserShellSnapshot: () => Promise<BrowserShellSnapshot>;

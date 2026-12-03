@@ -1,0 +1,520 @@
+diff --git a/autobyteus-server-ts/src/node-update/node-update-routes.ts b/autobyteus-server-ts/src/node-update/node-update-routes.ts
+index 4cf121b336..5f67a17ab5 100644
+--- a/autobyteus-server-ts/src/node-update/node-update-routes.ts
++++ b/autobyteus-server-ts/src/node-update/node-update-routes.ts
+@@ -1,29 +1,16 @@
+ import type { FastifyInstance } from "fastify";
+ import { normalizeClientAddress } from "../node-access/domain/client-address.js";
+-import { RELEASE_VERSION_SETTING } from "../sandboxes/sandbox-settings.js";
+ import { starterClientFromEnvironment, type StarterClient } from "./starter-client.js";
+ 
+-/**
+- * The version an embedded server was started with: the release the desktop app gives the server it starts
+- * (`AUTOBYTEUS_RELEASE_VERSION`, the app's own version, which ships its server in the same build; autobyteus-581).
+- * Null without it (a development server).
+- */
+-export function embeddedServerVersionFromEnvironment(env: NodeJS.ProcessEnv = process.env): string | null {
+-  return env[RELEASE_VERSION_SETTING]?.trim() || null;
+-}
+-
+ /**
+  * C1, frozen across versions (DESIGN.md rule 9 exception): this node's server package and in-place
+- * update, for the desktop. A thin relay to the starter (C2), which knows a Docker node's version; a
+- * desktop app's embedded server knows its own from the app (`AUTOBYTEUS_RELEASE_VERSION`, the app's
+- * version: the app ships its server in the same build).
++ * update, for the desktop. A thin relay to the starter (C2), which alone knows the node's version.
+  *
+  * GET /rest/node-update?target=<version> →
+  *   { inPlaceUpdate: "available", version, target?, update, message?, updateBlocker? } from the starter
+  *     (`updateBlocker` { code, message }: why this node would refuse any update now);
+- *   { inPlaceUpdate: "unavailable", version } when no starter runs this server
+- *     (AUTOBYTEUS_STARTER_SOCKET absent): an embedded server's version from the app, or null (a
+- *     development server; autobyteus-685 E3-2 filled this existing field, the shape is unchanged);
++ *   { inPlaceUpdate: "unavailable", version: null } when no starter runs this server
++ *     (AUTOBYTEUS_STARTER_SOCKET absent: an embedded or development server);
+  *   { inPlaceUpdate: "error", version: null, message } when the starter does not answer.
+  * An invalid `target` is answered 400 with the starter's code (INVALID_VERSION).
+  *
+@@ -37,10 +24,9 @@ export function embeddedServerVersionFromEnvironment(env: NodeJS.ProcessEnv = pr
+ export async function registerNodeUpdateRoutes(
+   app: FastifyInstance,
+   starter: StarterClient | null = starterClientFromEnvironment(),
+-  embeddedVersion: string | null = embeddedServerVersionFromEnvironment(),
+ ): Promise<void> {
+   app.get<{ Querystring: { target?: string } }>("/node-update", async (request, reply) => {
+-    if (!starter) return { inPlaceUpdate: "unavailable", version: embeddedVersion };
++    if (!starter) return { inPlaceUpdate: "unavailable", version: null };
+     let answer;
+     try {
+       answer = await starter.getStatus(request.query.target);
+diff --git a/autobyteus-web/components/settings/nodes/NodeChangeDialog.vue b/autobyteus-web/components/settings/nodes/NodeChangeDialog.vue
+index 273f908f49..2a4a1b7464 100644
+--- a/autobyteus-web/components/settings/nodes/NodeChangeDialog.vue
++++ b/autobyteus-web/components/settings/nodes/NodeChangeDialog.vue
+@@ -52,7 +52,7 @@
+         </div>
+ 
+         <p v-if="plan.phase === 'failed'" class="mt-4 text-sm text-slate-700" role="status" data-testid="node-change-partial">
+-          {{ partialText }}
++          {{ removeLeftThere ? t(k('dialog.removeFailedThere'), { name: plan.target.name }) : t(k('dialog.partial')) }}
+         </p>
+         <p v-else-if="plan.kind === 'disconnect'" class="mt-4 text-sm text-slate-600">{{ t(k('dialog.offNote'), { name: plan.target.name }) }}</p>
+         <p v-else-if="plan.kind === 'remove'" class="mt-4 text-sm text-slate-600">{{ t(k('dialog.removeNote')) }}</p>
+@@ -114,7 +114,7 @@ const confirmClass = computed(() => `inline-flex justify-center rounded-md borde
+ interface Line { step: NodeChangeStep; status: NodeChangeStepStatus; error?: NodeChangeStep['error'] }
+ 
+ const SIDE: Partial<Record<NodeChangeStep['id'], 'here' | 'there' | 'both'>> = {
+-  removeHere: 'here', removeThere: 'there', revokeAccess: 'there', pair: 'both',
++  removeHere: 'here', removeThere: 'there', pair: 'both',
+ }
+ 
+ const lines = computed<Line[]>(() => (plan.value?.steps ?? []).map((step) => ({ step, status: step.status, error: step.error })))
+@@ -137,7 +137,6 @@ const stepText = (step: NodeChangeStep): string => {
+     case 'removeHere': return t(k('step.unregisterHere'), { node })
+     case 'removeThere': return t(k('step.unregisterThere'), { node })
+     case 'removeFromList': return t(k('step.removeFromList'), { node })
+-    case 'revokeAccess': return t(k('step.revokeAccess'), { node })
+     default: return ''
+   }
+ }
+@@ -152,17 +151,8 @@ const errorOf = (line: Line): string => {
+   return failureText(t, line.error!, { node: p.target.name, name: line.step.name })
+ }
+ 
+-/**
+- * The summary of a failed run. A removal left on the other node says why, by the failure's kind (autobyteus-685 E3-1):
+- * "could not be reached" only when that node gave no answer; a refusal with its reason.
+- */
+-const partialText = computed(() => {
+-  const p = plan.value!
+-  const leftThere = p.kind === 'remove' ? p.steps.find((step) => step.id === 'removeThere' && step.status === 'failed') : undefined
+-  if (!leftThere) return t(k('dialog.partial'))
+-  if (!leftThere.error || leftThere.error.code === 'PEER_UNREACHABLE') return t(k('dialog.removeFailedThere'), { name: p.target.name })
+-  return t(k('dialog.removeRefusedThere'), { name: p.target.name, reason: leftThere.error.message })
+-})
++const removeLeftThere = computed(() => plan.value?.kind === 'remove'
++  && plan.value.steps.some((step) => step.id === 'removeThere' && step.status === 'failed'))
+ 
+ const inConfirm = computed(() => plan.value?.phase === 'confirm')
+ const mark = (status: NodeChangeStepStatus): string => inConfirm.value && status !== 'failed' ? '•'
+diff --git a/autobyteus-web/electron/application/electronApplication.ts b/autobyteus-web/electron/application/electronApplication.ts
+index b7e1fa7084..9f21086c07 100644
+--- a/autobyteus-web/electron/application/electronApplication.ts
++++ b/autobyteus-web/electron/application/electronApplication.ts
+@@ -12,9 +12,7 @@ import {
+ } from '../../shared/embeddedServerClientEndpoint'
+ import type { ElectronLaunchProfile } from '../launch-profile/electronLaunchProfile'
+ import type {
+-  NodeCredentialRevocation,
+   NodeRegistryChange,
+-  NodeRegistryChangeResult,
+   NodeRegistrySnapshot,
+   WindowNodeContext,
+ } from '../nodeRegistryTypes'
+@@ -142,28 +140,15 @@ export class ElectronApplication {
+     this.shellWindowRegistry.broadcast('node-registry-updated', this.nodeRegistrySnapshot)
+   }
+ 
+-  /** Commits a new list; answers the entries it removed, whose credentials the caller then revokes. */
+-  private commitNodeRegistrySnapshot(snapshot: NodeRegistrySnapshot): NodeRegistrySnapshot['nodes'] {
++  private commitNodeRegistrySnapshot(snapshot: NodeRegistrySnapshot): void {
+     const removed = this.nodeRegistrySnapshot.nodes.filter((node) => !snapshot.nodes.some((next) => next.id === node.id))
+     this.nodeRegistrySnapshot = snapshot
++    // A removed node's credential is revoked on the node and forgotten here (autobyteus-437 REQ-011).
++    for (const node of removed) void this.nodeAccess?.nodeRemoved(node.id, node.baseUrl)
+     this.nodeAccess?.refresh()
+     saveNodeRegistrySnapshot(app.getPath('userData'), snapshot)
+     this.broadcastNodeRegistrySnapshot()
+     this.nodeAutoUpdater?.nodesChanged()
+-    return removed
+-  }
+-
+-  /**
+-   * A removed node's credential is revoked on the node and forgotten here (autobyteus-437 REQ-011). The window that
+-   * removed it waits for the outcome and shows it as a step (autobyteus-685 E3-1); the list change is already made.
+-   */
+-  private async revokeRemoved(removed: NodeRegistrySnapshot['nodes']): Promise<NodeCredentialRevocation | undefined> {
+-    let revocation: NodeCredentialRevocation | undefined
+-    for (const node of removed) {
+-      const outcome = this.nodeAccess ? await this.nodeAccess.nodeRemoved(node.id, node.baseUrl) : { outcome: 'noCredential' as const }
+-      if (!revocation || revocation.outcome === 'revoked' || revocation.outcome === 'noCredential') revocation = outcome
+-    }
+-    return revocation
+   }
+ 
+   private getWindowContextByWebContentsId(webContentsId: number): WindowNodeContext {
+@@ -301,14 +286,11 @@ export class ElectronApplication {
+     ipcMain.handle('list-node-windows', async () => this.shellWindowRegistry.list())
+     ipcMain.handle('get-window-context', async (event) =>
+       this.getWindowContextByWebContentsId(event.sender.id))
+-    ipcMain.handle('upsert-node-registry', async (_event, change: NodeRegistryChange): Promise<NodeRegistryChangeResult> => {
++    ipcMain.handle('upsert-node-registry', async (_event, change: NodeRegistryChange) => {
+       const next = this.applyNodeRegistryChange(change)
+       // An `identify` with the ID already stored changes nothing, so nothing is written.
+-      if (next === this.nodeRegistrySnapshot) return { snapshot: this.nodeRegistrySnapshot }
+-      const removed = this.commitNodeRegistrySnapshot(next)
+-      const snapshot = this.nodeRegistrySnapshot
+-      const revocation = await this.revokeRemoved(removed)
+-      return revocation ? { snapshot, revocation } : { snapshot }
++      if (next !== this.nodeRegistrySnapshot) this.commitNodeRegistrySnapshot(next)
++      return this.nodeRegistrySnapshot
+     })
+     ipcMain.handle('get-node-registry-snapshot', async () => this.nodeRegistrySnapshot)
+     registerBrowserShellIpcHandlers(ipcMain, () => this.browserRuntime)
+diff --git a/autobyteus-web/electron/nodeAccess/nodeConnectService.ts b/autobyteus-web/electron/nodeAccess/nodeConnectService.ts
+index 7a18db2fff..a3e7747d02 100644
+--- a/autobyteus-web/electron/nodeAccess/nodeConnectService.ts
++++ b/autobyteus-web/electron/nodeAccess/nodeConnectService.ts
+@@ -1,5 +1,5 @@
+ import * as os from 'os'
+-import type { NodeCredentialRevocation, NodeEntry } from '../nodeRegistryTypes'
++import type { NodeEntry } from '../nodeRegistryTypes'
+ import type { NodeAccessActionResult, NodeAccessStates, NodeUnreachableReason } from '../../shared/nodeAccessTypes'
+ import type { NodeCredentialAttacher } from './nodeCredentialAttacher'
+ import type { NodeCredentialStore } from './nodeCredentialStore'
+@@ -190,20 +190,13 @@ export class NodeConnectService {
+     return revoked ?? { ok: true, states: this.states() }
+   }
+ 
+-  /**
+-   * A node entry was removed from the list: its credential is revoked on the node and forgotten here either way
+-   * (REQ-011). Answers how the revocation went, for the window that removed it (autobyteus-685 E3-1).
+-   */
+-  async nodeRemoved(entryId: string, baseUrl: string): Promise<NodeCredentialRevocation> {
++  /** A node entry was removed from the list: its credential is revoked on the node and forgotten (REQ-011). */
++  async nodeRemoved(entryId: string, baseUrl: string): Promise<void> {
+     const stored = this.dependencies.store.get(entryId)
+-    if (!stored) return { outcome: 'noCredential' }
+-    const failed = await this.revoke(baseUrl, stored)
++    if (!stored) return
++    await this.revoke(baseUrl, stored)
+     this.dependencies.store.delete(entryId)
+     this.refresh()
+-    if (!failed || failed.ok) return { outcome: 'revoked' }
+-    return failed.code === 'NODE_UNREACHABLE'
+-      ? { outcome: 'unreachable', message: failed.message, ...(failed.reason ? { reason: failed.reason } : {}) }
+-      : { outcome: 'refused', code: failed.code, message: failed.message }
+   }
+ 
+   private async revoke(baseUrl: string, stored: Readonly<{ credentialId: string; credential: string }>): Promise<NodeAccessActionResult | null> {
+diff --git a/autobyteus-web/electron/nodeRegistryTypes.ts b/autobyteus-web/electron/nodeRegistryTypes.ts
+index 5d033a29b5..144783c382 100644
+--- a/autobyteus-web/electron/nodeRegistryTypes.ts
++++ b/autobyteus-web/electron/nodeRegistryTypes.ts
+@@ -2,10 +2,8 @@ export { EMBEDDED_ENTRY_ID, isNodeId } from '../types/node';
+ export type {
+   AddNodeRegistryChange,
+   IdentifyNodeRegistryChange,
+-  NodeCredentialRevocation,
+   NodeEntry,
+   NodeRegistryChange,
+-  NodeRegistryChangeResult,
+   NodeRegistrySnapshot,
+   NodeType,
+   RemoveNodeRegistryChange,
+diff --git a/autobyteus-web/electron/server/baseServerManager.ts b/autobyteus-web/electron/server/baseServerManager.ts
+index 93b2eb105c..c795b9a76b 100644
+--- a/autobyteus-web/electron/server/baseServerManager.ts
++++ b/autobyteus-web/electron/server/baseServerManager.ts
+@@ -341,8 +341,7 @@ export abstract class BaseServerManager extends EventEmitter {
+         runtimeOverrides: this.getRuntimeEnvOverrides(),
+       }),
+       [LAUNCH_OWNER_CREDENTIAL_ENV]: this.launchOwnerCredential,
+-      // autobyteus-581: the release the node runs, so its sandboxes start from the same server image (DESIGN rule 9);
+-      // autobyteus-685 E3-2: also the version its node-update route answers (the Nodes page's "Server <version>").
++      // autobyteus-581: the release the node runs, so its sandboxes start from the same server image (DESIGN rule 9).
+       [RELEASE_VERSION_ENV]: this.launchConfig.releaseVersion,
+     }
+   }
+diff --git a/autobyteus-web/electron/types.d.ts b/autobyteus-web/electron/types.d.ts
+index 7b00715d59..5385289591 100644
+--- a/autobyteus-web/electron/types.d.ts
++++ b/autobyteus-web/electron/types.d.ts
+@@ -9,7 +9,6 @@ import type { NodeAutoUpdateEntries } from '../shared/nodeAutoUpdateTypes';
+ import type { NodeAccessActionResult, NodeAccessStates } from '../shared/nodeAccessTypes';
+ import type {
+   NodeRegistryChange,
+-  NodeRegistryChangeResult,
+   NodeRegistrySnapshot,
+   WindowNodeContext,
+ } from './nodeRegistryTypes';
+@@ -39,7 +38,7 @@ interface Window {
+     focusNodeWindow: (entryId: string) => Promise<{ focused: boolean; reason?: string }>;
+     listNodeWindows: () => Promise<Array<{ windowId: number; entryId: string }>>;
+     getWindowContext: () => Promise<WindowNodeContext>;
+-    upsertNodeRegistry: (change: NodeRegistryChange) => Promise<NodeRegistryChangeResult>;
++    upsertNodeRegistry: (change: NodeRegistryChange) => Promise<NodeRegistrySnapshot>;
+     getNodeRegistrySnapshot: () => Promise<NodeRegistrySnapshot>;
+     onNodeRegistryUpdated: (callback: (snapshot: NodeRegistrySnapshot) => void) => Cleanup;
+     getBrowserShellSnapshot: () => Promise<BrowserShellSnapshot>;
+diff --git a/autobyteus-web/localization/messages/en/nodesPage.ts b/autobyteus-web/localization/messages/en/nodesPage.ts
+index f995bdbc4b..5cc5d0b08d 100644
+--- a/autobyteus-web/localization/messages/en/nodesPage.ts
++++ b/autobyteus-web/localization/messages/en/nodesPage.ts
+@@ -111,12 +111,10 @@ const nodesPageMessages = {
+   'settings.components.settings.NodesPage.dialog.working': 'Working…',
+   'settings.components.settings.NodesPage.dialog.partial': 'Not everything could be done. What was done stays done.',
+   'settings.components.settings.NodesPage.dialog.removeFailedThere': 'Removed here. {{name}} could not be reached, so this node is still registered there.',
+-  'settings.components.settings.NodesPage.dialog.removeRefusedThere': 'Removed here. {{name}} refused to remove this node ({{reason}}), so this node is still registered there.',
+   'settings.components.settings.NodesPage.step.nameTaken': '“{{wanted}}” is already used there, so it gets a number.',
+   'settings.components.settings.NodesPage.step.unregisterHere': 'Remove {{node}} from this node',
+   'settings.components.settings.NodesPage.step.unregisterThere': 'Remove this node from {{node}}',
+   'settings.components.settings.NodesPage.step.removeFromList': 'Remove {{node}} from your list',
+-  'settings.components.settings.NodesPage.step.revokeAccess': 'Revoke this app\'s access on {{node}}',
+   'settings.components.settings.NodesPage.step.done': 'Done',
+   'settings.components.settings.NodesPage.step.failed': 'Not done',
+   'settings.components.settings.NodesPage.step.notRun': 'Not done yet',
+diff --git a/autobyteus-web/localization/messages/zh-CN/nodesPage.ts b/autobyteus-web/localization/messages/zh-CN/nodesPage.ts
+index 7113d5d644..23d55bea1c 100644
+--- a/autobyteus-web/localization/messages/zh-CN/nodesPage.ts
++++ b/autobyteus-web/localization/messages/zh-CN/nodesPage.ts
+@@ -111,12 +111,10 @@ const nodesPageMessages = {
+   'settings.components.settings.NodesPage.dialog.working': '处理中…',
+   'settings.components.settings.NodesPage.dialog.partial': '并非所有更改都已完成。已完成的部分会保留。',
+   'settings.components.settings.NodesPage.dialog.removeFailedThere': '已在本节点移除。无法联系 {{name}}，因此本节点仍注册在对方。',
+-  'settings.components.settings.NodesPage.dialog.removeRefusedThere': '已在本节点移除。{{name}} 拒绝移除本节点（{{reason}}），因此本节点仍注册在对方。',
+   'settings.components.settings.NodesPage.step.nameTaken': '对方已使用“{{wanted}}”，因此加上编号。',
+   'settings.components.settings.NodesPage.step.unregisterHere': '从本节点移除 {{node}}',
+   'settings.components.settings.NodesPage.step.unregisterThere': '从 {{node}} 移除本节点',
+   'settings.components.settings.NodesPage.step.removeFromList': '将 {{node}} 从你的列表中移除',
+-  'settings.components.settings.NodesPage.step.revokeAccess': '撤销本应用在 {{node}} 上的访问权限',
+   'settings.components.settings.NodesPage.step.done': '已完成',
+   'settings.components.settings.NodesPage.step.failed': '未完成',
+   'settings.components.settings.NodesPage.step.notRun': '尚未进行',
+diff --git a/autobyteus-web/services/nodeCollaboration/nodeChangePlan.ts b/autobyteus-web/services/nodeCollaboration/nodeChangePlan.ts
+index 1f06459fbc..eaa4182907 100644
+--- a/autobyteus-web/services/nodeCollaboration/nodeChangePlan.ts
++++ b/autobyteus-web/services/nodeCollaboration/nodeChangePlan.ts
+@@ -8,8 +8,6 @@ export type NodeChangeStepId =
+   /** autobyteus-661: the other node makes a grant, this node pairs with it; both then hold the other's node key. */
+   | 'pair'
+   | 'removeHere' | 'removeThere' | 'removeFromList'
+-  /** autobyteus-685 E3-1: this app's owner credential on the removed node is revoked there (the desktop app only). */
+-  | 'revokeAccess'
+   | 'renameHere' | 'renameInList'
+   | 'changeAddressHere'
+ 
+diff --git a/autobyteus-web/services/nodeCollaboration/nodeCollaborationConnector.ts b/autobyteus-web/services/nodeCollaboration/nodeCollaborationConnector.ts
+index 481d99a714..4b18608a9b 100644
+--- a/autobyteus-web/services/nodeCollaboration/nodeCollaborationConnector.ts
++++ b/autobyteus-web/services/nodeCollaboration/nodeCollaborationConnector.ts
+@@ -1,5 +1,4 @@
+ import type { PeerNode } from '~/stores/remoteCollaborationStore'
+-import type { NodeCredentialRevocation } from '~/types/node'
+ import type { NodeCollaborationApi } from '~/services/nodeCollaboration/nodeCollaborationApi'
+ import {
+   STOP_ON_FAILURE,
+@@ -36,10 +35,7 @@ export interface NodeCollaborationConnectorDependencies {
+   }
+   list: {
+     rename(entryId: string, name: string): Promise<void>
+-    /** Removes the entry; in the desktop app the answer is how this app's credential on that node was revoked. */
+-    remove(entryId: string): Promise<NodeCredentialRevocation | null | void>
+-    /** Whether removing an entry revokes this app's credential on the node (the desktop app keeps one; a browser not). */
+-    revokesAccess?(): boolean
++    remove(entryId: string): Promise<void>
+   }
+   there(windowAddress: string): NodeCollaborationApi
+ }
+@@ -66,26 +62,6 @@ export const registrationName = (wanted: string, taken: readonly string[]): stri
+ }
+ 
+ const step = (id: NodeChangeStepId, fields: Partial<NodeChangeStep> = {}): NodeChangeStep => ({ id, status: 'todo', ...fields })
+-
+-/**
+- * A removal step's goal is "the record is absent" (autobyteus-685 E3-1): a node that answers it has no such peer
+- * (`PEER_NOT_FOUND`) has it already, for example when this node's unpair told it first. No other refusal is softened.
+- */
+-const absentAlready = async (remove: () => Promise<void>): Promise<void> => {
+-  try { await remove() } catch (error) {
+-    if (asSettingsFailure(error).code !== 'PEER_NOT_FOUND') throw error
+-  }
+-}
+-
+-/** A revocation that did not happen, as the failure its step shows (refused with the node's words, or unreachable). */
+-const revocationFailure = (revocation: NodeCredentialRevocation, address: string | null): NodeSettingsError | null => {
+-  if (revocation.outcome === 'refused') return new NodeSettingsError({ code: revocation.code, message: revocation.message })
+-  if (revocation.outcome === 'unreachable') {
+-    return new NodeSettingsError({ code: 'PEER_UNREACHABLE', message: revocation.message, ...(revocation.reason ? { reason: revocation.reason } : {}),
+-      ...(address ? { address } : {}) })
+-  }
+-  return null
+-}
+ const requireId = (nodeId: string | null, what: string): string => {
+   if (!nodeId) throw new NodeSettingsError({ code: 'PEER_UNREACHABLE', message: `${what} has not been reached yet.` })
+   return nodeId
+@@ -139,10 +115,7 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
+     const steps: NodeChangeStep[] = []
+     if (registeredHere) steps.push(step('removeHere'))
+     if (registeredThere) steps.push(step('removeThere'))
+-    if (kind === 'remove' && target.entryIds.length) {
+-      steps.push(step('removeFromList'))
+-      if (deps.list.revokesAccess?.()) steps.push(step('revokeAccess'))
+-    }
++    if (kind === 'remove' && target.entryIds.length) steps.push(step('removeFromList'))
+     return { kind, target, here, steps, phase: 'confirm' }
+   }
+ 
+@@ -167,9 +140,6 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
+     }
+   }
+ 
+-  /** The revocations the last list removal of a plan answered, for its `revokeAccess` step. */
+-  const revocations = new WeakMap<NodeChangePlan, NodeCredentialRevocation[]>()
+-
+   const perform = async (plan: NodeChangePlan, current: NodeChangeStep): Promise<void> => {
+     const nodeId = plan.target.nodeId
+     switch (current.id) {
+@@ -185,24 +155,11 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
+           nodeId: requireId(nodeId, plan.target.name), name: current.name!, machine: route?.machine ?? null })
+         return
+       }
+-      case 'removeHere': return absentAlready(() => deps.here.unpairPeer(requireId(nodeId, plan.target.name)))
+-      case 'removeThere': return absentAlready(() => api(plan).unpairPeer(requireId(plan.here.nodeId, plan.here.name)))
+-      case 'removeFromList': {
+-        const answered: NodeCredentialRevocation[] = []
+-        for (const entryId of plan.target.entryIds) {
+-          const revocation = await deps.list.remove(entryId)
+-          if (revocation) answered.push(revocation)
+-        }
+-        revocations.set(plan, answered)
++      case 'removeHere': return deps.here.unpairPeer(requireId(nodeId, plan.target.name))
++      case 'removeThere': return api(plan).unpairPeer(requireId(plan.here.nodeId, plan.here.name))
++      case 'removeFromList':
++        for (const entryId of plan.target.entryIds) await deps.list.remove(entryId)
+         return
+-      }
+-      case 'revokeAccess': {
+-        const answered = revocations.get(plan)
+-        if (!answered) throw new NodeSettingsError({ code: 'REMOTE_COLLABORATION_SETTINGS_FAILED', message: 'The node is still in the list, so its access was not revoked.' })
+-        const failed = answered.map((revocation) => revocationFailure(revocation, plan.target.windowAddress)).find(Boolean)
+-        if (failed) throw failed
+-        return
+-      }
+       case 'renameHere':
+         await deps.here.renamePeer(requireId(nodeId, plan.target.name), current.name!)
+         return
+diff --git a/autobyteus-web/services/nodeCollaboration/windowNodeCollaborationConnector.ts b/autobyteus-web/services/nodeCollaboration/windowNodeCollaborationConnector.ts
+index c4195ecb0b..26b12fdcff 100644
+--- a/autobyteus-web/services/nodeCollaboration/windowNodeCollaborationConnector.ts
++++ b/autobyteus-web/services/nodeCollaboration/windowNodeCollaborationConnector.ts
+@@ -28,8 +28,6 @@ export const useNodeCollaborationConnector = (): NodeCollaborationConnector => {
+     list: {
+       rename: (entryId, name) => useNodeStore().renameNode(entryId, name),
+       remove: (entryId) => useNodeStore().removeRemoteNode(entryId),
+-      // The desktop app keeps this app's credential for each node and revokes it on removal (autobyteus-685 E3-1).
+-      revokesAccess: () => Boolean(window.electronAPI?.upsertNodeRegistry),
+     },
+     there: (windowAddress) => createNodeCollaborationApi(windowAddress),
+   })
+diff --git a/autobyteus-web/stores/nodeStore.ts b/autobyteus-web/stores/nodeStore.ts
+index 251448fdf4..1e3faf318e 100644
+--- a/autobyteus-web/stores/nodeStore.ts
++++ b/autobyteus-web/stores/nodeStore.ts
+@@ -4,10 +4,8 @@ import {
+   EMBEDDED_ENTRY_ID,
+   NODE_REGISTRY_STORAGE_KEY,
+   isNodeId,
+-  type NodeCredentialRevocation,
+   type NodeEntry,
+   type NodeRegistryChange,
+-  type NodeRegistryChangeResult,
+   type NodeRegistrySnapshot,
+ } from '~/types/node';
+ import { getBrowserServerBaseUrl } from '~/utils/browserServerConfig';
+@@ -195,13 +193,13 @@ export const useNodeStore = defineStore('nodeStore', () => {
+     return getEntryById(entryId)?.baseUrl || null;
+   }
+ 
+-  async function upsertRegistry(change: NodeRegistryChange): Promise<NodeRegistryChangeResult> {
++  async function upsertRegistry(change: NodeRegistryChange): Promise<NodeRegistrySnapshot> {
+     if (!window.electronAPI?.upsertNodeRegistry) {
+       throw new Error('Node registry update is only supported in Electron runtime.');
+     }
+-    const result = await window.electronAPI.upsertNodeRegistry(change);
+-    applyRegistrySnapshot(result.snapshot);
+-    return result;
++    const snapshot = await window.electronAPI.upsertNodeRegistry(change);
++    applyRegistrySnapshot(snapshot);
++    return snapshot;
+   }
+ 
+   /**
+@@ -249,27 +247,22 @@ export const useNodeStore = defineStore('nodeStore', () => {
+     return node;
+   }
+ 
+-  /**
+-   * Removes a node from this desktop's list. In the desktop app the answer carries how this app's credential on that
+-   * node was revoked (autobyteus-685 E3-1); a browser keeps no credential, so it answers null.
+-   */
+-  async function removeRemoteNode(entryId: string): Promise<NodeCredentialRevocation | null> {
++  async function removeRemoteNode(entryId: string): Promise<void> {
+     if (entryId === EMBEDDED_ENTRY_ID) {
+       throw new Error('Embedded node cannot be removed');
+     }
+ 
+     if (window.electronAPI) {
+-      const result = await upsertRegistry({
++      await upsertRegistry({
+         type: 'remove',
+         entryId,
+       });
+-      return result.revocation ?? null;
++      return;
+     }
+ 
+     nodes.value = nodes.value.filter((node) => node.id !== entryId);
+     registryVersion.value += 1;
+     persistCurrentSnapshotToLocalStorage();
+-    return null;
+   }
+ 
+   async function renameNode(entryId: string, nextName: string): Promise<void> {
+diff --git a/autobyteus-web/types/electron.d.ts b/autobyteus-web/types/electron.d.ts
+index 40cd3d6907..7fa695c6c3 100644
+--- a/autobyteus-web/types/electron.d.ts
++++ b/autobyteus-web/types/electron.d.ts
+@@ -10,7 +10,6 @@ import type { NodeAccessActionResult, NodeAccessStates } from '../shared/nodeAcc
+ import type { ServerHealthResult, ServerStatusSnapshot } from './serverStatus';
+ import type {
+   NodeRegistryChange,
+-  NodeRegistryChangeResult,
+   NodeRegistrySnapshot,
+   WindowNodeContext,
+ } from './node';
+@@ -43,7 +42,7 @@ declare global {
+       focusNodeWindow: (entryId: string) => Promise<{ focused: boolean; reason?: string }>;
+       listNodeWindows: () => Promise<Array<{ windowId: number; entryId: string }>>;
+       getWindowContext: () => Promise<WindowNodeContext>;
+-      upsertNodeRegistry: (change: NodeRegistryChange) => Promise<NodeRegistryChangeResult>;
++      upsertNodeRegistry: (change: NodeRegistryChange) => Promise<NodeRegistrySnapshot>;
+       getNodeRegistrySnapshot: () => Promise<NodeRegistrySnapshot>;
+       onNodeRegistryUpdated: (callback: (snapshot: NodeRegistrySnapshot) => void) => Cleanup;
+       getBrowserShellSnapshot: () => Promise<BrowserShellSnapshot>;
+diff --git a/autobyteus-web/types/node.ts b/autobyteus-web/types/node.ts
+index d57f3306a1..a781c1e2bd 100644
+--- a/autobyteus-web/types/node.ts
++++ b/autobyteus-web/types/node.ts
+@@ -110,21 +110,3 @@ export type NodeRegistryChange =
+   | RenameNodeRegistryChange
+   | IdentifyNodeRegistryChange
+   | SetAutoUpdateNodeRegistryChange;
+-
+-/**
+- * The revocation of this app's owner credential on a node removed from the list (autobyteus-437 REQ-011), as the
+- * desktop carried it out (autobyteus-685 E3-1): `revoked` (the node answered 204, or 404 or 401: nothing of it left
+- * there), `noCredential` (this app held none for that entry), `refused` (the node answered otherwise, with its code and
+- * message), `unreachable` (no answer). The list change itself is made whatever the revocation does.
+- */
+-export type NodeCredentialRevocation =
+-  | { outcome: 'revoked' }
+-  | { outcome: 'noCredential' }
+-  | { outcome: 'refused'; code: string; message: string }
+-  | { outcome: 'unreachable'; message: string; reason?: 'timeout' | 'refused' | 'not_found' | 'unreachable' };
+-
+-/** What the desktop answers a registry change with: the new list, and for a removal the credential's revocation. */
+-export interface NodeRegistryChangeResult {
+-  snapshot: NodeRegistrySnapshot;
+-  revocation?: NodeCredentialRevocation;
+-}

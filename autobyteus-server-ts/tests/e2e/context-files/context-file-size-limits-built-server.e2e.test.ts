@@ -45,7 +45,7 @@ import {
   createSanitizedTestEnvironment,
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -58,13 +58,13 @@ const run = promisify(execFile);
 
 type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 type Outcome = { status: number | null; body: string; json: Record<string, any> | null };
-type Target = { runtimeRoot: string; database: ReturnType<typeof resolveTestDatabaseLocation> };
+type Target = { runtimeRoot: string; database: ReturnType<typeof testRuntimeDatabase> };
 
 const owned = new Set<Target>();
 const makeTarget = (label: string): Target & { isolatedHome: string } => {
   const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const runtimeRoot = path.join(testRuntimeRoot, `${label}-${suffix}`);
-  const database = resolveTestDatabaseLocation(`file:./db/${label}-${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const isolatedHome = path.join(runtimeRoot, "isolated-home");
   fs.mkdirSync(isolatedHome, { recursive: true, mode: 0o700 });
   const target = { runtimeRoot, database };
@@ -76,7 +76,6 @@ const start = async (label: string, environment: Record<string, string>) => {
   const target = makeTarget(label);
   const server = await startBuiltTestServer({
     runtimeRoot: target.runtimeRoot,
-    databaseUrlOverride: target.database.databaseUrl,
     environment: createSanitizedTestEnvironment({ HOME: target.isolatedHome, ...environment }),
   });
   return { server, target };
@@ -208,7 +207,7 @@ describe("context-file uploads on the built server (old size keys set; no size l
 
   afterAll(async () => {
     await server?.stop();
-    for (const t of owned) await removeOwnedTestRuntime(t.runtimeRoot, t.database);
+    for (const t of owned) await removeOwnedTestRuntime(t.runtimeRoot);
     owned.clear();
   }, 60_000);
 
@@ -287,7 +286,7 @@ describe("context-file uploads on the built server (default settings; autobyteus
 
   afterAll(async () => {
     await server?.stop();
-    for (const t of owned) await removeOwnedTestRuntime(t.runtimeRoot, t.database);
+    for (const t of owned) await removeOwnedTestRuntime(t.runtimeRoot);
     owned.clear();
   }, 120_000);
 
@@ -358,7 +357,7 @@ describe.skipIf(process.platform !== "darwin" || !process.env.RUN_DISK_FULL_CONT
     await server?.stop();
     if (mountPoint) await run("hdiutil", ["detach", mountPoint, "-force"]).catch(() => undefined);
     if (image) fs.rmSync(path.dirname(image), { recursive: true, force: true });
-    for (const t of owned) await removeOwnedTestRuntime(t.runtimeRoot, t.database).catch(() => undefined);
+    for (const t of owned) await removeOwnedTestRuntime(t.runtimeRoot).catch(() => undefined);
     owned.clear();
   }, 120_000);
 
@@ -374,7 +373,6 @@ describe.skipIf(process.platform !== "darwin" || !process.env.RUN_DISK_FULL_CONT
     fs.mkdirSync(target.isolatedHome, { recursive: true, mode: 0o700 }); // the mount hides the one made before
     server = await startBuiltTestServer({
       runtimeRoot: target.runtimeRoot,
-      databaseUrlOverride: target.database.databaseUrl,
       environment: createSanitizedTestEnvironment({ HOME: target.isolatedHome }),
     });
     const full = await streamUpload(server.port, { bytes: 100 * MiB, filename: "big.pdf", type: "application/pdf" });

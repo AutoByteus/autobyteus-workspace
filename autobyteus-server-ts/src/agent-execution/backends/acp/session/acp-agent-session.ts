@@ -13,6 +13,7 @@ import {
   type SessionNotification,
 } from "@agentclientprotocol/sdk";
 import { AgentRunEventType, type AgentRunEvent } from "../../../domain/agent-run-event.js";
+import type { AgentRunTurnStartOrigin } from "../../../domain/agent-run-event-turn-id.js";
 import type { AcpClientConnection, AcpSessionFrameHandler } from "../../../../runtime-management/acp/acp-client-connection.js";
 import { describeAcpError } from "../../../../runtime-management/acp/acp-error-message.js";
 import type { ProviderCallObservation } from "../../../../credential-proxy/provider-relays/provider-call-observation.js";
@@ -115,6 +116,10 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   get state(): AcpSessionState { return this.currentState; }
   get sessionId(): string | null { return this.id; }
   get activeTurnId(): string | null { return this.converter.activeTurnId; }
+  /** Who started the active turn (autobyteus-695): a start is refused into the agent's own turn, never failed. */
+  get activeTurnOrigin(): AgentRunTurnStartOrigin | null {
+    return this.converter.activeTurnId ? this.activePrompt?.origin ?? null : null;
+  }
 
   async openNew(request: NewSessionRequest): Promise<NewSessionResponse> {
     this.transition("created", "opening_new");
@@ -347,7 +352,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
     this.activePrompt = prompt;
     this.callOrdinal = 1;
     this.userDeniedInTurn = false;
-    const started = this.converter.startTurn(turnId);
+    const started = this.converter.startTurn(turnId, prompt.origin);
     this.callBoundary.reset();
     this.callBoundary.markBoundary(this.now());
     this.refreshIdleTimer();

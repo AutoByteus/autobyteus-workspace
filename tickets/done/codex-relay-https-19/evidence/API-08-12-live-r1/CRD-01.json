@@ -1,0 +1,33 @@
+{
+  "relayNodeId": "srv_Q7l-_oQy",
+  "containerNodeId": "srv_8CHyJG8g",
+  "pairing": {
+    "relaySeesContainerAt": "http://127.0.0.1:39477",
+    "containerSeesRelayAt": "http://host.docker.internal:45399"
+  },
+  "relayC2": "Sensitive settings must use their write-only credential editor.",
+  "c1Before": [
+    "Server setting 'AUTOBYTEUS_PROVIDER_RELAY_PEER' has been updated successfully.",
+    "Server setting 'AUTOBYTEUS_PROVIDER_RELAYS' has been updated successfully.",
+    "Sensitive settings must use their write-only credential editor."
+  ],
+  "statesBefore": {
+    "codex_app_server": "SIGNED_OUT",
+    "claude_agent_sdk": "SIGNED_OUT",
+    "antigravity_cli": "SIGNED_OUT",
+    "grok_build": "SIGNED_OUT",
+    "deepseek_harness": "NOT_INSTALLED"
+  },
+  "c1After": "Sensitive settings must use their write-only credential editor.",
+  "envNames": [
+    "AUTOBYTEUS_PROVIDER_RELAY_PEER",
+    "AUTOBYTEUS_PROVIDER_RELAYS"
+  ],
+  "statesAfter": {
+    "codex_app_server": "SIGNED_OUT",
+    "claude_agent_sdk": "SIGNED_OUT",
+    "antigravity_cli": "SIGNED_OUT",
+    "grok_build": "SIGNED_OUT",
+    "deepseek_harness": "NOT_INSTALLED"
+  }
+}

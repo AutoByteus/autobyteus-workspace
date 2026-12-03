@@ -1,0 +1,204 @@
+--- TESTING.base-9c8ed28.md	2026-12-02 06:52:18
++++ TESTING.proposed.md	2026-12-02 06:53:26
+@@ -106,33 +106,92 @@
+ web-equivalent behavior, not the Electron shell. A scripted runtime proves the transport,
+ not paid inference. Agent-run testing is not the user's verification.
+ 
+-**Rerun by impact.** A run that passed stays valid for the code it ran on. Plan each later
+-round (review fixes, a merge or rebase of the base, including delivery's integration
+-refresh) before running anything:
++**Rerun by impact.** A run that passed stays valid for the code it ran on. Every stage
++records each case with the commit it last passed on (implementation's Checks Run, the
++validation report's cases, the delivery report), and plans each later round from those
++records before running anything. Run only the cases marked Rerun or new, and record their
++new commit.
+ 
+-1. Record every case with the commit it last passed on, in the ticket's validation ledger.
+-2. List what changed since then: `git diff --name-only <validated> HEAD`.
+-3. Mark each recorded case **Still valid** (nothing it exercises changed) or **Rerun**
+-   (its own files or the code it exercises changed), with the reason. Add cases for new
+-   behavior. Find what a test exercises by reading what it drives. For server E2E,
+-   `vitest --changed` does not narrow anything, because every test starts the whole server.
+-   Tests under `autobyteus-server-ts/tests/architecture/` read source text by path, so moving,
+-   renaming or splitting a source file marks them **Rerun**, even when no behavior changed.
+-4. Mark everything **Rerun** when a shared foundation changed: dependencies or the
+-   lockfile, the database schema or migrations, `autobyteus-ts`, the contract packages,
+-   the test harness or fixtures, or build configuration. A large diff without such a
+-   change is not a reason to rerun everything: plan by what the cases exercise.
+-5. After a merge or rebase, also rerun both typechecks (web and server, as [Choosing the path](#choosing-the-path) says) and rebuild every built output the
+-   planned cases use (`dist/`, `electron-dist/`): they are cheap and catch a broken merge,
+-   and a build made before the merge is stale.
+-6. Run only the cases marked Rerun or new, and record their new commit.
++- **After changes to the ticket's own code** (review fixes, a Local Fix): list
++  `git diff --name-only <validated> HEAD` and mark each recorded case **Still valid**
++  (nothing it exercises changed) or **Rerun** (its own files or the code it exercises
++  changed), with the reason. Add cases for new behavior. Find what a test exercises by
++  reading what it drives. For server E2E, `vitest --changed` does not narrow anything,
++  because every test starts the whole server. Tests under
++  `autobyteus-server-ts/tests/architecture/` read source text by path, so moving, renaming
++  or splitting a source file marks them **Rerun**, even when no behavior changed. When the
++  ticket's own change alters how a layer runs (the list in step 5 below), that layer's
++  whole suite reruns.
++- **After a base refresh** (a merge or rebase of `origin/personal`, by any stage): the
++  base's commits already passed their own tickets' checks, and the ticket's change passed
++  its own, so plan from where the two changes meet, not from the whole diff. After a
++  refresh, `vitest --changed` selects nearly every web and server test, because the GraphQL
++  schema, the generated types and the stores reach everything. List the sets:
++  - own: `git diff --name-only <merge-base> <ticket head before the merge>`;
++  - incoming: `git diff --name-only <ticket head before the merge> <merge commit>`;
++  - both: the files in both lists, and every file whose conflict was resolved.
+ 
+-The plan, with the validated commit and the diff, goes in the validation report (for
+-delivery, its delivery report).
++  Then:
++  1. Run the cheap gates ([below](#cheap-gates-and-whole-suites)).
++  2. Rerun the tests of *both*, including the probe cases in a probe file both sides changed.
++  3. Rerun the ticket's own tests that exercise an incoming file (read what the incoming
++     change touched and what each test drives). The ticket's own unit spec files are cheap:
++     run them all.
++  4. Rerun the incoming tests that exercise one of the ticket's files.
++  5. When the incoming change alters how a layer runs, rerun all of the ticket's own tests
++     in that layer: `pnpm-lock.yaml` or a dependency version; the layer's setup or a shared
++     helper its tests import (`autobyteus-server-ts/tests/setup/`, `tests/e2e/helpers/`,
++     `autobyteus-web/tests/e2e/fixtures/`); its `tsconfig`, `vitest` or Nuxt
++     configuration; the Prisma schema or a migration (then also the migration tests and
++     the startup E2E files). Not such changes: a `package.json` script line, a new folder
++     of another suite under `test-support/`, a `typecheck-baseline.json` that only shrinks,
++     contract `dist/` that `pnpm check:contract-dist` accepts, documents, tickets.
++  6. Rerun the checks of lists both sides add to: phone probe case IDs
++     (`autobyteus-web/tests/e2e/mobile-shell-case-ids.mjs` refuses duplicates when the probe
++     starts with any one case; its spec checks the same),
++     `autobyteus-server-ts/src/app-data-migrations/released-migration-order.json` with the
++     migration registry order tests, and tests that assert a list the base extends.
++
++  Everything else stands with the commit it passed on, whole-suite results included; a
++  large merge is not a reason to rerun it. Rebuild only the built outputs (`dist/`,
++  `electron-dist/`, the phone bundle) the planned cases use: a build made before the merge
++  is stale for them.
++
++The stage that merges records the plan with its results: the merge commit, the commit
++validated before it, the three sets, what each step reran with its result, what stands,
++and the product behavior a conflict resolution decided. Later stages read that plan and
++rerun only their own cases it reaches; a list of checks another stage asks for is input to
++the plan, not the plan.
+ 
+ **One run per case per round.** When a case fails, find its cause (Rule 9) and rerun that
+ test, not its whole suite. A second full run of a suite proves nothing the first did not.
+ 
++## Cheap gates and whole suites
++
++**Cheap gates** (after every change and every merge): `pnpm -C autobyteus-web typecheck` and
++`pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web codegen:check` when
++GraphQL operations or `autobyteus-web/generated/` changed on either side;
++`pnpm check:contract-dist` when a contract package changed on either side.
++
++**Whole suites run once per ticket**, on the ticket's own change before it goes to
++delivery, by what the ticket changed, plus the whole suites a row of
++[Choosing the path](#choosing-the-path) requires. Run them one after another, in the
++background, under [Machine load](#environments-credentials-and-data). Later rounds and
++merges reuse their results by impact (above).
++
++| The ticket changed… | Once per ticket |
++| --- | --- |
++| anything | `pnpm -C autobyteus-web guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` |
++| server source | the whole server unit suite and `test:integration` (implementation); the whole server E2E suite, `pnpm test:e2e` (API/E2E) |
++| `autobyteus-ts` source | `pnpm -C autobyteus-ts test` (implementation), and the server suites above |
++| a contract package's source | that package's `pnpm -C <package> test`, and the server suites above |
++| web source | `test:nuxt`; `test:electron` when `autobyteus-web/electron/` changed; `pnpm test:conversation-order` when conversation, streaming, run-history or hydration code changed; the whole phone probe, `pnpm -C autobyteus-web test:e2e:mobile-shell`, when renderer code the phone bundle includes changed (API/E2E) |
++
++A whole suite runs again only when a later change alters how its layer runs (step 5
++above); otherwise a later round reruns only the cases it reaches. A whole-suite failure the change did not cause
++follows Rule 9. Gated suites stay out unless the change needs real-provider proof
++([Gates](#environments-credentials-and-data)).
++
+ ## Fresh-start build
+ 
+ A release runner clones the commit, runs `pnpm install --frozen-lockfile` and then its build job
+@@ -154,6 +213,11 @@
+   - and, whatever the path, a new import of another workspace package in any file the build
+     type-checks (the web build's `pnpm typecheck` reads the app, Electron main, build scripts and
+     the test files, so a test file can break the release build).
++
++  Not a build input on its own: a `package.json` change limited to `test:*` script
++  lines (no release job runs them; the typechecks still run). A `typecheck-baseline.json`
++  that only shrinks needs only the typecheck gate on the fresh clone
++  (`pnpm install --frozen-lockfile`, then both typechecks), not the packaging.
+ - **How.** A fresh clone of the commit under test (`git clone --no-local <worktree> <new dir>`,
+   checkout the commit), `pnpm install --frozen-lockfile` alone, then the job's build command in
+   the job's order. For desktop on macOS ARM64: `cd autobyteus-web` and
+@@ -191,9 +255,20 @@
+   build input, prove it as [Fresh-start build](#fresh-start-build) says.
+ - **Serialize builds and dev servers within one worktree.** Parallel builds or Nuxt dev
+   servers in the same package overwrite each other's outputs.
+-- **One heavy run at a time.** Do not run server `test:unit`, an E2E folder, a build or a
+-  probe alongside another of them, in any worktree: they compete for CPU, and timing
+-  assertions then fail for reasons that are not in the code under test.
++- **Machine load.** Several agents test on this machine, which is also the user's (a load
++  of about 320 on 10 cores once stalled the keychain during an app update). Keep the load
++  bounded by how runs start, not by waiting for it to fall:
++  - one heavy run of yours at a time (server `test:unit`, an E2E folder, a build, a probe),
++    in any worktree; check `uptime` and the heavy runs already going before you start one;
++  - cap workers: web suites with `--maxWorkers=2` (vitest's default is one worker per core
++    minus one); the server suites already run one file at a time; one browser probe at a
++    time;
++  - when the 1-minute load is above twice the core count (20 here) or two heavy runs are
++    going, start a narrower check now, or continue with other work and start the heavy run
++    when you come back to it. Never write a loop that waits for the load to fall or for
++    another agent's run to end;
++  - never generate load to provoke a failure. A timing failure under load is the test's to
++    fix (Rule 12).
+ - **File watching on a busy Mac.** Folder-watcher tests, and any test of a server that starts or
+   closes folder watchers, depend on macOS FSEvents. When `fseventsd` is busy (high CPU in `ps`),
+   watch events arrive seconds late or never, and closing a recursive `fs.watch` blocks Node's main
+@@ -241,9 +316,12 @@
+   opt-in gate variable for those folders goes into `TEST_ENVIRONMENT_ALLOWLIST`.
+ - **Clean environment elsewhere.** E2E folders, `autobyteus-ts` integration tests and live
+   suites inherit the shell, which carries the live app's variables (their setups delete
+-  inherited `*_API_KEY` variables, see [Test vault](#test-vault)). Run
+-  them with a clean environment, e.g. `env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" …`,
+-  or unset the inherited `AUTOBYTEUS_*` roots, as the test file states. Give the temp `HOME`
++  inherited `*_API_KEY` variables, see [Test vault](#test-vault)). Run every E2E, live
++  suite or probe that starts a server under `env -i` with an explicit allowlist:
++  `env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" …` plus the test's own gate
++  variables. Never unset single variables instead: a partial unset leaves `DATABASE_URL`,
++  `ENABLE_*` and `*_API_KEY` from the live app's shell, and a server started with the live
++  `DATABASE_URL` runs its migrations against the user's database. Give the temp `HOME`
+   its resolved path (`HOME="$(cd "$(mktemp -d)" && pwd -P)"`): on macOS `/var` is a symlink to
+   `/private/var`, and the terminal e2e compares the shell's `$PWD` with `HOME`. A live suite that
+   uses a signed-in CLI (`claude`, `codex`) also needs the real `HOME` and, on macOS,
+@@ -388,7 +466,7 @@
+   Exception: the three contract packages (`autobyteus-agent-presentation-contracts`,
+   `autobyteus-team-stream-contracts`, `autobyteus-collaboration-stream-contracts`) track
+   their `dist/`, which their consumers import. After changing any contract package's source,
+-  run `pnpm check:contract-dist`: it builds all three in dependency order and fails, naming
++  run that package's own suite (`pnpm -C <package> test`) and `pnpm check:contract-dist`: it builds all three in dependency order and fails, naming
+   the files, when a tracked `dist/` differs from the build. Commit the `dist/` changes of
+   every package it names (a dependent package's declarations can change too), then run it
+   again until it passes.
+@@ -554,7 +632,10 @@
+    - A cause in the test, or a small local fix: fix it in the same branch as its own commit,
+      labelled as a baseline fix, and name the test and cause in your report.
+    - A product defect not caused by your change and too large for the current work: report
+-     it to the accountable owner as its own item, with the cause you found.
++     it to the accountable owner as its own item, with the cause you found. A failure of a
++     whole suite or the whole phone probe that no ticket of yours caused is reported the same
++     day as an urgent item (its own Task, or confirmed as no regression), and every later
++     report that runs it names it with that item, so a new failure is not hidden behind it.
+ 
+    Never close a failure as "pre-existing" or "flaky" without its cause. A pass when
+    rerun alone, under less load or on the base narrows the search; it is not the cause.
+@@ -571,10 +652,13 @@
+     text checks are not enough: a PowerShell function that returns a collection arrives
+     unrolled (`$null`, a bare value or an array, by its size), and only a run shows it.
+ 
+-11. **Assert what the product defines, and wait for what the assertion reads.** A case that
++12. **Assert what the product defines, and wait for what the assertion reads.** A case that
+     checks an order asserts the order the product defines (for a message list, newest
+     `createdAt` first, then message ID), computed from the node's own record of each message,
+     and never the order the test sent them in: messages of one turn can share a millisecond.
++    A check that a receiver saw a message reads that receiver's own conversation (the run the
++    message targeted), not a search over every run: the same text sent twice would pass the
++    second check on the first message.
+     A case that reads something the product writes when a turn or step ends (a raw trace, a
+     metadata file) waits for it with `until` and a bounded, labelled limit, and does not read
+     it the moment the message that causes it arrives: the write comes after. A `beforeAll`

@@ -1,0 +1,3 @@
+[mobile-shell] MSP-704-1 …
+[mobile-shell] MSP-704-1 Pass
+mobile-shell probe: Pass

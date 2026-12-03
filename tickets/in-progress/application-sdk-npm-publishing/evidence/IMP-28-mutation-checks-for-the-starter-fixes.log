@@ -1,0 +1,39 @@
+# Check: IMP-28
+# Command: bash /tmp/ab45/mutations-ir003.sh
+# Commit: 469f029b11 (code commit 469f029b11bca25616ce4a094391d65816beacf0)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-02T19:49:24Z
+# ----
+=== M1 (CR-005): the starter's pnpm-workspace.yaml has no allowBuilds
+--- M1a: the current script, all pnpm lines: must fail on pnpm 11
+verify-packed: corepack pnpm@11.29.0 install failed (exit 1) in /tmp/abx-verify-packed-JvkjbJ/pnpm-11.29.0-m1bpnj/smoke-app:
+[ERR_PNPM_IGNORED_BUILDS] Ignored build scripts: esbuild@0.27.7
+verify-packed exit=1
+--- M1b: the current script, only the installed pnpm 10.28.2: must fail on the file check (the assertion alone)
+verify-packed: npm: the starter's pnpm-workspace.yaml does not approve esbuild's build script (allowBuilds).
+verify-packed: pnpm 10.28.2: the starter's pnpm-workspace.yaml does not approve esbuild's build script (allowBuilds).
+verify-packed exit=1
+--- M1c: the IR-002 script (installed pnpm 10.28.2 only, no file check) against the same starter: passes, which is the gap API-10 found
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
+verify-packed(IR-002 script) exit=0
+
+=== M2 (CR-006): the materializer does not rename gitignore to .gitignore
+--- M2a: devkit create tests
+not ok 2 - create writes the starter .gitignore (kept as `gitignore` in the template: npm and pnpm never pack a .gitignore)
+# pass 25
+# fail 1
+--- M2b: verify-packed (installed pnpm only)
+verify-packed: npm: the starter has no .gitignore.
+verify-packed: npm: the starter has a stray 'gitignore' file.
+verify-packed: pnpm 10.28.2: the starter has no .gitignore.
+verify-packed: pnpm 10.28.2: the starter has a stray 'gitignore' file.
+verify-packed exit=1
+
+=== M3 (CR-006): the template keeps its file named .gitignore (what npm and pnpm drop from a tarball)
+verify-packed: @autobyteus/application-devkit: the tarball has no package/templates/basic/gitignore.
+verify-packed exit=1
+
+=== restored: tracked files that differ from 469f029b11 under the touched paths:
+0
+untracked tmp files: 0
+# exit=0

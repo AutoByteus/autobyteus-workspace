@@ -2,16 +2,33 @@
 
 External AutoByteus application authors use the devkit, canonical source layout, package validator, and the real standalone or Studio hosts described here.
 
+## Before you start
+
+You build an application in a project of its own, outside the AutoByteus repository:
+
+- **Node.js 22 or later**, with npm or pnpm.
+- **An AutoByteus installation** for the commands that run the AutoByteus engine: `validate` (its standalone check), `dev` (standalone) and `start`. Install the desktop app from the [releases](https://github.com/AutoByteus/autobyteus-workspace/releases), or point the devkit at one ([Choose the AutoByteus installation](#choose-the-autobyteus-installation)). `pack`, `validate --target package` and `dev --host studio` need no installation (`dev --host studio` needs a running AutoByteus to import into).
+
 ## Installable packages
 
-External projects should depend on these package names:
+The four packages are published to npm under `@autobyteus` (license: see [LICENSING.md](../LICENSING.md)), one shared version number:
 
 - `@autobyteus/application-devkit` for the `autobyteus-app` CLI.
 - `@autobyteus/application-frontend-sdk` for `startApplication(...)`.
 - `@autobyteus/application-backend-sdk` for `defineApplication(...)`.
 - `@autobyteus/application-sdk-contracts` for shared manifest, iframe, backend, and request-context types.
 
-Publishing/release automation for those packages may still be handled separately; this repository now treats these names as the canonical external install path.
+The devkit contains no AutoByteus server code. The standalone check and the standalone host run in the engine of the AutoByteus installation you already have, in a separate process, so a published devkit stays small and the host is the one your application will run on.
+
+### Versions and compatibility
+
+The four packages always carry the same version. A version records the application contract versions it writes and the oldest AutoByteus that can run its packages. A change of a contract version is a breaking change of the SDK version.
+
+| SDK version | Manifest | Frontend SDK | Backend definition | Backend bundle | Minimum AutoByteus |
+| --- | --- | --- | --- | --- | --- |
+| 0.1.1 | 5 | 6 | 7 | 1 | 1.5.15-beta.8 |
+
+Every command that runs the engine prints which AutoByteus it uses (`Using AutoByteus 1.5.16 at /Applications/AutoByteus.app`). An installation older than the devkit's minimum is refused before any engine work, with a message that names both versions and tells you to update AutoByteus. A built server folder (a repository checkout) has no version and is not checked.
 
 ## Canonical project layout
 
@@ -54,6 +71,10 @@ cd my-autobyteus-app
 pnpm install
 ```
 
+With npm: `npx --package @autobyteus/application-devkit autobyteus-app create my-autobyteus-app --id my-autobyteus-app --name "My AutoByteus App"`, then `npm install`. The starter's dependencies point at the published version of the packages.
+
+The starter has a `.gitignore` (`node_modules/`, `dist/`, `.autobyteus/`) and a `pnpm-workspace.yaml` that approves esbuild's install script: pnpm 11 and later fail `pnpm install` on a dependency whose build script nobody approved (pnpm 10 only warns). Keep that file in your project; npm ignores it.
+
 The starter frontend calls `startApplication(...)` once. It does not include a dev-only alternate startup path.
 
 Local application ids must start with a letter or number and contain only letters, numbers, underscores, or hyphens. The id becomes the generated package directory name under `applications/<app-id>/`.
@@ -64,7 +85,7 @@ Local application ids must start with a letter or number and contain only letter
 autobyteus-app pack
 ```
 
-Default output:
+`pack` builds and checks the package with the devkit's own checks and needs no AutoByteus installation, so it runs on any machine and in any CI. Default output:
 
 ```text
 dist/importable-package/applications/<app-id>/application.json
@@ -87,9 +108,12 @@ input.
 
 ```bash
 autobyteus-app validate --package-root dist/importable-package
+autobyteus-app validate --package-root dist/importable-package --target package
 ```
 
-The devkit validator checks package-root shape, application manifest v5 fields, generated UI files, the backend bundle manifest v1 seven-flag exposure authority, backend entry file presence, v6 frontend-SDK and v7 backend-definition versions, application-owned agent-tool declarations, and manifest path containment. It is a preflight tool for developers and CI; the server import/discovery validation remains the authoritative production gate.
+The devkit validator checks package-root shape, application manifest v5 fields, generated UI files, the backend bundle manifest v1 seven-flag exposure authority, backend entry file presence, v6 frontend-SDK and v7 backend-definition versions, application-owned agent-tool declarations, and manifest path containment.
+
+When the application enables standalone (the starter does) or you pass `--target standalone`, `validate` then runs the engine's standalone package check in your AutoByteus installation, with the engine's own diagnostics and the same pass/fail result AutoByteus gives when it runs the package. `--target package` runs only the devkit's checks and needs no installation. Server import/discovery validation remains the authoritative production gate.
 
 ## Release it, share it, list it
 
@@ -126,13 +150,15 @@ README shows how. To install your own build on a node you control, use **From a 
 autobyteus-app dev
 ```
 
-The default command builds a disposable package, starts the real selected-application standalone host, and rebuilds/restarts it when resolved application inputs change. No backend URL or application ID override is required.
+The default command builds a disposable package, starts the real selected-application standalone host in your AutoByteus installation's engine, prints the URL, opens the browser, and rebuilds and restarts the host when resolved application inputs change. No backend URL or application ID override is required. A failing rebuild keeps the previous package and reports the error. Ctrl-C (or closing the terminal) stops the host; no host process is left running. If the engine process itself stops unexpectedly, `dev` says so and keeps watching; the next change starts a new host.
+
+`dev` opens the application in a Chrome or Edge window that it controls. On a machine without Chrome or Edge (a server, a container, a CI job) a literal `pnpm dev` starts the host and then exits with code 1; run `pnpm dev --no-open` (npm: `npm run dev -- --no-open`) there. It starts the same host, prints the URL and keeps running until Ctrl-C, and you open the URL in your own browser. To use a Chrome or Edge in a non-standard place instead, set `AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE` to its executable.
 
 ```bash
 autobyteus-app dev --host studio --studio-url http://127.0.0.1:8000
 ```
 
-Studio mode packs the configured output, imports or finds that exact local package through Studio's public API, and requests package reload after rebuild. Use Studio's explicit **Reload application** action to remount the current view.
+Studio mode packs the configured output, imports or finds that exact local package through the public API of a running AutoByteus, and requests package reload after rebuild. It needs no installation on disk, only a running AutoByteus. Use Studio's explicit **Reload application** action to remount the current view.
 
 Both development modes use the same atomic package publication path. A watched
 rebuild never exposes a partially assembled package to either host.
@@ -144,7 +170,7 @@ pnpm build
 pnpm start
 ```
 
-`start` validates `dist/importable-package` and runs it without rebuilding or watching. Mutable database, vault, logs, and application state live under `.autobyteus/standalone-data` by default; the package remains read-only.
+`start` validates `dist/importable-package` and runs it, in your AutoByteus installation's engine, without rebuilding or watching. Ctrl-C stops it, and an engine that stops by itself ends `start` with exit code 1. Mutable database, vault, logs, and application state live under `.autobyteus/standalone-data` by default; the package remains read-only.
 
 Studio is assembled by `buildStudioServer`; standalone uses
 `buildStandaloneApplicationServer` behind `startStandaloneApplicationHost`.
@@ -154,6 +180,48 @@ demand creates new runs, and post-listen recovery may restore recorded runs.
 The process-owned `AgentToolsMcpRuntime` and scoped session managers preserve
 the internal `/mcp/agent-tools/:sessionId` callback; Studio-only `/mcp/gateway`
 is a separate external-client surface.
+
+## Choose the AutoByteus installation
+
+`validate` (standalone check), `dev` (standalone) and `start` find the installation in this order:
+
+1. `--autobyteus <path>`
+2. the `AUTOBYTEUS_INSTALLATION` environment variable
+3. the desktop app at its standard install location: macOS `/Applications/AutoByteus.app` or `~/Applications/AutoByteus.app`; Windows `%LOCALAPPDATA%\Programs\AutoByteus`
+
+`<path>` is an installed desktop app (the macOS `AutoByteus.app`, the Windows install folder, or its executable), an **extracted** Linux AppImage folder, or a built `autobyteus-server-ts` folder (a repository checkout). Linux has no standard location, and a packed `.AppImage` is refused: extract it first (`chmod +x <file>.AppImage && ./<file>.AppImage --appimage-extract`, which needs no FUSE) and pass the `squashfs-root` folder it creates. An explicit location that is wrong is an error; the devkit does not fall back to another one. Without any installation, the command exits with code 1 and a message that says how to install AutoByteus or point to one.
+
+Applications inside the AutoByteus repository name the repository's server in their scripts (`autobyteus-app dev --autobyteus ../../autobyteus-server-ts`), which needs the server built (`pnpm -C autobyteus-server-ts build`).
+
+## Use it in CI
+
+```bash
+npm ci
+npm run build                      # autobyteus-app pack: no AutoByteus needed
+# the engine check, with an extracted Linux AppImage (x64 or arm64) of an AutoByteus release at or above the devkit's minimum
+# (in GitHub Actions this step needs GH_TOKEN, see below)
+gh release download <release-tag> --repo AutoByteus/autobyteus-workspace --pattern '*linux-x64*.AppImage'
+chmod +x ./*.AppImage && ./*.AppImage --appimage-extract
+npx autobyteus-app validate --package-root dist/importable-package --autobyteus squashfs-root
+```
+
+Skip the last three lines to check only the devkit's rules (`validate --target package`).
+
+In GitHub Actions, `gh` has no credential unless the step passes one, and `gh release download` then fails. Give the step the workflow's own token:
+
+```yaml
+- name: Check the package with the AutoByteus engine
+  env:
+    GH_TOKEN: ${{ github.token }}
+  run: |
+    gh release download <release-tag> --repo AutoByteus/autobyteus-workspace --pattern '*linux-x64*.AppImage'
+    chmod +x ./*.AppImage && ./*.AppImage --appimage-extract
+    npx autobyteus-app validate --package-root dist/importable-package --autobyteus squashfs-root
+```
+
+## Import into AutoByteus
+
+In AutoByteus, open **Settings → Application Packages**, enter the absolute path of `dist/importable-package`, and choose **Import Package**. Import the generated package root, never the source project.
 
 ## Portable launch defaults
 

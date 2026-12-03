@@ -1,0 +1,14 @@
+diff --git a/autobyteus-server-ts/src/agent-collaboration/communication/cross-run-message-delivery.ts b/autobyteus-server-ts/src/agent-collaboration/communication/cross-run-message-delivery.ts
+index e09ae9152a..29ee2a1d62 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/communication/cross-run-message-delivery.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/communication/cross-run-message-delivery.ts
+@@ -154,7 +154,8 @@ export class CrossRunMessageDelivery {
+     } catch (error) {
+       return taskRefusal(error);
+     }
+-    if (admission === "unrelated") return this.deliverUnrelated(input);
++    // M-B (autobyteus-702, temporary, never committed): an unrelated message takes the related path, which wakes a stopped run.
++    if (admission === "unrelated" && this.dependencies.runningAgents.rootOf(input.targetAgentRunId)) return this.deliverUnrelated(input);
+     const reactivated = admission === "reopened";
+     const sender = this.dependencies.senderRoot(senderRun);
+     if (!sender) return refusal("COLLABORATION_ROOT_NOT_ACTIVE", ROOT_NOT_ACTIVE_MESSAGE);

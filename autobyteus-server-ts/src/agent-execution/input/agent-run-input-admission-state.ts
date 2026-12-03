@@ -2,6 +2,7 @@ import { readPeerOwnerNode } from "autobyteus-ts/agent/message/peer-owner-metada
 import type { AgentPendingInputDto, CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { AgentActiveTurn } from "../events/processors/lifecycle-status/agent-turn-lifecycle-state.js";
+import type { AgentRunTurnStartOrigin } from "../domain/agent-run-event-turn-id.js";
 import type {
   AgentRunBackendInputCapabilities,
   AgentRunBackendInputDispatch,
@@ -212,17 +213,18 @@ export class AgentRunInputAdmissionState {
     const entry = this.getActiveClaim(claim);
     if (!entry) return { forwarded: false };
 
-    if (!result.forwarded && result.undeliveredRetryAsStart === true && claim.dispatch.kind === "append_to_active_turn") {
-      // The backend proved nothing reached the provider: keep the entry at its FIFO position.
-      entry.state = "queued";
-      entry.dispatchKind = null;
-      entry.associatedTurnId = null;
-      entry.observedTurnId = null;
-      // A terminal of the targeted turn observed while this claim was in flight belongs to
-      // that turn, not to the later turn this input will be delivered into (CR-001).
-      entry.pendingTerminal = null;
+    // The backend proved nothing reached the provider: keep the entry at its FIFO position.
+    const undelivered = !result.forwarded && result.undeliveredRetryAsStart === true;
+    if (undelivered && claim.dispatch.kind === "append_to_active_turn") {
       entry.notInto = claim.dispatch.turnId;
-      this.clearClaim(entry);
+      this.requeue(entry);
+      return { forwarded: false };
+    }
+    // autobyteus-695: a start refused while the runtime runs its own turn goes back to its place. AgentRun's lifecycle,
+    // reconciled from the backend before every claim, holds it until that turn ends. Only a claim that saw no start of
+    // its own (R-1).
+    if (undelivered && entry.observedTurnId === null) {
+      this.requeue(entry);
       return { forwarded: false };
     }
     if (!result.forwarded) {
@@ -289,7 +291,9 @@ export class AgentRunInputAdmissionState {
     this.clearClaim(entry);
   }
 
-  observeTurnStarted(turnId: string | null): void {
+  observeTurnStarted(turnId: string | null, origin: AgentRunTurnStartOrigin): void {
+    // A turn the runtime started on its own is no message's turn: the backend's result decides (autobyteus-695).
+    if (origin === "provider") return;
     if (this.activeClaim?.dispatchKind === "start_turn") {
       if (turnId && this.activeClaim.observedTurnId && this.activeClaim.observedTurnId !== turnId) {
         this.activeClaim.pendingTerminal = {
@@ -444,6 +448,18 @@ export class AgentRunInputAdmissionState {
   }
 
   get isQuiescentNow(): boolean { return this.isQuiescent(); }
+
+  /** Back to `queued` at its FIFO place, undelivered. */
+  private requeue(entry: InputEntry): void {
+    entry.state = "queued";
+    entry.dispatchKind = null;
+    entry.associatedTurnId = null;
+    entry.observedTurnId = null;
+    // A terminal of the targeted turn observed while this claim was in flight belongs to
+    // that turn, not to the later turn this input will be delivered into (CR-001).
+    entry.pendingTerminal = null;
+    this.clearClaim(entry);
+  }
 
   private getActiveClaim(claim: AgentRunInputDispatchClaim): InputEntry | null {
     return this.activeClaim?.sequence === claim.entrySequence ? this.activeClaim : null;

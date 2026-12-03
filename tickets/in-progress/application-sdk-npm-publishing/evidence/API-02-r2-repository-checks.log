@@ -1,0 +1,29 @@
+# API-02 round 2 (AC-009; QR-001, QR-002): release workflow test, licensing, artifact hygiene (the Secret Gate is API-19)
+# Command / steps: python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py (cwd: the worktree root)
+# Commit: accb11f6c396d413d155f0841d03488063ccb610 (code commit 469f029b11; HEAD differs from the code commit in ticket documents only)
+# Environment: Linux aarch64 root container; Node v22.23.5, pnpm 10.28.2 (the worktree's pinned toolchain), Python 3 (system)
+# Date: 2026-12-02
+== release workflow unit test
+test_a_package_already_on_npm_is_skipped (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_a_package_already_on_npm_is_skipped) ... ok
+test_publishes_the_four_in_order_with_public_access_and_provenance (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_publishes_the_four_in_order_with_public_access_and_provenance) ... ok
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_only_a_tag_push_publishes_after_verify_in_the_protected_environment) ... ok
+test_publish_order_is_dependency_order (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_publish_order_is_dependency_order) ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_the_credential_is_in_one_step_of_the_publish_job_only) ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags) ... ok
+test_verify_runs_the_checks_and_publishes_nothing (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_verify_runs_the_checks_and_publishes_nothing) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.479s
+
+OK
+exit 0
+== licensing
+Licensing is consistent.
+Tracked files scanned: 9188
+exit 0
+== artifact hygiene
+Repository artifact hygiene check passed.
+Tracked files scanned: 109439
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dis
+exit 0

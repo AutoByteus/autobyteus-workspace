@@ -1,0 +1,25 @@
+{
+  "commit": "cb5e1c80f3",
+  "result": "Pass",
+  "details": {
+    "agent": {
+      "workspace: agent worker": "opened",
+      "workspace: team worker": "opened",
+      "projects: agent worker": "opened",
+      "projects: team worker": "opened"
+    },
+    "team": {
+      "workspace: agent worker": "opened",
+      "workspace: team worker": "opened",
+      "projects: agent worker": "opened",
+      "projects: team worker": "opened"
+    },
+    "org": {
+      "workspace: agent worker": "opened",
+      "workspace: team worker": "opened",
+      "projects: agent worker": "opened",
+      "projects: team worker": "opened"
+    }
+  },
+  "error": null
+}

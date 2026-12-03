@@ -1,0 +1,137 @@
+# API-20 round 2, first run (superseded: my corepack home made the default pnpm 10.28.2, and my browser count filtered by process group)
+# Command / steps: scripts/api20-r2.sh, first version
+# Commit: accb11f6c396d413d155f0841d03488063ccb610 (code commit 469f029b11); devkit and SDK packages are the tarballs packed by API-01 round 2, served by a local scoped registry whose publication time is "just now"
+# Environment: Linux aarch64 root container; Node v22.23.5, npm 10.9.9, pnpm 12.25.1 (the default of an empty corepack home) and 10.28.2; engine = extracted released AutoByteus v1.5.15-beta.7 (Electron Node 24.19.0); no DISPLAY, no Chrome or Edge (a headless Chromium wrapper stands in where the docs name AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE); the production AutoByteus (port 8000) is not used or contacted
+# Date: 2026-12-02
+toolchain: node v22.23.5, npm 10.9.9, pnpm 10.28.2 (the default corepack picks); registry for @autobyteus: http://127.0.0.1:18874; AUTOBYTEUS_INSTALLATION='' (unset); DISPLAY=''; empty folder: 0 entries
+
+################ PART A: devkit README Quickstart (pnpm, the default corepack pnpm) ################
+$ pnpm dlx --package @autobyteus/application-devkit autobyteus-app create my-app --id my-app --name "My App"
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/walk2/a/my-app
+Application id: my-app
+exit 0
+starter files: application.json autobyteus-app.config.mjs .gitignore package.json pnpm-workspace.yaml README.md src 
+$ pnpm install
+
+devDependencies:
++ @autobyteus/application-devkit 0.1.0
++ typescript 5.9.3 (7.0.2 is available)
+
+Done in 1.6s using pnpm v10.28.2
+exit 0
+$ pnpm build   # doc: pack, no AutoByteus installation needed
+
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/walk2/a/my-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/walk2/a/my-app/dist/importable-package/applications/my-app
+exit 0
+$ pnpm validate   # doc: runs the engine check in your AutoByteus installation  (none given yet)
+
+No AutoByteus installation found. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage with --appimage-extract
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+$ AUTOBYTEUS_INSTALLATION=<extracted AppImage squashfs-root> pnpm validate
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+AgentFactory (Singleton) initialized.
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/walk2/a/my-app/dist/importable-package
+exit 0
+$ pnpm validate --target package
+
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/walk2/a/my-app/dist/importable-package
+exit 0
+
+$ pnpm dev   # doc: on a machine without Chrome or Edge 'a literal pnpm dev there starts the host and then exits with code 1'
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+Standalone application ready: http://127.0.0.1:43124
+Unable to launch a controlled Chrome or Edge development browser. Install one of those browsers, set AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE, or run pnpm dev -- --no-open.
+ ELIFECYCLE  Command failed with exit code 1.
+-- the command has already ended (log: /root/.autobyteus-e2e/ab45-api/final/walk2/a/my-app/dev-literal.log)
+-- engine processes left: 0
+-- exit code recorded by the shell wrapper: see the [ELIFECYCLE] line above
+
+$ pnpm dev --no-open   # doc: 'it starts the same host, prints the URL and keeps running until Ctrl-C'
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+Standalone application ready: http://127.0.0.1:43124
+-- URL printed: http://127.0.0.1:43124; command still running: yes
+-- GET / -> 200
+-- headless browser DOM: <h1>My App</h1> 
+-- controlled-browser processes of this run: 0
+-- Ctrl-C (SIGINT to the group)
+-- processes left in the group: 0; engines left: 0; port refused: 000
+
+$ AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE=<a Chromium run headless> pnpm dev   # doc: 'Set AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE to use a Chrome or Edge in a non-standard place'
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+Standalone application ready: http://127.0.0.1:43124
+-- URL printed: http://127.0.0.1:43124; command still running: yes
+-- GET / -> 200
+-- headless browser DOM: <h1>My App</h1> 
+-- controlled-browser processes of this run: 0
+-- Ctrl-C (SIGINT to the group)
+-- processes left in the group: 0; engines left: 0; port refused: 000
+
+$ pnpm start   # doc: runs the existing build in the installation's engine
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+Standalone application ready: http://127.0.0.1:43124
+-- URL printed: http://127.0.0.1:43124; command still running: yes
+-- GET / -> 200
+-- headless browser DOM: <h1>My App</h1> 
+-- controlled-browser processes of this run: 0
+-- Ctrl-C (SIGINT to the group)
+-- processes left in the group: 0; engines left: 0; port refused: 000
+
+################ PART A2: the same lines with pnpm 10.28.2 ################
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/walk2/a2/my-app
+Application id: my-app
+$ pnpm install   (pnpm 10.28.2)
+dependencies:
+devDependencies:
+Done in 2.8s using pnpm v10.28.2
+exit 0
+$ pnpm build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/walk2/a2/my-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/walk2/a2/my-app/dist/importable-package/applications/my-app
+exit 0
+$ pnpm validate (installation via the variable)
+AgentFactory (Singleton) initialized.
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/walk2/a2/my-app/dist/importable-package
+exit 0
+$ pnpm dev --no-open   (pnpm 10.28.2: does the option reach the script?)
+sed: couldn't edit /dev/null: not a regular file
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+Standalone application ready: http://127.0.0.1:43124
+-- URL printed: http://127.0.0.1:43124; command still running: yes
+-- GET / -> 200
+-- headless browser DOM: <h1>My App</h1> 
+-- controlled-browser processes of this run: 0
+-- Ctrl-C (SIGINT to the group)
+-- processes left in the group: 0; engines left: 0; port refused: 000
+
+################ PART B: CI recipe (npm) ################
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/walk2/b/ci-app
+Application id: ci-app
+added 11 packages in 2s
+$ npm ci
+
+added 11 packages in 1s
+exit 0
+$ npm run build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/walk2/b/ci-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/walk2/b/ci-app/dist/importable-package/applications/ci-app
+exit 0
+$ gh release download v1.5.15-beta.7 --repo AutoByteus/autobyteus-workspace --pattern '*linux-arm64*.AppImage'   # the doc's line with the arm64 pattern; without a token: (HOME is the registry home)
+To get started with GitHub CLI, please run:  gh auth login
+Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+exit 4
+$ same line with the machine's own gh login (the stand-in for the workflow token): env HOME=/root gh release download …
+exit 0
+AutoByteus_personal_linux-arm64-1.5.15-beta.7.AppImage
+$ chmod +x ./*.AppImage && ./*.AppImage --appimage-extract
+exit 0; squashfs-root present: yes
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus squashfs-root
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/final/walk2/b/ci-app/squashfs-root
+AgentFactory (Singleton) initialized.
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/walk2/b/ci-app/dist/importable-package
+exit 0
+sha256 of the downloaded AppImage: 27072464bcf54ab896d32adcaf247e2a102b4eb35df3a0a7f8af004252642118 (release.json: 27072464bcf54ab896d32adcaf247e2a102b4eb35df3a0a7f8af004252642118)
+
+leftover: engines=0 devkit=0 chromium=0
+script exit 0

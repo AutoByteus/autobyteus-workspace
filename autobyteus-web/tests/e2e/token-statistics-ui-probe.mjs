@@ -308,7 +308,8 @@ try {
 
   ownedRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'autobyteus-token-statistics-e2e-'));
   const dataRoot = path.join(ownedRoot, 'server-data');
-  const databasePath = path.join(dataRoot, 'db', 'token-statistics-e2e.db');
+  // The server's own database for APP_ENV=development (autobyteus-623): migrated and seeded here before it starts.
+  const databasePath = path.join(dataRoot, 'db', 'development.db');
   await fs.mkdir(path.dirname(databasePath), { recursive: true });
   const databaseUrl = pathToFileURL(databasePath).href;
   const [backendPort, frontendPort] = await Promise.all([choosePort(), choosePort()]);
@@ -317,29 +318,22 @@ try {
   const serverEnvironment = {
     ...process.env,
     APP_ENV: 'development',
-    DB_TYPE: 'sqlite',
-    DATABASE_URL: databaseUrl,
     AUTOBYTEUS_SERVER_HOST: backendUrl,
     AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, // the node accepts its frontend's origin (autobyteus-416)
-    AUTOBYTEUS_LOG_DIR: path.join(dataRoot, 'logs'),
-    AUTOBYTEUS_MEMORY_DIR: path.join(dataRoot, 'memory'),
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     DISABLE_HTTP_REQUEST_LOGS: 'false',
     ...(fixedInstant ? { AUTOBYTEUS_E2E_CLOCK_START: fixedInstant.toISOString() } : {}),
   };
-  await fs.mkdir(path.join(dataRoot, 'logs'), { recursive: true });
-  await fs.mkdir(path.join(dataRoot, 'memory'), { recursive: true });
   await fs.mkdir(path.join(dataRoot, 'temp_workspace'), { recursive: true });
   await fs.writeFile(path.join(dataRoot, '.env'), [
     'APP_ENV=development',
-    'DB_TYPE=sqlite',
-    `DATABASE_URL=${databaseUrl}`,
     `AUTOBYTEUS_SERVER_HOST=${backendUrl}`,
     'DISABLE_HTTP_REQUEST_LOGS=false',
   ].join('\n') + '\n');
   await runCommand('corepack', ['pnpm', '-C', serverDir, 'exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], {
     cwd: workspaceDir,
-    env: serverEnvironment,
+    // Prisma's input, given to the migration only: never an inherited or `.env` database.
+    env: { ...serverEnvironment, DATABASE_URL: databaseUrl },
     logPath: path.join(outputDir, 'database-migrate.log'),
   });
   evidence.fixture = await seedTokenStatisticsFixture({ serverDir, databaseUrl, now: fixedInstant ?? new Date() });

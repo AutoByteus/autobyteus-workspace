@@ -1,0 +1,6 @@
+# IMP-09: lines from the unified log window (05:37–05:43 local) that name Electron/AutoByteus processes. The test app started at 05:42:45 local (04:42:45Z); its pids were 86938 (main), 87062, 87063, 87067 (embedded server), 87089, 87098, 87099, plus the short-lived helper 87070. The 05:39 lines are other Electron processes (before this launch). safeStorage.encryptString ran at 05:43:12 local.
+2026-12-02 05:39:10.545 Df Electron[43936:31429e] [com.apple.securityd:keychain] Enabling System Keychain Always due to platform
+2026-12-02 05:39:12.732 Df Electron[43954:31430b] [com.apple.securityd:keychain] Enabling System Keychain Always due to platform
+2026-12-02 05:39:48.006 Df Electron[90299:1aba05] [com.apple.securityd:MDSStaticDatabase] [updateDataBases]: Databases already exist; Nothing to Update
+2026-12-02 05:42:52.312 Df Electron[87067:3243e6] [com.apple.securityd:security_exception] MacOS error: -67062
+2026-12-02 05:42:56.323 Df Electron[87070:324483] [com.apple.securityd:security_exception] MacOS error: -67062

@@ -1,0 +1,18 @@
+# Check: IMP-06
+# Command: python3 scripts/check_licensing.py; echo licensing exit=$?; python3 scripts/check_repository_artifact_hygiene.py; echo hygiene exit=$?; scripts/check_secrets.sh origin/personal..HEAD; echo secret-gate exit=$?
+# Commit: 70ff73b05e (code commit 70ff73b05e176dde9f626a83ee386b514194fd97)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-02T16:17:14Z
+# ----
+Licensing is consistent.
+Tracked files scanned: 9185
+licensing exit=0
+Repository artifact hygiene check passed.
+Tracked files scanned: 109345
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+hygiene exit=0
+secret gate: scanning 4 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+secret-gate exit=0
+# exit=0

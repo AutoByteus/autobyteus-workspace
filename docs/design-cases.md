@@ -506,3 +506,26 @@ Principle 1 (trace through the real path), applied to **who can reach** a path, 
 - **The fix (SR-010):** a web-only label rule on a peer run. A marked message is "You" and an unmarked one is "Owner of node <run's node>". The rule cites the invariant.
 - **Why it mattered:** a Large / High change (a stored field, cross-node marking, contract packages) for a case that cannot occur. The prototype passed because it tested only the reachable case, so it could not show that the design was unnecessary.
 - **Notice it by:** a design motivated by "another party could …". Before designing for that party, trace the admission check of every route it would use. A prototype proves a contract works, not that the case it guards exists.
+
+### Case 37: Moving A Stored Location's Owner Without Listing Every Reader (autobyteus-623 SR-004, found in autobyteus-707)
+
+Principle 11 (each fact has one owner; list the code that reads a changed structure and what derives from it), applied to a **location**: where a database file is.
+
+- **The design said (623 SR-004):** the data folder is the single source of a server's database location (`<data dir>/db/<APP_ENV>.db`); `DATABASE_URL` is no longer an input. It listed Prisma's readers (`initializePrisma`, the migrate child, `createConfiguredPrismaClient`) and moved the test infrastructure's databases into data folders.
+- **What it missed:** two more readers of the same location.
+  - The secret vault's bootstrap checks the database file at `AppConfig`'s location (`validateVaultDatabaseIdentity`, `verify-established-vault.ts:33`). In-process suites that point Prisma at a shared test database while `AppConfig` has a temporary data folder then got a vault that refuses every call (`SECRET_VAULT_UNAVAILABLE`): 14 MCP cases silently skipped.
+  - Gated suites that read the database file by a literal name (`db/production.db`) while the server ran with `APP_ENV=test`: 4 of 4 red.
+  - Both sat behind gates, so 623's validation never ran them.
+- **The fix (707):** one exported naming rule, `serverDatabasePath(dataDir, appEnv)`, which `AppConfig` and the tests share. The suites give their data folder the migrated test database. No production option.
+- **Why it mattered:** a correct product change left gated suites red or silently skipped for days. A bisect was needed to tell it from an environment problem.
+- **Notice it by:** a change of where something is stored. List every reader of that location, including identity checks and tests that compute the path themselves, and run the gated suites that touch it before the change is called validated.
+
+### Case 38: A Release Gate That Checks Its Pins On The Witness Only (autobyteus-721, found in the beta.8 release autobyteus-719)
+
+Principle 1 (when two paths serve one capability, compare their gates), applied to the **two commits** a release gate reads: the old release it uses as a witness, and the commit about to be tagged.
+
+- **The design said (2026-11 signing trust work):** before a tag, the desktop signing-readiness gate finds a published release whose signer job succeeded and whose Linux records verify under the public key. Hash pins of the five signing files prove that the witness ran reviewed signing code. "Review changes to these pins."
+- **What it missed:** the pins were compared only with the witness commit, never with the commit to tag. When `7ad305aeb0` changed the release workflow, nothing said so. New releases simply stopped qualifying as witnesses, and the gate fell back to v1.5.14-beta.6 for the next 13 releases. A change to the signer job itself would have been tagged the same way. One reviewed pin set also meant that a reviewed change could never find a witness.
+- **The fix (721):** a list of reviewed versions of the signing code. The commit to tag must equal the latest version, a witness must equal any listed version, and a repository test fails when the files drift from the latest. The published signatures were verified read-only: all 28 records pass.
+- **Why it mattered:** the gate passed for two weeks while proving nothing about what was being released. It would have blocked every release with no way forward once the key's metadata changed.
+- **Notice it by:** a gate that reads evidence about an earlier artifact (a witness, a baseline, a cache). Ask which check applies to the artifact being released now, and what happens to the gate after the first legitimate change to what it pins.

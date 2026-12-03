@@ -1,0 +1,32 @@
+# licensing
+Licensing is consistent.
+Tracked files scanned: 9208
+# hygiene
+Repository artifact hygiene check passed.
+# secret gate v1.5.15-beta.7..HEAD (ca6f2adb64)
+secret gate: scanning 191 commit(s) in v1.5.15-beta.7..HEAD
+secret gate: PASS (no secrets found)
+# secret gate origin/personal..HEAD (release commit, before push)
+secret gate: scanning 1 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# licensing / hygiene on the release commit
+Tracked files scanned: 9208
+Repository artifact hygiene check passed.
+# server typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 9.9s
+[typecheck] server tests (tsconfig.tests.json): 965 errors, exit 2, 30.2s
+[typecheck] production errors: 0; test-file errors: 965 in 296 files (baseline 965 in 296 files)
+[typecheck] PASS
+# web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 40.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# contract dist
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+# server docker system level
+System level 2: the system part is unchanged (61cd87f9a8cca3c3df207db0d7b36807f3dace192b9288b00102ff9c809725b7)
+# iOS demo build on a fresh clone
+The demo answers all 273 compiled operations (handled or listed as unreachable).
