@@ -341,14 +341,69 @@ from macOS or a browser probe.
 - **Chromium sandbox.** Directly launched unpacked or extracted builds use Chromium's sandbox. On
   distributions that restrict unprivileged user namespaces (for example recent Ubuntu with
   AppArmor), the app can fail at startup with a sandbox error in the log. `pnpm isolated-app`
-  never disables the sandbox (no `--no-sandbox`, no argument pass-through). The fix is an
-  OS-level choice that **you decide**:
+  never disables the sandbox (no `--no-sandbox`, no argument pass-through). When the host
+  already has a root-owned setuid Chromium sandbox helper (for example Google Chrome's), use
+  [Linux: keep the sandbox without changing the host](#linux-keep-the-sandbox-without-changing-the-host).
+  Otherwise the fix is an OS-level choice that **you decide**:
   - allow unprivileged user namespaces, e.g. `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`
     (or `kernel.unprivileged_userns_clone=1` on kernels that use it), or add an AppArmor profile
     that grants `userns` to the AutoByteus executable; or
   - make the bundled sandbox helper setuid root:
     `sudo chown root:root <dir>/chrome-sandbox && sudo chmod 4755 <dir>/chrome-sandbox`
     (`<dir>` is the directory containing the executable).
+
+### Linux: keep the sandbox without changing the host
+
+**When.** The app aborts at startup with `No usable sandbox!` or `The SUID sandbox helper binary
+was found, but is not configured correctly` in its log. User namespaces are restricted on the host,
+for example Ubuntu 23.10 or later with `kernel.apparmor_restrict_unprivileged_userns=1`.
+
+**Prerequisites.**
+
+- A root-owned setuid Chromium sandbox helper on the host. For example,
+  `ls -l /opt/google/chrome/chrome-sandbox` shows `-rwsr-xr-x root root`.
+- An extracted AppImage (`squashfs-root/`) or a worktree build that you own.
+
+**Steps.**
+
+1. In your extracted copy, move the build's own `chrome-sandbox` out of the executable's folder,
+   for example `mv <dir>/squashfs-root/chrome-sandbox <dir>/chrome-sandbox.unused`. Chromium
+   reads `CHROME_DEVEL_SANDBOX` only when no helper sits next to the executable. Never do this in
+   the installed app.
+2. Start the instance with the host's helper named:
+
+   ```bash
+   CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox \
+     pnpm --dir <repo> isolated-app start --app <dir>/squashfs-root/autobyteus
+   ```
+
+   An isolated launch passes `CHROME_DEVEL_SANDBOX` to the app; nothing else from your
+   environment is added for it.
+
+**Confirm.**
+
+- Each renderer process shows `Seccomp: 2` and `NoNewPrivs: 1`:
+  `grep -E 'Seccomp:|NoNewPrivs:' /proc/<pid>/status` for each `--type=renderer` process of the
+  instance (`pgrep -af -- '--type=renderer'`).
+- No process of the instance runs with `--no-sandbox` (`pgrep -af -- '--no-sandbox'` lists none).
+- The app's log shows no sandbox `FATAL` line.
+
+If the instance still aborts with a sandbox error, the helper is missing, not root-owned and
+setuid, or does not work with this build: use one of the OS-level choices above.
+
+**Limits.**
+
+- The helper comes from another Chromium build. It worked with Google Chrome's helper on
+  2026-12-03; Chromium does not guarantee that a helper works with another build.
+- Never chown, chmod or delete files of the installed app.
+- No sysctl or AppArmor change is part of this method.
+- An agent started from AutoByteus inherits the app's AppArmor profile, so what it sees does not
+  show what a contributor's terminal would. Reproduce a terminal's context with
+  `systemd-run --user`.
+
+**What the sandbox does not do.** It confines the renderer only. The embedded server, the agent
+runtimes and their tools run as you, with your file access. For filesystem isolation use a
+throwaway user, a container or a VM.
 
 ### Linux preflight and dependencies
 
