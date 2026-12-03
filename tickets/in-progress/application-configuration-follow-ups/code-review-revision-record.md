@@ -16,6 +16,7 @@ The latest `code-review-report.md` (and, after a passed API/E2E run, `api-e2e-te
 | CRR-008 | `code-review-report.md` | API/E2E Failure-Origin Review, Round B rerun (API-REV-003 Fail) | Pass (CRR-007) | Fail (Local Fix, implementation) | CR-007 |
 | CRR-009 | `code-review-report.md` | Implementation Review, round 6 (IR-006 Local Fix) | Fail (CRR-008) | Pass | CR-007 (resolved) |
 | CRR-010 | `api-e2e-test-review-report.md` | Post-API/E2E Test-Code Review, round 2: Round B (API-REV-004) | Pass (CRR-003, Round A) | Fail (Local Fix, API/E2E) | TR-001, TR-002 |
+| CRR-011 | `api-e2e-test-review-report.md` | Post-API/E2E Test-Code Review, round 3: Round B (API-REV-005) | Fail (CRR-010) | Pass | TR-001, TR-002 (resolved) |
 
 ## Revision Entries
 
@@ -316,3 +317,33 @@ None (Round A's CRR-003 had no findings).
 - Material score or classification changes: None (Medium / High).
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: none for product code (CRR-009 Pass stands).
+
+### CRR-011 — Round B test-code review, second pass: TR-001 and TR-002 verified; Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Post-API/E2E Test-Code Review, round 3 (Round B, second pass)
+- Review scope: `N/A` (proportional test review). It covers the two corrected files, `application-config-terminal.test.mjs` and `application-config-lock-wait.test.mjs`, plus the one-line comment change in API-31.
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-005 Pass, 93%), commit `4e01528789`, TR-001, TR-002
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-006 (code `421cc837a6`)
+- Relevant API/E2E revision IDs: API-REV-004, API-REV-005
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-010)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - TR-001: the four loose cases are removed (24 cases, all pass).
+  - TR-002: the wait is measured inside the locked run, from the data-dir-open marker to exit (5209 ms measured). The negative control shows the assertion fails with the wait removed (30 ms).
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-001 | Open | Resolved | API-REV-005, `4e01528789` | `B-rerun3-10-terminal-tests.log` 24/24; the keys are covered by the exact-value cases |
+| TR-002 | Open | Resolved | API-REV-005, `4e01528789` | `B-rerun3-10-lock-wait-tests.log` 2/2 (5209 ms); `B-rerun3-10-lock-wait-negative-control.log` 0/2 (30 ms) |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None (Medium / High).
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: the terminal was a Linux container pty only. FU-009, FU-010 and FU-011 are pre-existing and fail on base.
