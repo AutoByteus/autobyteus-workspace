@@ -1,0 +1,17 @@
+# DR-002 probe: typechecks on the same probe tree
+
+== server
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.5s
+[typecheck] server tests (tsconfig.tests.json): 925 errors, exit 2, 52.9s
+[typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+[typecheck] PASS
+SERVER_EXIT=0
+
+== web
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 72.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 41.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+WEB_EXIT=0

@@ -1,0 +1,18 @@
+# DR-002 probe: devkit build after merging origin/personal @ 76049d5fe1 into the Round B tip dd7efaaa5f (the six conflicting files taken from the base's side, then aborted)
+# command: pnpm -C autobyteus-server-ts test:integration:prepare (its devkit step: pnpm -C autobyteus-application-devkit build); Linux aarch64, Node v22.23.5; 2026-12-03
+
+[integration prerequisites] application devkit
+
+> @autobyteus/application-devkit@0.1.1 build /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+src/commands/config.ts(3,57): error TS2307: Cannot find module 'autobyteus-server-ts' or its corresponding type declarations.
+src/commands/config.ts(128,35): error TS2307: Cannot find module 'autobyteus-server-ts' or its corresponding type declarations.
+src/commands/config.ts(132,37): error TS18046: 'error' is of type 'unknown'.
+src/commands/config.ts(132,55): error TS7006: Parameter 'issue' implicitly has an 'any' type.
+src/commands/config.ts(176,47): error TS2307: Cannot find module 'autobyteus-server-ts' or its corresponding type declarations.
+src/commands/config.ts(196,39): error TS7006: Parameter 'entry' implicitly has an 'any' type.
+ ELIFECYCLE  Command failed with exit code 2.
+[integration prerequisites] failed: application devkit
+ ELIFECYCLE  Command failed with exit code 2.
+BUILD_EXIT=2

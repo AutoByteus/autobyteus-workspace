@@ -1,5 +1,7 @@
 # Handoff Summary
 
+> **Round B status (2026-12-03): not delivered. `DR-002` is `Blocked` at the base integration with a `Design Impact` for the Solution Designer.** The base's autobyteus-45 moved the devkit behind an engine boundary ("the devkit no longer imports autobyteus-server-ts", `DESIGN.md` rule 9, third exception), and Round B's `autobyteus-app config` command imports the server, so the devkit does not build after the merge. The merge was aborted; nothing of Round B reached `origin/personal`. Facts, proof and the rerun plan: `delivery-base-integration-findings-round-b.md` and the Round B section of `release-deployment-report.md`. The text below describes **Round A**, which is delivered and unchanged; this summary gets its Round B content when Round B is delivered.
+
 ## Summary Meta
 
 - Ticket: `application-configuration-follow-ups` (Project Task `autobyteus-39`, Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`), **Round A** of up to three: REQ-001…REQ-007, AC-001…AC-008 (isolate application pages from the node). Requested by `/project_task_manager` for Ryan.

@@ -183,3 +183,57 @@ None: no deployment.
 - Successful terminal package eligible for return: `Yes` (after this record's push)
 - Terminal package sent to the Solution Designer: `Yes` (sent after this record's push)
 - Terminal message/reference: `send_message_to` `/solution_designer`, `Delivery Completed` (`DR-001`)
+
+---
+
+# Round B (REQ-008…REQ-010, AC-009…AC-013) — delivery `DR-002`: **Blocked at the base integration**
+
+Round A above is delivered and unchanged. This section is Round B's, and it is not finished: delivery stopped at the integration refresh and handed a `Design Impact` to the Solution Designer. The facts and the proof are in `delivery-base-integration-findings-round-b.md`; the evidence is in `evidence/delivery/DR-002-*.log`.
+
+## Release / Publication / Deployment Scope (Round B)
+
+- Round B of ticket `application-configuration-follow-ups` (Project Task `autobyteus-39`): the standalone `autobyteus-app config` command, the secrets of gone applications, the setup header by declared kind, the bounded wait on application databases. `task_size: Medium`, `architectural_risk: High`, route `Reviewed` (`ARCH-REV-004` Pass, `CRR-009` Pass, `API-REV-005` Pass at 93 %, `CRR-011` Pass).
+- Planned: integration, docs sync, verification, finalization of Round B, no release. Nothing past the integration refresh ran.
+
+## Project Release Guide (Round B)
+
+- `RELEASE.md` at `origin/personal` @ `76049d5fe1` (not yet read for finalization: delivery stopped before it). Deviations: `None`. Proposed fixes: `None`.
+
+## Initial Delivery Integration Refresh (Round B)
+
+- Bootstrap base reference: `origin/personal` @ `fb5ee68322` (the Round A finalization, which is the merge-base; Round B's design commit `9cd1281f13` sits on it).
+- Latest tracked remote base reference checked: `origin/personal` @ `76049d5fe1` (526 commits ahead; 1,182 files outside `tickets/`; Round B changed 52; 15 overlap).
+- Base advanced since bootstrap or previous refresh: `Yes`
+- New base commits integrated into the ticket branch: `No`: the merge was started, six conflicts and one semantic collision were found, and it was **aborted**; the ticket branch is unchanged.
+- Local checkpoint commit result: `Completed`: `dd7efaaa5f`, the architecture reviewer's finished `ARCH-REV-004` documents (`design-review-report.md`, `architecture-review-revision-record.md`), which had been left uncommitted in the worktree; committed verbatim before merging. `git diff a1cfb6c25c dd7efaaa5f` is exactly those two files.
+- Integration method: `Merge` (attempted)
+- Integration result: `Blocked`
+- Rerun plan for the integrated base commits ([reusing-test-results.md](../references/reusing-test-results.md#after-a-merge-or-rebase-of-the-base)): made, and partly run on a **probe tree** (the six conflicting files taken from the base's side so that the rest could be checked; the probe was then discarded). Merged commit: the merge of `76049d5fe1` into `dd7efaaa5f`; validated before: `4e01528789` (`API-REV-005`, product code `421cc837a6`). The four groups, what each ran and what stands are in the findings document. In short:
+  - Group 1 (whole-tree checks): `pnpm install --frozen-lockfile` pass; server typecheck pass (0 production errors; 925 test-file errors in 291 files = the base's baseline); web typecheck pass (0; 85 in 35 = baseline); **the devkit build fails** (`src/commands/config.ts`: `Cannot find module 'autobyteus-server-ts'`, three places) and with it `pnpm -C autobyteus-server-ts test:integration:prepare`.
+  - Group 2 (hand-resolved files' tests): not runnable until the design question is decided.
+  - Group 3 (this ticket's tests over base-changed code): pass: server unit and architecture 49 of 50 files (the one red is the base's, below), integration 27 of 27, built-server E2E for configuration, standalone configuration, page isolation and listing, web 164 of 164, guards and `codegen:check`.
+  - Group 4 (incoming tests over ticket-changed code): pass: autobyteus-46's package tests, the listing E2E (one start-up flake under load, passing alone 10 of 10), localization.
+  - What stands: the recorded Round B results for code the base did not touch (no change in `application-platform`, `application-engine`, `application-bundles`, `application-storage`, `utils/application` or the two `applications.ts` message files).
+- **A failure the change did not cause (the team rule, run on the base):** `tests/architecture/application-framework-boundaries.test.ts` ("guards the exact SR-011 host definition and public/general run authority") fails identically on `origin/personal` @ `76049d5fe1`, in a detached worktree with no ticket code (`1 failed | 19 passed`; the extra entry is `…/agent-run-follower.ts:getAgentRunService`, added by autobyteus-688). Recorded as the urgent follow-up `FU-013` and the Solution Designer told its ID; delivery continued.
+- Post-integration verification result: `Blocked`
+- Delivery edits started only after integrated state was current: `Yes`, none made: no docs-sync or other delivery edit was started, because the state was never current.
+- Handoff state current with latest tracked remote base: `No`
+- Blocker: the devkit design collision below.
+
+## Escalation / Reroute (Round B)
+
+- Classification: **`Design Impact`**
+- Recommended recipient: `/solution_designer`
+- Why final handoff could not complete: the base's autobyteus-45 (`70ff73b05e`, now on `personal`) moved the devkit behind an engine boundary: the devkit "no longer imports `autobyteus-server-ts`", runs the engine of an installed AutoByteus in a separate process over an IPC protocol with two operations (`validate`, `host`), and `DESIGN.md` rule 9's third exception freezes what the engine entry exports. Round B's `autobyteus-app config` command (REQ-008) was designed and built to open the standalone data dir in the devkit's own process through `autobyteus-server-ts`. After the merge the devkit does not build. Making `config` work again needs decisions that are not a conflict resolution or a Local Fix: how `config` reaches the configuration code (a third engine operation and a third frozen export, which changes rule 9's exception), how a secret travels to the engine process without argv, print or log, which installations can serve it (a minimum version for `config` alone, and which runtime's Node ≥ 22.16 the busy-wait now needs), how `config` finds the installation, and how the pty and lock-wait tests reach a real engine. The other four devkit conflicts and the design-case numbering collision (Round B's Case 37 → 39, cited in one source comment and one test title) are mechanical once that is decided.
+- Not blocked: the server and web halves of Round B integrate (typechecks and suites above). The code reviewer's and API/E2E's later rounds will have to rerun only what the redesign reaches.
+
+## Final Status (Round B)
+
+- Verification complete: `No` for the integrated state (Round B's own evidence is unchanged and is not re-judged until the integration is done)
+- Repository finalization complete: `No`
+- Applicable release/deployment/rollout complete or not required: not reached (no release asked; none by default)
+- Applicable safe cleanup complete or not required: `Yes`: delivery's own probe worktree (`/tmp/ac39-base-wt`) is removed and pruned; the ticket worktree and branch are kept
+- Unresolved blocker: the `Design Impact` above
+- Successful terminal package eligible for return: `No`
+- Terminal package sent to the Solution Designer: `No` (a `Blocked` result with the classification is sent instead)
+- Terminal message/reference: `send_message_to` `/solution_designer`, `Blocked` (`DR-002`)

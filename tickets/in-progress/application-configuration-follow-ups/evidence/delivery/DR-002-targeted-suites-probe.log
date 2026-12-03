@@ -1,0 +1,35 @@
+# DR-002 probe: targeted server and web suites on the probe tree (summaries)
+
+== server-unit
+     × guards the exact SR-011 host definition and public/general run authority 2158ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority
+ Test Files  1 failed | 49 passed (50)
+      Tests  1 failed | 299 passed (300)
+UNIT_EXIT=1
+
+== server-integration
+ Test Files  3 passed (3)
+      Tests  27 passed (27)
+INTEGRATION_EXIT=0
+
+== server-e2e
+     × API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008) 5192ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-10 refuses a paired phone's credential and a made-up one on every listing and p
+Error: TEST_SERVER_START_FAILED
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 41 passed (42)
+E2E_EXIT=1
+
+== web-specs
+ Test Files  37 passed (37)
+      Tests  164 passed (164)
+WEBSPECS_EXIT=0
+
+== web-guards
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+autobyteus-web/generated/graphql.ts is current.
+GUARDS_EXIT=0

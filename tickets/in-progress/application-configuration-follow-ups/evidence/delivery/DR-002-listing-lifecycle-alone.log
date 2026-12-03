@@ -1,0 +1,16 @@
+# DR-002: tests/e2e/applications/application-listing-lifecycle.e2e.test.ts alone on the probe tree, after it failed once (TEST_SERVER_START_FAILED, API-46-10) in a five-file parallel run
+# command: env -i PATH HOME=<temp> TMPDIR=<temp> pnpm exec vitest run tests/e2e/applications/application-listing-lifecycle.e2e.test.ts --no-watch
+
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts (10 tests) 83295ms
+     ✓ API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008)  5335ms
+     ✓ API-46-11 Update keeps data, value and secret; Remove clears the vault and keeps the data; Install again finds the data (AC-004, AC-005, REQ-007)  5619ms
+     ✓ API-46-12 keeps a list install and a file install across a node restart, and Update and Remove work after it (REQ-006)  9761ms
+     ✓ API-46-13 refuses every other action on an application while its install or update runs, and decides the repeated ones (AC-013, REQ-014)  5110ms
+     ✓ API-46-14 leaves nothing behind when a first install fails a check (AC-003, QR-001)  5110ms
+     ✓ API-46-15 installs from a folder in place, reloads it, and Remove clears the vault and leaves the folder; no GitHub link remains (AC-009, AC-005)  5107ms
+     ✓ API-46-16 shows and opens installed applications and installs from a folder and a file when the list cannot be reached or never answers (AC-006, QR-002, QR-003)  26849ms
+     ✓ API-46-17 refuses an upload over 100 MiB with 413 and its reason, installing nothing, and the node keeps answering (QR-004)  5114ms
+     ✓ API-46-18 keeps the same application installed from the list and from a file as two installs, each with its own configuration (DEC-010)  5298ms
+     ✓ API-46-19 uses a registry the released version wrote: the folder install as it is, a GitHub-era row not read and dropped by the next write  9569ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
