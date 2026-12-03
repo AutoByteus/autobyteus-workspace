@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003` (SR-002 after ARCH-REV-001; SR-003 adds the Antigravity availability-check path, DEC-009)
+- Current solution revision ID: `SR-004` (SR-002 after ARCH-REV-001; SR-003 adds the Antigravity availability-check path, DEC-009; SR-004 adds launch-check refusals (CR-001, DEC-010) and the glossary runtime names (DEC-011))
 - Approved requirements baseline: `requirements-doc.md` at SR-002. Items A, B, C, D.1, D.2 and E were approved by the Solution Designer within the direction (SR-001, user informed 2026-12-03). The SR-002 refinements (BEH-A1 save-time checks, BEH-B4 current behaviour, REQ-B4/AC-B5 for start failures, DEC-008) were also approved by the Solution Designer within the direction, user informed 2026-12-03. Item D.3 (REQ-D3, AC-D3) **waits for the user's answer to DEC-005**. Its rows below are context only and are not to be implemented before a later revision records that answer.
 - Behavior-defining supplements: none
 - User approval of the design, when the direction requires it: `Not required`
@@ -75,6 +75,7 @@
 
 ## Change Scope (Mandatory)
 
+- **SR-004 adds:** the launch check's signed-out verdict (`launch-usability-check.ts`), the Antigravity availability provider's `signedOut`, and glossary names in the shared texts.
 - **In scope:** UC-A1, UC-B1, UC-C1, UC-D1, UC-D2 and UC-E1 (UC-D3 after DEC-005). Areas:
   - the server settings rule and the relay settings' save-time checks;
   - the failure paths of Codex, Claude, ACP (Grok profile) and Antigravity, with the Codex and Claude error converters' `details` pass-through;
@@ -93,6 +94,7 @@
   - The bridge exclusion for phone connection ways.
   - The Agent Runtimes page, and the DeepSeek Harness (ACP, API key).
   - The refusal texts of relayed nodes.
+  - Settings → Agent Runtimes' availability reason and the application launch-configuration check (`application-launch-host-capability-validator.ts`): they keep the capability's text (not chat; SR-004).
   - Save-time checks of `AUTOBYTEUS_PROVIDER_RELAY_PEER` and `…_RELAYS`, and the cross-setting rule "the runtimes need a peer". These are pre-existing and only checked at startup (FU-003).
   - `TESTING.md`, `RELEASE.md` and `DESIGN.md` (CON-002).
 - **Follow-ups:** FU-001, FU-002, FU-003.
@@ -104,8 +106,8 @@
 | BEH-A1 | `updateServerSetting` (GraphQL, Settings page) | resolver → `ServerSettingsService.updateSetting` → `isSensitiveSettingName` (new owner) → registered `valueValidation.normalizeForPersistence` (relay owner's normalizer) → config | one request |
 | BEH-B1 | user message to a Codex agent | S-B1 below | one turn |
 | BEH-B2 | user message to a Claude agent | SDK stream → synthetic assistant message (not projected) → `result` → `resolveClaudeTurnTerminalError` → `RUNTIME_NOT_SIGNED_IN` failure → `handleTurnSettled` → ERROR with `details` | one turn |
-| BEH-B3 | first message / activation of a Grok agent | `session/new` → `-32000 Authentication required` → Grok session profile `isSignInRequired` → `RuntimeNotSignedInStartError("grok", text)` → start-failure path (S-B3) | run start |
-| BEH-B4 | first message / activation (new or restored) of an Antigravity agent | factory `assertAvailable` → `agy models` → `AgyDiscoveryError(AGY_SIGN_IN_REQUIRED)` → factory: `RuntimeNotSignedInStartError("antigravity", null)` → start-failure path. Second path, when that check passes: agy spawn → pre-`init` refusal → sign-in matcher → `RuntimeNotSignedInStartError("antigravity", reason)` | run start |
+| BEH-B3 | first message / activation of a Grok agent | `session/new` → `-32000 Authentication required` → Grok session profile `isSignInRequired` → `RuntimeNotSignedInStartError(RuntimeKind.GROK_BUILD, text)` → start-failure path (S-B3) | run start |
+| BEH-B4 | first message / activation (new or restored) of an Antigravity agent | factory `assertAvailable` → `agy models` → `AgyDiscoveryError(AGY_SIGN_IN_REQUIRED)` → factory: `RuntimeNotSignedInStartError(RuntimeKind.ANTIGRAVITY_CLI, null)` → start-failure path. Second path, when that check passes: agy spawn → pre-`init` refusal → sign-in matcher → `RuntimeNotSignedInStartError(RuntimeKind.ANTIGRAVITY_CLI, reason)` | run start |
 | BEH-C1 | `pnpm test:unit` | the test waits on the asserted condition | test |
 | BEH-D1 | Manage Nodes "Needs connecting" | `NodeAccessNotice` → `needsText` with the port | render |
 | BEH-D2 | Phone Setup opens | `phoneAccessStore.readNetworkFacts` → `recognizeNodeKind` with this computer's addresses | panel load |
@@ -156,7 +158,7 @@ The project glossary `GLOSSARY.md` applies.
 
 - Terms used: *runtime*, *sign in / signed in*, *node*, *Docker node*, *desktop node*, *network admission*, *isolated instance*, *run start / activation*.
 - Error code `RUNTIME_NOT_SIGNED_IN`.
-- Runtime display names are those of the Agent Runtimes page: Codex, Claude, Grok, Antigravity.
+- Runtime names come from `agentRuntimeName(kind)` (GLOSSARY.md, "no short forms"): Codex App Server, Claude Agent SDK, Grok Build, Antigravity CLI (DEC-011). No second name list.
 
 ## Legacy Removal Policy (Mandatory)
 
@@ -177,7 +179,7 @@ There is no stored record and no change to a wire shape. Two existing shapes car
 
 ```json
 { "type": "ERROR", "payload": { "code": "RUNTIME_NOT_SIGNED_IN",
-  "message": "Codex isn't signed in on the node this agent runs on. Sign in to Codex in Settings → Agent Runtimes for that node.",
+  "message": "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node.",
   "details": "unexpected status 401 Unauthorized: Missing bearer or basic authentication in header, url: wss://api.openai.com/v1/responses, cf-ray: …",
   "error_scope": "turn", "error_effect": "terminal", "turn_id": "019…", "occurred_at": "…" } }
 ```
@@ -192,13 +194,25 @@ For Claude, `details` is `"Not logged in · Please run /login"`.
   - **Team member:** `ConfiguredAgentExecutionHandle` L187 → `{ code: "AGENT_RUN_ACTIVATION_FAILED", message: describeActivationFailure(error).description }`, which equals the composed text.
   - **Delegated agent:** L358 → `CollaborationAgentActivationError(cause.code ?? "COLLABORATION_AGENT_ACTIVATION_FAILED", …cause.message)`, which carries the composed text.
 - Examples:
-  - Grok: `"Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"`
-  - Antigravity, availability check (the usual case): `"Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."`
-  - Antigravity, start refusal: `"Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node. (Antigravity said: authentication failed or timed out.)"`
+  - Grok: `"Grok Build isn't signed in on the node this agent runs on. Sign in to Grok Build in Settings → Agent Runtimes for that node. (Grok Build said: Authentication required: no auth method id provided.)"`
+  - Antigravity, availability check (the usual case): `"Antigravity CLI isn't signed in on the node this agent runs on. Sign in to Antigravity CLI in Settings → Agent Runtimes for that node."`
+  - Antigravity, start refusal: `"Antigravity CLI isn't signed in on the node this agent runs on. Sign in to Antigravity CLI in Settings → Agent Runtimes for that node. (Antigravity CLI said: authentication failed or timed out.)"`
 
 **Rules for both shapes.**
 - No sign-in URL appears anywhere. With the server argv, agy prints none (SD-B5). The Antigravity runtime text is the `result.error` field only, never the stderr tail.
-- `runtimeNotSignedInText(runtime)` composes the first two sentences.
+- `runtimeNotSignedInText(kind)` composes the first two sentences, naming the runtime with `agentRuntimeName(kind)`. Example: "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node."
+
+**3. Launch-check refusal (before a run exists), SR-004, DEC-010.** Existing shape `LaunchVerdict { usable: false, reason: "signed_out", detail }`; `detail` is embedded by several frames, which strip its final period and may append text. So the detail is one sentence ending with a period, from the shared owner: `runtimeSignedOutDetail(kind)` = "<Name> isn't signed in on the node the agent would run on (sign in to <Name> in Settings → Agent Runtimes for that node)."
+- Writer: `LaunchUsabilityCheck.runtimeVerdict`. A runtime is signed out when its availability says so (new in-process field, below) or Model Routing's facts list it in `signedOutRuntimes` (as today). Both give the same verdict.
+- In-process field: `RuntimeAvailability.signedOut?: true`. Writer: the Antigravity availability provider, when the capability's diagnostic code is `AGY_SIGN_IN_REQUIRED`. Readers: `LaunchUsabilityCheck.unavailableRuntimes` only. `reason` keeps the capability's fixed text, so Settings → Agent Runtimes (GraphQL maps only `runtimeKind`, `enabled`, `reason`) and the application launch validator are unchanged. Not stored, not on the wire.
+- Walked through each frame (E-B13):
+  - Delegation to a peer, `AGENT_CANNOT_RUN` (`remote-refusals.ts` L48–52), with routing state off: "The Agent Agy Agent on node \"beta\" cannot run there: Antigravity CLI isn't signed in on the node the agent would run on (sign in to Antigravity CLI in Settings → Agent Runtimes for that node), and Model Routing is off on node \"beta\"."
+  - The same without routing state: the detail is used as is, ending with ")."
+  - Delegation on the same node: the same admission check gives the same verdict and detail.
+  - Collaborator add (`collaborator-launch-resolver.ts` L397/L400): "its default model cannot be used: <detail without the period>" or the detail itself.
+  - Launch fallback notes (`launch-configuration-notes.ts` L41/L61): "<name>: <detail without the period>, so …".
+  - With Model Routing's facts, any runtime (e.g. Codex App Server) gets the same detail instead of "Codex App Server is signed out."
+- The verdict reason vocabulary is unchanged: `signed_out` already exists and is persisted where fallbacks are recorded. Records written before keep their old detail text; there is no migration, because it is display text.
 
 **D.3 (blocked).** Adds an in-process field to `NetworkAdmissionFacts`: `dockerBridgeSubnets: string[]`.
 
@@ -256,7 +270,7 @@ For Claude, `details` is `"Not logged in · Please run /login"`.
 
 **S-B2.**
 1. The synthetic assistant message reaches `processOrderedClaudeContentBlocks`. `isClaudeNoCredential(chunk)` (`is_api_error_message === true && api_error === "no_credential"`) is true, so its text blocks are not projected (tool-lifecycle processing is unaffected; there are none).
-2. The `result` chunk (`is_error: true`, `api_error: "no_credential"`) goes to `resolveClaudeTurnTerminalError`. `isClaudeNoCredential(result)`, or the text markers "not logged in" / "please run /login", returns `{ code: RUNTIME_NOT_SIGNED_IN, message: runtimeNotSignedInText("claude"), details: <Claude's text, redacted as today> }`.
+2. The `result` chunk (`is_error: true`, `api_error: "no_credential"`) goes to `resolveClaudeTurnTerminalError`. `isClaudeNoCredential(result)`, or the text markers "not logged in" / "please run /login", returns `{ code: RUNTIME_NOT_SIGNED_IN, message: runtimeNotSignedInText(RuntimeKind.CLAUDE_AGENT_SDK), details: <Claude's text, redacted as today> }`.
 3. `handleTurnSettled` calls `buildClaudeTurnTerminalErrorEvent(turnId, settlement.failure)`; the argument changes from a string to the failure, on the same line.
 4. The builder:
    - `RUNTIME_NOT_SIGNED_IN` → params `{ code, message, details, error_scope: "turn", error_effect: "terminal", turn_id }`.
@@ -266,18 +280,26 @@ For Claude, `details` is `"Not logged in · Please run /login"`.
 **S-B3.**
 1. `AcpSessionLauncher` gets a `session/new` error.
 2. `sessionProfile.isSignInRequired?.(error)` (Grok: `RequestError`, code `-32000`, message "Authentication required"):
-   - true → `throw new RuntimeNotSignedInStartError("grok", acpErrorText(error))`;
+   - true → `throw new RuntimeNotSignedInStartError(RuntimeKind.GROK_BUILD, acpErrorText(error))`;
    - otherwise → today's `AgentCreationError(describeAcpActivationError(…))`.
 3. The error then follows the start-failure path (Data Contract §2) in each form. DeepSeek Harness has no such hook.
 
 **S-B4.** Two entry points in the factory, in the order a run meets them (E-B12):
-0. **Availability check (the path a signed-out user meets).** `createBackend` and `restoreBackend` call `assertAvailable(config)`, which runs `agy models`. When it rejects with `AgyDiscoveryError` whose diagnostic code is `AGY_SIGN_IN_REQUIRED`, the factory throws `RuntimeNotSignedInStartError("antigravity", null)`: the shared text only, no "said" clause, because the capability never passes agy's output to a user (DEC-009). Other diagnostics keep their messages. This mapping lives in the factory's `assertAvailable`. The capability and its discovery error stay as they are (Settings and model listing still use their fixed diagnostic).
+0. **Availability check (the path a signed-out user meets).** `createBackend` and `restoreBackend` call `assertAvailable(config)`, which runs `agy models`. When it rejects with `AgyDiscoveryError` whose diagnostic code is `AGY_SIGN_IN_REQUIRED`, the factory throws `RuntimeNotSignedInStartError(RuntimeKind.ANTIGRAVITY_CLI, null)`: the shared text only, no "said" clause, because the capability never passes agy's output to a user (DEC-009). Other diagnostics keep their messages. This mapping lives in the factory's `assertAvailable`. The capability and its discovery error stay as they are (Settings and model listing still use their fixed diagnostic).
 1. **Start refusal (only if the check passed).** `AgyStreamProcess.start` rejects with `AgyStartupRefusedError` (pre-`init` result; status ERROR; reason "authentication failed or timed out"). This is unchanged and happens at once (SD-B5).
 2. The factory's start `.catch` maps the error, sign-in first and then the lost session:
-   - `isAgySignInRefusal(error.reason)` → `RuntimeNotSignedInStartError("antigravity", error.reason)`;
+   - `isAgySignInRefusal(error.reason)` → `RuntimeNotSignedInStartError(RuntimeKind.ANTIGRAVITY_CLI, error.reason)`;
    - otherwise → `lostSessionOr(…)`.
 3. The preparation's release stops the process, as for any start refusal today.
 4. The error follows the start-failure path (Data Contract §2).
+
+**S-B5 (launch-check refusal, SR-004).** In call order, for every caller of `LaunchUsabilityCheck` (delegation admission on a peer or the same node, collaborator add, launch fallback):
+1. `unavailableRuntimes(kinds)` calls `getRuntimeAvailability(kind)` once per runtime and now keeps `{ reason, signedOut }` for each unavailable one.
+2. `runtimeVerdict(kind, …)`:
+   - signed out, either because the availability has `signedOut` or because `facts?.signedOutRuntimes.has(kind)` → `{ usable: false, reason: "signed_out", detail: runtimeSignedOutDetail(kind) }`. Signed out is checked before the plain unavailable case, so a signed-out Antigravity is never reported as `runtime_unavailable`.
+   - otherwise unavailable → `runtime_unavailable` with the availability's reason (today's behaviour);
+   - otherwise null.
+3. The callers' frames are unchanged and embed the detail (Data Contract §3).
 
 **S-D2.** Unchanged from SR-001. ARCH-REV-001 passed it.
 
@@ -291,7 +313,9 @@ For Claude, `details` is `"Not logged in · Please run /login"`.
 | --- | --- |
 | `server-setting-secret-names.ts` (new) | which setting names are secret: the pattern and the exact exemptions (imported constants), and `ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY`, which moves here and is exported |
 | `provider-relay-settings.ts` | the relay values' rules and messages, at save time (`normalize…ForPersistence`) and at startup (`parseRelayedNodeSettings`), through one shared per-value check |
-| `runtime-not-signed-in-error.ts` (new, `agent-execution/domain`) | the code, the display names, the shared text, the start-failure error class and its message composition |
+| `runtime-not-signed-in-error.ts` (new, `agent-execution/domain`) | the code, the shared texts (run/start text and the launch-check detail), the start-failure error class and its message composition. Runtime names come from `agentRuntimeName`; it keeps no name list |
+| `runtime-availability-service.ts` (Antigravity provider) | saying that an unavailable runtime is signed out (`signedOut`) |
+| `LaunchUsabilityCheck` | the signed-out verdict for both sources |
 | `codex-account-sign-in.ts` (new) | interpreting `account/read` |
 | `codex-sign-in-failure.ts` (new) | per-turn state; the check → interrupt → emit → mark sequence; `isReported` |
 | `codex-thread-startup-gate.ts` | the gate and its timed wait (moved) |
@@ -345,8 +369,10 @@ Logging: one line per classification, with the run ID and the runtime. No URL, n
   - every entry must pass `isLoginTokenRuntimeKind`, else `[false, "<SETTING> names '<x>'; allowed: claude_agent_sdk, codex_app_server, grok_build."]` (the same text `parseRelayedNodeSettings` uses, through one shared `unknownLoginTokenRuntimeMessage(x)`);
   - stores the comma-joined list, and accepts an empty value (clears the list).
 - `normalizeLoginTokensForPersistence(raw)`: `true`/`false` in any letter case, stored lowercase; anything else is refused with `"<SETTING> must be true or false."`. Its reader (`relayLoginTokensEnabled`) is unchanged.
-- `runtimeNotSignedInText(runtime: "codex" | "claude" | "grok" | "antigravity"): string`.
-- `class RuntimeNotSignedInStartError extends AgentCreationError`: `constructor(runtime, runtimeText: string | null)`. It has no `code` property.
+- `runtimeNotSignedInText(runtimeKind: RuntimeKind): string` and `runtimeSignedOutDetail(runtimeKind: RuntimeKind): string`, both naming the runtime with `agentRuntimeName` (SR-004 replaces the short-name union).
+- `class RuntimeNotSignedInStartError extends AgentCreationError`: `constructor(runtimeKind: RuntimeKind, runtimeText: string | null)`. It has no `code` property.
+- `RuntimeAvailability.signedOut?: true` (in-process).
+- `LaunchUsabilityCheck.unavailableRuntimes`: `Map<RuntimeKind, { reason: string; signedOut: boolean }>`.
 - `readCodexAccountSignIn(client: Pick<CodexAppServerClient, "request">): Promise<SignInReading>`.
 - `class CodexSignInFailure`:
   - `constructor(thread: CodexThread, emit: (e: CodexLocalDerivedEventInput) => void)`;
@@ -386,7 +412,10 @@ Reused:
 | `autobyteus-server-ts/src/services/server-settings-service.ts` | Modify (net shrink) | import the rule and the key; register both relay validations |
 | `autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts` | Modify | two normalizers; the shared unknown-runtime message used by `parseRelayedNodeSettings` |
 | `autobyteus-server-ts/tests/unit/services/server-setting-secret-names.test.ts` | Add | AC-A1 (save and list both; `codex` and `yes` refused, nothing saved), AC-A2 (near misses refused and hidden) |
-| `autobyteus-server-ts/src/agent-execution/domain/runtime-not-signed-in-error.ts` | Add | code, names, text, start error |
+| `autobyteus-server-ts/src/agent-execution/domain/runtime-not-signed-in-error.ts` | Add (SR-004: names from `agentRuntimeName`, takes `RuntimeKind`, adds `runtimeSignedOutDetail`) | code, texts, start error |
+| `autobyteus-server-ts/src/runtime-management/runtime-availability-service.ts` | Modify (SR-004) | `signedOut` on the `RuntimeAvailability` type; the Antigravity provider sets it for `AGY_SIGN_IN_REQUIRED` |
+| `autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts` (239 lines) | Modify (SR-004) | signed-out verdict for both sources, with the shared detail |
+| tests: `launch-usability-check` unit tests; the remote-delegation refusal text with a signed-out runtime; existing tests that pin "<Runtime> is signed out." or the short names change their expected text | Add/Modify (SR-004) | AC-B6 delegated forms |
 | `autobyteus-server-ts/src/runtime-management/codex/codex-account-sign-in.ts` | Add | `readCodexAccountSignIn` |
 | `autobyteus-server-ts/src/runtime-management/agent-runtimes/strategies/codex-agent-runtime-strategy.ts` | Modify | use it |
 | `autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-sign-in-failure.ts` | Add | S-B1 driver |

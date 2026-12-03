@@ -7,6 +7,7 @@
 | SR-001 | Mixed | Initial baseline: Task autobyteus-22 (items A–E) + PTM merge-plan conditions | N/A | N/A | Requirements Approved for A, B, C, D.1, D.2, E; Ready for Approval for D.3 (DEC-005). Design Ready for A–E except D.3 (Blocked on DEC-005) | BEH-A1..E1, REQ-A1..E2, AC-A1..E2 | A, B, C, D.1, D.2, E handed off; D.3 awaits the user's DEC-005 answer |
 | SR-002 | Mixed | ARCH-REV-001 Fail (AR-001..AR-007, Design Impact) | AR-001..AR-007 | Design Ready (A–E), D.3 Blocked | Requirements Approved (refined within direction) for A–E; Design Ready for A–E; D.3 Blocked (DEC-005) | BEH-A1, BEH-B4, REQ-B4, AC-A1, AC-B5, DEC-008 | Revised design back to architecture review |
 | SR-003 | Mixed | Implementation engineer's Design Impact (Antigravity availability check) | E-B12 | Design Ready (A–E), D.3 Blocked | Requirements Approved (refined within direction); Design Ready for A–E; D.3 Blocked | BEH-B4, REQ-B4, AC-B5, DEC-009 | Delta to architecture review |
+| SR-004 | Mixed | Code review failure-origin CRR-002 of API-07b (CR-001, Design Impact) | CR-001, E-B13, E-B14 | Design Ready (A–E), D.3 Blocked | Requirements Approved (refined within direction); Design Ready for A–E; D.3 Blocked | REQ-B1, AC-B6, DEC-010, DEC-011 | Delta to architecture review |
 
 ## Revision Entries
 
@@ -78,3 +79,24 @@
 - Handoff: `handoff-SR-003.md` to `/architecture_reviewer` (delta review). The implementation engineer was told the decision and holds the Antigravity part of step 3 until the review passes.
 - Lesson: SD-B5 started agy by hand and bypassed the factory's check. Trace a failure from the factory's entry point, not from the process.
 - Review outcome (2026-12-03): ARCH-REV-003 Pass, 10/10, no findings. The reviewer handed the package to `/implementation_engineer`. Report: `design-review-report.md`.
+
+### SR-004 — Launch-check refusals and glossary runtime names
+
+- Phase and classification: Mixed. `Design Impact` (CR-001) plus a `Refinement` within the direction; DEC-011 corrects an earlier design error.
+- Trigger: API/E2E round 1 failed API-07b. The code reviewer's failure-origin review CRR-002 placed the cause in the design: a delegation to a signed-out Antigravity agent is refused at admission, before any run exists, through `LaunchUsabilityCheck`, which the design never traced (E-B13).
+- Also found while revising: the shared texts used short runtime names, against GLOSSARY.md's "no short forms" rule (E-B14).
+- Prior status: design Ready (SR-003, ARCH-REV-003 Pass).
+- Current status: design Ready for A, B, C, D.1, D.2 and E; D.3 Blocked.
+- IDs affected: REQ-B1 (launch-check refusals; glossary names), AC-B6 (delegated forms on a peer and on the same node), DEC-010, DEC-011 (new).
+- Intended behavior changed: refined. The same failure now has the same meaning on one more surface. The Model Routing form "<Runtime> is signed out." gets the shared detail too. Visible names become the glossary names ("Codex App Server isn't signed in …").
+- Approval: Solution Designer within the direction, user informed 2026-12-03.
+- Design changed:
+  - Data Contract §3 (launch-check refusal and `RuntimeAvailability.signedOut`)
+  - S-B5 (new)
+  - ownership, interfaces and the file mapping
+  - the names in every example
+  - the Change Scope (Settings and the application launch check left alone)
+- Classification: unchanged (Medium/High).
+- Rerun owed after implementation: API-07b on a peer and, if possible, on the same node; then API-11 and API-12. Other API/E2E results stay valid (CRR-002).
+- Handoff: `handoff-SR-004.md` to `/architecture_reviewer`.
+- Lesson: trace every caller of a failing capability (here `getRuntimeAvailability`), not only the run's own start path.
