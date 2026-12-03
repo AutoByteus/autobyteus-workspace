@@ -1,5 +1,52 @@
 # API/E2E Execution Coverage Report — small-reds-725, Round A
 
+## Latest Round (API-REV-002, round 2) — authoritative
+
+- Trigger: IR-002, the Local Fix CR-001 (CRR-001 for F-01). Commit `925d712635` on `0c194c32f8`; the base `cea3d26c5b` has not moved. Only RC-13 in `remote-delegation-two-server.e2e.test.ts` changed.
+- Routing: Medium / Low, direct. Output: `/delivery_engineer`. Test-code review: `Not Required — direct low-risk route` (API/E2E changed no test code).
+- Base merged since the prior round: `No`.
+
+**Review of CR-001:**
+- The counts are back after `alpha.start()`.
+- Before each alpha stop, the owner stops the roots a reply must wake:
+  - the solo delegator and alpha's Team before the first restart;
+  - the Team again before the cold restart.
+  Each Stop is the standard terminate, awaited until the entry agent has no process.
+- While alpha is stopped, the test asserts that alpha's running-run record holds neither root. Its path (`<data>/restart-resume/running-runs.json`) and fields (`runs[].rootRunId`) match `src/restart-resume/running-run-record.ts:17,24`.
+- The record is real and non-empty during the run: alpha's log shows "Running runs after the restart: 7 / 7 / 9 / 18 brought back". So the assertion is not vacuous, and only the reply or the Team link can wake the stopped roots.
+- Every other assertion is unchanged. F-01 is resolved: the case proves the reply wake and 247 AC-304's Team-link wake again.
+
+| Case ID | Criteria | Steps | Result | Evidence | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| API-02 (round 2) | AC-A1 (RC-13) | review of the CR-001 diff against `running-run-record.ts` | Pass | this report | above | — |
+| API-03 | AC-A1 | the whole file at load ≤ 20: **reused IMP-CR001-02** (clean build; `test:integration:prepare` done) | Reused (Pass) | `evidence/IMP-CR001-02-remote-delegation-whole.log`, `evidence/CR001-remote-e2e/` | `Tests  61 passed (61)`, `# exit: 0`; `✓ RC-13 … 14421ms`; load 11.35 at start; alpha `Running runs after the restart: … brought back` | It ran on this change (its header lists the one changed test file) and its evidence is clear (reusing-test-results.md: not rerun to confirm). RC-12 also passed (151.9 s) but stays in Round C (DEC-A5) |
+| API-R1 | AC-A2, AC-A3, AC-A1b, AC-A4, AC-AZ | round 1's reuse, plus IMP-CR001-03 typecheck | Reused | (handoff) | typecheck at baseline | — |
+
+**Acceptance:**
+- AC-A1 (RC-13): Proven, green at normal load. RC-12 is out of the round (Round C).
+- AC-A2, AC-A3, AC-A1b, AC-A4, AC-AZ: Proven (reused). AC-A3's product answer: switching works; autobyteus-727's banner is filed.
+- New base reds: none.
+
+**Scorecard (final):**
+
+| Category | Score |
+| --- | --- |
+| requirement proof | 94% |
+| boundary directness | 93% (one whole run of the file, at load 11) |
+| realism | 95% |
+| environment | 93% |
+| failure and recovery | 92% |
+| user surface | 90% |
+| durable regression | 93% |
+
+The average is **92.9%**. No category is below 90%, and every critical criterion is proven. The 95% target is held back by single runs of long, load-sensitive files.
+
+**Latest Authoritative Result: `Pass`.** Next: `/delivery_engineer`. Release only on the founder's word.
+
+---
+
+## Round 1 (API-REV-001) — superseded, kept for the record
+
 ## Round
 
 - Investigation: `api-e2e-coverage-investigation.md`; record: `api-e2e-revision-record.md` (`API-REV-001`); progress: `api-e2e-test-progress.md`.
