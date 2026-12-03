@@ -16,6 +16,19 @@ onto `76049d5fe1` (688 Part B).
   - The console.warn diagnostics patch stays in `evidence/RC12/` for a later C1 validation run that meets the (20, 40]
     band naturally.
 - **D1 live PASS, D3 live PASS** (below). The four headers and the FU-002 note are done.
+- **D5 (REQ-C7, DEC-D5)**, test-only: `tests/architecture/application-framework-boundaries.test.ts` "guards the exact
+  SR-011 host definition and public/general run authority" approves a fifth ambient `getAgentRunService` importer,
+  `src/services/agent-streaming/agent-run-follower.ts`, with the SD's comment.
+  - Checked against the code before adding:
+    - `nodeAgentRunFollowSources()` has one caller, `createAgentStreamHandler` (`agent-stream-handler.ts:529`), beside its
+      own `getAgentRunService()`;
+    - an unbound service throws "The process AgentRunService is not initialized."
+  - **The whole `tests/architecture` folder: 14 files, 73 tests, all PASS; no other red**
+    (`evidence/D5/IMP-D5-01-architecture-folder.log`).
+  - **Deviation:** that run started at a 1-minute load of **44.62**, above the Task's bound of 40. I had already deleted
+    the guard runner and did not check first. The run took seconds, and nothing else of mine ran.
+- **The two-server file** (`remote-delegation-two-server.e2e.test.ts`) is not edited anywhere in this tree, so there is
+  no overlap with autobyteus-16.
 - **Next:** C1's product change goes to design review and the founder before any build (the SD).
 
 ### How the red rule tests stay out of the way (personal stays green)

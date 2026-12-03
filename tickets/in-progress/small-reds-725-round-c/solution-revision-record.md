@@ -8,3 +8,4 @@
 | SR-004 | Requirements | Implementation: D3's capsule assertions expect the pre-`e5edfafdfd` copy design | SR-003 | DEC-C6 | REQ-C6 | Option (a): assertions to the link design, intent kept |
 | SR-005 | Evidence | RC-12 R1 passed at load 15.58 (61/61; RC-12 152 s); beta's diagnostics silent (WARN level) | SR-004 | DEC-C7 | REQ-C2 | R2 at a natural load 20 < L ≤ 40 with beta diagnostics (console.warn) to catch the failure |
 | SR-006 | Evidence | R2 not started (load never in (20, 40]) | SR-005 | DEC-C8 | REQ-C2 | RC-12 closed as load-triggered, cause unseen; C1 rule 3 = candidate fix |
+| SR-007 | Requirements | PM: new item D5 (architecture guard red from 688 Part B) | SR-006 | REQ-C7, DEC-D5 | REQ-C7 | Approved reach with its reason (test-only); whole tests/architecture once; a TESTING.md proposal for the founder |
