@@ -1,0 +1,77 @@
+{
+  "missing": {
+    "ok": false,
+    "ms": 3004,
+    "text": "",
+    "errors": [
+      "RUNTIME_ERROR: Reconnecting... 1/2",
+      "RUNTIME_ERROR: Reconnecting... 2/2",
+      "RUNTIME_ERROR: Error running remote compact task: unexpected status 403 Forbidden: The relay node is not signed in to Codex: sign in to Codex on the relay node., url: http://127.0.0.1:43897/relay/openai/backend-api/codex/responses",
+      "CODEX_TURN_FAILED: Error running remote compact task: unexpected status 403 Forbidden: The relay node is not signed in to Codex: sign in to Codex on the relay node., url: http://127.0.0.1:43897/relay/openai/backend-api/codex/responses"
+    ],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "TURN_STARTED",
+      "COMPACTION_STATUS",
+      "ERROR"
+    ],
+    "relayLines": [
+      "openai/loginToken POST /backend-api/codex/responses -> RELAY_LOGIN_TOKEN_NOT_SET",
+      "openai/loginToken POST /backend-api/codex/responses -> RELAY_LOGIN_TOKEN_NOT_SET",
+      "openai/loginToken POST /backend-api/codex/responses -> RELAY_LOGIN_TOKEN_NOT_SET",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> RELAY_LOGIN_TOKEN_NOT_SET"
+    ]
+  },
+  "back": {
+    "ok": true,
+    "ms": 5009,
+    "text": "RELAY19-BACK",
+    "errors": [],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "TURN_STARTED",
+      "COMPACTION_STATUS",
+      "TOKEN_USAGE_UPDATED",
+      "SEGMENT_START",
+      "SEGMENT_CONTENT",
+      "SEGMENT_END",
+      "TURN_COMPLETED"
+    ],
+    "relayLines": [
+      "openai/loginToken POST /backend-api/codex/responses -> 200",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200",
+      "openai/loginToken POST /backend-api/codex/responses -> 200",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200"
+    ]
+  },
+  "off": {
+    "ok": false,
+    "ms": 2502,
+    "text": "",
+    "errors": [
+      "RUNTIME_ERROR: Reconnecting... 1/2",
+      "RUNTIME_ERROR: Reconnecting... 2/2",
+      "RUNTIME_ERROR: Error running remote compact task: unexpected status 403 Forbidden: The relay node's login-token setting is off, so it does not attach login tokens. It may have changed since this node started: create a new sandbox, or ask the relay node's owner about AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS., url: http://127.0.0.1:43897/relay/openai/backend-api/codex/responses",
+      "CODEX_TURN_FAILED: Error running remote compact task: unexpected status 403 Forbidden: The relay node's login-token setting is off, so it does not attach login tokens. It may have changed since this node started: create a new sandbox, or ask the relay node's owner about AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS., url: http://127.0.0.1:43897/relay/openai/backend-api/codex/responses"
+    ],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "TURN_STARTED",
+      "COMPACTION_STATUS",
+      "ERROR"
+    ],
+    "relayLines": [
+      "openai/loginToken POST /backend-api/codex/responses -> RELAY_LOGIN_TOKENS_OFF",
+      "openai/loginToken POST /backend-api/codex/responses -> RELAY_LOGIN_TOKENS_OFF",
+      "openai/loginToken POST /backend-api/codex/responses -> RELAY_LOGIN_TOKENS_OFF",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> RELAY_LOGIN_TOKENS_OFF"
+    ]
+  },
+  "c2On": "restarted with C2 true"
+}

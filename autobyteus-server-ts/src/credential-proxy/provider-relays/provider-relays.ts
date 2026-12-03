@@ -6,13 +6,14 @@ import type { RelayCredentialKind } from "./provider-relay-settings.js";
 /** The stream protocols a relay reads usage and stop reason from. */
 export type ProviderRelayStreamReaderKind = "anthropic-messages";
 
-/** Where a relay node finds the credential of one route: its vault, or its own Grok login (C10). */
+/** Where a relay node finds the credential of one route: its vault, or its own Codex or Grok login (C10). */
 export type RelayCredentialSource =
   | Readonly<{ kind: "vault"; consumer: SecretConsumerIdentity }>
+  | Readonly<{ kind: "codexLogin" }>
   | Readonly<{ kind: "grokLogin" }>;
 
-/** A credential as the relay node attaches it. */
-export type RelayCredential = Readonly<{ secret: string }>;
+/** A credential as the relay node attaches it: the secret, and the account it belongs to when the provider needs one. */
+export type RelayCredential = Readonly<{ secret: string; accountId: string | null }>;
 
 /**
  * One way a relay reaches its provider, for one relay credential kind: the upstream route (origin, base path, allowed
@@ -96,6 +97,9 @@ export const createProviderRelayTable = (origin: ProviderOriginMap = sameOrigin)
     rule("GET|DELETE", /^\/v1\/responses\/[^/]+$/),
     ...OPENAI_COMPATIBLE_CHAT,
   ];
+  // Codex on its ChatGPT login (autobyteus-19): the model call (`codex/responses`), models, analytics, and its account
+  // and settings reads. No `ps/*` (apps, plugins): a relayed Codex runs with both off.
+  const chatGptPaths = [rule("GET|POST", /^\/backend-api\/codex\/.+$/), rule("GET", /^\/backend-api\/wham\/.+$/)];
   const xaiPaths = [
     rule("POST", /^\/v1\/(chat\/completions|responses|messages)$/),
     rule("GET", /^\/v1\/(models|language-models)(\/[^/]+)?$/),
@@ -113,9 +117,17 @@ export const createProviderRelayTable = (origin: ProviderOriginMap = sameOrigin)
         // Claude Code's own `anthropic-beta` (with the OAuth beta) passes unchanged (P-4).
         attach: bearer,
       })),
-    // No login-token route: Codex cannot run on a relayed login token (DEC-115, IMP-12).
     relay("openai", "OpenAI",
-      apiKeyRoute("openai", route("openai-api-key", origin("https://api.openai.com"), openAiPaths), bearer)),
+      apiKeyRoute("openai", route("openai-api-key", origin("https://api.openai.com"), openAiPaths), bearer),
+      Object.freeze({
+        route: route("openai-login-token", origin("https://chatgpt.com"), chatGptPaths),
+        source: Object.freeze({ kind: "codexLogin" }),
+        // Set over the relayed Codex's placeholder account header (the forwarder sets route headers last).
+        attach: (credential: RelayCredential) => ({
+          ...bearer(credential),
+          ...(credential.accountId ? { "chatgpt-account-id": credential.accountId } : {}),
+        }),
+      })),
     relay("xai", "xAI",
       apiKeyRoute("xai", route("xai-api-key", origin("https://api.x.ai"), xaiPaths), bearer),
       Object.freeze({

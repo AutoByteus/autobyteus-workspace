@@ -1,0 +1,247 @@
+# IMP-06 live check: real Codex app-server through the product's provider relays (autobyteus-19)
+# Command: RUN_IE19_LIVE=1 TEST_IE19_MODE=login-missing (relay node reads an empty Codex home) TEST_IE19_CODEX_BIN=~/.local/bin/codex (0.173.0); earlier driver revision without relayedNodeLocalCalls
+#   pnpm -C autobyteus-server-ts exec vitest run tests/integration/credential-proxy/zz-ie19-live.integration.test.ts --no-watch
+# Commit: source identical to ccc09d2282 (runs made on the working tree before the commit; no source change after).
+# Environment: Linux x86_64 (the relay node machine), Node 22.23.2, vitest 4.1.12; relay node = in-process ProviderRelayPeerHandler with the real
+# RelayLoginTokenReader reading ~/.codex/auth.json (read only) and the real https://chatgpt.com; relayed node = real createCredentialProxyHost
+# (C1: codex_app_server listed for the login token), real PeerRelayClient signing, real node access gate; Codex app-server launched with the
+# product's resolveCodexAppServerLaunch. Driver: IMP-05-live-driver.integration.test.ts.txt (copied into tests/integration/credential-proxy/ for
+# the run, then removed; not committed as a suite). Date: 2026-12-02. Value-free: no token, account ID or pass below (checked against the login file).
+
+{
+  "mode": "login-missing",
+  "codexVersion": "codex-cli 0.173.0",
+  "steps": [
+    {
+      "at": "0.2s",
+      "name": "initialize",
+      "ok": true
+    },
+    {
+      "at": "0.3s",
+      "name": "account/read",
+      "ok": false,
+      "accountType": null,
+      "error": "workspace routing discovery failed"
+    },
+    {
+      "at": "0.3s",
+      "name": "model/list",
+      "ok": true,
+      "count": 11
+    },
+    {
+      "at": "0.3s",
+      "name": "account/rateLimits/read",
+      "ok": false,
+      "resultKeys": null,
+      "error": "failed to fetch codex rate limits: GET http://127.0.0.1:35827/relay/openai/backend-api/wham/usage failed: 403 Forbidden; content-type=application/json; charset=utf-8; body={\"type\":\"error\",\"error\":{\"type\":\"permission_error\",\"code\":\"RELAY_LOGIN_TOKEN_NOT_SET\",\"message\":\"The relay node is not signed in to Codex: sign in to Codex on the relay node.\"}}"
+    },
+    {
+      "at": "0.3s",
+      "name": "thread/start",
+      "ok": true,
+      "model": "gpt-6.2-sol"
+    },
+    {
+      "at": "6.9s",
+      "name": "turn-1",
+      "status": "failed",
+      "turnError": "unexpected status 403 Forbidden: The relay node is not signed in to Codex: sign in to Codex on the relay node., url: http://127.0.0.1:35827/relay/openai/backend-api/codex/responses",
+      "errorNotifications": [
+        {
+          "message": "Reconnecting... 1/5 (willRetry true)",
+          "count": 1
+        },
+        {
+          "message": "Reconnecting... 2/5 (willRetry true)",
+          "count": 1
+        },
+        {
+          "message": "Reconnecting... 3/5 (willRetry true)",
+          "count": 1
+        },
+        {
+          "message": "Reconnecting... 4/5 (willRetry true)",
+          "count": 1
+        },
+        {
+          "message": "Reconnecting... 5/5 (willRetry true)",
+          "count": 1
+        },
+        {
+          "message": "unexpected status 403 Forbidden: The relay node is not signed in to Codex: sign in to Codex on the relay node., url: http://127.0.0.1:35827/relay/openai/backend-api/codex/responses (willRetry false)",
+          "count": 1
+        }
+      ],
+      "agentText": [],
+      "commands": [],
+      "itemTypes": [
+        "userMessage"
+      ]
+    }
+  ],
+  "launchArgs": [
+    "app-server",
+    "-c",
+    "agents.enabled=false",
+    "-c",
+    "chatgpt_base_url=\"http://127.0.0.1:35827/relay/openai/backend-api/\"",
+    "-c",
+    "model_providers.autobyteus_relay={name=\"AutoByteus relay\",base_url=\"http://127.0.0.1:35827/relay/openai/backend-api/codex\",wire_api=\"responses\",requires_openai_auth=true,supports_websockets=false,capabilities={remote_compaction=\"v2\"}}",
+    "-c",
+    "model_provider=autobyteus_relay",
+    "-c",
+    "features.apps=false",
+    "-c",
+    "features.plugins=false"
+  ],
+  "relayBaseUrlIsLoopbackHttp": true,
+  "placeholderHasRealToken": "n/a",
+  "relayedEnvHasOpenAiKeys": [],
+  "codexHomeIsRelayHome": true,
+  "relayedAppDataFiles": [
+    "codex-relay-home",
+    "codex-relay-home/auth.json"
+  ],
+  "relayNodeActivity": [
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/wham/accounts/check",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 1
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/codex/models",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 0
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/wham/accounts/check",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 0
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/wham/accounts/check",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 0
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/codex/models",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 0
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/wham/rate-limit-reset-credits",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 0
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/wham/usage",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 0
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/codex/models",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 0
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/codex/models",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 1
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/analytics-events/events",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 0
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/wham/settings/user",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 1
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/responses",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 1
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/responses",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 1
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/responses",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 0
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/responses",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 1
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/responses",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 0
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/responses",
+      "error": "RELAY_LOGIN_TOKEN_NOT_SET",
+      "durationMs": 4
+    }
+  ],
+  "relayNodeLoginUnchanged": true,
+  "durationS": 6.87
+}

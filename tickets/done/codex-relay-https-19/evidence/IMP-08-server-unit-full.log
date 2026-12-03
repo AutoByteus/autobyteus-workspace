@@ -1,0 +1,9 @@
+# IMP-08 full server unit suite (excerpt; full log not committed, 1148 files)
+# Command: pnpm -C autobyteus-server-ts test:unit
+# Commit: ccc09d2282 (working tree clean for source)
+# Environment: Linux x86_64, Node v22.23.2, pnpm 10.28.2
+# Date: 2026-12-02T09:17Z
+
+ Test Files  1143 passed | 5 skipped (1148)
+      Tests  9536 passed | 10 skipped (9546)
+exit 0
