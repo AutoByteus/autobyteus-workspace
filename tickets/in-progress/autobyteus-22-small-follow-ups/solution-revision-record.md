@@ -100,3 +100,4 @@
 - Rerun owed after implementation: API-07b on a peer and, if possible, on the same node; then API-11 and API-12. Other API/E2E results stay valid (CRR-002).
 - Handoff: `handoff-SR-004.md` to `/architecture_reviewer`.
 - Lesson: trace every caller of a failing capability (here `getRuntimeAvailability`), not only the run's own start path.
+- Review outcome (2026-12-03): ARCH-REV-004 Pass, 9.8/10. Low findings AR-008 (Model Router request frame added to the Data Contract §3 walk; kept as it is) and AR-009 (dependency rule corrected) are fixed in `design-spec.md`. The reviewer handed the package to `/implementation_engineer`.

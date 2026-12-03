@@ -211,6 +211,7 @@ For Claude, `details` is `"Not logged in · Please run /login"`.
   - Delegation on the same node: the same admission check gives the same verdict and detail.
   - Collaborator add (`collaborator-launch-resolver.ts` L397/L400): "its default model cannot be used: <detail without the period>" or the detail itself.
   - Launch fallback notes (`launch-configuration-notes.ts` L41/L61): "<name>: <detail without the period>, so …".
+  - Model Router request (`model-routing/services/routing-request-text.ts` L33): "(its <layer> <kind> / <model> cannot run now: <detail without the period>)". The text the router model reads keeps this frame unchanged and gets the new detail (AR-008).
   - With Model Routing's facts, any runtime (e.g. Codex App Server) gets the same detail instead of "Codex App Server is signed out."
 - The verdict reason vocabulary is unchanged: `signed_out` already exists and is persisted where fallbacks are recorded. Records written before keep their old detail text; there is no migration, because it is display text.
 
@@ -351,7 +352,7 @@ Logging: one line per classification, with the run ID and the runtime. No URL, n
 
 ## Ownership Boundaries / Boundary Encapsulation Map / Dependency Rules
 
-- Backends depend on `agent-execution/domain/runtime-not-signed-in-error.ts`. The domain file imports only `agent-execution/errors.ts`.
+- Backends and `launch-preferences/launch-usability-check.ts` depend on `agent-execution/domain/runtime-not-signed-in-error.ts`. The domain file imports `agent-execution/errors.ts`, `RuntimeKind` and `agentRuntimeName` (`@autobyteus/agent-presentation-contracts`), and nothing from a backend (AR-009).
 - `backends/codex` → `runtime-management/codex/codex-account-sign-in.ts`; the strategy imports it too.
 - `server-setting-secret-names.ts` → `credential-proxy/provider-relays/provider-relay-settings.ts` (constants). The settings service already imports that module.
 - Forbidden:
