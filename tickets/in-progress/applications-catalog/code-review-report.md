@@ -1,6 +1,6 @@
 # Code Review Report
 
-Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-catalog`, worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, base `5dd41fbd33`, code reviewed at `d475aff472` (code `406726eca5`; `d475aff472` renames three test titles), handoff and evidence `5a1999b4b3`.
+Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-catalog`, worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, base `5dd41fbd33`. Round 2 reviewed code `6114ffe9ae` + spec-only `94ca435779` (handoff/evidence `463c0c9a22`). Round 1 reviewed `d475aff472`; its full report is this file at commit `d69d64b549`. The sections below that round 2 did not reach keep round 1's evidence.
 
 ## Review Round Meta
 
@@ -10,21 +10,21 @@ Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-ca
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
 - Design Spec Reviewed As Context: `design-spec.md` (SR-005)
 - Supplemental Task Artifacts Reviewed As Context: `follow-ups.md`, `handoff.md`, `applications-repository/README.md`, evidence IMP-06…IMP-18
-- Relevant Solution Revision IDs: SR-004, SR-005
+- Relevant Solution Revision IDs: SR-004, SR-005, SR-006 (CR-003 decision)
 - Design Review Report Reviewed As Context: `design-review-report.md` (working copy, ARCH-REV-004 Pass)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md` (working copy)
 - Relevant Architecture Review Revision IDs: ARCH-REV-001…ARCH-REV-004
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: `1`
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: implementation handoff from `/implementation_engineer` (Large / High)
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: `2`
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): `git diff d475aff472..94ca435779` outside `tickets/` touches 10 files, all inside CR-001 (web file client, `ownerRefusal.ts`, `applicationPackagesStore.ts`, their specs, one `ApplicationsManager` spec case) and CR-002 (`application-packages-composition.ts`, one name in `build-studio-server.ts`, the composition test); no spine, shared interface or data shape changed. CR-003 was decided by SR-006 (`f13ce93855`, requirements wording only).
+- Trigger: IR-003 handoff from `/implementation_engineer` (CRR-001 Local Fixes)
+- Prior Review Round Reviewed: round 1 (CRR-001, `d69d64b549`)
+- Latest Authoritative Round: 2
 - Failure-origin fields: N/A
 
 ## Routing Classification Review
@@ -46,9 +46,9 @@ Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-ca
 - Approved requirements basis understood: SR-004, approved by Ryan (SR-002) and amended within his direction.
 - Design-spec behavior map verified against the implementation: SP-1…SP-6, LS-1, "Install from the listing", "Install from a file: order" traced in code (below).
 - Design review report and round confirmed: ARCH-REV-004 Pass on SR-005; its condition "code review cannot pass before the built-in key is in" (design S6) is still open (OA-001).
-- Behavior-basis status: `Confirmed`, with one requirement inconsistency (CR-003).
+- Behavior-basis status: `Confirmed`
 - Changed or newly discovered behavior: none.
-- Remaining material ambiguity: CR-003 (what an "Install it yourself" row shows: REQ-001 lists a version that folder and file installs do not have).
+- Remaining material ambiguity: none. CR-003 is resolved by SR-006: rows show name, kind, path or file name, Reload/Remove, and no version.
 
 | Behavior ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Evidence |
 | --- | --- | --- | --- |
@@ -70,12 +70,14 @@ Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-ca
 | SCN-005 | REQ-011 | User | Developer | folder install, Reload, Remove | "Install it yourself" → folder | Normal | SP-6 | as today, owner only | requirements; LST-12 | Supported Normal | Use |
 | SCN-006 | REQ-009 | User | Owner | see an entry needing a newer AutoByteus | card | Explicit Edge | `isRunnableHere` false → `needsNewerAutoByteus`; direct request refused | no Install | requirements | Supported Explicit Edge | Use |
 | SCN-008 | REQ-016 | User | Owner | install / replace from a file | "Install it yourself" → file | Normal | SP-5 | warning, install, 409 → confirm → replace | requirements; LST-13…16 | Supported Normal | Use |
-| SCN-009 | REQ-001 (rows) | User | Owner / developer | read what a folder or file install row shows | "Install it yourself" rows | Normal | `toListItem` → `ApplicationSelfInstallPanel` row | name, version, folder or file name | requirements "Required screens and states" | Supported Normal | Use (CR-003) |
+| SCN-009 | REQ-001 (rows) | User | Owner / developer | read what a folder or file install row shows | "Install it yourself" rows | Normal | `toListItem` → `ApplicationSelfInstallPanel` row | name, kind, folder path or file name, no version (SR-006) | requirements "Required screens and states" | Supported Normal | Use (CR-003, resolved) |
 | CON-001 | DESIGN.md rule 11 | Contract | — | production code keeps no parameter only tests read | — | — | `composeApplicationPackages` input | — | DESIGN.md rule 11 | Contract | Use (CR-002) |
 | CON-002 | Principle 7; node access model NA-13 | Contract | — | no branch that never runs; the gate answers `{ error, code, message }` | — | — | gate refusal → `installApplicationPackageFile` → `installFile` | — | `request-refusal.ts` l.41–45, `node-access-plugin.ts` l.75 | Contract | Use (CR-001) |
 | CON-003 | design S6, ARCH-REV-004 | Contract | — | the built-in listing key is in before code review passes | — | — | `APPLICATIONS_LISTING_PUBLIC_KEY_PEM` | — | design-spec S6 | Contract | Use (OA-001) |
 
 ### Candidate Finding And Mechanism Gate
+
+Round 1's candidates; round 2 added none. C-01, C-02 and C-03 are resolved (see Findings); C-04 (OA-001) is still open.
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Independent Trigger | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -106,7 +108,7 @@ Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-ca
 | Empty indirection check | Pass | `reportingRefusals` translates errors (not empty); resolvers and route are framework entries; no new port or wrapper | — |
 | Separation of concerns / file responsibility | Pass | one concern per file; command service grew to 309 because it owns every package lifecycle command (design) | — |
 | Ownership-driven dependency | Pass | `distribution/` imports only `node:*`, `tar` and itself; listing → command/registry; resolvers never reach installer or store | — |
-| Visible dependencies (Principle 16) | Fail | the new composition's `listingSource?`/`fetch?` fall back silently when absent and exist for the test only (CR-002); the older `definitionChanges?` is FU-006 | CR-002 |
+| Visible dependencies (Principle 16) | Pass | round 2: `composeApplicationPackages` takes `listingSource` and `fetch` as required inputs; `composeNodeApplicationPackages` supplies `readApplicationListingSource()` and `globalThis.fetch` and is what `build-studio-server.ts` calls (the `composeExtensions`/`composeNodeExtensions` shape). CR-002 resolved; the older `definitionChanges?` stays FU-006 | — |
 | Authoritative Boundary Rule | Pass | no caller holds both the command service and its installer/transition; the listing service reads registry records, which the design names as its own input, not a command-service internal | — |
 | File placement | Pass | `distribution/` cross-cutting with two consumers; `application-packages/listing/`, `installers/` follow the capability area | — |
 | Flat-vs-over-split layout | Pass | five small `distribution/` files, one concern each | — |
@@ -114,11 +116,11 @@ Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-ca
 | Naming quality and one vocabulary | Pass | listing / listing entry / listing ID vs catalog kept apart in code, GraphQL, GLOSSARY and docs | — |
 | No unjustified duplication | Pass | the two `describe` one-liners are local; nothing security-relevant is copied | — |
 | Patch-on-patch complexity | Pass | SR-005 removed the earlier duplicate decisions instead of layering; `git diff d35a121110 HEAD -- tests/unit/extensions` empty | — |
-| Dead code removed (Principle 7) | Fail | `installFile`'s `HTTP_401`/`HTTP_403` branch never matches a gate answer (CR-001) | CR-001 |
-| Test scenarios and assertions requirement-aligned | Fail | most suites are sharp (nine mutations caught, IMP-14); the web spec "an HTTP 401 or 403 is notOwner" asserts a response the node never sends (CR-001) | CR-001 |
+| Dead code removed (Principle 7) | Pass | round 2: `installFile` uses `isOwnerRefusal(err)`, which reads the HTTP `status` the client now keeps; a gate refusal (401/403 with its own `code`) reaches it. CR-001 resolved | — |
+| Test scenarios and assertions requirement-aligned | Pass | the store spec now feeds the four gate codes with their real statuses and checks that package, busy and unreachable answers are not owner refusals; client spec checks `{ error, code, message }` keeps `status`; `ownerRefusal.spec.ts` new; MUT-10…13 caught (IMP-26) | — |
 | Test fixtures/helpers reusable, structure coherent | Pass | `application-listing-publisher.ts`, `application-package-archive.ts` shared by unit, composition and e2e tests | — |
 | No stale / compatibility-only tests | Pass | the GitHub-row store test is the design's "not read" rule, not a compatibility test; GitHub cases removed elsewhere | — |
-| API/E2E readiness | Fail | built-in key empty (OA-001), so the real listing cannot be exercised; otherwise ready | OA-001 |
+| API/E2E readiness | Fail | built-in key still empty (OA-001): the design's gate; the code is otherwise ready | OA-001 |
 
 ## Source File Size And Structure Audit
 
@@ -142,7 +144,7 @@ Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-ca
 | --- | --- | --- |
 | No backward-compatibility mechanisms | Pass | GitHub rows not read (warning), no mapping |
 | No legacy old-behavior retention | Pass | GitHub import gone from server, GraphQL, web, docs |
-| Dead code removed (Principle 7) | Fail | CR-001 |
+| Dead code removed (Principle 7) | Pass | CR-001 resolved in round 2 |
 | Persisted-data decision followed | Pass | `Directly Usable — No Migration`: tolerant per-kind reader, writer writes contract fields only |
 | No version-specific dual reads/writes | Pass | `readRecord` reads by kind, no version branches |
 | Transition mechanics match the design | Pass | no migration |
@@ -151,14 +153,13 @@ Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-ca
 
 | Item / Path | Type | Evidence | Why | Required Action |
 | --- | --- | --- | --- | --- |
-| `autobyteus-web/stores/applicationPackagesStore.ts` l.136 `HTTP_401`/`HTTP_403` condition | DeadCode | the client sets `code` from the gate's body (`request-refusal.ts` l.41–45 always sends `code`) | the owner-note path it guards never runs | CR-001 |
-| `composeApplicationPackages` `listingSource?`, `fetch?` | UnusedFlag (test-only parameter) | only `tests/unit/compositions/application-packages-composition.test.ts` passes them | DESIGN.md rule 11 | CR-002 |
+None open. Round 1's two items (the `HTTP_401`/`HTTP_403` condition, CR-001; the test-only composition parameters, CR-002) are removed in `6114ffe9ae`.
 
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes` (done in S7).
 - Why: new listing contract, install kinds, owner actions.
-- Files: `application_listing.md`, `applications.md`, `extensions.md`, `node_access_model.md` (NAS-60/61), web `applications.md`/`settings.md`, `custom-application-development.md`, GLOSSARY, DESIGN.md rule 9. Read: accurate for the code. CR-003 may change one sentence of `autobyteus-web/docs/applications.md` if the row content changes.
+- Files: `application_listing.md`, `applications.md`, `extensions.md`, `node_access_model.md` (NAS-60/61), web `applications.md`/`settings.md`, `custom-application-development.md`, GLOSSARY, DESIGN.md rule 9. Read: accurate for the code. SR-006 needed no docs change (the rows already show no version).
 
 ## Additional Material Premise Validation
 
@@ -166,8 +167,8 @@ None new or reclassified. Architecture premises (interrupted swap not recovered;
 
 ## Review Scorecard (Mandatory)
 
-- Overall score: 9.4
-- Score calculation note: simple average; the decision follows the findings and the team's per-category bar (9.4).
+- Overall score: 9.6
+- Score calculation note: simple average; the decision follows the findings, the design's OA-001 gate and the team's per-category bar (9.4). Round 2 rescored categories 7, 8 and 10 (reached by CR-001/CR-002); the others carry round 1's evidence.
 
 | Priority | Category | Score | Why This Score | What Is Weak | What Should Improve |
 | --- | --- | --- | --- | --- | --- |
@@ -177,49 +178,42 @@ None new or reclassified. Architecture premises (interrupted swap not recovered;
 | 4 | Separation of Concerns and File Placement | 9.5 | one concern per file; sizes fine | command service is the largest new owner (assessed) | — |
 | 5 | Shared-Structure / Data-Model Tightness | 9.5 | `SignedListSource` base, per-kind record union | — | — |
 | 6 | Naming Quality and Local Readability | 9.5 | listing/catalog kept apart everywhere | — | — |
-| 7 | API/E2E Readiness | 9.0 | strong unit/e2e/probe evidence | built-in key empty (OA-001); one web spec asserts a fake response (CR-001) | key in with its test; spec on the real body |
-| 8 | Runtime Correctness And Behavioral Fidelity | 9.3 | install, update, rollback, remove, file replace correct and mutation-proven | CR-001: a revoked/invalid owner credential on the upload shows the gate's sentence instead of the owner note; CR-003 row content vs REQ-001 | CR-001 fix; CR-003 decided |
+| 7 | API/E2E Readiness | 9.0 | unit, e2e, probe and mutation evidence all current (IMP-19…30) | built-in listing key empty (OA-001), so the published listing cannot be exercised | the key with its valid-Ed25519 test |
+| 8 | Runtime Correctness And Behavioral Fidelity | 9.6 | install, update, rollback, remove, file replace correct and mutation-proven; a gate refusal of the upload now shows the owner note | — | — |
 | 9 | No Backward-Compatibility / No Legacy Retention | 9.7 | clean GitHub removal, no mapping | — | — |
-| 10 | Cleanup Completeness | 9.2 | large removal done well | CR-001 dead branch; CR-002 test-only parameters (DESIGN.md rule 11) | remove both |
+| 10 | Cleanup Completeness | 9.6 | no dead branch or test-only parameter left in the change | FU-006 (pre-existing, follow-up) | — |
 
 ## Findings
 
-### CR-001 — The file install's "not the owner" branch never matches the node's refusal (Low, Local Fix, implementation)
+Round 1's findings in full: this file at commit `d69d64b549`.
 
-- Contract: Principle 7 (no branch that never runs); NA-13 refusal shape (`{ error, code, message }`, `request-refusal.ts` l.41–45, sent by `node-access-plugin.ts` l.75).
-- Path: gate refuses `POST /rest/application-package-files` (401 `NODE_CREDENTIAL_REQUIRED`/`_INVALID`, 403 `NODE_ROUTE_NOT_PERMITTED`/`NODE_CREDENTIAL_REVOKED`) → `installApplicationPackageFile` builds `ApplicationPackageFileError(body.code, …)` → `installFile` checks `err.code === 'HTTP_401' || 'HTTP_403'` (l.136), which only a body without `code` produces → falls to `error.value = err.message`.
-- Consequence: `packages.notOwner` never becomes true from the upload; the section's owner note never appears for it, and the spec "an HTTP 401 or 403 is notOwner" (store spec l.143–147) proves only a synthetic shape.
-- Required action: decide "not the owner" from the gate's codes or the HTTP status the client already has (e.g. keep `status` on `ApplicationPackageFileError`, or reuse the code list), and feed the spec the body the node really sends. If the team prefers to drop the branch (the panel is hidden whenever the listing query was refused), remove it and its spec instead.
+### CR-001 — The file install's "not the owner" branch never matched the node's refusal (Low) — Resolved (round 2)
 
-### CR-002 — `composeApplicationPackages` keeps two parameters only its test passes (Low, Local Fix, implementation)
+- `ApplicationPackageFileError` keeps the HTTP `status`; `isOwnerRefusal` reads `networkError.statusCode ?? status`; `installFile` calls `isOwnerRefusal(err)`. The gate's 401/403 bodies now set `notOwner`. Other callers of `isOwnerRefusal` (listing, packages and extensions stores) pass GraphQL errors, which have no `status`, so they behave as before. The upload route itself never answers 401/403 (409/400/413/500), so no package refusal is misread. Specs use the real bodies; MUT-10…12 caught.
 
-- Contract: DESIGN.md rule 11 ("Production code keeps no … parameter … that only tests read"); Principle 16 (no silent fallback when a collaborator is absent).
-- Evidence: `listingSource?: SignedListSource; fetch?: typeof fetch` with `?? readApplicationListingSource()` / `?? globalThis.fetch` (l.20–23, 33); the only production caller (`build-studio-server.ts` l.158) passes neither; only `tests/unit/compositions/application-packages-composition.test.ts` passes them. Extensions already show the codebase's shape: `composeExtensions` takes both as required inputs and `composeNodeExtensions` supplies `readExtensionCatalogSource()` and `globalThis.fetch`.
-- Required action: make them required and pass the real values from the production caller (the Extensions shape), or remove them and test through `AUTOBYTEUS_APPLICATIONS_LISTING_*`.
+### CR-002 — Test-only parameters in `composeApplicationPackages` (Low) — Resolved (round 2)
 
-### CR-003 — REQ-001's "Install it yourself" rows ask for a version folder and file installs do not have (Low, Requirement Gap, Solution Designer)
+- Required `listingSource` and `fetch`; `composeNodeApplicationPackages` supplies the node's and is the production entry; MUT-13 caught.
 
-- Requirement: REQ-001 / "Required screens and states": rows of folder and file installs show "name, version, folder path or package file name".
-- Evidence: manifest v5 has no version (`manifests.ts`); DEC-003 puts version only in the listing entry and `LISTING` record; C-3 gives `FILE` only `fileName`. The rows show the folder name or the application id, the kind, and the path or file name (`ApplicationSelfInstallPanel.vue` l.74–81). Handoff deviation 2 records the name, not the version.
-- Required action: the Solution Designer corrects the row list (version only where known) or decides a source for name and version; implementation changes only if the decision asks for it.
+### CR-003 — Row version vs REQ-001 (Low, Requirement Gap) — Resolved by SR-006
 
-### OA-001 — Built-in listing public key still empty (blocker by design S6 / ARCH-REV-004)
+- Requirements now list name, kind, path or file name, Reload/Remove and no version (`f13ce93855`); the code already matches.
 
-- `APPLICATIONS_LISTING_PUBLIC_KEY_PEM = ""` (`application-listing-source.ts`). Pass needs the key from Ryan's founder setup and the test that it is a valid Ed25519 key verifying a published fixture. Not a code defect; tracked here so the next round checks it.
+### OA-001 — Built-in listing public key still empty (blocker by design S6 / ARCH-REV-004) — Open
+
+- `APPLICATIONS_LISTING_PUBLIC_KEY_PEM = ""` (`application-listing-source.ts` l.21). Pass needs the key from Ryan's founder setup and the test that it is a valid Ed25519 key verifying a published fixture. Nothing else is open.
 
 ## Follow-ups
 
-- Follow-ups this review added: FU-006 (`definitionChanges?` optional collaborator with a silent `?.` in `ApplicationPackageCommandService`; pre-existing, not grown).
+- Follow-ups this review added: FU-006 (round 1). FU-007 (projectRunsStore spec, fails on the base) was added by the implementation engineer.
 
 ## Classification
 
-- CR-001, CR-002: `Local Fix` (implementation).
-- CR-003: `Requirement Gap` (Solution Designer).
-- OA-001: owner action outstanding (Solution Designer obtains the key; implementation puts it in with its test).
+- No code finding open. OA-001: owner action outstanding; the review is `Blocked` on it, not failed on the code.
 
 ## Recommended Recipient
 
-- `/implementation_engineer` for CR-001 and CR-002 (and the key when it arrives); `/solution_designer` for CR-003 and OA-001. Each is told about the other's part so the fixes return in one round.
+- `/implementation_engineer`: puts the key in with its test when the Solution Designer sends it, then returns for a targeted check of that change. `/solution_designer` informed (it owns obtaining the key).
 
 ## Residual Risks
 
@@ -229,11 +223,11 @@ None new or reclassified. Architecture premises (interrupted swap not recovered;
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Blocked` (OA-001 only)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.4 overall; below the 9.4 bar: API/E2E Readiness 9.0, Runtime Correctness 9.3, Cleanup 9.2
+- Score Summary: 9.6 overall; only API/E2E Readiness (9.0) is below the bar, solely because of OA-001
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer` (CR-001, CR-002), `/solution_designer` (CR-003, OA-001)
-- Notes: the SR-005 single-owner structure is implemented faithfully and well tested. The next round is a Targeted Delta Review of CR-001, CR-002, the key (OA-001) and whatever CR-003 decides.
+- Recommended Recipient: `/implementation_engineer` (key and its test when it arrives); `/solution_designer` informed
+- Notes: CR-001, CR-002 resolved; CR-003 resolved by SR-006. The next round checks only the key change: the constant, its valid-Ed25519 test, and that nothing else moved.
