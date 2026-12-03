@@ -1,0 +1,6 @@
+# 2026-12-03 20:35:38 CET load 33.34: AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault node /tmp/impl-725b/gemini-vertex-count.mjs
+(node:62785) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+vertexExpress countTokens gemini-3.8-flash: ok, totalTokens 1
+vertexExpress countTokens gemini-3.8-flash-retired-control-725: 404 {"error":{"code":404,"message":"Publisher model `projects/<project>/locations/europe-west1/publishers/google/models/gemini-3.8-flash-retired-control-725` was not found or your project does not have
+# exit 0 at 20:35:39

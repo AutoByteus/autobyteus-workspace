@@ -12,6 +12,9 @@ import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { AGY_MODEL_CATALOG_QUERY, AGY_MODEL_CATALOG_VARIABLES, agyModelsOfCatalog, pickOfferedAgyModel } from '../../../test-support/live-e2e/agy-live-model.mjs';
+// The model: the shared live AGY model (test-support/live-e2e/agy-live-model.mjs: AGY_E2E_MODEL, default gemini-4-hydrogen-medium);
+// the probe fails before any AGY turn when the installed agy does not offer it (autobyteus-706, 725 B3b).
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -38,7 +41,7 @@ const run = (cmd,args,cwd,env,log) => new Promise((resolve,reject)=>{const c=spa
 const gql = async (base,query,variables={}) => {const r=await fetch(`${base}/graphql`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query,variables}),signal:AbortSignal.timeout(30000)});const j=await r.json();if(!r.ok||j.errors?.length||!j.data)throw new Error(`GraphQL ${r.status}: ${JSON.stringify(j.errors||j)}`);return j.data;};
 const wsOpen = async url => {const socket=new WebSocket(url);const frames=[];socket.on('message',raw=>{try{frames.push(JSON.parse(String(raw)));}catch{}});await new Promise((resolve,reject)=>{socket.once('open',resolve);socket.once('error',reject);});return {socket,frames};};
 const wsClose = ({socket}) => new Promise(resolve=>{if(socket.readyState===WebSocket.CLOSED)return resolve();const timer=setTimeout(resolve,2000);socket.once('close',()=>{clearTimeout(timer);resolve();});socket.close();});
-const model = async base => {const r=await gql(base,'query($runtimeKind: String){providerModelCatalogSnapshots(runtimeKind:$runtimeKind){llmModels{modelIdentifier}}}',{runtimeKind:'antigravity_cli'});const xs=r.providerModelCatalogSnapshots.flatMap(x=>x.llmModels.map(m=>m.modelIdentifier));const preferred=process.env.AGY_E2E_TOOL_MODEL;if(preferred&&xs.includes(preferred))return preferred;return xs.includes('gemini-3.8-flash-low')?'gemini-3.8-flash-low':xs[0];};
+const model = async base => pickOfferedAgyModel(agyModelsOfCatalog(await gql(base,AGY_MODEL_CATALOG_QUERY,{...AGY_MODEL_CATALOG_VARIABLES})));
 const agent = async (base,name,instructions) => (await gql(base,'mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}',{input:{name,role:'assistant',description:'AGY process restart browser E2E',instructions,toolNames:[]}})).createAgentDefinition.id;
 const browserOpen = async (page, frontend, workspace) => {await page.goto(`${frontend}/workspace`,{waitUntil:'domcontentloaded'});await page.locator('[data-test="app-left-panel-run-history"]').waitFor({timeout:30000});const row=page.locator(`[data-test="workspace-row"][data-workspace-root="${workspace}"]`);// The folder is listed by its Team and Org runs (workspace-tree-vs-chooser: the run section has no add form).
 await wait('workspace row',()=>row.count());if(await row.getAttribute('aria-expanded')!=='true')await row.locator('button').first().click();};
@@ -83,11 +86,12 @@ try {
   const base=`http://127.0.0.1:${backendPort}`,front=`http://127.0.0.1:${frontendPort}`;
   evidence.runtime={dataRoot,workspace,backendUrl:base,frontendUrl:front};
   const env={...process.env,APP_ENV:'development',AUTOBYTEUS_SERVER_HOST:base,AUTOBYTEUS_ALLOWED_ORIGINS:front,DISABLE_HTTP_REQUEST_LOGS:'true'};
-  await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
-  await run('corepack',['pnpm','-C',serverDir,'exec','prisma','migrate','deploy','--schema','./prisma/schema.prisma'],rootDir,env,path.join(outDir,'migrate.log'));
+  // The server creates and migrates its own <data dir>/db/<APP_ENV>.db; the probe only makes the data folder and its .env
+  // (as autobyteus-623 CR-003 did for the other probes; 725 B3b: these three still wrote .env into a missing folder).
+  await fs.mkdir(dataRoot,{recursive:true});await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
   const startBackend=async label=>{const child=spawnOwned(process.execPath,[path.join(serverDir,'dist/app.js'),'--host','127.0.0.1','--port',String(backendPort),'--data-dir',dataRoot],serverDir,withNodeCredential(env),path.join(outDir,`${label}.log`));await wait(`${label} health`,async()=>{assert(child.exitCode===null&&child.signalCode===null,`${label} exited before ready`);try{return (await fetch(`${base}/rest/health`,{signal:AbortSignal.timeout(2000)})).ok;}catch{return false;}},90000);evidence.processes.push({label,pid:child.pid,readyAt:new Date().toISOString()});return child;};
   backend=await startBackend('backend-A');
-  const m=await model(base);assert(m,'No AGY model in real catalog');const id=randomUUID();evidence.runtime.model=m;
+  const m=await model(base);const id=randomUUID();evidence.runtime.model=m;
   const instructions='On a user request for a marker, reply with that exact marker only. Do not use tools, shell, files, or diagnostics.';
   const a=await agent(base,`agy-r5-team-a-${id}`,instructions),b=await agent(base,`agy-r5-team-b-${id}`,instructions);
   const td=(await gql(base,'mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}',{input:{name:`agy-r5-team-${id}`,description:'AGY restart browser Team',instructions,coordinatorMemberName:'first',nodes:[{memberName:'first',ref:a,refScope:'SHARED'},{memberName:'second',ref:b,refScope:'SHARED'}]}})).createAgentTeamDefinition.id;

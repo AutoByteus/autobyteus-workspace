@@ -90,7 +90,9 @@ class CleanImageStepStructureTest(unittest.TestCase):
 
 class CleanImageStepRunTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = Path(tempfile.mkdtemp(prefix="desktop-release-clean-image-"))
+        # Resolved once at creation: the step mounts the AppImage by its real path (macOS's default TMPDIR is /var/...,
+        # a link to /private/var/...; autobyteus-725 B2a).
+        self.tmp = Path(os.path.realpath(tempfile.mkdtemp(prefix="desktop-release-clean-image-")))
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.ref = self.tmp / "ref"
         (self.ref / "scripts" / "desktop-package").mkdir(parents=True)

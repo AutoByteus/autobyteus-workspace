@@ -1,0 +1,13 @@
+# 2026-12-03 20:43:17 CET load 27.87: RUN_AGY_E2E=1 AGY_E2E_MODEL=gemini-3.8-flash-low AGY_E2E_OUTPUT_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/tickets/in-progress/small-reds-725-round-b/evidence/B3/IMP-B3b-02-probe-retired-model-out node autobyteus-web/tests/e2e/agy-process-restart-focus-continuation-probe.mjs
+{
+  "result": "Fail",
+  "cases": {},
+  "failures": [
+    {
+      "message": "ENOENT: no such file or directory, open '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-r5-process-browser-5VxyVr/server-data/.env'",
+      "stack": "Error: ENOENT: no such file or directory, open '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-r5-process-browser-5VxyVr/server-data/.env'\n    at async open (node:internal/fs/promises:639:25)\n    at async Object.writeFile (node:internal/fs/promises:1222:14)\n    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/autobyteus-web/tests/e2e/agy-process-restart-focus-continuation-probe.mjs:89:3"
+    }
+  ],
+  "outputDir": "/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/tickets/in-progress/small-reds-725-round-b/evidence/B3/IMP-B3b-02-probe-retired-model-out"
+}
+# exit 1 at 20:43:18

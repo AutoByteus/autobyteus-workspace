@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it, vi, type TestContext } from 
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
 
 /**
@@ -151,7 +152,8 @@ suite("active-run skill update notice (live E2E)", () => {
 
     const socket = new WebSocket(`ws://${url.host}/ws/agent/${runId}`);
     const frames: Frame[] = [];
-    socket.on("message", (raw) => { try { frames.push(JSON.parse(String(raw)) as Frame); } catch { /* ignore */ } });
+    // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+    socket.on("message", (raw) => { try { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)))); } catch { /* ignore */ } });
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
     const until = async (predicate: () => boolean, label: string, ms = 300_000) => {
       const deadline = Date.now() + ms;
@@ -284,7 +286,8 @@ suite("active-run skill update notice (live E2E)", () => {
 
     const socket = new WebSocket(`ws://${url.host}/ws/agent/${runId}`);
     const frames: Frame[] = [];
-    socket.on("message", (raw) => { try { frames.push(JSON.parse(String(raw)) as Frame); } catch { /* ignore */ } });
+    // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+    socket.on("message", (raw) => { try { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)))); } catch { /* ignore */ } });
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
     const until = async (predicate: () => boolean | Promise<boolean>, label: string, ms = 300_000) => {
       const deadline = Date.now() + ms;

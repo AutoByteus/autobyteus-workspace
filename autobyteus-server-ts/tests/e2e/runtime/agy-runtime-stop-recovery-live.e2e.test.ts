@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { restoreByMemberMessage } from "../helpers/restore-by-member-message.js";
 import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
@@ -176,7 +177,13 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
     socket.on("message", (raw: unknown) => {
       try {
         const parsed = JSON.parse(String(raw)) as { type: string; payload: Json };
-        frames.push({ at: Date.now() - t0, type: parsed.type, payload: parsed.payload ?? {} });
+        // Org content arrives as an `agent_presentation_batch` event (autobyteus-461 SR-087): read as one
+        // `agent_presentation` event per item, as the client does (725 B1).
+        const event = parsed.payload?.["event"] as Json | undefined;
+        const events = parsed.type === "ROOT_EXECUTION_EVENT" && event?.["kind"] === "agent_presentation_batch"
+          ? (event["items"] as Json[]).map((item) => ({ ...parsed.payload, event: { kind: "agent_presentation", ...item } }))
+          : [parsed.payload ?? {}];
+        for (const payload of events) frames.push({ at: Date.now() - t0, type: parsed.type, payload });
       } catch { /* ignore malformed diagnostic frames */ }
     });
     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
@@ -491,8 +498,9 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
         const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent-team/${teamRunId}`);
         sockets.push(socket);
         const frames: Frame[] = [];
+        // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
         socket.on("message", (raw: unknown) => {
-          try { const parsed = JSON.parse(String(raw)) as { type: string; payload: Json }; frames.push({ at: Date.now(), type: parsed.type, payload: parsed.payload ?? {} }); }
+          try { for (const frame of agentStreamFramesOf(JSON.parse(String(raw)))) frames.push({ at: Date.now(), ...frame }); }
           catch { /* ignore */ }
         });
         await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
@@ -596,8 +604,9 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
       sockets.push(socket);
       const t0 = Date.now();
       const frames: Frame[] = [];
+      // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
       socket.on("message", (raw: unknown) => {
-        try { const parsed = JSON.parse(String(raw)) as { type: string; payload: Json }; frames.push({ at: Date.now() - t0, type: parsed.type, payload: parsed.payload ?? {} }); }
+        try { for (const frame of agentStreamFramesOf(JSON.parse(String(raw)))) frames.push({ at: Date.now() - t0, ...frame }); }
         catch { /* ignore malformed diagnostic frames */ }
       });
       await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
@@ -712,8 +721,9 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
       const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent-team/${teamRunId}`);
       sockets.push(socket);
       const frames: Frame[] = [];
+      // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
       socket.on("message", (raw: unknown) => {
-        try { const parsed = JSON.parse(String(raw)) as { type: string; payload: Json }; frames.push({ at: Date.now(), type: parsed.type, payload: parsed.payload ?? {} }); }
+        try { for (const frame of agentStreamFramesOf(JSON.parse(String(raw)))) frames.push({ at: Date.now(), ...frame }); }
         catch { /* ignore */ }
       });
       await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
@@ -777,8 +787,9 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
       const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent/${runId}`);
       sockets.push(socket);
       const frames: Frame[] = [];
+      // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
       socket.on("message", (raw: unknown) => {
-        try { const parsed = JSON.parse(String(raw)) as { type: string; payload: Json }; frames.push({ at: Date.now(), type: parsed.type, payload: parsed.payload ?? {} }); }
+        try { for (const frame of agentStreamFramesOf(JSON.parse(String(raw)))) frames.push({ at: Date.now(), ...frame }); }
         catch { /* ignore */ }
       });
       await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });

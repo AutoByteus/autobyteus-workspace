@@ -1,0 +1,30 @@
+# IMP-B2a-03 before the fix: python3 -m unittest discover -s scripts/tests -p 'test_desktop_release*.py', default TMPDIR, 2026-12-03 19:59 CET
+.......................
+======================================================================
+FAIL: test_each_job_runs_its_own_architecture_image_in_a_networkless_stock_ubuntu_image (test_desktop_release_clean_image_step.CleanImageStepRunTest) (job='build-linux-x64')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/tests/test_desktop_release_clean_image_step.py", line 141, in test_each_job_runs_its_own_architecture_image_in_a_networkless_stock_ubuntu_image
+    self.assertEqual(f"type=bind,source={self.images[token]},target=/autobyteus.AppImage,readonly", call[5])
+AssertionError: 'type=bind,source=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r00[162 chars]only' != 'type=bind,source=/private/var/folders/7w/9r4_s1_s42z3f7c136[170 chars]only'
+- type=bind,source=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/desktop-release-clean-image-y7o5a8fj/ref/autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.14-beta.6.AppImage,target=/autobyteus.AppImage,readonly
++ type=bind,source=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/desktop-release-clean-image-y7o5a8fj/ref/autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.14-beta.6.AppImage,target=/autobyteus.AppImage,readonly
+?                  ++++++++
+
+
+======================================================================
+FAIL: test_each_job_runs_its_own_architecture_image_in_a_networkless_stock_ubuntu_image (test_desktop_release_clean_image_step.CleanImageStepRunTest) (job='build-linux-arm64')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/tests/test_desktop_release_clean_image_step.py", line 141, in test_each_job_runs_its_own_architecture_image_in_a_networkless_stock_ubuntu_image
+    self.assertEqual(f"type=bind,source={self.images[token]},target=/autobyteus.AppImage,readonly", call[5])
+AssertionError: 'type=bind,source=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r00[164 chars]only' != 'type=bind,source=/private/var/folders/7w/9r4_s1_s42z3f7c136[172 chars]only'
+- type=bind,source=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/desktop-release-clean-image-y7o5a8fj/ref/autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-1.5.14-beta.6.AppImage,target=/autobyteus.AppImage,readonly
++ type=bind,source=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/desktop-release-clean-image-y7o5a8fj/ref/autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-1.5.14-beta.6.AppImage,target=/autobyteus.AppImage,readonly
+?                  ++++++++
+
+
+----------------------------------------------------------------------
+Ran 24 tests in 27.209s
+
+FAILED (failures=2)
