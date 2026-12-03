@@ -832,10 +832,11 @@ describe('custom-provider readable identity actual startup lifecycle', () => {
     expect(server.output()).not.toContain(secondSecret);
   }, 300_000);
 
-  it('serves while a fresh recent RUNNING record holds custom providers back, then converges through the ordinary stale retry', async () => {
-    // The server starts while the migration is held (G-1 narrowed to the custom-provider capability, DEC-003): only
-    // custom providers are unavailable, with CUSTOM_PROVIDERS_MIGRATION_PENDING, and the released V2 file is untouched.
-    const target = makeTarget('readable-running-gate');
+  it('runs a RUNNING record found at start-up again in that start: an interrupted readable-identity migration completes and the server serves', async () => {
+    // A RUNNING record at start-up is an interrupted run of a gone process (MP-001; autobyteus-708 R2-a, AR-007): the
+    // start runs it again at once, in registered order. "Held while RUNNING at start-up" no longer exists; the capability
+    // gate is proven through a FAILED migration by the next case.
+    const target = makeTarget('readable-running-resume');
     deploySchema(target.database);
     writeV2(target.runtimeRoot);
     const paths = writeSelectorFixture(target.runtimeRoot);
@@ -854,35 +855,13 @@ describe('custom-provider readable identity actual startup lifecycle', () => {
       await prisma.$disconnect();
     }
 
-    const held = await startBuiltTestServer({
+    const server = await startBuiltTestServer({
       runtimeRoot: target.runtimeRoot,
     });
-    ownedServers.add(held);
-    expect((await fetch(`${held.serverUrl}/rest/health`)).status).toBe(200);
-    expect(held.output()).not.toContain('CUSTOM_PROVIDER_READABLE_ID_STARTUP_BLOCKED');
-    expect(statusFor(await migrationStatuses(held.serverUrl), READABLE_MIGRATION_ID))
-      .toMatchObject({ status: 'RUNNING', attempts: 1 });
-    await expectCustomProvidersPending(held.serverUrl, target.database.databasePath);
-    expect(readJson(customProviderPath(target.runtimeRoot))).toMatchObject({ version: 2 });
-    expect(readJson(paths.agentConfig).defaultLaunchConfig.llmModelIdentifier).toBe(OLD_IDENTIFIER);
-    await held.stop();
-    ownedServers.delete(held);
-
-    const stalePrisma = new PrismaClient({ datasources: { db: { url: target.database.databaseUrl } } });
-    try {
-      await stalePrisma.appDataMigrationRecord.update({
-        where: { migrationId: READABLE_MIGRATION_ID },
-        data: { startedAt: new Date(Date.now() - 16 * 60 * 1000) },
-      });
-    } finally {
-      await stalePrisma.$disconnect();
-    }
-
-    const recovered = await startBuiltTestServer({
-      runtimeRoot: target.runtimeRoot,
-    });
-    ownedServers.add(recovered);
-    expect(statusFor(await migrationStatuses(recovered.serverUrl), READABLE_MIGRATION_ID))
+    ownedServers.add(server);
+    expect((await fetch(`${server.serverUrl}/rest/health`)).status).toBe(200);
+    expect(server.output()).not.toContain('CUSTOM_PROVIDER_READABLE_ID_STARTUP_BLOCKED');
+    expect(statusFor(await migrationStatuses(server.serverUrl), READABLE_MIGRATION_ID))
       .toMatchObject({ status: 'SUCCEEDED', attempts: 2 });
     expect(readJson(customProviderPath(target.runtimeRoot))).toEqual({ version: 3, providers: [] });
     expect(readJson(paths.agentConfig).defaultLaunchConfig.llmModelIdentifier)
