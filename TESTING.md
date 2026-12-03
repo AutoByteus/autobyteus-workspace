@@ -49,7 +49,7 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
 | Core library tests | `autobyteus-ts` runtime, tools, LLM layer (credential-free; live provider tests stay skipped without their gate) | `pnpm -C autobyteus-ts test`; one folder: `pnpm -C autobyteus-ts exec vitest run tests/unit` |
 | Core library MCP integration | The MCP client against the repository's tiny real MCP servers (Python via `uv`, else Node), stdio and HTTP; an opt-in check against a real `uv` server folder | `env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-ts exec vitest run tests/integration/tools/mcp`; the opt-in gate is in the file header |
 | Other packages | SDKs, contracts, message gateway | `pnpm -C <package> test` |
-| Application SDK and devkit | The four `@autobyteus/application-*` packages and the standalone devkit: their tests, the release checks, and the packed packages installed into empty folders with npm and with pnpm 10 (the repository's), 11 and the latest (the last two through corepack; `--installed-pnpm-only` skips them when corepack or the network is missing) (a starter created, packed and validated with `--target package`; its `.gitignore` and `pnpm-workspace.yaml` checked). The devkit needs no built server; its pseudo-terminal tests need POSIX with `python3` and `bash`. Engine commands (`validate`, `dev`, `start`) are proven against an extracted released AutoByteus ([Rule 13](#rules)) | `pnpm -C autobyteus-application-devkit test` (builds first; the other three: `pnpm -C <package> test`), `pnpm application-sdk:verify`, `pnpm application-sdk:verify-packed` |
+| Application SDK and devkit | The four `@autobyteus/application-*` packages and the standalone devkit: their tests, the release checks, and the packed packages installed into empty folders with npm and with pnpm 10 (the repository's), 11 and the latest (the last two through corepack; `--installed-pnpm-only` skips them when corepack or the network is missing) (a starter created, packed and validated with `--target package`; its `.gitignore` and `pnpm-workspace.yaml` checked). The devkit needs no built server; its pseudo-terminal tests need POSIX with `python3` and `bash`. Engine commands (`validate`, `dev`, `start`) are proven against an extracted released AutoByteus ([Rule 13](#rules)). The release workflow's `publish` step is run verbatim with the real `npm` against a stand-in registry on 127.0.0.1 and the four packages' real manifests (needs `npm`, `node` and `python3`; the SDK `verify` job runs it, [Rule 14](#rules)) | `pnpm -C autobyteus-application-devkit test` (builds first; the other three: `pnpm -C <package> test`), `pnpm application-sdk:verify`, `pnpm application-sdk:verify-packed`, `python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py` |
 | In-repository applications | `applications/brief-studio` and `applications/socratic-math-teacher` pack and validate with the devkit. They name the repository's server in their scripts (`--autobyteus ../../autobyteus-server-ts`), so `validate`, `dev` and `start` need the server built; the `autobyteus-app` bin links only after the devkit is built and `pnpm install --frozen-lockfile --offline` ran again | `pnpm -C autobyteus-server-ts build`, `pnpm -C autobyteus-application-devkit build`, then `pnpm -C applications/<app> build` and `validate` |
 | Browser probes | Renderer journeys in headless Chrome, against fixture pages or a probe-owned real stack | `pnpm -C autobyteus-web test:e2e:<name>` (sources in `autobyteus-web/tests/e2e/`) |
 | Packaged Electron harness | Packaged launch, isolation and cleanup | `pnpm -C autobyteus-web test:e2e:electron`, `test:e2e:electron:isolation`, `test:e2e:isolated-app` |
@@ -239,7 +239,8 @@ or because Gradle's cache already holds a dependency the runner must download.
   `pnpm application-sdk:verify`, `pnpm application-sdk:verify-packed --keep` (which also runs the starter with pnpm 11 and the
   latest pnpm through corepack, so the job needs the network for them), `npm publish --dry-run` per tarball).
   Run them from the clone, then read the branch's own `verify` run on GitHub. The `publish` job
-  needs the npm credential and a tag: record it as not tested.
+  needs the npm credential and a tag: its step is run from the clone with the real npm as
+  [Rule 14](#rules) says, and what only the first real publish shows is recorded as not tested.
 - **A change to a build step or gate** also needs the build-only release run on the ticket
   branch before the merge, as [DESIGN.md](DESIGN.md) rule 12 and RELEASE.md say. The desktop
   build's run is `pnpm release:test`; a change to `.github/workflows/release-server-docker.yml` or
@@ -727,6 +728,29 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     with `--autobyteus`) started by the test, with its own data folders and port, never the AutoByteus
     that is running on the machine. A starter project made through a local registry is the check
     before the first publish; the release run is the check after it.
+
+14. **Run a release step with the tool it calls, never against a fake that records the argument.**
+    A fake `npm` proves the step passes what the test expects, not what npm makes of it. The first
+    publish of the application SDK (tag `application-sdk-v0.1.0`) failed because
+    `npm publish tarballs/x.tgz` reads a path with a slash and no leading `./` as a GitHub
+    `user/repo` and clones it over ssh; the workflow test asserted that very call against a fake, and
+    the `verify` job's dry run passed an absolute path. The `publish` step is therefore run verbatim
+    (its `run:` block extracted from the workflow) with the real `npm` on `PATH`, the four real
+    manifests packed as tarballs in the folder the `download-artifact` step names, a stand-in
+    registry on 127.0.0.1 that answers 401 without the token, an `.npmrc` like `setup-node`'s, and
+    `NPM_CONFIG_DRY_RUN=true` (npm then does everything but the final `PUT`). `git` and `ssh` are
+    failing stubs that record their calls, so a tarball read as a repository fails the case at once,
+    offline. A new release step that hands a path, a name or a flag to a package manager gets the
+    same kind of case before it is tagged. A real attempt from a fresh start (the ticket's API-38)
+    shows what a local run does not reach: outside GitHub `--provenance` stops at `Automatic
+    provenance generation not supported for provider: null`; with `GITHUB_ACTIONS` and no ID-token
+    variables at `requires "write" access to the "id-token" permission`; with the variables npm asks
+    the endpoint for a token (audience `sigstore`) and then needs Sigstore. So GitHub issuing the ID
+    token, Sigstore signing the statement, and npmjs.org accepting the token (valid and not expired,
+    the organization's two-factor policy, write permission to create packages in the scope) and
+    the provenance (a public repository, the package's `repository.url` naming it) are shown only
+    by the first real publish of a new package. The check covers the last of these statically
+    (each package's `repository.url`); the rest is the release's own risk: record it as not tested.
 
 ## Evidence and cleanup
 
