@@ -12,6 +12,7 @@ The latest `code-review-report.md` (and, after a passed API/E2E run, `api-e2e-te
 | CRR-004 | `code-review-report.md` | Implementation Review, round 3: Round B (IR-003) | Pass (CRR-002, Round A) | Fail (Local Fix, implementation) | CR-003, CR-004 |
 | CRR-005 | `code-review-report.md` | Implementation Review, round 4: Round B (IR-004 Local Fix) | Fail | Pass | CR-003, CR-004 (resolved) |
 | CRR-006 | `code-review-report.md` | API/E2E Failure-Origin Review, Round B (API-REV-002 Fail) | Pass (CRR-005) | Fail (Local Fix, implementation; Design Impact) | CR-005, CR-006 |
+| CRR-007 | `code-review-report.md` | Implementation Review, round 5: Round B IR-005 (SR-006 + CR-005) | Fail (CRR-006) | Pass | CR-005, CR-006 (resolved) |
 
 ## Revision Entries
 
@@ -187,3 +188,40 @@ None for Round B (CR-001 and CR-002 were resolved in CRR-002).
   - `/implementation_engineer` for CR-005;
   - `/solution_designer` for CR-006. The Solution Designer may fold CR-005 into the same implementation round so API/E2E reruns once.
 - Remaining risks or uncertainty: the bound and the stores for a busy wait (and whether WAL is in scope) are the Solution Designer's decision. FU-008 and FU-009 are API/E2E's follow-ups, not reviewed in this entry point.
+
+### CRR-007 — Round 5: IR-005 (SR-006 bounded wait and DEC-009 wording, CR-005 line editor, AR-B02, N-B4): Pass
+
+- Canonical review report updated: `code-review-report.md`, new top section "Implementation Review Round 5 (CRR-007)"
+- Review entry point and round: Implementation Review, round 5
+- Review scope: `Full Re-Audit` of `git diff 8dee7f3fd2..171048d178`. It spreads beyond the prior findings into shared storage (15 opens in 7 files), the panel→shell interface and the devkit prompt. Untouched Round B code carries its round 3-4 evidence.
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` (IR-005), CR-005, CR-006; code `171048d178`, docs `5273ade0da`
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-002 (the failure that triggered SR-006)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-006)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - CR-005: `HiddenLineEditor` keeps only printable characters, drops whole escape sequences even when split across chunks, and gives Ctrl-U and Ctrl-D their conventional meanings. UTF-8 decoding is stateful. The terminal tests 1-8 pass.
+  - CR-006: implemented as SR-006 designs it. One owner, `openApplicationDatabase`, gives all 15 sites a 5 s wait; a guard with named exclusions and a real-timing wait test back it.
+  - DEC-009: the panel decides the kind once and the shell renders its texts. I checked the flow across the setup and immersive phases: the Configure panel mounts lazily, so no stray `loading` reaches the starting canvas.
+  - AR-B02: Node ≥ 22.16 is documented.
+  - Five candidates rejected with reasons (C-B10…C-B14). Runtime Correctness back to 9.5. Nothing rerun, per `reusing-test-results.md`: IMP-23…IMP-27 ran on this code.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-005 | Open | Resolved | IR-005, `171048d178` | `hidden-line-editor.ts` rules; `tests/hidden-line-editor.test.mjs`; IMP-25 devkit 41/41 including terminal tests 5-8 |
+| CR-006 | Open (Design Impact) | Resolved by SR-006 / ARCH-REV-004; implemented as designed | IR-005, `171048d178` | `open-application-database.ts`; all 15 F-31 sites; `application-database-opens.test.ts`; `open-application-database.test.ts` (IMP-24, IMP-27). Load proof: API/E2E B-11 rerun |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: decision Fail → Pass; average 9.53; Runtime Correctness 9.0 → 9.5; Medium / High unchanged.
+- Recommended recipient: `/api_e2e_engineer` (primary); `/implementation_engineer` (informational)
+- Remaining risks or uncertainty:
+  - The B-11 rerun under load decides SR-006's escalation trigger.
+  - A host can block for up to 5 s on a stuck lock (accepted).
+  - Node < 22.16 ignores the wait (documented).
+  - The design text says 16 sites where there are 15 (non-blocking).

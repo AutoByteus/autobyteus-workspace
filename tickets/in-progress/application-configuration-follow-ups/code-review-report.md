@@ -1,8 +1,179 @@
 # Code Review Report — application-configuration-follow-ups (autobyteus-39)
 
-This report holds the latest complete result. Its latest entry is the Round B **API/E2E failure-origin review (CRR-006)**, in the section "API/E2E Failure-Origin Review (CRR-006)" below. The Round B source review it builds on (CRR-004/CRR-005) follows it unchanged, apart from the two findings added there.
+This report holds the latest complete result. The latest entry is **Implementation Review round 5 (CRR-007)**, directly below. It reviews IR-005: SR-006 (CR-006 bounded wait, DEC-009 wording), the CR-005 Local Fix, AR-B02 and N-B4.
 
-The source review holds the latest complete source-review result. Round A (application pages isolated from the node) passed in CRR-002 and is delivered (DR-001). Its findings CR-001 and CR-002 are resolved; their history is in `code-review-revision-record.md` (CRR-001, CRR-002) and in git (`578523e59c:…/code-review-report.md`). The result below is Round B's.
+The earlier Round B results follow it, unchanged:
+- the API/E2E failure-origin review (CRR-006);
+- the Round B source review (CRR-004/CRR-005).
+
+Round A (application pages isolated from the node) passed in CRR-002 and is delivered (DR-001). Its report is in git at `578523e59c:…/code-review-report.md`.
+
+## Implementation Review Round 5 (CRR-007)
+
+### Review Round Meta
+
+- Review Entry Point: `Implementation Review`
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-006). REQ-010/AC-013 were widened to the card pill and entry gate (DEC-009), and AC-009 gained its load condition.
+- Investigation Notes Reviewed As Context: `investigation-notes.md`. F-28…F-32 cover the measurement, Prisma's bound, the 15 open sites and the setup kind; F-29 was corrected for AR-B02.
+- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-006)
+- Design Spec Reviewed As Context: `design-spec.md`, section "Round B revision SR-006" (Decision, Residual risk, DEC-009, Change Inventory, Verification)
+- Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-004 Pass: AR-B02 Low, N-B4). The working-tree copy is the latest; it has uncommitted edits by another role.
+- Relevant Solution / Architecture Review Revision IDs: SR-006 / ARCH-REV-004
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-005; checks IMP-23…IMP-27)
+- Relevant Implementation Revision IDs: IR-005
+- Current Code Review Revision ID: `CRR-007`
+- Current Review Round: 5
+- Review Scope: `Full Re-Audit` of the round's code delta `git diff 8dee7f3fd2..171048d178`
+- Review Scope Evidence: the delta goes beyond the prior findings' files. It touches shared storage (all 15 application-storage SQLite opens in 7 files, plus a new owner), the shell and the setup panel's interface (a new `setup-kind-change` event), and the devkit prompt. So every structural check is redone for the delta. The Round B code this delta does not touch carries round 3-4 evidence, its code unchanged: the gone-versus-invalid rule, the transition clean-up, the data-dir parts, the command flow and the target resolver.
+- Trigger: Implementation Engineer, IR-005, code `171048d178`, ticket docs `5273ade0da`, on `342ab60d39` (SR-006 / ARCH-REV-004 Pass)
+- Prior Review Round Reviewed: CRR-006 (failure-origin, Fail: CR-005, CR-006)
+- Latest Authoritative Round: 5
+
+### Routing Classification Review
+
+- Task size `Medium`, architectural risk `High`, route `Implementation Review`, independent review required `Yes`. No correction: shared storage locking changes in the host and the command, a new component event, and secret input handling.
+
+### Review Scope
+
+- Read in full:
+  - server `open-application-database.ts` and the 7 changed store/service files (all 15 sites);
+  - `tests/architecture/application-database-opens.test.ts`;
+  - `tests/unit/application-storage/open-application-database.test.ts`, its names and assertions;
+  - devkit `hidden-line-editor.ts`, the `config.ts` change and `tests/hidden-line-editor.test.mjs`;
+  - web `applicationSetupHeader.ts`, the `ApplicationLaunchSetupPanel.vue` and `ApplicationShell.vue` changes, and both catalogs;
+  - the devkit README Requirements and busy lines, and the server module doc.
+- Also read, because the paths reach them:
+  - `ApplicationImmersiveControlPanel.vue`: the Configure slot mounts lazily (`hasMountedConfigureSection`);
+  - `applicationSetupGate.ts`: loading always carries a `blockingReason`;
+  - the shell's `enterApplication`/`reloadApplication`/`resetSetupGateState` flow.
+- Run by the reviewer: `git diff --name-only 8dee7f3fd2..171048d178 | grep /dist/`, which is empty. Nothing else needed rerunning (skill `reusing-test-results.md`). IMP-23…IMP-27 ran on `171048d178`'s content, and the code has not changed since. IMP-27 has architecture at 15/75 after the commit, with `tracked-imports` green.
+- Explicit exclusions: the B-11 rerun under agent write load, the real-terminal prompt and the rendered DEC-009 wording. These are API/E2E's.
+
+### Prior Finding Recheck
+
+| Finding | Prior status | Current status | Evidence |
+| --- | --- | --- | --- |
+| CR-005 (hidden prompt control keys) | Open (CRR-006) | Resolved | `HiddenLineEditor` keeps only printable characters. It drops CSI (`ESC [ … final 0x40-0x7E`), SS3 (`ESC O x`) and `ESC x` as whole sequences, including when split across chunks, and ignores other C0/DEL/C1. Enter ends the line; Ctrl-C cancels; Ctrl-D cancels only on empty input; Backspace pops; Ctrl-U clears. `readHiddenLine` decodes with `StringDecoder('utf8')`, so multi-byte characters split across chunks stay whole. The piped path is unchanged. The unit tests cover each rule, and IMP-25 shows the terminal tests: 1-4 stay green and 5-8 now pass (41/41, 0 skipped) |
+| CR-006 (busy under load) | Open, Design Impact (CRR-006) | Resolved in the design (SR-006, ARCH-REV-004) and implemented as designed | `openApplicationDatabase(filePath, { readOnly })` = `new DatabaseSync(path, { readOnly, timeout: 5000 })`, with the exact designed signature. All 15 F-31 sites call it (platform-state 4, global 2, lifecycle 4, migration 2, journal 1, run-binding 1, engine health 1). The design text says 16, but F-31 lists 15, and the guard proves none remain. The migrator, memory-search and embeddings keep bare opens, as designed. The wait test uses real timing: a 1 s hold is waited out, a stuck lock is refused at ≈5 s, and read-only waits too. The load proof (B-11 rerun, 0 busy expected) is API/E2E's, with SR-006's escalation trigger |
+
+### Upstream Behavior And Production-Path Basis Confirmation
+
+- Basis status `Confirmed`. No new behavior.
+- BEH-005 (REQ-008, AC-009 with load): both processes open `platform.sqlite` and the other application stores through one owner that waits up to 5 s. So the command's reads and writes and the host's writes wait instead of failing. `StandaloneDataDirBusyError` remains the answer only beyond the bound.
+- BEH-007 (REQ-010 widened):
+  - The panel decides the kind once (`buildApplicationSetupHeader().kind`) and emits it from an immediate watch.
+  - The shell stores it (`setupKind`), resets it to `loading` with the gate state, and takes the card pill, gate title, gate description and starting-canvas description from `applicationSetupGateTexts(kind)`. A waiting reason still replaces the gate description.
+  - The page panel exists only in the setup phase, and the Configure panel mounts only when opened. So after Enter the starting canvas shows the kind the page panel last reported, never a stray `loading`.
+  - The texts match the requirements' DEC-009 table in en and zh-CN.
+- AR-B02: the devkit README states "Node.js ≥ 22.16" under a new Requirements heading, and F-29 now names the operator's Node.
+- N-B4: `application-database-opens.test.ts` asserts that the three application-storage roots contain no bare `new DatabaseSync(` except the owner file. It also asserts that every other bare open in `src` is one of three named exclusions, each with its reason.
+
+### Candidate Finding And Mechanism Gate (this round)
+
+| Candidate ID | Observation | Scenario / Contract | Evidence | Disposition | Reason |
+| --- | --- | --- | --- | --- | --- |
+| C-B10 | A lone Esc press followed by a character drops that character (the editor reads `ESC x` as one Alt-key) | SCN-006 hidden prompt | `hidden-line-editor.ts` l.44-46 | Reject | I applied the CRR-006 lesson and judged it by habit. Esc is not a correction key at a password prompt: in canonical-mode prompts (sudo, ssh) Esc is inserted into the password, so nobody relies on it there. Arrow keys, Delete, Backspace and Ctrl-U are the habits, and they are handled. Treating `ESC x` as Alt-x is the standard terminal reading |
+| C-B11 | A host call that meets a held lock blocks the host's event loop for up to 5 s (`node:sqlite` is synchronous) | SR-006 Residual risk | Design spec | Reject (deviation recorded, reason holds) | The command holds only short single transactions. Measured waits were 0.14–0.34 s (F-29). Before this change the same moment was a failed host write |
+| C-B12 | The design text says "16 sites"; there are 15 | SR-006 Change Inventory | F-31 lists 15; the guard finds no other | Reject | The count in the design text is off by one; the code and the guard are complete. The Solution Designer may correct the number (non-blocking) |
+| C-B13 | `ApplicationShell.vue` keeps its 528 raw lines by putting two small declarations on one line each | Size rule | Effective lines 473 → 473 (below 500) | Reject | Not over the limit; packed one-liners already exist in the file |
+| C-B14 | With kind `loading` and no waiting reason, the gate description falls back to the slots text | DEC-009 table ("still loading: the existing waiting reason") | `applicationSetupGate.ts` l.47 always gives a `blockingReason` while loading; the starting canvas appears only after Enter, which needs a loaded setup | Reject | Not reachable |
+
+### Structural / Design Checks (delta)
+
+| Check | Result | Evidence | Required Action |
+| --- | --- | --- | --- |
+| Task design health assessment present and preserved | Pass | SR-006: a missing invariant at 15 sites gets one owner; one fact (kind) with one owner | — |
+| Matches approved behavior-defining supplements | Pass | DEC-009 texts match the requirements table in en and zh-CN | — |
+| Data-flow spine clarity | Pass | DS-B1: every storage open waits. DS-B3: panel decides kind → event → shell renders texts | — |
+| Ownership boundary preservation | Pass | The wait is owned by `openApplicationDatabase`; the kind by `buildApplicationSetupHeader`; the shell only renders. The line editing is owned by `HiddenLineEditor` | — |
+| Off-spine concern clarity | Pass | Busy mapping stays at the configuration access boundary; the wait sits in the storage owner | — |
+| Existing capability reuse | Pass | Reuses Prisma's bound (5 s) and the existing panel → shell event pattern (`setup-state-change`) | — |
+| Reusable owned structures | Pass | One opener instead of 15 copies of an option; `applicationSetupGateTexts` sits beside the header rule | — |
+| Shared-structure tightness | Pass | `ApplicationSetupKind` is one union; the header gains `kind`; the gate texts are a small three-key record | — |
+| Repeated coordination ownership | Pass | The wait is no longer repeated per site | — |
+| Empty indirection check | Pass | `openApplicationDatabase` owns an invariant (the wait and its bound), not a forwarder (design, Principle 13). `HiddenLineEditor` owns the editing state machine | — |
+| Separation of concerns / file responsibility | Pass | The editor is extracted from `config.ts` into its own file and tested directly | — |
+| Ownership-driven dependency | Pass | `application-orchestration`/`application-engine` → `application-storage/utils` (the storage owner); the guard pins the direction of use | — |
+| Visible dependencies | Pass | No lookup added; the bound is a constant | — |
+| Authoritative Boundary Rule | Pass | No caller opens application storage around the owner (guard) | — |
+| File placement | Pass | `application-storage/utils/`; `devkit/src/commands/`; `web/utils/application/` | — |
+| Flat-vs-over-split | Pass | — | — |
+| Interface clarity | Pass | `openApplicationDatabase(filePath, { readOnly })` has the designed signature and no test-only parameter; `setup-kind-change` carries one typed value | — |
+| Naming (Principle 15) | Pass | "setup kind" is consistent; the new localization keys follow the `ApplicationShell.preEntryGate*` pattern | — |
+| No unjustified duplication | Pass | — | — |
+| Patch-on-patch control | Pass | CR-005 replaced the editing loop instead of patching it | — |
+| Dead code removed (Principle 7) | Pass | No leftover in the touched files: the shell's fixed gate keys are replaced, the old inline editing loop in `config.ts` is gone, and `DatabaseSync` imports became `import type` where only the type remains | — |
+| Test scenarios and assertions | Pass | Real-timing wait test (hold, stuck, read-only); a guard with named exclusions; editor rules one by one including split sequences and non-ASCII; panel emit for every kind; shell texts for every kind in both locales | — |
+| Fixtures/helpers coherent | Pass | — | — |
+| No stale tests | Pass | The busy-lock CLI test comment was updated for the wait | — |
+| API/E2E readiness | Pass | B-11 rerun and the terminal test ready; the escalation trigger is named in SR-006 | — |
+
+### Source File Size Audit (delta)
+
+Effective non-empty lines on `8dee7f3fd2` → `171048d178` (raw in parentheses). All `>500` and `>220`-delta checks pass.
+
+| File | Before | After |
+| --- | --- | --- |
+| server `open-application-database.ts` (new) | 0 | 20 (22) |
+| server the 7 store/service files | 28 / 291 / 240 / 115 / 253 / 61 / 196 | 28 / 292 / 241 / 115 / 254 / 62 / 197 |
+| devkit `hidden-line-editor.ts` (new); `config.ts` | 0; 188 | 66 (73); 191 (210) |
+| web `applicationSetupHeader.ts` | 26 | 53 (58) |
+| web `ApplicationLaunchSetupPanel.vue`; `ApplicationShell.vue` | 490; 473 | 487 (524); 473 (528) |
+| web en / zh-CN catalogs | 231 / 230 | 235 / 234 |
+
+### Legacy / Persisted Data
+
+- No compatibility path. The fixed gate keys were replaced, not aliased.
+- Persisted-data decision `Not Affected`, as designed: no WAL, no file-mode change. The wait is a connection option only.
+
+### Docs-Impact Verdict
+
+- Yes, and already done:
+  - the devkit README has the Requirements line and the busy wording with the 5 s wait;
+  - the server module doc describes the owner, the bound and the guard.
+- Delivery syncs any user-facing docs for DEC-009.
+
+### Review Scorecard
+
+- Overall: 9.53 / 10 (simple average); every category ≥ 9.4.
+
+| Priority | Category | Score | Why / What would improve |
+| --- | --- | --- | --- |
+| 1 | Data-Flow Spine Inventory and Clarity | 9.5 | DS-B1 and DS-B3 as designed, both directions of the wait covered |
+| 2 | Ownership Clarity and Boundary Encapsulation | 9.5 | One owner each: the wait, the kind, the line editing; the guard enforces the first |
+| 3 | API / Interface / Query / Command Clarity | 9.5 | Designed signature, typed event |
+| 4 | Separation of Concerns and File Placement | 9.5 | The editor is extracted and tested directly |
+| 5 | Shared-Structure / Data-Model Tightness | 9.5 | One union, one opener |
+| 6 | Naming Quality and Local Readability | 9.5 | Consistent; two packed one-liners in the shell are a minor readability cost (C-B13) |
+| 7 | API/E2E Readiness | 9.5 | Real-timing wait test, the guard, terminal tests green; the load rerun is ready |
+| 8 | Runtime Correctness And Behavioral Fidelity | 9.5 (was 9.0 in CRR-006) | CR-005 resolved; CR-006 implemented as designed; the DEC-009 flow is correct across phases |
+| 9 | No Backward-Compatibility / No Legacy Retention | 9.6 | — |
+| 10 | Cleanup Completeness | 9.6 | `import type` where only the type remains; stale test comment updated |
+
+### Findings
+
+None new. CR-005 resolved; CR-006 resolved by SR-006 and implemented as designed.
+
+### Follow-ups
+
+- None added.
+
+### Residual Risks
+
+- The B-11 load rerun decides SR-006's escalation trigger. Any busy answer under agent write load goes back to the Solution Designer as a Design Impact.
+- A host call can block the event loop up to 5 s on a lock held that long (accepted by SR-006).
+- The `timeout` option needs Node ≥ 22.16 (AR-B02, now documented). An earlier 22.x silently ignores it.
+
+### Latest Authoritative Result
+
+- Review Decision: `Pass` (CRR-007)
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass`
+- Material-Premise Gate: `Pass`
+- Score Summary: 9.53 average; every category ≥ 9.4
+- Recommended Recipient: `/api_e2e_engineer`; `/implementation_engineer` gets the informational pass note
+
+---
 
 ## API/E2E Failure-Origin Review (CRR-006)
 
@@ -68,7 +239,7 @@ The source review holds the latest complete source-review result. Round A (appli
 
 ### Latest result of this entry point
 
-- Result: `Fail` (CRR-006)
+- Result: `Fail` (CRR-006); superseded by CRR-007 (`Pass`) at the top of this report: CR-005 resolved, CR-006 resolved by SR-006
 - Classification and owners: CR-005 `Local Fix` → `/implementation_engineer`; CR-006 `Design Impact` → `/solution_designer`
 - After the fixes: CR-005 returns through source review (Targeted Delta Review) and API/E2E. CR-006 goes through the Solution Designer's decision; if the design changes, architecture review follows when the risk requires it, then implementation, source review and API/E2E.
 
