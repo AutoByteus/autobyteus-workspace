@@ -1,0 +1,20 @@
+# Delivery check DEL-25: the packed tarballs of 0.1.1 (autobyteus-45, DR-004)
+# Source: pnpm application-sdk:verify-packed --keep, step 15 of DEL-24; unpacked each tarball and scanned the content with gitleaks dir
+# ----
+autobyteus-application-backend-sdk-0.1.1.tgz files=15 top=dist LICENSE package.json README.md 
+  @autobyteus/application-backend-sdk@0.1.1 license=Apache-2.0 access=public deps: @autobyteus/application-sdk-contracts@0.1.1
+autobyteus-application-devkit-0.1.1.tgz files=166 top=dist LICENSE package.json README.md templates 
+  @autobyteus/application-devkit@0.1.1 license=Apache-2.0 access=public deps: chokidar@^4.0.3, esbuild@^0.27.3, playwright-core@^1.48.0, semver@^7.7.4, @autobyteus/application-sdk-contracts@0.1.1
+autobyteus-application-frontend-sdk-0.1.1.tgz files=75 top=dist LICENSE package.json README.md 
+  @autobyteus/application-frontend-sdk@0.1.1 license=Apache-2.0 access=public deps: @autobyteus/application-sdk-contracts@0.1.1
+autobyteus-application-sdk-contracts-0.1.1.tgz files=63 top=dist LICENSE package.json README.md 
+  @autobyteus/application-sdk-contracts@0.1.1 license=Apache-2.0 access=public deps: 
+devkit minimum in the tarball: 1.5.15-beta.8
+starter ranges in the devkit tarball:
+  "version": "0.1.0",
+    "@autobyteus/application-backend-sdk": "^0.1.1",
+    "@autobyteus/application-frontend-sdk": "^0.1.1"
+    "@autobyteus/application-devkit": "^0.1.1",
+    "typescript": "^5.9.3"
+1:42PM INF scanned ~652709 bytes (652.71 KB) in 56.8ms
+1:42PM INF no leaks found
