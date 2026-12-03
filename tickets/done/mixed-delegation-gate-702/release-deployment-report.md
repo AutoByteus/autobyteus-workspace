@@ -23,7 +23,7 @@ Status: **Verified from evidence; finalization in progress** (this version is co
 ## Initial Delivery Integration Refresh
 
 - Bootstrap base reference: `origin/personal` @ `f50a80e57e`
-- Latest tracked remote base reference checked: `origin/personal` @ `b8dc529f70` (`git fetch origin personal`, 2026-12-03 ~01:25Z, at the start of delivery; again right after the merge) and the recheck before the final merge is pending, recorded in the record commit that follows
+- Latest tracked remote base reference checked: `origin/personal` @ `b8dc529f70` (`git fetch origin personal`, 2026-12-03 ~01:25Z, at the start of delivery; again right after the merge) then `76954a6776` at the final fetch before the merge (see the second refresh below); the last fetch before the push is recorded under Repository Finalization
 - Base advanced since bootstrap or previous refresh: `Yes` (29 commits: autobyteus-704, 705 and 707 among them)
 - New base commits integrated into the ticket branch: `Yes`
 - Local checkpoint commit result: `Not needed` (no uncommitted tracked change; the only untracked paths were `*/dist/` build output, never committed)
@@ -38,10 +38,11 @@ Status: **Verified from evidence; finalization in progress** (this version is co
      - The incoming shared test setup `tests/setup/prisma-test-config.ts` returns the same test database file as before and is not in the suites' import closure. The incoming `tests/e2e/helpers/context-file-process-fixture.ts` is not either. No dependency version changed.
      - **So the live results stand and were not rerun** (each live run spends provider usage; Codex would spend the user's ChatGPT quota). One cheap executable check was added: the two suites and 701's two gates run ungated on the merged state, which loads their whole import graph including the changed shared code, and report 12 skipped, exit 0 (`dr001-live-files-ungated.log`).
   4. **Incoming tests that exercise the ticket's files:** none. The ticket changed no product source, and no incoming test imports `delegated-copy-live-gate.ts` or `mixed-delegation-live.ts`.
+  - **Second refresh (the target advanced after verification):** at the final fetch `origin/personal` was `76954a6776`, seven commits past `b8dc529f70` (autobyteus-708 Round 1: two E2E test files, `tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts` and `tests/e2e/token-usage/token-usage-ledger-provider-semantics.e2e.test.ts`, plus its ticket documents). Merged as `2aebaea540`, clean (0 conflicts). Rerun plan for these commits only: group 1 reran, `pnpm -C autobyteus-server-ts typecheck` PASS (0 production errors; 965 in 296 files, baseline 965 in 296) and `pnpm -C autobyteus-web typecheck` PASS (85 in 35, baseline 85 in 35) (`evidence/delivery/dr001-refresh2-typecheck-server.log`, `-web.log`); group 2: none; group 3: none of the ticket's files imports either changed file (the import closure of 2 187 files holds neither), and no file is in both lists; group 4: no incoming test imports the ticket's helpers. The earlier results stand.
   - **What stands:** API/E2E's live runs (API-01..API-04b), the Codex runs (`IMP-07`, `IMP-10`, recorded as `= c85c60874a`), the mutation reds (`IMP-14`, `IMP-15`, `IMP-19`, `IMP-20`) and the DEC-007 finding (`IMP-16..IMP-18`), each valid for the code it exercised, which the merge did not reach.
 - Post-integration verification result: `Passed`
 - Delivery edits started only after integrated state was current: `Yes`
-- Handoff state current with latest tracked remote base: `Yes` (`b8dc529f70`); the recheck before the merge is pending, recorded in the record commit that follows
+- Handoff state current with latest tracked remote base: `Yes` (`76954a6776`, after the second refresh); the last fetch before the push is recorded under Repository Finalization
 - Blocker (if applicable): `None`
 
 ## Verification
@@ -67,7 +68,7 @@ Status: **Verified from evidence; finalization in progress** (this version is co
 - More evidence requested (from whom, what, result): `None`
 - User check needed: `No` — every critical criterion is directly proven by live runs against the real CLIs or reused on unchanged code; nothing needs the user's own accounts or nodes.
 - User check reference, when needed: `N/A`
-- Re-verification after later re-integration: `Not needed` unless the base moves again before the merge (then the rerun plan for the newly integrated commits only; pending)
+- Re-verification after later re-integration: after the second refresh (`2aebaea540`): both typechecks at baseline, no ticket file reached; the live results and the verdicts above are unchanged
 - Judgement on the 94.2% (target 95%): accepted. The gap is API/E2E's own scoring of the Codex and mutation evidence it reused; delivery verified that the reuse holds (the Codex rows are recorded as `= c85c60874a`, the code is unchanged since, and the integrated-state plan shows the merge did not reach what they exercise).
 - Accepted unverified risks (`DEC-*`): **`DEC-007`**: UC-002 has no mutation red (the first and the revised M-C stayed green, `IMP-16..IMP-18`), because "a copy waiting for approval is not idle-shut-down" is held by three owners of different concerns (the idle schedule, the termination guard, input admission). The decision accepts red-on-base by reading plus the shared failure signal, the copy's `offline` status, which M-A, M-D and M-E turned red. It covers what was not tested.
 
