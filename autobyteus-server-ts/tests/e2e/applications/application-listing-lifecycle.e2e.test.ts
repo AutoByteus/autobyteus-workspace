@@ -37,7 +37,6 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { gzipSync } from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -51,6 +50,7 @@ import {
   packFixture,
   packFolder,
   Publisher,
+  rawArchive,
   Studio,
   V11_FIELDS,
   type Json,
@@ -60,30 +60,6 @@ const SECRET = `dummy-lifecycle-${randomBytes(8).toString("hex")}-unique`;
 const MADE_UP_CREDENTIAL = "own_made_up_credential_for_api_46_not_issued_by_any_node";
 const OWNER_ONLY = "NODE_ROUTE_NOT_PERMITTED";
 const UPLOAD_LIMIT_BYTES = 100 * 1024 * 1024;
-
-/** A gzipped tar made by hand, so it can hold the entry names a tar tool refuses to write. */
-const rawArchive = (entries: Array<{ name: string; content: string }>): Buffer => {
-  const blocks: Buffer[] = [];
-  for (const entry of entries) {
-    const content = Buffer.from(entry.content);
-    const header = Buffer.alloc(512);
-    header.write(entry.name, 0, 100, "utf8");
-    header.write("0000644\0", 100);
-    header.write("0000000\0", 108);
-    header.write("0000000\0", 116);
-    header.write(`${content.length.toString(8).padStart(11, "0")}\0`, 124);
-    header.write("00000000000\0", 136);
-    header.write("        ", 148);
-    header.write("0", 156);
-    header.write("ustar\0", 257);
-    header.write("00", 263);
-    const checksum = [...header].reduce((sum, byte) => sum + byte, 0);
-    header.write(`${checksum.toString(8).padStart(6, "0")}\0 `, 148);
-    blocks.push(header, content, Buffer.alloc((512 - (content.length % 512)) % 512));
-  }
-  blocks.push(Buffer.alloc(1024));
-  return gzipSync(Buffer.concat(blocks));
-};
 
 afterAll(disposeHarness, 60_000);
 
@@ -450,7 +426,7 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
     await studio.restart(() => {
       // Rows as the released version wrote them: the linked folder with its extra fields, and one GitHub install.
       fs.cpSync(buildFixtureRoot(BASE_FIELDS, "old-app", false), githubRoot, { recursive: true });
-      const rows = (JSON.parse(fs.readFileSync(studio.registryFile, "utf8")) as Json[]).map((row) => ({
+      const rows: Json[] = (JSON.parse(fs.readFileSync(studio.registryFile, "utf8")) as Json[]).map((row) => ({
         ...row, source: row.rootPath, normalizedSource: row.rootPath, managedInstallPath: null,
       }));
       rows.push({
