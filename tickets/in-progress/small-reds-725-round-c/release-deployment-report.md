@@ -1,6 +1,6 @@
 # Delivery / Release / Deployment Report — small-reds-725-round-c (autobyteus-725, Round C: the test-only tree)
 
-Status: **Test-only tree verified from evidence and finalized on `origin/personal`; no release; the ticket stays in `tickets/in-progress/` because phase C-2 (C1's product change) is still ahead.** The merge commit and push result are in Repository Finalization (filled in by the record commit that follows the push). The user's checkout update, the record copy and the cleanup come after that record commit's push, and the terminal message confirms them.
+Status: **Test-only tree verified from evidence and finalized on `origin/personal`; no release; the ticket stays in `tickets/in-progress/` because phase C-2 (C1's product change) is still ahead.** Merge `3376bd2f8e` (2026-12-03 22:57:31Z). The user's checkout update, the record copy and the cleanup come after this record commit's push, and the terminal message confirms them.
 
 ## Release / Publication / Deployment Scope
 
@@ -88,18 +88,18 @@ Status: **Test-only tree verified from evidence and finalized on `origin/persona
 
 - Bootstrap context source: the ticket's bootstrap record and `RELEASE.md`'s Finalization Target (remote `origin`, branch `personal`; `--no-ff` merge from a `finalize/` branch)
 - Ticket branch: `codex/small-reds-725-round-c`
-- Ticket branch commit result: `Completed`: the ticket's seven commits end at `fe452a9ac6` (API/E2E); the delivery documents are committed on the branch before the merge (hash in the record commit)
+- Ticket branch commit result: `Completed`: the ticket's seven commits end at `fe452a9ac6` (API/E2E); the delivery documents are `0d67f1151a`
 - Ticket branch push result: `Not applicable`: RELEASE.md pushes the merge to `personal`, not the ticket branch (no remote branch exists)
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: `No` (`76049d5fe1` at the start of delivery and before the documents were committed; rechecked at the Secret Gate and right before the push — see the record commit)
+- Target advanced after verification / acceptance: `No` (`76049d5fe1` at the start of delivery, before the documents were committed, at the Secret Gate and right before the push)
 - Delivery-owned edits protected before re-integration: `Not needed`
 - Re-integration before final merge result: `Not needed`
 - Target branch update result: `finalize/small-reds-725-round-c` created from `origin/personal` @ `76049d5fe1`
-- Merge into target result: filled in by the record commit after the push (merge hash; tree equal to the ticket branch; Secret Gate over `origin/personal..codex/small-reds-725-round-c` and over the merged state; hygiene and licensing checks)
-- Push target branch result: filled in by the record commit after the push
+- Merge into target result: `--no-ff` merge `3376bd2f8e`; its tree (`0c6f3c9c10`) equals the ticket branch's. Secret Gate `origin/personal..codex/small-reds-725-round-c` PASS (8 commits) before the merge and `origin/personal..HEAD` PASS on the merged state (9 commits); `check_repository_artifact_hygiene.py` exit 0 (111 968 tracked files) and `check_licensing.py` exit 0 (`Licensing is consistent.`)
+- Push target branch result: `76049d5fe1..3376bd2f8e  finalize/small-reds-725-round-c -> personal` at 2026-12-03T22:57:31Z; this record commit follows as a fast-forward after a fetch and a Secret Gate
 - User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): fast-forwarded with `git merge --ff-only origin/personal` after this record commit's push when it is on `personal` with no local commits; never stashed, reset or committed there. The result is in the terminal message.
-- Repository finalization status: `Completed` once the merge and the record commit are pushed (see above); not set earlier
+- Repository finalization status: `Completed`
 - Blocker (if applicable): `None`
 
 ## Release / Publication / Deployment
@@ -148,7 +148,7 @@ None: this repository deploys no hosted service, and the change is test code.
 
 ## Verification Checks
 
-- The Secret Gate over the ticket's commits and over the merged state, and the artifact hygiene and licensing checks on the merged state: results are in the record commit and the terminal message (see Repository Finalization).
+- The Secret Gate over the ticket's commits and over the merged state, and the artifact hygiene and licensing checks on the merged state: all passed (Secret Gate PASS twice, hygiene exit 0, licensing exit 0; see Repository Finalization).
 
 ## Rollback Criteria
 
@@ -157,7 +157,7 @@ None: this repository deploys no hosted service, and the change is test code.
 ## Final Status
 
 - Verification complete (from the evidence, or the user's check where needed): `Yes`
-- Repository finalization complete: `Yes` once the merge and this record are pushed (the record commit sets the hashes)
+- Repository finalization complete: `Yes` (merge `3376bd2f8e` pushed; this record commit follows)
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
 - Applicable safe cleanup complete or not required: performed right after this commit's push; confirmed in the terminal message
 - Unresolved blocker: `None`. The package is open for C-2 by design; that is not a blocker of this delivery.

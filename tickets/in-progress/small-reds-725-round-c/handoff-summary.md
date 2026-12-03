@@ -7,7 +7,7 @@
 - Date: `2026-12-03`
 - Classification of this tree: `task_size: Small`, `architectural_risk: Low`, direct route. C-2 is `Medium` / `High`. Architecture review, source review and test-code review for this tree: `Not Applicable`.
 - Route: direct (implementation C-1 → API/E2E API-REV-001 `Pass` 93.7% → delivery DR-001).
-- Current Status: `Test-only tree verified from evidence / finalized on personal; no release; ticket stays in tickets/in-progress (C-2 pending)` (the commits are in `release-deployment-report.md`).
+- Current Status: `Test-only tree verified from evidence / finalized on personal; no release; ticket stays in tickets/in-progress (C-2 pending)`. Merge `3376bd2f8e` (`76049d5fe1..3376bd2f8e`, `--no-ff`, 2026-12-03). Record copy: `autobyteus-delivery-records/small-reds-725-round-c-test-only-20261203/`. Details in `release-deployment-report.md`.
 - Branch: `codex/small-reds-725-round-c`, base `origin/personal` @ `76049d5fe1`; the base had not moved since the implementation's refresh, so delivery made no merge. Commits: `c3407672f4` (the implementation head; earlier `266694c2c6`, `d6c9a4736c`, `dcbde3b6b0`, `d07c667ebf`, `d19a353e1a`) and `fe452a9ac6` (API/E2E): seven in all.
 
 ## Delivery Summary
