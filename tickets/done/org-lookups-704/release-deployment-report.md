@@ -118,3 +118,23 @@ Revert the finalization merge on `personal`: an Org's delegated workers lose the
 - Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Finalization Record
+
+Written after the push of the merge, the way earlier tickets recorded theirs.
+
+- Bootstrap context source: the Solution Designer's bootstrap and `RELEASE.md` "Finalization Target" (`origin` / `personal`; ticket branch `codex/org-lookups-704`).
+- Ticket branch commit result: `Completed`. The ticket was archived with `git mv tickets/in-progress/org-lookups-704 tickets/done/org-lookups-704` and delivery's documents committed as `261dac54d6` on the delivery branch, which is the ticket tip `4509b5c3ad` plus that commit (no merge: the base had not moved).
+- Secret Gate (`scripts/check_secrets.sh origin/personal..HEAD`) before the first push: `PASS` (4 commits). `python3 scripts/check_repository_artifact_hygiene.py`: exit 0.
+- Ticket branch push result: `Completed`: `git push origin delivery/org-lookups-704:refs/heads/codex/org-lookups-704`, `b30d982f43..261dac54d6` (a fast-forward of the remote ticket branch; API/E2E's `4509b5c3ad` had not been pushed and goes with it).
+- Target advanced after verification / acceptance: `No`. `git fetch origin personal` showed `8b912c1ee4` at the start, before the push of the ticket branch, after the merge and before the push of `personal`; the delivery branch contained it each time.
+- Delivery-owned edits protected before re-integration: `Not needed`. Re-integration before final merge result: `Not needed`.
+- Target branch update result: `Completed` (`finalize/org-lookups-704` created from `origin/personal` `8b912c1ee4`).
+- Merge into target result: `Completed`: `git merge --no-ff delivery/org-lookups-704` = `703bcb7102` (parents `8b912c1ee4` and `261dac54d6`; the merged tree equals the delivery branch's tree, `d851d7bd0b`). The diff outside `tickets/` is 9 files (`+304 −13`): the 8 of the ticket and the corrected web doc. Secret Gate on the merged state (5 commits): `PASS`; hygiene: exit 0.
+- Push target branch result: `Completed`: `git push origin HEAD:personal` `8b912c1ee4..703bcb7102` at 00:48:13 UTC; `origin/personal` = `703bcb7102` afterwards.
+- Repository finalization status: `Completed`
+- **The pipelines my pushes triggered:** none. `gh run list` shows no run for the ticket-branch push (`261dac54d6`) or for the push of `personal` (`703bcb7102`); none of the ticket's paths matches a workflow's path filter (`DEL-M01-audit.txt`: `release-application-sdk.yml`, `docker-launcher-windows.yml` and `private-network-windows.yml` are the workflows that run on a branch push, and the release workflows run only on tags).
+- Release: none (no tag, no version bump, no pipeline of a release). `release-notes.md` is in the archived ticket for the release that carries the change.
+- This record: committed on `finalize/org-lookups-704` and pushed to `origin/personal` as the commit that follows `703bcb7102`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: delivery's own worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704-delivery`, `git worktree prune`, the local branches `finalize/org-lookups-704` and `delivery/org-lookups-704`, and my scratch folder `/tmp/del704` (by that exact name); and, because the ticket is finished, the ticket's own worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704` and its local branch `codex/org-lookups-704`, which were clean (only `dist/` and ignored `tests/.tmp`), had every local commit on the remote after the push, and were used by no process. The remote branch `origin/codex/org-lookups-704` stays. API/E2E's `/tmp/api704` is theirs and is left alone.
