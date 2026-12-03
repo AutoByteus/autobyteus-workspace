@@ -178,6 +178,7 @@
   "devDependencies": {
     "7zip-bin": "5.2.0",
     "@autobyteus/agent-presentation-contracts": "workspace:*",
+    "@autobyteus/application-frontend-sdk": "workspace:*",
     "@autobyteus/application-sdk-contracts": "workspace:*",
     "@autobyteus/collaboration-stream-contracts": "workspace:*",
     "@autobyteus/team-stream-contracts": "workspace:*",
