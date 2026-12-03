@@ -1,109 +1,164 @@
 # Code Review Report — application-sdk-npm-publishing (autobyteus-45)
 
-Latest result: round 8 (`CRR-008`), the **API/E2E failure-origin review** of API-REV-005, the first real publish (DR-003). The last implementation-review result is `CRR-004` (Pass, full scorecard), the report at commit `accb11f6c3`. Its structural checks and scorecard stand, except where this round says otherwise. As this entry point requires, this round repeats neither the source audit nor the scorecard. Earlier failure-origin reports are `CRR-003` (`f10291d2b6`) and `CRR-006` (`77633f0dd5`).
+Latest result: round 9 (`CRR-009`), a targeted delta review of IR-004, which fixes CR-008 from the round-8 failure-origin review.
+
+Earlier reports:
+- `CRR-004` (Pass, last full scorecard): `accb11f6c3`
+- `CRR-006` (failure origin): `77633f0dd5`
+- `CRR-008` (failure origin, CR-008): `b61c4533a8`
+
+Every section this delta does not touch carries CRR-004's evidence forward.
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Trigger: API/E2E `API-REV-005` Fail. Delivery's tag run 47093203881 (`application-sdk-v0.1.0`) failed at its first `npm publish`. Nothing is on npm.
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (REQ-009, AC-009, AC-011, SCN-007, QR-001, DEC-004)
-- Design Spec Reviewed As Context: `design-spec.md` at SR-006 (publishing workflow: `verify` on every run; `publish` on the tag only, publishing "exactly the tarballs `verify` made")
-- Supplemental Task Artifacts Reviewed As Context: `RELEASE.md`; `TESTING.md` (rule 14, `fb5b0c623d`); `release-deployment-report.md` (DR-003)
-- Relevant Solution / Architecture / Implementation / API/E2E / Delivery Revision IDs: `SR-006` / `ARCH-REV-004` / `IR-001` (the publish step's origin, `70ff73b05e`) / `API-REV-005` / `DR-003`
+- Review Entry Point: `Implementation Review`
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (REQ-009, AC-009, AC-011, SCN-007, QR-001)
+- Design Spec Reviewed As Context: `design-spec.md` at SR-006: the publishing workflow; `publish` publishes exactly what `verify` made.
+- Supplemental Task Artifacts Reviewed As Context: `RELEASE.md`; `TESTING.md` rule 14
+- Relevant Solution / Architecture / Implementation / API/E2E / Delivery Revision IDs: `SR-006` / `ARCH-REV-004` / `IR-004` / `API-REV-005` / `DR-003`
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-004, Checks Run IMP-32..IMP-35)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-008`
-- Current Review Round: `8`
-- Review Scope: `N/A` (failure-origin round)
-- Task size: `Large`; Architectural risk: `High`. Unchanged.
+- Current Code Review Revision ID: `CRR-009`
+- Current Review Round: `9`
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence:
+  - The code delta is `git show c88d328edc`: one file, `.github/workflows/release-application-sdk.yml`, +8/-2.
+    - The `publish` job's `download-artifact` path changed.
+    - The publish step's tarball path changed.
+    - Comments were added in both jobs.
+  - `1d270874cb` holds only ticket documents and evidence.
+  - The change stays within CR-008. No package, devkit, release-script, test or other workflow file changed. `scripts/tests/test_application_sdk_release_workflow.py` is byte-identical to API/E2E's `70ba0ec139`.
+- Trigger: implementation rework IR-004 for CRR-008
+- Prior Review Round Reviewed: round 8, `CRR-008`
+- Latest Authoritative Round: 9
 
-## Failure Context
+## Routing Classification Review
 
-- Failing scenario: SCN-007 (the release owner publishes a version), through AC-009's publish path and AC-011.
-- Failing step: `.github/workflows/release-application-sdk.yml`, job `publish`, step "Publish the four packages in dependency order":
-  - l.152 `tarball="$(ls tarballs/${base}-*.tgz)"`;
-  - l.161 `npm publish "${tarball}" --access public --provenance`.
-- Observed (runner, and API-35 from a fresh start with npm 11.21.3): `npm error command git --no-replace-objects ls-remote ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git`, `Permission denied (publickey)`, exit 128. Because of `set -euo pipefail`, the loop stopped at the first package, so nothing was published.
-- Expected: npm reads the argument as a local tarball and publishes the four packages in order.
-- Product source involved: only the workflow's `publish` step, unchanged since `70ff73b05e` (`git log` on the workflow lists only that commit and API/E2E's test-wiring commit `70ba0ec139`). The base merge `a339d871b1` brought only unrelated server and docs changes.
+- Task size `Large`, risk `High`, route `Implementation Review`. Unchanged by the delta.
 
-## Origin Analysis
+## Review Scope
 
-**The mechanism, confirmed in source and evidence.**
-- npm reads a package argument of the form `<word>/<word>` with no leading `./`, `../`, `/` or `~/` as GitHub shorthand (`user/repo`), even when it ends in `.tgz`.
-- `ls tarballs/<base>-*.tgz` prints exactly that form, `tarballs/<file>.tgz`, so npm tried `git ls-remote` on `github.com/tarballs/<file>.tgz.git`. The runner's lines and API-35 match.
-- API-37 shows that a path npm treats as a file passes on npm 10.9.9 and 11.21.3: `./tarballs/…`, `${GITHUB_WORKSPACE}/tarballs/…`, `cd tarballs` with `./<file>`, or `${{ runner.temp }}/…`.
+- Reviewed:
+  - the `publish` job (download, publish step);
+  - the `verify` job's dry run and pack/upload steps (the folder and the path form they share);
+  - how API/E2E's check resolves `${{ runner.temp }}` (`artifact_directory`, l.198-203).
+- Checks reused: IMP-32..IMP-35 ran on `c88d328edc`, and no code changed after them. I reran nothing.
+- Explicit exclusions:
+  - The replaced workflow test and its 5-line wiring step. Those are API/E2E's durable test code, reviewed in the proportional test-code review after API/E2E's passing round.
+  - Everything outside the workflow (CRR-004 stands).
 
-**Why the dry run passed.** The `verify` job's dry run (l.97-102) and the `publish` step are different commands:
-- the dry run gets `"${RUNNER_TEMP}"/application-sdk-tarballs/*.tgz`, an absolute path that npm reads as a file;
-- the publish gets a relative path, from a different folder, with `--provenance`.
+## Upstream Behavior And Production-Path Basis Confirmation
 
-The design says `publish` publishes "exactly the tarballs `verify` made". The tarballs are the same, but the commands differ in exactly what failed: how npm reads the path. So the dry run, which AC-009 relies on, never exercised the publish command's argument.
+| Behavior ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Evidence |
+| --- | --- | --- | --- |
+| BEH-009 / SCN-007 (publish a version) | Confirmed | The tag push runs `verify`, which packs into `${RUNNER_TEMP}/application-sdk-tarballs` (`--keep`), dry-runs `npm publish "${tarball}"` with the absolute path from that folder (l.103-105) and uploads `*.tgz` from it. Then `publish` downloads the artifact to `${{ runner.temp }}/application-sdk-tarballs` and, for each base in dependency order, runs `ls "${directory}/${base}"-*.tgz` → an absolute path → `npm view` skip → `npm publish <absolute> --access public --provenance` | — |
 
-**Why the existing test passed.** `scripts/tests/test_application_sdk_release_workflow.py`, before `70ba0ec139`, ran the step with a fake `npm` that recorded `$*`. Its assertions *expected* `tarballs/…`, so they encoded the defect as the intended call (API-36: `Ran 7 tests OK` on the defective workflow). No gate ran it, either: it was in neither `TESTING.md` nor a workflow.
+## Supported Product Scenario And Reachability Gate (Mandatory)
 
-**Classification of origin:**
-- **Implementation defect** (IR-001), in a release step that runs only on a real tag.
-- **Earlier review gap (mine, CRR-001).** I reviewed this step, checked `npm view`'s exit code (C-06) and the token's scope, and accepted the fake-`npm` test as proof. It was reasonably detectable from source: the design's own claim ("publish exactly what `verify` made") invited comparing the dry-run and publish commands. They differ in path form and flags, and only the dry-run form was ever executed. A fake tool that records arguments cannot prove how the real tool reads them.
+| Scenario ID | Related IDs | Kind | Actor | Goal / Event | Entry | Shape | Forward Path | Outcome | Evidence | Validity | Use |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SCN-007 | REQ-009, AC-009, AC-011 | Operational | Release owner / Delivery | Publish a version | `application-sdk-v*` tag push | Normal | as in the behavior row above | the four packages are published in order with provenance | IMP-34 (b): both npm versions, `step exit 0`, 0 git/ssh calls, four absolute-path `publish` calls in order; tag run 47093203881 for the defect | Supported Normal Scenario | Use |
+| SCN-007r | SCN-007 | Operational | Delivery | Rerun a publish that stopped partway | "Re-run failed jobs" | Edge (explicit) | a fresh runner's `runner.temp`; the artifact is still available from `verify`; the `npm view` skip | already-published packages are skipped | API-38 (rerun skips all four, stand-in registry); download path unchanged on a rerun | Supported Explicit Edge Scenario | Use |
 
-The score this lowers is CRR-004's "API/E2E Readiness 9.4", whose rationale counted the release-workflow tests as proof of the publish path. The implementation categories are otherwise unaffected.
+### Candidate Finding And Mechanism Gate
 
-**Not the origin:**
-- the token (the step got as far as npm's spec parsing; `NODE_AUTH_TOKEN: ***` is present);
-- the environment or tag gate, the artifact download, and the `ls`/`tar`/`node -p` lines (all passed before npm, per the run log);
-- provenance and OIDC (never reached).
+| Candidate ID | Observation Or Mechanism | Scenario / Contract | Trigger | Path / Consequence | Evidence | Disposition | Scope | Reason |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C-30 | `${{ runner.temp }}` in the `download-artifact` `with.path` | SCN-007 | tag run | the `runner` context is available in step `with:`. On the runner it equals `RUNNER_TEMP`, which the step reads | `verify` already uses `${{ runner.temp }}` in `upload-artifact` (l.111); API/E2E's check resolves the path as the job does, and M2 (IMP-33) fails when download and step disagree | Reject | — | Correct |
+| C-31 | Artifact layout: are the tarballs at the folder's root after download? | SCN-007 | tag run | the upload is a `*.tgz` glob from one folder, so the files sit at the artifact root. The failed run's `ls`/`tar`/`node -p` lines passed with `path: tarballs`, so the layout holds; only the folder changed | tag run 47093203881 log (via API-35) | Reject | — | Proven by the real run |
+| C-32 | The dry run still omits `--provenance` | design "exactly" | — | the only remaining difference between the two commands; provenance and OIDC are shown only by a real publish | `verify` has no `id-token: write`; the durable check asserts its absence; TESTING.md rule 14 records the limit | Reject (residual) | — | The CRR-008 option stays optional; the reason is recorded in the handoff |
+| C-33 | The `ls` glob `${base}-*.tgz` could match two files | SCN-007 | — | `--keep` packs into a fresh folder and the four bases have distinct prefixes. A second match would make `tarball` multi-line, and `tar` would fail loudly before `npm publish` | `verify-packed` creates the folder per run | Reject | — | Contrived; it fails safe |
+| C-34 | `npm whoami` not adopted | CRR-008 option | — | an expired token fails at the first `npm publish` instead, before anything is published (`set -e`) | handoff | Reject | — | Optional; it would add a publish-time behavior outside CR-008 |
 
-API-38 separates what a local run reaches from what only the first real publish can show: the ID token, Sigstore signing, and npmjs.org accepting the token for the `@autobyteus` scope. I accept that split.
+## Structural / Design Checks
+
+Rows the delta does not touch carry CRR-004's `Pass`.
+
+| Check | Result | Evidence | Required Action |
+| --- | --- | --- | --- |
+| Implementation matches approved behavior-defining artifacts | Pass | `publish` now reads the tarballs from the folder `verify` made and dry-ran, by the same absolute path form. This makes "exactly what `verify` made" true for the argument as well | — |
+| Ownership boundary / credential scope | Pass | `NODE_AUTH_TOKEN` is still only in the publish step's `env`; `id-token: write` only on `publish`; the environment gate is unchanged | — |
+| Patch-on-patch complexity control | Pass | The path was fixed at its source (the download folder) rather than prefixing `./` onto a second folder | — |
+| Naming / readability | Pass | `directory` is named once. The comments in both jobs give the npm parsing reason and point at each other | — |
+| No unjustified duplication | Pass | The folder name appears in the pack step, upload, download and publish step, the places GitHub requires it. The check fails if they disagree (M2) | — |
+| Relevant test scenarios and assertions are clear and requirement-aligned | Pass | API/E2E's check runs the step verbatim with the real npm: 10/10 on npm 10.9.9 and 11.21.3 (IMP-32). M1..M3 each fail 3/10 (IMP-33). IMP-34 runs both steps verbatim: `step exit 0`, 0 git/ssh calls | — |
+| API/E2E readiness for the next workflow stage | Pass | The branch `verify` run on the fixed head is left to API/E2E (needs the push) | — |
+
+## Source File Size And Structure Audit (If Applicable)
+
+| Source File | Before (raw) | After (raw) | `>500` | `>220` Delta Check | SoC | Placement | Classification | Action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `.github/workflows/release-application-sdk.yml` | 162 | 168 | Pass | Pass | Pass | Pass | OK | — |
+
+## Legacy / Backward-Compatibility Verdict
+
+`Pass`. The relative `tarballs/` folder is replaced, not kept beside the new one.
+
+## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
+
+None.
+
+## Docs-Impact Verdict
+
+- No docs change is needed: `RELEASE.md` describes the publish flow, not the folder. `TESTING.md` rule 14 (API/E2E) already records the real-tool check.
+
+## Additional Material Premise Validation (When Required)
+
+| Premise ID | Current Status | Changed Evidence / Reason |
+| --- | --- | --- |
+| "publish publishes exactly what verify made" (design) | Confirmed for the tarballs and the path form | Same folder and absolute form in both jobs (IMP-34). Only `--provenance` still differs (C-32) |
+| npm reads `a/b.tgz` as GitHub shorthand | Confirmed; now handled | Tag run 47093203881; M1/M3 (IMP-33) |
+
+## Review Scorecard (Mandatory)
+
+| Priority | Category | Score | Why This Score | What Is Weak / Holding It Down | What Should Improve |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Data-Flow Spine Inventory and Clarity | 9.6 | The pack → upload → download → publish spine now uses one folder and one path form | — | — |
+| 2 | Ownership Clarity and Boundary Encapsulation | 9.5 | Token and OIDC scope unchanged | — | — |
+| 3 | API / Interface / Query / Command Clarity | 9.4 | The dry-run and publish commands differ only by `--dry-run`/`--provenance` | `exited` never settles on a requested stop (documented, unchanged) | — |
+| 4 | Separation of Concerns and File Placement | 9.4 | Unchanged | — | — |
+| 5 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 9.5 | Unchanged | — | — |
+| 6 | Naming Quality and Local Readability | 9.5 | Comments carry the npm parsing reason in both jobs | — | — |
+| 7 | API/E2E Readiness | 9.4 | Reopened in CRR-008 and restored: the publish step now runs with the real npm (10 and 11) against a stand-in registry, and the mutations show the check catches the defect | OIDC, Sigstore and npmjs.org acceptance are shown only by a real publish | — |
+| 8 | Runtime Correctness And Behavioral Fidelity | 9.4 | Publish path correct on both npm versions; rerun skip unchanged | Same residual as above | — |
+| 9 | No Backward-Compatibility / No Legacy Retention | 9.6 | Folder replaced, no fallback | — | — |
+| 10 | Cleanup Completeness | 9.5 | Mutations restored (0 differing files) | — | — |
 
 ## Findings
 
-| Finding ID | Where | Evidence | Required Action | Classification / Owner |
-| --- | --- | --- | --- | --- |
-| CR-008 | `.github/workflows/release-application-sdk.yml`, job `publish`, l.152/l.161 | Runner run 47093203881; API-35 (fresh start, npm 11.21.3); API-36 (the new check fails 3/10 on the defect); API-39 (run 47100493757 red at the new step) | (1) Give `npm publish` a path npm reads as a file, e.g. `tarball="./$(ls tarballs/${base}-*.tgz)"` or `${GITHUB_WORKSPACE}/tarballs/…`; API-37 shows each passes. (2) Make the `verify` job's dry run use the same path form as the `publish` step, so the dry run exercises how npm reads the publish argument, as the design's "exactly" intends. Keep `set -euo pipefail` and the dependency order. (3) Run API/E2E's new check (`python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v`) and show it goes 10/10 OK. Do not change the test to fit the workflow | `Local Fix`, implementation |
-
-**Optional, owner's choice (not required for this finding):**
-- *`--provenance` in the dry run.* Adding `--provenance` to the dry run makes it the publish command exactly. API-38 cases 4 and 5 show it passes under `GITHUB_ACTIONS=true` on npm 10 and 11. But the `verify` job also runs on pushes and pull requests, where the job has no `id-token: write` permission. Adopt it only with a runner run that shows it passes there; otherwise keep the flag on the publish step alone.
-- *`npm whoami` before the loop.* It would turn an expired or wrong token into a one-line failure before any publish. It cannot prove the token may create packages in the scope.
-
-**API/E2E's workflow edit:**
-- What it is: a 5-line step at the start of the `verify` job that runs the new check.
-- What I checked here: it is test wiring and leaves the `publish` job untouched. It is the reason the branch is red by design until CR-008 is fixed.
-- What comes later: I review it, together with the replaced test file, in the proportional test-code review of the passing round.
-
-## Classification
-
-- **Failure origin:** implementation defect (IR-001), plus an earlier review gap (CRR-001).
-- **Classification:** `Local Fix`, owner **implementation engineer**. API/E2E's preliminary reading is confirmed.
-- **After the fix:**
-  1. Targeted source review of the workflow delta (round 9).
-  2. API/E2E reruns API-36 and API-37 on the fixed workflow and reads the branch's `verify` run on the fixed head.
-  3. Proportional test-code review of `scripts/tests/test_application_sdk_release_workflow.py` and the wiring step.
-  4. Delivery cuts the next version. `application-sdk-v0.1.0` is tagged, but nothing is published; the version and tag handling follows `RELEASE.md` and is Delivery's.
-- **Affected criteria:** AC-009's publish path and AC-011. AC-001..AC-008 and AC-010 are unaffected, because the packages and the devkit are unchanged.
+None open. **CR-008 Resolved.** The `publish` job downloads to `${{ runner.temp }}/application-sdk-tarballs` and passes npm the absolute path. The dry run already used that folder and form. Evidence:
+- IMP-32: 10/10 on npm 10.9.9 and 11.21.3.
+- IMP-33: M1..M3 each fail 3/10.
+- IMP-34: 0 git/ssh calls, and four ordered absolute-path `publish` calls.
 
 ## Follow-ups
 
-- Follow-ups this review added: None. FU-001..FU-008 are unchanged.
+- Follow-ups this review added: None.
+
+## Classification
+
+- N/A (Pass).
 
 ## Recommended Recipient
 
-- `/implementation_engineer` (failure-origin confirms an implementation defect).
+- `/api_e2e_engineer` (primary pass rule), then an informational note to `/implementation_engineer`.
 
 ## Residual Risks
 
-- Only the first real publish can show:
-  - GitHub issuing the OIDC ID token;
+- Shown only by the first real publish:
+  - the GitHub OIDC token;
   - Sigstore signing;
-  - npmjs.org accepting the token (validity, scope permission, the organization's 2FA policy, the scope existing).
-- `application-sdk-v0.1.0` exists as a tag with nothing published. Delivery handles it per `RELEASE.md`.
+  - npmjs.org accepting the token for the `@autobyteus` scope (validity, permission, 2FA policy).
+- `application-sdk-v0.1.0` is tagged with nothing published. Delivery handles the version and tag (`RELEASE.md`).
 - Carried forward: DEC-006; API-23 Not Tested; FU-003..FU-008.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (failure origin confirmed)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` (SCN-007 is a Supported Normal Scenario; the real tag run is its trigger)
-- Material-Premise Gate: `Pass`, with one premise reclassified. The design premise "publish publishes exactly what verify made" held for the tarballs but not for the command. Now CR-008.
-- Score Summary: N/A (failure-origin round). CRR-004's API/E2E Readiness rationale is reopened until CR-008 is fixed.
-- Failure Origin: implementation defect (IR-001); earlier review gap (CRR-001)
-- Classification: `Local Fix`, owner implementation
-- Recommended Recipient: `/implementation_engineer`
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass`
+- Material-Premise Gate: `Pass`
+- Score Summary: 9.48 average; every category ≥ 9.4
+- Failure Origin: N/A
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: CR-008 is fixed at its source. Both jobs now give npm the same absolute path from the same folder, and the real-npm check passes on both npm versions and fails on each mutation.

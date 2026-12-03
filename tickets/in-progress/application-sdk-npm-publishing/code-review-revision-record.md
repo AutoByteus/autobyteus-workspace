@@ -14,6 +14,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-006 | `code-review-report.md` | API/E2E Failure-Origin Review, round 6 (API-REV-003: three `dev` CLI cases) | Not Applicable (CRR-005) | Fail (origin confirmed: test synchronization, owner API/E2E) | CR-007 |
 | CRR-007 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 2 (API-REV-004, fix `27d0c1a6f8`) | Fail (CRR-006) | Pass | CR-007 (resolved) |
 | CRR-008 | `code-review-report.md` | API/E2E Failure-Origin Review, round 8 (API-REV-005: the first real publish, DR-003) | Pass (CRR-007) | Fail (origin confirmed: implementation defect, owner implementation) | CR-008 |
+| CRR-009 | `code-review-report.md` | Implementation Review, round 9, targeted delta (IR-004, code `c88d328edc`) | Fail (origin confirmed) | Pass | CR-008 (resolved) |
 
 ## Revision Entries
 
@@ -253,3 +254,35 @@ None.
 - Material score or classification changes: N/A (failure-origin round). CRR-004's API/E2E Readiness rationale is reopened until CR-008 is fixed.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the OIDC token, Sigstore signing and npmjs.org's acceptance of the token are shown only by a real publish; `application-sdk-v0.1.0` is tagged with nothing published (Delivery, `RELEASE.md`); DEC-006; API-23; FU-003..FU-008.
+
+### CRR-009 — Targeted delta review of the publish-step fix: Pass
+
+- Canonical review report updated: `code-review-report.md` (the CRR-008 report is at commit `b61c4533a8`)
+- Review entry point and round: Implementation Review, round 9
+- Review scope: `Targeted Delta Review`. The delta `c88d328edc` is one workflow file (+8/-2): the `publish` job's download path, the publish step's tarball path, and comments. It stays within CR-008 and changes no shared interface. Packages, devkit, release script and tests are unchanged.
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` (IR-004), CR-008
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-005`
+- Relevant delivery revision IDs: `DR-003`
+- Prior authoritative result: Fail, failure origin confirmed (CRR-008)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - CR-008 is resolved at its source. `publish` downloads the artifact to `${{ runner.temp }}/application-sdk-tarballs`, the folder `verify` packed and dry-ran from, and passes npm the absolute path. Both jobs now give npm the same path form.
+  - IMP-32: API/E2E's real-npm check passes 10/10 on npm 10.9.9 and 11.21.3, and the test file is untouched.
+  - IMP-33: M1..M3 each fail 3/10.
+  - IMP-34: both steps run verbatim with 0 git/ssh calls.
+  - I reran nothing, since IMP-32..IMP-35 ran on `c88d328edc`.
+- Supported product scenario / material-premise basis changes: SCN-007r (rerun after a partial publish) recorded as a Supported Explicit Edge Scenario. "Publish exactly what verify made" is now true for the tarballs and the path form; only `--provenance` differs (accepted, C-32).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-008 | Open (Local Fix, implementation) | Resolved | IR-004 | `c88d328edc`; IMP-32 10/10 on npm 10 and 11; IMP-33 M1..M3 fail; IMP-34 `step exit 0`, 0 git/ssh calls |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: every category ≥ 9.4 (average 9.48). The API/E2E Readiness rationale reopened in CRR-008 is restored.
+- Recommended recipient: `/api_e2e_engineer`; informational note to `/implementation_engineer`
+- Remaining risks or uncertainty: OIDC, Sigstore and npmjs.org acceptance of the token are shown only by a real publish; `application-sdk-v0.1.0` tagged with nothing published (Delivery); DEC-006; API-23; FU-003..FU-008.
