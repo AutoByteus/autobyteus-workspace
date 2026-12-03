@@ -1,0 +1,17 @@
+# IMP-06 server integration suite: pnpm -C autobyteus-server-ts test:integration:prepare && test:integration; commit 9139303080; Linux 7.0.0-44 (Ubuntu), Node 22.23.2, HDD worktree ext4; 2026-12-03 19:58; excerpt of /tmp/ab22-server-int.log
+Operations timed out after `N/A`. Context: The database failed to respond to a query within the configured timeout — see https://pris.ly/d/sqlite-connector for more details. Database: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-sm
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/integration/token-usage/repositories/token-usage-record-repository.integration.test.ts > SqlTokenUsageRunRepository current-record integration > round-trips ninth-series eviction, evicted-series reappearance, later advancement, and both compact-st
+Error: Test timed out in 5000ms.
+ FAIL  tests/integration/token-usage/repositories/token-usage-record-repository.integration.test.ts > SqlTokenUsageRunRepository current-record integration > round-trips ninth-series eviction, evicted-series reappearance, later advancement, and both compact-st
+Operations timed out after `N/A`. Context: The database failed to respond to a query within the configured timeout — see https://pris.ly/d/sqlite-connector for more details. Database: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-sm
+ FAIL  tests/integration/token-usage/repositories/token-usage-record-repository.integration.test.ts > SqlTokenUsageRunRepository current-record integration > selects runs by creation time with first-observation fallback and returns the current record once
+Error: Test timed out in 5000ms.
+ Test Files  1 failed | 95 passed | 21 skipped (117)
+      Tests  2 failed | 551 passed | 72 skipped (625)
+   Duration  338.00s (transform 27.98s, setup 5.85s, import 147.95s, tests 130.30s, environment 12ms)
+# Rerun of the failing file alone with --testTimeout=60000 (HDD):
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  76.17s (tests 22.97s)
+# token-usage SQLite writes exceed the 5 s test timeout on this HDD; not touched by this change (FU-004).
