@@ -1,5 +1,46 @@
 # Code Review Report
 
+## Latest Round: Implementation Review, round 2 (CRR-002) — Pass
+
+- Review Entry Point: `Implementation Review`
+- Review Scope: `Targeted Delta Review`. IR-002 `1c5bb8da07` (diff from `9974d1381a`) touches only the files of CR-001: `agent-run-input-admission-state.ts`, `agent-run-input-contract.ts`, `acp-agent-run-backend.ts` (one field dropped), their two test files, and the two module docs. `7746d2df83` is documents and evidence. No spine, shape or reader beyond CR-001 changed.
+- Basis: SR-003 (the refused-start wait removed; the lifecycle reconcile holds the requeued start), ARCH-REV-003 Pass; IR-002
+- Execution note: the quiet window is still in force, so this round ran nothing. Read, git, and the recorded IMP-07b, IMP-09..IMP-12 (all at `1c5bb8da07`, finished 13:16).
+
+Checks:
+- **CR-001 resolved.**
+  - `blockingTurnId`, `waitsForTerminalOf`, `claimTerminalsSeen`, `observeTurnEnd`, the missing-field failure branch and the head-of-line stop are removed. My grep over `src`, `tests` and `docs` finds none of these names.
+  - `requiredString` is still used elsewhere in the file (L106, L235), so it is not dead.
+- **Kept, correctly:**
+  - an undelivered start is requeued at its FIFO place, only when the claim saw no input-origin start (R-1). With an input-origin start the result falls through to the existing failure (REQ-002).
+  - The ACP refusal still sends `undeliveredRetryAsStart: true` when the session's own provider turn is active. Every other refusal is unchanged.
+  - The contract doc and code comments now say that AgentRun's lifecycle, reconciled from the backend snapshot before every claim, holds the entry (MP-001 as reclassified in CRR-001).
+- **Tests.** The wait-only admission cases are removed (they tested the removed mechanism, rule 11). The loud-failure case became "requeues an undelivered start_turn at its FIFO place, before a later input". AC-005 no longer expects `blockingTurnId`.
+- **Proof.** IMP-11: with the start requeue removed, AC-005 fails both variants, so the integration test is still the behavioral proof. IMP-09 (163 input, ACP and AgentRun tests, including the repro, AC-004, R-1 and AC-005), IMP-10 (typecheck at the 969 baseline), IMP-12 (288 files, 2761 tests) and IMP-07b (8 integration files) pass.
+- **Rerun plan.** It follows `reusing-test-results.md`: the converter cases and IMP-08 stand, because IR-002 did not reach the producers.
+- **Size:** `agent-run-input-admission-state.ts` 465 → 480 non-empty lines; the compressed comments were restored.
+- **Scorecard** (round 1's categories re-scored where CR-001 weighed):
+
+| # | Category | Score | Note |
+| --- | --- | --- | --- |
+| 1 | Data-Flow Spine | 9.5 | DS-002 now: refusal → requeue → the lifecycle holds |
+| 2 | Ownership / Boundaries | 9.5 | One owner for "the agent's turn is running" |
+| 3 | API / Interface | 9.4 | No field without a reader |
+| 4 | Separation / Placement | 9.3 | — |
+| 5 | Data-Model Tightness | 9.4 | — |
+| 6 | Naming / Readability | 9.3 | — |
+| 7 | API/E2E Readiness | 9.3 | AC-006 live remains |
+| 8 | Runtime Correctness | 9.4 | — |
+| 9 | No Backward Compatibility | 9.5 | — |
+| 10 | Cleanup | 9.4 | Machinery and its tests removed; headroom restored |
+
+- Overall: `9.40`. Findings: none open. Follow-ups: none.
+- Result: `Pass`. Recommended Recipient: API/E2E engineer (`/api_e2e_engineer`), for AC-006 (live Claude wake, then a message; Team member variant) and independent validation of AC-001..AC-005 and AC-007. Then the informational notice to the implementation engineer.
+
+---
+
+## Earlier Round: Implementation Review, round 1 (CRR-001) — Fail (Design Impact)
+
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
