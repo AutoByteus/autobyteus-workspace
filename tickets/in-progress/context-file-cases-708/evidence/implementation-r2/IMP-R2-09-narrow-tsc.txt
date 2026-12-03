@@ -1,0 +1,2 @@
+narrow tsc of the round's changed .ts files (76954a6776..HEAD), tsconfig.tests.json settings plus typeRoots, commit fc549d793d
+exit 0

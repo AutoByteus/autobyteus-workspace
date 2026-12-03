@@ -1,0 +1,260 @@
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:61049) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > registers the token-usage, custom-provider, node-identity and Memory Sync migrations as the holders of their capabilities
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data
+
+ ❯ tests/unit/app-data-migrations/app-data-migration-runner.test.ts (26 tests | 4 failed) 44ms
+     ✓ rejects true duplicate concurrent retry attempts 6ms
+     × runs a RUNNING record again when no run of this process holds it, and its log names the resume 4ms
+     × resumes an interrupted migration first at start-up, in its registered order, before every later migration 5ms
+     ✓ refuses runMigration for a migration this process's start-up pass is running 1ms
+     ✓ answers NONE for a migration this process is running, for either execution policy 2ms
+     ✓ lists registered migrations that do not have DB records 1ms
+     × classifies public recovery from execution policy, scheduling and status; an interrupted RUNNING record as FAILED 2ms
+     ✓ requires restart for manual execution of a startup-only migration 2ms
+     ✓ retries a startup-only FAILED record only through the next ordinary startup 2ms
+     × retries a startup-only RUNNING record only through the next ordinary startup 1ms
+     ✓ keeps a startup-only warning terminal without advertising recovery 1ms
+     ✓ does not rewrite terminal missing-tree and typed-token warning details on later pending runs 1ms
+     ✓ attempts, persists, and returns every required result without an aggregate startup throw 2ms
+     ✓ blocks a failed dependent before attempt creation and continues independent migrations 1ms
+     ✓ admits a dependent when its prerequisite is SUCCEEDED 1ms
+     ✓ admits a dependent when its prerequisite is SUCCEEDED_WITH_WARNINGS 1ms
+     ✓ rejects manual dependent execution when its prerequisite is FAILED 0ms
+     ✓ rejects manual dependent execution when its prerequisite is RUNNING 0ms
+     ✓ rejects manual dependent execution when its prerequisite is NOT_RUN 0ms
+     ✓ rejects invalid prerequisite topology at registry construction 1ms
+     ✓ accepts persisted SUCCEEDED and SUCCEEDED_WITH_WARNINGS results without rerunning them 1ms
+     ✓ answers a capability ready only when every migration holding it back has succeeded 0ms
+     ✓ registers the token-usage, custom-provider, node-identity and Memory Sync migrations as the holders of their capabilities 3ms
+     ✓ exposes warning results for manual retry and records a successful retry attempt 1ms
+     ✓ persists only the canonical summary while preserving the full attempt log 1ms
+     ✓ stores and logs the canonical zero-count summary for a thrown failure 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > runs a RUNNING record again when no run of this process holds it, and its log names the resume
+AppDataMigrationDuplicateRunError: App data migration 'm1' is already running.
+ ❯ AppDataMigrationRunner.runDefinitionWithRecordLock src/app-data-migrations/app-data-migration-runner.ts:138:13
+    136|     const existingRecord = await this.repository.getRecord(definition.…
+    137|     if (this.isCurrentlyRunning(existingRecord)) {
+    138|       throw new AppDataMigrationDuplicateRunError(definition.id);
+       |             ^
+    139|     }
+    140|     await this.assertPrerequisites(definition);
+ ❯ AppDataMigrationRunner.runDefinition src/app-data-migrations/app-data-migration-runner.ts:127:14
+ ❯ AppDataMigrationRunner.runMigration src/app-data-migrations/app-data-migration-runner.ts:113:20
+ ❯ tests/unit/app-data-migrations/app-data-migration-runner.test.ts:166:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > resumes an interrupted migration first at start-up, in its registered order, before every later migration
+AssertionError: expected [ …(3) ] to match object [ …(3) ]
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -3,14 +3,14 @@
+      "attempts": 1,
+      "migrationId": "earlier",
+      "status": "SUCCEEDED",
+    },
+    {
+-     "attempts": 2,
++     "attempts": 1,
+      "migrationId": "interrupted",
+      "recoveryAction": "NONE",
+-     "status": "SUCCEEDED",
++     "status": "RUNNING",
+    },
+    {
+      "attempts": 1,
+      "migrationId": "later",
+      "status": "SUCCEEDED",
+
+ ❯ tests/unit/app-data-migrations/app-data-migration-runner.test.ts:198:37
+    196|     });
+    197|
+    198|     await expect(runner.runPending()).resolves.toMatchObject([
+       |                                     ^
+    199|       { migrationId: "earlier", status: "SUCCEEDED", attempts: 1 },
+    200|       { migrationId: "interrupted", status: "SUCCEEDED", attempts: 2, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > classifies public recovery from execution policy, scheduling and status; an interrupted RUNNING record as FAILED
+AssertionError: expected { 'anytime-not-run': { …(2) }, …(10) } to deeply equal { 'anytime-not-run': { …(2) }, …(10) }
+
+- Expected
++ Received
+
+@@ -2,12 +2,12 @@
+    "anytime-failed": {
+      "canRetry": true,
+      "recoveryAction": "MANUAL_RETRY",
+    },
+    "anytime-interrupted": {
+-     "canRetry": true,
+-     "recoveryAction": "MANUAL_RETRY",
++     "canRetry": false,
++     "recoveryAction": "NONE",
+    },
+    "anytime-not-run": {
+      "canRetry": true,
+      "recoveryAction": "MANUAL_RETRY",
+    },
+@@ -23,11 +23,11 @@
+      "canRetry": false,
+      "recoveryAction": "RESTART_TO_RETRY",
+    },
+    "startup-interrupted": {
+      "canRetry": false,
+-     "recoveryAction": "RESTART_TO_RETRY",
++     "recoveryAction": "NONE",
+    },
+    "startup-not-run": {
+      "canRetry": false,
+      "recoveryAction": "RESTART_TO_RETRY",
+    },
+
+ ❯ tests/unit/app-data-migrations/app-data-migration-runner.test.ts:348:28
+    346|       canRetry: false,
+    347|     };
+    348|     expect(publicRecovery).toEqual({
+       |                            ^
+    349|       "anytime-not-run": manual,
+    350|       "anytime-failed": manual,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > retries a startup-only RUNNING record only through the next ordinary startup
+AssertionError: expected [ { …(13) } ] to match object [ { …(5) } ]
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  [
+    {
+      "attempts": 1,
+      "canRetry": false,
+      "migrationId": "startup-retry",
+-     "recoveryAction": "RESTART_TO_RETRY",
++     "recoveryAction": "NONE",
+      "status": "RUNNING",
+    },
+  ]
+
+ ❯ tests/unit/app-data-migrations/app-data-migration-runner.test.ts:420:41
+    418|       );
+    419|
+    420|       await expect(runner.listStatuses()).resolves.toMatchObject([{
+       |                                         ^
+    421|         migrationId: "startup-retry",
+    422|         status,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 22 passed (26)
+   Start at  02:20:42
+   Duration  1.89s (transform 1.10s, setup 132ms, import 1.24s, tests 44ms, environment 0ms)
+

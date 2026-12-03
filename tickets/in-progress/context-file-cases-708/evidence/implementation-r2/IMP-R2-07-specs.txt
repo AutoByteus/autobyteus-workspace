@@ -1,0 +1,600 @@
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:2223) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > the pair table is every candidate P with every family S registered after it; no S waits for its P
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-kR7XSB/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261015_collaborators_to_delegated_runs_v1
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-B3ZdBM/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > the pair table is every candidate P with every family S registered after it; no S waits for its P 1111ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0nDx2r/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261015_collaborators_to_delegated_runs_v1 469ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-VUtgmO/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-VyXfgA/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261017_task_agent_own_run_v1 375ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-GXxwbh/.env // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fosiFS/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261019_delegated_copy_own_file_complete_v1 376ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-kTb2gc/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-EDlxfk/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261111_delegated_runs_own_runs_v1 378ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-2k8iJ7/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-45yODA/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261119_delegated_run_own_attachment_links 432ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-CQUPyS/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-nTYado/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261122_agent_org_units_own_runs_v1 441ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-dVDHce/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-H0ZFbg/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261015_collaborators_to_delegated_runs_v1 170ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-9hZk2K/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-ufCKRL/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261017_task_agent_own_run_v1 139ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-NXgMbf/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-upfBRE/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261019_delegated_copy_own_file_complete_v1 142ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-lVWK6s/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-k7Ks4S/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261111_delegated_runs_own_runs_v1 148ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aterhU/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-XCRsTY/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261119_delegated_run_own_attachment_links 140ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-V4TMFA/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-2kT9YB/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261122_agent_org_units_own_runs_v1 143ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-JJXE36/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-QeggxW/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-tckQHQ/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261015_collaborators_to_delegated_runs_v1 132ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-uMwrF1/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261017_task_agent_own_run_v1 122ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-bKR5K2/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-5B7brQ/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261019_delegated_copy_own_file_complete_v1 129ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-ojcD22/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-lirY7G/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261111_delegated_runs_own_runs_v1 129ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-3kzwK4/.env // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-9v6eg1/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261119_delegated_run_own_attachment_links 143ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-HS5ziw/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-5MQFCR/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261122_agent_org_units_own_runs_v1 146ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-x96JsM/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-nmA4G9/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261015_collaborators_to_delegated_runs_v1 170ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-CKwcAp/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-iCrPh3/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261017_task_agent_own_run_v1 155ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-bSxH0z/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-T2arpu/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261019_delegated_copy_own_file_complete_v1 169ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-z0EJ82/.env // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-ysw6ko/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261111_delegated_runs_own_runs_v1 155ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-H44MZd/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-GbwSJN/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261119_delegated_run_own_attachment_links 150ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-GpDDc8/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-EgwEfG/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-5sDHB9/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261122_agent_org_units_own_runs_v1 169ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-byw7vJ/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-xUP5Ro/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261015_collaborators_to_delegated_runs_v1 109ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-8P4Rfb/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-9tpqEM/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261017_task_agent_own_run_v1 109ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-hmaNOl/.env // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-e9GbKN/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261019_delegated_copy_own_file_complete_v1 120ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-r0tvSW/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-PItB4S/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261111_delegated_runs_own_runs_v1 102ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-YeFDnr/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-ygKgsD/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261119_delegated_run_own_attachment_links 122ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-eVJWf5/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261122_agent_org_units_own_runs_v1 124ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-pWjWVp/.env // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-mbqlcO/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-bgosKV/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261015_collaborators_to_delegated_runs_v1 191ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-7StpsX/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261017_task_agent_own_run_v1 181ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-iOeGZx/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-uJvfH1/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-hd9zc0/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261019_delegated_copy_own_file_complete_v1 225ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-NW8kWV/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261111_delegated_runs_own_runs_v1 182ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-DwWjeE/.env // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-w69UmF/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-ZEdJ7b/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261119_delegated_run_own_attachment_links 190ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-CUFkO9/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-vSCdG4/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261122_agent_org_units_own_runs_v1 198ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-ozLYca/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261017_task_agent_own_run_v1 2976ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-bKxsSw/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-sX1Hle/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261019_delegated_copy_own_file_complete_v1 879ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-lsB3qf/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-LcZroG/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261111_delegated_runs_own_runs_v1 527ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-obbgsV/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-gkvywX/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261119_delegated_run_own_attachment_links 515ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-dsUKol/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-IpUUKi/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261122_agent_org_units_own_runs_v1 524ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-gpXnuY/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-5WshSq/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261019_delegated_copy_own_file_complete_v1 1687ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Aq5J6i/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-G6xccn/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261111_delegated_runs_own_runs_v1 819ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-JakwDY/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-LbMRSH/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261119_delegated_run_own_attachment_links 750ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-GcFlWO/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-balR9i/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261122_agent_org_units_own_runs_v1 744ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-RWhjaI/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-ah9ywM/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261111_delegated_runs_own_runs_v1 336ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-FOeqJG/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-MAwRtK/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261119_delegated_run_own_attachment_links 382ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-WSC0oV/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-SrpJIM/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-sSY5uJ/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261122_agent_org_units_own_runs_v1 362ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-TvJ7Q9/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-WbpfNY/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-5T95fM/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-dLresQ/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-ia7x2c/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-l9C6Jv/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert 402ms
+(node:2297) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > registers the token-usage, custom-provider, node-identity and Memory Sync migrations as the holders of their capabilities
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > rejects true duplicate concurrent retry attempts 5ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > runs a RUNNING record again when no run of this process holds it, and its log names the resume 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > resumes an interrupted migration first at start-up, in its registered order, before every later migration 2ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > refuses runMigration for a migration this process's start-up pass is running 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > answers NONE for a migration this process is running, for either execution policy 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > lists registered migrations that do not have DB records 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > classifies public recovery from execution policy, scheduling and status; an interrupted RUNNING record as FAILED 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > requires restart for manual execution of a startup-only migration 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > retries a startup-only FAILED record only through the next ordinary startup 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > retries a startup-only RUNNING record only through the next ordinary startup 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > keeps a startup-only warning terminal without advertising recovery 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > does not rewrite terminal missing-tree and typed-token warning details on later pending runs 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > attempts, persists, and returns every required result without an aggregate startup throw 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > blocks a failed dependent before attempt creation and continues independent migrations 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > admits a dependent when its prerequisite is SUCCEEDED 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > admits a dependent when its prerequisite is SUCCEEDED_WITH_WARNINGS 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > rejects manual dependent execution when its prerequisite is FAILED 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > rejects manual dependent execution when its prerequisite is RUNNING 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > rejects manual dependent execution when its prerequisite is NOT_RUN 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > rejects invalid prerequisite topology at registry construction 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > accepts persisted SUCCEEDED and SUCCEEDED_WITH_WARNINGS results without rerunning them 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > answers a capability ready only when every migration holding it back has succeeded 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > registers the token-usage, custom-provider, node-identity and Memory Sync migrations as the holders of their capabilities 3ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > exposes warning results for manual retry and records a successful retry attempt 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > persists only the canonical summary while preserving the full attempt log 2ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > stores and logs the canonical zero-count summary for a thrown failure 1ms
+(node:2299) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts > every late predecessor of 20261111_delegated_runs_own_runs_v1 (SR-079) > every migration registered before ours is classified once: a writer or reader with a follow-up, a rebuilder, or none
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts > every late predecessor of 20261111_delegated_runs_own_runs_v1 (SR-079) > every migration registered before ours is classified once: a writer or reader with a follow-up, a rebuilder, or none 7ms
+ ✓ tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts > every late predecessor of 20261111_delegated_runs_own_runs_v1 (SR-079) > F-53: token usage FAILED on the first start, so the flat-families migration runs on the restart after ours; its follow-up leaves no stored list 226ms
+ ✓ tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts > every late predecessor of 20261111_delegated_runs_own_runs_v1 (SR-079) > 20261020 FAILED on the first start and finishing on the next: the improver's delegated copy is kept, then converted (F-25) 220ms
+ ✓ tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts > every late predecessor of 20261111_delegated_runs_own_runs_v1 (SR-079) > a late index rebuild: the agent index keeps every delegated run's row; the team index drops the delegated team runs' rows and its follow-up restores them 216ms
+(node:2326) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > K1, K2, K3: converts every provable old link to the link served today; every other byte stays; no backup is left 67ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > leaves every unprovable link as it is, names each in a SKIPPED detail, and succeeds with warnings 60ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > a second attempt finds every file current and changes nothing (no backup, no rewrite) 56ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > what an interrupted attempt left is never restored over a converted file, and goes; a still-old file's left copy is replaced 74ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > a failed rewrite restores the original byte for byte, fails the attempt with no copy left, and the next start converts it 77ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > a rewrite that does not read back as written is restored too 62ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > leaves a file it cannot parse exactly as it is, counted, and succeeds with warnings 47ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > on an install with nothing to repair: scans every trace, converts none, writes nothing 12ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > is registered last, dated after every released migration, after the three that place its run folders; every earlier migration is classified 11ms
+(node:2327) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts > every late predecessor of 20261122_agent_org_units_own_runs_v1 > every migration registered before ours is classified once: a writer or reader with a follow-up, a rebuilder, or none
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts > every late predecessor of 20261122_agent_org_units_own_runs_v1 > every migration registered before ours is classified once: a writer or reader with a follow-up, a rebuilder, or none 5ms
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts > every late predecessor of 20261122_agent_org_units_own_runs_v1 > a reader FAILED on the first start: every Org waits as it is; on the next start the reader's follow-up converts it 23ms
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts > every late predecessor of 20261122_agent_org_units_own_runs_v1 > a writer late: the flat-families migration writes a released Org tree after ours; its follow-up converts it 10ms
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts > every late predecessor of 20261122_agent_org_units_own_runs_v1 > a late index rebuild lists an agent unit as a top-level run; its follow-up removes the row (the Org's stays) 25ms
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts > every late predecessor of 20261122_agent_org_units_own_runs_v1 > the Team-folder predecessors run late leave a Team unit as it is (classified none) 24ms
+(node:2328) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > converts every released packet into a New task notice and marks every peer owner message, everywhere stored; every other line keeps its bytes
+20261130_message_sender_marks: 8 trace file(s) scanned, 8 converted (20 work packet(s), 4 peer owner message(s)), 0 failed.
+
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > converts every released packet into a New task notice and marks every peer owner message, everywhere stored; every other line keeps its bytes 113ms
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a second attempt finds every file current and changes nothing (no backup, no rewrite)
+20261130_message_sender_marks: 8 trace file(s) scanned, 8 converted (20 work packet(s), 4 peer owner message(s)), 0 failed.
+
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a second attempt finds every file current and changes nothing (no backup, no rewrite)
+20261130_message_sender_marks: 8 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a second attempt finds every file current and changes nothing (no backup, no rewrite) 117ms
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > N-3: what an interrupted attempt left (a copy of a now current file, a temporary file) is never restored, and goes
+20261130_message_sender_marks: 8 trace file(s) scanned, 8 converted (20 work packet(s), 4 peer owner message(s)), 0 failed.
+
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > N-3: what an interrupted attempt left (a copy of a now current file, a temporary file) is never restored, and goes
+20261130_message_sender_marks: 8 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+
+stderr | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > N-4: a file that cannot be parsed is left exactly as it is, counted, and the attempt succeeds with warnings
+20261130_message_sender_marks: 1 trace file(s) that cannot be parsed were left as they are. [
+  'agents/writer_run_1/raw_traces_active.jsonl (line 2 is not a JSON object)'
+]
+
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > N-4: a file that cannot be parsed is left exactly as it is, counted, and the attempt succeeds with warnings
+20261130_message_sender_marks: 8 trace file(s) scanned, 7 converted (19 work packet(s), 3 peer owner message(s)), 0 failed.
+
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > N-3: what an interrupted attempt left (a copy of a now current file, a temporary file) is never restored, and goes 116ms
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > N-4: a file that cannot be parsed is left exactly as it is, counted, and the attempt succeeds with warnings 97ms
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a failed rewrite restores the original byte for byte, fails the attempt with no copy left, and the next start converts it
+20261130_message_sender_marks: 8 trace file(s) scanned, 7 converted (16 work packet(s), 4 peer owner message(s)), 1 failed.
+
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a failed rewrite restores the original byte for byte, fails the attempt with no copy left, and the next start converts it
+20261130_message_sender_marks: 8 trace file(s) scanned, 1 converted (4 work packet(s), 0 peer owner message(s)), 0 failed.
+
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a failed rewrite restores the original byte for byte, fails the attempt with no copy left, and the next start converts it 129ms
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a rewrite that does not read back as written is restored too
+20261130_message_sender_marks: 8 trace file(s) scanned, 7 converted (16 work packet(s), 4 peer owner message(s)), 1 failed.
+
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > is registered after the four that read a run's first user trace (its prerequisites); every earlier migration is classified
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a rewrite that does not read back as written is restored too 113ms
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > is registered after the four that read a run's first user trace (its prerequisites); every earlier migration is classified 10ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-record-repository.test.ts > AppDataMigrationRecordRepository > persists and reads one nullable string summary with existing record metadata 20ms
+(node:2335) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the released order is recorded (a release writes it) and is not empty 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the released migrations come first, in their released order 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > every later migration runs after them, in date order, none dated before the newest released one 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the registry meets the rule 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > AC-009: moving a released entry, inserting one before it, or appending one dated earlier breaks the rule 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > autobyteus-461's migration runs after the Skill Improvement removal, which deletes the improver's helper runs first 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-summary-formatter.test.ts > formatAppDataMigrationSummary > formats independent aggregate counts without including item details 2ms
+
+ Test Files  9 passed (9)
+      Tests  109 passed (109)
+   Start at  02:55:30
+   Duration  23.85s (transform 2.88s, setup 415ms, import 1.30s, tests 20.97s, environment 0ms)
+
