@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / SR-001 handoff (items A, B, C, D.1, D.2, E) | SR-001 | N/A | Fail (Design Impact) | 8.7; 7 (categories 2, 3, 4) | AR-001..AR-007 |
 | ARCH-REV-002 | Round 2 / SR-002 revision | SR-001, SR-002 | Fail | Pass | 10; 10 | AR-001..AR-007 resolved |
+| ARCH-REV-003 | Round 3 / SR-003 delta (Antigravity availability check, DEC-009) | SR-003 | Pass | Pass | 10; 10 | none |
 
 ## Revision Entries
 
@@ -56,3 +57,23 @@ None.
 - Score change and the resolved or new findings behind it: 8.7 → 10. Category 2 (AR-003), 3 (AR-002), 4 (AR-001) 7 → 10; category 10 (AR-007, AR-005) 8 → 10; category 1 (AR-004) and 6 (AR-006) 9 → 10.
 - Recommended recipient: implementation engineer; informational notice to the Solution Designer.
 - Remaining risks or uncertainty: P-001 is no longer material (both outcomes are dropped). D.3 is unreviewed and waits for DEC-005.
+
+### ARCH-REV-003 — Round 3: SR-003 delta, Antigravity availability-check path
+
+- Canonical design review report: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/tickets/in-progress/autobyteus-22-small-follow-ups/design-review-report.md`
+- Review round and trigger: round 3 (delta), the Solution Designer's SR-003 (`handoff-SR-003.md`, commit `ba27a95bfb`), after the implementation engineer's Design Impact report (E-B12).
+- Triggering role, report path, and finding IDs: implementation engineer, then Solution Designer; no review finding IDs.
+- Relevant solution revision IDs: `SR-003`
+- Prior authoritative decision: `Pass` (ARCH-REV-002)
+- Current authoritative decision: `Pass`
+- What changed in the review result: S-B4 now has two entry points. Step 0: the factory's `assertAvailable` maps `AgyDiscoveryError` `AGY_SIGN_IN_REQUIRED` to `RuntimeNotSignedInStartError("antigravity", null)`. Step 1: the existing start refusal. The REQ-B4/AC-B5 exception (DEC-009) was reviewed and accepted. Verified at factory L81, L103 and L186–189, and capability L20–40, L58–61 and L95–130. The other readers of the capability are unchanged.
+
+#### Prior Finding Resolution
+
+None. No finding was open at ARCH-REV-002.
+
+- New or remaining finding IDs: none.
+- Material classification changes: none (`Medium`/`High`).
+- Score change and the resolved or new findings behind it: none (10). Categories 1–4 re-scored; 5–10 carried from ARCH-REV-002.
+- Recommended recipient: implementation engineer (the Antigravity part of step 3); informational notice to the Solution Designer.
+- Remaining risks or uncertainty: agy's wording may change. An unrecognised wording keeps `AGY_MODEL_DISCOVERY_FAILED` or `AGY_STARTUP_REFUSED`. D.3 is unreviewed (DEC-005).

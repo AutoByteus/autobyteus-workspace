@@ -7,13 +7,17 @@
 - Upstream Solution Revision Record: `…/solution-revision-record.md` (SR-002 entry)
 - Reviewed Design Spec: `…/design-spec.md` (SR-002, commit `4d3bc3d9b9`)
 - Supplemental Task Artifacts Reviewed: `…/evidence/` (SD-B1..B5, SD-C1, SD-E1..E4; SD-B5 is new), `…/follow-ups.md` (FU-001..FU-003), `…/handoff-SR-002.md`
-- Relevant Solution Revision IDs: `SR-001`, `SR-002`
+- Relevant Solution Revision IDs: `SR-001`, `SR-002`, `SR-003`
 - Architecture Review Revision Record: `…/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: `2`
-- Trigger: SR-002, the Solution Designer's revision after ARCH-REV-001 (Fail, AR-001..AR-007).
-- Prior Review Round Reviewed: `1` (ARCH-REV-001)
-- Latest Authoritative Round: `2`
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: `3` (delta review)
+- Trigger: SR-003 (`handoff-SR-003.md`, commit `ba27a95bfb`). During implementation the engineer found that a signed-out Antigravity run fails at the factory's availability check (`agy models` → `AGY_SIGN_IN_REQUIRED`) before agy starts. Fix: DEC-009. This round reviews only that delta; every other section is carried from ARCH-REV-002.
+- Prior Review Round Reviewed: `2` (ARCH-REV-002, Pass)
+- Latest Authoritative Round: `3`
+- SR-003 delta evidence opened:
+  - `agy-agent-run-backend-factory.ts`: L81 and L103 (`createBackend` and `restoreBackend` both call `assertAvailable`), L186–189 (`assertAvailable` → `listAntigravityModels()`).
+  - `antigravity-cli-capability.ts`: L20–40 (the `AgyDiscoveryError` class and its fixed `DIAGNOSTICS` texts), L58–61 (the one matcher, `isAgySignInRefusal`), L95–130 (`agy models` exit → `AGY_SIGN_IN_REQUIRED`).
+  - Other callers of `listAntigravityModels` (model catalog, runtime availability, runtime strategy) are unchanged by DEC-009.
 - Current-State Evidence Basis: worktree `fix/autobyteus-22-small-follow-ups` at `4d3bc3d9b9` (base `origin/personal` `4a8c53c0f4`).
   - Round 1's code reads still hold; the source code has not changed since `d7511d8b44`.
   - This round also opened `codex-thread-lifecycle-event-converter.ts` L50–100, `codex-thread-release-scope.ts`, `codex-thread-startup-gate.ts`, `codex-app-server-client.ts` L223–241 (request timeout), `configured-agent-execution-support.ts` L37–42, `configured-agent-execution-handle.ts` L175–190 and L345–365, `claude-session.ts` L490–505, `claude-turn-tracker.ts` L11–16 and L99, `claude-session-event-converter.ts` L96–102, and `claude-session-content-block-processor.ts`. Evidence: SD-B5 (probe and log).
@@ -46,7 +50,7 @@
 | BEH-B1 | User | Pass | Pass | Pass (S-B1 in call order; three producers dropped) | Confirmed | — |
 | BEH-B2 | User | Pass | Pass | Pass (no-credential predicate; details passed through) | Confirmed | — |
 | BEH-B3 | User | Pass | Pass | Pass (start-failure path walked in 3 forms) | Confirmed | — |
-| BEH-B4 | User | Pass | Pass (SD-B5) | Pass (factory maps the refusal; no process change) | Confirmed | — |
+| BEH-B4 | User | Pass | Pass (E-B12 confirmed at L81/L103/L186–189 and capability L95–130; SD-B5 for the second path) | Pass (SR-003: step 0 maps `AGY_SIGN_IN_REQUIRED` in `assertAvailable` to `RuntimeNotSignedInStartError("antigravity", null)`; step 1 maps the start refusal) | Confirmed | — |
 | BEH-C1 | Operational | Pass | Pass | Pass (`setImmediate` + `Date.now()` bound under the fake clock) | Confirmed | — |
 | BEH-C2 | Operational | Pass | Pass | Pass | Confirmed | — |
 | BEH-D1 | User | Pass | Pass | Pass | Confirmed (carried from ARCH-REV-001) | — |
@@ -77,7 +81,7 @@
 | Record / Message | Field Meaning / Writer / Reader? | Identities / Lifecycle? | Flows Walked With Examples? | Checked Against Real Dependencies? | Layers Follow Without Mappings? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | Run `ERROR` (Codex, Claude) with `code: RUNTIME_NOT_SIGNED_IN` and `details` | Pass (writers `CodexSignInFailure`, `buildClaudeTurnTerminalErrorEvent`; reader `ErrorSegment`; `details` is already an `exactKeys` member) | Pass | Pass | Pass (SD-B1, SD-B2) | Pass (a one-line `details` pass-through in each converter) | Pass |
-| Start failure (Grok, Antigravity): message only, DEC-008 | Pass (`RuntimeNotSignedInStartError` has no `code`, so `describeActivationFailure` returns the message unchanged, L41) | Pass | Pass (standalone, team member, delegated; two examples) | Pass (SD-B4, SD-B5) | Pass | Pass |
+| Start failure (Grok, Antigravity): message only, DEC-008 and DEC-009 | Pass (`RuntimeNotSignedInStartError` has no `code`, so `describeActivationFailure` returns the message unchanged, L41. With runtime text `null`, the message is the shared text only.) | Pass | Pass (standalone, team member, delegated; three examples, including Antigravity's availability check) | Pass (SD-B4, SD-B5, E-B12) | Pass: the factory maps the capability's diagnostic code and adds no copy of agy's output. The capability's rule that provider output never becomes a user-facing error stays intact (DEC-009). | Pass |
 | Setting names / relay values (A) | Pass (normalizers' outputs are stored as today) | N/A | Pass (S-A; AC-A1 cases `codex`, `yes`) | Pass (E-A3) | Pass | Pass |
 
 ## Spine Inventory Verdict
@@ -88,7 +92,7 @@
 | S-B1 | Codex 401 | Pass | Pass | Pass (`CodexThread` owns the state holder; `CodexSignInFailure` drives) | Pass | Pass: `reported(T)` is recorded synchronously before `await interrupt(T)`, so a `turn/completed` that arrives during the interrupt is dropped and `markTurnFailed(T)` still finds T active. A turn that ends before the reading → `passed`. An interrupt failure is logged and the sequence continues. | Pass | Pass |
 | S-B2 | Claude no-credential | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
 | S-B3 | Grok start | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
-| S-B4 | agy start | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
+| S-B4 | agy start (SR-003: two entry points) | Pass | Pass | N/A | Pass | Pass (step 0 `assertAvailable` in `createBackend`/`restoreBackend`, before the process; step 1 the start refusal, only if step 0 passed; one owner, the factory) | Pass | Pass |
 | S-D2, S-E | — | Pass | Pass | N/A | Pass | Pass | Pass | Pass (carried from ARCH-REV-001) |
 
 ## Boundary Encapsulation Verdict
@@ -228,9 +232,21 @@ None.
 
 `Pass`
 
+## SR-003 Delta Review (ARCH-REV-003)
+
+- **Basis.** REQ-B1 must hold on the path a signed-out user actually meets. E-B12 shows that this path is the availability check. Both run forms meet it, new (L81) and restored (L103), before agy is spawned. SD-B5 bypassed this check because it ran agy by hand, so it only covers the second path. The SR-002 spine started from the process instead of the factory entry; SR-003 corrects that.
+- **Ownership.**
+  - The mapping lives in the factory's `assertAvailable`, which already owns the run's availability decision. It switches on the capability's diagnostic code (`error.diagnostic.code === "AGY_SIGN_IN_REQUIRED"`) and does not match message text.
+  - The capability, its fixed `DIAGNOSTICS` texts, and its other readers stay unchanged: Settings → Agent Runtimes, runtime availability and the model catalog keep "Not signed in on this node. Run `agy` to sign in."
+  - Other diagnostic codes and `AGY_MODEL_UNAVAILABLE` keep their messages.
+- **REQ-B2.** `AGY_SIGN_IN_REQUIRED` comes only from agy's own sign-in wording, through the one matcher (capability L106). That is an unambiguous runtime signal and needs no confirming reading.
+- **REQ-B4/AC-B5 exception (DEC-009).** Option (a) is the proportionate choice. Option (b) would pass provider output to users, breaking the capability's documented rule; a future wording could carry a URL, which the privacy invariant forbids. The exception is recorded in the requirements and approved within the direction. It changes only where diagnostic text appears, and no user approval beyond the direction is needed.
+- **Tests.** The factory test "fails a run start on a signed-out CLI with the sign-in recovery text" is rewritten to expect the shared text. Under the team's ticket-scope rule, an existing test that asserts replaced behavior is rewritten in this ticket.
+- **Result.** No finding. All categories stay at 10.
+
 ## Findings
 
-None open. All seven ARCH-REV-001 findings are resolved; see the prior-finding table in ARCH-REV-002.
+None open. All seven ARCH-REV-001 findings are resolved (ARCH-REV-002). The SR-003 delta adds none (ARCH-REV-003).
 
 ## Review Scorecard
 
@@ -247,7 +263,7 @@ None open. All seven ARCH-REV-001 findings are resolved; see the prior-finding t
 | 9 | Cleanup Completeness | 10 | — |
 | 10 | Design Actionability | 10 | — (AR-005, AR-007 resolved) |
 
-- Overall: `10/10`.
+- Overall: `10/10`. In ARCH-REV-003 the delta touched categories 1, 2, 3 and 4, which were re-scored at 10. Categories 5–10 are carried from ARCH-REV-002.
 
 ## Classification
 
@@ -270,4 +286,4 @@ Implementation engineer (primary). Informational notice to the Solution Designer
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
 - Score: overall `10/10`; no category below 9.
-- Notes: ready for implementation of A, B, C, D.1, D.2 and E. Not D.3.
+- Notes: ARCH-REV-003 passes the SR-003 delta. The Antigravity part of step 3 may proceed with both S-B4 entry points. The design is ready for implementation of A, B, C, D.1, D.2 and E. Not D.3.
