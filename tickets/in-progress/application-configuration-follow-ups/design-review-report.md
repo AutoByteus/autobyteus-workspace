@@ -1,197 +1,155 @@
-# Design Review Report — application-configuration-follow-ups (autobyteus-39), Round B
+# Design Review Report — application-configuration-follow-ups (autobyteus-39), Round B (revision SR-006)
 
-Round A's review (ARCH-REV-001, Pass) is recorded in `architecture-review-revision-record.md` and in git history. Round A is delivered. This report is the latest result and covers Round B.
+Round A's review is ARCH-REV-001 (Pass, delivered). Round B was reviewed in ARCH-REV-002 (Fail, AR-B01) and ARCH-REV-003 (Pass, SR-005). This report is the latest result. It covers SR-006, which revises Round B after the code reviewer's failure-origin review CRR-006 (CR-006) and decision DEC-009. Verdicts on Round B sections that SR-006 does not touch are carried from ARCH-REV-003 and marked so.
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `tickets/in-progress/application-configuration-follow-ups/requirements-doc.md` (SR-004; REQ-008…REQ-011, AC-009…AC-014)
-- Upstream Investigation Notes: `investigation-notes.md` (F-23…F-27 for Round B)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-004)
-- Reviewed Design Spec: `design-spec.md`, part "Round B", SR-005, commit `2c63511b9c` (first reviewed at `f61bfe2151`, SR-004)
-- Supplemental Task Artifacts Reviewed: `follow-ups.md` (FU-006, FU-007)
-- Relevant Solution Revision IDs: SR-004, SR-005
+- Upstream Requirements Doc: `requirements-doc.md` (SR-006: REQ-010/AC-013 widened by DEC-009; AC-009 given its load condition)
+- Upstream Investigation Notes: `investigation-notes.md` (F-28…F-32)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-006)
+- Reviewed Design Spec: `design-spec.md`, section "Round B revision SR-006" (l.607-663), commit `d6d134f625`
+- Supplemental Task Artifacts Reviewed:
+  - `evidence/SD-03-sqlite-busy-timeout-probe.log` (`probes/sd03/run.sh`);
+  - `evidence/SD-04-prisma-busy-probe.log`;
+  - `evidence/B-11-config-under-write-load.log` (API/E2E).
+- Relevant Solution Revision IDs: SR-004, SR-005, SR-006
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3 (second round of Round B)
-- Trigger: SR-005 revision answering ARCH-REV-002 (AR-B01, notes N-B1, N-B2, MP-B01/MP-B02 doc lines)
-- Prior Review Round Reviewed: ARCH-REV-002 (Round B, Fail: AR-B01)
-- Latest Authoritative Round: 3
-- Current-State Evidence Basis: code read in the worktree at `f61bfe2151` (base `origin/personal` @ `fb5ee68322`):
-  - catalog transition service, plan, bundle service staging, file bundle provider scan;
-  - configuration service removal method;
-  - standalone host process-resource initialization, config materializer, `AppConfig.initialize`, standalone package validator;
-  - devkit commands and dependency on the server.
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4 (third round of Round B)
+- Trigger: SR-006, Design Impact CR-006 (CRR-006, from API-REV-002 F-2) and DEC-009 (from API/E2E FU-008)
+- Prior Review Round Reviewed: ARCH-REV-003 (Pass, no open findings)
+- Latest Authoritative Round: 4
+- Current-State Evidence Basis:
+  - code at `d6d134f625`: every `new DatabaseSync(` in `autobyteus-server-ts/src` (grep); `applicationSetupHeader.ts`; `ApplicationShell.vue` pill and gate uses; Node and image pins (`TESTING.md` l.182, workflows, `Dockerfile.monorepo`);
+  - a local `node:sqlite` probe of a lock held on the same thread (below).
 
 ## Routing Classification Review
 
-- Task size: `Medium`. Architectural risk: `High`. It deletes persisted secrets, and it adds a second writer process that handles secret input.
+- Task size: `Medium`. Architectural risk: `High` (unchanged). SR-006 changes the open behavior of every application-storage database in both hosts, and the cross-process write path.
 - Independent review required: `Yes`.
 - Correction required: none.
 
 ## Upstream Behavior And Production-Path Basis Confirmation
 
 - Overall Basis Status: `Confirmed`
-- Approved intent understood:
-  - REQ-008: an operator command for standalone configuration, with secrets never in argv or output, working with the host running or stopped.
-  - REQ-009: remove the secrets of really-gone apps after every committed reload, single-app reload or removal. Invalid apps keep theirs; removal includes invalid apps; a rollback removes nothing.
-  - REQ-010: the setup header follows the declaration.
-  - REQ-011: closed by decision (FU-006).
-  - Approved under Ryan's explicit delegation (SR-004).
-- Scope guardrail confirmed. Out of scope: the standalone web setup page; drops while the server is stopped (FU-007); non-secret settings of gone apps.
+- Approved intent:
+  - REQ-008 / AC-009: the command works while the host runs. Under agent write load, B-11 measured 8 busy answers in 146 (F-28), so the earlier premise "short transactions make collisions unlikely" is contradicted, and the design's own escalation trigger fired.
+  - REQ-010 / AC-013: widened by DEC-009 under Ryan's delegation. The card pill and the entry gate on the setup page follow the setup kind.
+- Scope guardrail: unchanged. WAL is explicitly out of scope, with a recorded reason. CR-005 (hidden-prompt control keys) is a Local Fix owned by implementation and is not under review here.
 - Statements about existing code, opened at their lines:
-  - Today the clean-up runs only for `kind === "remove"`, after the `try`, before `finalizeAfterCommit`, using valid-only `removedApplicationIds` (`application-catalog-transition-service.ts` l.108-134). `reloadAndReenter` never cleans up (l.53-80). Confirmed.
-  - Diagnostics carry the folder-derived `applicationId`:
-    - a broken manifest gives `createDiagnostic(root, localApplicationId=folder name, …)` (`file-application-bundle-provider.ts` l.236-246);
-    - a valid app's id must equal its folder name (l.188-192);
-    - validation-phase diagnostics are included (l.431-434).
+  - **F-31.** Exactly 16 `node:sqlite` open sites in application storage pass no timeout. Verified by grep:
+    - `application-platform-state-store.ts` l.37, 150, 168, 196;
+    - `application-global-platform-state-store.ts` l.16, 40;
+    - `application-storage-lifecycle-service.ts` l.108, 128, 148, 149;
+    - `application-migration-service.ts` l.73, 74;
+    - `application-execution-event-journal-store.ts` l.100;
+    - `application-run-binding-store.ts` l.82;
+    - `application-engine-storage-health.ts` l.13.
     
-    So "invalid" and "valid" use the same id for the same app. Confirmed: the F-14 guard is sound for manifest mistakes.
-  - Staging the package and app candidates filters diagnostics by package or app (`application-bundle-service.ts` l.170-216). Confirmed.
-  - The standalone host's sequence (`start-standalone-application-host.ts` l.116-196) is:
-    1. disable the environment key source;
-    2. materialize the config (sets `AUTOBYTEUS_SERVER_HOST` and `DATABASE_URL`);
-    3. `appConfig.initialize()`;
-    4. **logging bootstrap** (host-only);
-    5. migrations;
-    6. vault source selection;
-    7. file-tool denied paths;
-    8. Prisma;
-    9. **token-usage schema check** (host-only);
-    10. vault;
-    11. app-data migrations and readiness.
-    
-    The host-only steps 4 and 9 sit **inside** the shared sequence (AR-B01).
-  - `AppConfig.initialize()` calls `initializeBaseUrl()`, which throws `AppConfigError` when `AUTOBYTEUS_SERVER_HOST` is not set (`config/app-config.ts` l.87, l.247-258). The materializer sets it in `process.env`, and the `.env` it creates is empty (`standalone-host-config-materializer.ts`). Confirmed. This matters for AR-B01.
-  - `validateStandaloneApplicationPackage` returns the bundle service, and its checks are static (`application-standalone-package-validator.ts` l.61-121). Confirmed: the command can reuse it.
-  - The devkit already depends on `autobyteus-server-ts` (`start.ts`, `validate.ts`). Confirmed.
+    The only other site, `custom-provider-readable-id-application-selector-migrator.ts` l.160, is excluded with its reason. The configuration value store and the launch-override store open through the platform state store, so they are covered. Confirmed.
+  - **F-29.** Timeout 0: the command got 92/200 busy and the writer 105/1,057. Timeout 5000: 0/0, longest wait 141 ms. Confirmed from the log.
+  - **F-30.** Prisma waits about 5 s: a 2 s lock passed after 2,085 ms, and an 8 s lock failed at 5,093 ms. Confirmed from the log.
+  - **F-32.** The kind is decided once in `buildApplicationSetupHeader` (`applicationSetupHeader.ts` l.15-28). The shell's fixed keys are at `ApplicationShell.vue` l.46 (pill), l.101 and l.104 (gate title and description through `preEntryGateDescription`, l.345-348), and l.233 (starting canvas). Confirmed. The grep finds no other use of the gate keys outside the shell.
+  - F-29's runtime sentence names the Docker builder image (`node:22-bookworm`). The image that runs a Docker node is `autobyteus/chrome-vnc` (`Dockerfile.monorepo` l.73). See AR-B02.
 
 | Behavior ID | Kind | Design Alignment | Trigger / Evidence | Target Path / Spine | Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| BEH-005 | Operational | Pass | Pass | Pass (DS-B1 SR-005: two named parts; host order unchanged; command order stated) | Confirmed | — (AR-B01 resolved) |
-| BEH-006 | System | Pass | Pass | Pass (DS-B2; gone/invalid and rollback analysed below) | Confirmed | — |
-| BEH-007 | User | Pass | Pass | Pass (DS-B3) | Confirmed | — |
-| BEH-008 | Contract | Pass (closed by decision) | N/A | N/A | Confirmed | — |
+| BEH-005 | Operational | Pass | Pass (F-28…F-31 measured) | Pass (DS-B1: every application-storage open waits up to 5 s in both processes) | Confirmed | AR-B02 (Low) |
+| BEH-007 | User | Pass | Pass (F-32) | Pass (DS-B3 extended: panel → `setup-kind-change` → shell texts) | Confirmed | — |
+| BEH-006, BEH-008 | — | carried from ARCH-REV-003 | — | — | Confirmed | — |
 
-### Gone-versus-invalid rule (review focus)
+### The bounded wait
 
-Gone = (old valid ∪ old invalid of the package or app) − (candidate apps ∪ candidate diagnostics).
+- **Both directions.** `openApplicationDatabase` is shared code, so the host's writes wait for the command's short transactions just as the command waits for the host's. SD-03 measured the failure in both directions.
+- **One bound for the data dir.** Prisma already waits about 5 s on the vault and operational database (SD-04). Using the same 5000 ms for application storage gives every store the two processes share the same bound. A lock held longer than that is a stuck holder, and the existing value-free busy line remains the answer.
+- **Event-loop blocking in the host (the stated residual risk).** I checked whether the wait can turn into a freeze inside one process. `node:sqlite` waits synchronously:
+  - A probe holding `BEGIN IMMEDIATE` on connection A and opening a writer B on the same thread made B fail after the full timeout (313 ms with a 300 ms bound). A reader B under A's RESERVED lock succeeded at once.
+  - So a nested *write* to the same file inside an open host transaction would now freeze the process for 5 s before failing, where today it fails at once.
+  - Today such a nesting fails on every call (timeout 0), so no working path contains it. Every store opens, runs its synchronous callback and closes, with no `await` in between (`application-platform-state-store.ts` l.145-200). Nested reads are unaffected.
+  
+  The premise is `Not Reachable` on current code (MP-B03). The design's residual risk, a 5 s bound on a cross-process wait, stands as stated.
+- **WAL stays out.** WAL would change the journal mode of every stored application database (`-wal`/`-shm` files, read-only opens needing `-shm`), which is a Principle 5 transition. The measured problem does not need it. The decision is evidence-based. `Not Affected` is correct for this revision: a busy timeout changes no stored byte or file mode.
 
-- **Manifest mistake:** JSON broken, field invalid, id mismatch, missing entry file, or a validation-phase error. Each yields a diagnostic with the same folder-derived id, so the app is not gone. AC-011 holds.
-- **App folder deleted:** no record and no diagnostic, so the app is gone. AC-010 holds.
-- **Removal while A is invalid:** the candidate is empty, and the old set now includes the live diagnostics, so A is gone. AC-012 holds. This needs `oldInvalidApplicationIds` from the live snapshot, as designed, because the participants token holds valid ids only (l.88-90).
-- **Single-app reload:** the participants are `[A]` whether A is valid or invalid, and the candidate is filtered to A. Correct both ways.
-- **Rollback:** a failure in `applyBeforeStage`, staging, the commit, or readiness after the commit goes to `catch`, then a restored commit (or AggregateError and quarantine), then a throw. The clean-up sits after the `try`, so it never runs.
-  - The restored commit computes a plan too. The design must not clean up on that path. As written ("after a successful commit… both call…", placement as today) it does not.
-  - One consequence: a readiness failure after a committed reload, or in `reloadAndReenter`, which quarantines, skips the clean-up. That is the safe direction (secrets kept), the same class as FU-007.
-- **Material premises** (recorded below): an unreadable or missing package root, and a deleted manifest file. Neither drives a finding.
+### Setup-kind texts (DEC-009)
 
-### Second writer to a running host's data dir (review focus)
-
-- **Rows and vault values:** the host reads configuration rows and vault status and values per call. `ApplicationConfigurationService` keeps no cache (autobyteus-37 DEC-004), and `SecretManagementService` reads the store per call with the same root key from the data dir. A write by the command is therefore seen on the host's next read.
-- **Migrations and vault bootstrap on an existing data dir:** both are no-ops or verification.
-  - Concurrent *first-time* bootstrap of a fresh data dir by the host and the command at once is not a supported workflow (Principle 6), and the escalation trigger covers it.
-- **SQLite contention:**
-  - `platform.sqlite` uses `BEGIN IMMEDIATE` with no busy timeout. A collision fails immediately, and a standalone app with active runs writes journal and binding rows there. The design's answer, "a clear error, no retry", is proportionate, provided the command maps `SQLITE_BUSY` to a one-line message saying the host is busy and to try again (note N-B2).
-  - AC-009 verifies with the host running.
-- **Vault source:** the host and the command select it the same way (`appConfig.get(TEST_VAULT_SETTING_NAME)`), so they agree when they share an environment. See Residual Risks.
-
-### Extraction keeping the host's startup order (review focus)
-
-Round 2: it did not (AR-B01). Round 3 (SR-005): it does. I checked the host's order against `start-standalone-application-host.ts` l.120-196:
-
-1. disable the environment key source;
-2. Part 1 = materializer + `appConfig.initialize()` (l.124-126);
-3. logging (l.127-132);
-4. Part 2 = `runMigrations` + `selectSecretVaultSource` (l.133-142);
-5. denied paths;
-6. Prisma;
-7. token-usage check;
-8. vault;
-9. app-data migrations, readiness, readiness index.
-
-No step moves.
-
-In the command, `AUTOBYTEUS_SERVER_HOST` comes from the host's own pure resolver, `resolveStandaloneApplicationHostConfig` (`config/standalone-application-host-config.ts` l.52-81: defaults `127.0.0.1:43124`, no side effects). It is set in `process.env` only, so `AppConfig.initialize()` passes. Nothing on the configuration path reads the base URL. The skipped steps each have a reason.
+- The panel's `buildApplicationSetupHeader` stays the one owner of the kind (Principle 11). It gains `kind` in its result, and the panel emits it beside `setup-state-change`.
+- The shell keeps the received kind and maps it to texts with `applicationSetupGateTexts(kind)`, in the same file as the header builder. It does not recompute the kind.
+- Both shell mounts of the panel (l.91 setup page, l.173 Configure panel) emit for the same application. The shell's gate texts are shown only on the setup page.
+- The loading state uses the "both" title and the existing waiting reason, as REQ-010 states. A slots-only app shows "App setup" until it loads, then "Launch setup". That is approved (REQ-010: "Until the setup has loaded, the pills show 'App setup'").
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose/Scope | Linked | Complete | Consistent | Status/Approval | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `follow-ups.md` FU-006, FU-007 | Pass | Pass | Pass | Pass | Pass | — |
+| SD-03 probe + log | Pass | Pass (F-29) | Pass | Pass | Pass (evidence) | — |
+| SD-04 probe + log | Pass | Pass (F-30) | Pass | Pass | Pass (evidence) | — |
+| B-11 log (API/E2E) | Pass | Pass (F-28) | Pass | Pass | Pass (evidence) | — |
 
 ## Task Design Health Assessment Verdict
 
 | Assessment Area | Result | Evidence | Required Action |
 | --- | --- | --- | --- |
-| Present | Pass | Feature / behavior change | — |
-| Root cause evidence-backed | Pass | Item 3: Missing Invariant (verified, l.124-126) | — |
-| Refactor decision explicit | Pass | Two small extractions | — |
-| Reflected in design | Pass | SR-005 Ownership Map lists both orders | — |
+| Present | Pass | SR-006 Decision: a rule missing at every site | — |
+| Root cause evidence-backed | Pass | Measured (SD-03) rather than read. The earlier unmeasured premise is named as the cause of the miss. | — |
+| Refactor decision explicit | Pass | One owner for how databases are opened, applied at 16 sites | — |
+| Reflected in design | Pass | Change Inventory | — |
 
 ## Data Contract Verdict
 
-| Record / Message | Field / Writer / Reader | Identities / Lifecycle | Walked With Examples | Checked Against Real Dependencies | Layers Follow It | Verdict |
-| --- | --- | --- | --- | --- | --- | --- |
-| Command operator contract (args, typing, secret input, output, errors) | Pass | Pass | Pass (example session) | Pass (validator messages F-27; view is value-free) | Pass | Pass |
-| Transition plan `goneApplicationIds` | Pass | Pass | Pass (five rows) | Pass (provider and staging read) | Pass | Pass |
+`N/A` for SR-006. No stored or exchanged shape changes: the busy timeout is connection behavior, and the setup kind is an in-component event within the web host. The command's operator contract is unchanged except for the load condition on AC-009. The Round B contract verdicts are carried from ARCH-REV-003.
 
 ## Spine Inventory Verdict
 
 | Spine ID | Scope | Readable | Narrative | Facade vs Owner | Naming | One Owner / Call Order | Off-Spine Off Main Line | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-B1 | Primary | Pass | Pass | Pass | Pass | Pass (each root calls the parts itself, in its stated order) | Pass | Pass |
-| DS-B2 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-B3 | Primary | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
+| DS-B1 | Primary | Pass | Pass | Pass | Pass | Pass. The open rule is an off-spine concern owned by `openApplicationDatabase`, which every store calls. | Pass | Pass |
+| DS-B3 | Primary | Pass | Pass | N/A | Pass | Pass: panel (kind) → `setup-kind-change` → shell (texts) | Pass | Pass |
+| DS-B2 | Primary | carried from ARCH-REV-003 | | | | | | Pass |
 
 ## Boundary Encapsulation Verdict
 
 | Boundary / Owner | Entry Clear | Internals Internal | Bypass Controlled | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `openStandaloneApplicationConfiguration` | Pass | Pass | Pass (the devkit never opens SQLite or the vault) | Pass | Gets its bundle service from `validateStandaloneApplicationPackage`, as the host does |
-| `ApplicationConfigurationService` | Pass | Pass | Pass | Pass | — |
-| Transition plan (pure) | Pass | Pass | Pass | Pass | — |
+| `openApplicationDatabase` | Pass | Pass | Pass (all 16 sites; the migrator is excluded with a reason) | Pass | A new `new DatabaseSync(` in application storage would bypass it. Worth a guard test (note N-B4). |
+| `buildApplicationSetupHeader` (kind owner) | Pass | Pass | Pass (the shell does not recompute) | Pass | — |
 
 ## Dependency Direction / Forbidden Shortcut Verdict
 
-`Pass`. The devkit imports only the server's exports and contract types. The configuration access composes its own collaborators. The plan has no I/O.
+`Pass`. The orchestration stores and the engine's storage health already depend on application storage for their paths. Using its open function keeps the same direction.
 
-Composition (Principle 16): `Pass`. The command's composition passes its owners in. The vault provider lookup follows the existing precedent, and the vault is initialized by the opener before use.
+Composition (Principle 16): `Pass`. A module function with a constant, and no lookup.
 
 ## Interface Boundary Verdict
 
-`Pass` for every row of the design's Interface Boundary Mapping. The mode of `resolveStandaloneApplicationTarget` is explicit, and the configuration access is identified by package, local id and data dir.
+| Interface | Subject | Singular | Identity | Generic Risk | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `openApplicationDatabase(filePath, { readOnly })` | one application-storage database | Pass | Pass | Low | Pass |
+| `setup-kind-change` / `applicationSetupGateTexts(kind)` | setup kind | Pass | Pass | Low | Pass |
 
-Empty indirection: `Pass`. The configuration access composes several owners across a process boundary. The opener serves two composition roots.
+Empty indirection check: `Pass`. `openApplicationDatabase` owns the wait, an invariant that today is missing at every caller. It is not a forwarder.
 
 ## Existing Capability / Subsystem Reuse Verdict
 
 `Pass`:
 
-- configuration service and validator: reused;
-- clean-up method: reused, under a new name;
-- package validator and bundle service: reused;
-- provisioning precedent: F-23.
+- Prisma's existing wait is reused as the bound's reference rather than changed;
+- the header builder is extended rather than duplicated in the shell.
 
 ## Subsystem / Capability-Area Allocation Verdict
 
-`Pass`:
+`Pass`. `application-storage/utils/` owns how application storage is opened. The web util owns the setup kind and its texts.
 
-- devkit: `standalone/standalone-application-target.ts`, `commands/config.ts`;
-- server: `standalone-application-host/` (opener, configuration access);
-- orchestration: transition rule;
-- web: panel.
+## Reusable Owned Structures / Shared Structure Tightness
 
-## Reusable Owned Structures / Tightness
+`Pass`. There is one constant and one function. `kind` is a closed union (`loading | slots | settings | both`) in the existing header result.
 
-`Pass`. Standalone target paths get one owner, and the plan keeps `removedApplicationIds` with its existing meaning beside the new `goneApplicationIds`.
+Derived consumers: `Pass`. The shell's four text positions are listed (pill l.46, gate l.101 and l.104, canvas l.233).
 
-Derived consumers: `Pass`. The readers of the plan are listed.
-
-Vocabulary: `Pass`. "Gone application" and "standalone data dir" are added to the glossary, and the method is renamed to match its widened meaning.
+Vocabulary: `Pass`. "Setup kind" is used consistently, and the localization keys follow the existing pattern.
 
 ## File Responsibility Mapping Verdict
 
-`Pass`. `standalone-data-dir.ts` owns Part 1, Part 2 and the close.
+`Pass`. One new file. Each modified file keeps its concern.
 
 ## Subsystem / Folder / File Placement Verdict
 
@@ -199,46 +157,38 @@ Vocabulary: `Pass`. "Gone application" and "standalone data dir" are added to th
 
 ## Removal / Decommission Completeness Verdict
 
-`Pass`. The literal paths, the inline data-dir steps, the `kind === "remove"` condition, the old method name and the old return type are all named.
+`Pass`. The 16 bare `new DatabaseSync(` calls are replaced, and the shell's fixed pill and gate keys are replaced by kind-based texts. No dead code is introduced.
 
 ## Legacy / Backward-Compatibility Verdict
 
-`Pass`. No compatibility path is kept.
+`Pass`. Nothing is kept side by side.
 
 ## Persisted-Data Transition Verdict
 
-`Not Affected`: no schema or stored-name change. The deletion is approved behavior (DEC-005). `Pass`.
+`Not Affected` for SR-006: the busy timeout changes no file. WAL is excluded for exactly this reason. `Pass`.
 
 ## Change / Refactor Safety Verdict
 
 | Area | Sequence Realistic | Temporary Seams | Cleanup | Verdict |
 | --- | --- | --- | --- | --- |
-| Step 1: host calls the parts at the same positions (order asserted by a host test) | Pass | Pass | Pass | Pass |
-| Steps 2-5 | Pass | Pass | Pass | Pass |
+| SR-006 change inventory + verification (unit wait test, B-11 rerun, specs per kind and locale, escalation trigger) | Pass | Pass | Pass | Pass |
 
 ## Example Adequacy Verdict
 
-`Pass`. The command session example and the plan rows are adequate.
+`Pass`. The function is given in full, and the texts are in the requirements doc.
 
 ## Material Premise Validation
 
-### MP-B01 — A package root (or its `applications/` folder) that cannot be read at reload makes every app of the package "gone"
+### MP-B03 — A host transaction meets its own process's lock and freezes the event loop for the full wait
 
-- Related requirement: REQ-009 (gone = neither valid nor diagnostic in the reloaded package).
-- Initiating basis: `Operational`. The user reloads a local-path package whose folder was deleted, moved, or sits on a drive that is not mounted.
-- Path: `scanBundleRoot` swallows the `readdir` error and returns `[]` (`file-application-bundle-provider.ts` l.251-256). The staged candidate is empty, so every old app is gone and its secrets are removed.
-- Classification:
-  - Folder **deleted or moved**: gone by the approved definition. A moved local package becomes a different package id on re-import, so the old secrets would be unreachable anyway.
-  - Drive **unmounted or unreadable**: infrastructure or environment failure, outside scope by default (Principle 6). No product contract makes it supported.
-- Reachability: approved behavior for the first case; `Not Reachable` as a supported scenario for the second.
-- Consequence: no finding. Suggestion: a non-`ENOENT` read error could keep the package's previous state instead of reading as empty. That would be a requirements change if wanted; it is not required.
-
-### MP-B02 — An app folder whose `application.json` was deleted counts as gone
-
-- Path: `scanBundleRoot` skips folders without a manifest (l.266-268), so there is no diagnostic.
-- Classification: by discovery rules the folder is no longer an app, so this is "gone" per REQ-009, not an "invalid manifest". The devkit's dev packaging is atomic (`atomic-application-pack.ts`), so a dev rebuild does not create the state.
-- Reachability: approved behavior.
-- Consequence: no finding. Worth one line in the module doc's clean-up rule ("a folder without `application.json` is not an application").
+- Related: SR-006 residual risk; BEH-005.
+- Initiating basis: `System`. A host store opens a second connection to the same file and writes while its own transaction is open.
+- Path: measured. On one thread, a writer blocked by a held `BEGIN IMMEDIATE` waits the full timeout and then fails. A reader is not blocked.
+- Lifecycle evidence:
+  - The stores open, run a synchronous callback and close, with no `await` while a connection is open (`application-platform-state-store.ts` l.145-200).
+  - A nested same-file write inside a transaction fails on every call today (timeout 0), so no working path contains one.
+- Reachability: `Not Reachable` on current code.
+- Consequence: no finding. Note N-B4 asks for a guard against new bare opens.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -246,15 +196,48 @@ None.
 
 ## Review Decision
 
-`Pass` (ARCH-REV-003). SR-005 resolves AR-B01 in the canonical design spec. Notes N-B1 and N-B2 and the documentation lines for MP-B01 and MP-B02 are applied. The round-2 verdicts for item 3, item 4, the second writer and the secret handling stand. Round B is ready for implementation.
+`Pass` (ARCH-REV-004). The measured cause, the single-owner fix at all 16 sites, the bound shared with Prisma, the WAL exclusion and the DEC-009 wording flow are sound. One `Low` finding (AR-B02) is named for implementation.
 
 ## Findings
 
-None open. AR-B01 is resolved (see `architecture-review-revision-record.md` ARCH-REV-003).
+### AR-B02 — The wait depends on a Node version the design does not state for the standalone runtime
+
+- Type: `Design Impact`
+- Severity: `Low`. It changes neither what is built nor how it behaves on the project's Node. Category 1.
+- Protects: REQ-008 / AC-009 (the command works under load).
+- Scope status: `Within Approved Scope`. Changes approved behavior: `No`.
+- Problem:
+  - `node:sqlite`'s `timeout` option exists from Node v22.16.0 and v23.10.0. On earlier 22.x releases (from 22.5, where `node:sqlite` exists) the option is ignored, so the busy answers would silently remain.
+  - F-29 states support for "the Docker image `node:22-bookworm`". That is the builder stage; the runtime image is `autobyteus/chrome-vnc` (`Dockerfile.monorepo` l.10, l.73).
+  - The runtime that matters for CR-006 is the operator's Node running `autobyteus-app start|dev|config`. The project pins only "Node 22" (`TESTING.md` l.182; workflows `node-version: 22`).
+- Required update, in implementation, no design round:
+  - state the minimum (Node ≥ 22.16) where the devkit documents its requirements;
+  - correct F-29's sentence to name the operator's Node.
+  
+  A runtime check is not required.
+- Why proportionate: one documentation line. The measured fix holds on the project's Node.
+- Recommended recipient: Implementation Engineer, named in the pass handoff.
+
+## Review Scorecard
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Behavior Basis And Product Reality | 9 | AR-B02 (Low) |
+| 2 | Data Contract And Persisted-Data Transition | 10 | — |
+| 3 | Data-Flow Spine Inventory and Clarity | 10 | — |
+| 4 | Ownership Clarity and Boundary Encapsulation | 10 | — |
+| 5 | API / Interface / Query / Command Clarity | 10 | — |
+| 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — |
+| 7 | Separation of Concerns and File Placement | 10 | — |
+| 8 | No Backward-Compatibility / No Legacy Retention | 10 | — |
+| 9 | Cleanup Completeness | 10 | — |
+| 10 | Design Actionability | 10 | — |
+
+- Overall: 9.9 / 10. Every category is at 9 or above, so this is a clean pass. ARCH-REV-003 recorded no scorecard, so every category is scored this round.
 
 ## Classification
 
-N/A (Pass). Round 2 was `Design Impact`.
+N/A (Pass).
 
 ## Recommended Recipient
 
@@ -262,15 +245,14 @@ Implementation Engineer (`/implementation_engineer`). The Solution Designer gets
 
 ## Residual Risks
 
-- N-B3 (implementation guidance): `AppConfig`'s constructor and `initialize()` print `console.info` lines to stdout ("App data directory: …", "Config file path: …"; `app-config.ts` l.56-75). The design says server console lines go to stderr while the command runs, so the command must route `console.info`/`console.log` to stderr around its server calls. Test that stdout carries only the command's lines.
-- N-B1 (applied in SR-005): the transition must pass `oldInvalidApplicationIds` into `commitAndRecover`, which builds the plan, for both callers. The clean-up stays after the `try` in `runPackageTransitionExclusive`, and directly after `commitAndRecover` inside the `try` in `reloadAndReenter`, never on the restored-commit path. Test both rollback shapes for AC-012: a failure before the commit, and a readiness failure after it.
-- N-B2 (applied in SR-005): map `SQLITE_BUSY` (and Prisma's busy error) in the command to one value-free line, for example "the standalone host is busy writing; try again", with exit 1.
-- Vault source agreement: if the operator's shell and the host process differ in `AUTOBYTEUS_TEST_VAULT`, they use different vaults. `list` would then show `Not set` for a secret the host holds, or `set-secret` would be refused as read-only. Not destructive, and both are test-vault tooling. Worth one line in the devkit README.
-- MP-B01 (unreadable package root reads as empty) and MP-B02 (deleted manifest reads as gone): approved behavior or outside scope. One line in the module doc is suggested.
-- FU-007 (drops while the server is stopped) stays a follow-up.
+- N-B4 (implementation guidance): add a guard (an architecture or unit test) that application storage (`application-storage/`, `application-orchestration/stores/`, `application-engine/services/`) has no bare `new DatabaseSync(` outside `open-application-database.ts`. A new bare open would quietly drop the wait. The excluded migrator should be listed in the guard, not left implicit.
+- N-B3 (from ARCH-REV-003) still applies: `AppConfig` prints `console.info` to stdout, so the command routes it to stderr.
+- The host's event loop can wait up to 5 s on a lock held by another process (the design's stated residual risk). Today the same moment is a failed write.
+- FU-007 is unchanged.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (ARCH-REV-003)
-- Material-Premise Gate: `Pass`
-- Notes: Round B (REQ-008…REQ-010; REQ-011 closed by decision). Medium / High confirmed. Next: implementation, with note N-B3.
+- Review Decision: `Pass` (ARCH-REV-004)
+- Material-Premise Gate: `Pass` (MP-B03 Not Reachable)
+- Score: 9.9 / 10; lowest category 1 (9, AR-B02 Low)
+- Notes: Medium / High confirmed. CR-005 is implementation's Local Fix, folded into the same implementation round.

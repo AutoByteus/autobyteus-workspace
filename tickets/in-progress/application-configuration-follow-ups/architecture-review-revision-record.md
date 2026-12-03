@@ -4,11 +4,12 @@ The latest `design-review-report.md` is authoritative.
 
 ## Revision Index
 
-| Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Affected Finding IDs |
-| --- | --- | --- | --- | --- | --- |
-| ARCH-REV-001 | Round 1 / Round A design (item 1), Medium / High | SR-001, SR-002 | N/A | Pass | None |
-| ARCH-REV-002 | Round 2 / Round B design (items 2, 3, 4), Medium / High | SR-004 | Pass (Round A) | Fail (Design Impact) | AR-B01 |
-| ARCH-REV-003 | Round 3 / SR-005 revision of Round B | SR-004, SR-005 | Fail | Pass | AR-B01 (resolved) |
+| Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
+| --- | --- | --- | --- | --- | --- | --- |
+| ARCH-REV-001 | Round 1 / Round A design (item 1), Medium / High | SR-001, SR-002 | N/A | Pass | not recorded | None |
+| ARCH-REV-002 | Round 2 / Round B design (items 2, 3, 4), Medium / High | SR-004 | Pass (Round A) | Fail (Design Impact) | not recorded | AR-B01 |
+| ARCH-REV-003 | Round 3 / SR-005 revision of Round B | SR-004, SR-005 | Fail | Pass | not recorded | AR-B01 (resolved) |
+| ARCH-REV-004 | Round 4 / SR-006 revision of Round B (CR-006, DEC-009) | SR-004, SR-005, SR-006 | Pass | Pass | 9.9; category 1 at 9 | AR-B02 (Low) |
 
 ## Revision Entries
 
@@ -81,3 +82,31 @@ None (no prior Round B findings; Round A had none).
 - Material classification changes: none.
 - Recommended recipient: Implementation Engineer; informational pass to the Solution Designer.
 - Remaining risks or uncertainty: FU-007; vault-source agreement documented in the README.
+
+### ARCH-REV-004 — Round B revision SR-006: bounded wait on application databases, setup-kind wording
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups/design-review-report.md`
+- Review round and trigger: round 4; SR-006, commit `d6d134f625`, after CRR-006 (CR-006 Design Impact, from API-REV-002 F-2) and DEC-009 (from API/E2E FU-008).
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff.md`; CR-006; DEC-009.
+- Relevant solution revision IDs: SR-004, SR-005, SR-006.
+- Prior authoritative decision: Pass (ARCH-REV-003).
+- Current authoritative decision: Pass. Medium / High confirmed.
+- What changed:
+  - Checked:
+    - all 16 `node:sqlite` open sites (grep at `d6d134f625`);
+    - the SD-03, SD-04 and B-11 evidence;
+    - the bound shared with Prisma;
+    - the WAL exclusion (a Principle 5 transition the measured problem does not need);
+    - the DEC-009 flow, where the panel stays the only owner of the setup kind.
+  - A same-thread lock probe showed that a nested same-file write would now wait out the full bound. No working path has one (MP-B03 Not Reachable).
+  - The new review scorecard was applied for the first time on this ticket.
+
+#### Prior Finding Resolution
+
+None open before this round (ARCH-REV-003 had no open findings). CR-006 is the code reviewer's finding; SR-006 answers it and this round verified that answer.
+
+- New or remaining finding IDs: AR-B02 (Low, category 1: Node ≥ 22.16 for the `timeout` option; F-29 names the builder image, not the runtime).
+- Material classification changes: none.
+- Score change and the resolved or new findings behind it: first scorecard on this ticket, 9.9 overall. Category 1 is at 9 because of AR-B02 (Low); all others are 10.
+- Recommended recipient: Implementation Engineer (with AR-B02, N-B3, N-B4); informational pass to the Solution Designer.
+- Remaining risks or uncertainty: a host event-loop wait of up to 5 s on a cross-process lock (stated in the design); FU-007.
