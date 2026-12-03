@@ -46,4 +46,9 @@ Your own progress log while tests run. Read it first whenever you pick the run b
 | 21:48 | API-B10-explore | Completed | Pass | throwaway exploration of eleven more reflex keys (ESC ESC, Alt-Enter, a 2000-character paste, split paste markers, Esc then Backspace / Ctrl-U / arrow / Ctrl-C, ESC split from `[`): all as intended; the throwaway test deleted; evidence/B-rerun2-10-reflex-key-exploration.log |
 | 21:53 | API-B02 | Completed | Pass | whole devkit script on this commit: 68 of 68, 0 skipped (the lock-wait file and the editor's unit tests included); evidence/B-rerun2-02-devkit-tests.log |
 | 21:55 | ROUND B RERUN 2 | Completed | Pass | report, revision record API-REV-004, FU-012 resolved; hand off to `/code_reviewer` for test-code review of the three durable files |
+| 22:05 | ROUND B RERUN 3 | Started | | API-REV-005 for CRR-010 (test-code review Fail): TR-001 (four stale loose cases in the terminal test) and TR-002 (the lock-wait case compared two runs); product code untouched (421cc837a6) |
+| 22:09 | API-B10-wait | Completed | Pass | lock-wait case 2 now measures inside the locked run: 2 of 2; the command refused 5209 ms after its data dir was open (bound 5000); evidence/B-rerun3-10-lock-wait-tests.log |
+| 22:12 | API-B10-wait | Completed | Pass (negative control) | with the wait removed from the built server: 0 of 2; the command refused 30 ms after its data dir was open; dist restored and diffed identical; evidence/B-rerun3-10-lock-wait-negative-control.log |
+| 22:16 | API-B10 | Completed | Pass | terminal file without the four loose cases: 24 of 24; evidence/B-rerun3-10-terminal-tests.log |
+| 22:17 | ROUND B RERUN 3 | Completed | Pass | report, revision record API-REV-005 written; the two changed files go back to `/code_reviewer` |
 

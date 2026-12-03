@@ -1,8 +1,135 @@
 # API/E2E Execution Coverage Report — application-configuration-follow-ups (autobyteus-39)
 
-The run record and the result: what ran, what it proves, how confident I am, and the outcome. This file holds the Round B rerun 2 (the current round, `API-REV-004`, `Pass`) first, then the Round B rerun (`API-REV-003`, `Fail`: F-3 only), then Round B's first run (`API-REV-002`, `Fail`, superseded by the rerun for every case the rerun repeats), and Round A (delivered, `API-REV-001`) below them. The coverage investigation (`api-e2e-coverage-investigation.md`) is the plan; `api-e2e-revision-record.md` is the history across rounds.
+The run record and the result: what ran, what it proves, how confident I am, and the outcome. This file holds the Round B rerun 3 (the current round, `API-REV-005`, `Pass`: the test-code corrections of CRR-010) first, then the Round B rerun 2 (`API-REV-004`, `Pass`), then the Round B rerun (`API-REV-003`, `Fail`: F-3 only), then Round B's first run (`API-REV-002`, `Fail`, superseded by the rerun for every case the rerun repeats), and Round A (delivered, `API-REV-001`) below them. The coverage investigation (`api-e2e-coverage-investigation.md`) is the plan; `api-e2e-revision-record.md` is the history across rounds.
+
+# Round B rerun 3 (API-REV-005) — the test-code corrections of CRR-010 (TR-001, TR-002)
+
+## Round
+
+- Coverage investigation: `tickets/in-progress/application-configuration-follow-ups/api-e2e-coverage-investigation.md` (Round B rerun 3 part, at the top)
+- API/E2E revision record and current revision ID: `tickets/in-progress/application-configuration-follow-ups/api-e2e-revision-record.md` / `API-REV-005`
+- Test progress log: `tickets/in-progress/application-configuration-follow-ups/api-e2e-test-progress.md` (the rows of rerun 3)
+- Round and trigger: Round B rerun 3, triggered by the proportional test-code review `api-e2e-test-review-report.md` (CRR-010, `Fail`): two `Local Fix` findings owned by API/E2E, in test code only. Product code `421cc837a6` is unaffected (CRR-009 Pass)
+- Prior round reviewed: API-REV-004 (`Pass`, 93%); its product results stand (`git diff --name-only 012edc4ef5 HEAD -- . ':!tickets'` before my edits is empty)
+- Base merged since the prior round: `No`
+- Findings fixed:
+  - **TR-001** (stale and duplicate cases): the four cases "the left arrow / the Delete key / Ctrl-D / Ctrl-U at the hidden prompt does not put control characters into the secret" accepted a refusal the approved behavior (CR-005 / SR-006) excludes, and duplicated the exact-value cases. Removed from `application-config-terminal.test.mjs` (28 → 24 cases). Their four keys were already in the exact-value table (left arrow `abc`, Delete `abcd`, Ctrl-D in the middle of a line `abc`, Ctrl-U `xyz`), so nothing moved
+  - **TR-002** (a non-deterministic timing assertion): case 2 of `application-config-lock-wait.test.mjs` proved the 5 s wait as (the locked run) − (a separate unlocked run) with a 1.5 s margin; identical idle runs of the command spread 11.2–16.3 s on this host. It now measures inside the locked run, from the moment the command's `Secret vault:` line (data dir open) reaches the test to the command's exit, and asserts at least `5000 − 500` ms; the unlocked run is kept only to put a known value in place for the "nothing changes" check. `startCli` records `openedAt()` for this; case 1 uses it too
+  - Non-blocking note: the comment in `API-31` (`application-configuration.e2e.test.ts` l.827) said "B's and E's secrets stay" where the code checks D and E; corrected (a comment only: `git diff` shows one changed line)
+- Deviations from the investigation's plan, and why: none
+- Evidence folder (absolute path; the handoff message gives the commit that holds it): `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups/evidence` (files `B-rerun3-*`)
+
+## Routing Classification
+
+- Task size (`Small`/`Medium`/`Large`): `Medium` (carried)
+- Architectural risk (`Low`/`High`): `High` (carried)
+- Input route (`Reviewed`/`Direct Low-Risk`): `Reviewed`
+- Successful-output route (`Code Review`/`Delivery`): `Code Review`
+- Proportional test-code review decision: `Required` (a second pass of the review: the two changed files go back to `/code_reviewer`)
+
+## Tested Builds And Environments
+
+| Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
+| --- | --- | --- | --- | --- |
+| ENV-1 | `3f75f25ca9` (product code `421cc837a6`; later commits add ticket documents only) + my two test files and the one comment in the working tree | Linux aarch64 Docker container (`/.dockerenv`), root; load average 3 to 4 | Node v22.23.5; the built devkit and server of API-REV-004 (untouched) | `node --test`; python 3.13 for the pseudo-terminal |
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-B10 | AC-009; REQ-008 "hidden prompt"; CR-005, CR-007; TR-001 | **durable** `config set-secret` at a real pseudo-terminal | `cd autobyteus-application-devkit && node --test tests/application-config-terminal.test.mjs` | ENV-1 | Pass | `B-rerun3-10-terminal-tests.log` | `# tests 24`, `# pass 24`, `# fail 0`: the 24 remaining cases (the same cases as API-REV-004's 28 less the four loose ones), among them the exact-value cases of the four keys that were duplicated and the five bare-Escape cases | the four removed cases asserted less than the exact-value cases do for the same keys |
+| API-B10-wait | AC-009 "busy"; SR-006 / CR-006; TR-002 | **durable** the built CLI against a real data dir whose `platform.sqlite` another connection holds with `BEGIN EXCLUSIVE` | `cd autobyteus-application-devkit && node --test tests/application-config-lock-wait.test.mjs` | ENV-1 | Pass | `B-rerun3-10-lock-wait-tests.log`, `B-rerun3-10-lock-wait-negative-control.log` | `# pass 2`, `# fail 0`; the diagnostic line `the command refused 5209 ms after its data dir was open (the bound is 5000 ms)`. **Negative control** (the wait removed from the built server: `timeout: 0`): `# pass 0`, `# fail 2`; case 2 reports `the command refused 30 ms after its data dir was open: it did not wait the 5000 ms bound out`; `dist` restored and `diff`ed identical | the measured wait cannot depend on another run: it starts at the command's own "data dir open" line and ends at its exit, and the command's wait is never shorter than the bound (5209 ms here; 30 ms without the wait) |
+| API-31 | AC-010…AC-012 | built Studio E2E | — | — | Not rerun (a comment changed) | `git diff` | one comment line; no behavior; the case ran in API-REV-003 (`B-rerun-05-server-e2e-subset.log`) | the reviewer asked to rerun only the two changed files |
+| Everything else | all | — | — | — | Reused (API-REV-004 and API-REV-003) | — | no product code, no other test file changed | |
+
+## Acceptance-Criteria Proof
+
+| Acceptance-Criteria ID | Critical (`Yes`/`No`) | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part: What You Tried And Why It Could Not Be Proven Here |
+| --- | --- | --- | --- | --- |
+| AC-009 | Yes | API-B10 (24 cases), API-B10-wait (2 cases, with the negative control), API-REV-004's B10-explore and B02, API-REV-003's B11 | Proven | the same proof as API-REV-004 with two sharper durable files |
+| AC-010 … AC-014 | as before | as in API-REV-004 | Proven (reused) | |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 95% | 95% | as API-REV-004 | none material | — |
+| Changed-boundary execution directness | 95% | 95% | as API-REV-004 | none material | — |
+| Cross-boundary integration realism and mock gap | 93% | 93% | as API-REV-004 | the fake model of the load probe | a real model run under `config` |
+| Environment, configuration, identity, and fixture fidelity | 90% | 90% | as API-REV-004 | a Linux container only; hand-written key bytes; no terminal emulator installed | a macOS terminal run of `API-B10` |
+| Failure, edge-case, lifecycle, and recovery evidence | 93% | 93% | as API-REV-004 | keys not tried cannot be excluded | — |
+| User-surface, browser, and desktop-shell confidence | 93% | 93% | as API-REV-004 | the Electron window not run | — |
+| Durable regression coverage quality and relevance | 94% | 95% | API-B10 (24 cases, none stale or duplicated), API-B10-wait (the wait proven inside one run, with a negative control), API-B13 | the load and holds measurements stay ticket-owned (timing-dependent) | — |
+
+- Overall post-repository confidence: 93% (simple average of 95, 95, 93, 90, 93, 93, 94 = 93.3)
+- Overall final confidence: 93% (simple average of 95, 95, 93, 90, 93, 93, 95 = 93.4)
+- Calculation method: simple average of the seven categories
+- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `Yes`
+- Any final applicable category below `90%`: `No`
+- Default final confidence target of `95%` met: `No` (the gap is the terminal platform, as in API-REV-004: a Linux container only, no terminal emulator installed)
+- Confidence-limiting residual risks: as API-REV-004
+
+## Broader Validation Decision (Mandatory)
+
+- Decision: `Not Required` for this rerun
+- Rationale: the change is to two test files and one comment. Both changed files were run in the environment that matters (a real pseudo-terminal and the built CLI against a real locked database), and the changed assertion has its negative control; no product code, browser or desktop path is reached
+
+## Desktop Application Validation (When Applicable)
+
+Not applicable (test code only).
+
+## Persisted-Data Transition Checks (When Applicable)
+
+Not applicable.
+
+## Compatibility / Legacy Scope Check
+
+- Reviewed requirements/design introduce, tolerate, or ambiguously describe backward compatibility in scope: `No`
+- Compatibility-only or legacy-retention behavior observed in implementation: `No`
+- Durable coverage added or retained only for compatibility-only behavior: `No` (TR-001 removed stale cases that tolerated a refusal the decided behavior excludes)
+
+## Durable Coverage Changed In The Codebase
+
+- Repository-resident durable coverage added, updated, or removed this round: `Yes`
+
+| Path / Test | Change | Case IDs | For A Removal: Obsolete Assertion, Upstream Evidence, And Replacement Or No-Replacement Rationale |
+| --- | --- | --- | --- |
+| `autobyteus-application-devkit/tests/application-config-terminal.test.mjs` | Updated (four cases removed: 28 → 24) | API-B10 | Obsolete assertion: "the saved secret holds no control character, or the command refused and changed nothing". Upstream evidence: CR-005 / SR-006 decided that these keys are ignored (exit 0, the typed text saved), which `…the saved secret is exactly "abc"` (left arrow), `"abcd"` (Delete), `"abc"` (Ctrl-D mid-line) and `"xyz"` (Ctrl-U) assert. Replacement: those four cases (already present) |
+| `autobyteus-application-devkit/tests/application-config-lock-wait.test.mjs` | Updated (case 2 measures the wait inside the locked run; `startCli` records `openedAt()`) | API-B10-wait | — |
+| `autobyteus-server-ts/tests/e2e/applications/application-configuration.e2e.test.ts` | Updated (one comment) | API-31 | — |
+
+- Added or updated paths attached for proportional test-code review: `Yes` (the two changed files; the comment line is named)
+
+## Dependencies Mocked Or Emulated
+
+As API-REV-004 (the typist is a pseudo-terminal; the other writer's lock is a second `DatabaseSync` connection).
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run (`Yes`/`No`) | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| The negative control's mutated built file (`autobyteus-server-ts/dist/application-storage/utils/open-application-database.js`, `timeout: 0`) | Yes | restored from the backup and `diff`ed identical; the backup removed | restored |
+| `autobyteus-application-devkit/.tmp-tests/` and test-owned hosts and data dirs | Yes | each test's own `after`; the folder removed | no leftover process of mine |
+
+## Preliminary Classification (On `Fail`)
+
+Not applicable: the result is `Pass`.
+
+## Latest Authoritative Result
+
+- Result: `Pass` (API-REV-005)
+- Criteria not proven, parts only the user can check, or accepted as unverified risk (IDs, with `DEC-*`): none
+- Evidence decisions requested (criterion, date sent, `DEC-*` once decided): `None`
+- Next recipient from `get_handoff_rules` (`Blocked`: none): `/code_reviewer` (the second pass of the test-code review: `application-config-terminal.test.mjs`, `application-config-lock-wait.test.mjs`)
+- Notes:
+  - TR-001 and TR-002 are fixed and rerun. The product results of API-REV-004 and API-REV-003 stand.
+  - The implementation's busy-lock case in `application-config-command.test.mjs` overlaps lock-wait case 2 (the reviewer's non-blocking note): I left both; whether to keep both is a later choice.
+
+---
 
 # Round B rerun 2 (API-REV-004) — the fix of F-3 (a bare Escape key at the hidden prompt)
+
+*Test-code corrections after rerun 2: see rerun 3 above (the terminal file is now 24 cases; lock-wait case 2 measures inside its run). The product results of this rerun stand.*
 
 ## Round
 

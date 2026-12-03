@@ -8,6 +8,7 @@
 | API-REV-002 | Code Reviewer / `code-review-report.md` (CRR-005) / Round B, round 1 | SR-004, SR-005, ARCH-REV-002, ARCH-REV-003, IR-003, IR-004, CRR-004, CRR-005 | N/A (first Round B result; Round A was `Pass` / 95%) | Fail / 89% |
 | API-REV-003 | Code Reviewer / `code-review-report.md` (CRR-007) / Round B rerun, round 2 | SR-006, ARCH-REV-004, IR-005, CR-005, CR-006, CRR-006, CRR-007 | Fail / 89% (API-REV-002: F-1, F-2) | Fail / 91% (F-1 and F-2 fixed; F-3 new) |
 | API-REV-004 | Code Reviewer / `code-review-report.md` (CRR-009) / Round B rerun 2, round 3 | CR-007, CRR-008, IR-006, CRR-009 | Fail / 91% (API-REV-003: F-3) | Pass / 93% |
+| API-REV-005 | Code Reviewer / `api-e2e-test-review-report.md` (CRR-010, test-code review `Fail`) / Round B rerun 3, round 4 | CRR-009, CRR-010 | Pass / 93% (API-REV-004) | Pass / 93% (TR-001, TR-002 fixed) |
 
 ## Revision Entries
 
@@ -109,5 +110,30 @@ None (Round A had no open failure).
 - New or remaining failure IDs: none
 - Recommended owner: `/code_reviewer` for proportional test-code review (the carried classification is Medium / High, route Code Review): the three durable files of Round B (`application-config-terminal.test.mjs`, `application-config-lock-wait.test.mjs` with its name in the devkit `package.json` test script, the extended `application-setup-header-probe.mjs`)
 - Remaining risks, blocked evidence, or untested scope: only Linux; the pseudo-terminal's key bytes are written by hand and its timing is emulated; the packaged devkit outside the repository was not run; the gated shutdown E2E cannot pass in this container (FU-009, also on the base); FU-010 and FU-011 (urgent, sent) are not this ticket's; the synchronous busy wait can stall the host for up to the hold (the design's accepted residual risk)
+
+### API-REV-005 — Round B rerun 3: the test-code corrections of CRR-010 (TR-001, TR-002)
+
+- Triggering role, report path, and round: `/code_reviewer`, `tickets/in-progress/application-configuration-follow-ups/api-e2e-test-review-report.md` (CRR-010 `Fail`: two `Local Fix` findings owned by API/E2E), Round B rerun 3, round 4
+- Triggering finding or case IDs: TR-001 (stale and duplicate cases in `application-config-terminal.test.mjs`), TR-002 (a non-deterministic timing assertion in `application-config-lock-wait.test.mjs` case 2); non-blocking: the comment of `API-31`
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: CRR-009, CRR-010 (product code unchanged: `421cc837a6`)
+- Why this coverage/execution revision was recorded: the reviewer found two weaknesses in my durable tests; product behavior and results are unchanged
+- Coverage decisions or durable test paths changed:
+  - `application-config-terminal.test.mjs`: the four loose control-key cases removed (28 → 24); their keys were already in the exact-value table
+  - `application-config-lock-wait.test.mjs`: case 2 measures the wait inside the locked run (from the command's `Secret vault:` line to its exit, at least 5000 − 500 ms); no unlocked timing baseline; `startCli` records `openedAt()`; a diagnostic prints the measured wait
+  - `application-configuration.e2e.test.ts`: one comment corrected (D's and E's)
+- Cases added, changed, removed, or rechecked: rerun `API-B10` (24 of 24) and `API-B10-wait` (2 of 2, with a negative control: 0 of 2 without the wait); everything else reused
+- Commands, environment, fixture, or broader-validation delta: none; the same container; the negative control mutated and restored the built server file
+
+#### Prior Failure Resolution
+
+- **TR-001:** resolved. Evidence: `B-rerun3-10-terminal-tests.log` (24 of 24; the four keys are asserted by the exact-value cases)
+- **TR-002:** resolved. Evidence: `B-rerun3-10-lock-wait-tests.log` (`the command refused 5209 ms after its data dir was open (the bound is 5000 ms)`, 2 of 2) and `B-rerun3-10-lock-wait-negative-control.log` (`the command refused 30 ms after its data dir was open: it did not wait the 5000 ms bound out`, 0 of 2)
+
+- Canonical artifacts and sections updated: `api-e2e-coverage-investigation.md` (the rerun 3 plan, at the top), `api-e2e-execution-coverage-report.md` (the rerun 3 part, above rerun 2's), `api-e2e-test-progress.md`, `evidence/B-rerun3-*`
+- Prior result and confidence: `Pass` / 93% (API-REV-004)
+- Current result and confidence: `Pass`, overall final confidence 93%
+- New or remaining failure IDs: none
+- Recommended owner: `/code_reviewer` for the second pass of the test-code review
+- Remaining risks, blocked evidence, or untested scope: as API-REV-004; the implementation's own busy-lock case overlaps lock-wait case 2 (the reviewer's note; both kept)
 
 Keep prior entries. Add a new entry for later rework instead of rewriting history, except to correct a factual error.

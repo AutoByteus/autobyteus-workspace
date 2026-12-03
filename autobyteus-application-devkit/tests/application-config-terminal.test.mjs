@@ -233,32 +233,6 @@ test('list at a terminal prints only the command\'s lines (the field lines and t
 });
 
 /**
- * Keys a person presses by habit at a hidden prompt. Whatever the command does with them, the secret it saves must hold
- * no control character (a secret the backend cannot even send as an HTTP header is a wrong secret the typist cannot see):
- * it ignores the key, or it refuses and changes nothing.
- */
-for (const [name, typed] of [
-  ['the left arrow', 'ab\u001b[Dc'],
-  ['the Delete key', 'abc\u001b[3~d'],
-  ['Ctrl-D', 'ab\u0004c'],
-  ['Ctrl-U', 'abc\u0015defg'],
-]) {
-  test(`${name} at the hidden prompt does not put control characters into the secret`, { skip, timeout: 600_000 }, async () => {
-    const before = await secretAsUsed();
-    const result = await runInTerminal(['set-secret', 'apiKey', ...pkg()], [{ wait: PROMPT, send: `${typed}\r` }]);
-    service.received.length = 0;
-    const answer = await callBackend(host, 'useWithFakeService', { url: service.url });
-    const after = service.received[0];
-    if (result.exit !== 0) {
-      assert.equal(after, before, `the command refused (exit ${result.exit}) but the saved secret changed`);
-      return;
-    }
-    assert.ok(after !== undefined && /^Bearer [\x20-\x7e]+$/.test(after),
-      `the saved secret holds a control character (the backend could not use it: ${JSON.stringify(answer).slice(0, 200)})`);
-  });
-}
-
-/**
  * What the prompt keeps of a line typed with editing keys (CR-005, `HiddenLineEditor`): printable characters only; an
  * escape sequence is dropped as a whole, Ctrl-U clears the line, Backspace removes one character, other control keys do
  * nothing. The expected value is what the backend sends once the secret is saved, so it is the saved secret itself.

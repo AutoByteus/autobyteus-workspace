@@ -2,6 +2,12 @@
 
 The plan: what must be proven, how, the decisions about existing tests, and the planned cases. Results, scores and the broader-validation decision are in `api-e2e-execution-coverage-report.md`. This file holds the Round B rerun 2 (the current round), the Round B rerun, Round B and Round A (delivered, API-REV-001), newest first.
 
+# Round B rerun 3 (API-REV-005) — the plan
+
+Trigger: the proportional test-code review `api-e2e-test-review-report.md` (CRR-010, `Fail`): TR-001 (the four cases "… does not put control characters into the secret" in `application-config-terminal.test.mjs` accept a refusal the decided behavior excludes and duplicate the exact-value cases) and TR-002 (lock-wait case 2 proves the 5 s wait as the difference of two separate runs whose idle spread exceeds the margin). Product code `421cc837a6` is unchanged.
+
+**Decisions.** Fix TR-001 by removing the four cases (their keys are in the exact-value table). Fix TR-002 by measuring inside the locked run, from the command's `Secret vault:` line to its exit (at least the bound minus 500 ms), keeping an unlocked run only to put a known value in place. Rerun the two changed files only (`API-B10` terminal, `API-B10-wait` lock-wait), prove the changed timing assertion again with a negative control (the wait removed from the built server), and reuse everything else (no product code or other test file changed). The `API-31` comment line is corrected without a rerun (a comment).
+
 # Round B rerun 2 (API-REV-004) — the plan
 
 Trigger: code review CRR-009 Pass (a Targeted Delta Review of IR-006) after my API-REV-003 `Fail` (F-3, a bare Escape key at the hidden prompt → CR-007). Commit under test: `012edc4ef5` (product code `421cc837a6`, on `5186cf903c`; later commits add ticket documents only). Base merged since the prior round: `No`.

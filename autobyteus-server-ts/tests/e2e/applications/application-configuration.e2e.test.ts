@@ -824,7 +824,7 @@ describe("secrets of gone applications (autobyteus-39 AC-010…AC-012)", () => {
     const greetingRows = () => configurationRows(studio).filter((row) => row.field_key === "greeting").length;
     const greetingRowsBefore = greetingRows();
 
-    // The whole folder of C is deleted from the local package and the package is reloaded: C is gone, B's and E's secrets stay.
+    // The whole folder of C is deleted from the local package and the package is reloaded: C is gone, D's and E's secrets stay.
     fs.rmSync(path.join(packageRoot, "applications", "gone-c"), { recursive: true });
     const reloaded = await reloadPackage();
     expect(reloaded.errors, json(reloaded.errors)).toBeUndefined();

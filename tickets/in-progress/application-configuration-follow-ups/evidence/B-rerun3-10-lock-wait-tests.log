@@ -1,0 +1,31 @@
+# cd autobyteus-application-devkit && node --test tests/application-config-lock-wait.test.mjs (the built CLI against a real standalone data dir; an exclusive transaction held on its platform.sqlite)
+# commit: 3f75f25ca9 (product code 421cc837a6) + my test changes in the working tree (TR-002: the wait is measured inside the locked run, from the command's 'Secret vault:' line to its exit, at least 5000 - 500 ms; no unlocked baseline run); Linux aarch64 container, Node v22.23.5, root; 2026-12-03T22:09:51Z; case API-B10-wait (rerun 3)
+# EXPECTED: 2 of 2 pass; the diagnostic line shows the measured wait (about 5000 ms or a little more)
+
+TAP version 13
+# AgentFactory (Singleton) initialized.
+# (node:41417) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a lock released soon is waited out: the command finishes after the release and saves its value
+ok 1 - a lock released soon is waited out: the command finishes after the release and saves its value
+  ---
+  duration_ms: 14864.108466
+  type: 'test'
+  ...
+# Subtest: a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+ok 2 - a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+  ---
+  duration_ms: 17205.635133
+  type: 'test'
+  ...
+# the command refused 5209 ms after its data dir was open (the bound is 5000 ms)
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35697.433475
+LOCKWAIT_DONE rc=0
