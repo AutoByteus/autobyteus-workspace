@@ -3,6 +3,7 @@
 | ID | Date | Basis | What changed | Result |
 |---|---|---|---|---|
 | IR-001 | 2026-12-03 | Round A: REQ-A1..A4, DEC-A1..A5, SR-001..SR-003 | Test code only (21 files). A4: `origin` on test-built `TURN_STARTED` events (51 sites in 15 files). A2: the credential-proxy Team cells wait for `CONNECTED`. A3: probe reads Org members through `units`, waits for turns by status. A1b: the probe test uses the shared wait and timeout; the probe helper and the live-refresh raw watch rewrite their sentinel until the new FSEvents stream reports it. RC-13: launches counted before `alpha.start()` (638's boot restore). | Unit suite green; A2 7/7 runnable (control red without the fix); A3 RSM-01..07 Pass; A1b 4/4 and 10/10 at load 38. A1 file not run (load). Round stopped once on a product finding (Org send banner, now autobyteus-727); PM decision DEC-A5: commit Round A as scoped, RC-12 to Round C. |
+| IR-002 | 2026-12-03 | CRR-001 CR-001 (Local Fix; F-01 of API-REV-001) | RC-13: counts back after `alpha.start()`; the owner stops the solo delegator and alpha's Team before the first alpha stop, and the Team before the cold one; alpha's running-run record is asserted to hold neither at each restart. Org roots are never recorded (638 DEC-004). Every assertion kept. | Whole two-server file at load 11: 61/61 (RC-13 and RC-12 green). |
 
 ## IR-001 notes
 

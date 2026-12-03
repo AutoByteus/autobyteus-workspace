@@ -199,3 +199,25 @@ Both have the same root: a **fresh FSEvents stream starts asynchronously** on it
 ## Cleanup
 
 My `/tmp/t725` files were deleted by exact name (see the IR record). The untracked `dist/` folders of the SDK packages and `applications/brief-studio/` came from the prebuild and `test:integration:prepare`. They are not committed and are left for the next stage's builds.
+
+## IR-002 — Local Fix CR-001 (CRR-001, F-01 of API-REV-001): RC-13 wakes only by the reply or the Team link
+
+- **What CR-001 found:** IR-001 moved RC-13's launch counts before `alpha.start()`. That let 638's boot restore of the running roots satisfy the reply-wake and Team-link-wake assertions, which accepted the race instead of removing its cause.
+- **Fix (test code only, `remote-delegation-two-server.e2e.test.ts`, RC-13):**
+  - **Counts back after `alpha.start()`** (both places), so they again mean "launched by the reply / the Team link".
+  - **The race removed at its cause.** Before the first `alpha.stop()`, the owner stops the solo delegator and alpha's Team, through the standard `terminateAgentRun` / `terminateAgentTeamRun`, waiting until the entry agent has no process. Before the cold restart, the owner stops the Team again, because the studio reply had woken it. They are then not running at the stop, so 638 does not bring them back, and only the reply or the Team link can relaunch them.
+  - **Proven at each restart:** while alpha is stopped, the test reads alpha's running-run record (`<data>/restart-resume/running-runs.json`, what the next start brings back) and asserts it holds neither root (the Team, for the cold restart).
+  - **The Org root needs no Stop:** an Org is never recorded (638 DEC-004, `RECORDED_KINDS` = agent and agent_team), so the Org assertion already depends on the reply alone.
+  - **Every existing assertion is kept unchanged:**
+    - "standalone delegator woken" toHaveLength(1);
+    - the Team and Org `delegatorRelaunched`;
+    - links and back-links unchanged;
+    - the cold `some(coldWoken)` and "woken once".
+- **No Design Impact:** stopping the roots did not change the delegation links or back-links. Those assertions pass, and the replies restore the owner-stopped roots (the inbound path restores any stored root, `collaboration-root-resolver.ts`).
+- **Run:** the whole file at load 11 (clean build, no diagnostics; `test:integration:prepare` done earlier): **61/61 passed**, exit 0, 822 s (`evidence/IMP-CR001-02-remote-delegation-whole.log`; receipt and all five servers' logs in `evidence/CR001-remote-e2e/`).
+  - RC-13 passed in 14.4 s, with its two new record assertions.
+  - Alpha's log shows the boot restore working on the other person-started roots ("Running runs after the restart: 7 / 7 / 9 / 18 brought back"). Neither delegator root was among them, by the record assertion.
+  - **RC-12 also passed** in this run (152 s; the load was 11 at the start and 60 by the end). It stays a Round C item (DEC-A5): one green run at normal load does not explain 219's two reds at 346 s.
+- **Optional (not done):** a separate case for 638's boot restore of running roots in the two-server file. The restore is covered elsewhere (`restart-resume`, `context-file-storage-runtime.e2e`), and here it was seen working in alpha's log. Not folded into RC-13.
+- **Typecheck:** PASS. Production 0; test files 965 in 296 = the baseline (`evidence/IMP-CR001-03-server-typecheck.log`). Build: `evidence/IMP-CR001-01-build.log`.
+- **Changed in IR-002:** only `autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts` (RC-13), plus this ticket's documents and evidence. Test code only; no product source.
