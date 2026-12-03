@@ -152,7 +152,7 @@ describe("the run's one time for each event it delivers (autobyteus-628 D-3)", (
       const accumulator = new RuntimeMemoryEventAccumulator({ runId: RUN, writer, toolTraceLifecycleGroups: writer.readToolTraceLifecycleGroups() });
       const notice = (occurredAt?: number) => accumulator.recordRunEvent({ ...event(AgentRunEventType.SYSTEM_TASK_NOTIFICATION, {
         sender_id: SKILL_UPDATE_NOTICE_SENDER_ID, content: "[Platform notice — skill updated]", turn_id: "turn-1" }), occurredAt });
-      accumulator.recordRunEvent({ ...event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-1" }), occurredAt: 1795452909000 });
+      accumulator.recordRunEvent({ ...event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-1", origin: "input" }), occurredAt: 1795452909000 });
       // Delivered a minute before it is written: stored at its write time.
       vi.setSystemTime(1795452969697);
       notice(1795452909697);

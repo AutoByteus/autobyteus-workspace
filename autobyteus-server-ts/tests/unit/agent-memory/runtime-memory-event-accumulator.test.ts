@@ -74,7 +74,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }));
     accumulator.recordRunEvent(event(AgentRunEventType.TOOL_EXECUTION_STARTED, {
       turnId: "turn-1",
       turn_id: "turn-1",
@@ -153,7 +153,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }));
     startSegment(accumulator, {
       id: "reasoning-block:test:1",
       turnId: "turn-1",
@@ -202,7 +202,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }));
     startSegment(accumulator, {
       id: "reasoning-1",
       turnId: "turn-1",
@@ -239,7 +239,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-reason-tool" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-reason-tool", origin: "input" }));
     startSegment(accumulator, {
       id: "reasoning-before-tool",
       turnId: "turn-reason-tool",
@@ -276,7 +276,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-reason-result" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-reason-result", origin: "input" }));
     startSegment(accumulator, {
       id: "reasoning-before-result",
       turnId: "turn-reason-result",
@@ -314,7 +314,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }));
     accumulator.recordRunEvent(event(AgentRunEventType.TOOL_EXECUTION_STARTED, {
       invocation_id: "tool-1",
       turn_id: "turn-1",
@@ -364,7 +364,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }));
     startSegment(accumulator, {
       id: "reasoning-before-card",
       turnId: "turn-1",
@@ -427,7 +427,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const accumulator = createAccumulator(memoryDir);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }));
     startSegment(accumulator, {
       id: "reasoning-before-terminal-card",
       turnId: "turn-1",
@@ -493,7 +493,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
       delta,
     });
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }));
     accumulator.recordRunEvent(event(AgentRunEventType.TOOL_EXECUTION_STARTED, {
       invocation_id: "tool-1",
       turn_id: "turn-1",
@@ -535,7 +535,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-reason-text" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-reason-text", origin: "input" }));
     startSegment(accumulator, {
       id: "reasoning-before-text",
       turnId: "turn-reason-text",
@@ -581,7 +581,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-reason-complete" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-reason-complete", origin: "input" }));
     startSegment(accumulator, {
       id: "reasoning-before-complete",
       turnId: "turn-reason-complete",
@@ -666,7 +666,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-claude" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-claude", origin: "input" }));
     accumulator.recordForwardedUserMessage({
       runId: "run-1",
       runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
@@ -690,7 +690,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-tool-segment" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-tool-segment", origin: "input" }));
     accumulator.recordRunEvent(event(AgentRunEventType.SEGMENT_START, {
       id: "tool-claude-1",
       turn_id: "turn-tool-segment",
@@ -743,7 +743,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-text-tool-text" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-text-tool-text", origin: "input" }));
     startSegment(accumulator, {
       id: "turn-text-tool-text:claude-text:msg-pre:0",
       turnId: "turn-text-tool-text",
@@ -820,7 +820,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-compact" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-compact", origin: "input" }));
     startSegment(accumulator, {
       id: "text-1",
       turnId: "turn-compact",
@@ -985,7 +985,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-compact" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-compact", origin: "input" }));
     startSegment(accumulator, {
       id: "text-before-boundary",
       turnId: "turn-compact",
@@ -1062,7 +1062,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
       semantic_compaction: false,
     };
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-compact" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-compact", origin: "input" }));
     startSegment(accumulator, {
       id: "text-before-boundary",
       turnId: "turn-compact",
@@ -1121,7 +1121,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const initialWriter = new ExternalRuntimeMemoryWriter({ memoryDir });
     const accumulator = createAccumulator(memoryDir, initialWriter);
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-compact" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-compact", origin: "input" }));
     startSegment(accumulator, {
       id: "text-before-marker",
       turnId: "turn-compact",

@@ -1,0 +1,16 @@
+# delivery: the three unit files closest to the ticket's changes, on the committed tree (no diagnostics in src); 2026-12-03T18:45:45Z; head a10a51494b; load 9.27 19.50 33.83
+  runId: 'run-1',
+  turnId: 'turn-1',
+  eventType: 'SEGMENT_CONTENT',
+  segmentId: 's',
+  reason: 'PAYLOAD_INVALID'
+}
+
+ ✓ tests/agent-work-journal/services/work-journal-run-updater.test.ts (6 tests) 102ms
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  19:45:46
+   Duration  7.97s (transform 3.72s, setup 191ms, import 5.24s, tests 1.86s, environment 0ms)
+
+# exit=0 end 2026-12-03T18:45:54Z

@@ -72,7 +72,7 @@ describe("LifecycleStatusEventTransformer", () => {
     const { event, process } = createHarness();
 
     const started = await process([
-      event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-a" }),
+      event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-a", origin: "input" }),
     ]);
     expect(started.map((item) => item.eventType)).toEqual([
       AgentRunEventType.AGENT_STATUS,
@@ -105,9 +105,9 @@ describe("LifecycleStatusEventTransformer", () => {
   it("protects a newer identified turn from stale terminal and activity", async () => {
     const harness = createHarness();
     await harness.process([
-      harness.event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-a" }),
+      harness.event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-a", origin: "input" }),
       harness.event(AgentRunEventType.TURN_COMPLETED, { turn_id: "turn-a" }),
-      harness.event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-b" }),
+      harness.event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-b", origin: "input" }),
     ]);
 
     const processed = await harness.process([
@@ -139,7 +139,7 @@ describe("LifecycleStatusEventTransformer", () => {
   it("treats background-task updates between turns as non-activity (REQ-004)", async () => {
     const { event, lifecycleState, process } = createHarness();
     await process([
-      event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-a" }),
+      event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-a", origin: "input" }),
       event(AgentRunEventType.TURN_COMPLETED, { turn_id: "turn-a" }),
     ]);
     const backgroundTask = event(AgentRunEventType.BACKGROUND_TASK_UPDATED, {
@@ -164,7 +164,7 @@ describe("LifecycleStatusEventTransformer", () => {
   it("keeps diagnostic errors recoverable and terminal errors retired", async () => {
     const harness = createHarness();
     await harness.process([
-      harness.event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-b" }),
+      harness.event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-b", origin: "input" }),
     ]);
 
     const diagnostic = await harness.process([
@@ -242,7 +242,7 @@ describe("LifecycleStatusEventTransformer", () => {
   it("does not reopen a retired turn from a stale runtime snapshot", async () => {
     const harness = createHarness();
     await harness.process([
-      harness.event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-a" }),
+      harness.event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-a", origin: "input" }),
       harness.event(AgentRunEventType.TURN_COMPLETED, { turn_id: "turn-a" }),
     ]);
     harness.setSnapshot({
@@ -303,7 +303,7 @@ describe("AgentTurnLifecycleState with a runtime snapshot ahead of the queued ev
     currentTurn: { kind: "IDENTIFIED", turnId },
   });
   const turnEvent = (eventType: AgentRunEventType, turnId: string): AgentRunEvent =>
-    ({ eventType, runId: "run-1", payload: { turn_id: turnId }, statusHint: null });
+    ({ eventType, runId: "run-1", payload: { turn_id: turnId, ...(eventType === AgentRunEventType.TURN_STARTED ? { origin: "input" } : {}) }, statusHint: null });
 
   it("keeps the snapshot-named newer turn when the older turn's queued start and end arrive (BEH-001, BEH-002)", () => {
     const state = new AgentTurnLifecycleState();

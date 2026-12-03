@@ -1,0 +1,993 @@
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:64343
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:64343
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "development.db" at "file:/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/db/development.db"
+
+SQLite database development.db created at file:/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/db/development.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Database migrations completed successfully.
+(node:89144) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prisma:info Starting a sqlite pool with 21 connections.
+[2026-12-03T17:22:43.765Z] [INFO] [secret-management.vault] Secret vault: application database
+20261130_message_sender_marks: 0 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+Initialized server settings service with 39 predefined settings
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 127 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 124 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/private-network/caller.sock. Use a shorter data folder path.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+Registered required tool unit: Agent Runtime Tools
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1796318564210,"pid":89144,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:64366"}
+{"level":30,"time":1796318564236,"pid":89144,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:64343"}
+[2026-12-03T17:22:44.236Z] [INFO] [server.runtime] Server listening on 127.0.0.1:64343
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 33 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.
+Created terminal session 59fe17e9-1f6f-4856-963c-0ccf395bc958 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: 59fe17e9-1f6f-4856-963c-0ccf395bc958
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Closed PTY session 59fe17e9-1f6f-4856-963c-0ccf395bc958
+Terminal WebSocket disconnected: 59fe17e9-1f6f-4856-963c-0ccf395bc958
+Discovering LM Studio models from host: http://127.0.0.1:64345
+Agent Definition created successfully with ID: switch-probe-agent
+Agent Definition created successfully with ID: switch-probe-host
+Agent Definition created successfully with ID: switch-probe-writer
+Agent Definition created successfully with ID: switch-probe-writer-agy
+Agent Team Definition created successfully with ID: switch-probe-team
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Created and registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Created agent session 81df10d5-3877-4c60-94bd-594afa26dd06 for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=81df10d5-3877-4c60-94bd-594afa26dd06, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/media
+AgentRuntimeState initialized for agent_id 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': LLM instance 'LMStudioLLM' and 8 tools prepared and stored in state.
+AgentContext composed for agent_id 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63' with config: 'Switch Probe Agent'.
+AgentWorker initialized for agent_id 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63'.
+Registered AgentContext for agent_id 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63'. Context registered.
+Agent facade initialized for agent_id 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63'.
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63' created and stored successfully.
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63' requesting runtime to start.
+AgentRuntime for 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Starting worker.
+AgentWorker 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Starting...
+AgentWorker 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63' asyncRun(): Starting.
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Runtime init completed (event store initialized).
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Runtime init completed (status deriver initialized).
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Runtime init completed (AgentEventInbox initialized).
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63' to become idle (timeout: 30s)...
+AgentEventStream (ID: 31fe5775-47e9-40d1-b12d-bf733b26aa3f) initialized for agent_id 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63'. Subscribed to notifier.
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Bootstrapper starting direct lifecycle execution.
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Executing McpServerPrewarmingStep.
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Executing SystemPromptProcessingStep.
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': No configured skills. Skipping skill catalog.
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Final processed system prompt configured and captured. Trace ID: rt_1796318594996_fca5ea33-f92b-4774-b41b-69d55fb9e4aa. Final length: 7208.
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63' initialized successfully. Entering main event scheduler loop.
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63' has become idle.
+AgentEventStream (ID: 31fe5775-47e9-40d1-b12d-bf733b26aa3f) for 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 90d3749e-97b2-4ef8-bec4-432fed09e427) initialized for agent_id 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63'. Subscribed to notifier.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_c85d504401a340148b3df4af0dc61b63/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': UserInputContextBuildingProcessor completed. Final content length: 29
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63'. Attempting graceful shutdown.
+Agent 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Stop requested.
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Closed agent session 81df10d5-3877-4c60-94bd-594afa26dd06
+AgentExternalEventNotifier (NotifierID: 438d7658-47e1-47ba-8b18-badaab42e1f2, AgentID: switch_probe_agent_c85d504401a340148b3df4af0dc61b63) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63' asyncRun() loop has finished.
+AgentWorker 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Running shutdown sequence on worker loop.
+AgentWorker 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Shutdown resource cleanup completed successfully.
+AgentWorker 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63'.
+AgentRuntime for 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': Context unregistered.
+AgentRuntime for 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63' stop() method completed.
+AgentEventStream (ID: 90d3749e-97b2-4ef8-bec4-432fed09e427) for 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 90d3749e-97b2-4ef8-bec4-432fed09e427) for 'switch_probe_agent_c85d504401a340148b3df4af0dc61b63': close() called. Unsubscribing all listeners and signaling.
+Created terminal session cd40c2f7-f36f-4660-b9bc-989aa2790195 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: cd40c2f7-f36f-4660-b9bc-989aa2790195
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session 3b19fe8f-0816-48b1-b247-d0f3553a2ad1 for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=3b19fe8f-0816-48b1-b247-d0f3553a2ad1, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_c85d504401a340148b3df4af0dc61b63/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_c85d504401a340148b3df4af0dc61b63/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+AGY compaction detection off for run switch_probe_agent_c85d504401a340148b3df4af0dc61b63: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_c85d504401a340148b3df4af0dc61b63/raw_traces_manifest.json
+Closed agent session 3b19fe8f-0816-48b1-b247-d0f3553a2ad1
+Closed PTY session cd40c2f7-f36f-4660-b9bc-989aa2790195
+Terminal WebSocket disconnected: cd40c2f7-f36f-4660-b9bc-989aa2790195
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session 2f690ef5-03e2-44f5-9b3d-b19aa5dfc1de for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=2f690ef5-03e2-44f5-9b3d-b19aa5dfc1de, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session f5c775d3-3e99-446c-a8eb-eade55b6c7a9 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: f5c775d3-3e99-446c-a8eb-eade55b6c7a9
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/media
+AgentRuntimeState initialized for agent_id 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': LLM instance 'LMStudioLLM' and 8 tools prepared and stored in state.
+AgentContext composed for agent_id 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1' with config: 'Switch Probe Agent'.
+AgentWorker initialized for agent_id 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1'.
+Registered AgentContext for agent_id 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1'. Context registered.
+Agent facade initialized for agent_id 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1'.
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1' created and stored successfully.
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1' requesting runtime to start.
+AgentRuntime for 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Starting worker.
+AgentWorker 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Starting...
+AgentWorker 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1' asyncRun(): Starting.
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Runtime init completed (event store initialized).
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Runtime init completed (status deriver initialized).
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Runtime init completed (AgentEventInbox initialized).
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1' to become idle (timeout: 30s)...
+AgentEventStream (ID: e6b59ec0-5dcd-4ee1-8d14-37c104b65040) initialized for agent_id 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1'. Subscribed to notifier.
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Bootstrapper starting direct lifecycle execution.
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Executing McpServerPrewarmingStep.
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Executing SystemPromptProcessingStep.
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': No configured skills. Skipping skill catalog.
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Final processed system prompt configured and captured. Trace ID: rt_1796318624943_5b0ad5ac-f761-4505-9e6d-443cdde51010. Final length: 7315.
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1' initialized successfully. Entering main event scheduler loop.
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1' has become idle.
+AgentEventStream (ID: e6b59ec0-5dcd-4ee1-8d14-37c104b65040) for 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: e7bf9075-4f53-4487-8b7a-3a4cf4df45f8) initialized for agent_id 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1'. Subscribed to notifier.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': UserInputContextBuildingProcessor completed. Final content length: 37
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1'. Attempting graceful shutdown.
+Agent 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Stop requested.
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 88a413b3-a1d1-4fe2-84ce-5759d0bc38fd, AgentID: switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1' asyncRun() loop has finished.
+AgentWorker 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Running shutdown sequence on worker loop.
+AgentWorker 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Shutdown resource cleanup completed successfully.
+AgentWorker 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1'.
+AgentRuntime for 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': Context unregistered.
+AgentRuntime for 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1' stop() method completed.
+AgentEventStream (ID: e7bf9075-4f53-4487-8b7a-3a4cf4df45f8) for 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: e7bf9075-4f53-4487-8b7a-3a4cf4df45f8) for 'switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1': close() called. Unsubscribing all listeners and signaling.
+Closed agent session 2f690ef5-03e2-44f5-9b3d-b19aa5dfc1de
+Closed PTY session f5c775d3-3e99-446c-a8eb-eade55b6c7a9
+Terminal WebSocket disconnected: f5c775d3-3e99-446c-a8eb-eade55b6c7a9
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session 3b91202b-b972-4e24-9d46-a1206dabbc58 for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=3b91202b-b972-4e24-9d46-a1206dabbc58, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session 092cbe90-88de-4bb1-a2a2-6f13debc90a4 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: 092cbe90-88de-4bb1-a2a2-6f13debc90a4
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1/raw_traces_manifest.json
+Closed agent session 3b91202b-b972-4e24-9d46-a1206dabbc58
+Closed PTY session 092cbe90-88de-4bb1-a2a2-6f13debc90a4
+Terminal WebSocket disconnected: 092cbe90-88de-4bb1-a2a2-6f13debc90a4
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session 1a06048e-ba70-4903-b542-56cc24c61b53 for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=1a06048e-ba70-4903-b542-56cc24c61b53, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Created terminal session fae1190c-fcfe-4e2d-b006-04d8eee806f4 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: fae1190c-fcfe-4e2d-b006-04d8eee806f4
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+AGY compaction detection off for run switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_agent_a17cdd84a7a04728a1e9c85e9ef460a1/raw_traces_manifest.json
+Closed agent session 1a06048e-ba70-4903-b542-56cc24c61b53
+Closed PTY session fae1190c-fcfe-4e2d-b006-04d8eee806f4
+Terminal WebSocket disconnected: fae1190c-fcfe-4e2d-b006-04d8eee806f4
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session b5500d77-87b2-46ce-9fbf-0a322ffa337e for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=b5500d77-87b2-46ce-9fbf-0a322ffa337e, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session e821cd94-78b7-4cb4-a4c0-ac471b161fa4 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: e821cd94-78b7-4cb4-a4c0-ac471b161fa4
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/media
+AgentRuntimeState initialized for agent_id 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': LLM instance 'LMStudioLLM' and 8 tools prepared and stored in state.
+AgentContext composed for agent_id 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0' with config: 'Switch Probe Agent'.
+AgentWorker initialized for agent_id 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0'.
+Registered AgentContext for agent_id 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0'. Context registered.
+Agent facade initialized for agent_id 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0'.
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0' created and stored successfully.
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0' requesting runtime to start.
+AgentRuntime for 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Starting worker.
+AgentWorker 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Starting...
+AgentWorker 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0' asyncRun(): Starting.
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Runtime init completed (event store initialized).
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Runtime init completed (status deriver initialized).
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Runtime init completed (AgentEventInbox initialized).
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0' to become idle (timeout: 30s)...
+AgentEventStream (ID: fe217e43-b3e8-4fdd-89d4-ea7f255d278b) initialized for agent_id 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0'. Subscribed to notifier.
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Bootstrapper starting direct lifecycle execution.
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Executing McpServerPrewarmingStep.
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Executing SystemPromptProcessingStep.
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': No configured skills. Skipping skill catalog.
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Final processed system prompt configured and captured. Trace ID: rt_1796318691896_cca2fd41-fb03-4312-b563-c3554f70bec4. Final length: 7299.
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0' initialized successfully. Entering main event scheduler loop.
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0' has become idle.
+AgentEventStream (ID: fe217e43-b3e8-4fdd-89d4-ea7f255d278b) for 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 27c95cc1-650d-4bf3-b05a-39349dcdd0e6) initialized for agent_id 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0'. Subscribed to notifier.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_5b9de9ddf3e94320994371b2c1d2dcd4/switch_probe_agent_3b19da4ba61540bcab4208a502479dc0/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': UserInputContextBuildingProcessor completed. Final content length: 37
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0'. Attempting graceful shutdown.
+Agent 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Stop requested.
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7cd11313-d2f8-4edc-8f6e-df221ab2fb02, AgentID: switch_probe_agent_3b19da4ba61540bcab4208a502479dc0) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0' asyncRun() loop has finished.
+AgentWorker 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Running shutdown sequence on worker loop.
+AgentWorker 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Shutdown resource cleanup completed successfully.
+AgentWorker 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0'.
+AgentRuntime for 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': Context unregistered.
+AgentRuntime for 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0' stop() method completed.
+AgentEventStream (ID: 27c95cc1-650d-4bf3-b05a-39349dcdd0e6) for 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 27c95cc1-650d-4bf3-b05a-39349dcdd0e6) for 'switch_probe_agent_3b19da4ba61540bcab4208a502479dc0': close() called. Unsubscribing all listeners and signaling.
+Closed agent session b5500d77-87b2-46ce-9fbf-0a322ffa337e
+Closed PTY session e821cd94-78b7-4cb4-a4c0-ac471b161fa4
+Terminal WebSocket disconnected: e821cd94-78b7-4cb4-a4c0-ac471b161fa4
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session f86d20d7-cb10-43d9-b3eb-f69b394e1009 for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=f86d20d7-cb10-43d9-b3eb-f69b394e1009, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session cdde5ec8-b955-4e7f-8499-0dec957ddc49 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: cdde5ec8-b955-4e7f-8499-0dec957ddc49
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_agent_bc79f8729cb745638e3df004ab2e9e60/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_5b9de9ddf3e94320994371b2c1d2dcd4/switch_probe_agent_26bf4acc166d49c282f4d6f892b39cc5/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_5b9de9ddf3e94320994371b2c1d2dcd4/switch_probe_agent_3b19da4ba61540bcab4208a502479dc0/raw_traces_manifest.json
+Closed agent session f86d20d7-cb10-43d9-b3eb-f69b394e1009
+Closed PTY session cdde5ec8-b955-4e7f-8499-0dec957ddc49
+Terminal WebSocket disconnected: cdde5ec8-b955-4e7f-8499-0dec957ddc49
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session 502a88cc-bc25-4f54-aae7-3d03661c620d for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=502a88cc-bc25-4f54-aae7-3d03661c620d, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session 5788c6f5-4bf7-4805-aeb9-146850737ea5 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: 5788c6f5-4bf7-4805-aeb9-146850737ea5
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_agent_bc79f8729cb745638e3df004ab2e9e60/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_5b9de9ddf3e94320994371b2c1d2dcd4/switch_probe_agent_26bf4acc166d49c282f4d6f892b39cc5/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_5b9de9ddf3e94320994371b2c1d2dcd4/switch_probe_agent_3b19da4ba61540bcab4208a502479dc0/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+AGY compaction detection off for run switch_probe_agent_3b19da4ba61540bcab4208a502479dc0: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_5b9de9ddf3e94320994371b2c1d2dcd4/switch_probe_agent_3b19da4ba61540bcab4208a502479dc0/raw_traces_manifest.json
+Closed agent session 502a88cc-bc25-4f54-aae7-3d03661c620d
+Closed PTY session 5788c6f5-4bf7-4805-aeb9-146850737ea5
+Terminal WebSocket disconnected: 5788c6f5-4bf7-4805-aeb9-146850737ea5
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session 1d992b72-4d24-4432-a9b1-42bac23074c7 for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=1d992b72-4d24-4432-a9b1-42bac23074c7, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session 5c747781-2205-4ed0-abf0-0a4d4ceed31f using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: 5c747781-2205-4ed0-abf0-0a4d4ceed31f
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_agent_bc79f8729cb745638e3df004ab2e9e60/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_5b9de9ddf3e94320994371b2c1d2dcd4/switch_probe_agent_26bf4acc166d49c282f4d6f892b39cc5/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+AGY compaction detection off for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Created agent session 9ecad38a-7d92-4891-8b4a-d18598030373 for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Agent WebSocket connected: session=9ecad38a-7d92-4891-8b4a-d18598030373, run=switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/media
+AgentRuntimeState initialized for agent_id 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': LLM instance 'LMStudioLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415' with config: 'Switch Probe Writer'.
+AgentWorker initialized for agent_id 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415'.
+Registered AgentContext for agent_id 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415'. Context registered.
+Agent facade initialized for agent_id 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415'.
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415' created and stored successfully.
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415' requesting runtime to start.
+AgentRuntime for 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Starting worker.
+AgentWorker 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Starting...
+AgentWorker 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415' asyncRun(): Starting.
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Runtime init completed (event store initialized).
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Runtime init completed (status deriver initialized).
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Runtime init completed (AgentEventInbox initialized).
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415' to become idle (timeout: 30s)...
+AgentEventStream (ID: 4406ee81-1e55-4134-bbbd-4922190c7f1e) initialized for agent_id 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415'. Subscribed to notifier.
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Bootstrapper starting direct lifecycle execution.
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Executing McpServerPrewarmingStep.
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Executing SystemPromptProcessingStep.
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': No configured skills. Skipping skill catalog.
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Final processed system prompt configured and captured. Trace ID: rt_1796318761831_61376012-c74e-4d38-a2b2-fb6a2868aa35. Final length: 5487.
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415' initialized successfully. Entering main event scheduler loop.
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415' has become idle.
+AgentEventStream (ID: 4406ee81-1e55-4134-bbbd-4922190c7f1e) for 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 339aef8f-73b1-4ec2-aa0e-789d45ac72c0) initialized for agent_id 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415'. Subscribed to notifier.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': UserInputContextBuildingProcessor completed. Final content length: 405
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Closed agent session 9ecad38a-7d92-4891-8b4a-d18598030373
+Agent WebSocket disconnected: 9ecad38a-7d92-4891-8b4a-d18598030373
+Removing agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415'. Attempting graceful shutdown.
+Agent 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Stop requested.
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 79b4db0c-c10c-4685-85f9-9826cba255ce, AgentID: switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415' asyncRun() loop has finished.
+AgentWorker 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Running shutdown sequence on worker loop.
+AgentWorker 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Shutdown resource cleanup completed successfully.
+AgentWorker 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415'.
+AgentRuntime for 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': Context unregistered.
+AgentRuntime for 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415' stop() method completed.
+AgentEventStream (ID: 339aef8f-73b1-4ec2-aa0e-789d45ac72c0) for 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 339aef8f-73b1-4ec2-aa0e-789d45ac72c0) for 'switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415': close() called. Unsubscribing all listeners and signaling.
+Closed agent session 1d992b72-4d24-4432-a9b1-42bac23074c7
+Closed PTY session 5c747781-2205-4ed0-abf0-0a4d4ceed31f
+Terminal WebSocket disconnected: 5c747781-2205-4ed0-abf0-0a4d4ceed31f
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session 8de8b6b8-d0c8-4ff3-b93f-dc7cd5eeb2d8 for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=8de8b6b8-d0c8-4ff3-b93f-dc7cd5eeb2d8, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session eb0e9445-2209-4c62-8de9-b9e1bfbd9ad4 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: eb0e9445-2209-4c62-8de9-b9e1bfbd9ad4
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Closed PTY session eb0e9445-2209-4c62-8de9-b9e1bfbd9ad4
+Terminal WebSocket disconnected: eb0e9445-2209-4c62-8de9-b9e1bfbd9ad4
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415
+Created agent session f2b88887-88e8-4a58-86f1-570cc5fc8d7d for run switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415
+Agent WebSocket connected: session=f2b88887-88e8-4a58-86f1-570cc5fc8d7d, run=switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415/raw_traces_manifest.json
+Closed agent session 8de8b6b8-d0c8-4ff3-b93f-dc7cd5eeb2d8
+Closed agent session f2b88887-88e8-4a58-86f1-570cc5fc8d7d
+Agent WebSocket disconnected: f2b88887-88e8-4a58-86f1-570cc5fc8d7d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session 271096e2-b1d7-4562-942c-22b33b6ab06e for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=271096e2-b1d7-4562-942c-22b33b6ab06e, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session 124bd0f7-d446-4e10-a3bf-d2a64d73d121 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: 124bd0f7-d446-4e10-a3bf-d2a64d73d121
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Closed PTY session 124bd0f7-d446-4e10-a3bf-d2a64d73d121
+Terminal WebSocket disconnected: 124bd0f7-d446-4e10-a3bf-d2a64d73d121
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415
+Created agent session 24ed1172-f046-4c5d-86b6-8b1b5e562d8c for run switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415
+Agent WebSocket connected: session=24ed1172-f046-4c5d-86b6-8b1b5e562d8c, run=switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Created agent session b5ffa628-13e4-4f34-8f8d-d95342e7bbdb for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Agent WebSocket connected: session=b5ffa628-13e4-4f34-8f8d-d95342e7bbdb, run=switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+AGY compaction detection off for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+AGY compaction detection off for run switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415/raw_traces_manifest.json
+Closed agent session b5ffa628-13e4-4f34-8f8d-d95342e7bbdb
+Agent WebSocket disconnected: b5ffa628-13e4-4f34-8f8d-d95342e7bbdb
+Closed agent session 271096e2-b1d7-4562-942c-22b33b6ab06e
+Closed agent session 24ed1172-f046-4c5d-86b6-8b1b5e562d8c
+Agent WebSocket disconnected: 24ed1172-f046-4c5d-86b6-8b1b5e562d8c
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Created agent session c103d54a-ed91-417a-a005-a894fc9cc5b0 for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Agent WebSocket connected: session=c103d54a-ed91-417a-a005-a894fc9cc5b0, run=switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session ae9de79e-a55f-4935-a453-b92142514623 for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=ae9de79e-a55f-4935-a453-b92142514623, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session 84d5e88d-54da-4f12-9de8-481d8007abf5 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: 84d5e88d-54da-4f12-9de8-481d8007abf5
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Closed PTY session 84d5e88d-54da-4f12-9de8-481d8007abf5
+Terminal WebSocket disconnected: 84d5e88d-54da-4f12-9de8-481d8007abf5
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415
+Created agent session db6f1bd8-782c-4356-a2b9-3e1069848750 for run switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415
+Agent WebSocket connected: session=db6f1bd8-782c-4356-a2b9-3e1069848750, run=switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Created agent session b916cca5-9150-4b3c-ba09-05613a4b83b2 for run switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d
+Agent team websocket attached for team run switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d
+Agent Team WebSocket connected: session=b916cca5-9150-4b3c-ba09-05613a4b83b2, run=switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/media
+AgentRuntimeState initialized for agent_id 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': LLM instance 'LMStudioLLM' and 8 tools prepared and stored in state.
+AgentContext composed for agent_id 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26' with config: 'Switch Probe Agent'.
+AgentWorker initialized for agent_id 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26'.
+Registered AgentContext for agent_id 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26'. Context registered.
+Agent facade initialized for agent_id 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26'.
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26' created and stored successfully.
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26' requesting runtime to start.
+AgentRuntime for 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Starting worker.
+AgentWorker 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Starting...
+AgentWorker 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26' asyncRun(): Starting.
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Runtime init completed (event store initialized).
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Runtime init completed (status deriver initialized).
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Runtime init completed (AgentEventInbox initialized).
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26' to become idle (timeout: 30s)...
+AgentEventStream (ID: 1ade84df-d6e3-444f-9f71-5c8011719ec1) initialized for agent_id 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26'. Subscribed to notifier.
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Bootstrapper starting direct lifecycle execution.
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Executing McpServerPrewarmingStep.
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Executing SystemPromptProcessingStep.
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': No configured skills. Skipping skill catalog.
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Final processed system prompt configured and captured. Trace ID: rt_1796318796782_5a3d5e79-0a27-45a4-b17f-95a8c8539c0c. Final length: 7208.
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26' initialized successfully. Entering main event scheduler loop.
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26' has become idle.
+AgentEventStream (ID: 1ade84df-d6e3-444f-9f71-5c8011719ec1) for 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 92e5309f-ba03-476b-80ba-1eebaa6b42fa) initialized for agent_id 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26'. Subscribed to notifier.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d/switch_probe_agent_1f22231e82714880aedb1b7d91d66f26/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': UserInputContextBuildingProcessor completed. Final content length: 31
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Closed agent session b916cca5-9150-4b3c-ba09-05613a4b83b2
+Created agent session 4c7f5770-4a2d-4778-9cae-336e41bc7a89 for run switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d
+Agent team websocket attached for team run switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d
+Agent Team WebSocket connected: session=4c7f5770-4a2d-4778-9cae-336e41bc7a89, run=switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/media
+AgentRuntimeState initialized for agent_id 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': LLM instance 'LMStudioLLM' and 8 tools prepared and stored in state.
+AgentContext composed for agent_id 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d' with config: 'Switch Probe Agent'.
+AgentWorker initialized for agent_id 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d'.
+Registered AgentContext for agent_id 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d'. Total registered contexts: 2
+AgentRuntime initialized for agent_id 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d'. Context registered.
+Agent facade initialized for agent_id 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d'.
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d' created and stored successfully.
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d' requesting runtime to start.
+AgentRuntime for 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Starting worker.
+AgentWorker 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Starting...
+AgentWorker 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d' asyncRun(): Starting.
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Runtime init completed (event store initialized).
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Runtime init completed (status deriver initialized).
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Runtime init completed (AgentEventInbox initialized).
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d' to become idle (timeout: 30s)...
+AgentEventStream (ID: a114eb0b-ffd5-4f9b-a5e1-8926b57d9190) initialized for agent_id 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d'. Subscribed to notifier.
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Bootstrapper starting direct lifecycle execution.
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Executing McpServerPrewarmingStep.
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Executing SystemPromptProcessingStep.
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': No configured skills. Skipping skill catalog.
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Final processed system prompt configured and captured. Trace ID: rt_1796318797791_8bcb44cd-77d7-43c9-8230-926aab889574. Final length: 7208.
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d' initialized successfully. Entering main event scheduler loop.
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d' has become idle.
+AgentEventStream (ID: a114eb0b-ffd5-4f9b-a5e1-8926b57d9190) for 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 75041550-29e3-4415-be6a-567cd7ed25ea) initialized for agent_id 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d'. Subscribed to notifier.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d/switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': UserInputContextBuildingProcessor completed. Final content length: 33
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d'. Attempting graceful shutdown.
+Agent 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Stop requested.
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Closed agent session 4c7f5770-4a2d-4778-9cae-336e41bc7a89
+AgentExternalEventNotifier (NotifierID: cf2630d4-fac0-4434-938c-12e571c7da06, AgentID: switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d' asyncRun() loop has finished.
+AgentWorker 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Running shutdown sequence on worker loop.
+AgentWorker 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Shutdown resource cleanup completed successfully.
+AgentWorker 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d'.
+AgentRuntime for 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': Context unregistered.
+AgentRuntime for 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d' stop() method completed.
+AgentEventStream (ID: 75041550-29e3-4415-be6a-567cd7ed25ea) for 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 75041550-29e3-4415-be6a-567cd7ed25ea) for 'switch_probe_agent_05bb57901c7e4754a12e2a34f63e8e1d': close() called. Unsubscribing all listeners and signaling.
+Removing agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26'. Attempting graceful shutdown.
+Agent 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Stop requested.
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 30a0e5fb-a4d5-46c8-8c3b-547ee29fd4c1, AgentID: switch_probe_agent_1f22231e82714880aedb1b7d91d66f26) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26' asyncRun() loop has finished.
+AgentWorker 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Running shutdown sequence on worker loop.
+AgentWorker 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Shutdown resource cleanup completed successfully.
+AgentWorker 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26'.
+AgentRuntime for 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': Context unregistered.
+AgentRuntime for 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26' stop() method completed.
+AgentEventStream (ID: 92e5309f-ba03-476b-80ba-1eebaa6b42fa) for 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 92e5309f-ba03-476b-80ba-1eebaa6b42fa) for 'switch_probe_agent_1f22231e82714880aedb1b7d91d66f26': close() called. Unsubscribing all listeners and signaling.
+Closed agent session ae9de79e-a55f-4935-a453-b92142514623
+Closed agent session c103d54a-ed91-417a-a005-a894fc9cc5b0
+Agent WebSocket disconnected: c103d54a-ed91-417a-a005-a894fc9cc5b0
+Closed agent session db6f1bd8-782c-4356-a2b9-3e1069848750
+Agent WebSocket disconnected: db6f1bd8-782c-4356-a2b9-3e1069848750
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Created agent session 37bd227a-45ee-4ba1-97fb-8e252de23c79 for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Agent WebSocket connected: session=37bd227a-45ee-4ba1-97fb-8e252de23c79, run=switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session 1cf383f7-68ef-441e-9e48-9c882b499ba0 for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=1cf383f7-68ef-441e-9e48-9c882b499ba0, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session 012475f4-7c03-4c68-a265-150250c03763 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: 012475f4-7c03-4c68-a265-150250c03763
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d/switch_probe_agent_1f22231e82714880aedb1b7d91d66f26/raw_traces_manifest.json
+Created agent session f1cbbb9c-c136-4f97-81b8-b3d46fcf65b5 for run switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d
+Agent team websocket attached for team run switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d
+Agent Team WebSocket connected: session=f1cbbb9c-c136-4f97-81b8-b3d46fcf65b5, run=switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+AGY compaction detection off for run switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212
+Created agent session 6d8ae233-ea42-479d-be4e-df143e794495 for run switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212
+Agent WebSocket connected: session=6d8ae233-ea42-479d-be4e-df143e794495, run=switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212
+Created agent session 659596df-365d-49ce-8f8d-b6b41c44e3d2 for run switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212
+Agent WebSocket connected: session=659596df-365d-49ce-8f8d-b6b41c44e3d2, run=switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+AGY compaction detection off for run switch_probe_writer_agy_c0ddad68bfde4112883f13542043857c: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_writer_agy_c0ddad68bfde4112883f13542043857c/raw_traces_manifest.json
+Closed agent session 6d8ae233-ea42-479d-be4e-df143e794495
+Agent WebSocket disconnected: 6d8ae233-ea42-479d-be4e-df143e794495
+Closed agent session f1cbbb9c-c136-4f97-81b8-b3d46fcf65b5
+Closed agent session 1cf383f7-68ef-441e-9e48-9c882b499ba0
+Closed agent session 37bd227a-45ee-4ba1-97fb-8e252de23c79
+Agent WebSocket disconnected: 37bd227a-45ee-4ba1-97fb-8e252de23c79
+Closed agent session 659596df-365d-49ce-8f8d-b6b41c44e3d2
+Agent WebSocket disconnected: 659596df-365d-49ce-8f8d-b6b41c44e3d2
+Closed PTY session 012475f4-7c03-4c68-a265-150250c03763
+Terminal WebSocket disconnected: 012475f4-7c03-4c68-a265-150250c03763
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Created agent session 5d7b214a-4cae-416f-a2fd-1844b8d97755 for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Agent WebSocket connected: session=5d7b214a-4cae-416f-a2fd-1844b8d97755, run=switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session d9da6427-5a3d-43f0-975e-fcc1c626a097 for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=d9da6427-5a3d-43f0-975e-fcc1c626a097, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session 78cddf05-3435-49b9-8c71-978d2e0d4cba using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: 78cddf05-3435-49b9-8c71-978d2e0d4cba
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212/raw_traces_manifest.json
+Closed PTY session 78cddf05-3435-49b9-8c71-978d2e0d4cba
+Terminal WebSocket disconnected: 78cddf05-3435-49b9-8c71-978d2e0d4cba
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_writer_agy_c0ddad68bfde4112883f13542043857c/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_e7afb5f3a0c947b18dda8f3dd450a212/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_writer_agy_c0ddad68bfde4112883f13542043857c
+Created agent session 550d25df-e110-4a8f-9444-82f5560c0c4b for run switch_probe_writer_agy_c0ddad68bfde4112883f13542043857c
+Agent WebSocket connected: session=550d25df-e110-4a8f-9444-82f5560c0c4b, run=switch_probe_writer_agy_c0ddad68bfde4112883f13542043857c
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_writer_agy_c0ddad68bfde4112883f13542043857c/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+AGY compaction detection off for run switch_probe_agent_2218cb0ff4b54f08b6e70231a75c4f97: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_agent_2218cb0ff4b54f08b6e70231a75c4f97/raw_traces_manifest.json
+Closed agent session d9da6427-5a3d-43f0-975e-fcc1c626a097
+Closed agent session 5d7b214a-4cae-416f-a2fd-1844b8d97755
+Agent WebSocket disconnected: 5d7b214a-4cae-416f-a2fd-1844b8d97755
+Closed agent session 550d25df-e110-4a8f-9444-82f5560c0c4b
+Agent WebSocket disconnected: 550d25df-e110-4a8f-9444-82f5560c0c4b
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Created agent session 7fef9c13-0a77-42fc-aefa-02a71df55ae4 for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Agent WebSocket connected: session=7fef9c13-0a77-42fc-aefa-02a71df55ae4, run=switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session a1e4e939-8c8c-4c73-81b9-e4340d1f4ab7 for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=a1e4e939-8c8c-4c73-81b9-e4340d1f4ab7, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session ec92dfc3-50d8-4319-8bf1-dc61e16a3371 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: ec92dfc3-50d8-4319-8bf1-dc61e16a3371
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_agent_2218cb0ff4b54f08b6e70231a75c4f97/raw_traces_manifest.json
+Closed agent session a1e4e939-8c8c-4c73-81b9-e4340d1f4ab7
+Closed agent session 7fef9c13-0a77-42fc-aefa-02a71df55ae4
+Agent WebSocket disconnected: 7fef9c13-0a77-42fc-aefa-02a71df55ae4
+Closed PTY session ec92dfc3-50d8-4319-8bf1-dc61e16a3371
+Terminal WebSocket disconnected: ec92dfc3-50d8-4319-8bf1-dc61e16a3371
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Agent websocket attached for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Created agent session f6e8f6f5-6706-4678-979d-b3b3a8fc3d2a for run switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Agent WebSocket connected: session=f6e8f6f5-6706-4678-979d-b3b3a8fc3d2a, run=switch_probe_host_c7f261192d8641ccb3063176f5bafe5c
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_host_c7f261192d8641ccb3063176f5bafe5c/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created agent session 3ccf2d9f-f45d-4d1b-80f2-cebebe5b6891 for run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent team websocket attached for team run switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Agent Team WebSocket connected: session=3ccf2d9f-f45d-4d1b-80f2-cebebe5b6891, run=switch_probe_team_d2d942de220046898ec922f9df4d0ffb
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_6aaf1540239a4ac386748a5184918d4d/raw_traces_manifest.json
+Created terminal session fa4edb28-0e83-4eb8-95b2-3ca95fc87983 using backend IsolatedPtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Terminal WebSocket connected: fa4edb28-0e83-4eb8-95b2-3ca95fc87983
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/home
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_agent_2218cb0ff4b54f08b6e70231a75c4f97/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/workspace.
+Reusing registered workspace ID: agent_ws_53de2915e4e191f246e04f08693a00fc324a6b8076fb9054e10fc06204fb815f
+AGY compaction detection off for run switch_probe_agent_2218cb0ff4b54f08b6e70231a75c4f97: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_agent_2218cb0ff4b54f08b6e70231a75c4f97/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agents/switch_probe_agent_2218cb0ff4b54f08b6e70231a75c4f97/raw_traces_manifest.json
+Closed agent session 3ccf2d9f-f45d-4d1b-80f2-cebebe5b6891
+Closed agent session f6e8f6f5-6706-4678-979d-b3b3a8fc3d2a
+Agent WebSocket disconnected: f6e8f6f5-6706-4678-979d-b3b3a8fc3d2a
+Closed PTY session fa4edb28-0e83-4eb8-95b2-3ca95fc87983
+Terminal WebSocket disconnected: fa4edb28-0e83-4eb8-95b2-3ca95fc87983
+Recorded 1 running run(s) to bring back after the restart

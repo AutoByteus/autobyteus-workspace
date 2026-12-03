@@ -92,7 +92,7 @@ describe("WorkJournalRunUpdater (DS-001)", () => {
     const forwarded = vi.spyOn(recorder, "onUserMessageForwarded");
     await run.postUserMessage(new AgentInputUserMessage("Summarize the repo"));
     await vi.waitFor(() => expect(forwarded).toHaveBeenCalledOnce());
-    await run.publishEvent(event(AgentRunEventType.TURN_STARTED));
+    await run.publishEvent(event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-1", origin: "input" }));
     await run.publishEvent(event(AgentRunEventType.SEGMENT_START, { turn_id: "turn-1", id: "seg-1", segment_type: "text" }));
     await run.publishEvent(event(AgentRunEventType.SEGMENT_CONTENT, { turn_id: "turn-1", id: "seg-1", delta: "The repo has two packages." }));
     // No SEGMENT_END: the recorder flushes the open segment when the turn completes.

@@ -58,7 +58,7 @@ describe("ApplicationAgentStreamSubscription", () => {
 
     await harness.subscription.establishPaused();
     callerAddress.bindingId = "mutated-after-authorization";
-    harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1" }) });
+    harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }) });
     expect(harness.subscription.beginReadyCommit()).toBe(true);
     expect(harness.subscription.enableDrain()).toBe(true);
     await flush();
@@ -71,7 +71,7 @@ describe("ApplicationAgentStreamSubscription", () => {
     const harness = setup();
     await harness.subscription.establishPaused();
     harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.ARTIFACT_PERSISTED, {}) });
-    harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", providerSecret: "drop" }) });
+    harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", providerSecret: "drop", origin: "input" }) });
     expect(harness.emitted).toEqual([]);
     expect(harness.subscription.beginReadyCommit()).toBe(true);
     expect(harness.subscription.enableDrain()).toBe(true);
@@ -85,7 +85,7 @@ describe("ApplicationAgentStreamSubscription", () => {
   it("lets terminal-before-ready discard the paused FIFO and release source only once", async () => {
     const harness = setup();
     await harness.subscription.establishPaused();
-    harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1" }) });
+    harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }) });
     harness.terminal();
     expect(harness.subscription.enableDrain()).toBe(false);
     harness.subscription.cancelPreReady();
@@ -111,7 +111,7 @@ describe("ApplicationAgentStreamSubscription", () => {
   it("retains assigned sequence values when terminal follows the READY commit start", async () => {
     const harness = setup();
     await harness.subscription.establishPaused();
-    harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1" }) });
+    harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }) });
     expect(harness.subscription.beginReadyCommit()).toBe(true);
     harness.terminal();
     expect(harness.subscription.enableDrain()).toBe(true);
@@ -125,7 +125,7 @@ describe("ApplicationAgentStreamSubscription", () => {
     const harness = setup();
     await harness.subscription.establishPaused();
     for (let index = 0; index < APPLICATION_AGENT_EVENT_QUEUE_LIMIT; index += 1) {
-      harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: `turn-${index}` }) });
+      harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: `turn-${index}`, origin: "input" }) });
     }
     expect(harness.preReadyFailure).not.toHaveBeenCalled();
     expect(harness.subscription.beginReadyCommit()).toBe(true);
@@ -139,7 +139,7 @@ describe("ApplicationAgentStreamSubscription", () => {
     const harness = setup();
     await harness.subscription.establishPaused();
     for (let index = 0; index <= APPLICATION_AGENT_EVENT_QUEUE_LIMIT; index += 1) {
-      harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: `turn-${index}` }) });
+      harness.emit({ source: "AGENT", producer, event: event(AgentRunEventType.TURN_STARTED, { turnId: `turn-${index}`, origin: "input" }) });
     }
     expect(harness.preReadyFailure).toHaveBeenCalledOnce();
     expect(harness.preReadyFailure).toHaveBeenCalledWith({

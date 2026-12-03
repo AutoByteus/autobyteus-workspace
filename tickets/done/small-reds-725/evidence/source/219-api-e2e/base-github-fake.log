@@ -1,0 +1,505 @@
+
+ RUN  v4.1.12 /private/tmp/219-api/base/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/219-api/base/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:51946) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Platform detection: Windows=false
+App root directory: /private/tmp/219-api/base/autobyteus-server-ts
+App data directory: /private/tmp/219-api/base/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/.env
+◇ injected env (2) from ../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/219-api/base/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /private/tmp/219-api/base/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/memory
+============================================================
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+AgentRunManager initialized.
+
+stderr | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+[2026-12-03T04:07:32.485Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Node access: local control socket not opened. The node's local control socket path is 118 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+AgentRunManager initialized.
+
+stderr | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Private network: caller socket not opened. The private network's caller socket path is 115 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Registered required tool unit: Sandbox Tools
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+[2026-12-03T04:07:32.690Z] [INFO] [secret-management.vault] Secret vault: application database
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): the AGY process's shell reaches GitHub; skill removed, added again, stop
+Added new custom server setting: AUTOBYTEUS_SKILLS_PATHS
+Server setting 'AUTOBYTEUS_SKILLS_PATHS' updated
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): the AGY process's shell reaches GitHub; skill removed, added again, stop
+Agent Definition created successfully with ID: gh-proxy-agy-scripted-a882e7
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): the AGY process's shell reaches GitHub; skill removed, added again, stop
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-scripted
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-scripted.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): the AGY process's shell reaches GitHub; skill removed, added again, stop
+Created and registered workspace ID: agent_ws_9a52358a7fbd19f7154e12bc939c2ca766e385dc171eb0ef3bebf9a754b38a94
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): the AGY process's shell reaches GitHub; skill removed, added again, stop
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-scripted
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-scripted.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): the AGY process's shell reaches GitHub; skill removed, added again, stop
+Reusing registered workspace ID: agent_ws_9a52358a7fbd19f7154e12bc939c2ca766e385dc171eb0ef3bebf9a754b38a94
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): the AGY process's shell reaches GitHub; skill removed, added again, stop
+AGY compaction detection off for run gh_proxy_agy_scripted_a882e7_4213c680abe64653b09825e8cffbe0f5: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): the AGY process's shell reaches GitHub; skill removed, added again, stop
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/memory/agents/gh_proxy_agy_scripted_a882e7_4213c680abe64653b09825e8cffbe0f5/raw_traces_manifest.json
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): the AGY process's shell reaches GitHub; skill removed, added again, stop
+Agent Definition with ID gh-proxy-agy-scripted-a882e7 updated successfully.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): the AGY process's shell reaches GitHub; skill removed, added again, stop
+Agent Definition with ID gh-proxy-agy-scripted-a882e7 updated successfully.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): a run of an agent without the skill gets no variables
+Agent Definition created successfully with ID: gh-proxy-agy-without-skill-13c178
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): a run of an agent without the skill gets no variables
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-without-skill
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-without-skill.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): a run of an agent without the skill gets no variables
+Created and registered workspace ID: agent_ws_c8ce863ae0f398e6e6f320884ed115ea20fb5b109779a627748702b3bfa7f187
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): a run of an agent without the skill gets no variables
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-without-skill
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-without-skill.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): a run of an agent without the skill gets no variables
+Reusing registered workspace ID: agent_ws_c8ce863ae0f398e6e6f320884ed115ea20fb5b109779a627748702b3bfa7f187
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): a run of an agent without the skill gets no variables
+AGY compaction detection off for run gh_proxy_agy_without_skill_13c178_1df8040a6f3a4f37a1e49d0eb0f9720f: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): a run of an agent without the skill gets no variables
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/memory/agents/gh_proxy_agy_without_skill_13c178_1df8040a6f3a4f37a1e49d0eb0f9720f/raw_traces_manifest.json
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: only the member whose agent has the skill gets the variables
+Agent Definition created successfully with ID: gh-proxy-team-lead-with-skill-c15fbb
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: only the member whose agent has the skill gets the variables
+Agent Definition created successfully with ID: gh-proxy-team-helper-without-skill-40506d
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: only the member whose agent has the skill gets the variables
+Agent Team Definition created successfully with ID: gh-proxy-team-1d1c19
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: only the member whose agent has the skill gets the variables
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-team
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-team.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: only the member whose agent has the skill gets the variables
+Created and registered workspace ID: agent_ws_0bc1059a35ffe7de1fa3e54e83869a9b4417757be3d0c90c35a53f21487b070f
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: only the member whose agent has the skill gets the variables
+Created agent session 4a249f09-a67a-4d4b-bcfd-7faaee369a6e for run gh_proxy_team_1d1c19_0e08087d1bf24fa89a51c0a7fcccc9eb
+Agent team websocket attached for team run gh_proxy_team_1d1c19_0e08087d1bf24fa89a51c0a7fcccc9eb
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: only the member whose agent has the skill gets the variables
+Agent Team WebSocket connected: session=4a249f09-a67a-4d4b-bcfd-7faaee369a6e, run=gh_proxy_team_1d1c19_0e08087d1bf24fa89a51c0a7fcccc9eb
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): an agent set to all installed skills gets GitHub; disabling the skill refuses its next call (DEC-002)
+Agent Definition created successfully with ID: gh-proxy-all-installed-543484
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): an agent set to all installed skills gets GitHub; disabling the skill refuses its next call (DEC-002)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-all-installed
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-all-installed.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): an agent set to all installed skills gets GitHub; disabling the skill refuses its next call (DEC-002)
+Created and registered workspace ID: agent_ws_eabc16ab5de3b6bfab4a9ff53f7be58f7646b328ba58b7b3e60fcc13ca7132ff
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): an agent set to all installed skills gets GitHub; disabling the skill refuses its next call (DEC-002)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-all-installed
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-all-installed.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): an agent set to all installed skills gets GitHub; disabling the skill refuses its next call (DEC-002)
+Reusing registered workspace ID: agent_ws_eabc16ab5de3b6bfab4a9ff53f7be58f7646b328ba58b7b3e60fcc13ca7132ff
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): an agent set to all installed skills gets GitHub; disabling the skill refuses its next call (DEC-002)
+AGY compaction detection off for run gh_proxy_all_installed_543484_0832461643534effad5cf235e3d634fd: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): an agent set to all installed skills gets GitHub; disabling the skill refuses its next call (DEC-002)
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/memory/agents/gh_proxy_all_installed_543484_0832461643534effad5cf235e3d634fd/raw_traces_manifest.json
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: a team-local member with the skill gets the variables
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-local-team
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-local-team.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: a team-local member with the skill gets the variables
+Created and registered workspace ID: agent_ws_df89411b541ce4ec03ef3527b38daeaff5f0a9a1371ed4195505d338b7287494
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: a team-local member with the skill gets the variables
+Created agent session 0858af2c-480d-4741-aa39-dbb4560aab52 for run github_proxy_local_team_8dcfdae27a7043d8a2556bef57d86f01
+Agent team websocket attached for team run github_proxy_local_team_8dcfdae27a7043d8a2556bef57d86f01
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: a team-local member with the skill gets the variables
+Agent Team WebSocket connected: session=0858af2c-480d-4741-aa39-dbb4560aab52, run=github_proxy_local_team_8dcfdae27a7043d8a2556bef57d86f01
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > grok (recorded fake CLI): the Grok process's shell reaches GitHub; skill removed, added again, stop
+Agent Definition created successfully with ID: gh-proxy-grok-scripted-b10406
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > grok (recorded fake CLI): the Grok process's shell reaches GitHub; skill removed, added again, stop
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-grok-scripted
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-grok-scripted.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > grok (recorded fake CLI): the Grok process's shell reaches GitHub; skill removed, added again, stop
+Created and registered workspace ID: agent_ws_ed3623531a8fd8e0da9904aa42f496ef9de81b55dd7e1dd65e2e2ce81c4f8405
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > grok (recorded fake CLI): the Grok process's shell reaches GitHub; skill removed, added again, stop
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-grok-scripted
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-grok-scripted.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > grok (recorded fake CLI): the Grok process's shell reaches GitHub; skill removed, added again, stop
+Reusing registered workspace ID: agent_ws_ed3623531a8fd8e0da9904aa42f496ef9de81b55dd7e1dd65e2e2ce81c4f8405
+
+stderr | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > grok (recorded fake CLI): the Grok process's shell reaches GitHub; skill removed, added again, stop
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/memory/agents/gh_proxy_grok_scripted_b10406_eb329150cb1c4e638efb4537b2a7752f/raw_traces_manifest.json
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > grok (recorded fake CLI): the Grok process's shell reaches GitHub; skill removed, added again, stop
+Agent Definition with ID gh-proxy-grok-scripted-b10406 updated successfully.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > grok (recorded fake CLI): the Grok process's shell reaches GitHub; skill removed, added again, stop
+Agent Definition with ID gh-proxy-grok-scripted-b10406 updated successfully.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): removing the source on the Skills page disconnects GitHub and refuses a running agent's next call (DEC-015)
+Agent Definition created successfully with ID: gh-proxy-agy-source-removed-66366a
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): removing the source on the Skills page disconnects GitHub and refuses a running agent's next call (DEC-015)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-source-removed
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-source-removed.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): removing the source on the Skills page disconnects GitHub and refuses a running agent's next call (DEC-015)
+Created and registered workspace ID: agent_ws_83d28e96ee69e9c69f51966ff6b8d1812f70ea9648280c00d876a8bb867fe397
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): removing the source on the Skills page disconnects GitHub and refuses a running agent's next call (DEC-015)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-source-removed
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/workspace-agy-source-removed.
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): removing the source on the Skills page disconnects GitHub and refuses a running agent's next call (DEC-015)
+Reusing registered workspace ID: agent_ws_83d28e96ee69e9c69f51966ff6b8d1812f70ea9648280c00d876a8bb867fe397
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): removing the source on the Skills page disconnects GitHub and refuses a running agent's next call (DEC-015)
+AGY compaction detection off for run gh_proxy_agy_source_removed_66366a_31f76b457e174e6682548650c142c191: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): removing the source on the Skills page disconnects GitHub and refuses a running agent's next call (DEC-015)
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/memory/agents/gh_proxy_agy_source_removed_66366a_31f76b457e174e6682548650c142c191/raw_traces_manifest.json
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): removing the source on the Skills page disconnects GitHub and refuses a running agent's next call (DEC-015)
+Server setting 'AUTOBYTEUS_SKILLS_PATHS' updated
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): removing the source on the Skills page disconnects GitHub and refuses a running agent's next call (DEC-015)
+Server setting 'AUTOBYTEUS_SKILLS_PATHS' updated
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+API219-FAKE-GITHUB requests [{"method":"GET","path":"/user","credential":"bearer made-up token"},{"method":"GET","path":"/repos/ryan-zheng-teki/autobyteus-mcp-test/issues/1","credential":"bearer made-up token"},{"method":"GET","path":"/ryan-zheng-teki/autobyteus-mcp-test.git/info/refs","credential":"basic made-up token"},{"method":"GET","path":"/repos/ryan-zheng-teki/autobyteus-mcp-test/issues/1","credential":"bearer made-up token"},{"method":"GET","path":"/repos/ryan-zheng-teki/autobyteus-mcp-test/issues/1","credential":"bearer made-up token"},{"method":"GET","path":"/ryan-zheng-teki/autobyteus-mcp-test.git/info/refs","credential":"basic made-up token"},{"method":"GET","path":"/repos/ryan-zheng-teki/autobyteus-mcp-test/issues/1","credential":"bearer made-up token"},{"method":"GET","path":"/repos/ryan-zheng-teki/autobyteus-mcp-test/issues/1","credential":"bearer made-up token"},{"method":"GET","path":"/ryan-zheng-teki/autobyteus-mcp-test.git/info/refs","credential":"basic made-up token"},{"method":"GET","path":"/repos/ryan-zheng-teki/autobyteus-mcp-test/issues/1","credential":"bearer made-up token"},{"method":"GET","path":"/repos/ryan-zheng-teki/autobyteus-mcp-test/issues/1","credential":"bearer made-up token"},{"method":"GET","path":"/ryan-zheng-teki/autobyteus-mcp-test.git/info/refs","credential":"basic made-up token"},{"method":"GET","path":"/repos/ryan-zheng-teki/autobyteus-mcp-test/issues/1","credential":"bearer made-up token"}]
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Closed agent session 0858af2c-480d-4741-aa39-dbb4560aab52
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+Closed agent session 4a249f09-a67a-4d4b-bcfd-7faaee369a6e
+
+stdout | tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub)
+prisma:info Starting a sqlite pool with 21 connections.
+
+ ❯ tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts (13 tests | 2 failed | 6 skipped) 184043ms
+     ✓ agy (scripted CLI): the AGY process's shell reaches GitHub; skill removed, added again, stop  868ms
+     ✓ agy (scripted CLI): a run of an agent without the skill gets no variables  445ms
+     × agy (scripted CLI) team: only the member whose agent has the skill gets the variables 90372ms
+     ✓ agy (scripted CLI): an agent set to all installed skills gets GitHub; disabling the skill refuses its next call (DEC-002)  563ms
+     × agy (scripted CLI) team: a team-local member with the skill gets the variables 90167ms
+     ✓ grok (recorded fake CLI): the Grok process's shell reaches GitHub; skill removed, added again, stop  655ms
+     ↓ native: the agent's own shell reaches GitHub through the proxy; skill removed, added again, stop
+     ↓ claude: the agent's own shell reaches GitHub through the proxy; skill removed, added again, stop
+     ↓ codex-workspace-write: the agent's own shell reaches GitHub through the proxy; skill removed, added again, stop
+     ↓ codex-full-access: the agent's own shell reaches GitHub through the proxy; skill removed, added again, stop
+     ↓ grok: the agent's own shell reaches GitHub through the proxy; skill removed, added again, stop
+     ↓ agy-live: the agent's own shell reaches GitHub through the proxy; skill removed, added again, stop
+     ✓ agy (scripted CLI): removing the source on the Skills page disconnects GitHub and refuses a running agent's next call (DEC-015)  484ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: only the member whose agent has the skill gets the variables
+AssertionError: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/agy-probes/gh_proxy_team_lead_with_skill_c15fbb_19292c3787a54c83898f2a61e5620864/result.json written: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ waitForFile tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts:265:49
+    263|     const deadline = Date.now() + timeoutMs;
+    264|     while (Date.now() < deadline && !existsSync(file)) await wait(250);
+    265|     expect(existsSync(file), `${file} written`).toBe(true);
+       |                                                 ^
+    266|   };
+    267|   const call = async (address: string) => {
+ ❯ readProbe tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts:279:5
+ ❯ tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts:445:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: a team-local member with the skill gets the variables
+AssertionError: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-proxy-shells-e2e-rBDsxS/agy-probes/github_local_scout_25aac750726e443a8810e5ecce8a47c7/result.json written: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ waitForFile tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts:265:49
+    263|     const deadline = Date.now() + timeoutMs;
+    264|     while (Date.now() < deadline && !existsSync(file)) await wait(250);
+    265|     expect(existsSync(file), `${file} written`).toBe(true);
+       |                                                 ^
+    266|   };
+    267|   const call = async (address: string) => {
+ ❯ readProbe tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts:279:5
+ ❯ tests/e2e/credential-proxy/zz-api219-github-fake.probe.e2e.test.ts:500:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed | 6 skipped (13)
+   Start at  05:07:22
+   Duration  194.29s (transform 7.53s, setup 121ms, import 9.71s, tests 184.04s, environment 0ms)
+
+exit 1 end 05:10:36

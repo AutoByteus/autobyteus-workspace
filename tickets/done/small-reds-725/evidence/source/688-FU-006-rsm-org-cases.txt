@@ -1,0 +1,14 @@
+RSM-01 Fail — Timed out waiting for agent-team turn end
+RSM-02 Fail — Cannot read properties of undefined (reading 'agentRunId')
+RSM-03 Fail — Cannot read properties of undefined (reading 'agentRunId')
+RSM-04 Pass
+RSM-05 Fail — Timed out waiting for agent-team turn end
+RSM-06 Pass
+RSM-07 Fail — Cannot read properties of undefined (reading 'agentRunId')
+RSM-02 Fail — Cannot read properties of undefined (reading 'agentRunId')
+
+The Org run's tree file after createOrg (kept data root, read then removed):
+{"subjectKind":"agent_org", ..., "rootOrg":{"address":"/","orgDefinitionId":"switch-probe-org", ..., "units":[{"address":"/direct","kind":"agent","runId":"switch_probe_agent_…","definitionId":"switch-probe-agent"},{"address":"/crew","kind":"agent_team","runId":"switch_probe_team_…","definitionId":"switch-probe-team"}],"formerUnits":[]}}
+The probe's memberNode('org', …) looks for nodes with agentRunId, address and launchConfiguration: the Org file holds units
+since org-teams-follow-definition (1c77d18f56, 2026-11-22, in Part B's base fd23fe4326); the probe's last substantive
+change is 67d8ea56bc (461, 2026-11-16).

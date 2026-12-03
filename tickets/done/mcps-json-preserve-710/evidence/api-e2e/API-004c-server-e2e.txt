@@ -1,0 +1,333 @@
+API-004c — the whole server E2E at 15036e3b0e: pnpm test:e2e (env -i; RUN_AGY_FAILURE_E2E=1, ANTIGRAVITY_CLI_COMMAND=<checkout>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs)
+start 16:58:40 { 42.35 70.24 73.47 }
+end 18:42:05 exit 0
+
+## File results
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (61 tests) 819570ms
+ ✓ tests/e2e/projects/project-task-boundaries.e2e.test.ts (18 tests) 16531ms
+ ↓ tests/e2e/runtime/agent-initiated-collaborators.e2e.test.ts (36 tests | 36 skipped)
+ ↓ tests/e2e/runtime/agent-runtime-graphql.e2e.test.ts (21 tests | 21 skipped)
+ ✓ tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts (9 tests | 2 skipped) 271218ms
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts (4 tests) 79424ms
+ ✓ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests) 1257707ms
+ ✓ tests/e2e/agent-org-runs/org-container-package.e2e.test.ts (14 tests) 34312ms
+ ↓ tests/e2e/runtime/codex-team-inter-agent-roundtrip.e2e.test.ts (5 tests | 5 skipped)
+ ✓ tests/e2e/projects/task-reactivation-root-visibility.e2e.test.ts (7 tests | 1 skipped) 56230ms
+ ↓ tests/e2e/runtime/claude-team-inter-agent-roundtrip.e2e.test.ts (5 tests | 5 skipped)
+ ✓ tests/e2e/projects/delegated-copy-model-change.e2e.test.ts (11 tests) 55597ms
+ ↓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts (12 tests | 12 skipped)
+ ↓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (16 tests | 16 skipped)
+ ✓ tests/e2e/agent-team-runs/team-run-follows-definition.e2e.test.ts (12 tests) 41186ms
+ ✓ tests/e2e/projects/projects-graphql.e2e.test.ts (13 tests) 1854ms
+ ✓ tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts (10 tests) 13905ms
+ ✓ tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts (9 tests) 50142ms
+ ✓ tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts (6 tests) 15759ms
+ ↓ tests/e2e/runtime/agy-runtime-stop-recovery-live.e2e.test.ts (7 tests | 7 skipped)
+ ✓ tests/e2e/memory/episodic-catalog.e2e.test.ts (7 tests) 257799ms
+ ✓ tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts (2 tests) 23661ms
+ ✓ tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts (3 tests | 1 skipped) 104106ms
+ ✓ tests/e2e/projects/delegated-launch-config-defaults.e2e.test.ts (3 tests) 60000ms
+ ✓ tests/e2e/agent-definitions/agent-packages-graphql.e2e.test.ts (8 tests) 337ms
+ ↓ tests/e2e/runtime/autobyteus-team-runtime-graphql.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/runtime/grok-build-live-runtime.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/sandboxes/sandbox-live.e2e.test.ts (8 tests | 8 skipped)
+ ✓ tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts (5 tests) 18372ms
+ ↓ tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts (15 tests | 15 skipped)
+ ✓ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts (5 tests) 50121ms
+ ↓ tests/e2e/runtime/autobyteus-anthropic-prompt-caching-live.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/runtime/agy-team-inter-agent-roundtrip.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/projects/project-change-feed.e2e.test.ts (8 tests) 11386ms
+ ✓ tests/e2e/token-usage/token-usage-ledger-graphql.e2e.test.ts (4 tests) 233ms
+ ↓ tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts (0 test)
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts (6 tests) 276ms
+ ✓ tests/e2e/applications/application-configuration.e2e.test.ts (12 tests) 19058ms
+ ✓ tests/e2e/agent-definitions/agent-package-private-skills.e2e.test.ts (6 tests) 310ms
+ ✓ tests/e2e/projects/task-copy-idle-lifetime.e2e.test.ts (1 test) 167779ms
+ ✓ tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts (10 tests) 884ms
+ ✓ tests/e2e/projects/teammate-delivery-task-closure-race.e2e.test.ts (3 tests) 49933ms
+ ✓ tests/e2e/projects/collaboration-prompt-wording.e2e.test.ts (14 tests) 30546ms
+ ↓ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts (5 tests | 5 skipped)
+ ✓ tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts (3 tests) 13165ms
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts (13 tests | 13 skipped)
+ ✓ tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts (5 tests) 23831ms
+ ✓ tests/e2e/runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts (9 tests | 1 skipped) 810ms
+ ↓ tests/e2e/runtime/long-command-time-limits-live.e2e.test.ts (12 tests | 12 skipped)
+ ✓ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts (2 tests) 21675ms
+ ✓ tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts (8 tests) 18316ms
+ ✓ tests/e2e/runtime/agy-linked-skills-transport.e2e.test.ts (10 tests) 8142ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts (12 tests) 16488ms
+ ✓ tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts (6 tests) 95330ms
+ ↓ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts (11 tests) 90518ms
+ ✓ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (9 tests) 402163ms
+ ✓ tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts (5 tests) 14603ms
+ ✓ tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts (3 tests | 1 skipped) 12341ms
+ ✓ tests/e2e/workspaces/archive-run-history-graphql.e2e.test.ts (6 tests) 2320ms
+ ✓ tests/e2e/projects/get-project-task-worker-scope.e2e.test.ts (6 tests) 17400ms
+ ↓ tests/e2e/runtime/mixed-team-runtime-graphql.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts (5 tests) 28568ms
+ ↓ tests/e2e/runtime/deepseek-harness-live.e2e.test.ts (5 tests | 5 skipped)
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests) 2041ms
+ ✓ tests/e2e/projects/projects-startup-migration.e2e.test.ts (6 tests) 32064ms
+ ↓ tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/lost-session-renewal-live.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/token-usage-runtime-graphql.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/agent-definitions/agent-semantic-memory.e2e.test.ts (10 tests) 3794ms
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts (3 tests) 28101ms
+ ↓ tests/e2e/runtime/background-task-status-count.e2e.test.ts (6 tests | 6 skipped)
+ ✓ tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts (1 test) 3403ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts (12 tests) 112ms
+ ✓ tests/e2e/projects/task-closure-root-visibility.e2e.test.ts (3 tests) 10028ms
+ ✓ tests/e2e/media/server-owned-media-tools.e2e.test.ts (7 tests) 99ms
+ ↓ tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/all-runtime-send-message-matrix.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts (8 tests) 4842ms
+ ✓ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts (3 tests) 23228ms
+ ↓ tests/e2e/memory/codex-live-memory-persistence.e2e.test.ts (3 tests | 3 skipped)
+ ✓ tests/e2e/workspaces/workspaces-graphql.e2e.test.ts (13 tests) 133ms
+ ✓ tests/e2e/runtime/agy-skill-update-notice-roots.e2e.test.ts (3 tests) 77696ms
+ ✓ tests/e2e/projects/task-agent-several-tasks.e2e.test.ts (4 tests) 77530ms
+ ✓ tests/e2e/personal-settings/package-personal-settings.e2e.test.ts (7 tests) 1608ms
+ ↓ tests/e2e/runtime/available-agent-runtimes-live-agents.e2e.test.ts (12 tests | 12 skipped)
+ ✓ tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts (8 tests) 14640ms
+ ✓ tests/e2e/runtime/configured-skill-on-demand-loading.e2e.test.ts (4 tests) 1323ms
+ ↓ tests/e2e/runtime/deepseek-harness-collaboration-live.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/token-meter-tps-live.e2e.test.ts (9 tests | 9 skipped)
+ ✓ tests/e2e/runtime/agent-runtimes-graphql.e2e.test.ts (14 tests) 20509ms
+ ✓ tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts (3 tests) 25018ms
+ ✓ tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts (2 tests) 24553ms
+ ✓ tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts (9 tests) 296ms
+ ✓ tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts (2 tests) 24059ms
+ ✓ tests/e2e/applications/application-page-isolation.e2e.test.ts (8 tests) 8272ms
+ ↓ tests/e2e/runtime/codex-standalone-send-message-global-routing.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts (6 tests) 272ms
+ ✓ tests/e2e/runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts (4 tests) 4426ms
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts (8 tests) 10997ms
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts (4 tests) 26302ms
+ ↓ tests/e2e/runtime/claude-agent-streaming-session-lifecycle.e2e.test.ts (16 tests | 16 skipped)
+ ✓ tests/e2e/app-data-migrations/collaborators-to-delegated-runs-startup.e2e.test.ts (1 test) 8271ms
+ ✓ tests/e2e/projects/project-task-parts-live.e2e.test.ts (3 tests) 4990ms
+ ✓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts (3 tests) 24528ms
+ ↓ tests/e2e/runtime/runtime-switch-members-live.e2e.test.ts (3 tests | 3 skipped)
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts (3 tests) 26440ms
+ ✓ tests/e2e/projects/project-run-history.e2e.test.ts (9 tests) 11256ms
+ ✓ tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts (5 tests) 1380ms
+ ↓ tests/e2e/runtime/claude-prompt-cache-ttl-live.e2e.test.ts (6 tests | 6 skipped)
+ ✓ tests/e2e/memory/memory-collaboration-graphql.e2e.test.ts (8 tests) 488ms
+ ↓ tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts (3 tests | 3 skipped)
+ ✓ tests/e2e/runtime/stopped-run-edit-root-built-server.e2e.test.ts (1 test) 67659ms
+ ✓ tests/e2e/projects/collaboration-model-contract.e2e.test.ts (3 tests) 5369ms
+ ✓ tests/e2e/token-usage/token-usage-ledger-provider-semantics.e2e.test.ts (3 tests) 153ms
+ ↓ tests/e2e/runtime/live-skill-definition-changes.e2e.test.ts (3 tests | 3 skipped)
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts (11 tests) 1574ms
+ ↓ tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/token-usage/token-usage-unit-prices-graphql.e2e.test.ts (2 tests) 173ms
+ ✓ tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts (6 tests) 5757ms
+ ✓ tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts (11 tests | 3 skipped) 6253ms
+ ✓ tests/e2e/memory-sync/memory-sync-api.e2e.test.ts (1 test) 344ms
+ ↓ tests/e2e/runtime/claude-self-turn-input.e2e.test.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts (0 test)
+ ✓ tests/e2e/agent-definitions/internal-agents.e2e.test.ts (5 tests) 7242ms
+ ↓ tests/e2e/runtime/autobyteus-claude-5-5-live.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/skill-update-notice-live.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/search-memory-default-tool-live.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/platform-notice-identity.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts (3 tests) 432ms
+ ✓ tests/e2e/personal-settings/personal-tools-in-runs.e2e.test.ts (7 tests) 5626ms
+ ✓ tests/e2e/runtime/agy-context-files-transport.e2e.test.ts (4 tests) 2409ms
+ ↓ tests/e2e/runtime/claude-agent-compaction-rotation.e2e.test.ts (7 tests | 7 skipped)
+ ✓ tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts (1 test) 7182ms
+ ↓ tests/e2e/integrations/github-private-repository-built-server.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/agent/agent-command-correlated-status.e2e.test.ts (1 test) 163ms
+ ↓ tests/e2e/runtime/agy-background-task-live.e2e.test.ts (3 tests | 3 skipped)
+ ✓ tests/e2e/memory/memory-view-graphql.e2e.test.ts (6 tests) 147ms
+ ✓ tests/e2e/agent-definitions/agent-definitions-graphql.e2e.test.ts (7 tests) 206ms
+ ↓ tests/e2e/runtime/org-container-live.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/work-journal-live-runtimes.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts (6 tests | 5 skipped) 1323ms
+ ✓ tests/e2e/projects/owner-scoped-member-file-changes.e2e.test.ts (2 tests) 5413ms
+ ✓ tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts (1 test) 67740ms
+ ✓ tests/e2e/projects/daily-assistant-collaborator.e2e.test.ts (6 tests) 6751ms
+ ↓ tests/e2e/runtime/runtime-switch-live.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/projects/project-task-context-files-delegation.e2e.test.ts (1 test) 2069ms
+ ↓ tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/team-run-follows-definition-live.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts (5 tests) 19989ms
+ ↓ tests/e2e/runtime/claude-agent-background-task.e2e.test.ts (12 tests | 12 skipped)
+ ✓ tests/e2e/projects/project-task-comments-live.e2e.test.ts (4 tests) 2902ms
+ ↓ tests/e2e/runtime/claude-monitor-tool.e2e.test.ts (6 tests | 6 skipped)
+ ✓ tests/e2e/token-usage/token-usage-analytics-graphql.e2e.test.ts (5 tests) 217ms
+ ↓ tests/e2e/runtime/agy-switch-back-live.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts (2 tests) 1930ms
+ ✓ tests/e2e/secret-management/provider-secret-lifecycle-graphql.e2e.test.ts (6 tests) 3213ms
+ ✓ tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts (8 tests | 6 skipped) 1417ms
+ ✓ tests/e2e/memory/work-journal-neutral-vocabulary.e2e.test.ts (5 tests) 573ms
+ ✓ tests/e2e/memory-sync/memory-sync-multiprocess.e2e.test.ts (1 test) 18934ms
+ ↓ tests/e2e/runtime/codex-single-agent-history-title.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/memory-sync/memory-sync-large-files.e2e.test.ts (4 tests) 22702ms
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/llm-management/on-demand-stored-models-startup.e2e.test.ts (1 test) 28413ms
+ ↓ tests/e2e/runtime/codex-interrupted-compaction.e2e.test.ts (3 tests | 3 skipped)
+ ✓ tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts (3 tests) 9500ms
+ ↓ tests/e2e/runtime/agy-background-task-updates-live.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/runtime/agy-native-image-app-chat.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/agent-team-runs/team-run-config-graphql.e2e.test.ts (7 tests) 19649ms
+ ✓ tests/e2e/projects/delegator-view-follows-child.e2e.test.ts (3 tests) 19058ms
+ ✓ tests/e2e/app-data-migrations/project-task-titles-startup.e2e.test.ts (1 test) 6608ms
+ ↓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts (6 tests | 6 skipped)
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts (3 tests) 11880ms
+ ✓ tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts (8 tests | 6 skipped) 19040ms
+ ✓ tests/e2e/remote-collaboration/pairing-requests-real-servers.e2e.test.ts (5 tests) 37944ms
+ ↓ tests/e2e/tools/read-file-large-built-server.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts (2 tests) 12580ms
+ ✓ tests/e2e/agent-definitions/definition-avatars-github.e2e.test.ts (2 tests) 461ms
+ ✓ tests/e2e/projects/embedding-settings.e2e.test.ts (6 tests) 3552ms
+ ✓ tests/e2e/token-usage/astra-fable-token-usage-accounting-graphql.e2e.test.ts (4 tests) 141ms
+ ✓ tests/e2e/tool-management/mcp-http-auth-remote-server.e2e.test.ts (2 tests) 5050ms
+ ✓ tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts (1 test) 196ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts (9 tests) 468ms
+ ✓ tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts (2 tests) 12807ms
+ ✓ tests/e2e/person-profile/person-avatar-built-server.e2e.test.ts (2 tests) 7549ms
+ ✓ tests/e2e/runtime/agy-native-tool-arguments-transport.e2e.test.ts (4 tests) 5744ms
+ ✓ tests/e2e/runtime/agy-mcp-tool-call-transport.e2e.test.ts (1 test) 1022ms
+ ↓ tests/e2e/runtime/agy-native-tool-result-content-live.e2e.test.ts (6 tests | 6 skipped)
+ ✓ tests/e2e/workspaces/workspace-run-history-graphql.e2e.test.ts (6 tests) 73ms
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts (3 tests) 12696ms
+ ↓ tests/e2e/runtime/agy-context-files-live.e2e.test.ts (3 tests | 3 skipped)
+ ✓ tests/e2e/projects/project-task-search.e2e.test.ts (4 tests) 851ms
+ ✓ tests/e2e/runtime/application-reload-repair.e2e.test.ts (5 tests) 9005ms
+ ✓ tests/e2e/secret-management/removed-remote-provider-leftover-startup.e2e.test.ts (1 test) 6065ms
+ ✓ tests/e2e/token-usage/token-usage-provider-name-snapshot-backfill-startup.e2e.test.ts (3 tests) 88ms
+ ✓ tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts (4 tests) 11472ms
+ ↓ tests/e2e/app-data-migrations/agent-org-units-conversion-cost.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/grok-build-compaction-live.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/team-busy-member-mid-turn-delivery.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts (3 tests) 12243ms
+ ✓ tests/e2e/projects/message-references-every-view.e2e.test.ts (1 test) 12023ms
+ ✓ tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts (2 tests) 217ms
+ ✓ tests/e2e/skills/github-skill-sources-graphql.e2e.test.ts (29 tests) 3189ms
+ ✓ tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts (3 tests) 3108ms
+ ✓ tests/e2e/projects/closed-run-attachments.e2e.test.ts (1 test) 10394ms
+ ↓ tests/e2e/runtime/claude-agent-effort-only-live.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/autobyteus-native-output-limit-live.e2e.test.ts (11 tests | 11 skipped)
+ ✓ tests/e2e/token-usage/claude-sdk-selected-model-graphql.e2e.test.ts (3 tests) 175ms
+ ✓ tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts (2 tests) 5442ms
+ ↓ tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/projects/project-task-search-model-unavailable.e2e.test.ts (2 tests) 575ms
+ ✓ tests/e2e/token-usage/gpt56-token-usage-accounting-graphql.e2e.test.ts (6 tests) 156ms
+ ✓ tests/e2e/runtime/mcp-run-session-cleanup.e2e.test.ts (5 tests) 66874ms
+ ✓ tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts (2 tests) 5690ms
+ ✓ tests/e2e/projects/closed-task-input-fence.e2e.test.ts (3 tests) 10263ms
+ ✓ tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts (1 test) 1178ms
+ ↓ tests/e2e/runtime/mixed-task-delegation.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/remote-collaboration/peer-background-task-status.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/run-history/removed-skill-access-mode-history-graphql.e2e.test.ts (1 test) 4023ms
+ ✓ tests/e2e/app-data-migrations/remove-work-trace-exports-startup.e2e.test.ts (1 test) 5612ms
+ ✓ tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts (3 tests) 5793ms
+ ✓ tests/e2e/llm-management/custom-provider-model-metadata-graphql.e2e.test.ts (3 tests) 2134ms
+ ✓ tests/e2e/agent-org-runs/stopped-org-workspace-graphql.e2e.test.ts (1 test) 4068ms
+ ✓ tests/e2e/runtime/agy-skill-update-notice-transport.e2e.test.ts (2 tests) 24591ms
+ ✓ tests/e2e/agent-org-runs/controlled-org-publication-http.e2e.test.ts (1 test) 2715ms
+ ✓ tests/e2e/agent-definitions/json-file-persistence-contract.e2e.test.ts (1 test) 155ms
+ ✓ tests/e2e/runtime/agy-failure-transport.e2e.test.ts (25 tests | 1 skipped) 11734ms
+ ✓ tests/e2e/skills/skills-graphql.e2e.test.ts (5 tests) 96ms
+ ✓ tests/e2e/runtime/application-import-codex-launch.e2e.test.ts (3 tests) 7442ms
+ ✓ tests/e2e/node-files/node-files.e2e.test.ts (6 tests) 304ms
+ ↓ tests/e2e/runtime/autobyteus-background-task-live.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/memory-sync/raw-trace-manifest-runtime-names-sync.e2e.test.ts (1 test) 5716ms
+ ✓ tests/e2e/secret-management/current-database-import-lifecycle.e2e.test.ts (1 test) 4280ms
+ ✓ tests/e2e/runtime/work-journal-agy-schema-reads-scripted-agy.e2e.test.ts (1 test) 965ms
+ ✓ tests/e2e/file-explorer/file-explorer-websocket-lifecycle.e2e.test.ts (3 tests) 1770ms
+ ✓ tests/e2e/media/gemini-speech-voice-tool.e2e.test.ts (13 tests) 43ms
+ ✓ tests/e2e/runtime/agy-native-tool-result-content-scripted-agy.e2e.test.ts (4 tests) 1912ms
+ ✓ tests/e2e/projects/project-mutation-node-locality.e2e.test.ts (1 test) 6276ms
+ ✓ tests/e2e/run-history/removed-remote-provider-saved-selection-graphql.e2e.test.ts (2 tests) 7931ms
+ ✓ tests/e2e/runtime/tool-list-reopen-failure.e2e.test.ts (1 test) 7279ms
+ ↓ tests/e2e/runtime/agy-compaction-rotation-live.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/token-usage/gemini-native-pricing-graphql.e2e.test.ts (5 tests) 131ms
+ ↓ tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/runtime/work-journal-agy-read-file-spill-scripted-agy.e2e.test.ts (1 test) 648ms
+ ↓ tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/runtime/agy-native-image-step-output.e2e.test.ts (4 tests) 2564ms
+ ✓ tests/e2e/token-usage/token-usage-record-restart-graphql.e2e.test.ts (1 test) 3923ms
+ ✓ tests/e2e/token-usage/agy-token-usage-upgrade-continuation.e2e.test.ts (2 tests) 122ms
+ ↓ tests/e2e/runtime/codex-runtime-exit-resend.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/agy-native-image-codex-skill.e2e.test.ts (3 tests | 3 skipped)
+ ✓ tests/e2e/projects/delegation-forest-restore.e2e.test.ts (3 tests) 9059ms
+ ✓ tests/e2e/runtime/agy-background-task-transport.e2e.test.ts (2 tests) 1527ms
+ ✓ tests/e2e/token-usage/token-usage-custom-provider-model-value-backfill-startup.e2e.test.ts (2 tests) 56ms
+ ↓ tests/e2e/secret-management/real-e2e-provider-capabilities.e2e.test.ts (0 test)
+ ↓ tests/e2e/runtime/live-tool-list-updates.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/claude-team-member-background-task.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/run-history/large-run-activation-timing.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/runtime/agy-token-usage-transport.e2e.test.ts (1 test) 1452ms
+ ↓ tests/e2e/projects/delegated-run-outlives-delegator-live.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/integrations/github-private-repository-docker-node.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts (2 tests) 1965ms
+ ✓ tests/e2e/runtime/agy-compaction-rotation-transport.e2e.test.ts (1 test) 800ms
+ ↓ tests/e2e/runtime/autobyteus-compaction-token-reading-live.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/runtime/agy-capsule-tool-registry.e2e.test.ts (4 tests | 1 skipped) 11760ms
+ ↓ tests/e2e/secret-management/real-e2e-compaction-quality.e2e.test.ts (0 test)
+ ✓ tests/e2e/runtime/work-journal-neutral-vocabulary-scripted-agy.e2e.test.ts (1 test) 693ms
+ ✓ tests/e2e/file-explorer/file-explorer-path-boundary.e2e.test.ts (2 tests) 96ms
+ ✓ tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts (6 tests) 265ms
+ ✓ tests/e2e/tool-management/mcp-http-error-status.e2e.test.ts (4 tests) 2767ms
+ ↓ tests/e2e/runtime/codex-agent-tools-empty-list.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/secret-management/test-vault-selection.e2e.test.ts (5 tests) 19489ms
+ ✓ tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts (5 tests) 2415ms
+ ✓ tests/e2e/projects/team-tab-subtree-messages.e2e.test.ts (1 test) 5084ms
+ ✓ tests/e2e/agent-org-runs/scoped-org-history-graphql.e2e.test.ts (1 test) 5427ms
+ ✓ tests/e2e/tool-management/mcp-bulk-import.e2e.test.ts (2 tests) 2257ms
+ ↓ tests/e2e/runtime/codex-compaction-token-reading.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/app-data-migrations/late-team-history-index-v2-startup.e2e.test.ts (1 test) 5449ms
+ ✓ tests/e2e/file-explorer/file-operations-graphql.e2e.test.ts (2 tests) 80ms
+ ↓ tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/projects/background-step-stop-own-view.e2e.test.ts (1 test) 21550ms
+ ✓ tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts (4 tests) 1052ms
+ ✓ tests/e2e/memory/imported-team-memory-graphql.e2e.test.ts (1 test) 172ms
+ ✓ tests/e2e/token-usage/token-usage-model-list.e2e.test.ts (2 tests) 64ms
+ ↓ tests/e2e/run-history/history-list-read-timing.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/secret-management/secret-vault-independent-process-initialization.e2e.test.ts (1 test) 537ms
+ ↓ tests/e2e/integrations/github-private-repository-live.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/projects/hand-started-run-refusal.e2e.test.ts (1 test) 1902ms
+ ↓ tests/e2e/mcp/mcp-github-remote-live.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/runtime/agy-compaction-gate-off-transport.e2e.test.ts (1 test) 1229ms
+ ✓ tests/e2e/secret-management/environment-key-source.e2e.test.ts (3 tests) 2837ms
+ ↓ tests/e2e/runtime/codex-native-multi-agent-disabled.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/file-explorer/file-explorer-graphql.e2e.test.ts (3 tests) 87ms
+ ✓ tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts (2 tests) 5534ms
+ ✓ tests/e2e/memory/memory-explorer-graphql.e2e.test.ts (3 tests) 128ms
+ ✓ tests/e2e/llm-management/model-metadata-provenance-graphql.e2e.test.ts (3 tests) 2738ms
+ ↓ tests/e2e/projects/delegated-copy-project-folder-live.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/memory/memory-search-graphql.e2e.test.ts (2 tests) 96ms
+ ↓ tests/e2e/runtime/claude-agent-auth-marker-reply.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/runtime/agy-runtime-availability-graphql.e2e.test.ts (3 tests) 2113ms
+ ✓ tests/e2e/secret-management/server-restart-secret-lifecycle.e2e.test.ts (1 test) 4088ms
+ ✓ tests/e2e/agent/run-stream-early-command.e2e.test.ts (1 test) 13072ms
+ ↓ tests/e2e/runtime/token-meter-tps-transport.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/agent-definitions/general-agent-identity.e2e.test.ts (2 tests) 116ms
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts (1 test) 2385ms
+ ✓ tests/e2e/file-explorer/search-content-http.e2e.test.ts (6 tests) 172ms
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts (4 tests) 280ms
+ ✓ tests/e2e/startup/data-folder-state-locations.e2e.test.ts (1 test) 2103ms
+ ✓ tests/e2e/agent-team-runs/task-delegation-api-surface.e2e.test.ts (3 tests) 230ms
+ ✓ tests/e2e/runtime/team-task-event-current-contract.e2e.test.ts (2 tests) 6ms
+ ✓ tests/e2e/workspaces/search-files-through-gate.e2e.test.ts (1 test) 304ms
+ ✓ tests/e2e/remote-collaboration/peer-host-refused.e2e.test.ts (1 test) 271ms
+ ✓ tests/e2e/runtime/runtime-capability-graphql.e2e.test.ts (4 tests) 771ms
+ ✓ tests/e2e/tool-management/tool-catalog-cleanup.e2e.test.ts (1 test) 96ms
+ ✓ tests/e2e/workspaces/workspace-path-refusal-run-launch.e2e.test.ts (1 test) 250ms
+ ✓ tests/e2e/llm-management/gemini-3-8-catalog-http.e2e.test.ts (1 test) 2723ms
+ ↓ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/deepseek-harness-standalone-host.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/memory-sync/memory-sync-held-back-graphql.e2e.test.ts (1 test) 243ms
+ ↓ tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/prompts/prompts-graphql.e2e.test.ts (1 test) 61ms
+ ✓ tests/e2e/runtime/team-run-current-graphql-documents.e2e.test.ts (1 test) 58ms
+
+ Test Files  223 passed | 101 skipped (324)
+      Tests  1036 passed | 475 skipped (1511)
+   Duration  6199.36s (transform 22.00s, setup 11.24s, import 490.89s, tests 5666.04s, environment 17ms)

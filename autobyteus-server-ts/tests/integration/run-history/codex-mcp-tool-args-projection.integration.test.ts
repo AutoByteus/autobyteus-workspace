@@ -68,7 +68,7 @@ describe("Codex MCP tool arguments memory/projection integration", () => {
       status: "created",
     };
 
-    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-mcp" }));
+    accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-mcp", origin: "input" }));
     // The segment lifecycle stage admits content only after its segment start.
     accumulator.recordRunEvent(event(AgentRunEventType.SEGMENT_START, {
       id: "reasoning-before-mcp-tool",

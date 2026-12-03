@@ -1,0 +1,16 @@
+API-004 — the whole server unit suite and test:integration at 15036e3b0e (in autobyteus-server-ts, env -i)
+### unit
+start 16:40:39 { 109.52 82.32 63.54 }
+end 16:53:43 exit 1
+ ❯ tests/agent-work-journal/services/work-journal-run-updater.test.ts (6 tests | 1 failed) 92ms
+     × N1: attached after the recorder, the journal includes the assistant text the recorder flushes on TURN_COMPLETED 64ms
+ Test Files  1 failed | 1154 passed | 5 skipped (1160)
+      Tests  1 failed | 9626 passed | 9 skipped (9636)
+   Duration  781.77s (transform 20.35s, setup 34.60s, import 324.08s, tests 325.00s, environment 850ms)
+### integ
+start 16:53:43 { 55.35 85.33 77.55 }
+end 16:57:04 exit 0
+ Test Files  96 passed | 21 skipped (117)
+      Tests  553 passed | 72 skipped (625)
+   Duration  199.23s (transform 9.40s, setup 3.87s, import 88.96s, tests 95.83s, environment 6ms)
+(the one unit failure: API-004b, red on the base)
