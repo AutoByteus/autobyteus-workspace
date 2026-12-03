@@ -126,7 +126,8 @@ application from a repository URL.
    tar -C dist/importable-package -czf <app-id>-<version>.tar.gz .
    ```
 
-   The file holds exactly one folder, `applications/<app-id>/`, and only files and folders (no links); at most 100 MiB.
+   Under `applications/` the file holds exactly one folder, `applications/<app-id>/`; at its root it may also hold plain
+   files such as the `README.md` the devkit writes. It holds only files and folders (no links); at most 100 MiB.
    Publish it where anyone can download it without signing in, for example as a release asset of your repository.
 2. **Share the file.** Send the `.tar.gz` to a person. They install it in **Settings → Applications → Install it
    yourself → From a file**: AutoByteus warns that it has not checked the application, then runs the package checks

@@ -1,0 +1,10 @@
+command: env -i PATH=/tmp/a46-bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/a46-rerun/home TMPDIR=/tmp/a46-rerun/tmp pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=/tmp/a46-rerun/probe-out
+commit: e1434a8883
+date: 2026-12-03T14:21:20Z
+----
+
+> autobyteus@1.5.15-beta.8 test:e2e:application-listing /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web
+> node tests/e2e/application-listing-probe.mjs -- --output-dir=/tmp/a46-rerun/probe-out
+
+Pass: /tmp/a46-rerun/probe-out/result.json
+exit=0

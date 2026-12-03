@@ -11,7 +11,7 @@ share one signed-list reader (`src/distribution/`), a separate key, a separate l
 
 ## The contract (frozen across versions)
 
-The listing file, the package file and the `requires` rule are **frozen across versions** (DESIGN.md rule 9, third
+The listing file, the package file and the `requires` rule are **frozen across versions** (DESIGN.md rule 9, fourth
 exception): listed applications are released separately from AutoByteus, so the contract grows only by optional fields.
 The registry record and the node API below are AutoByteus-internal and change with the app.
 

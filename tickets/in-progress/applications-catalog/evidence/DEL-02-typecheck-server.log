@@ -1,0 +1,48 @@
+command: pnpm -C autobyteus-server-ts typecheck
+commit: e1434a8883
+date: 2026-12-03T14:08:24Z
+----
+
+> autobyteus-server-ts@0.1.1 pretypecheck /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 13 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 209ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Help us improve the Prisma ORM for everyone. Share your feedback in a short 2-min survey: https://pris.ly/orm/survey/release-5-22
+
+
+> autobyteus-server-ts@0.1.1 typecheck /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 18.1s
+[typecheck] server tests (tsconfig.tests.json): 968 errors, exit 2, 52.8s
+
+Test files above their baseline count:
+tests/e2e/applications/helpers/listing-harness.ts(24,3): error TS2724: '"../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs"' has no exported member named 'resolveTestDatabaseLocation'. Did you mean 'TestDatabaseLocation'?
+tests/e2e/applications/helpers/listing-harness.ts(245,41): error TS2353: Object literal may only specify known properties, and 'databaseUrlOverride' does not exist in type '{ runtimeRoot?: string | undefined; accountHome?: string | undefined; port?: number | undefined; timeoutMs?: number | undefined; environment?: Record<string, string | undefined> | undefined; testVaultSetting?: string | undefined; }'.
+tests/e2e/applications/helpers/listing-harness.ts(361,80): error TS2554: Expected 1 arguments, but got 2.
+[typecheck] new test file with errors: tests/e2e/applications/helpers/listing-harness.ts (3)
+[typecheck] production errors: 0; test-file errors: 968 in 297 files (baseline 965 in 296 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1
