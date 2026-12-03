@@ -1,0 +1,42 @@
+# API-26 round 3: the packed devkit of this head (minimum 1.5.15-beta.8) against the released AutoByteus v1.5.15-beta.8
+# Command / steps: AppImage downloaded with gh release download into an empty folder, sha256 checked against its release.json (a58b067ea5e490cd932f60ac87b86ddaa0d9f97edfa30c9deaae20d3fe3b8336), extracted with --appimage-extract; tarballs from 'pnpm application-sdk:verify-packed --keep' in the fresh clone (exit 0, npm and pnpm 10.28.2 / 11.29.0 / 12.25.1); scripts/api26-beta8.sh (kept as API-26-beta8.script.sh; registry: API-10-scoped-registry.script.mjs.txt)
+# Commit: df62bd338f
+# Environment: Linux aarch64 root container, 10 cores (shared with other agents; no load added by me); Node v22.23.5, pnpm 10.28.2; npm 10.9.9; throwaway HOME with the scoped registry; the production AutoByteus not used
+# Date: 2026-12-03
+08:25:18 node v22.23.5 npm 10.9.9; engine folder: /root/.autobyteus-e2e/ab45-api3/ex-beta8/squashfs-root
+== create (npx, packed devkit through the registry) and npm install
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+Run `npm audit` for details.
+installed devkit: 0.1.0; its minimum: 1.5.15-beta.8
+Generated importable package at /root/.autobyteus-e2e/ab45-api3/e2e/work/smoke-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api3/e2e/work/smoke-app/dist/importable-package/applications/smoke-app
+== validate
+Using AutoByteus 1.5.15-beta.8 at /root/.autobyteus-e2e/ab45-api3/ex-beta8/squashfs-root
+Package is valid: /root/.autobyteus-e2e/ab45-api3/e2e/work/smoke-app/dist/importable-package
+exit 0
+== start  --port 18971
+Using AutoByteus 1.5.15-beta.8 at /root/.autobyteus-e2e/ab45-api3/ex-beta8/squashfs-root
+Standalone application ready: http://127.0.0.1:18971
+GET / -> 200; engines: 1
+-- Ctrl-C (SIGINT to the group)
+group processes left: 0; engines: 0; devkit: 0; port: 000 (000 = refused)
+== dev --no-open --port 18972
+Using AutoByteus 1.5.15-beta.8 at /root/.autobyteus-e2e/ab45-api3/ex-beta8/squashfs-root
+Standalone application ready: http://127.0.0.1:18972
+GET / -> 200; engines: 1
+Application source changed: src/frontend/app.ts
+ready lines: 2
+page script: ./app.js; carries the edit: 1
+-- Ctrl-C (SIGINT to the group)
+group processes left: 0; engines: 0; devkit: 0; port: 000 (000 = refused)
+== done 08:25:42; engines: 0; devkit: 0
+
+-- afterwards: no registry, engine or devkit process left; ports 18874, 18971, 18972 without a listener
+-- verify-packed (last lines):
+[verify-packed] pnpm 12.25.1: installing the starter
+[verify-packed] pnpm 12.25.1: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate

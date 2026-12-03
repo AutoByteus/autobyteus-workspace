@@ -1,0 +1,50 @@
+# API-24 round 3: fresh-start proof of the publish workflow's verify job up to its test step (the check that failed before tagging)
+# Command / steps: scripts/api24-fresh-start.sh (kept as API-24-fresh-start.script.sh): git clone --no-local, pnpm install --frozen-lockfile alone, build the four packages, then the job's test commands in order
+# Commit: df62bd338f (the branch head: release preparation 15afd6528f plus delivery documents)
+# Environment: Linux aarch64 root container, 10 cores (shared with other agents; no load added by me); Node v22.23.5, pnpm 10.28.2; 1-minute load about 4.4
+# Date: 2026-12-03
+
+=== STEP: checkout (git clone --no-local, full history and tags like fetch-depth: 0) (08:04:43; load 4.45)
+HEAD df62bd338f9b4effc5715a9449dd5620263912c4; v* tags: 497; untracked build output: 0; node v22.23.5; pnpm 10.28.2
+
+=== STEP: Install dependencies: pnpm install --frozen-lockfile (08:06:21; load 4.39)
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 4.6s using pnpm v10.28.2
+exit 0
+
+=== STEP: Build the four packages (08:06:26; load 4.52)
+four packages built
+
+=== STEP: Test the four packages (08:06:32; load 4.40)
+
+--- pnpm -C autobyteus-application-sdk-contracts test
+# tests 11
+# pass 11
+# fail 0
+exit 0
+
+--- pnpm -C autobyteus-application-frontend-sdk test
+# tests 12
+# pass 12
+# fail 0
+exit 0
+
+--- pnpm -C autobyteus-application-backend-sdk test
+exit 0
+
+--- pnpm -C autobyteus-application-devkit test
+# tests 72
+# pass 72
+# fail 0
+exit 0
+
+--- node --test scripts/application-sdk/application-sdk-release.test.mjs
+# tests 13
+# pass 13
+# fail 0
+exit 0
+
+JOB STEPS DONE

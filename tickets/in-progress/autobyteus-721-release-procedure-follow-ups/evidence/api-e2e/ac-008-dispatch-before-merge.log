@@ -1,0 +1,12 @@
+## gh workflow run docker-launcher-windows.yml --ref codex/autobyteus-721-release-procedure-follow-ups
+could not create workflow dispatch event: HTTP 422: No ref found for: codex/autobyteus-721-release-procedure-follow-ups (https://api.github.com/repos/AutoByteus/autobyteus-workspace/actions/workflows/435431146/dispatches)
+exit 1
+## gh workflow run docker-launcher-windows.yml --ref personal
+could not create workflow dispatch event: HTTP 422: Workflow does not have 'workflow_dispatch' trigger (https://api.github.com/repos/AutoByteus/autobyteus-workspace/actions/workflows/435431146/dispatches)
+exit 1
+## gh workflow run private-network-windows.yml --ref codex/autobyteus-721-release-procedure-follow-ups
+could not create workflow dispatch event: HTTP 422: No ref found for: codex/autobyteus-721-release-procedure-follow-ups (https://api.github.com/repos/AutoByteus/autobyteus-workspace/actions/workflows/432574379/dispatches)
+exit 1
+## gh workflow run private-network-windows.yml --ref personal
+could not create workflow dispatch event: HTTP 422: Workflow does not have 'workflow_dispatch' trigger (https://api.github.com/repos/AutoByteus/autobyteus-workspace/actions/workflows/432574379/dispatches)
+exit 1

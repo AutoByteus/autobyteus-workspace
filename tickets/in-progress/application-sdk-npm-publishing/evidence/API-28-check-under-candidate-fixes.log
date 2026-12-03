@@ -1,0 +1,65 @@
+# API-28 round 3 (probe, scratch clone only, nothing committed): the check turns green under a product-side fix and under a test-only fix
+# Command / steps: scripts/run-cli-tests.sh <label> (build + node --test tests/autobyteus-cli-engine.test.mjs) after applying each candidate (kept as API-28-candidate-*.py)
+# Commit: df62bd338f plus the test change; each candidate reverted afterwards
+# Environment: Linux aarch64 root container, 10 cores (shared with other agents; no load added by me); Node v22.23.5, pnpm 10.28.2; same machine
+# Date: 2026-12-03
+
+== candidate-a-product
+08:19:03 load 4.54; HEAD df62bd338f; changed:  M src/development/standalone-development-session.ts  M tests/autobyteus-cli-engine.test.mjs ?? tests/helpers/slow-watcher-hooks.mjs ?? tests/helpers/slow-watcher.mjs 
+not ok 10 - dev reports an engine crash, keeps watching and starts a new host on the next change
+    Timed out waiting for a new host (Using AutoByteus 99.0.0 at /root/.autobyteus-e2e/ab45-api3/clone/autobyteus-application-devkit/.tmp-tests/cli-engine-15050/dev-crash-install/AutoByteus.app
+# tests 13
+# pass 12
+# fail 1
+exit 1
+
+== candidate-a-product-and-crash-case
+08:20:10 load 3.31; HEAD df62bd338f; changed:  M src/development/standalone-development-session.ts  M tests/autobyteus-cli-engine.test.mjs ?? tests/helpers/slow-watcher-hooks.mjs ?? tests/helpers/slow-watcher.mjs 
+# tests 13
+# pass 13
+# fail 0
+exit 0
+
+== candidate-b-test-only
+08:20:37 load 3.76; HEAD df62bd338f; changed:  M tests/autobyteus-cli-engine.test.mjs ?? tests/helpers/slow-watcher-hooks.mjs ?? tests/helpers/slow-watcher.mjs 
+# tests 13
+# pass 13
+# fail 0
+exit 0
+
+== candidate A, product diff
+diff --git a/autobyteus-application-devkit/src/development/standalone-development-session.ts b/autobyteus-application-devkit/src/development/standalone-development-session.ts
+index 2a05b72bcb..5a539be41a 100644
+--- a/autobyteus-application-devkit/src/development/standalone-development-session.ts
++++ b/autobyteus-application-devkit/src/development/standalone-development-session.ts
+@@ -30,6 +30,7 @@ export const runStandaloneDevelopmentSession = async (input: {
+   let browserSession: DevelopmentBrowserSession | null = null;
+   let watcher: Awaited<ReturnType<typeof watchApplicationProject>> | null = null;
+   let closePromise: Promise<void> | null = null;
++  let readyUrl = '';
+   const closeSession = (): Promise<void> => {
+     closePromise ??= (async () => {
+       await watcher?.close();
+@@ -67,7 +68,8 @@ export const runStandaloneDevelopmentSession = async (input: {
+     void host.exited.then((error) => {
+       console.error(`${error.message} Change a source file to start it again.`);
+     });
+-    console.log(`Standalone application ready: ${host.url}`);
++    readyUrl = host.url;
++    if (watcher) console.log(`Standalone application ready: ${host.url}`);
+     if (input.openBrowser) {
+       if (browserSession && reloadBrowser) {
+         await browserSession.reload(host.url);
+@@ -85,7 +87,9 @@ export const runStandaloneDevelopmentSession = async (input: {
+         await buildAndStart(true);
+       },
+     });
+-    await waitForDevelopmentShutdown(closeSession, ENGINE_COMMAND_SHUTDOWN_BUDGET_MS);
++    const shutdown = waitForDevelopmentShutdown(closeSession, ENGINE_COMMAND_SHUTDOWN_BUDGET_MS);
++    console.log(`Standalone application ready: ${readyUrl}`);
++    await shutdown;
+   } catch (error) {
+     await closeSession();
+     throw error;
+
+== candidate B (test only): API-28-candidate-b-test.script.py replaces each single edit made at 'ready' or at the crash report with editUntilNoticed(), which saves again every 500 ms until dev prints 'Application source changed'. A probe of the check, not a proposed design: if the first notice took longer than 500 ms, the second save would cause a second restart.

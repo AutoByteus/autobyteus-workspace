@@ -1,0 +1,18 @@
+12:00  up 1 day, 18:24, 10 users, load averages: 18.45 18.55 24.80
+ok 17 - different signer code refuses
+ok 27 - (a) a witness that ran an older reviewed version is accepted and names it
+ok 28 - (b) a witness whose files equal no single reviewed version is refused
+ok 29 - (c) the commit to tag with the latest digests passes and returns its reviewedAt
+ok 30 - (d) one changed file at the commit to tag is refused, naming that file
+ok 31 - (e) a commit to tag equal to an older reviewed version only is refused
+ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+ok 33 - (g) every reviewed version lists exactly the five signing files
+# tests 84
+# pass 84
+# fail 0
+# skipped 0
+
+# scripts/tests/test_desktop_release*.py
+12:01  up 1 day, 18:25, 10 users, load averages: 26.52 20.64 25.21
+Ran 24 tests in 18.543s
+OK

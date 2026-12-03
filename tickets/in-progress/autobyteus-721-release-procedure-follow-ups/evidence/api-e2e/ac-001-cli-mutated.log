@@ -1,0 +1,2 @@
+Signing code at the commit to tag is not the latest reviewed version: .github/workflows/release-desktop.yml. Review the change and append it to reviewedSigningCode; no tag created. Verify official GitHub access and desktop signing configuration before retrying.
+exit 1

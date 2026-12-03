@@ -1,0 +1,65 @@
+# API-31 round 4: the CLI engine tests with the late watcher ON and the fix, three runs in the worktree
+# Command / steps: scripts/run-cli-tests.sh <label> (kept as API-31-run-cli-tests.script.sh): pnpm build, then node --test tests/autobyteus-cli-engine.test.mjs
+# Commit: 27d0c1a6f8 (product source unchanged)
+# Environment: Linux aarch64 root container, 10 cores (shared with other agents; no load added by me); Node v22.23.5, pnpm 10.28.2; fake engine installation as the devkit's tests make it
+# Date: 2026-12-03
+
+== run 1
+start: 10:38:31 load 5.14
+ok 1 - pack needs no AutoByteus installation, with standalone enabled
+ok 2 - validate --target package passes without an installation
+ok 3 - validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+ok 4 - validate runs the engine check in the given installation and names it
+ok 5 - AUTOBYTEUS_INSTALLATION selects the installation, and a built server folder needs no version
+ok 6 - validate fails with the engine message and exit code 1 when the engine refuses the package
+ok 7 - an installation older than the devkit minimum is refused before any engine work, by validate and start
+ok 8 - start serves through the engine and Ctrl-C stops the host once and leaves no process
+ok 9 - dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+ok 10 - dev reports an engine crash, keeps watching and starts a new host on the next change
+ok 11 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+ok 12 - closing the terminal that runs dev or start closes the host once and leaves no process
+ok 13 - start exits 1 when the engine stops by itself
+# tests 13
+# pass 13
+# fail 0
+exit 0
+
+== run 2
+start: 10:39:09 load 4.65
+ok 1 - pack needs no AutoByteus installation, with standalone enabled
+ok 2 - validate --target package passes without an installation
+ok 3 - validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+ok 4 - validate runs the engine check in the given installation and names it
+ok 5 - AUTOBYTEUS_INSTALLATION selects the installation, and a built server folder needs no version
+ok 6 - validate fails with the engine message and exit code 1 when the engine refuses the package
+ok 7 - an installation older than the devkit minimum is refused before any engine work, by validate and start
+ok 8 - start serves through the engine and Ctrl-C stops the host once and leaves no process
+ok 9 - dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+ok 10 - dev reports an engine crash, keeps watching and starts a new host on the next change
+ok 11 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+ok 12 - closing the terminal that runs dev or start closes the host once and leaves no process
+ok 13 - start exits 1 when the engine stops by itself
+# tests 13
+# pass 13
+# fail 0
+exit 0
+
+== run 3
+start: 10:39:41 load 4.09
+ok 1 - pack needs no AutoByteus installation, with standalone enabled
+ok 2 - validate --target package passes without an installation
+ok 3 - validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+ok 4 - validate runs the engine check in the given installation and names it
+ok 5 - AUTOBYTEUS_INSTALLATION selects the installation, and a built server folder needs no version
+ok 6 - validate fails with the engine message and exit code 1 when the engine refuses the package
+ok 7 - an installation older than the devkit minimum is refused before any engine work, by validate and start
+ok 8 - start serves through the engine and Ctrl-C stops the host once and leaves no process
+ok 9 - dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+ok 10 - dev reports an engine crash, keeps watching and starts a new host on the next change
+ok 11 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+ok 12 - closing the terminal that runs dev or start closes the host once and leaves no process
+ok 13 - start exits 1 when the engine stops by itself
+# tests 13
+# pass 13
+# fail 0
+exit 0
