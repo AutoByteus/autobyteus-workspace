@@ -73,7 +73,7 @@ pnpm install
 
 With npm: `npx --package @autobyteus/application-devkit autobyteus-app create my-autobyteus-app --id my-autobyteus-app --name "My AutoByteus App"`, then `npm install`. The starter's dependencies point at the published version of the packages.
 
-The starter has a `.gitignore` (`node_modules/`, `dist/`, `.autobyteus/`) and a `pnpm-workspace.yaml` that approves esbuild's install script: pnpm 11 and later fail `pnpm install` on a dependency whose build script nobody approved (pnpm 10 only warns). Keep that file in your project; npm ignores it.
+The starter has a `.gitignore` (`node_modules/`, `dist/`, `.autobyteus/`) and a `pnpm-workspace.yaml` that approves esbuild's install script: pnpm 11 and later fail `pnpm install` on a dependency whose build script nobody approved (pnpm 10 only warns). Keep that file in your project; npm ignores it. pnpm 11 and later also hold back a package version that is less than a day old (`minimumReleaseAge`); on the first install of a fresh SDK version pnpm adds the four `@autobyteus/application-*` versions (for example `@autobyteus/application-devkit@0.1.1`) to `minimumReleaseAgeExclude` in that same file and goes on, and the entries can stay.
 
 The starter frontend calls `startApplication(...)` once. It does not include a dev-only alternate startup path.
 

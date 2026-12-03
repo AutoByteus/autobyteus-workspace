@@ -1,0 +1,22 @@
+API-004 — AC-006 red first, in my checkout: the two new tests with the base's (251999bb7f) run-folder-discovery.ts and episodic-catalog.ts checked out, then the fix's restored (git status clean)
+command (in autobyteus-server-ts): pnpm exec vitest run tests/unit/agent-memory/run-folder-discovery-root-of.test.ts tests/unit/agent-episodic-catalog/episodic-catalog-org-unit-refresh.test.ts --no-watch --maxWorkers=2
+### red-base
+start 14:43:09 { 13.46 17.36 16.36 }
+end 14:43:16 exit 1
+     × a refresh of the root a folder's journal change maps to reports that folder exactly as the full pass does 285ms
+     ✓ leaves a folder to its family root when a record it reads for the Org fails, as the full pass's guarded sources do 2ms
+     × keeps the unit's catalog as the start pass wrote it, and an Org delete then removes the units' entries 243ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: the direct-agent unit's catalog as the start pass wrote it: expected '# Episodic catalog: org_one-analyst-d…' to be '# Episodic catalog: analyst\n\n1 run,…' // Object.is equality
+AssertionError: an active Org's direct-agent unit: the same record as the full pass: expected { …(13) } to deeply equal { …(13) }
+ Test Files  2 failed (2)
+      Tests  2 failed | 1 passed (3)
+### green-fix
+start 14:43:17 { 12.36 17.00 16.25 }
+end 14:43:23 exit 0
+ ✓ tests/unit/agent-memory/run-folder-discovery-root-of.test.ts (2 tests) 321ms
+     ✓ a refresh of the root a folder's journal change maps to reports that folder exactly as the full pass does  318ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog-org-unit-refresh.test.ts (1 test) 332ms
+     ✓ keeps the unit's catalog as the start pass wrote it, and an Org delete then removes the units' entries  331ms
+ Test Files  2 passed (2)
+      Tests  3 passed (3)

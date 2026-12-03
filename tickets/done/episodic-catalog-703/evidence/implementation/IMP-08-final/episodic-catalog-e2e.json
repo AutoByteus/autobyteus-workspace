@@ -1,0 +1,260 @@
+{
+  "ids": {
+    "D": "ec-writer-6f0c85",
+    "H": "ec-host-6f0c85",
+    "E": "ec-solo-6f0c85",
+    "T": "ec-squad-6f0c85",
+    "O": "ec-org-6f0c85",
+    "L": "team-local-agent:ec_local_team_6f0c85:lead",
+    "LT": "ec_local_team_6f0c85",
+    "project": "project_5c9237a7-d59c-478b-8592-a4a8e7fd22a9",
+    "P1": "project_task_152ce3d3-55b1-4736-973e-c145fdf0cb03",
+    "P2": "project_task_976a787d-f822-44d5-a394-bef4737b48bc"
+  },
+  "names": {
+    "D": "EC Writer 6f0c85",
+    "H": "EC Host 6f0c85",
+    "E": "EC Solo 6f0c85",
+    "T": "EC Squad 6f0c85",
+    "P1key": "ec-project-6f0c85-1",
+    "P2key": "ec-project-6f0c85-2"
+  },
+  "runs": {
+    "A": "ec_writer_6f0c85_e534c2bce0414d878a4fcccdbce37b9b",
+    "H": "ec_host_6f0c85_24660c1b3f8c4bd083c7a3b810c98e2a",
+    "copy1": "ec_writer_6f0c85_933c16b8246f4bca8f356b57b2aef26f",
+    "copy2": "ec_writer_6f0c85_1bbb48a5a2e44994ab143d969e98779b",
+    "TT": "ec_squad_6f0c85_5b7419d03ee94d06861d9a7da8dc7aab",
+    "TTmanager": "ec_host_6f0c85_b2f32bf6d2d743cdb8fa81de6ae39393",
+    "TTmate": "ec_writer_6f0c85_4f69a896e10c4392b8f895901534eb25",
+    "T1": "ec_squad_6f0c85_d09051547c0c4b0c95b8d028cd32a729",
+    "T1manager": "ec_host_6f0c85_e3d6c4e4abc3480880e9847ce2d7f947",
+    "T1mate": "ec_writer_6f0c85_5385865af52f48da9896b60b45081a83",
+    "O1": "ec_org_6f0c85_03ac6375383048988d4dae45719e69d6",
+    "O1manager": "ec_host_6f0c85_8dcfd3945ace4384933c1d384c27d0a0",
+    "O1writer": "ec_writer_6f0c85_0f7a5afeedd8431d8edb605aa849ff06",
+    "L1": "ec_local_team_6f0c85_519cf4612af6492ebc124fcfa912ddda",
+    "L1lead": "ec_lead_6f0c85_4b92c9600775404ebe643939175068a7",
+    "L1mate": "ec_writer_6f0c85_ce3bd5def7a640f297a421ec53bcffd4",
+    "E": "ec_solo_6f0c85_8f2270d5df784fe6988840604c3932bb",
+    "A2": "ec_writer_6f0c85_c7b9b26b046241fcbb8257e0cdd47c89",
+    "A3": "ec_writer_6f0c85_2d5b3f26178d455cad603fdbddc5beda",
+    "T2": "ec_squad_6f0c85_313f6402f0db4520a8a5b68cab85ac7e",
+    "T2manager": "ec_host_6f0c85_2e19c7a03292468996db44cd473158f8",
+    "T2mate": "ec_writer_6f0c85_a48cdf8550864989858c279198f080eb",
+    "O2": "ec_org_6f0c85_30591bbe761f4c389a554c079f86b25a",
+    "O2writer": "ec_writer_6f0c85_689a8add34034b0f9d95927204783539",
+    "T3": "ec_squad_6f0c85_4260e5eb4ff54c308f8bfc4192b83831",
+    "T3mate": "ec_writer_6f0c85_3ebf61adba27495895e2525ee94dbdaa",
+    "O3": "ec_org_6f0c85_ddd54ca28e664ab5ab1283bb2a0974d0",
+    "O3writer": "ec_writer_6f0c85_448aef2d2d3047dc95d5802f5cf0b657",
+    "A4": "ec_writer_6f0c85_7c0e6f18eb1f42c7a20dc17d72e6a4cf"
+  },
+  "titles": {
+    "P1": "EC P1 launch checklist 6f0c85",
+    "P2": "EC P2 launch checklist 6f0c85"
+  },
+  "ec01Reached": {
+    "user": true,
+    "reply": true,
+    "call": true,
+    "result": true,
+    "summary": true
+  },
+  "ec01": {
+    "files": {
+      "ec-host-6f0c85/catalog.md": "# Episodic catalog: manager\n\n4 runs, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_24660c1b3f8c4bd083c7a3b810c98e2a\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_host_6f0c85_24660c1b3f8c4bd083c7a3b810c98e2a/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_8dcfd3945ace4384933c1d384c27d0a0\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_host_6f0c85_8dcfd3945ace4384933c1d384c27d0a0/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_b2f32bf6d2d743cdb8fa81de6ae39393\n- About: EC P2 launch checklist 6f0c85\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_5b7419d03ee94d06861d9a7da8dc7aab/ec_host_6f0c85_b2f32bf6d2d743cdb8fa81de6ae39393/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 2 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_e3d6c4e4abc3480880e9847ce2d7f947\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_d09051547c0c4b0c95b8d028cd32a729/ec_host_6f0c85_e3d6c4e4abc3480880e9847ce2d7f947/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n",
+      "ec-solo-6f0c85/catalog.md": "# Episodic catalog: EC Solo 6f0c85\n\n1 run, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_solo_6f0c85_8f2270d5df784fe6988840604c3932bb\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_solo_6f0c85_8f2270d5df784fe6988840604c3932bb/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n",
+      "ec-writer-6f0c85/catalog.md": "# Episodic catalog: EC Writer 6f0c85\n\n7 runs, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_0f7a5afeedd8431d8edb605aa849ff06\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_0f7a5afeedd8431d8edb605aa849ff06/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_1bbb48a5a2e44994ab143d969e98779b\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_1bbb48a5a2e44994ab143d969e98779b/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 997 B\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_4f69a896e10c4392b8f895901534eb25\n- About: EC P2 launch checklist 6f0c85\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_5b7419d03ee94d06861d9a7da8dc7aab/ec_writer_6f0c85_4f69a896e10c4392b8f895901534eb25/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 551 B\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_5385865af52f48da9896b60b45081a83\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_d09051547c0c4b0c95b8d028cd32a729/ec_writer_6f0c85_5385865af52f48da9896b60b45081a83/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_933c16b8246f4bca8f356b57b2aef26f\n- About: EC P1 launch checklist 6f0c85\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_933c16b8246f4bca8f356b57b2aef26f/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 2 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_ce3bd5def7a640f297a421ec53bcffd4\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_local_team_6f0c85_519cf4612af6492ebc124fcfa912ddda/ec_writer_6f0c85_ce3bd5def7a640f297a421ec53bcffd4/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_e534c2bce0414d878a4fcccdbce37b9b\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_e534c2bce0414d878a4fcccdbce37b9b/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 644 B\n",
+      "index.md": "# Episodic catalogs on this node\n\nOne folder per agent; each holds catalog.md.\n\n- EC Solo 6f0c85 · `ec-solo-6f0c85/catalog.md` · 1 run · last activity 2026-12-03 11:48 UTC\n- EC Writer 6f0c85 · `ec-writer-6f0c85/catalog.md` · 7 runs · last activity 2026-12-03 11:48 UTC\n- manager · `ec-host-6f0c85/catalog.md` · 4 runs · last activity 2026-12-03 11:48 UTC\n- manager · `team-local-agent%3Aec_local_team_6f0c85%3Alead/catalog.md` · 1 run · last activity 2026-12-03 11:48 UTC\n",
+      "team-local-agent%3Aec_local_team_6f0c85%3Alead/catalog.md": "# Episodic catalog: manager\n\n1 run, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_lead_6f0c85_4b92c9600775404ebe643939175068a7\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_local_team_6f0c85_519cf4612af6492ebc124fcfa912ddda/ec_lead_6f0c85_4b92c9600775404ebe643939175068a7/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n"
+    }
+  },
+  "ec02": {
+    "updateMs": 5020,
+    "addMs": 5003,
+    "burstMs": 6050,
+    "burstTurns": [
+      {
+        "sentMs": 2,
+        "journalMs": 7
+      },
+      {
+        "sentMs": 2016,
+        "journalMs": 2022
+      },
+      {
+        "sentMs": 4031,
+        "journalMs": 4037
+      },
+      {
+        "sentMs": 6042,
+        "journalMs": 6047
+      }
+    ],
+    "distinctJournalVersions": 4,
+    "catalogRewrites": 1
+  },
+  "ec03": {
+    "archived": [
+      {
+        "success": true,
+        "message": "Run 'ec_writer_6f0c85_c7b9b26b046241fcbb8257e0cdd47c89' archived."
+      },
+      {
+        "success": true,
+        "message": "Team run 'ec_squad_6f0c85_d09051547c0c4b0c95b8d028cd32a729' archived."
+      },
+      {
+        "success": true,
+        "message": "AgentOrg run 'ec_org_6f0c85_03ac6375383048988d4dae45719e69d6' archived."
+      }
+    ],
+    "refused": {
+      "success": false,
+      "message": "Run is active. Terminate it before deleting history."
+    },
+    "deleted": [
+      {
+        "success": true,
+        "message": "Run 'ec_writer_6f0c85_2d5b3f26178d455cad603fdbddc5beda' deleted permanently."
+      },
+      {
+        "success": true,
+        "message": "Team run 'ec_squad_6f0c85_313f6402f0db4520a8a5b68cab85ac7e' deleted permanently."
+      },
+      {
+        "success": true,
+        "message": "AgentOrg run 'ec_org_6f0c85_30591bbe761f4c389a554c079f86b25a' deleted permanently."
+      }
+    ],
+    "deleteMs": 5196,
+    "catalogs": {
+      "ec-host-6f0c85/catalog.md": "# Episodic catalog: manager\n\n4 runs, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_24660c1b3f8c4bd083c7a3b810c98e2a\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_host_6f0c85_24660c1b3f8c4bd083c7a3b810c98e2a/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_8dcfd3945ace4384933c1d384c27d0a0\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_host_6f0c85_8dcfd3945ace4384933c1d384c27d0a0/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_b2f32bf6d2d743cdb8fa81de6ae39393\n- About: EC P2 launch checklist 6f0c85\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_5b7419d03ee94d06861d9a7da8dc7aab/ec_host_6f0c85_b2f32bf6d2d743cdb8fa81de6ae39393/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 2 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_e3d6c4e4abc3480880e9847ce2d7f947\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_d09051547c0c4b0c95b8d028cd32a729/ec_host_6f0c85_e3d6c4e4abc3480880e9847ce2d7f947/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n",
+      "ec-solo-6f0c85/catalog.md": "# Episodic catalog: EC Solo 6f0c85\n\n1 run, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_solo_6f0c85_8f2270d5df784fe6988840604c3932bb\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_solo_6f0c85_8f2270d5df784fe6988840604c3932bb/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n",
+      "ec-writer-6f0c85/catalog.md": "# Episodic catalog: writer\n\n10 runs, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_0f7a5afeedd8431d8edb605aa849ff06\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_0f7a5afeedd8431d8edb605aa849ff06/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_1bbb48a5a2e44994ab143d969e98779b\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_1bbb48a5a2e44994ab143d969e98779b/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 997 B\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_4f69a896e10c4392b8f895901534eb25\n- About: EC P2 launch checklist 6f0c85\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_5b7419d03ee94d06861d9a7da8dc7aab/ec_writer_6f0c85_4f69a896e10c4392b8f895901534eb25/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 551 B\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_5385865af52f48da9896b60b45081a83\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_d09051547c0c4b0c95b8d028cd32a729/ec_writer_6f0c85_5385865af52f48da9896b60b45081a83/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_933c16b8246f4bca8f356b57b2aef26f\n- About: EC P1 launch checklist 6f0c85\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_933c16b8246f4bca8f356b57b2aef26f/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 2 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_c7b9b26b046241fcbb8257e0cdd47c89\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_c7b9b26b046241fcbb8257e0cdd47c89/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_ce3bd5def7a640f297a421ec53bcffd4\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_local_team_6f0c85_519cf4612af6492ebc124fcfa912ddda/ec_writer_6f0c85_ce3bd5def7a640f297a421ec53bcffd4/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_e534c2bce0414d878a4fcccdbce37b9b\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_e534c2bce0414d878a4fcccdbce37b9b/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 13 KB\n\n## 2026-12-03 11:49 → 2026-12-03 11:49 UTC · ec_writer_6f0c85_3ebf61adba27495895e2525ee94dbdaa\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_4260e5eb4ff54c308f8bfc4192b83831/ec_writer_6f0c85_3ebf61adba27495895e2525ee94dbdaa/work_journal`\n  - work_journal_active.md · 2026-12-03 11:49 – 2026-12-03 11:49 · 3 KB\n\n## 2026-12-03 11:49 → 2026-12-03 11:49 UTC · ec_writer_6f0c85_448aef2d2d3047dc95d5802f5cf0b657\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_448aef2d2d3047dc95d5802f5cf0b657/work_journal`\n  - work_journal_active.md · 2026-12-03 11:49 – 2026-12-03 11:49 · 3 KB\n",
+      "index.md": "# Episodic catalogs on this node\n\nOne folder per agent; each holds catalog.md.\n\n- EC Solo 6f0c85 · `ec-solo-6f0c85/catalog.md` · 1 run · last activity 2026-12-03 11:48 UTC\n- manager · `ec-host-6f0c85/catalog.md` · 4 runs · last activity 2026-12-03 11:48 UTC\n- manager · `team-local-agent%3Aec_local_team_6f0c85%3Alead/catalog.md` · 1 run · last activity 2026-12-03 11:48 UTC\n- writer · `ec-writer-6f0c85/catalog.md` · 10 runs · last activity 2026-12-03 11:49 UTC\n",
+      "team-local-agent%3Aec_local_team_6f0c85%3Alead/catalog.md": "# Episodic catalog: manager\n\n1 run, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_lead_6f0c85_4b92c9600775404ebe643939175068a7\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_local_team_6f0c85_519cf4612af6492ebc124fcfa912ddda/ec_lead_6f0c85_4b92c9600775404ebe643939175068a7/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n"
+    }
+  },
+  "ec04": {
+    "healedMs": 5054,
+    "failures": [
+      "EPISODIC_CATALOG_WRITE_FAILED {\"file\":\"ec-writer-6f0c85\",\"error\":\"EACCES: permission denied, open '/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/episodic/ec-writer-6f0c85/catalog.md.41e00fb6552f.tmp'\"}",
+      "EPISODIC_CATALOG_WRITE_FAILED {\"file\":\"index\",\"error\":\"EACCES: permission denied, open '/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/episodic/index.md.59749ad19ef2.tmp'\"}"
+    ],
+    "turnsDuringFailure": [
+      {
+        "work_journal_active.md": 2815
+      },
+      {
+        "work_journal_active.md": 5320
+      }
+    ]
+  },
+  "ec05Stale": {
+    "stoppedAfterMs": 63,
+    "staleAfterStop": true,
+    "catalogUnchangedSinceTurn": true
+  },
+  "ec05": {
+    "listeningMs": 3859,
+    "leadRestoredMs": 0,
+    "written": [
+      "ec-solo-6f0c85/catalog.md",
+      "ec-writer-6f0c85/catalog.md",
+      "index.md",
+      "team-local-agent%3Aec_local_team_6f0c85%3Alead/catalog.md"
+    ],
+    "outsideEpisodicChanged": [
+      "run_history_index.json",
+      "run_history_index.json.backup-2026-12-03T11-51-36-800Z",
+      "team_run_history_index.json",
+      "team_run_history_index.json.backup-2026-12-03T11-51-36-775Z"
+    ],
+    "migrationLines": [
+      "Running Prisma migrations...",
+      "27 migrations found in prisma/migrations",
+      "Applying migration `20260203074245_init`",
+      "Applying migration `20260208094000_add_external_channel_tables`",
+      "Applying migration `20260209174500_add_channel_message_receipt_turn_id`",
+      "Applying migration `20260209213000_remove_agent_conversation_tables`",
+      "Applying migration `20260210101500_add_agent_avatar`",
+      "Applying migration `20260210192000_add_agent_team_avatar`",
+      "Applying migration `20260211214500_add_sync_columns_and_tombstones`",
+      "Applying migration `20260212070000_remove_workflow_definition`",
+      "Applying migration `20260309103000_add_channel_binding_launch_preset`",
+      "Applying migration `20260310153000_add_channel_binding_team_definition_id`",
+      "Applying migration `20260331102000_remove_channel_bindings_table`",
+      "Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`",
+      "Applying migration `20260517090000_add_app_data_migration_records`",
+      "Applying migration `20260624090000_add_token_usage_ledger_events`",
+      "Applying migration `20260625193000_token_usage_component_pricing_explainability`",
+      "Applying migration `20260629120000_add_token_usage_display_fields`",
+      "Applying migration `20260702093000_token_usage_execution_address`",
+      "Applying migration `20260726090000_add_secret_vault`",
+      "Applying migration `20260730090000_add_token_usage_provider_name`",
+      "Applying migration `20260801090000_token_usage_member_display_name`",
+      "Applying migration `20260814090000_team_run_execution_tree_v1`",
+      "Applying migration `20260819090000_add_token_usage_run_records`",
+      "Applying migration `20260820090000_redesign_app_data_migration_summary`",
+      "Applying migration `20260822090000_add_token_usage_analytics`",
+      "Applying migration `20260923130000_add_claude_sdk_usage_state`",
+      "Applying migration `20260924120000_remove_external_channel_tables`",
+      "Applying migration `20261009120000_token_meter_context_readings`",
+      "The following migration(s) have been applied:",
+      "migrations/",
+      "    └─ migration.sql",
+      "    └─ migration.sql",
+      "    └─ migration.sql",
+      "    └─ migration.sql",
+      "    └─ migration.sql",
+      "    └─ migration.sql",
+      "    └─ migration.sql",
+      "    └─ migration.sql",
+      "    └─ migration.sql"
+    ],
+    "serverLines": [],
+    "catalogs": {
+      "ec-host-6f0c85/catalog.md": "# Episodic catalog: manager\n\n4 runs, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_24660c1b3f8c4bd083c7a3b810c98e2a\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_host_6f0c85_24660c1b3f8c4bd083c7a3b810c98e2a/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_8dcfd3945ace4384933c1d384c27d0a0\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_host_6f0c85_8dcfd3945ace4384933c1d384c27d0a0/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_b2f32bf6d2d743cdb8fa81de6ae39393\n- About: EC P2 launch checklist 6f0c85\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_5b7419d03ee94d06861d9a7da8dc7aab/ec_host_6f0c85_b2f32bf6d2d743cdb8fa81de6ae39393/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 2 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_e3d6c4e4abc3480880e9847ce2d7f947\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_d09051547c0c4b0c95b8d028cd32a729/ec_host_6f0c85_e3d6c4e4abc3480880e9847ce2d7f947/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n",
+      "ec-solo-6f0c85/catalog.md": "# Episodic catalog: ec-solo-6f0c85\n\n0 runs.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n",
+      "ec-writer-6f0c85/catalog.md": "# Episodic catalog: EC Writer 6f0c85\n\n10 runs, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_0f7a5afeedd8431d8edb605aa849ff06\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_0f7a5afeedd8431d8edb605aa849ff06/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_1bbb48a5a2e44994ab143d969e98779b\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_1bbb48a5a2e44994ab143d969e98779b/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 997 B\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_4f69a896e10c4392b8f895901534eb25\n- About: EC P2 launch checklist 6f0c85\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_5b7419d03ee94d06861d9a7da8dc7aab/ec_writer_6f0c85_4f69a896e10c4392b8f895901534eb25/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 551 B\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_5385865af52f48da9896b60b45081a83\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_d09051547c0c4b0c95b8d028cd32a729/ec_writer_6f0c85_5385865af52f48da9896b60b45081a83/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_933c16b8246f4bca8f356b57b2aef26f\n- About: EC P1 launch checklist 6f0c85\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_933c16b8246f4bca8f356b57b2aef26f/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 2 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_ce3bd5def7a640f297a421ec53bcffd4\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_local_team_6f0c85_519cf4612af6492ebc124fcfa912ddda/ec_writer_6f0c85_ce3bd5def7a640f297a421ec53bcffd4/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:51 UTC · ec_writer_6f0c85_e534c2bce0414d878a4fcccdbce37b9b\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_e534c2bce0414d878a4fcccdbce37b9b/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:51 · 18 KB\n\n## 2026-12-03 11:49 → 2026-12-03 11:49 UTC · ec_writer_6f0c85_3ebf61adba27495895e2525ee94dbdaa\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_4260e5eb4ff54c308f8bfc4192b83831/ec_writer_6f0c85_3ebf61adba27495895e2525ee94dbdaa/work_journal`\n  - work_journal_active.md · 2026-12-03 11:49 – 2026-12-03 11:49 · 3 KB\n\n## 2026-12-03 11:49 → 2026-12-03 11:49 UTC · ec_writer_6f0c85_448aef2d2d3047dc95d5802f5cf0b657\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_448aef2d2d3047dc95d5802f5cf0b657/work_journal`\n  - work_journal_active.md · 2026-12-03 11:49 – 2026-12-03 11:49 · 3 KB\n\n## 2026-12-03 11:50 → 2026-12-03 11:51 UTC · ec_writer_6f0c85_7c0e6f18eb1f42c7a20dc17d72e6a4cf\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_7c0e6f18eb1f42c7a20dc17d72e6a4cf/work_journal`\n  - work_journal_active.md · 2026-12-03 11:50 – 2026-12-03 11:51 · 8 KB\n",
+      "index.md": "# Episodic catalogs on this node\n\nOne folder per agent; each holds catalog.md.\n\n- EC Writer 6f0c85 · `ec-writer-6f0c85/catalog.md` · 10 runs · last activity 2026-12-03 11:51 UTC\n- ec-solo-6f0c85 · `ec-solo-6f0c85/catalog.md` · 0 runs · no activity\n- manager · `ec-host-6f0c85/catalog.md` · 4 runs · last activity 2026-12-03 11:48 UTC\n- manager · `team-local-agent%3Aec_local_team_6f0c85%3Alead/catalog.md` · 1 run · last activity 2026-12-03 11:48 UTC\n",
+      "team-local-agent%3Aec_local_team_6f0c85%3Alead/catalog.md": "# Episodic catalog: manager\n\n1 run, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_lead_6f0c85_4b92c9600775404ebe643939175068a7\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_local_team_6f0c85_519cf4612af6492ebc124fcfa912ddda/ec_lead_6f0c85_4b92c9600775404ebe643939175068a7/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n"
+    }
+  },
+  "ec06": {
+    "listeningMs": 2439,
+    "builtWithinMs": 7496,
+    "outsideEpisodicChanged": [],
+    "t3Warnings": [
+      "RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE {\n  root: 'agent_team:ec_squad_6f0c85_4260e5eb4ff54c308f8bfc4192b83831',\n  record: 'team_run_execution_tree.json',\n  reason: 'ROOT_RUN_PACKAGE_CURRENT_VALIDATION_FAILED: Expected double-quoted property name in JSON at position 889 (line 27 column 8)',\n  runFolders: 1\n}"
+    ],
+    "o3Warnings": [
+      "RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE {\n  root: 'agent:ec_writer_6f0c85_448aef2d2d3047dc95d5802f5cf0b657',\n  record: 'run_metadata.json',\n  reason: 'Unterminated string in JSON at position 412 (line 9 column 5)',\n  runFolders: 1\n}"
+    ],
+    "copy2LeftOut": [
+      "EPISODIC_CATALOG_RUN_LEFT_OUT {\n  root: 'agent:ec_writer_6f0c85_1bbb48a5a2e44994ab143d969e98779b',\n  run: 'agents/ec_writer_6f0c85_1bbb48a5a2e44994ab143d969e98779b',\n  reason: 'work_journal_manifest.json is not JSON: Unterminated string in JSON at position 203 (line 7 column 44)'\n}"
+    ],
+    "aMetadataWarnings": [
+      "RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE {\n  root: 'agent:ec_writer_6f0c85_e534c2bce0414d878a4fcccdbce37b9b',\n  record: 'run_metadata.json',\n  reason: 'Unterminated string in JSON at position 343 (line 6 column 33)',\n  runFolders: 1\n}"
+    ],
+    "serverLines": [
+      "RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE {",
+      "RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE {",
+      "RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE {",
+      "EPISODIC_CATALOG_RUN_LEFT_OUT {"
+    ],
+    "catalogs": {
+      "ec-host-6f0c85/catalog.md": "# Episodic catalog: manager\n\n4 runs, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_24660c1b3f8c4bd083c7a3b810c98e2a\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_host_6f0c85_24660c1b3f8c4bd083c7a3b810c98e2a/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 UTC · ec_host_6f0c85_8dcfd3945ace4384933c1d384c27d0a0\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: no journal yet (run folder `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_host_6f0c85_8dcfd3945ace4384933c1d384c27d0a0`)\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_b2f32bf6d2d743cdb8fa81de6ae39393\n- About: EC P2 launch checklist 6f0c85\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_5b7419d03ee94d06861d9a7da8dc7aab/ec_host_6f0c85_b2f32bf6d2d743cdb8fa81de6ae39393/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 2 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_host_6f0c85_e3d6c4e4abc3480880e9847ce2d7f947\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_d09051547c0c4b0c95b8d028cd32a729/ec_host_6f0c85_e3d6c4e4abc3480880e9847ce2d7f947/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n",
+      "ec-writer-6f0c85/catalog.md": "# Episodic catalog: EC Writer 6f0c85\n\n6 runs, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_0f7a5afeedd8431d8edb605aa849ff06\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_0f7a5afeedd8431d8edb605aa849ff06/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_4f69a896e10c4392b8f895901534eb25\n- About: EC P2 launch checklist 6f0c85\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_5b7419d03ee94d06861d9a7da8dc7aab/ec_writer_6f0c85_4f69a896e10c4392b8f895901534eb25/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 551 B\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_5385865af52f48da9896b60b45081a83\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_squad_6f0c85_d09051547c0c4b0c95b8d028cd32a729/ec_writer_6f0c85_5385865af52f48da9896b60b45081a83/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_933c16b8246f4bca8f356b57b2aef26f\n- About: EC P1 launch checklist 6f0c85\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_933c16b8246f4bca8f356b57b2aef26f/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 2 KB\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_writer_6f0c85_ce3bd5def7a640f297a421ec53bcffd4\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_local_team_6f0c85_519cf4612af6492ebc124fcfa912ddda/ec_writer_6f0c85_ce3bd5def7a640f297a421ec53bcffd4/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n\n## 2026-12-03 11:50 → 2026-12-03 11:51 UTC · ec_writer_6f0c85_7c0e6f18eb1f42c7a20dc17d72e6a4cf\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agents/ec_writer_6f0c85_7c0e6f18eb1f42c7a20dc17d72e6a4cf/work_journal`\n  - work_journal_active.md · 2026-12-03 11:50 – 2026-12-03 11:51 · 8 KB\n",
+      "index.md": "# Episodic catalogs on this node\n\nOne folder per agent; each holds catalog.md.\n\n- EC Writer 6f0c85 · `ec-writer-6f0c85/catalog.md` · 6 runs · last activity 2026-12-03 11:51 UTC\n- manager · `ec-host-6f0c85/catalog.md` · 4 runs · last activity 2026-12-03 11:48 UTC\n- manager · `team-local-agent%3Aec_local_team_6f0c85%3Alead/catalog.md` · 1 run · last activity 2026-12-03 11:48 UTC\n",
+      "team-local-agent%3Aec_local_team_6f0c85%3Alead/catalog.md": "# Episodic catalog: manager\n\n1 run, oldest first.\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\n\n## 2026-12-03 11:48 → 2026-12-03 11:48 UTC · ec_lead_6f0c85_4b92c9600775404ebe643939175068a7\n- Workspace: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/workspace`\n- Journal: `/tmp/703fix/t/episodic-catalog-e2e-gdGFED/memory/agent_teams/ec_local_team_6f0c85_519cf4612af6492ebc124fcfa912ddda/ec_lead_6f0c85_4b92c9600775404ebe643939175068a7/work_journal`\n  - work_journal_active.md · 2026-12-03 11:48 – 2026-12-03 11:48 · 3 KB\n"
+    }
+  },
+  "ec07": {
+    "listeningMs": 1723,
+    "changed": [],
+    "outsideEpisodicChanged": []
+  }
+}

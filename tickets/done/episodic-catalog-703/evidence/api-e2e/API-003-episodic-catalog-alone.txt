@@ -1,0 +1,13 @@
+API-003 — tests/e2e/memory/episodic-catalog.e2e.test.ts alone at 3113204da8 (env -i; RUN_AGY_FAILURE_E2E=1, the scripted AGY CLI), after the whole run
+start 14:38:34 { 31.98 21.28 16.88 }
+end 14:43:01 exit 0
+ ✓ tests/e2e/memory/episodic-catalog.e2e.test.ts (7 tests) 255965ms
+     ✓ EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent  23490ms
+     ✓ EC-02: a turn updates its entry within 60 s; a new run's first turn adds an entry; a burst of turns gives at most two rewrites  65516ms
+     ✓ EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s  73001ms
+     ✓ EC-04: a hand-edited catalog is rewritten at the agent's next change; an unwritable episodic/ is logged and the run goes on; writable again, it heals  33623ms
+     ✓ EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date  25654ms
+     ✓ EC-06: a start with no episodic/ rebuilds every catalog as it was, with a run without a journal and an older manifest; a damaged team tree, an org unit's and a standalone run's damaged run metadata and a non-JSON manifest are left out with a warning naming each; nothing outside episodic/ changes  7145ms
+     ✓ EC-07: a restart with no change writes no file under episodic/  27088ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)

@@ -51,7 +51,7 @@ class FakeNode {
       this.calls.findRunsOfRoot.push(keyOf(root));
       return this.runs.filter((run) => keyOf(run.root) === keyOf(root));
     },
-    rootOf: (memoryDir: string) => this.runs.find((run) => run.memoryDir === memoryDir)?.root ?? null,
+    rootOf: async (memoryDir: string) => this.runs.find((run) => run.memoryDir === memoryDir)?.root ?? null,
   };
 
   readonly journals = {

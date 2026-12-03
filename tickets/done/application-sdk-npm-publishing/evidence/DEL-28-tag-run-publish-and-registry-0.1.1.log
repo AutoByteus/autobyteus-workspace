@@ -1,0 +1,70 @@
+# Delivery check DEL-28: the tag run application-sdk-v0.1.1, the publication and the registry (autobyteus-45, DR-004)
+# Commands: git tag -a application-sdk-v0.1.1 on the merge commit d05a365fff and git push; gh run watch 47123092185 --exit-status; gh run view 47123092185 --json … and --log (scanned); npm view for the four packages; the attestation endpoint of the registry; pnpm application-sdk:verify-packed --registry (from the tagged commit); gh run download of the verify job's artifact and a hash comparison
+# Date: 2026-12-03 14:07-14:30 UTC
+# ----
+== the tag
+0d79518857ca65b73f65a909ee1ce0df6f6c1a92	refs/tags/application-sdk-v0.1.1
+== the run
+{"conclusion":"success","event":"push","headBranch":"application-sdk-v0.1.1","headSha":"d05a365fff8f9445c5e3a83ddcce6deb5f19a965","jobs":[{"conclusion":"success","name":"Verify the four packages"},{"conclusion":"success","name":"Publish to npm"}],"status":"completed"}
+== the publish step's output (npm's own lines; 2673 log lines in all)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access
+npm notice publish Signed provenance statement with source and build information from GitHub Actions
+npm notice publish Provenance statement published to transparency log: https://search.sigstore.dev/?logIndex=4229867790
++ @autobyteus/application-sdk-contracts@0.1.1
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access
+npm notice publish Signed provenance statement with source and build information from GitHub Actions
+npm notice publish Provenance statement published to transparency log: https://search.sigstore.dev/?logIndex=4229871042
++ @autobyteus/application-frontend-sdk@0.1.1
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access
+npm notice publish Signed provenance statement with source and build information from GitHub Actions
+npm notice publish Provenance statement published to transparency log: https://search.sigstore.dev/?logIndex=4229873269
++ @autobyteus/application-backend-sdk@0.1.1
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access
+npm notice publish Signed provenance statement with source and build information from GitHub Actions
+npm notice publish Provenance statement published to transparency log: https://search.sigstore.dev/?logIndex=4229875385
++ @autobyteus/application-devkit@0.1.1
+== the token: lines naming NPM_TOKEN, NODE_AUTH_TOKEN or _authToken: 3 (two are setup-node's placeholder XXXXX-XXXXX-XXXXX-XXXXX in its .npmrc step, one is the publish step's env block shown as ***); strings shaped like an npm token: 0
+2214:   NODE_AUTH_TOKEN: XXXXX-XXXXX-XXXXX-XXXXX
+2231:   NODE_AUTH_TOKEN: XXXXX-XXXXX-XXXXX-XXXXX
+2268:   NODE_AUTH_TOKEN: ***
+== the registry (npm view, --prefer-online)
+@autobyteus/application-sdk-contracts: versions ["0.0.0-stage","0.1.1"] latest 0.1.1 license Apache-2.0 published 2026-12-03T14:12:29.035Z  repository git+https://github.com/AutoByteus/autobyteus-workspace.git#autobyteus-application-sdk-contracts provenance https://slsa.dev/provenance/v1
+@autobyteus/application-frontend-sdk: versions ["0.0.0-stage","0.1.1"] latest 0.1.1 license Apache-2.0 published 2026-12-03T14:13:04.887Z  repository git+https://github.com/AutoByteus/autobyteus-workspace.git#autobyteus-application-frontend-sdk provenance https://slsa.dev/provenance/v1
+@autobyteus/application-backend-sdk: versions ["0.0.0-stage","0.1.1"] latest 0.1.1 license Apache-2.0 published 2026-12-03T14:17:12.431Z  repository git+https://github.com/AutoByteus/autobyteus-workspace.git#autobyteus-application-backend-sdk provenance https://slsa.dev/provenance/v1
+@autobyteus/application-devkit: versions ["0.0.0-stage","0.1.1"] latest 0.1.1 license Apache-2.0 published 2026-12-03T14:12:44.121Z  repository git+https://github.com/AutoByteus/autobyteus-workspace.git#autobyteus-application-devkit provenance https://slsa.dev/provenance/v1
+== visibility lag: the first npm view after the publish returned E404 for all four; contracts and devkit appeared about 1 minute later, frontend-sdk at 14:13, backend-sdk at 14:17 (registry propagation; the publish step had reported all four)
+== the placeholder: each package also lists 0.0.0-stage, created by npm itself seconds before the real publish; its description reads: Temporary package placeholder for staged publishing
+== the provenance statements (public attestation endpoint): workflow, ref and commit that built each package
+pkg:npm/%40autobyteus/application-sdk-contracts@0.1.1 | repo https://github.com/AutoByteus/autobyteus-workspace | ref refs/tags/application-sdk-v0.1.1 | workflow .github/workflows/release-application-sdk.yml | commit d05a365fff8f9445c5e3a83ddcce6deb5f19a965
+pkg:npm/%40autobyteus/application-frontend-sdk@0.1.1 | repo https://github.com/AutoByteus/autobyteus-workspace | ref refs/tags/application-sdk-v0.1.1 | workflow .github/workflows/release-application-sdk.yml | commit d05a365fff8f9445c5e3a83ddcce6deb5f19a965
+pkg:npm/%40autobyteus/application-backend-sdk@0.1.1 | repo https://github.com/AutoByteus/autobyteus-workspace | ref refs/tags/application-sdk-v0.1.1 | workflow .github/workflows/release-application-sdk.yml | commit d05a365fff8f9445c5e3a83ddcce6deb5f19a965
+pkg:npm/%40autobyteus/application-devkit@0.1.1 | repo https://github.com/AutoByteus/autobyteus-workspace | ref refs/tags/application-sdk-v0.1.1 | workflow .github/workflows/release-application-sdk.yml | commit d05a365fff8f9445c5e3a83ddcce6deb5f19a965
+== pnpm application-sdk:verify-packed --registry, from the tagged commit d05a365fff
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.0: installing the starter
+[verify-packed] pnpm 11.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.26.0: installing the devkit into an empty folder
+[verify-packed] pnpm 12.26.0: create a starter with the installed devkit
+[verify-packed] pnpm 12.26.0: installing the starter
+[verify-packed] pnpm 12.26.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.26.0: validate --target package (no AutoByteus installation)
+[verify-packed] the registry packages at 0.1.1 install, create a starter, pack and validate
+exit code: 0
+== the published tarballs equal the tarballs the verify job built and the publish job published (gh run download of the artifact application-sdk-tarballs; sha512 as npm's integrity)
+application-backend-sdk: artifact sha512-ICj5aKluzw44G7uI2H0Xym+UEQR1YES3yGVn/Bl46CNfeJ3yeMwHnAjnvdml4rNzBPrJanSIctmvnMw67IUyAw== | registry sha512-ICj5aKluzw44G7uI2H0Xym+UEQR1YES3yGVn/Bl46CNfeJ3yeMwHnAjnvdml4rNzBPrJanSIctmvnMw67IUyAw== | EQUAL
+application-devkit: artifact sha512-RRedknTal30+hfjYFItMqINFb/c3HnOEwkUWt45H8GkTvA/2Xqrf7BBORr1H+JlVDgt7DrU9C7VKKmLbdci1yw== | registry sha512-RRedknTal30+hfjYFItMqINFb/c3HnOEwkUWt45H8GkTvA/2Xqrf7BBORr1H+JlVDgt7DrU9C7VKKmLbdci1yw== | EQUAL
+application-frontend-sdk: artifact sha512-q72MBNa1yj8EPhidVTsG286NWppNmpBu5za7M/+oOJupFVuOFOQwupzFgYQxKIN2Wqs+01Z5SR12xAn9k8s74Q== | registry sha512-q72MBNa1yj8EPhidVTsG286NWppNmpBu5za7M/+oOJupFVuOFOQwupzFgYQxKIN2Wqs+01Z5SR12xAn9k8s74Q== | EQUAL
+application-sdk-contracts: artifact sha512-OFGB8HPY11ybMjQ9lz6S2jrp7JxaKPACptDCCXrl5vOEhBkHXnCCjDA4u0BXkIcZOHrGUcMTslPHErAQtDdGJw== | registry sha512-OFGB8HPY11ybMjQ9lz6S2jrp7JxaKPACptDCCXrl5vOEhBkHXnCCjDA4u0BXkIcZOHrGUcMTslPHErAQtDdGJw== | EQUAL
+== the minimum inside the registry's devkit tarball: 1.5.15-beta.8

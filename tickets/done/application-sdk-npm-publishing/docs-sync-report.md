@@ -73,3 +73,10 @@ Not applicable.
 ## DR-003 note
 
 No long-lived document changed in `DR-003`. The release preparation of `DR-002` (the compatibility row `0.1.0` in `docs/custom-application-development.md`, one sentence of `RELEASE.md`) is merged. Because the first tag's publish failed, the row will be replaced by the row of the next version (`0.1.1`) when it is released; `RELEASE.md` ("Application SDK packages (npm)") stays correct as written. The check that catches the failure's class goes into the stage that can reproduce it, as the guide's triage rule says; `API/E2E` decides where.
+
+## DR-004 note
+
+- `docs/custom-application-development.md`: the compatibility row is `0.1.1` (it replaced `0.1.0`, which was never released); one sentence in "Create a starter" says that pnpm 11 and later hold back a version younger than a day (`minimumReleaseAge`) and add the four SDK versions to `minimumReleaseAgeExclude` in the starter's `pnpm-workspace.yaml` on the first install (observed on pnpm 11.29.0 and 12.26.0, not on 10.28.2).
+- `RELEASE.md`, "Application SDK packages (npm)", step 5: the registry can lag behind the `publish` job (up to six minutes for one package at the first publish); npm puts a `0.0.0-stage` placeholder into each new package; compare the registry's `dist.integrity` with the `verify` job's uploaded tarballs. Rules, not the story of the release.
+- `TESTING.md` rule 14 (run a release step with the tool it calls) came from API/E2E's fix of `DR-003`'s failure; delivery read it, and its numbering (1 to 14) stays unique after the base merges.
+- `DESIGN.md`, `GLOSSARY.md`, `README.md`: no change in this round.
