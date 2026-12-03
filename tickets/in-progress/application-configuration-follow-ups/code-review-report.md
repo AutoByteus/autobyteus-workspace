@@ -1,12 +1,65 @@
 # Code Review Report — application-configuration-follow-ups (autobyteus-39)
 
-This report holds the latest complete result. The latest entry is **Implementation Review round 5 (CRR-007)**, directly below. It reviews IR-005: SR-006 (CR-006 bounded wait, DEC-009 wording), the CR-005 Local Fix, AR-B02 and N-B4.
+This report holds the latest complete result. The latest entry is the **API/E2E failure-origin review of API-REV-003 (CRR-008)**, directly below. The entry before it is **Implementation Review round 5 (CRR-007)**. It reviews IR-005: SR-006 (CR-006 bounded wait, DEC-009 wording), the CR-005 Local Fix, AR-B02 and N-B4.
 
 The earlier Round B results follow it, unchanged:
 - the API/E2E failure-origin review (CRR-006);
 - the Round B source review (CRR-004/CRR-005).
 
 Round A (application pages isolated from the node) passed in CRR-002 and is delivered (DR-001). Its report is in git at `578523e59c:…/code-review-report.md`.
+
+## API/E2E Failure-Origin Review of API-REV-003 (CRR-008)
+
+### Meta
+
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Current Code Review Revision ID: `CRR-008`
+- Review Scope: `N/A` (failure-origin round)
+- Trigger: API/E2E Engineer, API-REV-003 `Fail` (overall confidence 91%), failure package `4d90554c67`, code under test `171048d178` (CRR-007 Pass)
+- Coverage Investigation / Execution Coverage Report / API/E2E Revision Record Reviewed: the Round B rerun parts of `api-e2e-coverage-investigation.md`, `api-e2e-execution-coverage-report.md` and `api-e2e-revision-record.md` (API-REV-003)
+- Failing Scenario IDs: API-B10, terminal cases 22-26 (F-3)
+- Exact Failing Command / Execution Mode: `cd autobyteus-application-devkit && node --test tests/application-config-terminal.test.mjs`. It runs in a real pseudo-terminal against a running built host, with the Escape key alone in its write and the next key about a second later.
+- Failure Evidence Paths: `evidence/B-rerun-10-terminal-tests-bare-escape.log` (28 cases: 23 pass, 5 fail), `evidence/B-rerun-10-lone-escape-exploration.log` (the same inputs fed straight to the built editor)
+- Testing guideline applied: `TESTING.md`; no conflict.
+
+### Scenario basis
+
+- SCN-006, the REQ-008 hidden prompt. The Solution Designer ruled F-3 this ticket's: it is new code of this change, with the same consequence as CR-005, and the requirements do not change. FU-012 records it as "taken into this ticket" (`follow-ups.md`; execution report l.16).
+- Intended behavior, as the Solution Designer stated it:
+  - a bare Escape key has no effect on what is typed before or after it;
+  - the line still ends at Enter;
+  - a sequence split across writes is still dropped whole. The existing case 21 (`ab`, ESC `[` in one write, then `3~c` 0.4 s later, saves `abc`) must stay green.
+- The test is valid. Cases 22-26 send Escape alone in its write and then pause, which is how a terminal delivers a real Escape keypress. Each case expects the printable text exactly: `abc`, `abcde`, `abOcd`, `ab[x`, and the line ending at the first Enter. The expectations agree with case 21: an Escape that is the last character of its write is a bare key, and an Escape followed in the same write by `[` or `O` starts a sequence.
+
+### Classification
+
+| ID | Failure | Origin | Evidence | Classification / Owner |
+| --- | --- | --- | --- | --- |
+| CR-007 (F-3) | After a bare Escape, the next character is dropped, or a CSI/SS3 sequence starts. Then `abc`, Esc, `de` saves `abce`; Esc, `abc` saves `bc`; `ab`, Esc, `Ocd` saves `abd`; `ab`, Esc, `[x` saves `ab`; and `abc`, Esc, Enter does not end the line. The command still prints `Set` | **Implementation defect, and an earlier review gap (mine).** `HiddenLineEditor.take` (`hidden-line-editor.ts` l.43-58) enters `escape` state at every ESC. The pending state survives the end of the write, so the first character of the next write is read as part of a sequence. Nothing distinguishes a bare Escape (ESC as the last character of its write) from the start of a sequence | Cases 22-26 red, 1-21 and 27-28 green; exploration log, direct editor feed | `Local Fix`, `/implementation_engineer` |
+
+### Was it detectable in source review?
+
+**Yes. It is my second review gap on this prompt.** In CRR-007 I recorded exactly this behavior as candidate C-B10 ("a lone Esc press followed by a character drops that character") and rejected it, on the grounds that Esc is not a correction key people use at a password prompt. That reasoning repeated the CRR-006 mistake. The consequence was a secret silently changed and reported as `Set`, and my own lesson after CRR-006 was to promote such a candidate. A stray Escape keypress is ordinary; the bar is whether its consequence is a wrong secret, not whether people press it often. C-B10 is reclassified `Promote` (CR-007). Runtime Correctness drops from 9.5 to 9.0.
+
+### Required response (CR-007)
+
+- A bare Escape must not change what was typed before or after it, and the line must end at Enter.
+- One shape that meets both this and case 21: when a write ends while the editor is in the `escape` state (an ESC with nothing after it in that write), drop the pending ESC and return to `none`. Keep a `csi`/`ss3` state that a write started across the write boundary, so a sequence started in one write and finished in the next is still dropped whole. ESC plus one character in the same write (Alt-key) may stay dropped. The exact rule is the implementation's choice.
+- Cases 22-26 must turn green, and cases 1-21 and 27-28 must stay green. Add a unit case per rule to `tests/hidden-line-editor.test.mjs`. The pseudo-terminal cases are the end-to-end proof.
+
+### Everything else in API-REV-003 (not reviewed further)
+
+- F-1 and F-2 are verified fixed by API/E2E: 23 key cases pass, the load probe gave 0 of 163 busy answers, the host-side holds were confirmed, and the Electron 42 shell's Node 24.19 honours the wait. AC-013 / DEC-009 was rendered.
+- FU-009, FU-010 and FU-011 fail on base `9cd1281f13` with the same error. FU-010 and FU-011 are urgent and were already sent by the Solution Designer.
+- The durable test changes (the terminal test grown from 8 to 28 cases, `application-config-lock-wait.test.mjs`, the extended header probe) wait for the test-code review after a passing rerun.
+
+### Latest result of this entry point
+
+- Result: `Fail` (CRR-008)
+- Classification and owner: CR-007 `Local Fix` → `/implementation_engineer`
+- After the fix: source review (Targeted Delta Review), then API/E2E reruns API-B10. A later passing rerun goes to test-code review.
+
+---
 
 ## Implementation Review Round 5 (CRR-007)
 
@@ -72,7 +125,7 @@ Round A (application pages isolated from the node) passed in CRR-002 and is deli
 
 | Candidate ID | Observation | Scenario / Contract | Evidence | Disposition | Reason |
 | --- | --- | --- | --- | --- | --- |
-| C-B10 | A lone Esc press followed by a character drops that character (the editor reads `ESC x` as one Alt-key) | SCN-006 hidden prompt | `hidden-line-editor.ts` l.44-46 | Reject | I applied the CRR-006 lesson and judged it by habit. Esc is not a correction key at a password prompt: in canonical-mode prompts (sudo, ssh) Esc is inserted into the password, so nobody relies on it there. Arrow keys, Delete, Backspace and Ctrl-U are the habits, and they are handled. Treating `ESC x` as Alt-x is the standard terminal reading |
+| C-B10 | A lone Esc press followed by a character drops that character (the editor reads `ESC x` as one Alt-key) | SCN-006 hidden prompt | `hidden-line-editor.ts` l.44-46 | Rejected in CRR-007; **reclassified `Promote` in CRR-008 (CR-007)**. Original reason, now withdrawn: | I applied the CRR-006 lesson and judged it by habit. Esc is not a correction key at a password prompt: in canonical-mode prompts (sudo, ssh) Esc is inserted into the password, so nobody relies on it there. Arrow keys, Delete, Backspace and Ctrl-U are the habits, and they are handled. Treating `ESC x` as Alt-x is the standard terminal reading |
 | C-B11 | A host call that meets a held lock blocks the host's event loop for up to 5 s (`node:sqlite` is synchronous) | SR-006 Residual risk | Design spec | Reject (deviation recorded, reason holds) | The command holds only short single transactions. Measured waits were 0.14–0.34 s (F-29). Before this change the same moment was a failed host write |
 | C-B12 | The design text says "16 sites"; there are 15 | SR-006 Change Inventory | F-31 lists 15; the guard finds no other | Reject | The count in the design text is off by one; the code and the guard are complete. The Solution Designer may correct the number (non-blocking) |
 | C-B13 | `ApplicationShell.vue` keeps its 528 raw lines by putting two small declarations on one line each | Size rule | Effective lines 473 → 473 (below 500) | Reject | Not over the limit; packed one-liners already exist in the file |
@@ -166,7 +219,7 @@ None new. CR-005 resolved; CR-006 resolved by SR-006 and implemented as designed
 
 ### Latest Authoritative Result
 
-- Review Decision: `Pass` (CRR-007)
+- Review Decision: `Pass` (CRR-007); superseded by the failure-origin result CRR-008 (`Fail`: CR-007 Local Fix) at the top of this report
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`

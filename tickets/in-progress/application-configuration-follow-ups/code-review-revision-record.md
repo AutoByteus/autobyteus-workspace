@@ -13,6 +13,7 @@ The latest `code-review-report.md` (and, after a passed API/E2E run, `api-e2e-te
 | CRR-005 | `code-review-report.md` | Implementation Review, round 4: Round B (IR-004 Local Fix) | Fail | Pass | CR-003, CR-004 (resolved) |
 | CRR-006 | `code-review-report.md` | API/E2E Failure-Origin Review, Round B (API-REV-002 Fail) | Pass (CRR-005) | Fail (Local Fix, implementation; Design Impact) | CR-005, CR-006 |
 | CRR-007 | `code-review-report.md` | Implementation Review, round 5: Round B IR-005 (SR-006 + CR-005) | Fail (CRR-006) | Pass | CR-005, CR-006 (resolved) |
+| CRR-008 | `code-review-report.md` | API/E2E Failure-Origin Review, Round B rerun (API-REV-003 Fail) | Pass (CRR-007) | Fail (Local Fix, implementation) | CR-007 |
 
 ## Revision Entries
 
@@ -225,3 +226,31 @@ None for Round B (CR-001 and CR-002 were resolved in CRR-002).
   - A host can block for up to 5 s on a stuck lock (accepted).
   - Node < 22.16 ignores the wait (documented).
   - The design text says 16 sites where there are 15 (non-blocking).
+
+### CRR-008 — Failure-origin review of API-REV-003: a bare Escape at the hidden prompt changes the secret (implementation; my review gap)
+
+- Canonical review report updated: `code-review-report.md`, new top section "API/E2E Failure-Origin Review of API-REV-003 (CRR-008)"
+- Review entry point and round: API/E2E Failure-Origin Review, Round B rerun
+- Review scope: `N/A` (failure-origin round)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-003), API-B10 terminal cases 22-26 (F-3); package `4d90554c67`, code `171048d178`
+- Relevant solution revision IDs: SR-006 (the Solution Designer's ruling that F-3 belongs to this ticket, FU-012 "taken into this ticket"; no requirements change)
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-007)
+- Current authoritative result: Fail
+- What changed in the review result and why: F-3 becomes CR-007, a `Local Fix` for the implementation. `HiddenLineEditor` keeps a pending ESC across the end of a write, so a bare Escape swallows the next character, starts a CSI/SS3 sequence, or eats the next Enter, and the command still reports `Set`. This is my review gap a second time: CRR-007's C-B10 named the behavior and I rejected it. It is now promoted. Runtime Correctness drops 9.5 → 9.0. The test is valid and consistent with the split-sequence case 21.
+- Supported product scenario / material-premise basis changes: none; the intended behavior comes from the Solution Designer's ruling.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-005 | Resolved | Resolved | CRR-007; API-REV-003 | 23 key cases pass with exact saved values (`B-rerun-10-terminal-tests.log`) |
+| CR-006 | Resolved | Resolved | CRR-007; API-REV-003 | B-11 load: 0 of 163 busy, 0 host busy lines; host-side holds confirmed |
+
+- New or remaining finding IDs: CR-007 (Local Fix, implementation)
+- Material score or classification changes: Runtime Correctness 9.5 → 9.0; Medium / High unchanged.
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: none beyond CR-007. The test-code review of API-REV-003's durable test changes waits for a passing rerun.
