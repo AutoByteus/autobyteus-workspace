@@ -166,6 +166,25 @@ describe("REQ-W2 nothing lost silently (AC-W2)", () => {
     expect(rendering.markdown).not.toMatch(/compact|System instructions|model request|output limit/i);
   });
 
+  it("a delegation work packet renders as the agent's request, 'New task:', not a notice (D-2)", () => {
+    const builder = new RecordBuilder();
+    const records = [
+      builder.record("system_task_notification", {
+        content: "You have a new task from the agent with sender address \"/project_task_manager\" ...\nTask: deutch-lernproject-439 ...",
+        senderId: "system.task_delegation",
+      }),
+      builder.record("system_task_notification", { content: "Background task b1 completed (exit 0)", senderId: "system.background_task_notifier" }),
+      builder.record("system_task_notification", { content: "Your team changed." }),
+    ];
+    expect(comparableLines(render(RuntimeKind.CLAUDE_AGENT_SDK, records).markdown)).toEqual([
+      "New task:",
+      "           You have a new task from the agent with sender address \"/project_task_manager\" ...",
+      "           Task: deutch-lernproject-439 ...",
+      "Notice: Background task b1 completed (exit 0)",
+      "Notice: Your team changed.",
+    ]);
+  });
+
   it("AutoByteus agent text keeps its prose without tool markup; the requirement banner is removed", () => {
     const builder = new RecordBuilder();
     const records = [

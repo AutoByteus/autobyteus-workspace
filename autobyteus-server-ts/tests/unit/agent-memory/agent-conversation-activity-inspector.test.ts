@@ -175,4 +175,72 @@ describe("AgentConversationActivityInspector", () => {
       expect((await fsp.readFile(segmentPath)).equals(segment)).toBe(true);
     });
   });
+
+  // PRB-01 inverted: a delegated run's saved conversation includes its work packet (runtime-switch-delegated-restore, D-1).
+  describe("a delegation work packet counts as saved conversation", () => {
+    const TASK_DELEGATION_NOTICE_SENDER_ID = "system.task_delegation";
+    const setup = { id: "rt_1", ts: 1, trace_type: "system_instruction", content: "## Agent Identity", source_event: "SYSTEM_INSTRUCTIONS_SUPPLIED" };
+    const workPacket = (over: Record<string, unknown> = {}) => ({
+      id: "rt_2", ts: 2, turn_id: "t-1", seq: 1, trace_type: "system_task_notification",
+      content: "You have a new task from the agent with sender address \"/project_task_manager\" ...\nTask: deutch-lernproject-439 ...",
+      source_event: "SYSTEM_TASK_NOTIFICATION", sender_id: TASK_DELEGATION_NOTICE_SENDER_ID, message_id: "m-1", ...over,
+    });
+
+    it("(a) setup + work packet only: present, byte-unchanged (AC-001a)", async () => {
+      const runDir = await createRunDir();
+      const filePath = new RunMemoryFileStore(runDir).getRawTracesPath();
+      await writeJsonl(filePath, [setup, workPacket()]);
+      const before = await fsp.readFile(filePath, "utf8");
+
+      expect(new AgentConversationActivityInspector().inspect({ agentRunId: "run-1", memoryDir: runDir })).toEqual({ kind: "present" });
+      expect(await fsp.readFile(filePath, "utf8")).toBe(before);
+    });
+
+    it("(b) work packet + tool records, no reply: present (AC-001b)", async () => {
+      const runDir = await createRunDir();
+      await writeJsonl(new RunMemoryFileStore(runDir).getRawTracesPath(), [
+        setup, workPacket(),
+        { id: "tool-1", ts: 3, turn_id: "t-1", seq: 2, trace_type: "tool_call", tool_name: "search_tools" },
+        { id: "tool-1r", ts: 4, turn_id: "t-1", seq: 3, trace_type: "tool_result" },
+      ]);
+      expect(new AgentConversationActivityInspector().inspect({ agentRunId: "run-1", memoryDir: runDir })).toEqual({ kind: "present" });
+    });
+
+    it("(c) only setup and other notices, no work packet: none (AC-001c)", async () => {
+      const runDir = await createRunDir();
+      await writeJsonl(new RunMemoryFileStore(runDir).getRawTracesPath(), [
+        setup,
+        { id: "rt_3", ts: 2, turn_id: "t-1", seq: 1, trace_type: "system_task_notification", content: "A skill you use changed on disk.",
+          source_event: "SYSTEM_SKILL_UPDATE_NOTIFICATION", sender_id: "system.skill_update_notifier", message_id: "m-2" },
+        { id: "rt_4", ts: 3, turn_id: "t-1", seq: 2, trace_type: "system_task_notification", content: "Your team changed.",
+          source_event: "SYSTEM_TEAM_CHANGE_NOTIFICATION", sender_id: "system.team_change_notifier", message_id: "m-3" },
+      ]);
+      expect(new AgentConversationActivityInspector().inspect({ agentRunId: "run-1", memoryDir: runDir })).toEqual({ kind: "none" });
+    });
+
+    it("(d) work packet only, in a complete archived segment: present (AC-001d)", async () => {
+      const runDir = await createRunDir();
+      const store = new RunMemoryFileStore(runDir);
+      await writeJsonl(store.getRawTracesPath(), [setup, workPacket(), { id: "boundary-1", ts: 3, trace_type: "system" }]);
+      expect(store.rotateActiveRawTracesBeforeBoundary({
+        boundaryType: "provider_compaction_boundary",
+        boundaryKey: "test-boundary",
+        boundaryTraceId: "boundary-1",
+        runtimeKind: "autobyteus",
+        sourceEvent: "unit-test",
+      })).not.toBeNull();
+
+      expect(new AgentConversationActivityInspector().inspect({ agentRunId: "run-1", memoryDir: runDir })).toEqual({ kind: "present" });
+    });
+
+    it("a notice without a sender id is not a work packet, so it does not count (QR-002, legacy-shaped record)", async () => {
+      const runDir = await createRunDir();
+      await writeJsonl(new RunMemoryFileStore(runDir).getRawTracesPath(), [
+        setup,
+        { id: "rt_legacy", ts: 2, turn_id: "t-1", seq: 1, trace_type: "system_task_notification",
+          content: "You have a new task ...", source_event: "SYSTEM_TASK_NOTIFICATION" },
+      ]);
+      expect(new AgentConversationActivityInspector().inspect({ agentRunId: "run-1", memoryDir: runDir })).toEqual({ kind: "none" });
+    });
+  });
 });

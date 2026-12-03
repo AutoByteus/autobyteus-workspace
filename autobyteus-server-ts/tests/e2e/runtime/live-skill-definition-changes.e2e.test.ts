@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
 
 import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
@@ -191,13 +192,16 @@ suite("a skill added to or removed from a running agent's definition (live E2E)"
     const frames: Frame[] = [];
     const approvals: Array<Record<string, unknown>> = [];
     socket.on("message", (raw) => {
-      let frame: Frame;
-      try { frame = JSON.parse(String(raw)) as Frame; } catch { return; }
-      frames.push(frame);
-      // As the user approving in the web; only runs without auto-execute ask.
-      if (frame.type === "TOOL_APPROVAL_REQUESTED") {
-        approvals.push({ toolName: frame.payload.tool_name, arguments: frame.payload.arguments ?? null });
-        socket.send(JSON.stringify({ type: "APPROVE_TOOL", payload: { invocation_id: frame.payload.invocation_id } }));
+      let parsed: Frame;
+      try { parsed = JSON.parse(String(raw)) as Frame; } catch { return; }
+      // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+      for (const frame of agentStreamFramesOf(parsed)) {
+        frames.push(frame);
+        // As the user approving in the web; only runs without auto-execute ask.
+        if (frame.type === "TOOL_APPROVAL_REQUESTED") {
+          approvals.push({ toolName: frame.payload.tool_name, arguments: frame.payload.arguments ?? null });
+          socket.send(JSON.stringify({ type: "APPROVE_TOOL", payload: { invocation_id: frame.payload.invocation_id } }));
+        }
       }
     });
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });

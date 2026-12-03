@@ -1,0 +1,25 @@
+DEL-07 — AC-007 on the merged base: the production inspector + refusal builder on read-only copies of the user's two real affected runs
+Date: 2026-12-03 20:23, commit tested: 446166a202 (ticket + origin/personal bade199959).
+Probe: API/E2E's api-e2e-ac007-real-copy.probe.test.ts (kept under probes/), copied temporarily into autobyteus-server-ts/tests/unit/ and deleted after the run (QR-001: never committed there).
+
+### data_engineer_c79da3f95f464297a13096539fe7c6fe
+before: Dec  3 17:55:05 2026 sha256 43afbd4d2101fa3bb1ddf1d7bc00f9c0539ed0f27fe96e95bf6254ba54a7f36c
+before: Dec  3 17:58:18 2026 sha256 922157274ae287a3552df831b59c2daec6a72e40e695c9955424a6aac0d7ad07
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:23:51
+   Duration  3.64s (transform 2.24s, setup 117ms, import 3.03s, tests 6ms, environment 0ms)
+after:  Dec  3 17:55:05 2026 sha256 43afbd4d2101fa3bb1ddf1d7bc00f9c0539ed0f27fe96e95bf6254ba54a7f36c
+after:  Dec  3 17:58:18 2026 sha256 922157274ae287a3552df831b59c2daec6a72e40e695c9955424a6aac0d7ad07
+
+### data_engineer_a490c796166d495f928700ad083f0f50
+before: Dec  3 17:54:56 2026 sha256 41bf50cab2139ef61df978f20d04bd9759ea220e5933326667eb53214ae6fdec
+before: Dec  3 17:58:03 2026 sha256 308e3e97d1690ea19f3bef0ce9feda2b3244ce3a4ce43e7bb9371d9fca6b228d
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:23:56
+   Duration  3.64s (transform 2.24s, setup 112ms, import 3.03s, tests 6ms, environment 0ms)
+after:  Dec  3 17:54:56 2026 sha256 41bf50cab2139ef61df978f20d04bd9759ea220e5933326667eb53214ae6fdec
+after:  Dec  3 17:58:03 2026 sha256 308e3e97d1690ea19f3bef0ce9feda2b3244ce3a4ce43e7bb9371d9fca6b228d
+
+probe copy removed from tests/unit: yes

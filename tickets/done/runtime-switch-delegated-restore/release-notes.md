@@ -1,0 +1,6 @@
+## Fixes
+
+- A delegated agent that stopped before it answered (for example because its provider's usage limit ended its first turn) can be continued again. Typing "Continue" on it no longer shows "The delegated Agent … cannot be restored: it has no saved conversation to continue", and this holds also after you switched its runtime in the run's settings. The agent starts again with its Task: on the same runtime it resumes the saved session; on a new runtime it gets the usual hand-over, which now points it at the journal file that holds the Task. Runs that were already stopped this way continue the next time you send "Continue"; nothing has to be repaired.
+- In a run's Work Journal, the Task of a delegated run is now written as "New task:" (what the chat calls it) and counts as work, not as a platform notice. The journals of existing runs are rewritten with this wording in the background the first time memory search catches up after the update.
+
+Checked on a built server with a scripted agent that fails its first turn, through the same calls the app makes (switch, then "Continue"; and "Continue" on the same runtime), and on read-only copies of two stopped delegated runs that showed the message. The app's screens were not driven, and no real provider was called.

@@ -14,6 +14,7 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { getTeamMemberRunViewProjectionService } from "../../../src/run-history/services/team-member-run-view-projection-service.js";
 import { isE2eTeamCommunicationMessage } from "../helpers/team-communication-message-helpers.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import {
   E2E_TEAM_RUN_RESUME_CONFIG_DOCUMENT,
@@ -95,21 +96,8 @@ const captureTeamStreamMessage = (
   raw: WebSocket.RawData,
 ): void => {
   try {
-    const parsed = JSON.parse(String(raw)) as {
-      type?: unknown;
-      payload?: unknown;
-    };
-    if (typeof parsed.type !== "string") {
-      return;
-    }
-    const payload =
-      parsed.payload && typeof parsed.payload === "object" && !Array.isArray(parsed.payload)
-        ? (parsed.payload as Record<string, unknown>)
-        : {};
-    messages.push({
-      type: parsed.type,
-      payload,
-    });
+    // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+    messages.push(...agentStreamFramesOf(JSON.parse(String(raw)) as { type?: unknown; payload?: unknown }));
   } catch {
     // ignore malformed rows in test stream capture
   }

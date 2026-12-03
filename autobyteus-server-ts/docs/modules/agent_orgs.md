@@ -341,7 +341,13 @@ the agent reads, presented to the person as a "New task" notice (autobyteus-677)
 suppression key, and `postAsNotice` posts it through the receiving root's own
 input path (Team and Org members through the `post_message` command with its
 post options), so the run publishes its notice once it is forwarded and memory
-records it as a notice. It is never a member input row. There are no later task
+records it as a notice (`system_task_notification`). It is never a member input
+row. Stored as a notice, it is still the run's request to the run's own readers:
+the restore guard counts it as saved conversation, so a delegated run that
+stopped before its first reply continues instead of being refused
+([Agent Memory](./agent_memory.md)), and the Work Journal writes it as
+`New task:`, a request ([Agent Work Journal](./agent_work_journal.md);
+`runtime-switch-delegated-restore`). There are no later task
 notifications (submission, review, interruption); older conversations that
 contain them still render as history. There is no notification ledger or retry
 queue.

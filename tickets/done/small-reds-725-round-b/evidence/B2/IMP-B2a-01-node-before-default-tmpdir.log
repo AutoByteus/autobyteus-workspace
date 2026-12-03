@@ -1,0 +1,1221 @@
+# IMP-B2a-01 before the fix: node --test scripts/desktop-package/*.test.mjs, default TMPDIR (macOS /var/folders/..., a symlink to /private/var/...), base bade199959, 2026-12-03 19:59 CET
+TAP version 13
+# Subtest: current generation with both verified architectures; unrelated failed run not authoritative
+ok 1 - current generation with both verified architectures; unrelated failed run not authoritative
+  ---
+  duration_ms: 6.843083
+  type: 'test'
+  ...
+# Subtest: missing secret refuses
+ok 2 - missing secret refuses
+  ---
+  duration_ms: 0.58925
+  type: 'test'
+  ...
+# Subtest: branch policy refuses
+ok 3 - branch policy refuses
+  ---
+  duration_ms: 0.524583
+  type: 'test'
+  ...
+# Subtest: extra policy refuses
+ok 4 - extra policy refuses
+  ---
+  duration_ms: 0.417792
+  type: 'test'
+  ...
+# Subtest: review gate refuses
+ok 5 - review gate refuses
+  ---
+  duration_ms: 0.374542
+  type: 'test'
+  ...
+# Subtest: setup claim refuses
+ok 6 - setup claim refuses
+  ---
+  duration_ms: 0.255
+  type: 'test'
+  ...
+# Subtest: public-only input refuses
+ok 7 - public-only input refuses
+  ---
+  duration_ms: 0.4835
+  type: 'test'
+  ...
+# Subtest: secret updated at job start refuses
+ok 8 - secret updated at job start refuses
+  ---
+  duration_ms: 0.504958
+  type: 'test'
+  ...
+# Subtest: later creation refuses
+ok 9 - later creation refuses
+  ---
+  duration_ms: 0.670542
+  type: 'test'
+  ...
+# Subtest: recreated env refuses
+ok 10 - recreated env refuses
+  ---
+  duration_ms: 0.766875
+  type: 'test'
+  ...
+# Subtest: anchor overwritten refuses
+ok 11 - anchor overwritten refuses
+  ---
+  duration_ms: 0.623959
+  type: 'test'
+  ...
+# Subtest: job failed refuses
+ok 12 - job failed refuses
+  ---
+  duration_ms: 0.414333
+  type: 'test'
+  ...
+# Subtest: wrong attempt refuses
+ok 13 - wrong attempt refuses
+  ---
+  duration_ms: 0.328833
+  type: 'test'
+  ...
+# Subtest: wrong repo refuses
+ok 14 - wrong repo refuses
+  ---
+  duration_ms: 0.314084
+  type: 'test'
+  ...
+# Subtest: manual run refuses
+ok 15 - manual run refuses
+  ---
+  duration_ms: 0.314541
+  type: 'test'
+  ...
+# Subtest: unbound tag refuses
+ok 16 - unbound tag refuses
+  ---
+  duration_ms: 0.364916
+  type: 'test'
+  ...
+# Subtest: different signer code refuses
+ok 17 - different signer code refuses
+  ---
+  duration_ms: 0.344792
+  type: 'test'
+  ...
+# Subtest: label only refuses
+ok 18 - label only refuses
+  ---
+  duration_ms: 0.31475
+  type: 'test'
+  ...
+# Subtest: missing arch refuses
+ok 19 - missing arch refuses
+  ---
+  duration_ms: 0.524625
+  type: 'test'
+  ...
+# Subtest: wrong version refuses
+ok 20 - wrong version refuses
+  ---
+  duration_ms: 0.435959
+  type: 'test'
+  ...
+# Subtest: superseded asset refuses
+ok 21 - superseded asset refuses
+  ---
+  duration_ms: 1.820958
+  type: 'test'
+  ...
+# Subtest: wrong public key refuses
+ok 22 - wrong public key refuses
+  ---
+  duration_ms: 0.7255
+  type: 'test'
+  ...
+# Subtest: invalid arm64 signature refuses
+ok 23 - invalid arm64 signature refuses
+  ---
+  duration_ms: 0.553792
+  type: 'test'
+  ...
+# Subtest: metadata not record refuses
+ok 24 - metadata not record refuses
+  ---
+  duration_ms: 0.468125
+  type: 'test'
+  ...
+# Subtest: permission failure refuses
+ok 25 - permission failure refuses
+  ---
+  duration_ms: 0.378542
+  type: 'test'
+  ...
+# Subtest: no successful current witness, including first bootstrap
+ok 26 - no successful current witness, including first bootstrap
+  ---
+  duration_ms: 0.502791
+  type: 'test'
+  ...
+# Subtest: (a) a witness that ran an older reviewed version is accepted and names it
+ok 27 - (a) a witness that ran an older reviewed version is accepted and names it
+  ---
+  duration_ms: 1.450292
+  type: 'test'
+  ...
+# Subtest: (b) a witness whose files equal no single reviewed version is refused
+ok 28 - (b) a witness whose files equal no single reviewed version is refused
+  ---
+  duration_ms: 0.670042
+  type: 'test'
+  ...
+# Subtest: (c) the commit to tag with the latest digests passes and returns its reviewedAt
+ok 29 - (c) the commit to tag with the latest digests passes and returns its reviewedAt
+  ---
+  duration_ms: 0.115291
+  type: 'test'
+  ...
+# Subtest: (d) one changed file at the commit to tag is refused, naming that file
+ok 30 - (d) one changed file at the commit to tag is refused, naming that file
+  ---
+  duration_ms: 0.118208
+  type: 'test'
+  ...
+# Subtest: (e) a commit to tag equal to an older reviewed version only is refused
+ok 31 - (e) a commit to tag equal to an older reviewed version only is refused
+  ---
+  duration_ms: 0.098042
+  type: 'test'
+  ...
+# Subtest: (f) repository drift: the signing files on disk equal the latest reviewed version
+ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+  ---
+  duration_ms: 0.80775
+  type: 'test'
+  ...
+# Subtest: (g) every reviewed version lists exactly the five signing files
+ok 33 - (g) every reviewed version lists exactly the five signing files
+  ---
+  duration_ms: 0.68225
+  type: 'test'
+  ...
+# Subtest: ordered first setup, sole backup, no accidental replacement
+not ok 34 - ordered first setup, sole backup, no accidental replacement
+  ---
+  duration_ms: 4.275292
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:31:1'
+  failureType: 'testCodeFailure'
+  error: 'Trusted login home required'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:32:58)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: interruption after material write 1 cannot regenerate
+not ok 35 - interruption after material write 1 cannot regenerate
+  ---
+  duration_ms: 2.395
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:40:22'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:42:48)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: interruption after material write 2 cannot regenerate
+not ok 36 - interruption after material write 2 cannot regenerate
+  ---
+  duration_ms: 1.021375
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:40:22'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:42:48)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: interruption after material write 3 cannot regenerate
+not ok 37 - interruption after material write 3 cannot regenerate
+  ---
+  duration_ms: 0.70375
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:40:22'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:42:48)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: interruption after material write 4 cannot regenerate
+not ok 38 - interruption after material write 4 cannot regenerate
+  ---
+  duration_ms: 1.381584
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:40:22'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:42:48)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: interruption after material write 5 cannot regenerate
+not ok 39 - interruption after material write 5 cannot regenerate
+  ---
+  duration_ms: 1.291291
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:40:22'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 5
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 5
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:42:48)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: interruption after material write 6 cannot regenerate
+not ok 40 - interruption after material write 6 cannot regenerate
+  ---
+  duration_ms: 0.817958
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:40:22'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 6
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 6
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:42:48)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: claimed or partial setup refuses before generation
+ok 41 - claimed or partial setup refuses before generation
+  ---
+  duration_ms: 1.467125
+  type: 'test'
+  ...
+# Subtest: stdin-only exact destination; child diagnostics not surfaced on failure
+ok 42 - stdin-only exact destination; child diagnostics not surfaced on failure
+  ---
+  duration_ms: 4.177833
+  type: 'test'
+  ...
+# Subtest: claim race is create-only; second operator cannot create file
+ok 43 - claim race is create-only; second operator cannot create file
+  ---
+  duration_ms: 1.176208
+  type: 'test'
+  ...
+# Subtest: explicit saved confirmation and exact backup identity required
+not ok 44 - explicit saved confirmation and exact backup identity required
+  ---
+  duration_ms: 1.677125
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:69:1'
+  failureType: 'testCodeFailure'
+  error: 'Trusted login home required'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:70:32)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: inventory fails closed on wider declarations, shadow/claim, denied or truncated lists
+ok 45 - inventory fails closed on wider declarations, shadow/claim, denied or truncated lists
+  ---
+  duration_ms: 1.030875
+  type: 'test'
+  ...
+# Subtest: disposable rotation checks the prior witness and fingerprint; unused on production
+not ok 46 - disposable rotation checks the prior witness and fingerprint; unused on production
+  ---
+  duration_ms: 0.761667
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:98:1'
+  failureType: 'testCodeFailure'
+  error: 'Trusted login home required'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:99:46)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unsafe directory or existing destination never overwritten
+ok 47 - unsafe directory or existing destination never overwritten
+  ---
+  duration_ms: 2.02525
+  type: 'test'
+  ...
+# Subtest: changed protection or lost claim refuses before upload and preserves custody
+not ok 48 - changed protection or lost claim refuses before upload and preserves custody
+  ---
+  duration_ms: 4.423584
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:115:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(s.claim)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:122:88)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: CLI refuses tracing before it can acquire a claim or generate material
+ok 49 - CLI refuses tracing before it can acquire a claim or generate material
+  ---
+  duration_ms: 67.653542
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: one prior signed sidecar on an older release
+not ok 50 - empty settings do not allow first provisioning: one prior signed sidecar on an older release
+  ---
+  duration_ms: 1.130666
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: prior signer executed but assets absent
+not ok 51 - empty settings do not allow first provisioning: prior signer executed but assets absent
+  ---
+  duration_ms: 0.926792
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: prior ambiguous execution
+not ok 52 - empty settings do not allow first provisioning: prior ambiguous execution
+  ---
+  duration_ms: 0.462375
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: active managed release
+not ok 53 - empty settings do not allow first provisioning: active managed release
+  ---
+  duration_ms: 0.397666
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: release metadata denied
+not ok 54 - empty settings do not allow first provisioning: release metadata denied
+  ---
+  duration_ms: 0.374917
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: job metadata denied
+not ok 55 - empty settings do not allow first provisioning: job metadata denied
+  ---
+  duration_ms: 0.380125
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: release disappeared
+not ok 56 - empty settings do not allow first provisioning: release disappeared
+  ---
+  duration_ms: 1.55225
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: previously observed run unavailable
+not ok 57 - empty settings do not allow first provisioning: previously observed run unavailable
+  ---
+  duration_ms: 0.581416
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: unknown workflow code
+not ok 58 - empty settings do not allow first provisioning: unknown workflow code
+  ---
+  duration_ms: 0.521
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: partial release page
+not ok 59 - empty settings do not allow first provisioning: partial release page
+  ---
+  duration_ms: 0.414667
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: partial asset listing
+not ok 60 - empty settings do not allow first provisioning: partial asset listing
+  ---
+  duration_ms: 0.387458
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: attempt mismatch
+not ok 61 - empty settings do not allow first provisioning: attempt mismatch
+  ---
+  duration_ms: 0.383792
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: missing signer
+not ok 62 - empty settings do not allow first provisioning: missing signer
+  ---
+  duration_ms: 0.348625
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: empty settings do not allow first provisioning: earlier successful attempt later skipped
+not ok 63 - empty settings do not allow first provisioning: earlier successful attempt later skipped
+  ---
+  duration_ms: 0.355542
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:151:4'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Reconcile official release/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+not ok 64 - complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+  ---
+  duration_ms: 0.462333
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:159:1'
+  failureType: 'testCodeFailure'
+  error: 'Trusted login home required'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:176:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: scope conflict appearing during read-only history inspection still refuses before claim
+not ok 65 - scope conflict appearing during read-only history inspection still refuses before claim
+  ---
+  duration_ms: 0.382375
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:179:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /claim conflict/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:182:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:182:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:182:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: custody reserved during history inspection is preserved before any provisioning write
+not ok 66 - custody reserved during history inspection is preserved before any provisioning write
+  ---
+  duration_ms: 0.4175
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:186:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Backup directory already exists/. Input:
+    
+    'Error: Trusted login home required'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Trusted login home required'
+  stack: |-
+    requireState (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    provision (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/generate-desktop-signing-key.mjs:20:3)
+    file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:196:21
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:196:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/scripts/desktop-package/desktop-trust-provision.test.mjs:196:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: production trust cannot use absent provisioning or a build-only key implicitly
+ok 67 - production trust cannot use absent provisioning or a build-only key implicitly
+  ---
+  duration_ms: 173.795333
+  type: 'test'
+  ...
+# Subtest: build-only trust is fresh, separate from supplied production public key
+ok 68 - build-only trust is fresh, separate from supplied production public key
+  ---
+  duration_ms: 57.314917
+  type: 'test'
+  ...
+# Subtest: signing/metadata CLI binds exact final bytes, canonical asset, version, arch and key
+ok 69 - signing/metadata CLI binds exact final bytes, canonical asset, version, arch and key
+  ---
+  duration_ms: 769.750709
+  type: 'test'
+  ...
+# Subtest: canonical
+ok 70 - canonical
+  ---
+  duration_ms: 1.722875
+  type: 'test'
+  ...
+# Subtest: duplicate
+ok 71 - duplicate
+  ---
+  duration_ms: 0.312667
+  type: 'test'
+  ...
+# Subtest: unknown
+ok 72 - unknown
+  ---
+  duration_ms: 0.090417
+  type: 'test'
+  ...
+# Subtest: missing
+ok 73 - missing
+  ---
+  duration_ms: 0.156167
+  type: 'test'
+  ...
+# Subtest: float
+ok 74 - float
+  ---
+  duration_ms: 0.097208
+  type: 'test'
+  ...
+# Subtest: channel
+ok 75 - channel
+  ---
+  duration_ms: 0.193375
+  type: 'test'
+  ...
+# Subtest: version
+ok 76 - version
+  ---
+  duration_ms: 0.131625
+  type: 'test'
+  ...
+# Subtest: writer
+ok 77 - writer
+  ---
+  duration_ms: 0.0695
+  type: 'test'
+  ...
+# Subtest: too-large
+ok 78 - too-large
+  ---
+  duration_ms: 0.390666
+  type: 'test'
+  ...
+# Subtest: no-newline
+ok 79 - no-newline
+  ---
+  duration_ms: 0.497291
+  type: 'test'
+  ...
+# Subtest: wrong-product
+ok 80 - wrong-product
+  ---
+  duration_ms: 0.151125
+  type: 'test'
+  ...
+# Subtest: wrong-signature
+ok 81 - wrong-signature
+  ---
+  duration_ms: 1.767291
+  type: 'test'
+  ...
+# Subtest: runs the image read-only in a networkless stock ubuntu:24.04 container after asserting libz.so is absent
+ok 82 - runs the image read-only in a networkless stock ubuntu:24.04 container after asserting libz.so is absent
+  ---
+  duration_ms: 309.445917
+  type: 'test'
+  ...
+# Subtest: a container failure fails the check with the container message
+ok 83 - a container failure fails the check with the container message
+  ---
+  duration_ms: 271.523
+  type: 'test'
+  ...
+# Subtest: a missing IMAGE argument or a missing docker fails loudly
+ok 84 - a missing IMAGE argument or a missing docker fails loudly
+  ---
+  duration_ms: 101.762417
+  type: 'test'
+  ...
+1..84
+# tests 84
+# suites 0
+# pass 57
+# fail 27
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1071.675417

@@ -1,0 +1,19 @@
+# API-01 release-script tests, default TMPDIR (/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/), 2026-12-03 20:58:56, commit ec86f0a7e3, uptime: 20:58  up 2 days,  3:23, 10 users, load averages: 59.87 51.21 48.32
+  duration_ms: 154.929083
+  type: 'test'
+  ...
+1..84
+# tests 84
+# suites 0
+# pass 84
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 869.098708
+## python
+........................
+----------------------------------------------------------------------
+Ran 24 tests in 18.743s
+
+OK

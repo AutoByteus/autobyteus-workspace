@@ -17,6 +17,7 @@ import { AgentRunCommandCoordinator } from "../../../src/agent-execution/service
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { getCodexAppServerClientManager } from "../../../src/runtime-management/codex/client/codex-app-server-client-manager.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
 
 import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
@@ -365,7 +366,8 @@ describeCodexRuntime("Codex single-agent run history title e2e (live runtime)", 
     socket.on("message", (raw) => {
       const parsed = parseWsMessage(raw);
       if (parsed) {
-        messages.push(parsed);
+        // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+        messages.push(...agentStreamFramesOf(parsed));
       }
     });
     await waitForSocketOpen(socket);

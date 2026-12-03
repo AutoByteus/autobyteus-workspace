@@ -1,0 +1,8 @@
+ ✓ tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > N1: attached after the recorder, the journal includes the assistant text the recorder flushes on TURN_COMPLETED 63ms
+ ✓ tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > the resource manager attaches the journal updater after the memory recorder 1ms
+ ✓ tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > a compaction writes the closed journal file; AutoByteus runs (no recorder queue) are updated too 5ms
+ ✓ tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > a burst of events is merged into at most one more update; other events do not update 3ms
+ ✓ tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > a journal failure is logged and never reaches the run; the raw traces are untouched (AC-W6) 2ms
+ ✓ tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > a run without a memory folder is not followed; after detach no update runs 13ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)

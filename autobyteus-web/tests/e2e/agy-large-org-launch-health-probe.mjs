@@ -11,6 +11,9 @@ import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { AGY_MODEL_CATALOG_QUERY, AGY_MODEL_CATALOG_VARIABLES, agyModelsOfCatalog, pickOfferedAgyModel } from '../../../test-support/live-e2e/agy-live-model.mjs';
+// The model: the shared live AGY model (test-support/live-e2e/agy-live-model.mjs: AGY_E2E_MODEL, default gemini-4-hydrogen-medium);
+// the probe fails before any AGY turn when the installed agy does not offer it (autobyteus-706, 725 B3b).
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -43,12 +46,12 @@ try{
   const bp=await port(),fp=await port(),base=`http://127.0.0.1:${bp}`,front=`http://127.0.0.1:${fp}`;
   evidence.environment={dataRoot,workspace,backendUrl:base,frontendUrl:front,wrapper,realAgy,chrome};
   const env={...process.env,APP_ENV:'development',AUTOBYTEUS_SERVER_HOST:base,AUTOBYTEUS_ALLOWED_ORIGINS:front,DISABLE_HTTP_REQUEST_LOGS:'true',ANTIGRAVITY_CLI_COMMAND:wrapper,AGY_REAL_COMMAND:realAgy,AGY_WRAPPER_MODE_FILE:modeFile,AGY_WRAPPER_CALLS_FILE:callsFile};
-  await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
-  await run('corepack',['pnpm','-C',serverDir,'exec','prisma','migrate','deploy','--schema','./prisma/schema.prisma'],rootDir,env,path.join(outDir,'migrate.log'));
+  // The server creates and migrates its own <data dir>/db/<APP_ENV>.db; the probe only makes the data folder and its .env
+  // (as autobyteus-623 CR-003 did for the other probes; 725 B3b: these three still wrote .env into a missing folder).
+  await fs.mkdir(dataRoot,{recursive:true});await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
   backend=spawnOwned(process.execPath,[path.join(serverDir,'dist/app.js'),'--host','127.0.0.1','--port',String(bp),'--data-dir',dataRoot],serverDir,withNodeCredential(env),path.join(outDir,'backend.log'));
   await wait('backend health',async()=>{assert(backend.exitCode===null&&backend.signalCode===null,'backend exited');try{return (await fetch(`${base}/rest/health`,{signal:AbortSignal.timeout(2000)})).ok}catch{return false}},90000);
-  const modelCatalog=await gql(base,'query($runtimeKind:String){providerModelCatalogSnapshots(runtimeKind:$runtimeKind){llmModels{modelIdentifier}}}',{runtimeKind:'antigravity_cli'});
-  const slugs=modelCatalog.providerModelCatalogSnapshots.flatMap(x=>x.llmModels.map(m=>m.modelIdentifier));const model=process.env.AGY_E2E_TOOL_MODEL&&slugs.includes(process.env.AGY_E2E_TOOL_MODEL)?process.env.AGY_E2E_TOOL_MODEL:slugs.includes('gemini-3.8-flash-low')?'gemini-3.8-flash-low':slugs[0];assert(model,'AGY catalog empty');evidence.environment.model=model;
+  const model=pickOfferedAgyModel(agyModelsOfCatalog(await gql(base,AGY_MODEL_CATALOG_QUERY,{...AGY_MODEL_CATALOG_VARIABLES})));evidence.environment.model=model;
   const stamp=randomUUID().slice(0,8),instructions='You are a fixture; do not execute tools unless prompted.';const agents=[];
   for(let i=0;i<14;i++){const name=`agy-r7-agent-${String(i+1).padStart(2,'0')}-${stamp}`;agents.push((await gql(base,'mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}',{input:{name,role:'assistant',description:'SR-023 isolated 18-placement browser fixture',instructions,toolNames:[]}})).createAgentDefinition.id)}
   const teams=[];for(let t=0;t<3;t++){const nodes=agents.slice(2+t*4,6+t*4).map((ref,i)=>({memberName:`agent${String(3+t*4+i).padStart(2,'0')}`,ref,refScope:'SHARED'}));teams.push((await gql(base,'mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}',{input:{name:`agy-r7-team-${t+1}-${stamp}`,description:'SR-023 nested Team',instructions,coordinatorMemberName:nodes[0].memberName,nodes}})).createAgentTeamDefinition.id)}

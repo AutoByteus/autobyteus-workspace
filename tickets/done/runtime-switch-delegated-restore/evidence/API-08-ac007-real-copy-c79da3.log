@@ -1,0 +1,30 @@
+Case: API-08 (AC-007, REQ-007) — real-copy probe against the user's real affected run
+data_engineer_c79da3f95f464297a13096539fe7c6fe (first of the two runs named in requirements-doc.md's
+Observable Definition Of Success and in follow-up Downstream Coverage Hints).
+Commit tested: f7e8523de0 (HEAD; no code change since implementation commit 0f12e06d1a).
+Environment: macOS, Node 22.23.3.
+Date: 2026-12-03.
+Command:
+  TEST_PROBE_RUN_DIR=~/.autobyteus/server-data/memory/agents/data_engineer_c79da3f95f464297a13096539fe7c6fe \
+  TEST_PROBE_RUN_ID=data_engineer_c79da3f95f464297a13096539fe7c6fe \
+    pnpm -C autobyteus-server-ts exec vitest run tests/unit/api-e2e-ac007-real-copy.probe.test.ts --no-watch
+Probe source (not committed; QR-001): copied temporarily into autobyteus-server-ts/tests/unit/, deleted after this
+run. A verbatim copy is kept at
+tickets/in-progress/runtime-switch-delegated-restore/probes/api-e2e-ac007-real-copy.probe.test.ts (evidence only).
+The probe copies the real run's raw_traces_active.jsonl and run_metadata.json (COPYFILE_EXCL, read-only on the
+source) into a temp memory root, runs the production AgentConversationActivityInspector and the production
+DelegatedRunRestorability.refusal on the copy, and asserts the copy's file is unchanged byte for byte afterward.
+
+--- key output ---
+(node:81232) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:25:12
+   Duration  3.75s (transform 2.31s, setup 120ms, import 3.11s, tests 6ms, environment 0ms)
+
+Real source file's mtime before and after this run (unchanged — never written):
+  Dec  3 17:55:05 2026 /Users/normy/.autobyteus/server-data/memory/agents/data_engineer_c79da3f95f464297a13096539fe7c6fe/raw_traces_active.jsonl
+
+Look for: "Test Files  1 passed (1)" / "Tests  1 passed (1)" and the unchanged mtime line above.

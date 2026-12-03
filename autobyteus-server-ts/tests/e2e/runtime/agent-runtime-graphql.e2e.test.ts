@@ -28,6 +28,7 @@ import { getCodexAppServerClientManager } from "../../../src/runtime-management/
 import { SkillService } from "../../../src/skills/services/skill-service.js";
 import { closeLiveServerVault, initializeLiveServerVault } from "../../../../test-support/test-vault/live-server-vault.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
@@ -723,7 +724,8 @@ const defineRuntimeSuite = (input: {
       socket.on("message", (raw) => {
         const parsed = parseWsMessage(raw);
         if (parsed) {
-          messages.push(parsed);
+          // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+          messages.push(...agentStreamFramesOf(parsed));
         }
       });
       await waitForSocketOpen(socket);

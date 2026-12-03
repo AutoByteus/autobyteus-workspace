@@ -1,6 +1,7 @@
 import type { MemoryTraceEvent } from "../../agent-memory/domain/models.js";
 import type { RuntimeTranslation } from "./runtimes/runtime-translation.js";
 import { parseTeammateMessage } from "../../agent-collaboration/execution/communication/received-message-envelope.js";
+import { TASK_DELEGATION_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 
 /**
  * Contract §8: the journal line of every record that is not a tool call or result. A record is
@@ -59,7 +60,10 @@ export const nonToolRecordLine = (record: MemoryTraceEvent, translation: Runtime
     case "reasoning":
       return { kind: "omitted", reason: "model reasoning" };
     case "system_task_notification":
-      return { kind: "message", label: "Notice", text: record.content ?? "", extraLines: [] };
+      // A delegation's work packet (the run's Task) is the agent's request, not a platform notice (D-2).
+      return record.senderId === TASK_DELEGATION_NOTICE_SENDER_ID
+        ? { kind: "message", label: "New task", text: record.content ?? "", extraLines: [] }
+        : { kind: "message", label: "Notice", text: record.content ?? "", extraLines: [] };
     case "operation_boundary":
       return interruptionLine(record);
     case "system_instruction":

@@ -258,6 +258,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Work entry** (of a Work Journal file): an entry that is not a notice: a
   request, a reply, an action or a note (`workEntryCount` in code). A file that
   a runtime switch left with only its hand-over notice has none.
+- **Work packet:** a delegation's Task text delivered as the delegated run's
+  first input (and as a follow-up Task's input), recorded as
+  `system_task_notification` with `sender_id: "system.task_delegation"`
+  (`TASK_DELEGATION_NOTICE_SENDER_ID`). Shown in the chat as the "New task"
+  notice.
 - **Episodic catalog** (of an agent): the system-maintained list of an agent
   definition's runs on this node, oldest first, pointing to their Work
   Journals: `<memory>/episodic/<definition folder name>/catalog.md`, the
