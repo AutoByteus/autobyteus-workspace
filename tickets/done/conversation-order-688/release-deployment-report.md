@@ -319,10 +319,25 @@ Revert the finalization merge. Part B migrates no data; a rolled-back node reads
 ## Final Status (Part B)
 
 - Verification complete (from the evidence): `Yes`
-- Repository finalization complete: `Yes` once the Finalization Record below is written (it is, after the push)
+- Repository finalization complete: `Yes` (the Part B Finalization Record below)
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: see the Finalization Record (API/E2E's worktree and branch are left to it)
+- Applicable safe cleanup complete or not required: the founder's checkout and the cleanup are in the terminal message to the Solution Designer; API/E2E's worktree and branch and `base-688-sdv06-check` are left to API/E2E
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: `Yes`, after the push and the record
-- Terminal package sent to the Solution Designer: see the Finalization Record
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: after the record commit's push (the terminal message holds the founder's checkout and the cleanup)
+
+## Part B Finalization Record
+
+Written after the push, on 2026-12-04.
+
+- Ticket branch: `codex/conversation-order-688` pushed (explicit refspec, a fast-forward) `6b78e20574..bbf63d125c` after the Secret Gate (`scripts/check_secrets.sh origin/personal..HEAD`: 113 commits, `PASS (no secrets found)`), hygiene and licensing checks (exit 0). `bbf63d125c` is the delivery branch tip; it carries the ticket folder already moved to `tickets/done/conversation-order-688/`.
+- Target before the merge: `origin/personal` `464bda0e9b`, the commit implementation merged in IR-016 (`b730f7fbdf`); re-fetched right before the push: unchanged (the PM's freeze held), so no re-integration and nothing re-ran (`Target advanced after verification: No`).
+- Merge into the target: `--no-ff` of `bbf63d125c` into `finalize/conversation-order-688-part-b` (created from `origin/personal` in its own worktree): **`03d32aac3d`** (parents `464bda0e9b`, `bbf63d125c`). **The merged tree equals the verified branch tip's tree**: `015d6b8647121b6c768700f88685da90bbb243ac` for both (`git diff bbf63d125c 03d32aac3d` is empty).
+- Secret Gate on the merged state: `scanning 114 commit(s) in origin/personal..HEAD`, `PASS (no secrets found)`; hygiene passed.
+- Push: `git push origin HEAD:personal` → `464bda0e9b..03d32aac3d`.
+- What the merge changed outside `tickets/`: 667 files, +11,341 / −17,292 lines: 183 source files modified, 17 added, 33 deleted; 344 test files modified, 21 added, 23 deleted; 20 docs modified; 24 tracked contract `dist/` files (three contract packages) modified; the generated GraphQL client; the server's `typecheck-baseline.json`. No `package.json` or lockfile changed.
+- Project rule files (`DESIGN.md`, `TESTING.md`, `RELEASE.md`, `AGENTS.md`, `GLOSSARY.md`): none changed by this merge.
+- Ticket folder on `personal`: `tickets/done/conversation-order-688/`.
+- Release: none. Not asked for, and RELEASE.md's default is no release.
+- The record commit after this paragraph is documents only.
 
