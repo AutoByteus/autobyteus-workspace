@@ -1,0 +1,38 @@
+# isolated instance cleanup 2026-12-03T21:56:36+01:00
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "stop",
+  "result": {
+    "instanceId": "iso-34269-ac8b",
+    "wasRunning": true,
+    "forced": false,
+    "dataRoot": "/home/ryan-ai/hdd_drive/ab22-api-scratch/inst/tmp/autobyteus-isolated-root-1Ujq5C",
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true,
+    "logPath": null
+  }
+}
+stop exit 0
+-- session tail
+pgrep -af -- '--no-sandbox' (all, count): 0
+READY 
+## stop 2026-12-03T21:56:38+01:00
+stop exit 1
+renderers left: 0
+DONE 2026-12-03T21:56:38+01:00
+-- unit: inactive
+-- instance processes left: 0
+-- Xvnc :47 left: 3; socket: 0
+-- isolated-app list:
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "list",
+  "result": {
+    "instances": []
+  }
+}
+-- data root left: 0
+-- recheck by process name (the pgrep -f count above matched this shell's own command line): Xvnc processes 2; /tmp/.X11-unix: X0 X1 

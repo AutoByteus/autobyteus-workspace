@@ -1,0 +1,57 @@
+# final cleanup 2026-12-03T21:58:40+01:00
+-- docker ps -a (before)
+autobyteus-server-1	autobyteus/autobyteus-server:beta	Up 40 hours
+autobyteus-server-0	autobyteus/autobyteus-server:beta	Up 37 hours
+-- docker volume ls (before)
+autobyteus-server-0-chromium-profile
+autobyteus-server-0-data
+autobyteus-server-0-root-home
+autobyteus-server-0-server-packages
+autobyteus-server-0-workspace
+autobyteus-server-1-chromium-profile
+autobyteus-server-1-data
+autobyteus-server-1-root-home
+autobyteus-server-1-server-packages
+autobyteus-server-1-workspace
+-- docker images (before)
+ab22-api-runner:jammy 57ea54bbe8de
+autobyteus/autobyteus-server:beta 6afd5fcec183
+ubuntu:24.04 168a88cc61bd
+hello-world:latest 5e2309035332
+ubuntu:26.04 d66b366dac61
+-- docker rmi ab22-api-runner:jammy (by name)
+layers deleted: 1
+-- scratch
+17G	/home/ryan-ai/hdd_drive/ab22-api-scratch
+100K	/tmp/ab22-api
+-- docker rmi ubuntu:24.04 (by name; pulled by this run's API-13 clean-image check: absent from the 21:29 image list)
+lines: 2
+-- remove scratch
+rm exit 0
+ls: cannot access '/home/ryan-ai/hdd_drive/ab22-api-scratch': No such file or directory
+ls: cannot access '/tmp/ab22-api': No such file or directory
+-- docker ps -a (after)
+autobyteus-server-1	autobyteus/autobyteus-server:beta	Up 40 hours
+autobyteus-server-0	autobyteus/autobyteus-server:beta	Up 37 hours
+-- docker volume ls (after)
+autobyteus-server-0-chromium-profile
+autobyteus-server-0-data
+autobyteus-server-0-root-home
+autobyteus-server-0-server-packages
+autobyteus-server-0-workspace
+autobyteus-server-1-chromium-profile
+autobyteus-server-1-data
+autobyteus-server-1-root-home
+autobyteus-server-1-server-packages
+autobyteus-server-1-workspace
+-- docker network ls (after)
+bridge
+host
+none
+-- docker images (after)
+autobyteus/autobyteus-server:beta 6afd5fcec183
+hello-world:latest 5e2309035332
+ubuntu:26.04 d66b366dac61
+-- systemd user units ab22
+0
+DONE 2026-12-03T21:59:12+01:00

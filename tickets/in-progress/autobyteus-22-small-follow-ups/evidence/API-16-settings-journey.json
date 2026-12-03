@@ -1,0 +1,21 @@
+{
+ "case": "API-16 (autobyteus-22 AC-A1, AC-A2): Settings → Server Settings → Advanced → All Settings, in an isolated instance of the fresh-start build (ENV-5), embedded node; driven by API-09-15-16-ui-steps/itema.mjs over CDP. After every save the page was left and reopened, and savedRow is what the reopened list shows. The toasts of the two refused edits are in the screenshots (the script's toast selector missed them).",
+ "steps": [
+  {"step": "add AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES = \" codex_app_server , claude_agent_sdk \"", "shown": [],
+   "savedRow": {"value": "codex_app_server,claude_agent_sdk", "description": "On a relayed node: the runtimes that run on the relay node's login token (claude_agent_sdk, codex_app_server, grok_build). Restart to apply."},
+   "file": "API-16-a1-runtimes-saved.png"},
+  {"step": "add AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS = \"TRUE\"", "shown": [],
+   "savedRow": {"value": "true", "description": "On a relay node: true lets relayed calls use this node's login tokens (Claude, Codex, Grok) instead of API keys. Off by default."},
+   "file": "API-16-a1-tokens-saved.png"},
+  {"step": "edit AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES = \"codex_app_server,codex\"",
+   "toastInScreenshot": "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES names 'codex'; allowed: claude_agent_sdk, codex_app_server, grok_build.",
+   "savedRow": {"value": "codex_app_server,claude_agent_sdk"}, "file": "API-16-a1-runtimes-unknown-refused.png"},
+  {"step": "edit AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS = \"yes\"",
+   "toastInScreenshot": "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS must be true or false.",
+   "savedRow": {"value": "true"}, "file": "API-16-a1-tokens-yes-refused.png"},
+  {"step": "add CUSTOM_ACCESS_TOKEN = \"abc\"", "shown": ["Sensitive settings must use their write-only credential editor."], "savedRow": null,
+   "file": "API-16-a2-custom-access-token-refused.png"},
+  {"step": "final listed keys", "keys": ["APP_ENV", "AUTOBYTEUS_MEMORY_DIR", "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES", "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS", "AUTOBYTEUS_SERVER_HOST", "ENABLE_APPLICATIONS", "LOG_LEVEL"],
+   "file": "API-16-final-list.png"}
+ ]
+}

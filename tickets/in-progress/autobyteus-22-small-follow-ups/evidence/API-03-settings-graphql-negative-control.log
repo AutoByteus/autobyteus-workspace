@@ -1,0 +1,7 @@
+# API-03 negative control: src/services/server-settings-service.ts replaced by its base version (162e9680ea), new case only, 2026-12-03T20:32:07+01:00, env -i; file restored with git checkout afterwards
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > saves and lists the two relay login-token settings, checks their values when saved, and keeps near-miss secret names refused (autobyteus-22 AC-A1, AC-A2)
+AssertionError: expected 'Sensitive settings must use their wri…' to contain 'updated successfully'
+Expected: "updated successfully"
+Received: "Sensitive settings must use their write-only credential editor."
+      Tests  1 failed | 12 skipped (13)
