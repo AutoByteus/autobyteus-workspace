@@ -12,6 +12,7 @@ The current code and `implementation-handoff.md` are authoritative.
 | IR-004 | Code reviewer, CRR-002 (failure-origin review of API/E2E API-R2-06); Round 2 | CR-001 | `Local Fix` | SR-006, CRR-001, CRR-002, API-REV-002 | Four tests that pinned `20261201_peers_to_node_keys` as the list's end now include the repair; server `test:unit` 9640 passed, 0 failed |
 | IR-005 | Code reviewer, CRR-004 (failure-origin review of API/E2E API-R2-09); Round 2 | CR-002 | `Local Fix` | SR-005, CRR-004, API-REV-003 | The custom-provider RUNNING-record E2E proves the resume-first rule; its file 5/5 |
 | IR-006 | Solution Designer for the PM (evidence round before the founder's merge decision) and delivery's DEL-O05; Round 2 | DEL-O05; guideline §9; the release bisect | `Requirement/Design Revision` | SR-006, CRR-005 | Org members' delegated runs' Org-route links 404, so K5 added (red, then green); start-up cost measured; first 404 on an ordinary upgrade: v1.5.13-beta.5 (469's `1ee1ea61cf`) |
+| IR-007 | Code reviewer, CRR-007 (CR-003, Design Impact); Solution Designer SR-007; Round 2 | CR-003 | `Requirement/Design Revision` | SR-007, CRR-007 | K5 limited to a delegated run (`delegatedFrom`, no `containedIn`) by a frozen reader; Org agent units untouched; AC-R2-3b; red then green |
 
 ## Revision Entries
 
@@ -143,4 +144,28 @@ The current code and `implementation-handoff.md` are authoritative.
   - commit `de4503a0af`. Harnesses `IMP-R2-21-startup-cost.mjs` and `IMP-R2-22-release-bisect.mjs` under the ticket's evidence.
 - Local validation and result: `implementation-handoff.md`, Checks Run and "Evidence round".
 - Next recipient or routing: `/code_reviewer` (the K5 delta); the Solution Designer and `/delivery_engineer` get the evidence commit.
+- Remaining limitations or risks: `implementation-handoff.md`, Known Risks.
+
+### IR-007 — Round 2: CR-003, K5 for an Org member's delegated runs only (SR-007)
+
+- Triggering role, report path, and round: the code reviewer, `code-review-report.md` CR-003 (CRR-007); the Solution Designer, `design-spec.md` "Round 2 revision after CRR-007 (SR-007)" and `requirements-doc.md` AC-R2-3b; Round 2.
+- Triggering finding IDs: CR-003.
+- Classification: `Requirement/Design Revision`.
+- Prior authoritative result: IR-006. K5 rewrote every run of its own's Org-route link, including an Org agent unit's, which is current and served.
+- Current authoritative result:
+  - **K5 applies only to a delegated run:** its `run_metadata.json` has `delegatedFrom` and no `containedIn`, read by a frozen reader in the repair's folder. An Org agent unit is never touched.
+  - **Missing or unreadable metadata:** the link is left and named in a `SKIPPED` detail.
+  - **The description** names the three cases.
+  - **AC-R2-3's fixtures:** both untouched-install fixtures now hold an Org agent unit, created through today's API, with a current Org-route link. Both still end byte-identical.
+  - **Red then green:** the S-5 E2E case and AC-R2-3b were red on the earlier K5 (IMP-R2-26) and are green after.
+- Related solution revision IDs: SR-007.
+- Related architecture-review, code-review, API/E2E and delivery revision IDs: CRR-007.
+- Why this implementation revision is recorded: CR-003.
+- Approved behavior or requirement IDs affected: REQ-R2-2 (K5), REQ-R2-3 / AC-R2-3b.
+- Implementation delta: commit `368b78561f`.
+  - **New:** `old-member-link-run-kind.ts`.
+  - **Changed source:** `old-member-link-conversion.ts` (`TEAM_ROUTE` and `ORG_ROUTE`; K5 asks the run's kind), the migration (the run-kind getter, once per file, only when an Org-route link needs it; the description), and the predecessors' note on who writes the two fields.
+  - **Changed tests:** the K5 spec test, the audit's K5 assertion, the E2E S-5 case and the byte-identical case.
+- Local validation and result: `implementation-handoff.md`, Checks Run.
+- Next recipient or routing: `/code_reviewer` (a targeted delta review), then API/E2E, the test-code review and delivery. Everything is held for the founder.
 - Remaining limitations or risks: `implementation-handoff.md`, Known Risks.

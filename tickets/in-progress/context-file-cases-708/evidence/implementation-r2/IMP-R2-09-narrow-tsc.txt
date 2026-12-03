@@ -1,7 +1,7 @@
-narrow tsc of the round's changed .ts files (76954a6776..HEAD), commit de4503a0af
+narrow tsc of the round's changed .ts files (76954a6776..HEAD), commit 368b78561f
 tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts(445,13): error TS2352: Conversion of type 'ConfiguredExecutionNode' to type '{ taskExecutions: unknown[]; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
   Type 'Readonly<{ address: AgentTeamAddress; teamDefinitionId: string; role: string | null; description: string | null; teamRunId: string; coordinatorAddress: AgentTeamAddress; defaultLaunchConfiguration: Readonly<...>; members: readonly Readonly<...>[]; taskExecutions: readonly TaskExecution[]; }>' is not comparable to type '{ taskExecutions: unknown[]; }'.
     Types of property 'taskExecutions' are incompatible.
       The type 'readonly TaskExecution[]' is 'readonly' and cannot be assigned to the mutable type 'unknown[]'.
 exit 2
-Note: the one error (delegated-copy-own-file-complete-v1-app-data-migration.test.ts:445, from dd8d688fba, 2026-11-11) predates this change and is the one known error typecheck-baseline.json counts for that file; this round changed only that file's migration list (CR-001, lines 153-157). No error in the round's own code.
+Note: an error at delegated-copy-own-file-complete-v1-app-data-migration.test.ts:445 (from dd8d688fba, 2026-11-11) predates this change and is the one known error typecheck-baseline.json counts for that file; any other error would be the round's.

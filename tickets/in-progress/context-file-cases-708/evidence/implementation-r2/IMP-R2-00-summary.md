@@ -21,7 +21,7 @@ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts [-t <case>]`, after t
 | `IMP-R2-06-base-red.txt` (+ build, install logs) | case 2, the repair case and the byte-identical case on the base (throwaway worktree at `76954a6776`, removed) | base | the three fail |
 | `IMP-R2-07-specs.txt` | runner, registry order, record repository, summary formatter, repair spec, audit (50), 461's and 29's late-predecessor specs, 677's spec | `fc549d793d` | `9 passed (9)`, `109 passed (109)` |
 | `IMP-R2-08-boundaries.txt` | sealed-area boundaries | `fc549d793d` | `3 passed` |
-| `IMP-R2-09-narrow-tsc.txt` | `tsc` of every `.ts` file the round changed, under `tsconfig.tests.json` | `de4503a0af` | one pre-existing baseline error (`:445`, `dd8d688fba`); none in the round's code |
+| `IMP-R2-09-narrow-tsc.txt` | `tsc` of every `.ts` file the round changed, under `tsconfig.tests.json` | `368b78561f` | one pre-existing baseline error (`:445`, `dd8d688fba`); none in the round's code |
 | `IMP-R2-11-audit.txt` | the audit after its temp-root fix, leftover roots counted before and after | `c198aff3e9` | `50 passed (50)`; 0 and 0 |
 | `IMP-R2-12-k4-red.txt`, `IMP-R2-12/` | the new K4 E2E case before K4: the stored Team-route link of the moved task answers 404, and the repair converts nothing ("Scanned 1; migrated 0; skipped 1") | `c198aff3e9` + the new case, its build | `1 failed`; the failure is at the ledger line, after the 404 checks passed |
 | `IMP-R2-13-specs.txt` | the spec set: runner, registry order, record repository, formatter, repair spec (with K4), audit, 461's, 29's and 677's specs, boundaries | `04a9ab356e` | `113 passed (113)`; leftover audit roots 0 |
@@ -37,6 +37,10 @@ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts [-t <case>]`, after t
 | `IMP-R2-23-server-build.log` | the server's build | `de4503a0af` | `exit 0` |
 | `IMP-R2-24-gated-file.txt`, `IMP-R2-24/` | the whole gated E2E file, K5 included | `de4503a0af` | `10 passed (10)` |
 | `IMP-R2-25-specs.txt` | the spec set | `de4503a0af` | `151 passed (151)` |
+| `IMP-R2-26-sr007-red.txt`, `IMP-R2-26/` | SR-007: the S-5 case and AC-R2-3b on the earlier K5 | `de4503a0af` build | `2 failed`: the unit rewritten; the fresh install "migrated 1" |
+| `IMP-R2-27-server-build.log` | the server's build | `368b78561f` | `exit 0` |
+| `IMP-R2-28-gated-file.txt`, `IMP-R2-28/` | the whole gated E2E file after SR-007 | `368b78561f` | `10 passed (10)` |
+| `IMP-R2-29-specs.txt` | the spec set after SR-007 | `368b78561f` | `151 passed (151)` |
 | `IMP-R2-10-gated-file.txt`, `IMP-R2-10/` | the three Round 2 E2E cases (case 2, the repair, byte-identical) on the final tree; run narrowly under the load rule (load 48–60) | `fc549d793d` | `3 passed \| 5 skipped (8)` |
 
 ## The audit's pair table (R2-c, AR-004; `late-predecessor-audit.test.ts`)
