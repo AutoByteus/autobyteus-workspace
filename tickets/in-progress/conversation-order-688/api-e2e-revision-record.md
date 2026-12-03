@@ -129,3 +129,7 @@ None.
 ### API-REV-011 — Part B round 10: the fourth base refresh's live suites; Pass
 
 - Trigger: CRR-020 (merge `2ee980e082`, `93c0f97868`, IMP-29). `claude-self-turn-input`'s Team cases were stale since C-6 (they read the lead's turn on the Team stream) → fixed to its own stream (`7ae1e5b8aa`); the suite now asserts 695's row placement in C-3's row step (`ba177da1cc`). Whole suite Pass 9/9; the two live AGY suites Pass (host login, real HOME).
+
+### API-REV-012 — Part B round 11: the last base refresh; Pass by reach
+
+- Trigger: CRR-022 (merge `41dc2ade92`, IMP-30). The merge changed no Part B source; the base's changes are off the paths API/E2E ran; IMP-30 reran the both-side suites and RSM-01…07 with 725's probe, which supersedes mine (not re-applied). Server typecheck with my re-applied test commits: PASS. Round 10's live results stand.

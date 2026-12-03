@@ -571,3 +571,30 @@ No provider turn got a row of its own in any case (one row per message sent, in 
 
 - Result: `Pass`. Next: `/code_reviewer` (the test changes `7ae1e5b8aa`, `ba177da1cc`).
 - Report commit: the one carrying this section and `evidence/API-B10`. Every run started from my worktree; no background task left running.
+
+---
+
+# Part B — API/E2E round 11 (API-REV-012)
+
+## Round
+
+- Trigger: CRR-022 Pass (round 16, review `afbbcb5654`): the last base refresh, merge `41dc2ade92` (`origin/personal` `bade199959`, merge base `c91d5ce471`), implementation's documents `d7df8e720e` (IMP-30). The resolutions are test-only.
+- Tree: my worktree, branch reset to `d7df8e720e`, my commits re-applied (rounds 7–10: reports, FU-006, the two `claude-self-turn-input` test commits, now `3dc639b42f` and `d843199116`; none had reached the ticket branch) **except** the runtime-switch-members change (`3bc865078f` / `6a6e64239c`): 725's version of that probe supersedes it.
+- Base merged since the prior round: Yes. Plan (reusing-test-results, after a merge): rerun only where the two sides meet in what API/E2E ran.
+
+## Reach (evidence `evidence/API-B11/APIB-R11-reach.txt`)
+
+| Group | Finding | Decision |
+| --- | --- | --- |
+| Part B only | No Part B source changed (agent execution, agent streaming, run history, the web's agent stores and streaming) | Rounds 2–10 stand |
+| Base only | Applications, extensions, distribution, MCP file provider, node route permissions; `store-utils` gains one function; `build-studio-server` wires application packages; `extensionsStore` moves its refusal test (the `GetExtensions` query and types unchanged) | Not on the paths API/E2E ran; the emulated `GetExtensions` answers stand |
+| Both | `runtime-switch-members-probe` (725's version, RSM-01…07 Pass in IMP-30); remote-delegation-two-server, live-refresh, toolcalls (IMP-30) | IMP-30's results reused; my RSM change not re-applied |
+| Whole tree | IMP-30's gates and fresh-start build; my re-applied test commits: server typecheck PASS at baseline (925 in 291) | Done |
+
+Round 10's live suites (`claude-self-turn-input` 9/9, `agy-background-task-live` 3/3, `agy-native-image-app-chat` 1/1) stand: their test files are byte-identical on this tree, their one changed helper (`studio-application-api-services`, an `applicationListing` stub) is not imported by them, and the merge changed nothing on the stream or row-step path they exercise. No live run this round.
+
+## Latest Authoritative Result (round 11)
+
+- Result: `Pass`. Next: `/code_reviewer`.
+- For the ticket branch: my test commits `3dc639b42f`, `d843199116` (CRR-021 reviewed them as `7ae1e5b8aa`, `ba177da1cc`) and the report commits are on `codex/conversation-order-688-api-e2e` only, not yet on the ticket branch.
+- No test change this round. No background task left running.

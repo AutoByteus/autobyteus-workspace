@@ -109,3 +109,10 @@
 | 2 | APIB-R10-01 | Failed | Fail (test) | Team cases read the Team stream (stale since C-6) |
 | 3 | APIB-R10-02, 03 | Completed | Pass | own-stream fix; the row check; 9/9 |
 | 4 | APIB-R10-04, 05 | Completed | Pass | AGY background (3/3), AGY native image (1/1) |
+
+## Part B round 11 (API-REV-012), my worktree on `d7df8e720e` (merge `41dc2ade92`)
+
+| Order | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1 | — | Setup | Done | reset; my commits re-applied but the superseded RSM change; frozen install |
+| 2 | APIB-R11 | Completed | Pass | reach: no Part B source changed; typecheck PASS; IMP-30 reused |
