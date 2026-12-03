@@ -1,0 +1,48 @@
+# Delivery check DEL-17: cause of DEL-16 (autobyteus-45, DR-002)
+# Command: node --test --test-name-pattern 'force-stops an engine whose close never yields' tests/autobyteus-cli-engine.test.mjs; script: DEL-17-race-experiment.script.sh
+# Commit: e22a5e8359 (ticket branch: origin/personal 0aa999bdc2 merged) plus the uncommitted release preparation (minimum 1.5.15-beta.8, guide row, RELEASE.md sentence)
+# Date: 2026-12-03
+# ----
+## experiment: one line added to the BUILT file dist/development/standalone-development-session.js only (untracked build output), before the watcher starts:
+66:        await new Promise((resolve) => setTimeout(resolve, 1500)); // DELIVERY EXPERIMENT
+## the case with the delayed watcher
+TAP version 13
+# Subtest: Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+not ok 1 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+  ---
+  duration_ms: 61513.866736
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:244:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Timed out waiting for dev restarted into the wedged engine (Using AutoByteus 99.0.0 at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/.tmp-tests/cli-engine-78443/wedge-dev-install/AutoByteus.app
+    Standalone application ready: http://127.0.0.1:4605
+    ).
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'fail'
+  stack: |-
+    waitUntil (file:///home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:84:10)
+    async runOne (file:///home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:264:7)
+    async Promise.all (index 0)
+    async TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:276:16)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61667.229069
+exit code: 1
+## dist file restored; lines with the experiment marker afterwards: 0
+## the unmodified case, five runs
+run 1 exit=0
+run 2 exit=0
+run 3 exit=0
+run 4 exit=0
+run 5 exit=0

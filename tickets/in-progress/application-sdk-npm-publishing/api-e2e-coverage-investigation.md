@@ -15,11 +15,11 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Implementation Revision Record: `implementation-revision-record.md` (IR-003 for round 2)
 - Code Review Report: `code-review-report.md` (CRR-002, Pass; code commit `9214f64a94`, review documents `e994f45b01`)
 - Code Review Revision Record: `code-review-revision-record.md` (CRR-003 failure origin of API-REV-001; CRR-004 Pass of IR-003)
-- Delivery Revision Record (delivery re-entry only): `N/A — not applicable`
-- Relevant Delivery Revision IDs: `N/A`
+- Delivery Revision Record (delivery re-entry only): `delivery-revision-record.md`, `release-deployment-report.md`, `handoff-summary.md` (round 3)
+- Relevant Delivery Revision IDs: `DR-002` (round 3)
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001` (round 1, Fail); round 2 will record `API-REV-002`
-- Current Investigation Round: `2`
+- Current API/E2E Revision ID: `API-REV-004` (round 4, Pass); round 3 was `API-REV-003` (Fail)
+- Current Investigation Round: `4` (`API-REV-004`; see Round 4 Plan)
 - Trigger: round 1: code review `CRR-002` Pass on the `Large` / `High` route. Round 2: code review `CRR-004` Pass of the targeted delta `IR-003` (code commit `469f029b11`, head `accb11f6c3`), which resolves `CR-005` (starter `pnpm install` on pnpm 11+) and `CR-006` (the starter's `.gitignore` lost by npm pack) that my round-1 `Fail` (API-10, API-20) led to
 - Prior Investigation Reviewed: round 1 of this document and `api-e2e-execution-coverage-report.md` (API-REV-001, Fail: API-10, API-20)
 - Latest Authoritative Investigation: this document
@@ -192,6 +192,37 @@ Rerun, because their code changed: the cases below. Heavy runs one at a time (th
 Cases added while running round 2 (kept out of the table above because they were not planned): API-02b (the devkit's own 72-test suite, because `template-materializer.ts` changed and it now asserts the starter's `.gitignore` and `pnpm-workspace.yaml`), API-20d (`pnpm dev` with `AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE` and what Ctrl-C leaves of the controlled browser, run twice), API-20e (the literal `pnpm dev` with a headed Chromium window on a virtual display of my own: it closes the "headless only" limit that API-20d left, and the 90% user-surface uncertainty with it), API-M3 (the mutation that switches the static checks off, so the dynamic pnpm 11 leg is proven on its own).
 
 Not rerun, with the reason: the `GH_TOKEN` step of the CI recipe as GitHub Actions runs it (it is a workflow of the user's repository, not of this one; what `gh` does without a token was observed in round 1, exit 4); API-23 (no Codex credential in the test vault); macOS and Windows (DEC-006).
+
+## Round 3 Plan (API-REV-003)
+
+Trigger: delivery `DR-002`, a check before tagging failed on this ticket's own test (`evidence/DEL-16`): `env -u NODE_ENV pnpm -C autobyteus-application-devkit test`, 71 pass, 1 fail, `Ctrl-C on dev and on start force-stops an engine whose close never yields`, while the same content passed in CI (`DEL-18`). Delivery's reading (`DEL-17`): `dev` prints `Standalone application ready` before its file watcher is up, and the case edits a source file at once. Code under test: `df62bd338f` (release preparation `15afd6528f`: minimum AutoByteus `1.5.15-beta.8`).
+
+What this round must do (a release failure handed over by delivery): reproduce it from a fresh start; turn it into a durable local check that fails deterministically now and turns green with the fix; report the failing case so it follows the failure route. The fix is not mine.
+
+Existing coverage judged: the three `dev` cases of `tests/autobyteus-cli-engine.test.mjs` that act right after `dev` reports something (restart on change; engine crash then change; the force-kill case) are `Needs Update`: their assertions are right, their setup relies on how soon the watcher is up. The terminal-close case acts at "ready" too, but nothing it asserts depends on the watcher; left as it is.
+
+| Case ID | Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- |
+| API-24 | AC-009; the failed check | The `verify` job's build and test steps from a fresh clone | Journey (existing tests inside) | `git clone --no-local`, `pnpm install --frozen-lockfile`, build four, test four + release test | the fresh-start proof the handoff asks for |
+| API-25 | AC-005; cause | The window between "ready" and the watcher, and whether an edit in it is lost, with nothing delayed | Temporary Probe | 20 starts of `dev` with the fake engine: edit as the test does, record the window and whether the edit is noticed. No load is generated (`TESTING.md`, Machine load) | settles test mistake against product behavior with numbers |
+| API-26 | AC-003, AC-005, AC-007 (new minimum) | The packed devkit against the released `v1.5.15-beta.8` | Journey | extracted AppImage; starter through a local registry; `validate`, `start`, `dev` with a source change, Ctrl-C | added: the release preparation made beta.8 the minimum and no run had used that engine; a published version cannot be taken back |
+| API-27 | the failed check; QR-003 | The durable check: the `dev` cases with a late watcher | Durable (update) | a test-only preload starts the watcher 1.5 s late in every `dev` run of the CLI tests, each case asserts that the fault applied | makes the failure deterministic |
+| API-28 | the check's neutrality | The check turns green under either kind of fix | Temporary Probe (scratch clone, nothing committed) | (A) product: report "ready" after the watcher is up; (B) test only: save again until `dev` reports the change | the failure route chooses the fix; the check must not choose it |
+| API-29 | AC-009 | The check on the real runner | Journey | push the ticket branch; read the `verify` run | CI had passed the same race; the check must fail there too |
+
+## Round 4 Plan (API-REV-004)
+
+Trigger: failure-origin review `CRR-006` of `API-REV-003`: the origin is invalid synchronization in three durable `dev` cases (`CR-007`, a test-code `Local Fix`, API/E2E-owned); no product change. The reviewer's fix: the late-watcher preload also prints a marker once the watcher is up, and each case waits for it before its first edit (the crash case after its crash report); keep the late-watcher fault and its assertions. Product source is as at `df62bd338f`.
+
+Existing coverage judged: the three `dev` cases `Needs Update` (done: they wait for the marker); the late-watcher preload `Needs Update` (done: the marker); the terminal-close case stays as it is (its assertions do not depend on the watcher; it does not use the preload).
+
+| Case ID | Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- |
+| API-30 | AC-009 | The `verify` job's build and test steps from a fresh clone, at the fix | Journey (existing tests inside) | as API-24 (`git clone --no-local`, install alone, build four, test four) | the fresh-start proof for the changed test code |
+| API-31 | AC-009; CR-007 | The CLI engine tests with the late watcher on, three runs | Existing Test (updated) | `node --test tests/autobyteus-cli-engine.test.mjs`, 3 times | the fix must make a file that fails every time pass every time |
+| API-32 | QR-003; CR-007 | Each added wait is needed | Temporary Probe | a temporary copy of the test file with one wait removed, for each of the three; each case must fail | a wait nothing depends on would be a silent no-op |
+| API-33 | AC-009 | The GitHub `verify` run of the fix | Journey | push of the ticket branch; read the run | the runner that failed the check must pass it |
+| API-34 | AC-005, QR-003 | The round-1 shutdown set on the released `v1.5.15-beta.8` | Journey | the round-1 lifecycle script with beta.8 and the packed packages of the fix | added: the minimum engine of a release that cannot be taken back; the code reviewer judged it not required (product source unchanged); run for the confidence it closes |
 
 ## Durable Coverage To Add
 

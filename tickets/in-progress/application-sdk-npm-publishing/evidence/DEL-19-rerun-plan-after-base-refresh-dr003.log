@@ -1,0 +1,110 @@
+# Delivery checks DEL-19: the rerun plan after the base refresh (autobyteus-45, DR-003)
+# Script: DEL-19-rerun.script.sh (18 steps; each step's full log is kept in /tmp/ab45-dr003/logs, the result lines are below; the devkit suite in full is DEL-20)
+# Commit: merge commit 15b553a9f7 (origin/personal 8e1609ec00 merged into 65269309ca, code commit of the fix 27d0c1a6f8, tested head b5ed7b1d28)
+# Environment: Linux aarch64 root container, Node v22.23.5, pnpm through corepack, HOME=/root, 10:54-10:58 UTC 2026-12-03
+# ----
+=== STEP 01-install exit=0 (10:54:31)
+=== STEP 02-verify-tag exit=0 (10:54:32)
+=== STEP 03-contract-dist exit=0 (10:54:39)
+=== STEP 04-server-typecheck exit=0 (10:56:03)
+=== STEP 05-build-contracts exit=0 (10:56:05)
+=== STEP 06-build-frontend exit=0 (10:56:07)
+=== STEP 07-build-backend exit=0 (10:56:08)
+=== STEP 08-build-devkit exit=0 (10:56:11)
+=== STEP 09-devkit-tests exit=0 (10:56:46)
+=== STEP 10-release-script-test exit=0 (10:56:47)
+=== STEP 11-workflow-test exit=0 (10:56:47)
+=== STEP 12-verify-packed exit=0 (10:57:01)
+=== STEP 13-integration-prepare exit=0 (10:57:52)
+=== STEP 14-portable-defaults exit=0 (10:57:58)
+=== STEP 15-boundaries exit=0 (10:58:14)
+=== STEP 16-licensing exit=0 (10:58:19)
+=== STEP 17-hygiene exit=0 (10:58:22)
+=== STEP 18-secret-gate exit=0 (10:58:23)
+
+## 02-verify-tag
+> autobyteus-workspace@ application-sdk:verify /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing
+> node scripts/application-sdk/application-sdk-release.mjs verify --tag application-sdk-v0.1.0
+Application SDK versions are consistent.
+exit code: 0
+
+## 03-contract-dist
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit code: 0
+
+## 04-server-typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 18.1s
+[typecheck] server tests (tsconfig.tests.json): 965 errors, exit 2, 54.5s
+[typecheck] production errors: 0; test-file errors: 965 in 296 files (baseline 965 in 296 files)
+[typecheck] PASS
+exit code: 0
+
+## 10-release-script-test
+# tests 13
+# pass 13
+# fail 0
+exit code: 0
+
+## 11-workflow-test
+Ran 7 tests in 0.367s
+
+OK
+exit code: 0
+
+## 12-verify-packed (the lines naming each leg)
+[verify-packed] packing the four packages at 0.1.0
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.0: installing the starter
+[verify-packed] pnpm 11.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: installing the devkit into an empty folder
+[verify-packed] pnpm 12.25.1: create a starter with the installed devkit
+[verify-packed] pnpm 12.25.1: installing the starter
+[verify-packed] pnpm 12.25.1: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
+exit code: 0
+
+## 13-integration-prepare
+Generated importable package at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/dist/importable-package
+Generated application root at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/dist/importable-package/applications/brief-studio
+Integration test prerequisites are present.
+exit code: 0
+
+## 14-portable-defaults
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+exit code: 0
+
+## 15-boundaries
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+exit code: 0
+
+## 16-licensing
+Licensing is consistent.
+Tracked files scanned: 9217
+exit code: 0
+
+## 17-hygiene
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/aut
+exit code: 0
+
+## 18-secret-gate
+secret gate: scanning 17 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit code: 0

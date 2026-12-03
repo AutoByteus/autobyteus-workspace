@@ -703,9 +703,15 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     metadata file) waits for it with `until` and a bounded, labelled limit, and does not read
     it the moment the message that causes it arrives: the write comes after. A `beforeAll`
     that loads something heavy (a Monaco import) gets its own hook timeout, not the default
-    10 s. Load changes when things happen, not what happens: a failure that only a slow
-    machine causes is the test's to fix (Rule 9: find the cause first), not one to rerun until
-    it passes.
+    10 s. A case that edits a watched file waits until the watcher is up: a line a command
+    prints before that ("ready", a crash report) is not that proof, and a watcher never
+    reports what was written before it started. Where only the speed of a start decides a
+    case, make that start late on purpose in the test, so the mistake fails every time: the
+    application devkit's `dev` cases run with `tests/helpers/slow-watcher.mjs`, which starts
+    the watcher late and prints a line when it is up: each case asserts the first line and
+    waits for the second before its first edit. Load changes when things happen,
+    not what happens: a failure that only a slow machine causes is the test's to fix (Rule 9:
+    find the cause first), not one to rerun until it passes.
 
 13. **Prove an outside-the-repository path from an empty folder with the tools users have.** The
     application SDK's starter and its packed packages are installed with npm and with the current major

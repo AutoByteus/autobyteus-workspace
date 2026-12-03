@@ -1,0 +1,45 @@
+// API-25: the window between "ready" and the file watcher in `dev`, on the unchanged product, no delay added.
+// Per run: start `dev --no-open` (fake engine, starter project), edit src/frontend/app.ts the way the test does
+// (poll the output every 50 ms for "ready", then append), see whether the edit is noticed within 8 s.
+// args: <devkit dir of the clone> <runs> <label>
+import { spawn } from 'node:child_process';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const [devkit, runsArg, label] = process.argv.slice(2);
+const from = (p) => import(pathToFileURL(path.join(devkit, p)).href);
+const { materializeApplicationTemplate, packApplicationProject } = await from('dist/index.js');
+const { createFakeInstallation } = await from('tests/helpers/fake-autobyteus.mjs');
+const root = path.join(devkit, '.tmp-tests', `window-${process.pid}`);
+const home = await fs.mkdtemp(path.join(os.tmpdir(), 'abx-window-home-'));
+const preload = new URL('./timing.mjs', import.meta.url).href;
+const env = { ...process.env, HOME: home }; delete env.AUTOBYTEUS_INSTALLATION; delete env.LOCALAPPDATA; delete env.NODE_ENV;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const windows = []; let missed = 0;
+for (let i = 1; i <= Number(runsArg); i += 1) {
+  const project = path.join(root, `p${i}`, 'sample-app');
+  await materializeApplicationTemplate({ targetDirectory: project, applicationId: 'sample-app', applicationName: 'Sample App' });
+  await packApplicationProject({ projectRoot: project });
+  const fake = await createFakeInstallation(path.join(root, `i${i}`));
+  const child = spawn(process.execPath, ['--import', preload, path.join(devkit, 'dist/cli.js'), 'dev', '--no-open', '--autobyteus', fake.location, '--port', '4691'], { cwd: project, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  let out = ''; let readyAt = null; let upAt = null;
+  const onData = (c) => { out += c; const now = performance.now(); if (readyAt === null && out.includes('Standalone application ready')) readyAt = now; if (upAt === null && out.includes('[probe] watcher up')) upAt = now; };
+  child.stdout.on('data', onData); child.stderr.on('data', onData);
+  const exited = new Promise((r) => child.on('exit', r));
+  const until = async (c, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (c()) return true; await sleep(50); } return false; };
+  await until(() => readyAt !== null, 60_000);
+  await fs.appendFile(path.join(project, 'src/frontend/app.ts'), '\n// edited\n');
+  const editAt = performance.now();
+  const upBeforeEdit = upAt !== null && upAt <= editAt;
+  const noticed = await until(() => out.includes('Application source changed'), 8_000);
+  await until(() => upAt !== null, 20_000);
+  const window = upAt - readyAt; windows.push(window); if (!noticed) missed += 1;
+  console.log(`run ${i}: ready -> watcher up ${window.toFixed(0)} ms; edit ${(editAt - readyAt).toFixed(0)} ms after ready; watcher already up at the edit: ${upBeforeEdit}; edit noticed: ${noticed ? 'yes' : 'NO (lost)'}`);
+  if (noticed) await sleep(1500);
+  process.kill(-child.pid, 'SIGINT');
+  if (!(await Promise.race([exited.then(() => true), sleep(30_000).then(() => false)]))) process.kill(-child.pid, 'SIGKILL');
+}
+windows.sort((a, b) => a - b);
+console.log(`SUMMARY ${label}: ${windows.length} runs; ready -> watcher up: min ${windows[0].toFixed(0)}, median ${windows[Math.floor(windows.length / 2)].toFixed(0)}, max ${windows.at(-1).toFixed(0)} ms; edits lost: ${missed} of ${windows.length}`);
+await fs.rm(root, { recursive: true, force: true }); await fs.rm(home, { recursive: true, force: true });

@@ -1,0 +1,87 @@
+# Delivery check DEL-15: pre-publication checks for 0.1.0 (autobyteus-45, DR-002)
+# Commands: the steps below, run one after another; script: DEL-15-prepublish.script.sh
+# Commit: e22a5e8359 (ticket branch: origin/personal 0aa999bdc2 merged) plus the uncommitted release preparation (minimum 1.5.15-beta.8, guide row, RELEASE.md sentence)
+# Environment: Linux aarch64 root container, Node v22.23.5, pnpm through corepack, HOME=/root
+# Date: 2026-12-03
+# ----
+## release step: pnpm application-sdk:version 0.1.0
+The four packages and the starter's ranges are at 0.1.0; the minimum AutoByteus version is 1.5.15-beta.8.
+## steps
+=== STEP 01-verify-tag: pnpm application-sdk:verify --tag application-sdk-v0.1.0 (07:39:52)
+=== STEP 01-verify-tag exit=0 (07:39:54)
+=== STEP 02-install: pnpm install --frozen-lockfile (07:39:54)
+=== STEP 02-install exit=0 (07:40:06)
+=== STEP 03-build-contracts: pnpm -C autobyteus-application-sdk-contracts build (07:40:06)
+=== STEP 03-build-contracts exit=0 (07:40:08)
+=== STEP 04-build-frontend: pnpm -C autobyteus-application-frontend-sdk build (07:40:08)
+=== STEP 04-build-frontend exit=0 (07:40:10)
+=== STEP 05-build-backend: pnpm -C autobyteus-application-backend-sdk build (07:40:10)
+=== STEP 05-build-backend exit=0 (07:40:14)
+=== STEP 06-build-devkit: pnpm -C autobyteus-application-devkit build (07:40:14)
+=== STEP 06-build-devkit exit=0 (07:40:20)
+=== STEP 07-devkit-tests: env -u NODE_ENV pnpm -C autobyteus-application-devkit test (07:40:20)
+=== STEP 07-devkit-tests exit=1 (07:41:41)
+=== STEP 08-release-script-test: node --test scripts/application-sdk/application-sdk-release.test.mjs (07:41:41)
+=== STEP 08-release-script-test exit=0 (07:41:41)
+=== STEP 09-workflow-test: python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v (07:41:41)
+=== STEP 09-workflow-test exit=0 (07:41:42)
+=== STEP 10-verify-packed: env -u NODE_ENV pnpm application-sdk:verify-packed --keep /tmp/ab45-dr002/tarballs (07:41:42)
+=== STEP 10-verify-packed exit=0 (07:41:55)
+=== STEP 11-licensing: python3 scripts/check_licensing.py (07:41:55)
+=== STEP 11-licensing exit=0 (07:42:00)
+=== STEP 12-hygiene: python3 scripts/check_repository_artifact_hygiene.py (07:42:00)
+=== STEP 12-hygiene exit=0 (07:42:03)
+ALL-DONE
+## 01 verify --tag
+
+> autobyteus-workspace@ application-sdk:verify /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing
+> node scripts/application-sdk/application-sdk-release.mjs verify --tag application-sdk-v0.1.0
+
+Application SDK versions are consistent.
+exit code: 0
+## 07 devkit tests (full log in DEL-16)
+not ok 29 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+# tests 72
+# pass 71
+# fail 1
+## 08, 09
+/tmp/ab45-dr002/logs/08-release-script-test.log:# pass 13
+/tmp/ab45-dr002/logs/08-release-script-test.log:# fail 0
+/tmp/ab45-dr002/logs/09-workflow-test.log:Ran 7 tests in 0.373s
+/tmp/ab45-dr002/logs/09-workflow-test.log:OK
+## 10 verify-packed
+[verify-packed] packing the four packages at 0.1.0
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.0: installing the starter
+[verify-packed] pnpm 11.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: installing the devkit into an empty folder
+[verify-packed] pnpm 12.25.1: create a starter with the installed devkit
+[verify-packed] pnpm 12.25.1: installing the starter
+[verify-packed] pnpm 12.25.1: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
+## 11, 12
+Licensing is consistent.
+Tracked files scanned: 9208
+exit code: 0
+Repository artifact hygiene check passed.
+Tracked files scanned: 110519
+## tarballs of step 10
+autobyteus-application-backend-sdk-0.1.0.tgz files=15 top=dist LICENSE package.json README.md 
+autobyteus-application-devkit-0.1.0.tgz files=166 top=dist LICENSE package.json README.md templates 
+autobyteus-application-frontend-sdk-0.1.0.tgz files=75 top=dist LICENSE package.json README.md 
+autobyteus-application-sdk-contracts-0.1.0.tgz files=63 top=dist LICENSE package.json README.md 
+devkit tarball: export const MINIMUM_AUTOBYTEUS_VERSION = '1.5.15-beta.8';
+gitleaks dir over the four unpacked tarballs: no leaks found

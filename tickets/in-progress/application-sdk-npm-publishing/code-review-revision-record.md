@@ -11,6 +11,8 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3 (API-REV-001: API-10, API-20) | Pass | Fail (origin confirmed) | CR-005, CR-006 |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 4, targeted delta (IR-003, code `469f029b11`) | Fail (origin confirmed) | Pass | CR-005, CR-006 (resolved) |
 | CRR-005 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review (API-REV-002) | Pass (CRR-004) | Not Applicable (no durable test changed; durable check confirmed) | none |
+| CRR-006 | `code-review-report.md` | API/E2E Failure-Origin Review, round 6 (API-REV-003: three `dev` CLI cases) | Not Applicable (CRR-005) | Fail (origin confirmed: test synchronization, owner API/E2E) | CR-007 |
+| CRR-007 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 2 (API-REV-004, fix `27d0c1a6f8`) | Fail (CRR-006) | Pass | CR-007 (resolved) |
 
 ## Revision Entries
 
@@ -153,3 +155,68 @@ None.
 - Material score or classification changes: N/A
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: AC-011 and the publish job (delivery); DEC-006; API-23 Not Tested (no OpenAI key in the vault); FU-003, FU-004, FU-005 (FU-005 accepted: the base has the same pattern).
+
+### CRR-006 — Failure-origin review of API-REV-003: three `dev` cases edit before the watcher is up
+
+- Canonical review report updated: `code-review-report.md` (the CRR-004 report is at commit `accb11f6c3`)
+- Review entry point and round: API/E2E Failure-Origin Review, round 6
+- Review scope: `N/A` (failure-origin round)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-003: API-24..API-29), Delivery `DEL-16` (DR-002)
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-001`, `IR-002` (the tests' origin)
+- Relevant API/E2E revision IDs: `API-REV-003`
+- Relevant delivery revision IDs: `DR-002`
+- Prior authoritative result: Not Applicable (CRR-005)
+- Current authoritative result: Fail, failure origin confirmed
+- What changed in the review result and why: CR-007.
+  - What happens: the restart, crash and force-kill `dev` cases make their first edit when `ready` (or the crash report) prints. `dev` starts its watcher after that line (session l.70 then l.81; `ignoreInitial: true`), so an edit in the 6–13 ms window is lost (API-25 run 7).
+  - Why it is not a product defect: the product meets the design's `ready` contract ("the host serves at `url`"), and no supported scenario saves within that window. The ordering is also the base's.
+  - Origin: invalid test synchronization in ticket-added tests, plus my review gap. In CRR-002 the force-kill test's own comment named the delay and I did not ask what makes its first edit safe; CRR-001 missed the same pattern in the other two cases.
+  - Classification: `Local Fix`, owner API/E2E. No product change is needed.
+- Supported product scenario / material-premise basis changes:
+  - The premise "the watcher is up at `ready`" is false and was never part of the contract.
+  - Edit-on-`ready` is `Technically Possible but Unsupported/Contrived` for a developer.
+  - FU-007 (start-up edits are missed; same ordering as FU-003) and FU-008 (`/tmp/abx-*` left by ticket-added tests) are added as follow-ups, neither urgent.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001..CR-006 | Resolved | Resolved, unaffected | API-REV-003 | Product source unchanged since CRR-004 except the minimum (beta.8). API-26 on the released beta.8: `validate`, `start`, `dev` rebuild, Ctrl-C leaves nothing. CR-001's test is now among CR-007's cases, but its product path (force-kill within the budget) is unchanged |
+
+- New or remaining finding IDs: CR-007
+- Material score or classification changes: N/A (failure-origin round; CRR-004 scores stand). The CRR-002 API/E2E Readiness rationale had counted these cases as reliable; it stands again once CR-007 is fixed.
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: AC-009 Not Proven until the fixed suite passes on GitHub; AC-011; DEC-006; API-23; beta.8 has only the core lifecycle set.
+
+### CRR-007 — Test-code review of the CR-007 fix: Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (round 1, CRR-005, is at commit `33a8e1e647`)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 2
+- Review scope: `N/A` (proportional test review)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-004: API-30..API-34), CR-007
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-001`, `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-004`
+- Relevant delivery revision IDs: `DR-002` (resumes after this result)
+- Prior authoritative result: Fail, failure origin confirmed (CRR-006)
+- Current authoritative result: Pass
+- What changed in the review result and why: CR-007 is resolved with the preferred fix. The late-watcher preload prints `[slow-watcher] the project watcher is up` after the real `watchApplicationProject` resolves (chokidar `ready`). The restart, crash and force-kill `dev` cases wait for it before their first edit. The fault and the `SLOW_WATCHER_NOTICE` assertions are kept.
+  - API-31: 13/13 three times under load.
+  - API-32: removing each wait alone brings back its round-3 failure.
+  - API-33: GitHub run 47088828729 success.
+  - Product source is unchanged since `df62bd338f`, so no source review was needed.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-007 | Open (Local Fix, API/E2E) | Resolved | API-REV-004 | `27d0c1a6f8`: `watcherIsUp` before the first edit in three cases; `SLOW_WATCHER_UP_NOTICE` in the hooks. API-31, API-32, API-33 |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A. The CRR-002 API/E2E Readiness rationale (9.4) stands again: the dev restart and force-kill cases are now reliable proof.
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: AC-011 and the publish job; DEC-006; API-23 Not Tested; FU-003..FU-008 (none urgent).
