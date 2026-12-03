@@ -1,0 +1,3 @@
+at 04a9ab356e: pnpm test:e2e (env -i, RUN_AGY_FAILURE_E2E=1) — stopped by my background task's 2-hour limit, not finished
+start 03:43:28 { 41.73 41.77 43.65 }
+test files completed before the stop: 293, failed among them: 0

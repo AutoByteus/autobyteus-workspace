@@ -32,3 +32,27 @@
 | API-002 | AC-003 | the token-usage file; the file's remaining database references |
 | API-003 | gates | the server typecheck; the web guards |
 | API-004 | AC-004 | Reused IMP-02 |
+
+# API/E2E Coverage Investigation — Round 2 (IR-003, code at `04a9ab356e`)
+
+- Classification: Large / High, reviewed route (code review CRR-001 passed). Source changed: the migration runner
+  (`app-data-migration-runner.ts`), the registry, and the new repair `20261203_old_team_member_attachment_links_v1`.
+- Testing guideline: server source changed, so the whole server unit suite and `test:integration` (implementation's row,
+  not run in IR-003: "heavy") and the whole server E2E (mine) are due once; the server typecheck is a cheap gate.
+- **Validated tree:** my own checkout of `04a9ab356e` (`/tmp/api708/clone-r2`). The branch head `307cb1fd0d` adds only
+  documents.
+
+## Reuse decisions
+
+| Check | Decision | Why |
+| --- | --- | --- |
+| IMP-R2-13 (the spec set 113/113), IMP-R2-14/15 (the gated E2E file 4 + 5 on `04a9ab356e`), IMP-R2-01/06/12 (the reds) | Reused | ran on this commit, or on the bases they name; logs with their lines |
+
+## Plan (what no record covers)
+
+| Case | Proves | How |
+| --- | --- | --- |
+| API-R2-04 | AC-R2-3 on real released data | 677's upgrade E2E with a released v1.5.15-beta.4 build writing real Team and Org runs; this build upgrades them (the chain now ends with the repair); UP-001 asserts every other byte is kept |
+| API-R2-05 | gate | the server typecheck |
+| API-R2-06 | regression | the whole server unit suite and `test:integration` |
+| API-R2-07 | regression | the whole server E2E |

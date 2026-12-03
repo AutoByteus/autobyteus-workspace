@@ -1,0 +1,35 @@
+at 04a9ab356e (my checkout), server test:unit paths, --maxWorkers=2, env -i
+start 03:23:29 { 46.98 51.76 42.58 }
+end 03:36:46 exit 1
+     × is registered after every released run-tree migration (then the Skill Improvement data removal, the autobyteus-290 stored-name renames, the raw-trace manifest runtime names, and autobyteus-461's conversion), required on startup and startup-only 9ms
+     × is registered right after the migration, both after the newest released entry (SR-017), required on startup, with no capability held back 7ms
+     × is registered right before task-agent-own-run (then the append-only log conversion), required on startup and startup-only 8ms
+     × is registered last and runs on startup without holding back anything (no lockout: the rest of the node works) 6ms
+ FAIL  tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts > 20261015_collaborators_to_delegated_runs_v1 > is registered right before task-agent-own-run (then the append-only log conversion), required on startup and startup-only
+ FAIL  tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261019_delegated_copy_own_file_complete_v1 > is registered after every released run-tree migration (then the Skill Improvement data removal, the autobyteus-290 stored-name renames, the raw-trace manifest runtime names, and autobyteus-461's conversion), required on startup and startup-only
+ FAIL  tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts > the follow-up after 20261017_task_agent_own_run_v1 (M-7, S-3b) > is registered right after the migration, both after the newest released entry (SR-017), required on startup, with no capability held back
+ FAIL  tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts > PeersToNodeKeysMigration (20261201_peers_to_node_keys) > is registered last and runs on startup without holding back anything (no lockout: the rest of the node works)
+ Test Files  4 failed | 1147 passed | 5 skipped (1156)
+      Tests  4 failed | 9636 passed | 9 skipped (9649)
+   Duration  794.34s (transform 18.31s, setup 34.26s, import 316.81s, tests 345.62s, environment 809ms)
+
+== the four files alone
+-- on Round 1's tree 91019ace0d (the base of Round 2's change; registry without 20261203):
+start 05:23:44 { 50.31 37.55 31.00 }
+end 05:23:51 exit 0
+      Tests  37 passed (37)
+-- on 04a9ab356e:
+start 05:23:51 { 49.57 37.61 31.06 }
+end 05:23:58 exit 1
+ ❯ tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts (11 tests | 1 failed) 1744ms
+     × is registered after every released run-tree migration (then the Skill Improvement data removal, the autobyteus-290 stored-name renames, the raw-trace manifest runtime names, and autobyteus-461's conversion), required on startup and startup-only 9ms
+ ❯ tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts (10 tests | 1 failed) 419ms
+     × is registered right before task-agent-own-run (then the append-only log conversion), required on startup and startup-only 9ms
+ ❯ tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts (8 tests | 1 failed) 214ms
+     × is registered right after the migration, both after the newest released entry (SR-017), required on startup, with no capability held back 8ms
+ ❯ tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts (8 tests | 1 failed) 29ms
+     × is registered last and runs on startup without holding back anything (no lockout: the rest of the node works) 7ms
+AssertionError: expected [ …(44) ] to deeply equal [ …(43) ]
+ ❯ tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts:144:74
+AssertionError: expected [ …(46) ] to deeply equal [ …(45) ]
+ ❯ tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts:141:8

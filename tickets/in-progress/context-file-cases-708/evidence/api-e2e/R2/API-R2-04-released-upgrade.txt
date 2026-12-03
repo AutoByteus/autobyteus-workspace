@@ -1,0 +1,8 @@
+at 04a9ab356e: tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts with MESSAGE_SENDER_UPGRADE_BASE_APP = v1.5.15-beta.4 (4a9115cda3, built in its own clone)
+start 03:43:04 { 28.00 39.65 43.00 }
+end 03:43:28 exit 0
+ ✓ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests) 21868ms
+     ✓ UP-001: this build's first start converts the released runs, keeps every other byte, leaves no backup, and reads them back as notices and as alpha's owner; a second start changes nothing  6401ms
+     ✓ UP-002: a rewrite that cannot write (a read-only run folder) fails the attempt, leaves the file byte-identical and keeps its copy; the next start converts it and leaves no backup; a third start changes nothing  5490ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)

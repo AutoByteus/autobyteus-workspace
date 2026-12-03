@@ -1,0 +1,15 @@
+at 04a9ab356e: server test:integration
+start 03:36:46 { 51.89 50.09 46.59 }
+end 03:40:26 exit 1
+     × returns one idle event stream without stopping other subscribers 30077ms
+ Test Files  1 failed | 95 passed | 21 skipped (117)
+      Tests  1 failed | 550 passed | 72 skipped (623)
+
+== file-system-watcher alone, alternating (fseventsd ~80% CPU throughout)
+watcher-r2:       Tests  1 failed | 13 passed (14)
+watcher-base:       Tests  14 passed (14)
+watcher-r2-2:       Tests  14 passed (14)
+watcher-base-2:       Tests  14 passed (14)
+watcher-r2-3:       Tests  14 passed (14)
+watcher-base-3:       Tests  14 passed (14)
+(r2 = 04a9ab356e, base = 91019ace0d)
