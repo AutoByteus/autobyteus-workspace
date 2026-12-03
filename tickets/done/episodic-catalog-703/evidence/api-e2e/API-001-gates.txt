@@ -1,0 +1,41 @@
+API-001 — gates at 3113204da8 (my checkout /tmp/api703/clone; env -i, temp HOME under /tmp/api703)
+setup: CI=true pnpm install --frozen-lockfile; pnpm -C autobyteus-server-ts prepare:source; build; test:integration:prepare
+### install
+start 12:55:59 { 19.84 29.14 28.61 }
+end 12:56:43 exit 0
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 42.9s using pnpm v10.28.2
+### prep
+start 12:56:47 { 30.53 31.42 29.53 }
+end 12:56:59 exit 0
+Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+
+### build
+start 12:56:59 { 30.23 31.35 29.53 }
+end 12:57:20 exit 0
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+### intprep
+start 12:57:20 { 26.52 30.48 29.26 }
+end 12:57:42 exit 0
+Generated application root at /private/tmp/api703/clone/applications/brief-studio/dist/importable-package/applications/brief-studio
+Integration test prerequisites are present.
+
+### pnpm -C autobyteus-server-ts typecheck
+start 12:57:46 { 24.31 29.56 28.96 }
+end 12:58:30 exit 0
+[typecheck] server tests (tsconfig.tests.json): 965 errors, exit 2, 28.9s
+[typecheck] production errors: 0; test-file errors: 965 in 296 files (baseline 965 in 296 files)
+[typecheck] PASS
+### g-guard-web-boundary
+start 12:58:30 { 22.06 28.12 28.45 }
+end 12:58:32 exit 0
+[guard:web-boundary] Passed.
+### g-guard-localization-boundary
+start 12:58:32 { 22.06 28.12 28.45 }
+end 12:58:33 exit 0
+[guard:localization-boundary] Passed.
+### g-audit-localization-literals
+start 12:58:33 { 20.94 27.79 28.33 }
+end 12:58:34 exit 0
+[audit:localization-literals] Passed with zero unresolved findings.

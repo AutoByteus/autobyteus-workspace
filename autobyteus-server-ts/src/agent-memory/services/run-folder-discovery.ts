@@ -113,8 +113,40 @@ export class RunFolderDiscovery {
     return this.discover(root);
   }
 
-  /** The root a run folder belongs to: its family and first segment; null for a folder outside the three families. */
-  rootOf(memoryDir: string): RootExecutionIdentity | null {
+  /**
+   * The root the full pass (`findRuns()`) reports a run folder under, so that `findRunsOfRoot(rootOf(folder))` gives the
+   * folder exactly the record the full pass gives it (autobyteus-703 REQ-004): an Org's unit run (a direct agent in
+   * `agents/`, a Team unit's member in `agent_teams/`) is its Org's member when its own record names the Org
+   * (`containedIn`), that Org is admitted and its tree lists the run, as the full pass takes Org members first; any
+   * other folder belongs to its family root (its family and first segment). Null for a folder outside the three families.
+   */
+  async rootOf(memoryDir: string): Promise<RootExecutionIdentity | null> {
+    const family = this.familyRootOf(memoryDir);
+    if (!family || family.rootSubjectKind === "agent_org") return family;
+    try {
+      const orgRunId = await this.containingOrgOf(family);
+      if (!orgRunId) return family;
+      const folder = path.resolve(memoryDir);
+      const listed = await this.deps.orgLocations.listAgents({ rootRunId: orgRunId });
+      return listed.some((agent) => path.resolve(agent.memoryDir) === folder) ? createAgentOrgRootExecutionIdentity(orgRunId) : family;
+    } catch {
+      // A record that cannot be read leaves the folder to its family root, as the full pass's guarded sources do.
+      return family;
+    }
+  }
+
+  /** The Org a unit run's own record names: an agent run's `containedIn`, or its Team tree's for a Team unit's member. */
+  private async containingOrgOf(family: RootExecutionIdentity): Promise<string | null> {
+    if (family.rootSubjectKind === "agent") {
+      const state = await this.deps.agentMetadata.readMetadataState(family.rootRunId);
+      return state.kind === "present" ? optional(state.metadata.containedIn?.orgRunId) : null;
+    }
+    const [member] = await this.deps.teamLocations.listAgents({ rootTeamRunId: family.rootRunId });
+    return optional(member?.tree.containedIn?.orgRunId);
+  }
+
+  /** A run folder's family and first segment; null for a folder outside the three families. */
+  private familyRootOf(memoryDir: string): RootExecutionIdentity | null {
     const [family, rootRunId] = path.relative(this.memoryDir, path.resolve(memoryDir)).split(path.sep);
     const kind = family ? FAMILY_ROOT_KINDS[family] : undefined;
     return kind && rootRunId ? createRootExecutionIdentity({ rootSubjectKind: kind, rootRunId }) : null;
@@ -147,7 +179,7 @@ export class RunFolderDiscovery {
   private folderRun(memoryDir: string, unreadableRoot: (root: RootExecutionIdentity) => Unreadable | null): DiscoveredRun {
     const runId = path.basename(memoryDir);
     const runKey = this.runKeyOf(memoryDir);
-    const root = this.rootOf(memoryDir)!;
+    const root = this.familyRootOf(memoryDir)!;
     return {
       runKey, memoryDir, runId, agentName: nameFromFolder(runId), teamName: null, memberName: null, orgName: null,
       workspace: null, runtimeKind: null, subject: { kind: "RUN_FOLDER", runKey },

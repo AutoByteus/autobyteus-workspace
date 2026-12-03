@@ -100,7 +100,10 @@ run folders exist and whose are they", shared with memory search. Discovery give
 - `unreadable`: the record that would name it exists but cannot be read: a team or org root's tree the run-package
   readiness index did not admit (`team_run_execution_tree.json`, `agent_org_run_execution_tree.json`; a failed scan of
   every root marks every unlocated team member folder), or an agent run's `run_metadata.json` that exists but cannot be
-  read (with or without a history row). Not catalogued; discovery logs `RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE { root, record, reason,
+  read (with or without a history row). Since autobyteus-29 an Org's runs are runs of their own (its agent units in
+  `agents/`, named by their own `run_metadata.json`; its Team units in `agent_teams/`, by their Team's tree), so an Org
+  container's unreadable tree leaves no run folder out and logs nothing; what hides an Org agent unit's run is its own
+  unreadable metadata. Not catalogued; discovery logs `RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE { root, record, reason,
   runFolders }`, one line per root and record and reason (`runFolders`: how many run folders it leaves out), at most once
   in a discovery instance's lifetime. The catalog's and memory search's discoveries each log it once per server start;
   a refresh of that root does not repeat it, and a changed reason logs again. `record` names the file that would have
@@ -123,7 +126,10 @@ and never reads its own files back.
   (`EpisodicCatalogStore.listCatalogDefinitionIds`), each attributed run's `readJournalSpans`, then every catalog and
   `index.md`. Server start and runs are not delayed.
 - **Journal change:** the changed run folder's root (`RunFolderDiscovery.rootOf`) is queued; a pass refreshes each
-  queued root with `findRunsOfRoot(root)`, replacing all of that root's entries.
+  queued root with `findRunsOfRoot(root)`, replacing all of that root's entries. `rootOf` is the root the start pass
+  reports the folder under, so a refresh names and attributes a run exactly as the start pass does: an Org's unit run (a
+  direct agent in `agents/`, a Team unit's member) is refreshed as its Org's member when its own record names the Org,
+  the Org is admitted and its tree lists it; otherwise by its family root (autobyteus-703).
 - **Delete:** after a committed delete, `AgentRunHistoryService`, `TeamRunHistoryService` and `AgentOrgRunService` call
   `runDeleted(root)`; the next pass drops the root's entries. Archive tells it nothing.
 - **Timing:** a pass starts 5 s after the latest request and at most 30 s after the oldest; one pass at a time, the

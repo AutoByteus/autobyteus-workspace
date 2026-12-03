@@ -1,0 +1,696 @@
+IMP-03: EC-05 at the base (251999bb7f), EC-01…EC-05 repeated with a throwaway probe (not committed) that saved H's catalog and the agent run-history index before and after the built server's start.
+Runs a1–a3 (catalog only): a1 pass, a2 FAIL, a3 FAIL. Runs c1–c3 (catalog, H's runs, index): c1 pass, c2 pass, c3 FAIL. (b1 failed on a bug in the probe itself, not counted.)
+ec05-run-1.log:       Tests  5 passed | 2 skipped (7)
+ec05-run-2.log:       Tests  1 failed | 4 passed | 2 skipped (7)
+ec05-run-3.log:       Tests  1 failed | 4 passed | 2 skipped (7)
+ec05-run-b1.log:       Tests  1 failed | 4 passed | 2 skipped (7)
+ec05-run-c1.log:       Tests  5 passed | 2 skipped (7)
+ec05-run-c2.log:       Tests  5 passed | 2 skipped (7)
+ec05-run-c3.log:       Tests  1 failed | 4 passed | 2 skipped (7)
+
+Note on runs a1–a3: their raw probe file was overwritten before c1. The diff of H's catalog taken from it at the time (and
+reported in the round): a1 no change; a2 and a3 the same one change, the title line "# Episodic catalog: ec-host-<suffix>"
+became "# Episodic catalog: manager" (a trailing blank line is the probe's own append). Runs c1–c3 below show the same in c3.
+
+### probe output (runs c1–c3)
+=== run 2026-12-03T11:06:05.718Z written: ["ec-solo-889764/catalog.md","ec-writer-889764/catalog.md","index.md","team-local-agent%3Aec_local_team_889764%3Alead/catalog.md"]
+### BEFORE
+# Episodic catalog: manager
+
+4 runs, oldest first.
+Maintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.
+
+## 2026-12-03 11:02 → 2026-12-03 11:02 UTC · ec_host_889764_4ab93d18c11d461885a645df440eb95d
+- About: EC P2 launch checklist 889764
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/memory/agent_teams/ec_squad_889764_b2b229a6e66e4359bbcf87d001e3a723/ec_host_889764_4ab93d18c11d461885a645df440eb95d/work_journal`
+  - work_journal_active.md · 2026-12-03 11:02 – 2026-12-03 11:02 · 2 KB
+
+## 2026-12-03 11:02 → 2026-12-03 11:02 UTC · ec_host_889764_74ed62b9bdca4dd7ad5adc4991db1646
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/memory/agents/ec_host_889764_74ed62b9bdca4dd7ad5adc4991db1646/work_journal`
+  - work_journal_active.md · 2026-12-03 11:02 – 2026-12-03 11:02 · 3 KB
+
+## 2026-12-03 11:02 → 2026-12-03 11:02 UTC · ec_host_889764_da9c4b3db8ff43b19e9fb23d1d8904ad
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/memory/agents/ec_host_889764_da9c4b3db8ff43b19e9fb23d1d8904ad/work_journal`
+  - work_journal_active.md · 2026-12-03 11:02 – 2026-12-03 11:02 · 3 KB
+
+## 2026-12-03 11:02 → 2026-12-03 11:02 UTC · ec_host_889764_ee8e07eda3aa4d1594347a9c9bdcd6c9
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/memory/agent_teams/ec_squad_889764_67a28a8f2f3c412db2db049d0f03b505/ec_host_889764_ee8e07eda3aa4d1594347a9c9bdcd6c9/work_journal`
+  - work_journal_active.md · 2026-12-03 11:02 – 2026-12-03 11:02 · 3 KB
+
+### AFTER
+# Episodic catalog: manager
+
+4 runs, oldest first.
+Maintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.
+
+## 2026-12-03 11:02 → 2026-12-03 11:02 UTC · ec_host_889764_4ab93d18c11d461885a645df440eb95d
+- About: EC P2 launch checklist 889764
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/memory/agent_teams/ec_squad_889764_b2b229a6e66e4359bbcf87d001e3a723/ec_host_889764_4ab93d18c11d461885a645df440eb95d/work_journal`
+  - work_journal_active.md · 2026-12-03 11:02 – 2026-12-03 11:02 · 2 KB
+
+## 2026-12-03 11:02 → 2026-12-03 11:02 UTC · ec_host_889764_74ed62b9bdca4dd7ad5adc4991db1646
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/memory/agents/ec_host_889764_74ed62b9bdca4dd7ad5adc4991db1646/work_journal`
+  - work_journal_active.md · 2026-12-03 11:02 – 2026-12-03 11:02 · 3 KB
+
+## 2026-12-03 11:02 → 2026-12-03 11:02 UTC · ec_host_889764_da9c4b3db8ff43b19e9fb23d1d8904ad
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/memory/agents/ec_host_889764_da9c4b3db8ff43b19e9fb23d1d8904ad/work_journal`
+  - work_journal_active.md · 2026-12-03 11:02 – 2026-12-03 11:02 · 3 KB
+
+## 2026-12-03 11:02 → 2026-12-03 11:02 UTC · ec_host_889764_ee8e07eda3aa4d1594347a9c9bdcd6c9
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/memory/agent_teams/ec_squad_889764_67a28a8f2f3c412db2db049d0f03b505/ec_host_889764_ee8e07eda3aa4d1594347a9c9bdcd6c9/work_journal`
+  - work_journal_active.md · 2026-12-03 11:02 – 2026-12-03 11:02 · 3 KB
+
+### HOSTRUNS {"H":"ec_host_889764_da9c4b3db8ff43b19e9fb23d1d8904ad","T1manager":"ec_host_889764_ee8e07eda3aa4d1594347a9c9bdcd6c9","O1manager":"ec_host_889764_74ed62b9bdca4dd7ad5adc4991db1646","TTmanager":"ec_host_889764_4ab93d18c11d461885a645df440eb95d","T3manager":"ec_host_889764_3a3f3ad7481043d38fd966a4031997fd","O3manager":"ec_host_889764_51a35c1dcfad4adf88bc73d74fd93907"}
+### INDEX BEFORE
+[
+  {
+    "runId": "ec_writer_889764_b8d1075fe7e14d91a71655ca2d031f39",
+    "agentDefinitionId": "ec-writer-889764",
+    "agentName": "EC Writer 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "Please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/reply-21.md",
+    "createdAt": "2026-12-03T11:05:19.815Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:05:39.629Z"
+  },
+  {
+    "runId": "ec_writer_889764_b239ddeed6fd4585b8b3ecbce936175b",
+    "agentDefinitionId": "ec-writer-889764",
+    "agentName": "EC Writer 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "Please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/reply-10.md",
+    "createdAt": "2026-12-03T11:02:52.139Z",
+    "archivedAt": "2026-12-03T11:04:11.356Z",
+    "terminatedAt": "2026-12-03T11:03:57.091Z"
+  },
+  {
+    "runId": "ec_solo_889764_1ffb3656f0544ba789191fecc42de120",
+    "agentDefinitionId": "ec-solo-889764",
+    "agentName": "EC Solo 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "Please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/reply-8.md",
+    "createdAt": "2026-12-03T11:02:32.531Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:05:39.564Z"
+  },
+  {
+    "runId": "ec_writer_889764_97985b95fa0f4dbcbe363a26fa265158",
+    "agentDefinitionId": "ec-writer-889764",
+    "agentName": "EC Writer 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:02:24.486Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:05:39.883Z"
+  },
+  {
+    "runId": "ec_writer_889764_865245dc04d046c6984af3d3664a22a8",
+    "agentDefinitionId": "ec-writer-889764",
+    "agentName": "EC Writer 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "CALL_TOOL:{\"name\":\"get_project_task\",\"arguments\":{\"project_id\":\"project_cbe40da4-f030-4672-a082-0...",
+    "createdAt": "2026-12-03T11:02:24.158Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:05:39.817Z"
+  },
+  {
+    "runId": "ec_host_889764_da9c4b3db8ff43b19e9fb23d1d8904ad",
+    "agentDefinitionId": "ec-host-889764",
+    "agentName": "EC Host 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/ec_writer_889764\",\"task_id\":...",
+    "createdAt": "2026-12-03T11:02:23.741Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:05:39.360Z",
+    "hasCollaboration": true
+  },
+  {
+    "runId": "ec_writer_889764_27c99a360d07450da4dfff472e466448",
+    "agentDefinitionId": "ec-writer-889764",
+    "agentName": "EC Writer 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "EC_MARK_USER_889764 please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/reply.md",
+    "createdAt": "2026-12-03T11:02:23.414Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  }
+]
+
+### INDEX AFTER
+[
+  {
+    "runId": "ec_writer_889764_b8d1075fe7e14d91a71655ca2d031f39",
+    "agentDefinitionId": "ec-writer-889764",
+    "agentName": "EC Writer 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "Please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/reply-21.md",
+    "createdAt": "2026-12-03T11:05:19.815Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:05:39.629Z"
+  },
+  {
+    "runId": "ec_writer_889764_539053f647ac4514bdaf7cde7a33dd49",
+    "agentDefinitionId": "ec-writer-889764",
+    "agentName": "EC Writer 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:03:56.711Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  },
+  {
+    "runId": "ec_host_889764_51a35c1dcfad4adf88bc73d74fd93907",
+    "agentDefinitionId": "ec-host-889764",
+    "agentName": "EC Host 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:03:56.691Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  },
+  {
+    "runId": "ec_writer_889764_9e031dee40824ddfac53a44240ac9f98",
+    "agentDefinitionId": "ec-writer-889764",
+    "agentName": "EC Writer 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:02:28.940Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  },
+  {
+    "runId": "ec_host_889764_74ed62b9bdca4dd7ad5adc4991db1646",
+    "agentDefinitionId": "ec-host-889764",
+    "agentName": "EC Host 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:02:28.917Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  },
+  {
+    "runId": "ec_writer_889764_97985b95fa0f4dbcbe363a26fa265158",
+    "agentDefinitionId": "ec-writer-889764",
+    "agentName": "EC Writer 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:02:24.486Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:05:39.883Z"
+  },
+  {
+    "runId": "ec_writer_889764_865245dc04d046c6984af3d3664a22a8",
+    "agentDefinitionId": "ec-writer-889764",
+    "agentName": "EC Writer 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "CALL_TOOL:{\"name\":\"get_project_task\",\"arguments\":{\"project_id\":\"project_cbe40da4-f030-4672-a082-0...",
+    "createdAt": "2026-12-03T11:02:24.158Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:05:39.817Z"
+  },
+  {
+    "runId": "ec_host_889764_da9c4b3db8ff43b19e9fb23d1d8904ad",
+    "agentDefinitionId": "ec-host-889764",
+    "agentName": "EC Host 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/ec_writer_889764\",\"task_id\":...",
+    "createdAt": "2026-12-03T11:02:23.741Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:05:39.360Z"
+  },
+  {
+    "runId": "ec_writer_889764_27c99a360d07450da4dfff472e466448",
+    "agentDefinitionId": "ec-writer-889764",
+    "agentName": "EC Writer 889764",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/workspace",
+    "summary": "EC_MARK_USER_889764 please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-m7zo7o/reply.md",
+    "createdAt": "2026-12-03T11:02:23.414Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  }
+]
+
+### HOST FOLDERS
+["agent_teams/ec_squad_889764_67a28a8f2f3c412db2db049d0f03b505/ec_host_889764_ee8e07eda3aa4d1594347a9c9bdcd6c9/raw_traces_active.jsonl","agent_teams/ec_squad_889764_67a28a8f2f3c412db2db049d0f03b505/ec_host_889764_ee8e07eda3aa4d1594347a9c9bdcd6c9/work_journal/work_journal_active.md","agent_teams/ec_squad_889764_b2b229a6e66e4359bbcf87d001e3a723/ec_host_889764_4ab93d18c11d461885a645df440eb95d/raw_traces_active.jsonl","agent_teams/ec_squad_889764_b2b229a6e66e4359bbcf87d001e3a723/ec_host_889764_4ab93d18c11d461885a645df440eb95d/work_journal/work_journal_active.md","agents/ec_host_889764_51a35c1dcfad4adf88bc73d74fd93907/run_metadata.json","agents/ec_host_889764_74ed62b9bdca4dd7ad5adc4991db1646/raw_traces_active.jsonl","agents/ec_host_889764_74ed62b9bdca4dd7ad5adc4991db1646/run_metadata.json","agents/ec_host_889764_74ed62b9bdca4dd7ad5adc4991db1646/work_journal/work_journal_active.md","agents/ec_host_889764_da9c4b3db8ff43b19e9fb23d1d8904ad/raw_traces_active.jsonl","agents/ec_host_889764_da9c4b3db8ff43b19e9fb23d1d8904ad/run_metadata.json","agents/ec_host_889764_da9c4b3db8ff43b19e9fb23d1d8904ad/work_journal/work_journal_active.md"]
+=== run 2026-12-03T11:09:59.847Z written: ["ec-solo-3654e6/catalog.md","ec-writer-3654e6/catalog.md","index.md","team-local-agent%3Aec_local_team_3654e6%3Alead/catalog.md"]
+### BEFORE
+# Episodic catalog: EC Host 3654e6
+
+4 runs, oldest first.
+Maintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.
+
+## 2026-12-03 11:06 → 2026-12-03 11:06 UTC · ec_host_3654e6_0f5fe651947249a489b9499a6b09744b
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/memory/agent_teams/ec_squad_3654e6_70c57bd9980249faad3130a58abf0952/ec_host_3654e6_0f5fe651947249a489b9499a6b09744b/work_journal`
+  - work_journal_active.md · 2026-12-03 11:06 – 2026-12-03 11:06 · 3 KB
+
+## 2026-12-03 11:06 → 2026-12-03 11:06 UTC · ec_host_3654e6_9ebe35d6aeb24e55bf4bdfabf6591067
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/memory/agents/ec_host_3654e6_9ebe35d6aeb24e55bf4bdfabf6591067/work_journal`
+  - work_journal_active.md · 2026-12-03 11:06 – 2026-12-03 11:06 · 3 KB
+
+## 2026-12-03 11:06 → 2026-12-03 11:06 UTC · ec_host_3654e6_d1056661c8324177b1c2a46f0d661ad7
+- About: EC P2 launch checklist 3654e6
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/memory/agent_teams/ec_squad_3654e6_10d5195b6eeb418393457cb2c012a2b1/ec_host_3654e6_d1056661c8324177b1c2a46f0d661ad7/work_journal`
+  - work_journal_active.md · 2026-12-03 11:06 – 2026-12-03 11:06 · 2 KB
+
+## 2026-12-03 11:06 → 2026-12-03 11:06 UTC · ec_host_3654e6_fc4e93828c1d4a279f2bb194f0950fda
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/memory/agents/ec_host_3654e6_fc4e93828c1d4a279f2bb194f0950fda/work_journal`
+  - work_journal_active.md · 2026-12-03 11:06 – 2026-12-03 11:06 · 3 KB
+
+### AFTER
+# Episodic catalog: EC Host 3654e6
+
+4 runs, oldest first.
+Maintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.
+
+## 2026-12-03 11:06 → 2026-12-03 11:06 UTC · ec_host_3654e6_0f5fe651947249a489b9499a6b09744b
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/memory/agent_teams/ec_squad_3654e6_70c57bd9980249faad3130a58abf0952/ec_host_3654e6_0f5fe651947249a489b9499a6b09744b/work_journal`
+  - work_journal_active.md · 2026-12-03 11:06 – 2026-12-03 11:06 · 3 KB
+
+## 2026-12-03 11:06 → 2026-12-03 11:06 UTC · ec_host_3654e6_9ebe35d6aeb24e55bf4bdfabf6591067
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/memory/agents/ec_host_3654e6_9ebe35d6aeb24e55bf4bdfabf6591067/work_journal`
+  - work_journal_active.md · 2026-12-03 11:06 – 2026-12-03 11:06 · 3 KB
+
+## 2026-12-03 11:06 → 2026-12-03 11:06 UTC · ec_host_3654e6_d1056661c8324177b1c2a46f0d661ad7
+- About: EC P2 launch checklist 3654e6
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/memory/agent_teams/ec_squad_3654e6_10d5195b6eeb418393457cb2c012a2b1/ec_host_3654e6_d1056661c8324177b1c2a46f0d661ad7/work_journal`
+  - work_journal_active.md · 2026-12-03 11:06 – 2026-12-03 11:06 · 2 KB
+
+## 2026-12-03 11:06 → 2026-12-03 11:06 UTC · ec_host_3654e6_fc4e93828c1d4a279f2bb194f0950fda
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/memory/agents/ec_host_3654e6_fc4e93828c1d4a279f2bb194f0950fda/work_journal`
+  - work_journal_active.md · 2026-12-03 11:06 – 2026-12-03 11:06 · 3 KB
+
+### HOSTRUNS {"H":"ec_host_3654e6_fc4e93828c1d4a279f2bb194f0950fda","T1manager":"ec_host_3654e6_0f5fe651947249a489b9499a6b09744b","O1manager":"ec_host_3654e6_9ebe35d6aeb24e55bf4bdfabf6591067","TTmanager":"ec_host_3654e6_d1056661c8324177b1c2a46f0d661ad7","T3manager":"ec_host_3654e6_13f5887c33ff4be59feccff78af79a62","O3manager":"ec_host_3654e6_4edca20720f84d8d89b2b72cc3eb8c31"}
+### INDEX BEFORE
+[
+  {
+    "runId": "ec_writer_3654e6_c03c425f340e49db873b31df7ed79ea0",
+    "agentDefinitionId": "ec-writer-3654e6",
+    "agentName": "EC Writer 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "Please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/reply-21.md",
+    "createdAt": "2026-12-03T11:09:14.178Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:09:33.924Z"
+  },
+  {
+    "runId": "ec_writer_3654e6_e9e6da25773746c98590ec8bf8b3c645",
+    "agentDefinitionId": "ec-writer-3654e6",
+    "agentName": "EC Writer 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "Please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/reply-10.md",
+    "createdAt": "2026-12-03T11:06:46.345Z",
+    "archivedAt": "2026-12-03T11:08:05.657Z",
+    "terminatedAt": "2026-12-03T11:07:51.496Z"
+  },
+  {
+    "runId": "ec_solo_3654e6_ab5c29095517468dae7a95f3eb2e4228",
+    "agentDefinitionId": "ec-solo-3654e6",
+    "agentName": "EC Solo 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "Please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/reply-8.md",
+    "createdAt": "2026-12-03T11:06:26.832Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:09:33.858Z"
+  },
+  {
+    "runId": "ec_writer_3654e6_0917a10dca854508b69a9df3942769dd",
+    "agentDefinitionId": "ec-writer-3654e6",
+    "agentName": "EC Writer 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:06:18.891Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:09:34.172Z"
+  },
+  {
+    "runId": "ec_writer_3654e6_d7bf65f3fa5944f895d523e51e515a0d",
+    "agentDefinitionId": "ec-writer-3654e6",
+    "agentName": "EC Writer 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "CALL_TOOL:{\"name\":\"get_project_task\",\"arguments\":{\"project_id\":\"project_9b26b282-41e7-4cab-abb5-4...",
+    "createdAt": "2026-12-03T11:06:18.572Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:09:34.108Z"
+  },
+  {
+    "runId": "ec_host_3654e6_fc4e93828c1d4a279f2bb194f0950fda",
+    "agentDefinitionId": "ec-host-3654e6",
+    "agentName": "EC Host 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/ec_writer_3654e6\",\"task_id\":...",
+    "createdAt": "2026-12-03T11:06:18.152Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:09:33.671Z",
+    "hasCollaboration": true
+  },
+  {
+    "runId": "ec_writer_3654e6_43987b5abbb847d792d5c9afe79b4377",
+    "agentDefinitionId": "ec-writer-3654e6",
+    "agentName": "EC Writer 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "EC_MARK_USER_3654e6 please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/reply.md",
+    "createdAt": "2026-12-03T11:06:17.819Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  }
+]
+
+### INDEX AFTER
+[
+  {
+    "runId": "ec_writer_3654e6_c03c425f340e49db873b31df7ed79ea0",
+    "agentDefinitionId": "ec-writer-3654e6",
+    "agentName": "EC Writer 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "Please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/reply-21.md",
+    "createdAt": "2026-12-03T11:09:14.178Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:09:33.924Z"
+  },
+  {
+    "runId": "ec_writer_3654e6_c773a3e0f307469c9959951a2b2b1c3a",
+    "agentDefinitionId": "ec-writer-3654e6",
+    "agentName": "EC Writer 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:07:50.872Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  },
+  {
+    "runId": "ec_host_3654e6_4edca20720f84d8d89b2b72cc3eb8c31",
+    "agentDefinitionId": "ec-host-3654e6",
+    "agentName": "EC Host 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:07:50.794Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  },
+  {
+    "runId": "ec_writer_3654e6_deae6576cabb41b59ecaf5fc24c131b3",
+    "agentDefinitionId": "ec-writer-3654e6",
+    "agentName": "EC Writer 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:06:23.257Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  },
+  {
+    "runId": "ec_host_3654e6_9ebe35d6aeb24e55bf4bdfabf6591067",
+    "agentDefinitionId": "ec-host-3654e6",
+    "agentName": "EC Host 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:06:23.243Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  },
+  {
+    "runId": "ec_writer_3654e6_0917a10dca854508b69a9df3942769dd",
+    "agentDefinitionId": "ec-writer-3654e6",
+    "agentName": "EC Writer 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:06:18.891Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:09:34.172Z"
+  },
+  {
+    "runId": "ec_writer_3654e6_d7bf65f3fa5944f895d523e51e515a0d",
+    "agentDefinitionId": "ec-writer-3654e6",
+    "agentName": "EC Writer 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "CALL_TOOL:{\"name\":\"get_project_task\",\"arguments\":{\"project_id\":\"project_9b26b282-41e7-4cab-abb5-4...",
+    "createdAt": "2026-12-03T11:06:18.572Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:09:34.108Z"
+  },
+  {
+    "runId": "ec_host_3654e6_fc4e93828c1d4a279f2bb194f0950fda",
+    "agentDefinitionId": "ec-host-3654e6",
+    "agentName": "EC Host 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/ec_writer_3654e6\",\"task_id\":...",
+    "createdAt": "2026-12-03T11:06:18.152Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:09:33.671Z"
+  },
+  {
+    "runId": "ec_writer_3654e6_43987b5abbb847d792d5c9afe79b4377",
+    "agentDefinitionId": "ec-writer-3654e6",
+    "agentName": "EC Writer 3654e6",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/workspace",
+    "summary": "EC_MARK_USER_3654e6 please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-X0y66U/reply.md",
+    "createdAt": "2026-12-03T11:06:17.819Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  }
+]
+
+### HOST FOLDERS
+["agent_teams/ec_squad_3654e6_10d5195b6eeb418393457cb2c012a2b1/ec_host_3654e6_d1056661c8324177b1c2a46f0d661ad7/raw_traces_active.jsonl","agent_teams/ec_squad_3654e6_10d5195b6eeb418393457cb2c012a2b1/ec_host_3654e6_d1056661c8324177b1c2a46f0d661ad7/work_journal/work_journal_active.md","agent_teams/ec_squad_3654e6_70c57bd9980249faad3130a58abf0952/ec_host_3654e6_0f5fe651947249a489b9499a6b09744b/raw_traces_active.jsonl","agent_teams/ec_squad_3654e6_70c57bd9980249faad3130a58abf0952/ec_host_3654e6_0f5fe651947249a489b9499a6b09744b/work_journal/work_journal_active.md","agents/ec_host_3654e6_4edca20720f84d8d89b2b72cc3eb8c31/run_metadata.json","agents/ec_host_3654e6_9ebe35d6aeb24e55bf4bdfabf6591067/raw_traces_active.jsonl","agents/ec_host_3654e6_9ebe35d6aeb24e55bf4bdfabf6591067/run_metadata.json","agents/ec_host_3654e6_9ebe35d6aeb24e55bf4bdfabf6591067/work_journal/work_journal_active.md","agents/ec_host_3654e6_fc4e93828c1d4a279f2bb194f0950fda/raw_traces_active.jsonl","agents/ec_host_3654e6_fc4e93828c1d4a279f2bb194f0950fda/run_metadata.json","agents/ec_host_3654e6_fc4e93828c1d4a279f2bb194f0950fda/work_journal/work_journal_active.md"]
+=== run 2026-12-03T11:13:52.571Z written: ["ec-host-7f7cab/catalog.md","ec-solo-7f7cab/catalog.md","ec-writer-7f7cab/catalog.md","index.md","team-local-agent%3Aec_local_team_7f7cab%3Alead/catalog.md"]
+### BEFORE
+# Episodic catalog: ec-host-7f7cab
+
+4 runs, oldest first.
+Maintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.
+
+## 2026-12-03 11:10 → 2026-12-03 11:10 UTC · ec_host_7f7cab_1bf7c6de68f54ee997fdee63850c8289
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/memory/agent_teams/ec_squad_7f7cab_d5cabc4e56104dc5a536451a6fe68f12/ec_host_7f7cab_1bf7c6de68f54ee997fdee63850c8289/work_journal`
+  - work_journal_active.md · 2026-12-03 11:10 – 2026-12-03 11:10 · 3 KB
+
+## 2026-12-03 11:10 → 2026-12-03 11:10 UTC · ec_host_7f7cab_37eb4b88d9e2438392802b7a78c09344
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/memory/agents/ec_host_7f7cab_37eb4b88d9e2438392802b7a78c09344/work_journal`
+  - work_journal_active.md · 2026-12-03 11:10 – 2026-12-03 11:10 · 3 KB
+
+## 2026-12-03 11:10 → 2026-12-03 11:10 UTC · ec_host_7f7cab_48558bcacf4c4c8285bfe5f290ad6206
+- About: EC P2 launch checklist 7f7cab
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/memory/agent_teams/ec_squad_7f7cab_36ee4e8f26bc4575ba82aa0ca77966b4/ec_host_7f7cab_48558bcacf4c4c8285bfe5f290ad6206/work_journal`
+  - work_journal_active.md · 2026-12-03 11:10 – 2026-12-03 11:10 · 2 KB
+
+## 2026-12-03 11:10 → 2026-12-03 11:10 UTC · ec_host_7f7cab_759955ecc7324aab82de4efe323c02bb
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/memory/agents/ec_host_7f7cab_759955ecc7324aab82de4efe323c02bb/work_journal`
+  - work_journal_active.md · 2026-12-03 11:10 – 2026-12-03 11:10 · 3 KB
+
+### AFTER
+# Episodic catalog: manager
+
+4 runs, oldest first.
+Maintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.
+
+## 2026-12-03 11:10 → 2026-12-03 11:10 UTC · ec_host_7f7cab_1bf7c6de68f54ee997fdee63850c8289
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/memory/agent_teams/ec_squad_7f7cab_d5cabc4e56104dc5a536451a6fe68f12/ec_host_7f7cab_1bf7c6de68f54ee997fdee63850c8289/work_journal`
+  - work_journal_active.md · 2026-12-03 11:10 – 2026-12-03 11:10 · 3 KB
+
+## 2026-12-03 11:10 → 2026-12-03 11:10 UTC · ec_host_7f7cab_37eb4b88d9e2438392802b7a78c09344
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/memory/agents/ec_host_7f7cab_37eb4b88d9e2438392802b7a78c09344/work_journal`
+  - work_journal_active.md · 2026-12-03 11:10 – 2026-12-03 11:10 · 3 KB
+
+## 2026-12-03 11:10 → 2026-12-03 11:10 UTC · ec_host_7f7cab_48558bcacf4c4c8285bfe5f290ad6206
+- About: EC P2 launch checklist 7f7cab
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/memory/agent_teams/ec_squad_7f7cab_36ee4e8f26bc4575ba82aa0ca77966b4/ec_host_7f7cab_48558bcacf4c4c8285bfe5f290ad6206/work_journal`
+  - work_journal_active.md · 2026-12-03 11:10 – 2026-12-03 11:10 · 2 KB
+
+## 2026-12-03 11:10 → 2026-12-03 11:10 UTC · ec_host_7f7cab_759955ecc7324aab82de4efe323c02bb
+- Workspace: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace`
+- Journal: `/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/memory/agents/ec_host_7f7cab_759955ecc7324aab82de4efe323c02bb/work_journal`
+  - work_journal_active.md · 2026-12-03 11:10 – 2026-12-03 11:10 · 3 KB
+
+### HOSTRUNS {"H":"ec_host_7f7cab_37eb4b88d9e2438392802b7a78c09344","T1manager":"ec_host_7f7cab_1bf7c6de68f54ee997fdee63850c8289","O1manager":"ec_host_7f7cab_759955ecc7324aab82de4efe323c02bb","TTmanager":"ec_host_7f7cab_48558bcacf4c4c8285bfe5f290ad6206","T3manager":"ec_host_7f7cab_c97c92918f0a4651b871595114832d32","O3manager":"ec_host_7f7cab_d5843db211b8485fb8c9c83cadf4f8d7"}
+### INDEX BEFORE
+[
+  {
+    "runId": "ec_writer_7f7cab_15de155aa87d484b83e646b14a9c898d",
+    "agentDefinitionId": "ec-writer-7f7cab",
+    "agentName": "EC Writer 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "Please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/reply-21.md",
+    "createdAt": "2026-12-03T11:13:06.920Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:13:26.711Z"
+  },
+  {
+    "runId": "ec_writer_7f7cab_ca4822cff8804eda8b960652f3413ec5",
+    "agentDefinitionId": "ec-writer-7f7cab",
+    "agentName": "EC Writer 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "Please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/reply-10.md",
+    "createdAt": "2026-12-03T11:10:39.422Z",
+    "archivedAt": "2026-12-03T11:11:58.453Z",
+    "terminatedAt": "2026-12-03T11:11:44.195Z"
+  },
+  {
+    "runId": "ec_solo_7f7cab_9e77dd6a62504a8698fdef4d94fdbcde",
+    "agentDefinitionId": "ec-solo-7f7cab",
+    "agentName": "EC Solo 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "Please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/reply-8.md",
+    "createdAt": "2026-12-03T11:10:19.857Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:13:26.648Z"
+  },
+  {
+    "runId": "ec_writer_7f7cab_3ea4434e23c4402cb1fc017c7d0de42b",
+    "agentDefinitionId": "ec-writer-7f7cab",
+    "agentName": "EC Writer 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:10:11.976Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:13:26.986Z"
+  },
+  {
+    "runId": "ec_writer_7f7cab_3bd51c6159da4b42b87510eed1dbd262",
+    "agentDefinitionId": "ec-writer-7f7cab",
+    "agentName": "EC Writer 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "CALL_TOOL:{\"name\":\"get_project_task\",\"arguments\":{\"project_id\":\"project_e0ce86d9-d297-4ce8-a2a7-8...",
+    "createdAt": "2026-12-03T11:10:11.657Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:13:26.916Z"
+  },
+  {
+    "runId": "ec_host_7f7cab_37eb4b88d9e2438392802b7a78c09344",
+    "agentDefinitionId": "ec-host-7f7cab",
+    "agentName": "EC Host 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/ec_writer_7f7cab\",\"task_id\":...",
+    "createdAt": "2026-12-03T11:10:11.243Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:13:26.449Z",
+    "hasCollaboration": true
+  },
+  {
+    "runId": "ec_writer_7f7cab_0bde107e23654948bd7c68c21b8657e8",
+    "agentDefinitionId": "ec-writer-7f7cab",
+    "agentName": "EC Writer 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "EC_MARK_USER_7f7cab please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/reply.md",
+    "createdAt": "2026-12-03T11:10:10.921Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  }
+]
+
+### INDEX AFTER
+[
+  {
+    "runId": "ec_writer_7f7cab_15de155aa87d484b83e646b14a9c898d",
+    "agentDefinitionId": "ec-writer-7f7cab",
+    "agentName": "EC Writer 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "Please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/reply-21.md",
+    "createdAt": "2026-12-03T11:13:06.920Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:13:26.711Z"
+  },
+  {
+    "runId": "ec_writer_7f7cab_ea0f2f9fac9340afb9c4defe27453317",
+    "agentDefinitionId": "ec-writer-7f7cab",
+    "agentName": "EC Writer 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:11:43.881Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  },
+  {
+    "runId": "ec_host_7f7cab_d5843db211b8485fb8c9c83cadf4f8d7",
+    "agentDefinitionId": "ec-host-7f7cab",
+    "agentName": "EC Host 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:11:43.864Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  },
+  {
+    "runId": "ec_writer_7f7cab_a8d5a512a1a5408f860cae076f20492f",
+    "agentDefinitionId": "ec-writer-7f7cab",
+    "agentName": "EC Writer 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:10:16.333Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  },
+  {
+    "runId": "ec_host_7f7cab_759955ecc7324aab82de4efe323c02bb",
+    "agentDefinitionId": "ec-host-7f7cab",
+    "agentName": "EC Host 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:10:16.319Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  },
+  {
+    "runId": "ec_writer_7f7cab_3ea4434e23c4402cb1fc017c7d0de42b",
+    "agentDefinitionId": "ec-writer-7f7cab",
+    "agentName": "EC Writer 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "",
+    "createdAt": "2026-12-03T11:10:11.976Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:13:26.986Z"
+  },
+  {
+    "runId": "ec_writer_7f7cab_3bd51c6159da4b42b87510eed1dbd262",
+    "agentDefinitionId": "ec-writer-7f7cab",
+    "agentName": "EC Writer 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "CALL_TOOL:{\"name\":\"get_project_task\",\"arguments\":{\"project_id\":\"project_e0ce86d9-d297-4ce8-a2a7-8...",
+    "createdAt": "2026-12-03T11:10:11.657Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:13:26.916Z"
+  },
+  {
+    "runId": "ec_host_7f7cab_37eb4b88d9e2438392802b7a78c09344",
+    "agentDefinitionId": "ec-host-7f7cab",
+    "agentName": "EC Host 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/ec_writer_7f7cab\",\"task_id\":...",
+    "createdAt": "2026-12-03T11:10:11.243Z",
+    "archivedAt": null,
+    "terminatedAt": "2026-12-03T11:13:26.449Z"
+  },
+  {
+    "runId": "ec_writer_7f7cab_0bde107e23654948bd7c68c21b8657e8",
+    "agentDefinitionId": "ec-writer-7f7cab",
+    "agentName": "EC Writer 7f7cab",
+    "workspaceRootPath": "/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/workspace",
+    "summary": "EC_MARK_USER_7f7cab please answer REPLY_FILE:/tmp/703ec/bt/episodic-catalog-e2e-w0MOyK/reply.md",
+    "createdAt": "2026-12-03T11:10:10.921Z",
+    "archivedAt": null,
+    "terminatedAt": null
+  }
+]
+
+### HOST FOLDERS
+["agent_teams/ec_squad_7f7cab_36ee4e8f26bc4575ba82aa0ca77966b4/ec_host_7f7cab_48558bcacf4c4c8285bfe5f290ad6206/raw_traces_active.jsonl","agent_teams/ec_squad_7f7cab_36ee4e8f26bc4575ba82aa0ca77966b4/ec_host_7f7cab_48558bcacf4c4c8285bfe5f290ad6206/work_journal/work_journal_active.md","agent_teams/ec_squad_7f7cab_d5cabc4e56104dc5a536451a6fe68f12/ec_host_7f7cab_1bf7c6de68f54ee997fdee63850c8289/raw_traces_active.jsonl","agent_teams/ec_squad_7f7cab_d5cabc4e56104dc5a536451a6fe68f12/ec_host_7f7cab_1bf7c6de68f54ee997fdee63850c8289/work_journal/work_journal_active.md","agents/ec_host_7f7cab_37eb4b88d9e2438392802b7a78c09344/raw_traces_active.jsonl","agents/ec_host_7f7cab_37eb4b88d9e2438392802b7a78c09344/run_metadata.json","agents/ec_host_7f7cab_37eb4b88d9e2438392802b7a78c09344/work_journal/work_journal_active.md","agents/ec_host_7f7cab_759955ecc7324aab82de4efe323c02bb/raw_traces_active.jsonl","agents/ec_host_7f7cab_759955ecc7324aab82de4efe323c02bb/run_metadata.json","agents/ec_host_7f7cab_759955ecc7324aab82de4efe323c02bb/work_journal/work_journal_active.md","agents/ec_host_7f7cab_d5843db211b8485fb8c9c83cadf4f8d7/run_metadata.json"]

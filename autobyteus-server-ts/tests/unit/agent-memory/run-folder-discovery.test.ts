@@ -131,12 +131,12 @@ describe("RunFolderDiscovery", () => {
       .toEqual(["agents/host_1", "agents/host_1/collaboration/crew/writer_1"]);
     expect(await discovery.findRunsOfRoot({ rootSubjectKind: "agent_team", rootRunId: "team_gone" })).toEqual([]);
 
-    expect(discovery.rootOf(standalone)).toEqual({ rootSubjectKind: "agent", rootRunId: "codex_1" });
-    expect(discovery.rootOf(member)).toEqual({ rootSubjectKind: "agent_team", rootRunId: "team_1" });
-    expect(discovery.rootOf(orgMember)).toEqual({ rootSubjectKind: "agent_org", rootRunId: "org_1" });
-    expect(discovery.rootOf(path.join(memoryDir, "imports/node/agents/run_1"))).toBeNull();
-    expect(discovery.rootOf(path.join(memoryDir, "agents"))).toBeNull();
-    expect(discovery.rootOf(path.join(os.tmpdir(), "elsewhere"))).toBeNull();
+    expect(await discovery.rootOf(standalone)).toEqual({ rootSubjectKind: "agent", rootRunId: "codex_1" });
+    expect(await discovery.rootOf(member)).toEqual({ rootSubjectKind: "agent_team", rootRunId: "team_1" });
+    expect(await discovery.rootOf(orgMember)).toEqual({ rootSubjectKind: "agent_org", rootRunId: "org_1" });
+    expect(await discovery.rootOf(path.join(memoryDir, "imports/node/agents/run_1"))).toBeNull();
+    expect(await discovery.rootOf(path.join(memoryDir, "agents"))).toBeNull();
+    expect(await discovery.rootOf(path.join(os.tmpdir(), "elsewhere"))).toBeNull();
   });
 
   describe("attribution outcomes (SR-003): attributed, unattributed, or unreadable with one warning", () => {

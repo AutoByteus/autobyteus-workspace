@@ -1,0 +1,13 @@
+API-005 — the whole server unit suite and test:integration at 3113204da8 (in autobyteus-server-ts, env -i: pnpm test:unit; pnpm test:integration after test:integration:prepare)
+### unit
+start 14:43:29 { 12.28 16.83 16.20 }
+end 14:56:31 exit 0
+ Test Files  1151 passed | 5 skipped (1156)
+      Tests  9581 passed | 9 skipped (9590)
+   Duration  781.28s (transform 19.46s, setup 34.58s, import 319.11s, tests 329.03s, environment 792ms)
+### integ
+start 14:56:31 { 13.19 15.15 15.79 }
+end 14:59:47 exit 0
+ Test Files  96 passed | 21 skipped (117)
+      Tests  551 passed | 72 skipped (623)
+   Duration  194.76s (transform 9.59s, setup 3.66s, import 85.35s, tests 95.33s, environment 6ms)
