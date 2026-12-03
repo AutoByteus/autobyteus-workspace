@@ -175,3 +175,4 @@
 - Requirements: AC-009 refined (refusal before the prompt; unknown words shown as given). Intent is unchanged.
 - Classification: Medium / High, unchanged.
 - Downstream: re-review of AR-B03, AR-B04 and the touched sections.
+- Review result (recorded 2026-12-03): ARCH-REV-006 `Pass` (10.0/10); AR-B03 and AR-B04 resolved; classification confirmed Medium / High. The reviewer routed the package to `/implementation_engineer` with N-B6 (MP-B05 Unclear, not a finding): load the entry early only for `configure`, so `validate`, `start` and `dev` keep rule 9's update message first. No design change.
