@@ -1,12 +1,12 @@
 # Delivery / Release / Deployment Report — application-sdk-npm-publishing (autobyteus-45)
 
-Current delivery revision: `DR-002` (the npm publication of `0.1.0`), ended `Blocked` before the merge and the tag: a check before tagging failed on this ticket's own test. Nothing was tagged or published, and `origin/personal` was not changed by this round. The sections below hold the current state; what `DR-001` did (integration, verification, docs sync, repository finalization) is kept where it still holds and is marked `DR-001`.
+Current delivery revision: `DR-003` (resumes the Solution Designer's `DR-002` release request after the failure route fixed the devkit test). The round merged the ticket into `origin/personal` (`c7810e742c`), passed every check before the tag, tagged `application-sdk-v0.1.0` and pushed it; the tag's `verify` job passed and its `publish` job failed at the first `npm publish` because of a defect in our workflow. Nothing is on npm. The round ends `Blocked`. Earlier rounds are kept where they still hold and marked `DR-001` or `DR-002`.
 
 ## Release / Publication / Deployment Scope
 
-- Repository finalization of the ticket into `origin/personal`: done in `DR-001`. `DR-002` adds the release preparation of `0.1.0` on the ticket branch; it is not merged yet.
-- The AutoByteus app release (`v*`): not part of this ticket. `v1.5.15-beta.8`, the release the devkit's minimum needs, was released from another machine.
-- The publication of the four SDK packages to npm with the `application-sdk-v*` workflow, and the registry check AC-011: this round's work (`DR-002`), asked for by the Solution Designer's "Release Requested" with Ryan's go ("everything is setup on github now try", 2026-12-03).
+- Repository finalization of the ticket into `origin/personal`: `DR-001` merged the ticket (`1dac456a3c`); `DR-003` merged the rest of it (`c7810e742c`: the release preparation, the devkit test fix and the base refresh).
+- The AutoByteus app release (`v*`): not part of this ticket (`v1.5.15-beta.8` was released from another machine).
+- The publication of the four SDK packages at `0.1.0` with the `application-sdk-v*` workflow and the registry check AC-011: the Solution Designer's request, with Ryan's go ("everything is setup on github now try", 2026-12-03). The tag is pushed; the publication failed (below).
 
 ## Project Release Guide
 
@@ -15,7 +15,8 @@ Current delivery revision: `DR-002` (the npm publication of `0.1.0`), ended `Blo
   - The guide's "Finalization Target" names the main checkout `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`; on this node the user's checkout is `/home/autobyteus/workspace/autobyteus-workspace`. Same rule, different path.
   - `DR-001`: the guide's pre-merge audit ("reruns something only when… new base commits came in: the merge's rerun plan") was followed: the plan is below.
   - `DR-002`: before the merge and the tag, delivery ran the workflow's `verify` steps locally in addition to the guide's dry run in CI, because a published npm version cannot be taken back. One of them found the failure below; the CI dry run on the same preparation passed.
-- Proposed guide fixes, and whether the user agreed: `None` for the SDK section. One wrong sentence outside it is recorded as follow-up `FU-006` ("a complete release has 23" assets; the table adds up to 27), not edited here.
+  - `DR-003`: step 1 of the guide ("on a finalize branch") was done on the ticket branch (`DR-002`), so that the dry run on the ticket branch covered the preparation; the merge followed the guide's finalization commands unchanged.
+- Proposed guide fixes, and whether the user agreed: for the SDK section, `None` yet: the failure of `DR-003` (below) is an escape whose check belongs at the earliest stage that can reproduce it (API/E2E decides: a local check, as the guide's triage rule says), not a new step in the guide. One wrong sentence outside it is recorded as follow-up `FU-006` ("a complete release has 23" assets; the table adds up to 27), not edited here.
 - Guide-governed text changed by the release preparation (`15afd6528f`, not merged yet): the `RELEASE.md` sentence that called the committed minimum `1.5.15-beta.7` a development value was removed, because the first release writes the real value.
 
 ## Handoff Summary
@@ -23,7 +24,7 @@ Current delivery revision: `DR-002` (the npm publication of `0.1.0`), ended `Blo
 - Handoff summary artifact: `handoff-summary.md` (ticket folder)
 - Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-002`
+- Current delivery revision ID: `DR-003`
 - Notes: the ticket stays in `tickets/in-progress/` on purpose: its definition of done includes the publication and AC-011.
 
 ## Initial Delivery Integration Refresh
@@ -55,6 +56,17 @@ Current delivery revision: `DR-002` (the npm publication of `0.1.0`), ended `Blo
 - Release preparation: `pnpm application-sdk:version 0.1.0` printed `The four packages and the starter's ranges are at 0.1.0; the minimum AutoByteus version is 1.5.15-beta.8.` Committed as `15afd6528f`: `autobyteus-application-devkit/src/engine/minimum-autobyteus-version.ts` (the only file the step changed), the compatibility row `| 0.1.0 | 5 | 6 | 7 | 1 | 1.5.15-beta.8 |` in `docs/custom-application-development.md`, and the one `RELEASE.md` sentence. Pushed to the ticket branch after the Secret Gate (PASS, 7 commits).
 - Base moved during the round: `origin/personal` `0aa999bdc2` → `76205fcfb3` (other tickets' commits). Outside `tickets/` they change 28 files, all server tests, test helpers and one server doc; none under the four packages, `scripts/application-sdk/`, the workflow, `pnpm-lock.yaml`, `package.json`, `RELEASE.md`, `TESTING.md` or the application guide. The resumed round merges the latest base and plans its reruns then.
 
+## DR-003 Integration Refresh
+
+- Entry: the code reviewer's message that `CRR-007` (test-code review after `API-REV-004`, Pass 93%) resolved `CR-007`, the race that failed delivery's pre-tag run in `DR-002`. Ticket branch head `65269309ca`; tested head `b5ed7b1d28`; fix commit `27d0c1a6f8` (test-only). Product source unchanged since `df62bd338f`.
+- Base: `origin/personal` `8e1609ec00` (48 commits since `DR-002`, 71 files outside `tickets/`: the server's agent-execution code, its tests and docs, none under the four packages, `scripts/application-sdk/`, the workflow, `pnpm-lock.yaml`, `package.json`, `RELEASE.md`, `TESTING.md` or the application guide). Merged: `git merge --no-ff origin/personal` → `15b553a9f7`, no conflict.
+- Rerun plan (TESTING.md "Rerun by impact"). Sets: own = 7 files outside `tickets/` (the devkit's CLI-engine test and two helpers, `TESTING.md`, `RELEASE.md`, the guide's row, the devkit's minimum), incoming = 71 files (server), both = none. Conflicts: none.
+  - Cheap gates: `pnpm -C autobyteus-server-ts typecheck` Pass (production errors 0, test-file errors 965 in 296 files = baseline 965 in 296); `pnpm check:contract-dist` Pass.
+  - The ticket's checks that touch an incoming file (the server's standalone host and import graph): the standalone portable-defaults integration test `Tests 10 passed (10)`; the architecture boundary test `Tests 20 passed (20)` (after `test:integration:prepare`).
+  - The release's own checks, always: `pnpm application-sdk:verify --tag application-sdk-v0.1.0` (also on the merge commit), the devkit suite `# pass 72` `# fail 0` with the case that failed in `DR-002` `ok 29`, the release-script test (13) and workflow test (7), `pnpm application-sdk:verify-packed` (npm, pnpm 10.28.2, 11.29.0, 12.25.1), licensing, hygiene, Secret Gate. All pass (`evidence/DEL-19`, `DEL-20`).
+  - Reused: API/E2E's rounds 3 and 4 (the fix's own evidence, `API-27` to `API-34`) and `DR-001`/`DR-002` evidence for everything the merge did not touch.
+- Post-integration verification result: `Passed`.
+
 ## Verification
 
 - Evidence judged: `Sufficient`
@@ -72,11 +84,12 @@ Current delivery revision: `DR-002` (the npm publication of `0.1.0`), ended `Blo
 | AC-008 | API-18, API-02b, API-R1, API-R3, API-22; `DEL-01`, `DEL-02`, `DEL-03`, `DEL-12` | both sample applications build and validate (`Package is valid`), Brief Studio starts and develops against the workspace server, contract `src` diff 0 files, typechecks at their baselines, contract `dist/` equal to its source, on the merged state too | Proven |
 | AC-009 | API-01, API-02, API-19, API-M1, API-R4; `DEL-07`, `DEL-13` | `RELEASE.md` has the section; run `46960679223`: `Verify the four packages` success, `Publish to npm` skipped, 0 credential-like lines in 2053 log lines; the Secret Gate passes (20 commits at that time, 24 now with the merge; `DEL-13`); the workflow test (7) passes; the mutation checks show the dry run fails on a missing build, a `workspace:` leak or a missing starter file | Proven |
 | AC-010 | API-20, API-20c, API-20d, API-20e, API-10b | the docs' commands run literally from an empty folder on the default pnpm of today (12.25.1) and on 10.28.2: create, install, build, validate with and without the installation, literal `pnpm dev` (its documented exit 1 without Chrome or Edge), `pnpm dev --no-open`, `pnpm start`, the CI recipe, an import through the GraphQL call; a headed window shows the served page and closes with Ctrl-C | Proven. The Minimum-AutoByteus cell is the intended placeholder until the first release |
-| AC-011 | none yet | the four packages are not on npm (`npm view` → `E404` for all four, 2026-12-03) | Not Proven yet: Delivery checks it after the publication, which is held (below) |
+| AC-011 | none yet | the four packages are still not on npm (`npm view` → `E404` for all four, after the tag run, 2026-12-03 11:13 UTC) | Not Proven: the publication failed (below); Delivery checks it after the packages are published |
 | Accepted risk `DEC-006` (macOS and Windows default discovery) | the locator unit tests (`autobyteus-installation.test.mjs`, 72 devkit tests pass on the merged state) | the standard-location rules are path checks proven by unit tests; the explicit path and the variable work on every system | Accepted Risk (DEC-006), listed in the requirements doc |
 
 - Not tested and not an acceptance criterion (named so nobody reads silence as proof): `API-23`, a live Codex run when the terminal closes (the test vault has no OpenAI key; the close path itself is proven with the real server and the released engine). No `DEC-*` covers it; the code review named it as a residual risk, and it keeps no critical criterion unproven. Also untested: the Settings import dialog (its GraphQL call is proven), a real Chrome or Edge brand (Chromium stands for it), the managed Linux desktop installation (`FU-002`), and the incoming web probes of group 4.
-- More evidence requested (from whom, what, result): `None`
+- `DR-003` evidence judged: `Sufficient` for the finalization and for the tag's `verify` job. `API-REV-004` (Pass 93%) and `CRR-007` (Pass) close `CR-007`: the failed case is deterministic with the watcher forced late, each wait is needed (removing any one brings the failure back), a fresh clone passes 72 of 72 and the runner that failed passes. Delivery's own rerun passes (`DEL-19`, `DEL-20`), and so does the `verify` run on `personal` at the merge (`DEL-21`).
+- More evidence requested (from whom, what, result): the publish step's invocation was never exercised against the real npm before the tag: requested from `api_e2e_engineer` in `DR-003`'s result (below)
 - User check needed: `No` for the finalization. The first publication needs the owner's own accounts (npm organization, token); that is the owner's setup, not a check of behavior API/E2E could not reach.
 - User check reference, when needed: not applicable
 - Re-verification after later re-integration: `Not needed` so far (see Repository Finalization for the re-fetch before the push)
@@ -84,7 +97,8 @@ Current delivery revision: `DR-002` (the npm publication of `0.1.0`), ended `Blo
 ## Release Decision
 
 - Decision: publish the four SDK packages at `0.1.0` (`DR-002`); no AutoByteus app release by this ticket.
-- Decided by: Ryan's go, relayed by the Solution Designer in its "Release Requested" message of 2026-12-03 ("everything is setup on github now try"). The go stands; the publication is held only by the failed check.
+- Decided by: Ryan's go, relayed by the Solution Designer in its "Release Requested" message of 2026-12-03 ("everything is setup on github now try"). The go stands.
+- `DR-003`: the user's "please continue" (2026-12-03) after delivery's report that the publication was held, and the code reviewer's message that the held check is fixed. The fix of the failure below goes through the normal route and then needs a new version, which the guide prescribes ("fix forward"); the tag `application-sdk-v0.1.0` is not moved.
 - The user at this node was told of the failure, the risk of publishing anyway and delivery's recommendation to fix first, and was asked to choose (2026-12-03). The answer was "Sorry for the interruption please continue", which delivery took as continuing its stated plan: hand the failure to API/E2E, publish nothing.
 
 ## Docs Sync Result
@@ -101,11 +115,14 @@ Current delivery revision: `DR-002` (the npm publication of `0.1.0`), ended `Blo
 
 ## Version / Tag / Release Commit
 
-- Version `0.1.0` for the four packages (already in their `package.json` files); minimum AutoByteus version `1.5.15-beta.8`, the first `v*` release that contains the last change of the SDK sources (`8bc8a19c1f`).
-- Release preparation commit: `15afd6528f` on `codex/application-sdk-npm-publishing`. Not merged into `personal`.
-- Tag: none. No `application-sdk-v*` tag exists, locally or on `origin`.
+- Version `0.1.0` for the four packages; minimum AutoByteus version `1.5.15-beta.8`.
+- Merge commit into `personal`: `c7810e742c` (`DR-003`; `DR-001`'s merge was `1dac456a3c`).
+- Tag: `application-sdk-v0.1.0`, annotated (`86d6aad017`), on `c7810e742c`, pushed 2026-12-03 11:09 UTC. It started `Application SDK Release` run `47093203881` and no other workflow. The tag published nothing: the run's `publish` job failed at its first `npm publish`.
+- The tag stays. `RELEASE.md` ("Never move or delete a published tag", "Acting on it": "The tag's content is at fault … Fix the problem on `personal` and cut the next version") and the delivery skill ("Fix forward with the next version") do not allow moving it, and a re-dispatch or a rerun would check out the same tag and fail the same way. The release that follows is `0.1.1` (the next patch; the guide's major/minor rule is for contract or engine-entry breaks), tag `application-sdk-v0.1.1`. `0.1.0` was never on npm; its compatibility row will be replaced by the `0.1.1` row.
 
 ## Repository Finalization
+
+`DR-003` finalization (2026-12-03): the base refresh `15b553a9f7` and the delivery evidence were pushed to the ticket branch (`2e32739302`; GitHub started no run because the push changed no path the workflow filters on). `origin/personal` was `8e1609ec00` at the base refresh, at the Secret Gate (19 commits, PASS) and immediately before the push. `finalize/application-sdk-npm-publishing` created from it, `git merge --no-ff codex/application-sdk-npm-publishing` → `c7810e742c` (the merged tree equals the ticket branch), pushed `8e1609ec00..c7810e742c HEAD -> personal`. The verify run on `personal` at that commit: `47091893773`, `success`, `Publish to npm` skipped (`DEL-21`). The ticket branch was then fast-forwarded to `c7810e742c` and this round's records were committed on it and pushed to the ticket branch and to `personal` (documents only). The user's checkout `/home/autobyteus/workspace/autobyteus-workspace` (on `personal`) is brought to the record commit with `git merge --ff-only origin/personal`; its own uncommitted state is not touched.
 
 `DR-001` finalization, below. `DR-002` pushed only the ticket branch (`3bbea465ae..15afd6528f`, then this record); it did not change `origin/personal` and did not touch the user's checkout.
 
@@ -128,48 +145,42 @@ Current delivery revision: `DR-002` (the npm publication of `0.1.0`), ended `Blo
 ## Release / Publication / Deployment
 
 - Applicable: `Yes` (the SDK publication is the ticket's purpose); `No` for the AutoByteus app release
-- Method: `Project Release Guide` ("Application SDK packages (npm)"): `pnpm application-sdk:version`, merge, tag `application-sdk-v0.1.0`, the `release-application-sdk.yml` workflow (`verify`, then `publish` from the protected environment), then `pnpm application-sdk:verify-packed --registry`
-- Method reference / command: `RELEASE.md`, "Application SDK packages (npm)"
-- Steps reached: the version step and the compatibility row (done, on the ticket branch). Not reached: merge, tag, `publish`, registry check, AC-011.
-- The three `DR-001` blockers are resolved (read-only checks, 2026-12-03):
-  1. `v1.5.15-beta.8` exists at `0aa999bdc2`, is the first tag that contains `8bc8a19c1f`, contains the ticket's merge `1dac456a3c`, and is published as a pre-release with 27 assets, including the `linux-arm64` AppImage and its release record; its four pipelines succeeded.
-  2. The GitHub environment `npm-publish` exists with the tag policy `application-sdk-v*` only, and holds a secret named `NPM_TOKEN` (created 2026-12-03T06:01:43Z). Only the name was listed; the value was never read.
-  3. The npm organization `autobyteus` answers the registry's org query; the four packages are not published yet (`E404`).
-- Pre-publication checks that passed (`evidence/DEL-15`): `pnpm application-sdk:verify --tag application-sdk-v0.1.0`, the release-script and workflow tests, `pnpm application-sdk:verify-packed` (local pack), licensing, repository hygiene. The four tarballs were unpacked and inspected: only `dist/`, `LICENSE`, `package.json`, `README.md` (and `templates/` in the devkit), `0.1.0`, Apache-2.0, the devkit's minimum `1.5.15-beta.8`, a `gitleaks dir` scan with no finding.
-- Check that failed: the devkit's test suite, 71 of 72 (`evidence/DEL-16`; cause `evidence/DEL-17`; triage table below).
-- CI dry run on the preparation commit `15afd6528f`: run `47060902738`, `success`, `Publish to npm` skipped, devkit `# pass 72` `# fail 0`, the failed case `ok 29`; 0 lines naming `NPM_TOKEN`, `NODE_AUTH_TOKEN` or `_authToken` in 2096 log lines (`evidence/DEL-18`). A green run does not close the failure: the case depends on timing, and the guide does not let a failure be closed without its cause.
-- Pipelines triggered for a release: none (no tag).
+- Method: `Project Release Guide` ("Application SDK packages (npm)"): `pnpm application-sdk:version`, merge, tag `application-sdk-vX.Y.Z`, the `release-application-sdk.yml` workflow (`verify`, then `publish` from the protected environment), then `pnpm application-sdk:verify-packed --registry`
+- Method reference / command: `RELEASE.md`, "Application SDK packages (npm)", steps 1 to 5
+- Steps reached in `DR-003`: version and row (done in `DR-002`), merge, verify on `personal`, tag, push the tag, watch. Not reached: a published package, the registry check, AC-011.
+- `DR-002`'s failed check (`CR-007`, the race in the devkit test): resolved by the failure route (`API-REV-003` to `API-REV-004`, `CRR-006`, `CRR-007`). The tag's `verify` job ran the same suite on the runner: `# pass 72` `# fail 0`, case 29 `ok`.
+- Prerequisites re-read before the tag (read-only): environment `npm-publish` with the tag policy `application-sdk-v*` only; a secret named `NPM_TOKEN` (created 2026-12-03T06:01:43Z; value never read); the four packages `E404`; no `application-sdk-v*` tag.
+- Pipelines triggered by the tag: `Application SDK Release` run `47093203881` (event `push`, ref `application-sdk-v0.1.0`, commit `c7810e742c`): `Verify the four packages` `success`; `Publish to npm` `failure` at the step `Publish the four packages in dependency order`. No other workflow started.
+- Registry after the run: `npm view` of all four packages → `E404`. Nothing was published, so nothing needs deprecating.
+- Token handling: the one log line that names the token is the step's env block, `NODE_AUTH_TOKEN: ***` (masked by GitHub); the failed step's log has 34 lines and no other line names it. The failure happened before npm authenticated, so this round says nothing yet about the token's validity or its permissions.
 - Published artifacts checked against what the release should produce: not applicable (nothing published)
-- Release/publication/deployment result: `Blocked` (the failed check before tagging)
+- Release/publication/deployment result: `Blocked` (the publish job failed; `Ours`)
 - Release notes handoff result: `Not required`
-- Blocker: a race in a test this ticket added (below). Classification: `Ours`. Recipient: `api_e2e_engineer`, as the guide's triage rule and this team's rules say for a release check that fails on a ticket.
+- Blocker: a defect in `.github/workflows/release-application-sdk.yml` (below). Classification: `Ours`. Recipient: `api_e2e_engineer`.
 
 | Failed Run And Job | Classification (`Platform`/`Ours`) | Log Lines That Show The Cause | Action (rerun, or handed to whom) | Result |
 | --- | --- | --- | --- | --- |
-| Local check before tagging, the same step the workflow's `verify` job runs: `env -u NODE_ENV pnpm -C autobyteus-application-devkit test` at `e22a5e8359` plus the release preparation (the content of `15afd6528f`), Linux aarch64, Node 22.23.5, 1-minute load about 4 | `Ours` (our test; reproduced on demand by delaying the watcher) | `not ok 29 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process`; `Timed out waiting for dev restarted into the wedged engine (… Standalone application ready: http://127.0.0.1:4605 )`; no `Application source changed` line follows | Not rerun to green and not fixed by delivery. Handed to `api_e2e_engineer` to reproduce from a fresh start and make the durable local check | Pending |
+| `DR-002`: local check before tagging, `pnpm -C autobyteus-application-devkit test`, case 29 | `Ours` (the test edited a file before `dev`'s watcher was up) | `not ok 29 - Ctrl-C on dev and on start force-stops an engine whose close never yields`; `Timed out waiting for dev restarted into the wedged engine` | Handed to `api_e2e_engineer` in `DR-002` | Resolved: `CR-007`, `API-REV-004`, `CRR-007`; the case passes in delivery's run (`DEL-20`) and on the runner (`DEL-21`) |
+| `DR-003`: run `47093203881` on the tag `application-sdk-v0.1.0`, job `Publish to npm`, step `Publish the four packages in dependency order` | `Ours` (our workflow; the same commit fails again, so a rerun is not offered) | `npm error code 128`; `npm error An unknown git error occurred`; `npm error command git --no-replace-objects ls-remote ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git`; `npm error git@github.com: Permission denied (publickey).`; `##[error]Process completed with exit code 128.` | Handed to `api_e2e_engineer` (this round's result) | Pending: the fix, then the next version |
 
-Cause. `tests/autobyteus-cli-engine.test.mjs` (the case at line 244) edits `src/frontend/app.ts` as soon as `dev` prints `Standalone application ready`. `src/development/standalone-development-session.ts` prints that line inside `buildAndStart(false)` and only afterwards starts the watcher (`watcher = await watchApplicationProject(…)`, chokidar with `ignoreInitial: true`). An edit that lands in between is never seen, so `dev` does not restart and the case waits 60 s for a second `ready`. The test's own comment says the handler comes "a moment after it prints ready". The failure does not depend on the minimum-version change (the fake installation reports `99.0.0`).
+Cause of the second row. The publish step builds the tarball path as `tarballs/<base>-<version>.tgz` (a relative path with no `./`, from the `Download the verified tarballs` step, `path: tarballs`) and runs `npm publish "${tarball}" --access public --provenance`. npm reads `tarballs/<name>.tgz` as the GitHub shorthand `user/repo` and tries to clone it over ssh. Checked with npm's own parser (`DEL-22`): `tarballs/…tgz` → `git (hosted github: tarballs/…)`, `./tarballs/…tgz` → `file`, an absolute path → `file`. The `verify` job's dry run passes a path from `${RUNNER_TEMP}` (absolute), so it passed, and the workflow test uses a fake `npm` and asserts the wrong call (`^publish tarballs/<base>-0\.1\.0\.tgz --access public --provenance$`), so it passed too. Neither could see it. The `--provenance` option (and the real registry login) cannot be dry-run, so the first real publish can still show a second defect; the resumed round expects that and stops at the first failure.
 
-Reproduction (`evidence/DEL-17`, script beside it). One line, `await new Promise((resolve) => setTimeout(resolve, 1500));`, inserted before the watcher starts in the built `dist/development/standalone-development-session.js` only, then `node --test --test-name-pattern "force-stops an engine whose close never yields" tests/autobyteus-cli-engine.test.mjs`: the same failure. The file was restored (0 marker lines); the unmodified case then passed 5 of 5.
-
-Why it matters for the release: the tag's `verify` job runs this test, and `publish` needs `verify`. A failure there publishes nothing, but the tag could not be moved, so a fix would need a new version. The ordering in the product (`ready` before the watcher) is the same as at the base `5dd41fbd33` (compare `FU-003`); whether the fix belongs in the test or in that ordering is for the failure route to decide.
-
-What the resumed round does, once the fix is back: rerun what the fix reaches; push the ticket branch and confirm `verify`; merge into `origin/personal` through a `finalize/` branch; confirm `verify` on `personal`; `pnpm application-sdk:verify --tag application-sdk-v0.1.0` on the merge commit; tag the merge commit `application-sdk-v0.1.0` and push it; watch `verify` and `publish`; `pnpm application-sdk:verify-packed --registry` and `npm view` with provenance; AC-011 from an empty folder with the released `v1.5.15-beta.8`; archive the ticket; update the user's checkout; clean up. A bad published version is deprecated, never unpublished, never re-tagged.
+What the resumed round does, after the fix and the next version: `pnpm application-sdk:version 0.1.1` on a finalize branch (writes the four versions, the starter's ranges and the minimum), replace the `0.1.0` compatibility row with `0.1.1`, push the ticket branch and confirm its `verify`; merge; confirm `verify` on `personal`; tag the merge commit `application-sdk-v0.1.1`; watch `verify` and `publish`; `pnpm application-sdk:verify-packed --registry` and `npm view` with provenance; AC-011 from an empty folder with the released `v1.5.15-beta.8` as the installation; archive; update the user's checkout; clean up. A bad published version is deprecated, never unpublished, never re-tagged.
 
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing`
-- Worktree cleanup result: `Not required` in this round: kept until the publication and AC-011 are done
+- Worktree cleanup result: `Not required` in this round: kept until the publication and AC-011 are done (the fix and the next version are still to come)
 - Worktree prune result: `Not required`
-- Local ticket branch cleanup result: `Not required` (kept with the worktree)
+- Local ticket branch cleanup result: `Not required` (kept with the worktree); the local `finalize/application-sdk-npm-publishing` branch was deleted after the ticket branch was fast-forwarded to the merge commit
 - Remote branch cleanup result: `Not required` (the pushed ticket branch stays until the ticket is archived)
 - Blocker (if applicable): None. The untracked `dist/` folders in the worktree (the four packages, the two samples) are build output, never committed.
 
 ## Escalation / Reroute (Use Only If Final Handoff Cannot Complete)
 
-- Classification: a failed check before tagging, `Ours` (a release failure on this ticket's change); none of `Design Impact` / `Requirement Gap` / `Unclear` at this point
+- Classification: a failed release pipeline job after the tag, `Ours` (a defect in our workflow); none of `Design Impact` / `Requirement Gap` / `Unclear` at this point
 - Recommended recipient: `api_e2e_engineer`
-- Why final handoff could not complete: the publication is held until the failed check is reproduced, fixed on its route and turned into a durable local check
+- Why final handoff could not complete: nothing is published; the publish job's defect must be reproduced, fixed and turned into a durable local check, and the release re-cut as the next version
 
 ## Release Notes Summary
 
@@ -191,20 +202,21 @@ None: this repository deploys no hosted service, and nothing was published.
 ## Verification Checks
 
 - `DR-001`: rerun plan results `DEL-01` to `DEL-13`; GitHub `verify` runs on `personal` at `1dac456a3c`: `46972334800` and `46972347786`, both `success` (`DEL-14`).
-- `DR-002`: pre-publication checks (`DEL-15`), the failed devkit suite (`DEL-16`), its cause (`DEL-17`), the CI dry run `47060902738` on `15afd6528f` (`DEL-18`).
+- `DR-002`: pre-publication checks (`DEL-15`), the failed devkit suite (`DEL-16`), its cause (`DEL-17`), the CI dry run `47060902738` (`DEL-18`).
+- `DR-003`: rerun plan after the base refresh (`DEL-19`, script beside it), the devkit suite (`DEL-20`), the `verify` run on `personal` at `c7810e742c`, `47091893773`, `success` (`DEL-21`), the tag run `47093203881` and its failed publish step (`DEL-22`, with the parser check `DEL-22-npm-spec-parse.script.cjs`).
 
 ## Rollback Criteria
 
-- `DR-001`'s merge `1dac456a3c` publishes nothing; revert it on `personal` if a problem appears.
-- `DR-002` changed only the ticket branch; there is nothing to roll back. Nothing is on npm. After a publication, a bad version is deprecated and fixed by a new version, never unpublished (`RELEASE.md` "Recovery").
+- `DR-001`'s merge `1dac456a3c` and `DR-003`'s merge `c7810e742c` publish nothing; revert on `personal` if a problem appears. The workflow's `publish` job runs only for an `application-sdk-v*` tag, so nothing on `personal` publishes by itself.
+- The tag `application-sdk-v0.1.0` published nothing and stays; nothing on npm needs a rollback. After a publication, a bad version is deprecated and fixed by a new version, never unpublished (`RELEASE.md` "Recovery").
 
 ## Final Status
 
-- Verification complete (from the evidence, or the user's check where needed): `No` for the release: one check before tagging failed and is open; `AC-011` is open. `DR-001`'s judgement of `AC-001` to `AC-010` was made from the earlier evidence and is not changed by this finding (the case timed out in the setup of its `dev` half, waiting for the restart, before it reached the force-stop it is about).
-- Repository finalization complete: `Yes` for `DR-001`'s delivery; `No` for the release preparation `15afd6528f`
-- Applicable release/deployment/rollout complete or not required: `No`
+- Verification complete (from the evidence, or the user's check where needed): `Yes` for the finalization and the tag's `verify`; `No` for the release: `AC-011` is open because the publication failed. `AC-001` to `AC-010` stay `Proven` (`API-REV-004`, `CRR-007`; delivery's rerun).
+- Repository finalization complete: `Yes` (`c7810e742c` on `origin/personal`)
+- Applicable release/deployment/rollout complete or not required: `No` (tag pushed, nothing published)
 - Applicable safe cleanup complete or not required: `Not required` this round (deliberately kept)
-- Unresolved blocker: the race in `tests/autobyteus-cli-engine.test.mjs` described above
+- Unresolved blocker: the relative tarball path in the `publish` job of `.github/workflows/release-application-sdk.yml`, and the next version it forces
 - Successful terminal package eligible for return: `No`: the round ends `Blocked`, and the ticket stays open
 - Terminal package sent to the Solution Designer: `No`
 - Terminal message/reference: this round's one result is sent to `api_e2e_engineer`

@@ -1,6 +1,6 @@
 # Handoff Summary — application-sdk-npm-publishing (autobyteus-45)
 
-Delivery round `DR-002` (publication held, see "Where the publication stands"). Read with `release-deployment-report.md` (the integration, verification and release decision) and `docs-sync-report.md`.
+Delivery round `DR-003` (tag pushed, publish failed, see "Where the publication stands"). Read with `release-deployment-report.md` (the integration, verification and release decision) and `docs-sync-report.md`.
 
 ## What this ticket delivers
 
@@ -21,17 +21,18 @@ An application can now be built outside the AutoByteus repository. The four pack
 
 `TESTING.md` (the ticket's new rule renumbered `13`: the base's rule `12` was merged first), `README.md` (the npm path), `autobyteus-server-ts/docs/modules/applications.md` (the devkit runs this server's two exports as its engine; they are a frozen contract).
 
-## Where the publication stands (`DR-002`, 2026-12-03)
+## Where the publication stands (`DR-003`, 2026-12-03)
 
-Nothing is published and nothing is tagged. The round ended `Blocked`.
+The ticket is merged into `personal` (`c7810e742c`) and the tag `application-sdk-v0.1.0` is pushed, but **nothing is on npm**. The round ended `Blocked`.
 
-- Done: the three earlier blockers are confirmed resolved (`v1.5.15-beta.8` released with the SDK sources; the npm organization `autobyteus`; the GitHub environment `npm-publish` limited to `application-sdk-v*`, holding a secret named `NPM_TOKEN`, never read). Ryan's go is given. The release is prepared on the ticket branch (`15afd6528f`): version `0.1.0`, minimum AutoByteus `1.5.15-beta.8`, the compatibility row. The packed tarballs were inspected, and the CI dry run `47060902738` passes.
-- Held on: one devkit test the ticket added failed locally in a check before tagging (71 of 72). It edits a source file as soon as `dev` prints "ready", but `dev` starts its file watcher after that line, so the edit can be lost. Reproduced on demand by delaying the watcher. The publish workflow's `verify` job runs the same test, and a published tag cannot be moved. Details and log lines: `release-deployment-report.md`, "Release / Publication / Deployment".
-- Next: `api_e2e_engineer` reproduces it and makes the durable local check; after the fix, delivery merges, tags `application-sdk-v0.1.0`, watches the publish, checks the registry and AC-011 from an empty folder, archives and cleans up.
+- Done: the devkit test race (`DR-002`'s blocker) is fixed and reviewed (`CR-007`, `CRR-007`); delivery's rerun after merging the latest base passes; the `verify` run on `personal` passed; the tag run's `verify` job passed (all four packages built and tested, installed with npm and pnpm 10, 11 and 12, dry-run published).
+- Failed: the tag run's `publish` job, at its first `npm publish`. Our workflow passes the tarball as `tarballs/<name>.tgz`; npm reads that as a GitHub repository and tries to clone it over ssh. The dry run (absolute path) and the workflow test (a fake npm) could not see it. Run `47093203881`; log lines and the check with npm's own parser: `evidence/DEL-22-tag-run-publish-failed.log`.
+- What it means: the tag cannot be moved (release guide), so the fix goes out as the next version, `0.1.1`, tag `application-sdk-v0.1.1`. `0.1.0` was never on npm. The compatibility row will say `0.1.1`. Ryan's token and organization were not reached yet: the failure came before npm asked for them, so the first real publish may still show another defect.
+- Next: `api_e2e_engineer` reproduces it and makes the durable local check; after the fix, delivery cuts `0.1.1`, merges, tags, publishes, checks the registry and AC-011 from an empty folder, archives and cleans up.
 
 ## Open items and follow-ups
 
-- The compatibility row and the devkit's minimum (`1.5.15-beta.8`) are filled in on the ticket branch only (`15afd6528f`); `personal` still has the placeholder until the merge.
+- The compatibility row (`0.1.0`) and the devkit's minimum (`1.5.15-beta.8`) are on `personal` since `c7810e742c`; the row is replaced by `0.1.1` when the fix is released.
 - Follow-ups in `follow-ups.md`, none urgent: `FU-001` (the in-repository `autobyteus-app` bin needs a second install), `FU-002` (managed Linux desktop discovery), `FU-003` (`dev` shutdown handler registered after the watcher starts, as at the base), `FU-004` (`dev --host studio` cannot give the node's credential, as at the base), `FU-005` (the devkit's tests leave an unignored `.tmp-tests/` folder, as at the base), `FU-006` (`RELEASE.md` says a complete AutoByteus release has 23 assets; its table adds up to 27).
 - Residual risks: the real npm registry's metadata and provenance are first seen at AC-011; a future pnpm may break the starter (the workflow's `latest` leg fails early, which is its purpose); `autobyteus-39` Round B's `config` command may import the server in process (RSK-002: whichever lands second routes it through the engine).
 
