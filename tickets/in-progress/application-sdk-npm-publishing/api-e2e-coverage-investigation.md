@@ -14,12 +14,12 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Implementation Handoff: `implementation-handoff.md` (IR-002; Checks Run IMP-01..IMP-25; for round 6 `IR-004`, checks IMP-32..IMP-35, the publish-step fix)
 - Implementation Revision Record: `implementation-revision-record.md` (IR-003 for round 2)
 - Code Review Report: `code-review-report.md` (CRR-002, Pass; code commit `9214f64a94`, review documents `e994f45b01`)
-- Code Review Revision Record: `code-review-revision-record.md` (CRR-003 failure origin of API-REV-001; CRR-004 Pass of IR-003; CRR-008 failure origin of API-REV-005, CR-008; CRR-009 Pass of IR-004)
+- Code Review Revision Record: `code-review-revision-record.md` (CRR-003 failure origin of API-REV-001; CRR-004 Pass of IR-003; CRR-008 failure origin of API-REV-005, CR-008; CRR-009 Pass of IR-004; CRR-010 test-code review Fail: CR-009, CR-010)
 - Delivery Revision Record (delivery re-entry only): `delivery-revision-record.md`, `release-deployment-report.md`, `handoff-summary.md` (round 3)
 - Relevant Delivery Revision IDs: `DR-002` (round 3), `DR-003` (round 5)
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-006` (round 6, Pass); round 5 was `API-REV-005` (Fail), round 4 `API-REV-004` (Pass), round 3 `API-REV-003` (Fail)
-- Current Investigation Round: `6` (`API-REV-006`; see Round 6 Plan)
+- Current API/E2E Revision ID: `API-REV-007` (round 7, Pass); round 6 was `API-REV-006` (Pass), round 5 `API-REV-005` (Fail), round 4 `API-REV-004` (Pass), round 3 `API-REV-003` (Fail)
+- Current Investigation Round: `7` (`API-REV-007`; see Round 7 Plan)
 - Trigger: round 1: code review `CRR-002` Pass on the `Large` / `High` route. Round 2: code review `CRR-004` Pass of the targeted delta `IR-003` (code commit `469f029b11`, head `accb11f6c3`), which resolves `CR-005` (starter `pnpm install` on pnpm 11+) and `CR-006` (the starter's `.gitignore` lost by npm pack) that my round-1 `Fail` (API-10, API-20) led to
 - Prior Investigation Reviewed: round 1 of this document and `api-e2e-execution-coverage-report.md` (API-REV-001, Fail: API-10, API-20)
 - Latest Authoritative Investigation: this document
@@ -275,6 +275,29 @@ Existing coverage judged:
 | API-43 | AC-009, AC-011 | The rest of the chain against the delivered step, unedited | Temporary Probe | the seven probes of API-38, with `git` and `ssh` stubs counted | the fix must not have changed anything after the tarball read |
 | API-44 | AC-009 | The branch `verify` run on `04550afa04` | Journey | `gh run view 47105457774` and its log | the check and the whole job on the runner |
 
+## Round 7 Plan (API-REV-007)
+
+Trigger: code review `CRR-010` (`api-e2e-test-review-report.md`): the test-code review of round 6's durable test paths failed with two `Local Fix`es in the check's CI wiring, both API/E2E-owned. `CR-009`: the `verify` job runs the check only with the runner's npm (10.9.9); the `publish` job installs `npm@^11.5.1` and publishes with it, and the spec floats. `CR-010`: `scripts/tests/test_application_sdk_release_workflow.py` is not in the workflow's `push.paths`, so a branch that changes only the check does not run it. The reviewer found the check itself, `artifact_directory()`, the failed-publish case and the machine dependence sound; the product needs no change.
+
+What this round must do: change the wiring to run the check under both npms and keep the specs equal (a structure assertion), add the file to `push.paths` and to the structure test's expected list; run the check under both npms; read a branch `verify` run that shows both runs; send it back for the review. `TESTING.md` rule 14 and the SDK row follow (my document).
+
+Existing coverage judged:
+
+| Existing coverage | Decision | Why |
+| --- | --- | --- |
+| the check's ten cases (round 5) | `Still Valid` | unchanged |
+| `test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags` | `Needs Update` | its expected `push.paths` list gains the check's file (`CR-010`) |
+| the `verify` job's wiring step (one `python3 -m unittest …` line) | `Needs Update` | two runs, with the publish job's npm installed under `${RUNNER_TEMP}` and put first on `PATH`, a guard, both versions printed (`CR-009`) |
+| structure tests of the workflow | add one | the wiring's npm spec equals the publish job's; the install, the PATH export and the second run exist and are in order; the guard exists |
+| `scripts/api37-…`, `api42-…` (temporary) | not needed | they test the publish step; the new variants script tests the wiring and the path entry |
+
+| Case ID | Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- |
+| API-45 | AC-009; `CR-009` | The wiring step verbatim, run for real in a clean export with the network on | Journey | `git archive`, the step from the workflow text, `env -i … bash -e`: its own `npm install` of `npm@^11.5.1`, the check under it | the reviewer's "run the check under both npms" with the step's own commands |
+| API-46 | AC-009; QR-003; `CR-009`, `CR-010` | The structure assertions and the step under variants | Temporary Probe | spec drift (wiring, publish job), second run removed, PATH export removed, install removed, order, guard removed, the one-run form, the path entry removed or wrong; the step run for real with the PATH export removed and an unresolvable spec; the check instrumented in the scratch copy to print its npm | each new assertion and guard must be able to fail, and the second run must use npm 11 |
+| API-47 | AC-009; `CR-009` | The branch `verify` run showing both runs | Journey | push, `gh run view` | the reviewer's "read a branch `verify` run that shows both runs" |
+| API-48 | AC-009; `CR-010` | A push that changes only the check's file | Journey | a commit that changes only the test file (its docstring now says where CI runs it), push, count the runs for its head | direct proof of the filter on GitHub; documents-only pushes started no run |
+
 ## Durable Coverage To Add
 
 | Case ID | Planned Test Path | Why Durable Coverage Is Needed |
@@ -289,6 +312,7 @@ Existing coverage judged:
 | API-18 / TESTING.md | `TESTING.md` | add the devkit's layer rows (devkit tests need python3 and bash for the pseudo-terminal tests; no server build needed), the packed-package check command, the in-repo samples' need for a built server folder, and the SDK workflow's `verify` job in the Fresh-start build section | owned by API/E2E (design spec); a project document, not a test |
 | API-36 / API-39 | `scripts/tests/test_application_sdk_release_workflow.py` and the `verify` job of `.github/workflows/release-application-sdk.yml` | replace the two fake-npm publish-step tests with three that run the step with the real npm (a stand-in registry, `setup-node`-style `.npmrc`, failing `git`/`ssh` stubs); assert `registry-url`, the shared artifact name, the `verify`-job wiring and the manifests' `repository.url`; run the file as the `verify` job's first step | owned by API/E2E (a durable check); the `publish` job's defect is the implementation owner's |
 | API-41 (round 6) | the same test file and the `verify` job's wiring step | none: `Still Valid`, byte-identical to `70ba0ec139`; they are attached for the proportional test-code review | owned by API/E2E |
+| API-45..API-48 (round 7) | the same test file (the structure test of the wiring, the path entry, the docstring), the `verify` job's wiring step and `push.paths` of `.github/workflows/release-application-sdk.yml`, `TESTING.md` | `CR-009` and `CR-010` of `CRR-010` | owned by API/E2E |
 | API-38 / `TESTING.md` | `TESTING.md` | the SDK row, the fresh-start bullet and Rule 14 (a release step is run with the tool it calls; what only the first real publish shows) | project document, owned by API/E2E |
 
 ## Durable Coverage To Remove
@@ -342,4 +366,4 @@ Existing coverage judged:
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `No` (tests); `TESTING.md` is updated as a project document
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: `N/A`
-- Notes: the plan is updated in place as evidence changes the decisions. Round 6 changed no durable test code (the round-5 file and wiring stand).
+- Notes: the plan is updated in place as evidence changes the decisions. Round 6 changed no durable test code (the round-5 file and wiring stand); round 7 changed the wiring, `push.paths`, one structure test and `TESTING.md` (`CRR-010`).
