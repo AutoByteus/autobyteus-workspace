@@ -7,6 +7,7 @@ import { AgentRunCommandStatusOverlayStore } from "../../../src/agent-execution/
 import type { StandaloneRunCommandPort } from "../../../src/agent-execution/services/standalone-run-ports.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
 import { RuntimeNotSignedInStartError } from "../../../src/agent-execution/domain/runtime-not-signed-in-error.js";
+import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 
 const createDeferred = <T>() => {
   let resolve!: (value: T) => void;
@@ -195,12 +196,12 @@ describe("AgentRunCommandCoordinator", () => {
   });
 
   it("autobyteus-22 B: a not-signed-in start failure reaches the ACK and the error status as its message, unchanged", async () => {
-    const startError = new RuntimeNotSignedInStartError("grok", "Authentication required.");
+    const startError = new RuntimeNotSignedInStartError(RuntimeKind.GROK_BUILD, "Authentication required.");
     const { coordinator, overlayStore } = buildCoordinator({ restoreError: startError });
     const result = await coordinator.postUserMessage(command("msg-signed-out"));
 
     expect(result.ack).toMatchObject({ state: "failed", accepted: false, code: "ACTIVATION_FAILED", message: startError.message });
-    expect(startError.message).toBe("Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required.)");
+    expect(startError.message).toBe("Grok Build isn't signed in on the node this agent runs on. Sign in to Grok Build in Settings → Agent Runtimes for that node. (Grok Build said: Authentication required.)");
     expect(overlayStore.getOverlay("run-1")).toMatchObject({ status: "error", errorMessage: startError.message });
   });
 

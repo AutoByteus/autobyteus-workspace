@@ -33,7 +33,7 @@ describe("Grok Build: not signed in at the run's start (autobyteus-22 S-B3)", ()
   it("is the -32000 Authentication required answer (SD-B4), as the shared start error closed by Grok's text", () => {
     const error = grokBuildSessionProfile.notSignedInStartError!(
       new RequestError(-32000, "Authentication required", "no auth method id provided"));
-    expect(error?.message).toBe("Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)");
+    expect(error?.message).toBe("Grok Build isn't signed in on the node this agent runs on. Sign in to Grok Build in Settings → Agent Runtimes for that node. (Grok Build said: Authentication required: no auth method id provided.)");
   });
 
   it.each([

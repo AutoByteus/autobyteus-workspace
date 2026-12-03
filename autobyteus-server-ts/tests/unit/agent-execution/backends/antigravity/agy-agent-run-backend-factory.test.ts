@@ -35,7 +35,7 @@ vi.mock("../../../../../src/agent-execution/backends/antigravity/stream/agy-stre
   },
 }));
 
-const NOT_SIGNED_IN = "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node.";
+const NOT_SIGNED_IN = "Antigravity CLI isn't signed in on the node this agent runs on. Sign in to Antigravity CLI in Settings → Agent Runtimes for that node.";
 
 const prepareAndReleaseOnFailure = async (control: ReturnType<AgyAgentRunBackendFactory['beginPreparation']>) => {
   try { return await control.prepare(); }
@@ -304,7 +304,7 @@ describe("AGY backend capability admission and preserved bindings", () => {
     const request = kind === "new" ? { kind, config, runId: "run-2" } : { kind, context: initial.getContext() };
     const error = await prepareAndReleaseOnFailure(factory.beginPreparation(request)).catch((cause: unknown) => cause);
     expect(error).toBeInstanceOf(RuntimeNotSignedInStartError);
-    expect((error as Error).message).toBe(`${NOT_SIGNED_IN} (Antigravity said: authentication failed or timed out.)`);
+    expect((error as Error).message).toBe(`${NOT_SIGNED_IN} (Antigravity CLI said: authentication failed or timed out.)`);
     expect((error as Error).message).not.toMatch(/https?:/);
     expect(stop).toHaveBeenCalled(); // the preparation's release stops the refused process
   });

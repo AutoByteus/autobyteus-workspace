@@ -54,7 +54,7 @@ const lostSessionOr = (error: unknown, expectedId: string | null): unknown =>
  */
 const startRefusal = (error: unknown, expectedId: string | null): unknown =>
   error instanceof AgyStartupRefusedError && isAgySignInRefusal(error.reason)
-    ? new RuntimeNotSignedInStartError("antigravity", error.reason) : lostSessionOr(error, expectedId);
+    ? new RuntimeNotSignedInStartError(RuntimeKind.ANTIGRAVITY_CLI, error.reason) : lostSessionOr(error, expectedId);
 
 export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
   constructor(
@@ -188,7 +188,7 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
   private async assertAvailable(config: AgentRunConfig): Promise<void> {
     const models = await listAntigravityModels().catch((error: unknown) => {
       throw error instanceof AgyDiscoveryError && error.diagnostic.code === "AGY_SIGN_IN_REQUIRED"
-        ? new RuntimeNotSignedInStartError("antigravity", null) : error;
+        ? new RuntimeNotSignedInStartError(RuntimeKind.ANTIGRAVITY_CLI, null) : error;
     });
     if (!models.some((model) => model.id === config.llmModelIdentifier))
       throw new Error(`AGY_MODEL_UNAVAILABLE: ${config.llmModelIdentifier}`);

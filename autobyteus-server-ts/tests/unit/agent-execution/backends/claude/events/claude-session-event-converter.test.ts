@@ -1010,10 +1010,10 @@ describe("ClaudeSessionEventConverter", () => {
     const converter = new ClaudeSessionEventConverter("run-claude-converter");
     const [error] = converter.convert({
       method: ClaudeSessionEventName.ERROR,
-      params: { code: "RUNTIME_NOT_SIGNED_IN", message: "Claude isn't signed in …", details: "Not logged in · Please run /login",
+      params: { code: "RUNTIME_NOT_SIGNED_IN", message: "Claude Agent SDK isn't signed in …", details: "Not logged in · Please run /login",
         error_scope: "turn", error_effect: "terminal", turn_id: "turn-claude-4" },
     });
-    expect(error?.payload).toEqual({ code: "RUNTIME_NOT_SIGNED_IN", message: "Claude isn't signed in …",
+    expect(error?.payload).toEqual({ code: "RUNTIME_NOT_SIGNED_IN", message: "Claude Agent SDK isn't signed in …",
       details: "Not logged in · Please run /login", error_scope: "turn", error_effect: "terminal", turn_id: "turn-claude-4" });
   });
 

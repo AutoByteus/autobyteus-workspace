@@ -6,6 +6,7 @@ import {
 } from "../claude-runtime-shared.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
 import { RUNTIME_NOT_SIGNED_IN, runtimeNotSignedInText } from "../../../domain/runtime-not-signed-in-error.js";
+import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
 import type { ClaudeTurnFailure } from "./claude-turn-tracker.js";
 
 export const resolveClaudeIncrementalDelta = (options: {
@@ -113,7 +114,7 @@ export const resolveClaudeTurnTerminalError = (
     .toLowerCase();
   const runtimeText = redactProviderSecrets(errorText ?? errorCode ?? "Claude runtime returned an error result.");
   if (isClaudeNoCredential(payload)) {
-    return { code: RUNTIME_NOT_SIGNED_IN, message: runtimeNotSignedInText("claude"), details: runtimeText };
+    return { code: RUNTIME_NOT_SIGNED_IN, message: runtimeNotSignedInText(RuntimeKind.CLAUDE_AGENT_SDK), details: runtimeText };
   }
   return {
     code: AUTHENTICATION_FAILURE_MARKERS.some((marker) => searchable.includes(marker))

@@ -127,7 +127,7 @@ describeLiveClaudeRuntime("Claude auth-marker reply classification (live E2E)", 
       const error = harness.messages[errorIndex]!.payload ?? {};
       expect(error).toMatchObject({
         code: "RUNTIME_NOT_SIGNED_IN",
-        message: "Claude isn't signed in on the node this agent runs on. Sign in to Claude in Settings → Agent Runtimes for that node.",
+        message: "Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.",
       });
       expect(String(error.details)).toContain("Not logged in · Please run /login");
       expect(countOf(harness, "ERROR")).toBe(1);

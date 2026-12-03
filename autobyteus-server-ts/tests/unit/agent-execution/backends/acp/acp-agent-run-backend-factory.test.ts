@@ -203,7 +203,7 @@ describe("AcpAgentRunBackendFactory", () => {
   it("fails a signed-out Grok start with the shared not-signed-in text ending with Grok's own text (AC-B3, AC-B5)", async () => {
     const { factory } = createFactory(answeringNew({ code: -32000, message: "Authentication required", data: "no auth method id provided" }));
     const error = await factory.beginPreparation({ kind: "new", config: config(), runId: "run-1" }).prepare().catch((caught: unknown) => caught);
-    const message = "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)";
+    const message = "Grok Build isn't signed in on the node this agent runs on. Sign in to Grok Build in Settings → Agent Runtimes for that node. (Grok Build said: Authentication required: no auth method id provided.)";
     expect(error).toBeInstanceOf(RuntimeNotSignedInStartError);
     expect(error).toBeInstanceOf(AgentCreationError);
     expect((error as Error).message).toBe(message);
@@ -285,7 +285,7 @@ describe("AcpAgentRunBackendFactory", () => {
       const error = await restore(answeringLoad({ code: -32000, message: "Authentication required" })).catch((cause: unknown) => cause);
       expect(error).not.toBeInstanceOf(SavedRuntimeSessionMissingError);
       expect(error).toBeInstanceOf(RuntimeNotSignedInStartError);
-      expect((error as Error).message).toBe("Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required.)");
+      expect((error as Error).message).toBe("Grok Build isn't signed in on the node this agent runs on. Sign in to Grok Build in Settings → Agent Runtimes for that node. (Grok Build said: Authentication required.)");
     });
   });
 

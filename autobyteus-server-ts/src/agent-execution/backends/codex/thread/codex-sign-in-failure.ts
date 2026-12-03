@@ -4,6 +4,7 @@ import type { CodexThread } from "./codex-thread.js";
 import { CodexThreadEventName } from "../events/codex-thread-event-name.js";
 import { readCodexAccountSignIn } from "../../../../runtime-management/codex/codex-account-sign-in.js";
 import { RUNTIME_NOT_SIGNED_IN, runtimeNotSignedInText } from "../../../domain/runtime-not-signed-in-error.js";
+import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
 
 const logger = {
   info: (...args: unknown[]) => console.info(...args),
@@ -94,7 +95,7 @@ export class CodexSignInFailure {
       method: CodexThreadEventName.ERROR,
       params: {
         code: RUNTIME_NOT_SIGNED_IN,
-        message: runtimeNotSignedInText("codex"),
+        message: runtimeNotSignedInText(RuntimeKind.CODEX_APP_SERVER),
         ...(details ? { details } : {}),
         error_scope: "turn",
         error_effect: "terminal",

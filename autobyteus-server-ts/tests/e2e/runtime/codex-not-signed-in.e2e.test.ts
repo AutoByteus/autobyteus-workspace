@@ -29,7 +29,7 @@ const codexBinaryReady = spawnSync("codex", ["--version"], { stdio: "ignore" }).
 const suite = codexBinaryReady && process.env.RUN_CODEX_E2E === "1" ? describe : describe.skip;
 const evidenceDir = process.env.CODEX_NOT_SIGNED_IN_E2E_EVIDENCE_DIR?.trim() || null;
 const NOT_SIGNED_IN_TEXT =
-  "Codex isn't signed in on the node this agent runs on. Sign in to Codex in Settings → Agent Runtimes for that node.";
+  "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node.";
 /** Codex's own retries end after about 19 s; the error must come well before that (QR-002). */
 const PROMPT_ERROR_BOUND_MS = 12_000;
 /** Time after the error in which a late Codex error or reconnect notice would have arrived. */

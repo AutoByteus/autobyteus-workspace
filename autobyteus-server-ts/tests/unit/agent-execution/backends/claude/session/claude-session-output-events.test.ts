@@ -49,7 +49,7 @@ describe("Claude terminal error text", () => {
 
   const NOT_SIGNED_IN = {
     code: "RUNTIME_NOT_SIGNED_IN",
-    message: "Claude isn't signed in on the node this agent runs on. Sign in to Claude in Settings → Agent Runtimes for that node.",
+    message: "Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.",
     details: "Not logged in · Please run /login",
   };
 

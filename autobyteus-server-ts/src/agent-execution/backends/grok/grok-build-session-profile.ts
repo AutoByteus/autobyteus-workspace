@@ -1,6 +1,7 @@
 import { RequestError, type McpServer } from "@agentclientprotocol/sdk";
 import { RuntimeNotSignedInStartError } from "../../domain/runtime-not-signed-in-error.js";
 import { describeAcpError } from "../../../runtime-management/acp/acp-error-message.js";
+import { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
 import type { AgentToolMcpDescriptor } from "../../../agent-tools/mcp/agent-tool-mcp-session.js";
 import type {
   AcpAgentSessionProfile,
@@ -96,6 +97,6 @@ export const grokBuildSessionProfile: AcpAgentSessionProfile = Object.freeze({
   // provided". The code is generic, so the message decides.
   notSignedInStartError: (error: unknown): RuntimeNotSignedInStartError | null =>
     error instanceof RequestError && error.code === -32000 && /^authentication required\b/i.test(error.message)
-      ? new RuntimeNotSignedInStartError("grok", describeAcpError(error))
+      ? new RuntimeNotSignedInStartError(RuntimeKind.GROK_BUILD, describeAcpError(error))
       : null,
 });

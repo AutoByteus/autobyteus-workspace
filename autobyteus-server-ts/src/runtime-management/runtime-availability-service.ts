@@ -15,6 +15,11 @@ export interface RuntimeAvailability {
   runtimeKind: RuntimeKind;
   enabled: boolean;
   reason: string | null;
+  /**
+   * The runtime is unavailable because it is not signed in on this node (autobyteus-22 SR-004). In-process only: read by
+   * the launch check, which then gives its signed-out verdict; `reason` keeps the runtime's own text for Settings.
+   */
+  signedOut?: true;
 }
 
 export interface RuntimeAvailabilityProvider {
@@ -106,7 +111,11 @@ const createAntigravityAvailabilityProvider = (): RuntimeAvailabilityProvider =>
   runtimeKind: RuntimeKind.ANTIGRAVITY_CLI,
   getRuntimeAvailability: async () => {
     try { await listAntigravityModels(); return createCapability(RuntimeKind.ANTIGRAVITY_CLI, true); }
-    catch (error) { return createCapability(RuntimeKind.ANTIGRAVITY_CLI, false, toAgyDiscoveryDiagnostic(error).message); }
+    catch (error) {
+      const diagnostic = toAgyDiscoveryDiagnostic(error);
+      const availability = createCapability(RuntimeKind.ANTIGRAVITY_CLI, false, diagnostic.message);
+      return diagnostic.code === "AGY_SIGN_IN_REQUIRED" ? { ...availability, signedOut: true } : availability;
+    }
   },
 });
 

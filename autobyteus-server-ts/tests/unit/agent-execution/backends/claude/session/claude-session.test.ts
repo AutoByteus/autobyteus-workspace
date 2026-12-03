@@ -442,7 +442,7 @@ describe("ClaudeSession streaming lifecycle", () => {
     expect(errorEvents).toHaveLength(1);
     expect(errorEvents[0]?.params).toMatchObject({
       code: "RUNTIME_NOT_SIGNED_IN",
-      message: "Claude isn't signed in on the node this agent runs on. Sign in to Claude in Settings → Agent Runtimes for that node.",
+      message: "Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.",
       details: "Not logged in · Please run /login",
       error_scope: "turn", error_effect: "terminal",
     });

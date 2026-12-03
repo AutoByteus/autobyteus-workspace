@@ -863,7 +863,9 @@ It is not a new diagnostic/log feed or recovery policy.
 - A runtime that is not signed in on the node the agent runs on reports one
   shared text, the same for every client: "`<Runtime>` isn't signed in on the
   node this agent runs on. Sign in to `<Runtime>` in Settings → Agent Runtimes
-  for that node." (`runtime-not-signed-in-error.ts`). No sign-in URL is shown.
+  for that node." (`runtime-not-signed-in-error.ts`). `<Runtime>` is the
+  runtime's glossary name from `agentRuntimeName` (for example "Codex App
+  Server", "Grok Build"). No sign-in URL is shown.
   - Codex: a turn's first 401 retry notice (`willRetry`, `codexErrorInfo`
     `unauthorized` or any variant with `httpStatusCode: 401`) makes
     `CodexSignInFailure` ask Codex (`account/read`) on the thread's own
@@ -885,6 +887,15 @@ It is not a new diagnostic/log feed or recovery policy.
     It has no `code`, so the start failure shows its message unchanged: the
     shared text, followed by "(`<Runtime>` said: …)" when the runtime gave its
     own reason (Antigravity's from its result error only, never stderr).
+  - Before a run exists (delegation admission on a peer or the same node,
+    collaborator add, launch fallback), `LaunchUsabilityCheck` refuses a
+    signed-out runtime as `signed_out` with one sentence that the callers'
+    frames embed: "`<Runtime>` isn't signed in on the node the agent would run
+    on (sign in to `<Runtime>` in Settings → Agent Runtimes for that node)."
+    A runtime is signed out there when its availability says so
+    (`RuntimeAvailability.signedOut`, in-process, set by the Antigravity CLI
+    provider for `AGY_SIGN_IN_REQUIRED`) or Model Routing's node facts list it.
+    Settings → Agent Runtimes keeps the runtime's own availability reason.
 - Native AutoByteus, Codex and ACP/Grok keep their existing informative error
   paths. There is no recognized-cause allowlist or quota-specific translation,
   invented reset time/code, whole-response dump or arbitrary ordinary-message

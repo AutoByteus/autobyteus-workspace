@@ -93,7 +93,7 @@ describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () 
     })], inherited, WORK);
     expect(requests[0]!.agents.map((asked) => asked.skipped)).toEqual([
       [{ layer: "agent_default", runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", detail: "gpt-sol is blocked until 2026-10-30 20:57 UTC (weekly)." }],
-      [{ layer: "agent_default", runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini", detail: "Antigravity CLI is signed out." }],
+      [{ layer: "agent_default", runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini", detail: "Antigravity CLI isn't signed in on the node the agent would run on (sign in to Antigravity CLI in Settings → Agent Runtimes for that node)." }],
     ]);
     expect(entryPlanLaunchNotes(plan!)).toContain(
       "implementation_engineer: its agent default Codex App Server / gpt-sol could not be used (gpt-sol is blocked until 2026-10-30 20:57 UTC (weekly)); it runs on Codex App Server / gpt-sol (chosen by the Model Router).");

@@ -39,7 +39,7 @@ const turnCompleted = (status: "failed" | "interrupted") => ({
   threadId: THREAD,
   turn: { id: TURN, status, error: status === "failed" ? finalError.error : null, items: [] },
 });
-const NOT_SIGNED_IN = "Codex isn't signed in on the node this agent runs on. Sign in to Codex in Settings → Agent Runtimes for that node.";
+const NOT_SIGNED_IN = "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node.";
 
 type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void; reject: (error: Error) => void };
 const deferred = <T>(): Deferred<T> => {
