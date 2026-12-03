@@ -1,0 +1,57 @@
+# IMP-26
+# command: NUXT_TEST=true pnpm exec vitest run components/applications utils/application localization; pnpm guard:web-boundary; guard:localization-boundary; audit:localization-literals (autobyteus-web)
+# commit: d6d134f625 (342ab60d39 docs) + IR-005 working tree, rerun after the shell spec reads catalogs through getCatalog (CR-005, CR-006, DEC-009, AR-B02, N-B4)
+# environment: Linux aarch64 container, Node v22.23.5, root; temp HOME
+# date: 2026-12-03T20:16:18Z
+
+ ✓ components/applications/__tests__/ApplicationImmersiveControlPanel.spec.ts (5 tests) 54ms
+ ✓ localization/runtime/__tests__/localizationRuntime.spec.ts (4 tests) 158ms
+ ✓ localization/messages/__tests__/zhCnGlossaryConsistency.spec.ts (2 tests) 114ms
+ ✓ tests/integration/localization-boundary-guard.integration.test.ts (8 tests) 225ms
+ ✓ components/applications/setup/__tests__/ApplicationConfigurationSection.spec.ts (6 tests) 77ms
+ ✓ components/agentTeams/__tests__/AgentTeamHandoffLocalization.spec.ts (1 test) 51ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts (4 tests) 83ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts (7 tests) 106ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts (13 tests) 324ms
+ ✓ components/applications/setup/__tests__/ApplicationTeamLaunchProfileEditor.spec.ts (4 tests) 44ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts (6 tests) 37ms
+ ✓ components/applications/setup/__tests__/ApplicationAgentLaunchProfileEditor.spec.ts (6 tests) 35ms
+ ✓ components/applications/__tests__/ApplicationIframeHost.spec.ts (2 tests) 16ms
+ ✓ scripts/__tests__/localizationLiteralAudit.spec.ts (8 tests) 31ms
+ ✓ components/app/__tests__/AppLocalizationGate.spec.ts (2 tests) 14ms
+ ✓ localization/messages/__tests__/runSettingsCatalog.spec.ts (3 tests) 8ms
+ ✓ components/applications/__tests__/ApplicationCard.spec.ts (1 test) 8ms
+ ✓ localization/messages/__tests__/projectsCatalog.spec.ts (7 tests) 5ms
+ ✓ localization/messages/__tests__/agentOrgTicketSurfaceCatalog.spec.ts (3 tests) 4ms
+ ✓ utils/application/__tests__/applicationSetupHeader.spec.ts (7 tests) 4ms
+ ✓ localization/messages/__tests__/mobileSettingsCatalog.spec.ts (1 test) 4ms
+ ✓ utils/application/__tests__/applicationAssetUrl.spec.ts (3 tests) 3ms
+ ✓ utils/application/__tests__/applicationSetupGate.spec.ts (6 tests) 4ms
+ ✓ localization/runtime/__tests__/systemLocaleResolver.spec.ts (4 tests) 3ms
+ ✓ localization/messages/__tests__/stopInterruptCatalog.spec.ts (3 tests) 3ms
+ ✓ localization/messages/__tests__/agentRuntimesSettingsCatalog.spec.ts (2 tests) 3ms
+ ✓ localization/messages/__tests__/backgroundTaskPanelCatalog.spec.ts (2 tests) 3ms
+ ✓ localization/messages/__tests__/sendNotDeliveredCatalog.spec.ts (3 tests) 2ms
+ ✓ localization/messages/__tests__/flatTeamAgentOrgCatalog.spec.ts (1 test) 2ms
+ ✓ utils/application/__tests__/applicationHostTransport.spec.ts (2 tests) 2ms
+ ✓ localization/messages/__tests__/eventMonitorFeedCatalog.spec.ts (1 test) 2ms
+ ✓ localization/messages/__tests__/shellCatalog.spec.ts (1 test) 2ms
+ ✓ localization/messages/__tests__/zhCnActionLabelConsistency.spec.ts (1 test) 2ms
+ Test Files  33 passed (33)
+      Tests  129 passed (129)
+web specs exit 0
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+guard:web-boundary exit 0
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+guard:localization-boundary exit 0
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+audit:localization-literals exit 0
+  528 autobyteus-web/components/applications/ApplicationShell.vue
+  524 autobyteus-web/components/applications/ApplicationLaunchSetupPanel.vue
+ 1052 total

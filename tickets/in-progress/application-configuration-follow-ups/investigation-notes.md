@@ -119,7 +119,7 @@
 - **F-29 (Measured, `evidence/SD-03-sqlite-busy-timeout-probe.log`, `probes/sd03/run.sh`).** Two processes on one per-call `node:sqlite` file, a host-like writer committing short `BEGIN IMMEDIATE` transactions back to back and a command alternating reads and writes:
   - With timeout 0 (today): the command got 92 of 200 busy, and the writer 105 of 1,057.
   - With `timeout: 5000` on both: 0 busy on either side, with the command's longest wait 141 ms (344 ms in an earlier run).
-  - Node 22.23.5. The Docker image is `node:22-bookworm`, and Electron 42 bundles Node 24; both support the option.
+  - Node 22.23.5. The option exists from Node 22.16 / 23.10; earlier 22.x releases ignore it. The runtime that matters is the operator's Node running `autobyteus-app start|dev|config`; the project pins only "Node 22", so the devkit README states Node ≥ 22.16 (AR-B02, corrected in implementation IR-005; this line earlier named the `node:22-bookworm` builder image, which does not run a node). Electron 42 bundles Node 24, which supports it.
 - **F-30 (Measured, `evidence/SD-04-prisma-busy-probe.log`).** Prisma 5.22 on SQLite already waits about 5 s on a locked file: a 2 s lock succeeded after about 2.1 s, and an 8 s lock failed at about 5.1 s with `database is locked`. So the vault and the operational database (`db/production.db`) already have a 5 s bound, and the busy answers come from the `node:sqlite` stores.
 - **F-31 (Read).** Every `node:sqlite` open of an application's storage databases passes no timeout:
   - `application-storage/stores/application-platform-state-store.ts` l.37, l.150, l.168, l.196;
