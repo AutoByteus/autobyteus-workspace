@@ -1,0 +1,55 @@
+{
+  "tag": "STI_cec846a4",
+  "selfTurnId": "sti_lead_bbbf9f90_1f17a9f7927c45f99ea36ba09a98bcfc:turn:47c6e23f-de85-4686-a158-88505cd1dfbc",
+  "sentDuringMs": 11325,
+  "selfTurnEndMs": 13100,
+  "sentAfterMs": 13132,
+  "turns": [
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_bbbf9f90_1f17a9f7927c45f99ea36ba09a98bcfc:turn:bc012225-8d4f-40c6-a2d9-faaf9a973585",
+      "origin": null,
+      "ms": 435
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_bbbf9f90_1f17a9f7927c45f99ea36ba09a98bcfc:turn:bc012225-8d4f-40c6-a2d9-faaf9a973585",
+      "origin": null,
+      "ms": 4142
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_bbbf9f90_1f17a9f7927c45f99ea36ba09a98bcfc:turn:47c6e23f-de85-4686-a158-88505cd1dfbc",
+      "origin": null,
+      "ms": 11317
+    },
+    {
+      "type": "SYSTEM_TASK_NOTIFICATION",
+      "turnId": null,
+      "origin": null,
+      "ms": 11347,
+      "note": "Background task completed: Sleep 8 seconds then echo ready marker (completed)"
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_bbbf9f90_1f17a9f7927c45f99ea36ba09a98bcfc:turn:47c6e23f-de85-4686-a158-88505cd1dfbc",
+      "origin": null,
+      "ms": 13100
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_bbbf9f90_1f17a9f7927c45f99ea36ba09a98bcfc:turn:8016f187-0d25-441c-968e-5aea4f4dc3a8",
+      "origin": null,
+      "ms": 13166
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_bbbf9f90_1f17a9f7927c45f99ea36ba09a98bcfc:turn:8016f187-0d25-441c-968e-5aea4f4dc3a8",
+      "origin": null,
+      "ms": 14155
+    }
+  ],
+  "errors": [],
+  "failed": [],
+  "repliesAfterDuring": "WOKESTI_cec846a4_DURINGSTI_cec846a4_AFTER"
+}

@@ -25,14 +25,14 @@ describe("AcpSessionUpdateConverter", () => {
   it("ignores updates outside a turn and non-chat updates inside one", () => {
     const converter = new AcpSessionUpdateConverter("run-1", profile);
     expect(converter.convertUpdate(chunk("agent_message_chunk", "early"))).toEqual([]);
-    converter.startTurn("t");
+    converter.startTurn("t", "input");
     expect(converter.convertUpdate({ sessionUpdate: "available_commands_update", availableCommands: [] } as never)).toEqual([]);
     expect(converter.convertUpdate({ sessionUpdate: "user_message_chunk", content: { type: "text", text: "echo" } } as never)).toEqual([]);
   });
 
   it("switches segment kinds by closing the open one first", () => {
     const converter = new AcpSessionUpdateConverter("run-1", profile);
-    converter.startTurn("t");
+    converter.startTurn("t", "input");
     expect(types(converter.convertUpdate(chunk("agent_thought_chunk", "think")))).toEqual(["SEGMENT_START", "SEGMENT_CONTENT"]);
     expect(types(converter.convertUpdate(chunk("agent_thought_chunk", "more")))).toEqual(["SEGMENT_CONTENT"]);
     const switched = converter.convertUpdate(chunk("agent_message_chunk", "say"));
@@ -43,7 +43,7 @@ describe("AcpSessionUpdateConverter", () => {
 
   it("treats a tool call without status as pending and ends it on terminal status", () => {
     const converter = new AcpSessionUpdateConverter("run-1", profile);
-    converter.startTurn("t");
+    converter.startTurn("t", "input");
     converter.convertUpdate(chunk("agent_message_chunk", "before tool"));
     const started = converter.convertUpdate({ sessionUpdate: "tool_call", toolCallId: "c1", title: "list", rawInput: { a: 1 } } as never);
     expect(types(started)).toEqual(["SEGMENT_END", "SEGMENT_START"]);
@@ -59,7 +59,7 @@ describe("AcpSessionUpdateConverter", () => {
 
   it("reports failed tools and interrupts unfinished ones at the turn end", () => {
     const converter = new AcpSessionUpdateConverter("run-1", profile);
-    converter.startTurn("t");
+    converter.startTurn("t", "input");
     converter.convertUpdate({ sessionUpdate: "tool_call", toolCallId: "bad", title: "x", status: "pending" } as never);
     expect(types(converter.convertUpdate({ sessionUpdate: "tool_call_update", toolCallId: "bad", status: "failed" } as never)))
       .toEqual([AgentRunEventType.TOOL_EXECUTION_STARTED, "SEGMENT_END", AgentRunEventType.TOOL_EXECUTION_FAILED]);
@@ -72,7 +72,7 @@ describe("AcpSessionUpdateConverter", () => {
 
   it("fails a turn with one turn-terminal error carrying the provider message", () => {
     const converter = new AcpSessionUpdateConverter("run-1", profile);
-    converter.startTurn("t");
+    converter.startTurn("t", "input");
     const events = converter.failTurn("ACP_PROMPT_FAILED", "429 Too Many Requests");
     expect(events).toEqual([expect.objectContaining({ eventType: AgentRunEventType.ERROR, statusHint: "ERROR", payload: {
       code: "ACP_PROMPT_FAILED", message: "429 Too Many Requests", error_scope: "turn", error_effect: "terminal", turn_id: "t" } })]);
@@ -88,14 +88,14 @@ describe("AcpSessionUpdateConverter", () => {
       ({ kind: "compaction" as const, phase, eventId, details });
     const started = () => {
       const converter = new AcpSessionUpdateConverter("run-1", compactionProfile);
-      converter.startTurn("t");
+      converter.startTurn("t", "input");
       converter.compaction("s", effect("started", "e-47", { tokens_used: 1 }));
       return converter;
     };
 
     it("pairs a completion with the open start by order and gives both the start's operation id", () => {
       const converter = new AcpSessionUpdateConverter("run-1", compactionProfile);
-      converter.startTurn("t");
+      converter.startTurn("t", "input");
       const [start] = converter.compaction("s", effect("started", "e-47"));
       const [done] = converter.compaction("s", effect("completed", "e-50", { tokens_before: 2 }));
       expect(start).toMatchObject({ eventType: "COMPACTION_STATUS", statusHint: null,
@@ -107,7 +107,7 @@ describe("AcpSessionUpdateConverter", () => {
 
     it("treats a completion without a start as a manual compaction under its own id", () => {
       const converter = new AcpSessionUpdateConverter("run-1", compactionProfile);
-      converter.startTurn("t");
+      converter.startTurn("t", "input");
       expect(converter.compaction("s", effect("completed", "e-84"))[0]?.payload)
         .toMatchObject({ phase: "completed", operationId: "e-84", trigger: "manual" });
     });
@@ -122,7 +122,7 @@ describe("AcpSessionUpdateConverter", () => {
       const events = end(converter);
       expect(types(events)).toEqual(["COMPACTION_STATUS", terminal]);
       expect(events[0]?.payload).toMatchObject({ phase: "abandoned", operationId: "e-47", reason, trigger: "auto" });
-      converter.startTurn("t2");
+      converter.startTurn("t2", "input");
       expect(types(converter.completeTurn("end_turn"))).toEqual(["TURN_COMPLETED"]);
     });
 
@@ -144,14 +144,14 @@ describe("AcpSessionUpdateConverter", () => {
       const idle = new AcpSessionUpdateConverter("run-1", compactionProfile);
       expect(idle.compaction("s", effect("completed", "e-1"))).toEqual([]);
       const plain = new AcpSessionUpdateConverter("run-1", profile);
-      plain.startTurn("t");
+      plain.startTurn("t", "input");
       expect(plain.compaction("s", effect("started", "e-1"))).toEqual([]);
       expect(types(plain.completeTurn("end_turn"))).toEqual(["TURN_COMPLETED"]);
     });
 
     it("gives an id-less compaction a turn-scoped operation id", () => {
       const converter = new AcpSessionUpdateConverter("run-1", compactionProfile);
-      converter.startTurn("t");
+      converter.startTurn("t", "input");
       const [start] = converter.compaction("s", effect("started", null));
       const [done] = converter.compaction("s", effect("completed", null));
       expect(start?.payload.operationId).toBe("t:compaction:1");

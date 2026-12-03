@@ -1,0 +1,7 @@
+# IMP-11 (IR-002 mutation): an undelivered start is not requeued (falls through to failure); AC-005 must fail. Commit: IR-002 source before its commit; 2026-12-02
+1
+     × is refused once, keeps its place before a later message, and starts its turn after the agent's turn ends 10403ms
+     × does not wait when the agent's turn has already ended by the time the refusal is applied 41ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed (2)
+== restored

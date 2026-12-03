@@ -1,0 +1,67 @@
+{
+  "tag": "STI_08a1c8cc",
+  "selfTurnId": "sti_lead_25e069c2_e5d4a0af7e8d49f59401ed0b40095479:turn:32182abd-a2df-463a-a03f-6b3f7b6d047d",
+  "sentDuringMs": 12070,
+  "selfTurnEndMs": 13835,
+  "sentAfterMs": 13839,
+  "turns": [
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_25e069c2_e5d4a0af7e8d49f59401ed0b40095479:turn:f73dcc36-d831-4b6c-82e1-79dca2c4a083",
+      "origin": null,
+      "ms": 437
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_25e069c2_e5d4a0af7e8d49f59401ed0b40095479:turn:f73dcc36-d831-4b6c-82e1-79dca2c4a083",
+      "origin": null,
+      "ms": 1960
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_25e069c2_e5d4a0af7e8d49f59401ed0b40095479:turn:f98a1f54-cc79-4eb4-9771-8e8dce283945",
+      "origin": null,
+      "ms": 1969
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_25e069c2_e5d4a0af7e8d49f59401ed0b40095479:turn:f98a1f54-cc79-4eb4-9771-8e8dce283945",
+      "origin": null,
+      "ms": 4785
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_25e069c2_e5d4a0af7e8d49f59401ed0b40095479:turn:32182abd-a2df-463a-a03f-6b3f7b6d047d",
+      "origin": null,
+      "ms": 12065
+    },
+    {
+      "type": "SYSTEM_TASK_NOTIFICATION",
+      "turnId": null,
+      "origin": null,
+      "ms": 12065,
+      "note": "Background task completed: Run sleep 8 then echo the ready marker, in background"
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_25e069c2_e5d4a0af7e8d49f59401ed0b40095479:turn:32182abd-a2df-463a-a03f-6b3f7b6d047d",
+      "origin": null,
+      "ms": 13835
+    },
+    {
+      "type": "TURN_STARTED",
+      "turnId": "sti_lead_25e069c2_e5d4a0af7e8d49f59401ed0b40095479:turn:d263f06d-7315-4507-bc9a-cfb07e273058",
+      "origin": null,
+      "ms": 13843
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "turnId": "sti_lead_25e069c2_e5d4a0af7e8d49f59401ed0b40095479:turn:d263f06d-7315-4507-bc9a-cfb07e273058",
+      "origin": null,
+      "ms": 14740
+    }
+  ],
+  "errors": [],
+  "failed": [],
+  "repliesAfterDuring": "WOKESTI_08a1c8cc_DURINGSTI_08a1c8cc_AFTER"
+}

@@ -1,0 +1,21 @@
+# final run of claude-self-turn-input.e2e.test.ts on 5faf26657c (code 1c5bb8da07) + my suite; env -i PATH HOME USER LOGNAME TMPDIR RUN_CLAUDE_E2E=1; haiku; load 56-89
+ ✓ tests/e2e/runtime/claude-self-turn-input.e2e.test.ts (9 tests) 206086ms
+     ✓ STI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude)  35307ms
+     ✓ STI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude)  37569ms
+     ✓ STI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)  32191ms
+     ✓ STI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, idle)  16404ms
+     ✓ STI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, loaded)  15541ms
+     ✓ STI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, idle)  16085ms
+     ✓ STI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, loaded)  16411ms
+     ✓ STI-02: a Claude Team member answers a message sent during and right after its own turn (idle)  17154ms
+     ✓ STI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)  16067ms
+      Tests  9 passed (9)
+# STI-03 extra runs on this build
+ ✓ tests/e2e/runtime/claude-self-turn-input.e2e.test.ts (9 tests | 6 skipped) 109320ms
+     ✓ STI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude)  35177ms
+     ✓ STI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude)  34709ms
+     ✓ STI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)  35662ms
+ ✓ tests/e2e/runtime/claude-self-turn-input.e2e.test.ts (9 tests | 6 skipped) 110649ms
+     ✓ STI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude)  35093ms
+     ✓ STI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude)  36352ms
+     ✓ STI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)  35892ms
