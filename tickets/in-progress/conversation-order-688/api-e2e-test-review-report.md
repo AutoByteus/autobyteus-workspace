@@ -2,7 +2,7 @@
 
 ## Review Meta
 
-- Review Round: 5 (round 5: API-REV-010, CRR-019; round 4: API-REV-009, Not Applicable, CRR-018; round 3: API/E2E rounds 5-7 test commits, CRR-016; round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
+- Review Round: 6 (round 6: API-REV-011, CRR-021; round 5: API-REV-010, CRR-019; round 4: API-REV-009, Not Applicable, CRR-018; round 3: API/E2E rounds 5-7 test commits, CRR-016; round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
 - Trigger: `/api_e2e_engineer`, API/E2E round 4 (API-REV-005) Pass on `605a13ff9d`. The round is finished, and nothing of API/E2E's is running.
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (DEC-014…DEC-019)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as needed)
@@ -13,7 +13,7 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-006…IR-009)
 - Original Code Review Report: [code-review-report.md](code-review-report.md) (latest: round 8 Pass, CRR-008)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-019`
+- Current Code Review Revision ID: `CRR-021`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md). Round 4 is on `codex/conversation-order-688-api-e2e` (`4ae70313f6`), for the branch owner to cherry-pick.
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-002…API-REV-005)
@@ -131,15 +131,37 @@ Findings: none.
 - SDV-06 passes now that 696 has landed (FU-003 closes).
 - Findings: none.
 
+## Round 6 — The fourth base refresh's live suites (API-REV-011 Pass, `7542ae019b`)
+
+- Trigger: `/api_e2e_engineer`, API-REV-011 Pass. The round is finished, and nothing of API/E2E's is running.
+- Cherry-picks reviewed earlier: `6a6e64239c` is `3bc865078f` (`git range-diff`: identical; passed in round 5). The other cherry-picks are reports only.
+- Changed durable test: `autobyteus-server-ts/tests/e2e/runtime/claude-self-turn-input.e2e.test.ts` (live Claude, test vault).
+
+| Commit | Change | Review |
+| --- | --- | --- |
+| `7ae1e5b8aa` | The Team cases (STI-02, STI-03 team) read the lead's own stream, `/ws/agent/<lead>?root_kind=agent_team&root_run_id=<team>`, and send on the Team stream, as the app does (C-6). The per-member `mine` filter is gone, since the member stream is the member's only. The wake turn's `origin: "provider"` check now applies in every case (before, the Team cases skipped it). | Pass: it follows C-6, and the check is stronger |
+| `ba177da1cc` | `inputRowPlaces` asserts 695's rule in C-3's row step on live frames. There is exactly one `USER_MESSAGE` per message sent, in the order sent, and no other, so a provider turn gets none. A message's own turn (origin input, its first row) shows the row right after its start, with no `SEGMENT_START` of that turn before it. A joined message's row is inside its turn, before its turn's end. Each reply comes only after its row. | Pass: these are the decided behavior's observable points |
+
+| Check | Result |
+| --- | --- |
+| Assertions prove the requirement | Pass |
+| Real trigger | Pass: a real Claude CLI with a background command, which makes Claude start its own turn |
+| Determinism | Pass: the ordered indexes are over recorded frames; the existing bounded waits are unchanged |
+| No weakened or disabled test | Pass: the check is stronger, not weaker |
+
+- **Residual (recorded by API/E2E):** live, every joined message reached its turn before that turn's first output, so the case "after that turn's earlier output" was not observed live. The order gate's unit case covers it.
+- Findings: none.
+
 ## Latest Authoritative Result
 
-- Result: `Pass` (round 5)
+- Result: `Pass` (round 6)
 - Changed durable test paths reviewed:
-  - rounds 1-4 as listed;
-  - round 5: `runtime-switch-members-probe.mjs` (`3bc865078f`).
+  - rounds 1-5 as listed;
+  - round 6: `claude-self-turn-input.e2e.test.ts` (`7ae1e5b8aa`, `ba177da1cc`).
 - Unresolved finding IDs: none
-- Recommended Recipient: `delivery_engineer` (who asked for this round)
+- Recommended Recipient: `delivery_engineer`
 - Notes:
-  - Cherry-pick, in order: `3bc865078f`, `abae7d4ffd`, `deeb8054b3`.
-  - Open outside the ticket: FU-005 and FU-006, urgent and sent. FU-003 closes.
-  - DEC-019 holds the merge until stable v1.5.15.
+  - Code: `93c0f97868` (+ documents `7542ae019b`). Source review round 15 Pass (CRR-020). API/E2E round 10 Pass: `claude-self-turn-input` 9/9, `agy-background-task-live` 3/3, `agy-native-image-app-chat` 1/1.
+  - Cherry-pick from `codex/conversation-order-688-api-e2e`, in order: `ef5deefaa9`, `595a1153f1`, `6a6e64239c`, `cae6a86146`, `e3b8247151`, `7ae1e5b8aa`, `ba177da1cc`, `a6fd0f2e92`.
+  - `origin/personal` `4a8c53c0f4` is delivery's to take.
+  - FU-005 and FU-006 are open outside the ticket.

@@ -24,6 +24,7 @@
 | CRR-018 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 4) | Post-API/E2E test review after API-REV-009 Pass from `/api_e2e_engineer` | Pass | Not Applicable (no durable test change) | none |
 | CRR-019 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 5) | Test review after API-REV-010 Pass (the base's browser probes) from `/api_e2e_engineer` | Pass | Pass | none |
 | CRR-020 | [code-review-report.md](code-review-report.md) (§ Round 15) | Merge of origin/personal `c91d5ce471` (IR-014) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
+| CRR-021 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 6) | Test review after API-REV-011 Pass (the fourth refresh's live suites) from `/api_e2e_engineer` | Pass | Pass | none |
 
 ## Revision Entries
 
@@ -591,3 +592,24 @@ None open
 - Remaining risks or uncertainty:
   - The live suites (`claude-self-turn-input`, the AGY pair) are for API/E2E.
   - `origin/personal` has moved to `4a8c53c0f4`.
+
+### CRR-021 — Test review after API/E2E round 10 (API-REV-011)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 6)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 6
+- Review scope: `claude-self-turn-input.e2e.test.ts` (`7ae1e5b8aa`, `ba177da1cc`); `6a6e64239c` is identical to `3bc865078f`
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, API-REV-011; STI-01…03
+- Prior authoritative result: Pass (CRR-019 tests; CRR-020 source)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The Team cases read the member's own stream (C-6), and the origin check now applies in every case.
+  - The new assertions check 695's row placement in C-3's row step on live frames.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: a joined message after a turn's earlier output was not observed live (covered by the unit order gate)
