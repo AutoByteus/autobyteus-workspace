@@ -1,0 +1,8 @@
+# IMP-15 server integration suite: test:integration:prepare && test:integration; commit e59cd3e6b5; Linux 7.0.0-44 (Ubuntu), Node 22.23.2, HDD worktree ext4; 2026-12-03 22:37 (load 1.53)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+   Duration  336.03s (transform 27.14s, setup 5.90s, import 144.93s, tests 129.43s, environment 12ms)
+Error: Test timed out in 5000ms.
+ FAIL  tests/integration/token-usage/repositories/token-usage-record-repository.integration.test.ts > SqlTokenUsageRunRepository current-record integration > round-trips ninth-series eviction, evicted-series reappearance, later advancement,
+ Test Files  1 failed | 95 passed | 21 skipped (117)
+      Tests  1 failed | 552 passed | 72 skipped (625)
+# Only the FU-004 file (HDD SQLite timing), as in IMP-06.

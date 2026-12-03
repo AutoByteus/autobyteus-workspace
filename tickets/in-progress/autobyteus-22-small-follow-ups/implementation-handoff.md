@@ -1,4 +1,4 @@
-# Implementation Handoff — autobyteus-22 small follow-ups (A, B, C, D.1, D.2, E)
+# Implementation Handoff — autobyteus-22 small follow-ups (A, B, C, D.1, D.2, E; SR-004)
 
 Worktree `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups`, branch
 `fix/autobyteus-22-small-follow-ups`. Nothing is pushed or merged (merge hold until the Project Task Manager confirms).
@@ -6,19 +6,19 @@ D.3 is not implemented (it waits for the user's DEC-005).
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: Medium / High → architecture review selected; ARCH-REV-002 Pass (SR-002), ARCH-REV-003 Pass (SR-003 delta, DEC-009). After implementation, High → Code Review.
-- Requirements doc: `tickets/in-progress/autobyteus-22-small-follow-ups/requirements-doc.md` (SR-002 + SR-003)
+- Upstream review applicability and handoff-rule result: Medium / High → architecture review selected; ARCH-REV-002 Pass (SR-002), ARCH-REV-003 Pass (SR-003 delta, DEC-009), ARCH-REV-004 Pass (SR-004 delta: CR-001/DEC-010, DEC-011). After implementation, High → Code Review.
+- Requirements doc: `tickets/in-progress/autobyteus-22-small-follow-ups/requirements-doc.md` (SR-002..SR-004)
 - Investigation notes: `.../investigation-notes.md`
-- Solution revision record: `.../solution-revision-record.md` (SR-001..SR-003)
-- Design spec (required on every route): `.../design-spec.md` (SR-003, commit `ba27a95bfb`)
-- Supplemental task artifacts: `handoff-SR-001.md`, `handoff-SR-002.md`, `handoff-SR-003.md`, `follow-ups.md`, `evidence/SD-*`
-- Design review report: `.../design-review-report.md` (ARCH-REV-003)
+- Solution revision record: `.../solution-revision-record.md` (SR-001..SR-004)
+- Design spec (required on every route): `.../design-spec.md` (SR-004, commit `c5aa98f673`)
+- Supplemental task artifacts: `handoff-SR-001.md`, `handoff-SR-002.md`, `handoff-SR-003.md`, `handoff-SR-004.md`, `follow-ups.md`, `evidence/SD-*`
+- Design review report: `.../design-review-report.md` (ARCH-REV-004)
 - Architecture review revision record: `.../architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence, when applicable: N/A (initial)
+- Triggering rework report, revision record, or evidence, when applicable: `code-review-report.md` CRR-002 (CR-001, failure origin of API-07b), `api-e2e-execution-coverage-report.md` (API/E2E round 1, API-07b Fail), then SR-004 / ARCH-REV-004
 
 ## Current Implementation Summary
 
-Commits, in the Change Sequence order (one per step), on top of `ba27a95bfb`:
+Commits, in the Change Sequence order (one per step). The branch's ticket commits start at `162e9680ea`; A and B-Codex precede the SR-003 design commit `ba27a95bfb`, so review diffs start at `162e9680ea`:
 
 | Step | Commit | What |
 | --- | --- | --- |
@@ -29,18 +29,20 @@ Commits, in the Change Sequence order (one per step), on top of `ba27a95bfb`:
 | 4 C | `51463a12ee` | Watcher test waits on conditions; mutation-check evidence |
 | 5 D | `88c2cfd8c3` | D.1 hint text with the port (en, zh-CN); D.2 kind rule with this computer's addresses |
 | 6 E | `9139303080` | `CHROME_DEVEL_SANDBOX` in the isolated baseline; doc section |
+| — | `a9c4ef5d5a` | ARCH-REV-004 review record, as handed over |
+| SR-004 | `e59cd3e6b5` | Launch-check signed-out verdict (S-B5, DEC-010); `RuntimeAvailability.signedOut` (Antigravity CLI); glossary names in the shared texts (DEC-011); module doc; tests (IR-002) |
 
 The documents and the remaining evidence are committed after this file (see the final commit in the handoff message).
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002, design-driven by SR-004)
 - Implementation revision record: `.../implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-002`, `SR-003`
-- Related architecture-review revision IDs: `ARCH-REV-002`, `ARCH-REV-003`
-- Related code-review revision IDs: `N/A`
-- Related API/E2E revision IDs: `N/A`
+- Current implementation revision ID: `IR-002`
+- Related solution revision IDs: `SR-002`, `SR-003`, `SR-004`
+- Related architecture-review revision IDs: `ARCH-REV-002`, `ARCH-REV-003`, `ARCH-REV-004`
+- Related code-review revision IDs: `CRR-001` (Pass), `CRR-002` (CR-001)
+- Related API/E2E revision IDs: `API-REV-001` (round 1, API-07b Fail)
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Triggering finding IDs: `CR-001` (via SR-004 / DEC-010); DEC-011
 
 ## Routing Classification (Mandatory)
 
@@ -62,6 +64,8 @@ The documents and the remaining evidence are committed after this file (see the 
 | BEH-B2 (Claude) | One `RUNTIME_NOT_SIGNED_IN` error, Claude's redacted text as `details`; the CLI's API-error message is not shown as agent text; "Invalid API key" stays `CLAUDE_RUNTIME_AUTHENTICATION_FAILED` | `backends/claude/session/claude-session-output-events.ts` (`isClaudeNoCredential`, `resolveClaudeTurnTerminalError` returns a `ClaudeTurnFailure`, `buildClaudeTurnTerminalErrorEvent(turnId, failure)`); `claude-turn-tracker.ts` (`details?`); `claude-session.ts`; `claude-session-content-block-processor.ts` (no projection for a no-credential API-error message); `events/claude-session-event-converter.ts` passes `details` | Done. Deviation D-1 below |
 | BEH-B3 (Grok) | Start fails with the shared text + "(Grok said: …)"; no `code` | `backends/acp/acp-agent-session-profile.ts` (optional `notSignedInStartError?`); `backends/grok/grok-build-session-profile.ts` (`RequestError` -32000 `Authentication required…`); `backends/acp/session/acp-session-launcher.ts` (outer catch, after the missing-session rethrow) | Done for `session/new` and `session/load`. Deviations D-2, D-3 |
 | BEH-B4 (Antigravity) | Start fails with the shared text (availability check: no "said" clause; start refusal: "(Antigravity said: <result.error>)"); never stderr; no URL | `backends/antigravity/backend/agy-agent-run-backend-factory.ts` (`assertAvailable` maps `AgyDiscoveryError` `AGY_SIGN_IN_REQUIRED` → `RuntimeNotSignedInStartError("antigravity", null)`, DEC-009; start `.catch` → `startRefusal`); `runtime-management/antigravity-cli-capability.ts` (one matcher `isAgySignInRefusal`, extended with `authentication (?:required\|failed)`) | Done. Capability DIAGNOSTICS texts and its no-agy-output rule unchanged |
+| AC-B6 delegated forms (SR-004, S-B5, DEC-010) | Before a run exists, a signed-out runtime is refused as `signed_out` with one shared sentence that every frame embeds; Settings keeps the runtime's own reason | `domain/runtime-not-signed-in-error.ts` `runtimeSignedOutDetail(kind)`; `runtime-management/runtime-availability-service.ts` (`RuntimeAvailability.signedOut?: true`, set by the Antigravity CLI provider for `AGY_SIGN_IN_REQUIRED`; `reason` unchanged); `launch-preferences/launch-usability-check.ts` (`unavailableRuntimes` keeps `{reason, signedOut}`; `runtimeVerdict`: signed out (availability or `facts.signedOutRuntimes`) → `signed_out`, else unavailable → `runtime_unavailable`, else null) | Done. Frames unchanged (`remote-refusals.ts`, collaborator add, fallback notes, `routing-request-text.ts` per AR-008). GraphQL availability and the application launch validator read `reason` only |
+| DEC-011 names | The shared texts name runtimes by `agentRuntimeName`; no own name list | `runtime-not-signed-in-error.ts` takes `RuntimeKind` (`runtimeNotSignedInText`, `runtimeSignedOutDetail`, `RuntimeNotSignedInStartError`); callers pass `RuntimeKind.*` | Done. The start error no longer keeps an unused `runtime` field (CRR-001's optional nit) |
 | AC-B5 (REQ-B4) | Start failures reach the user as the composed message, unchanged (no code prefix) | `domain/runtime-not-signed-in-error.ts` (`RuntimeNotSignedInStartError extends AgentCreationError`, no `code`); unchanged carriers `AgentRunCommandCoordinator`, `describeActivationFailure` | Done; coordinator test added |
 | BEH-C1 | Watcher test waits on conditions | `tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts` | Done. Counted waits removed (50/20/200 turns); 20/20 HDD, tmpfs see Checks; mutation check fails with labels |
 | BEH-C2 | Claude race test unchanged (DEC-004) | — | Unchanged; included in the 20+20 runs |
@@ -144,8 +148,13 @@ All on Linux 7.0.0-44 (Ubuntu), Node 22.23.2, the HDD worktree (ext4, `/dev/sdb1
 | IMP-08 | `pnpm -C autobyteus-web test:electron --run --maxWorkers=2` | `9139303080` | HDD, graphical session | electron main (baseline list reader) | AC-E2 | Pass except 1 environment file | `IMP-08-web-test-electron.log` | `Tests  5 failed \| 575 passed`; the 5 are `browser-screenshot-capture.electron.spec.ts` "no answer within 8 s (harness guard)", identical with the pre-E baseline JSON |
 | IMP-09 | `pnpm -C autobyteus-web typecheck`; `guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` | `9139303080` tree | HDD | web | — | Pass | `IMP-09-web-typecheck-guards.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`; three `Passed` lines |
 | IMP-10 | D specs: NodeAccessNotice, NodeRow, phoneConnectionWays, phoneAccessStore | `88c2cfd8c3` tree | HDD | D.1, D.2 | AC-D1 (text en/zh-CN), AC-D2a, AC-D2b (unit) | Pass | `IMP-10-web-d-specs.log` | `Tests  9 passed (9)` (notice) and 9/12/23 |
+| IMP-12 | SR-004 affected unit batch: launch-preferences, availability service (+ new Antigravity signed-out test), remote-collaboration, agent-collaboration, model-routing, the four backends, coordinator, application-platform | `e59cd3e6b5` tree | HDD, load 0.34 | launch check, availability, frames, texts | AC-B6 (delegated), DEC-011 | Pass (after one test-mock fix) | `IMP-12-sr004-affected-unit-batch.log` | `Tests  1 failed \| 2259 passed`, the failing new test then `Tests  2 passed (2)` |
+| IMP-13 | `pnpm -C autobyteus-server-ts typecheck` | `e59cd3e6b5` tree | HDD | server | — | Pass | `IMP-13-server-typecheck-sr004.log` | `production errors: 0; test-file errors: 965 in 296 files (baseline 965 in 296 files)` |
+| IMP-14 | `pnpm -C autobyteus-server-ts test:unit` | `e59cd3e6b5` | HDD, load 1.75 | whole server unit suite | all server | Pass except the IMP-05 pre-existing failure | `IMP-14-server-unit-suite-sr004.log` | `Tests  1 failed \| 9756 passed`; `work-journal-run-updater.test.ts` only |
+| IMP-15 | `test:integration:prepare`, `test:integration` | `e59cd3e6b5` | HDD, load 1.53 | whole server integration suite | all server | Pass except the FU-004 file | `IMP-15-server-integration-suite-sr004.log` | `Tests  1 failed \| 552 passed`; `token-usage-record-repository.integration.test.ts` only |
 | IMP-11 | `node --test autobyteus-web/scripts/electron-launch/__tests__/launchEnvironment.node-test.mjs` | `9139303080` tree | HDD | `buildIsolatedLaunchEnvironment` | AC-E2 | Pass | `IMP-11-launch-environment-node-test.log` | `# pass 2` |
 
+- SR-004 round: IMP-02..IMP-04 and IMP-05/06 are superseded for the server by IMP-12..IMP-15 at `e59cd3e6b5`; web checks (IMP-07..IMP-11) and IMP-C1 stand: SR-004 changes no web file and no watcher code. IMP-03 (live Claude) asserted the old short name; its test file now expects "Claude Agent SDK" and was not rerun live (API/E2E).
 - Base merged this round: `No`. `origin/personal` is ahead (merge-base `4a8c53c0f4`); delivery's merge brings the fix for IMP-05's failure.
 - Not run, and why:
   - AC-B1/B3/B4/B6 live (Codex signed out on a throwaway `CODEX_HOME`, Grok and Antigravity in a disposable container, team member on another node): API/E2E. Antigravity must never be probed on the host.
