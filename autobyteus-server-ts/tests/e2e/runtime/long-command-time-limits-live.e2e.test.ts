@@ -12,6 +12,7 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 import {
   closeLiveServerVault,
   initializeLiveServerVault,
@@ -50,7 +51,9 @@ import {
  *
  * Gate: RUN_LONG_COMMAND_LIMITS_E2E=1; the signed-in `claude`, `codex`, `grok` and `agy` on the host (a missing CLI
  * skips its cases); the native case needs `provider.openai.api-key` in the test vault. Uses real credits (a few short
- * turns per case) and adds sessions to the CLIs' own histories (AGY on the host login). Signed-in CLIs need the real
+ * turns per case) and adds sessions to the CLIs' own histories (AGY on the host login; its model is the shared live AGY
+ * model, `../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium, and an AGY case fails when the
+ * installed agy does not offer it). Signed-in CLIs need the real
  * HOME, USER and LOGNAME; give the rest a clean environment:
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" SHELL=/bin/bash \
  *     AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_LONG_COMMAND_LIMITS_E2E=1 \
@@ -205,6 +208,7 @@ describeLive("long shell commands in every runtime (live, autobyteus-483)", () =
     expect(created.createAgentRun.success, created.createAgentRun.message).toBe(true);
     const runId = created.createAgentRun.runId!;
     runIds.push(runId);
+    if (input.runtimeKind === "antigravity_cli") expectAgyLaunch(await agentRunLaunch(graphql, runId), `${input.caseId} run ${runId}`);
     const t0 = Date.now();
     const frames: Frame[] = [];
     const socketEvents: Array<{ at: number; event: string }> = [];
@@ -452,7 +456,7 @@ describeLive("long shell commands in every runtime (live, autobyteus-483)", () =
 
   it.runIf(READY.agy).concurrent("LCL-LONG-AGY-DAEMON: an Antigravity daemon longer than 30 minutes completes with exit code 0 (AC-002, REQ-008)", async () => {
     await withEvidence("LCL-LONG-AGY-DAEMON", async (evidence) => {
-      const run = await openRun({ caseId: "LCL-LONG-AGY-DAEMON", runtimeKind: "antigravity_cli", model: "gemini-3.8-flash-high", llmConfig: {} });
+      const run = await openRun({ caseId: "LCL-LONG-AGY-DAEMON", runtimeKind: "antigravity_cli", model: await requireOfferedAgyModel(graphql), llmConfig: {} });
       const from = run.send("Using your run_command tool, start exactly this command as a long-running background daemon (IsDaemon true) "
         + `in the project directory: \`bash long-job.sh ${LONG_SECONDS} agyd\`. Do not wait for it and do not check it. Immediately reply STARTED and end your turn.`);
       const end = await run.until(() => run.turnEnd(from), "first turn", STEP_MS);
@@ -474,7 +478,7 @@ describeLive("long shell commands in every runtime (live, autobyteus-483)", () =
 
   it.runIf(READY.agy).concurrent("LCL-LONG-AGY-BG: an Antigravity command past WaitMsBeforeAsync for more than 30 minutes is not stopped (REQ-008)", async () => {
     await withEvidence("LCL-LONG-AGY-BG", async (evidence) => {
-      const run = await openRun({ caseId: "LCL-LONG-AGY-BG", runtimeKind: "antigravity_cli", model: "gemini-3.8-flash-high", llmConfig: {} });
+      const run = await openRun({ caseId: "LCL-LONG-AGY-BG", runtimeKind: "antigravity_cli", model: await requireOfferedAgyModel(graphql), llmConfig: {} });
       const from = run.send(`Use run_command to run \`bash long-job.sh ${LONG_SECONDS} agyb\` with WaitMsBeforeAsync 5000 (it is NOT a daemon; `
         + "leave IsDaemon false). Do not check its status in between. When it has finished, reply with its last output line.");
       const watched = await watchJob(run, "agyb", LONG_CASE_MS);

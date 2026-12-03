@@ -12,6 +12,7 @@ import { capturedTestVaultSetting } from "../../../../test-support/test-vault/te
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
 import { useStandaloneClaudeCli } from "../helpers/claude-live-agent-harness.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+import { AGY_LIVE_MODEL, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 import { startDelegatedCopy, type DelegatedCopy } from "../helpers/delegated-copy-live-gate.js";
 
 // A delegated AGY copy starts a background daemon step and ends its turn (idle-shutdown-background-tasks SR-003: BEH-002,
@@ -29,7 +30,8 @@ import { startDelegatedCopy, type DelegatedCopy } from "../helpers/delegated-cop
 // CLAUDE_CONFIG_DIR (nothing of the user's ~/.claude is read or written). AGY runs on the host login with the real HOME: the
 // installed `agy` keeps no `antigravity-oauth-token` file to copy into a throwaway home, so each run adds its conversations to
 // the user's `agy` history.
-// Optional AGY_E2E_MODEL (default gemini-4-neon-medium), CLAUDE_E2E_TOOL_MODEL (default haiku) and
+// The AGY model is the shared live one (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium): the
+// suite fails before any run when the installed agy does not offer it. Optional CLAUDE_E2E_TOOL_MODEL (default haiku) and
 // DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR (keeps a JSON receipt).
 // Run (TESTING.md: one live run at a time, started at a 1-minute load of 40 or less, autobyteus-701 DEC-005):
 //   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" \
@@ -39,7 +41,6 @@ const cliCandidates = resolveClaudeCliExecutableCandidates();
 const agyReady = spawnSync("agy", ["--version"], { stdio: "ignore" }).status === 0;
 const suite = process.env.RUN_AGY_BACKGROUND_E2E === "1" && process.env.RUN_CLAUDE_E2E === "1" && agyReady
   && cliCandidates.length > 0 && (capturedTestVaultSetting() ?? "") !== "" ? describe : describe.skip;
-const AGY_MODEL = process.env.AGY_E2E_MODEL?.trim() || "gemini-4-neon-medium";
 const CLAUDE_MODEL = process.env.CLAUDE_E2E_TOOL_MODEL?.trim() || "haiku";
 const GRACE_MS = 60_000;
 /** Longer than the grace period: earlier releases stopped AGY and its daemon by then. */
@@ -80,6 +81,7 @@ suite("Delegated AGY copy with a background daemon under idle shutdown (live E2E
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;
+    await requireOfferedAgyModel(graphql);
   });
   afterAll(async () => {
     if (live) await live.close();
@@ -94,7 +96,7 @@ suite("Delegated AGY copy with a background daemon under idle shutdown (live E2E
     const workspaceRootPath = await fs.mkdtemp(path.join(appDataDir, "workspace-"));
     live = await startDelegatedCopy({ url, graphql, workspaceRootPath,
       delegator: { runtimeKind: "claude_agent_sdk", model: CLAUDE_MODEL },
-      worker: { runtimeKind: "antigravity_cli", model: AGY_MODEL, llmConfig: {}, instructions: WORKER_INSTRUCTIONS },
+      worker: { runtimeKind: "antigravity_cli", model: AGY_LIVE_MODEL, llmConfig: {}, instructions: WORKER_INSTRUCTIONS },
       delegation: { description: "Using your run_command tool, start exactly this command as a long-running background daemon (IsDaemon true) "
         + `in the project directory: \`sleep ${DAEMON_SECONDS}; echo DAEMON_EXITED > daemon-exit.txt\`. `
         + "Do not wait for it and do not check it. Immediately reply STARTED and end your turn." } });
@@ -146,7 +148,7 @@ suite("Delegated AGY copy with a background daemon under idle shutdown (live E2E
     await copy.until(() => agyPidsOf(childRunId).length === 0 ? true : undefined, "the copy's AGY process gone", 15_000);
 
     const evidence: Record<string, unknown> = {
-      delegatorRunId: copy.delegatorRunId, childRunId, copyRuntimeKind: copy.copyRuntimeKind, taskId, agyModel: AGY_MODEL,
+      delegatorRunId: copy.delegatorRunId, childRunId, copyRuntimeKind: copy.copyRuntimeKind, taskId, agyModel: AGY_LIVE_MODEL,
       claudeModel: CLAUDE_MODEL, graceMs: GRACE_MS, daemonSeconds: DAEMON_SECONDS,
       statuses: copy.copyStatuses().map((entry) => `${entry.status}@${entry.receivedAt - idle.receivedAt}`),
       backgroundTask: copy.copyTasks().map((task) => `${task.status}${task.polled ? "(view)" : ""}@${task.receivedAt - idle.receivedAt}`),
