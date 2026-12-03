@@ -40,13 +40,24 @@ if (arg === "--version") {
   const usageReport = process.env.AGY_FAKE_CASE === "usage_report";
   // AGY_FAKE_LOST_CONVERSATIONS_FILE (autobyteus-599): one conversation ID per line that this "AGY" no longer has. Resuming
   // one answers as AGY 1.5.14 does (PRB-004): the warning on stderr, then a NEW conversation and exit 0 at the end. A line
-  // `silent:<id>` opens a new conversation WITHOUT the warning (a conflict that is not a lost session, AC-003).
+  // `silent:<id>` opens a new conversation WITHOUT the warning (a conflict that is not a lost session, AC-003); `gone:<id>` is
+  // agy 1.5.22's answer (below).
   const requested = argValue("--conversation");
   const lostFile = process.env.AGY_FAKE_LOST_CONVERSATIONS_FILE;
   const lostLines = lostFile && existsSync(lostFile) ? readFileSync(lostFile, "utf8").split("\n").filter(Boolean) : [];
   const lostConversation = Boolean(requested) && lostLines.includes(requested);
   const replaced = lostConversation || (Boolean(requested) && lostLines.includes(`silent:${requested}`));
   if (lostConversation) process.stderr.write(`warning: conversation "${requested}" not found\n`);
+  // A line `gone:<id>` answers as agy 1.5.22 does (autobyteus-718; evidence/IMP-agy-unknown-conversation-probe-706.txt of 718):
+  // the error on stderr, a `result` ERROR naming the conversation on stdout BEFORE any `init`, then exit 1.
+  if (Boolean(requested) && lostLines.includes(`gone:${requested}`)) {
+    const error = `conversation "${requested}" not found`;
+    process.stderr.write(`error: ${error}\n`);
+    process.stdout.write(JSON.stringify({ event: "result", result: { conversation_id: requested, status: "ERROR", response: "", error,
+      duration_seconds: 0.0000785, num_turns: 0, usage: { input_tokens: 0, output_tokens: 0, thinking_tokens: 0, cache_read_tokens: 0,
+        total_tokens: 0 }, finished_reason: "error" } }) + "\n", () => process.exit(1));
+    await new Promise(() => {}); // nothing else runs: the process exits once the line is written
+  }
   // These independent fixtures all model exact conversation binding on resume.
   const conversation_id = runtimeError || linkedSkills || nativeArguments || nativeToolResults || autoCompaction || interruptResend || contextFiles
     || usageReport

@@ -1,0 +1,79 @@
+{
+  "agy": "1.5.22",
+  "label": "after the loss",
+  "completed": true,
+  "failures": [],
+  "received": [
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "offline",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_22_25979a_8ca046ae809349738d78afcd0f7912a4"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_22_25979a_8ca046ae809349738d78afcd0f7912a4"
+      }
+    },
+    {
+      "type": "AGENT_COMMAND_ACK",
+      "payload": {
+        "command_type": "SEND_MESSAGE",
+        "run_id": "ls_standalone_1_5_22_25979a_8ca046ae809349738d78afcd0f7912a4",
+        "message_id": "e2e-64798480-918c-448f-bf24-2fafa755ba85",
+        "dedupe_key": "agent_run_input:e2e:e2e-64798480-918c-448f-bf24-2fafa755ba85",
+        "state": "accepted",
+        "accepted": true,
+        "duplicate": false,
+        "status": {
+          "status": "initializing",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "ls_standalone_1_5_22_25979a_8ca046ae809349738d78afcd0f7912a4"
+        },
+        "occurred_at": "2026-12-03T06:38:43.468Z"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_22_25979a_8ca046ae809349738d78afcd0f7912a4"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "running",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_22_25979a_8ca046ae809349738d78afcd0f7912a4"
+      }
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "payload": {
+        "turn_id": "efe8d1f2-e47b-481c-b35d-73e00b3d2403",
+        "provider_status": "SUCCESS"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "idle",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "ls_standalone_1_5_22_25979a_8ca046ae809349738d78afcd0f7912a4"
+      }
+    }
+  ]
+}
