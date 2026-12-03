@@ -27,6 +27,7 @@
 | CRR-021 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 6) | Test review after API-REV-011 Pass (the fourth refresh's live suites) from `/api_e2e_engineer` | Pass | Pass | none |
 | CRR-022 | [code-review-report.md](code-review-report.md) (§ Round 16) | Merge of origin/personal `bade199959` (IR-015) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
 | CRR-023 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 7) | Test review after API-REV-012 (Pass by reach) from `/api_e2e_engineer` | Pass | Not Applicable (no durable test change) | none |
+| CRR-024 | [code-review-report.md](code-review-report.md) (§ Round 17) | Merge of origin/personal `464bda0e9b` (IR-016) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
 
 ## Revision Entries
 
@@ -659,3 +660,25 @@ None open
 - Remaining risks or uncertainty:
   - The round 10 test commits and the reports are not yet on the ticket branch.
   - Delivery must not take the superseded runtime-switch-members change.
+
+### CRR-024 — Review of the seventh base refresh (IR-016)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 17)
+- Review entry point and round: Implementation Review, round 17 (merge review)
+- Review scope: merge `b730f7fbdf`: the union check, the conflict hunks, and the base's saved-conversation rule against C-3's recorder path
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md) (IR-016), `evidence/IMP-31-merge-personal-464bda0e9b.log`
+- Relevant implementation revision IDs: IR-016
+- Prior authoritative result: Pass (CRR-022 source; CRR-023 tests)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The merge is an exact union.
+  - The base's rule that a delegation packet counts as saved conversation reads a `system_task_notification` from `system.task_delegation`. Under C-3's row step, the recorder writes exactly that, with its sender. RS-10 proves it.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the live suites are for API/E2E by reach

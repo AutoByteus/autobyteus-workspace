@@ -16,12 +16,12 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-022`
-- Current Review Round: 16 (round 16: last base refresh, CRR-022; round 15: fourth base refresh, CRR-020; round 14: second base refresh, CRR-017; round 13: recheck of IR-012, CRR-015; round 12: F-API-10 classified, CRR-014; round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Code Review Revision ID: `CRR-024`
+- Current Review Round: 17 (round 17: seventh base refresh, CRR-024; round 16: last base refresh, CRR-022; round 15: fourth base refresh, CRR-020; round 14: second base refresh, CRR-017; round 13: recheck of IR-012, CRR-015; round 12: F-API-10 classified, CRR-014; round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 16
+- Latest Authoritative Round: 17
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -900,15 +900,46 @@ Both are correct.
 
 **Result:** the merge is sound. No finding. The score stands at 9.4.
 
+## Round 17 — Review of the seventh base refresh (IR-016: merge of origin/personal `464bda0e9b`)
+
+- Trigger: `/implementation_engineer`, IR-016 (the delivery engineer's Local Fix). Merge `b730f7fbdf` (parents `b900837b57`, `464bda0e9b`; merge base `bade199959`); documents `c6065e8c64`; evidence `IMP-31-merge-personal-464bda0e9b.log`. The `origin/personal` merge freeze started at this merge.
+- Scope: the union check, the conflict hunks, the base's recorder-dependent rule (autobyteus-workspace-11, `0f12e06d1a`) against C-3, and IMP-31.
+
+**Union check** (mb `bade199959`, ticket `b900837b57`, base `464bda0e9b`, merge `b730f7fbdf`):
+- The ticket changed 826 files and the base 141; 11 files changed on both sides.
+- Every file of either side is an exact union, and the merge made no edit of its own.
+- The three conflicts resolve to the union:
+  - `non-tool-record-lines.ts` keeps Part B's `parseTeammateMessage` (DEC-013) and the base's `TASK_DELEGATION_NOTICE_SENDER_ID` label ("New task"). The deleted `teammate-message-envelope` has no remaining reference.
+  - The two live AGY probes keep 725's shared model import and header, plus Part B's `memberHistory`.
+
+**The base's rule against C-3 (it carries):**
+- **The rule:** `agent-conversation-activity-inspector.ts` counts a `system_task_notification` record from `system.task_delegation` as saved conversation. It decides whether a delegated run that stopped before its first reply can be continued.
+- **External runtimes under Part B:**
+  - A delegation's work packet is an input presented as a notice (`task-execution-input.ts:94`, `presentAsNoticeMetadata({ senderId: TASK_DELEGATION_NOTICE_SENDER_ID })`).
+  - The row step publishes its `SYSTEM_TASK_NOTIFICATION { sender_id, content, message_id, turn_id }` (`agent-run-input-rows.ts:47-49`).
+  - The recorder's `recordSystemTaskNotification` writes it as `system_task_notification` with that `senderId`, because `TASK_DELEGATION_NOTICE_SENDER_ID` is on `RECORDED_SYSTEM_NOTICE_SENDER_IDS` (autobyteus-677 S-3).
+- **Native:** `MemoryIngestInputProcessor` writes it with its `senderId`; Part B did not change that.
+- **Proven:** `runtime-switch-native-built-server` passes 10/10 on the merged tree, including the base's RS-10. No Design Impact.
+
+**Size:** no base-changed source file is near 500 lines.
+
+**The four groups (IMP-31):**
+1. Frozen install, both typechecks at their baselines, codegen, contract-dist, the case-ID spec, the harness 52/52, the server build, and a fresh-start build of `b730f7fbdf`.
+2. The resolved files: the journal's tests and the AGY probes (live, for API/E2E).
+3. The ticket's own tests plus the base's new unit tests: 202 server files, 1,942 tests; 137 web files, 1,345 tests.
+4. The base's tests on Part B's code: RS 10/10; the inspector, availability, planner and journal tests.
+
+Step 5 is not triggered: the CLI change is behind a test-only marker.
+
+**Result:** the merge is sound. No finding. The score stands at 9.4.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 16, the last base refresh)
+- Review Decision: `Pass` (round 17, the seventh base refresh)
 - Review Entry Point: `Implementation Review` (merge review)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
 - Score Summary: 9.4 / 10 (unchanged); every category ≥ 9.2
 - Failure Origin: N/A
 - Recommended Recipient: `/api_e2e_engineer`
-- Notes:
-  - The resolutions are test-only, and IMP-30 ran the suites they reach (RSM-01…07, the three e2e).
-  - API/E2E decides what of its own it must rerun on `41dc2ade92` (reusing-test-results). Its earlier runtime-switch-members change is superseded by 725's version.
+- Notes: API/E2E decides by reach, on `b730f7fbdf` (+ documents), whether to run the two resolved live AGY probes, `claude-self-started-turn-lifecycle`, and the live suites both sides changed.
