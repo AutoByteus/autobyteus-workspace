@@ -7,6 +7,7 @@
 | API-REV-001 | Implementation Engineer, `implementation-handoff.md` IR-001 (direct), Round 1 | SR-001…003, IR-001 | N/A | Pass (AC-001 Next Round) / 95% |
 | API-REV-002 | Code Reviewer, CRR-001 Pass; IR-003 (code `04a9ab356e`), Round 2 | SR-004…006, IR-003, CRR-001 | Pass (Round 1) / 95% | **Fail** / — |
 | API-REV-003 | Code Reviewer, CRR-003 Pass (CR-001 resolved); IR-004 (fix `0bc3bd009f`), Round 2 revalidation | IR-004, CRR-002, CRR-003 | Fail / — | **Fail** / — |
+| API-REV-004 | Code Reviewer, CRR-005 Pass (CR-002 resolved); IR-005 (fix `182ddfc860`) | IR-005, CRR-004, CRR-005 | Fail / — | **Pass** / 95% |
 
 ## Revision Entries
 
@@ -52,3 +53,16 @@ None.
   whole unit suite green.
 
 - Current: `Fail`. Recommended next: `/code_reviewer` (failure-origin review).
+
+### API-REV-004 — Round 2, IR-005: the custom-provider case restated; Pass
+
+- Trigger: CRR-005 Pass; fix `182ddfc860` (one E2E file).
+- Cases: API-R2-10 (Pass), API-R2-10b (the restated case fails against the base server, as it should); the rest of
+  API-REV-003 stands.
+
+#### Prior Failure Resolution
+
+- API-R2-09 (CR-002): resolved. The file passes 5/5 at `182ddfc860`. The restated case fails on the base's 15-minute
+  window (`RUNNING, attempts 1`), so it guards the decided behavior.
+
+- Current: `Pass`, 95%. Recommended next: `/code_reviewer` (test-code review).

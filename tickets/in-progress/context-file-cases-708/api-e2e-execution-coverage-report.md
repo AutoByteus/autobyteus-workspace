@@ -240,3 +240,76 @@ custom-provider E2E now observes.
 - Closed: API-R2-06 (API-R2-08, IMP-R2-16). Every AC-R2 criterion is proven.
 - Corrected: Round 2's partial E2E count.
 - Next recipient: `/code_reviewer` (failure-origin review).
+
+---
+
+# API/E2E Execution Coverage Report — Round 2, IR-005 (fix `182ddfc860`)
+
+## Round
+
+- Trigger: CRR-005 Pass; the fix `182ddfc860` (one E2E file, no source). Revision `API-REV-004`.
+- **Validated tree:** my checkout `/tmp/api708/clone-r2` at `182ddfc860` (server build from the same source). The
+  discrimination check used my base checkout `/tmp/api708/clone` (`91019ace0d`), with the file copied in and then
+  restored (`git checkout`).
+- Load: two narrow single-file runs of about 20 s each, at loads of 72–78 (the rule's narrower check); no heavy run.
+
+## Routing Classification
+
+- Large / High, `Reviewed`. Pass → `Code Review` (test-code review).
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-R2-10 | closes API-R2-09; AR-007 on a real server | server E2E, built server | the custom-provider file alone, `env -i`, `--maxWorkers=2` | own checkout `182ddfc860` | Pass | `R2/API-R2-10-custom-provider-restated.txt` | `Tests 5 passed (5)`; `✓ runs a RUNNING record found at start-up again in that start …` | — |
+| API-R2-10b | test validity | the same file against the base server | the `182ddfc860` file in my base checkout (`91019ace0d`, the 15-minute window) | base checkout | Fails as expected | same file | `× runs a RUNNING record …` at `:865`: expected `SUCCEEDED, attempts 2`, received `RUNNING, attempts 1` | the restated case detects a return of the time window |
+| API-R2-07, -08, -06, -04, -05 | as in API-REV-003 | — | stand (same source; only this file changed) | — | as recorded | `R2/…` | — | the whole E2E: the only failure this change caused was this file; EC-06 = 696 FU-003; DCF-E2E-007, RC-13 pass alone |
+
+## Test-validity note for the test-code review
+
+- The capability gate (`CUSTOM_PROVIDERS_MIGRATION_PENDING`) is now proven at E2E level only by the FAILED-gate case at
+  `:892`. That case is `skipIf(!modeBitsBind)`, so it is skipped as root or on Windows. Here it ran and passed in every run.
+- `expectCustomProvidersPending` and the other helpers are still used by that case.
+
+## Acceptance-Criteria Proof (Round 2, final)
+
+| Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
+| --- | --- | --- | --- | --- |
+| AC-R2-1 | Yes | API-R2-01 (Reused) | Proven | — |
+| AC-R2-2 | Yes | API-R2-01 (Reused) | Proven | — |
+| AC-R2-3 | Yes | API-R2-01 (Reused), API-R2-04 | Proven | — |
+| AC-R2-4 | Yes | API-R2-02 (Reused) | Proven | — |
+| AC-R2-5 | Yes | API-R2-02 (Reused), API-R2-08 | Proven | — |
+| AC-R2-6 | — | delivery's (release notes) | — | — |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 95% | 95% | AC-R2-1…5 proven; the gated E2E (Reused), the specs, API-R2-08 | AC-R2-1…4 rest on reused implementation runs on the same source | — |
+| Changed-boundary execution directness | 95% | 95% | the runner's resume on a real built server (API-R2-10, the gated E2E); the repair on released-build data (API-R2-04) | — | — |
+| Cross-boundary integration realism and mock gap | 95% | 95% | real server processes, real restarts, a released v1.5.15-beta.4 build writing the data | — | — |
+| Environment, configuration, identity, and fixture fidelity | 94% | 94% | `env -i`, temp homes, own checkouts, released-shape staging | the whole E2E started at load 54 (daemon load; recorded) | — |
+| Failure, edge-case, lifecycle, and recovery evidence | 95% | 95% | interrupted runs (real SIGKILL), RUNNING-record resume, the FAILED gate case; the base check shows the restated case detects the old window | the pending-capability gate's E2E proof is one case that is skipped as root or on Windows | — |
+| User-surface, browser, and desktop-shell confidence | N/A | N/A | no UI change | — | — |
+| Durable regression coverage quality and relevance | 95% | 95% | the stale tests restated to the decided behavior; the whole unit (Reused) and the whole E2E | three E2E failures outside this change (EC-06 base red; two pass alone) | — |
+
+- Overall: 95%. Every critical criterion proven: `Yes`. Any category below 90%: `No`.
+
+## Broader Validation Decision (Mandatory)
+
+- Decision: `Not Required`. The whole server E2E ran once on this source (API-REV-003). The released-build upgrade is
+  the realistic layer, and only one test file changed since.
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| the copied test file in my base checkout | Yes | `git checkout -- <file>` | restored; `git status` shows no tracked change |
+| `/tmp/api708` | Yes | kept until Terminal; then removed by that exact path | — |
+| background runs | Yes | none running | `pgrep -f api708`: none |
+
+## Latest Authoritative Result
+
+- Result: **`Pass`**, 95%. API-R2-09 closed by API-R2-10. New follow-ups: none.
+- Next recipient: `/code_reviewer` (test-code review: Large / High).

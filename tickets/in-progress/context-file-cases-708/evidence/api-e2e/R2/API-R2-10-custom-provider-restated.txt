@@ -1,0 +1,32 @@
+API-R2-10 — the restated custom-provider file (fix 182ddfc860; only this file changed since 0bc3bd009f outside tickets/: 10+/31-)
+command (in autobyteus-server-ts, env -i, temp HOME under /tmp/api708): pnpm exec vitest run tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts --no-watch --maxWorkers=2
+
+### cp-r3: my checkout /tmp/api708/clone-r2 at 182ddfc860 (server built from the same source)
+start 07:43:09 { 72.22 48.52 39.68 }
+end 07:43:29 exit 0
+ ✓ tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts (5 tests) 18059ms
+     ✓ takes V1 through secretless staging and exact selector transition to empty V3 across restart  5048ms
+     ✓ orders the real multiversion transition, preserves token identity, and restores selectors through same-name recreation  4644ms
+     ✓ keeps collision selectors unchanged while removing both trusted old secrets after empty V3  3385ms
+     ✓ runs a RUNNING record found at start-up again in that start: an interrupted readable-identity migration completes and the server serves  2308ms
+     ✓ serves while the custom-provider migrations cannot finish: custom providers refuse with the capability code while built-in runs start; Settings retries after the fix make them available without a restart (needs POSIX mode bits that bind: not root, not Windows)  2672ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+### cp-base-newtest: discrimination check: the same 182ddfc860 test file copied into my base checkout /tmp/api708/clone (91019ace0d: the server with the 15-minute window), then restored with git checkout
+start 07:43:39 { 77.61 52.14 41.30 }
+end 07:43:59 exit 1
+     ✓ takes V1 through secretless staging and exact selector transition to empty V3 across restart  5017ms
+     ✓ orders the real multiversion transition, preserves token identity, and restores selectors through same-name recreation  4765ms
+     ✓ keeps collision selectors unchanged while removing both trusted old secrets after empty V3  3289ms
+     × runs a RUNNING record found at start-up again in that start: an interrupted readable-identity migration completes and the server serves 2269ms
+     ✓ serves while the custom-provider migrations cannot finish: custom providers refuse with the capability code while built-in runs start; Settings retries after the fix make them available without a restart (needs POSIX mode bits that bind: not root, not Windows)  2800ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { …(8) } to match object { status: 'SUCCEEDED', attempts: 2 }
+-   "attempts": 2,
+-   "status": "SUCCEEDED",
++   "attempts": 1,
++   "status": "RUNNING",
+ ❯ tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts:865:8
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)

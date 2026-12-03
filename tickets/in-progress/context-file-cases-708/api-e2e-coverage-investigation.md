@@ -78,3 +78,12 @@
 | --- | --- | --- |
 | API-R2-08 | AC-R2-5, closes API-R2-06 | the four fixed files with `tests/unit/app-data-migrations`, on `0bc3bd009f` |
 | API-R2-07 | regression | the whole server E2E (`pnpm test:e2e`), run as its own task |
+
+# API/E2E Coverage Investigation — Round 2, IR-005 (fix `182ddfc860`)
+
+- Trigger: CRR-005 Pass (CR-002, my API-R2-09, resolved). Outside `tickets/`, `0bc3bd009f..182ddfc860` changes one E2E
+  file (`custom-provider-readable-id-startup-migration.e2e.test.ts`, 10+/31−), and no source.
+- Reuse: everything in API-REV-003 except API-R2-09 stands (same source, same other tests); IMP-R2-17 (the file 5/5,
+  `tsc` of the file exit 0) reused for the typecheck of the file.
+- Plan: API-R2-10, the file on my checkout at `182ddfc860`, plus the restated case against the base server (the
+  15-minute window) to show it tells the two behaviors apart.

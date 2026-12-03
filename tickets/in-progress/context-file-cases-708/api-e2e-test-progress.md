@@ -31,3 +31,10 @@
 | 07:24 | DCF-E2E-007 | Rerun: Pass | alone, `8 passed \| 2 skipped` |
 | 07:24 | RC-13 | Started | the whole remote-delegation file alone (RC-13 alone depends on earlier tests' state) |
 | 07:38 | RC-13 | Rerun: Pass | the whole file alone, `61 passed (61)` |
+
+## Round 2, IR-005 (fix `182ddfc860`)
+
+| Time (2026-12-03) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 07:43 | API-R2-10 | Completed: Pass | the file 5/5 at `182ddfc860` (load 72; narrow run) |
+| 07:43 | API-R2-10b | Completed: fails as expected | the new file against the base server: `RUNNING, attempts 1`; base checkout restored |
