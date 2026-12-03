@@ -1,10 +1,10 @@
 # Implementation Handoff — mixed-delegation-gate-702 (autobyteus-702)
 
-Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702`, branch `codex/mixed-delegation-gate-702`, base `origin/personal` @ `f50a80e57e`. Code commit `c85c60874a`; documents and evidence in the commit after it (the handoff message names it).
+Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702`, branch `codex/mixed-delegation-gate-702`, base `origin/personal` @ `f50a80e57e`. Code commit `c85c60874a` (unchanged in IR-002); documents and evidence in the latest commit on the branch (the handoff message names it).
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: direct route (Medium/Low), no architecture review. This round ends in a `Design Impact` (AC-010 for UC-002, M-C), so `get_handoff_rules` → `/solution_designer`
+- Upstream review applicability and handoff-rule result: direct route (Medium/Low), no architecture review. IR-001 ended in a `Design Impact` (AC-010 for UC-002, M-C), decided by the Solution Designer in SR-002 / DEC-007 (option b); IR-002 records it (documents only), so `get_handoff_rules` → `/api_e2e_engineer`
 - Requirements doc: `tickets/in-progress/mixed-delegation-gate-702/requirements-doc.md` (SR-001)
 - Investigation notes: `tickets/in-progress/mixed-delegation-gate-702/investigation-notes.md`
 - Solution revision record: `tickets/in-progress/mixed-delegation-gate-702/solution-revision-record.md` (SR-001)
@@ -64,10 +64,10 @@ The cases:
 
 **Doc:** `docs/modules/codex_integration.md` Validation Notes (701 FU-005) now say what the suite proves, its gates and credentials, which runtimes were run, and that LM Studio was not run and why.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002: records SR-002 / DEC-007; documents only, no code change and no run)
 - Implementation revision record: `tickets/in-progress/mixed-delegation-gate-702/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-001`
+- Current implementation revision ID: `IR-002`
+- Related solution revision IDs: `SR-001`, `SR-002`
 - Related architecture-review revision IDs: `N/A`
 - Related code-review revision IDs: `N/A`
 - Related API/E2E revision IDs: `N/A`
@@ -90,9 +90,9 @@ The cases:
 - M-B red (IMP-15);
 - M-D red (IMP-19);
 - M-E red (IMP-20);
-- **M-C stays green** (IMP-16 to IMP-18): the Design Impact below.
+- **M-C stays green** (IMP-16 to IMP-18). Decided in SR-002 / DEC-007 (option b): UC-002's ability to fail rests on its red on the base, by reading, like every case (the Task's bar is "a mutation or red-on-base"), and on its `offline` observation, the same read M-A, M-D and M-E turned red. The three layers are defense in depth, not a defect: no follow-up. IMP-16..18 stay as the evidence of the finding.
 
-### Design Impact: AC-010 for UC-002 (M-C) — "pending approval is work" is held by three layers
+### IR-001 Design Impact (decided in SR-002 / DEC-007, option b): AC-010 for UC-002 (M-C) — "pending approval is work" is held by three layers
 
 - **What the design asked:** a temporary mutation that makes pending approval no longer count as work turns UC-002 red (AC-010; the design leaves the owning line to the implementer and calls a green mutation a Design Impact).
 - **First M-C:** arm the idle timer on `TOOL_APPROVAL_REQUESTED`, and drop the termination guard's active-turn check (`IMP-16-M-C-first.diff`). UC-002 stayed green (IMP-16).
@@ -108,7 +108,8 @@ The cases:
   - (a) Accept a broad mutation: no cancel while an approval is pending, no active-turn guard, and the input admission reported quiescent while an approval is pending. It proves that UC-002 sees a shutdown during a waiting turn. It may fail at the settle step instead of shutting down cleanly, and it is a "turn in flight is work" mutation, not an approval one.
   - (b) Restate AC-010 for UC-002: its ability to fail is shown by the same `offline` observation that M-A/M-D/M-E prove the cases read, plus the recorded three-layer finding (IMP-16 to IMP-18) instead of a red run.
   - (c) Keep AC-010 and treat the redundancy as a design question for the product (why three owners for one rule), outside this test-only ticket.
-- **What I did and didn't do:** I ran no mutation beyond the two M-C attempts. Everything else in the round is done.
+- **What I did and didn't do (IR-001):** I ran no mutation beyond the two M-C attempts.
+- **SR-002 / DEC-007 decision: option (b).** (a) was not taken: it mutates three places and may throw at settle, so it would test the mutation, not the gate. No run was made for this decision (IR-002 is documents only).
 
 ## Removed Assertions And Why (REQ-006, AC-009)
 
@@ -133,7 +134,7 @@ The cases:
 - Design classification section / evidence reference: `design-spec.md` "Task Size And Architectural Risk"
 - Classification confirmed or changed: `Confirmed`
 - Evidence and rationale for confirmation or change: test code and one doc section only (`git diff --stat f50a80e57e c85c60874a`); `git diff f50a80e57e c85c60874a -- autobyteus-server-ts/src` is empty; the mutations were temporary and reverted.
-- Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Solution Designer` (Design Impact: M-C stays green); after its decision the Medium/Low route continues to API/E2E
+- Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Direct API/E2E` (IR-001's Design Impact went to the Solution Designer and was decided in SR-002 / DEC-007)
 - Lightweight implementation self-review completed for the direct route: `Yes`. Checked:
   - no case assertion in the helper;
   - each file is under 500 lines;
@@ -141,7 +142,7 @@ The cases:
   - cleanup closes sockets, stops the runs (Team runs by their team run ID) and deletes the definitions (Team definitions too);
   - no credential in any log, receipt or evidence (grep of `evidence/`);
   - 701's gates typecheck.
-- New design impact or escalation trigger: `Design Impact`, AC-010 for UC-002 (M-C, in the Verdict section).
+- New design impact or escalation trigger: `None` open. IR-001's Design Impact (AC-010 for UC-002, M-C) was decided in SR-002 / DEC-007: option (b).
   - ASM-001 held: each copy's launch has `autoExecuteTools: false` (IMP-09, IMP-10, IMP-11, IMP-12).
   - ASM-002 held: the grandchild was delegated by the Team copy's coordinator, on its own default launch (IMP-06).
   - No red on unmutated code had a product cause.
@@ -154,7 +155,7 @@ The cases:
 | BEH-001 | Copies made through catalog delegation | Helper `startDelegatedCopy` (Agent and Team) | AC-001 checked by the helper in every case (tree row, delegator, runtime) |
 | BEH-002 | Idle shutdown; wake by the delegator with conversation | Product `DelegatedRunIdleShutdown`; case UC-001 | Green on all three runtimes; M-A red |
 | BEH-003 | Unrelated message refused, wakes nothing | Product `CrossRunMessageDelivery` / router; case UC-001 | Green on all three runtimes; M-B red |
-| BEH-004 | Pending approval is work | Product watch and termination guard; case UC-002 | Green on all three runtimes; M-C green twice (IMP-16, IMP-18): Design Impact |
+| BEH-004 | Pending approval is work | Product watch and termination guard; case UC-002 | Green on all three runtimes; M-C green twice (IMP-16, IMP-18): three-layer defense in depth; ability to fail by base red and the `offline` read (SR-002 / DEC-007) |
 | BEH-005 | Team copy idles out as a whole; grandchild wakes its delegator | Product `DelegatedTeamIdleShutdown`; case UC-003 | Green on Claude; M-D red (IMP-19) |
 | BEH-006 | Delegator's stop stops nothing; restored delegator wakes the copy | Product (CM-7); case UC-004 | Green on all three runtimes; M-E red (IMP-20) |
 
@@ -236,9 +237,9 @@ Each live run: one at a time, under `env -i` with the allowlist (Environment not
 | IMP-13 | file 1 (`mixed-task-delegation.e2e.test.ts`), `RUN_DEEPSEEK_E2E=1` | = `c85c60874a` | load 28.87 → 30.54 | file 1 on AutoByteus/DeepSeek | AC-001..004, AC-008 (autobyteus) | Pass | `evidence/IMP-13-autobyteus-uc001-uc004-green*` | `model: deepseek-v4-flash`, `quietToOfflineMs` 60044 / 60016, `RECALLED RECALL_AUTOBYTEUS_…` |
 | IMP-14 | file 1 (`mixed-task-delegation.e2e.test.ts`) `-t 'UC-001 claude'` under M-A | `c85c60874a` + `IMP-14-M-A.diff` (reverted) | load 39.01 → 54.03 | file 1 vs. mutated `delegated-run-idle-shutdown.ts` | AC-010 (UC-001) | Fail (expected red) | `evidence/IMP-14-m-a-red.log`, `IMP-14-M-A.diff` | `Timed out after 210000 ms waiting for claude: the copy's idle shutdown` |
 | IMP-15 | file 1 (`mixed-task-delegation.e2e.test.ts`) `-t 'UC-001 claude'` under M-B | `c85c60874a` + `IMP-15-M-B.diff` (reverted) | load 16.11 → 16.83 | file 1 vs. mutated `cross-run-message-delivery.ts` | AC-010 (UC-001 refusal) | Fail (expected red) | `evidence/IMP-15-m-b-red*` | `unrelatedOutcome.type: TOOL_EXECUTION_SUCCEEDED`; `wokenByUnrelated: [idle@3918, initializing@3918, running@3918, idle@5525]` |
-| IMP-16 | file 2 (`mixed-task-delegation-approval-and-team.e2e.test.ts`) `-t 'UC-002 claude'` under the first M-C | `c85c60874a` + `IMP-16-M-C-first.diff` (reverted) | load 15.71 → 13.60 | file 2 vs. mutated watch and termination guard | AC-010 (UC-002) | **Pass (red expected: Design Impact)** | `evidence/IMP-16-m-c-first-green*` | `Tests  1 passed` |
+| IMP-16 | file 2 (`mixed-task-delegation-approval-and-team.e2e.test.ts`) `-t 'UC-002 claude'` under the first M-C | `c85c60874a` + `IMP-16-M-C-first.diff` (reverted) | load 15.71 → 13.60 | file 2 vs. mutated watch and termination guard | AC-010 (UC-002) | **Pass (red expected; decided SR-002 / DEC-007: evidence of the three-layer finding)** | `evidence/IMP-16-m-c-first-green*` | `Tests  1 passed` |
 | IMP-17 | IMP-16 with temporary logging | `c85c60874a` + `IMP-17-M-C-first-diag.diff` (reverted) | load 15.53 → 22.68 | same | AC-010 (UC-002) | Pass (diagnosis) | `evidence/IMP-17-m-c-first-diag.log` | `M702DIAG watch  TOOL_APPROVAL_REQUESTED` then `AGENT_STATUS running` (cancel); no `M702DIAG quiescent` line |
-| IMP-18 | file 2 (`mixed-task-delegation-approval-and-team.e2e.test.ts`) `-t 'UC-002 claude'` under the revised M-C | `c85c60874a` + `IMP-18-M-C-revised.diff` (reverted) | load 21.46 → 26.29 | file 2 vs. mutated watch (no cancel while waiting) and guard | AC-010 (UC-002) | **Pass (red expected: Design Impact)** | `evidence/IMP-18-m-c-revised-green*` | `M702DIAG quiescent dispatch=false interrupt=false turn=IDENTIFIED pending=false`; not shut down (input admission not quiescent) |
+| IMP-18 | file 2 (`mixed-task-delegation-approval-and-team.e2e.test.ts`) `-t 'UC-002 claude'` under the revised M-C | `c85c60874a` + `IMP-18-M-C-revised.diff` (reverted) | load 21.46 → 26.29 | file 2 vs. mutated watch (no cancel while waiting) and guard | AC-010 (UC-002) | **Pass (red expected; decided SR-002 / DEC-007: evidence of the three-layer finding)** | `evidence/IMP-18-m-c-revised-green*` | `M702DIAG quiescent dispatch=false interrupt=false turn=IDENTIFIED pending=false`; not shut down (input admission not quiescent) |
 | IMP-19 | file 2 (`mixed-task-delegation-approval-and-team.e2e.test.ts`) `-t UC-003` under M-D | `c85c60874a` + `IMP-19-M-D.diff` (reverted) | load 18.78 → 18.62 | file 2 vs. mutated `delegated-team-idle-shutdown.ts` | AC-010 (UC-003) | Fail (expected red) | `evidence/IMP-19-m-d-red.log`, `IMP-19-M-D.diff` | `Timed out after 210000 ms waiting for first: the Team copy's idle shutdown` |
 | IMP-20 | file 1 (`mixed-task-delegation.e2e.test.ts`) `-t 'UC-004 claude'` under M-E | `c85c60874a` + `IMP-20-M-E.diff` (reverted) | load 17.61 → 26.26 | file 1 vs. mutated `terminateAgentRun` resolver | AC-010 (UC-004) | Fail (expected red) | `evidence/IMP-20-m-e-red*` | `changedByStop: ["offline@6"]` |
 
@@ -259,8 +260,9 @@ After every mutation: `git diff -- autobyteus-server-ts/src` is empty (0 lines, 
 ## Downstream Coverage Hints / Suggested Scenarios
 
 - Rerun each file per runtime on the API/E2E checkout (one live run at a time, started at a load of 40 or less). Claude covers both files' cases; Codex and DeepSeek skip UC-003.
-- 701's gates could be rerun once to confirm the helper refactor changed nothing.
+- Per SR-002: rerun 701's Claude gate (`claude-delegated-background-task.e2e.test.ts`) once on the final commit, since the helper changed, and judge whether the AGY gate needs a run (it uses the same helper paths; its model default is `gemini-4-neon-medium`).
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
 - API/E2E validation of both files on its own checkout of the committed tree.
+- Per SR-002: one live run of 701's Claude gate on the final commit (the helper changed); a judgement on whether the AGY gate needs one.

@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002` (DEC-007: UC-002's red proof)
 - Approved requirements: `requirements-doc.md` SR-001 (REQ-001..009, AC-001..012), Solution Designer within the direction, user informed 2026-12-02
 - Supplements: Collaboration Model §2.3 (CM-1..CM-13)
 - User approval of the design: `Not required`
@@ -150,7 +150,7 @@ Each test file < 500 lines; split further if needed.
 | --- | --- | --- |
 | Per-runtime gate | `const runtimes = [codex && "codex", claude && "claude", deepseek && "autobyteus"].filter(Boolean)`; `describe.skipIf(runtimes.length === 0)`; each runtime's `it` skips with its reason | One gate needing all |
 | UC-004 | stop the delegator (`terminateAgentRun` or the product's Stop) → copy's `/ws/run-status` shows no status change caused by it → wait for the copy's idle shutdown → message the delegator (restores it) telling it to `send_message_to` the copy by run ID → copy wakes and replies with its recall code | "root stop stops every child" |
-| Mutations (temporary, one per group, Claude runtime) | M-A (UC-001): idle shutdown never shuts down a quiet copy; M-B (UC-001 refusal): an unrelated message wakes a stopped run; M-C (UC-002): pending approval no longer counts as work; M-D (UC-003): the Team copy is not shut down as a whole (or a related message does not wake it); M-E (UC-004): stopping the delegator stops its copies. The implementer finds each rule's owning line; each diff in `evidence/`, reverted | A mutation in test code |
+| Mutations (temporary, one per group, Claude runtime) | M-A (UC-001): idle shutdown never shuts down a quiet copy; M-B (UC-001 refusal): an unrelated message wakes a stopped run; M-C (UC-002): superseded by DEC-007 (no approval-specific owner exists: IMP-16..18); M-D (UC-003): the Team copy is not shut down as a whole (or a related message does not wake it); M-E (UC-004): stopping the delegator stops its copies. The implementer finds each rule's owning line; each diff in `evidence/`, reverted | A mutation in test code |
 
 ## Backward-Compatibility Rejection Log
 

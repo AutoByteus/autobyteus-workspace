@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002` (DEC-007)
 - Package identifier: `mixed-delegation-gate-702`
 - Request / ticket: Project Task `autobyteus-702` (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`); urgent FU-001 of autobyteus-701, plus FU-005 of 701 (Task comment)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -92,7 +92,7 @@ None (catalog delegation, run tree, own streams and `/ws/run-status` exist; 701'
 | AC-007 | REQ-004 | SCN-004 | Team copy shut down; grandchild messages its delegator (the Team copy's coordinator) | The coordinator wakes and receives it | Refused | Live |
 | AC-008 | REQ-005 | SCN-005 | Delegator stopped while a copy is idle or running | The copy's status is not changed by the stop; after restoring the delegator, its message by run ID wakes the (idle-shut-down) copy and the reply has its recall code | Copy stopped by the delegator's stop | Live |
 | AC-009 | REQ-006 | — | Review | No assertion of replaced behavior remains; each removal reasoned | — | Review |
-| AC-010 | REQ-007 | — | Base and mutations | Base red recorded by reading; one mutation red per case group, diffs in evidence, reverted (`git diff -- autobyteus-server-ts/src` empty) | A mutation that leaves it green: gate defect or wrong mutation point (Design Impact) | Runs |
+| AC-010 | REQ-007 | — | Base and mutations | Base red recorded by reading; one mutation red per case group (UC-001, UC-003, UC-004), diffs in evidence, reverted (`git diff -- autobyteus-server-ts/src` empty); UC-002 as DEC-007 says | A mutation that leaves it green: gate defect or wrong mutation point (Design Impact) | Runs |
 | AC-011 | REQ-008 | UC-005 | Handoff | Verdict per runtime: Codex, Claude, AutoByteus (DeepSeek), LM Studio "not run" with what is needed | — | Report |
 | AC-012 | REQ-009 | UC-005 | Review | Headers name gates, commands, cost, credentials; files < 500 lines; doc corrected | — | Review |
 
@@ -146,6 +146,7 @@ None (catalog delegation, run tree, own streams and `/ws/run-status` exist; 701'
 | DEC-003 | Superseded assertions | Tests follow the code | Keep / rewrite / remove | REQ-006: rewrite to CM-5/7/8/13; remove what asserts removed behavior, with reasons; LIVE-005 becomes UC-004 (CM-7) | Solution Designer | Decided |
 | DEC-004 | Red proof | The base suite cannot even start without LM Studio | Run base / read base + mutations | Base red by reading (CM-1 refusal at the first delegation; reproduced live by 701 IMP-02 on the same pattern); one mutation red per case group on Claude | Solution Designer | Decided |
 | DEC-005 | Load bound | 701 DEC-005 applies (PM comment) | — | ≤ 40 at start, one run at a time | PM / 701 | Decided |
+| DEC-007 | How is UC-002's ability to fail shown? (SR-002, implementation IR-001) | M-C stayed green twice (IMP-16..18): "a copy waiting for approval is not idle-shut-down" is the general rule "a turn in flight is work", held by three owners of different concerns: the idle schedule (a waiting turn reports `running`, which cancels the timer, `delegated-run-idle-shutdown.ts`), the termination guard (`activeTurn.kind !== "NONE"`, `agent-run-termination.ts:80`) and input admission (the delegated input stays claimed until its turn ends; settling throws otherwise, `agent-run-input-admission-state.ts:393-396, 430-433, 507-509`) | (a) one mutation across all three layers; (b) red on the base plus the shared observation; (c) a product question | (b). The Task's own bar is "a mutation or red-on-base": UC-002 is red on the base by reading, like every case. Its failure signal is the copy's `offline` on `/ws/run-status`, the same read M-A, M-D and M-E turned red, so the gate sees a shutdown when one happens. (a) would mutate the product in three places and may throw at settle instead of shutting down, so it would test the mutation, not the gate. (c) is not a defect: the three layers own different concerns (when to try, whether termination is safe, whether input is settled); defense in depth, recorded, no follow-up | Solution Designer (within the Task's bar; user informed) | Decided |
 | DEC-006 | Doc (FU-005) | Task comment | — | Rewrite the Validation Notes entry: what the suite proves after the rework, gates, credentials, and the runtimes actually run | Task | Decided |
 
 ## Traceability

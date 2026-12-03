@@ -45,3 +45,11 @@ TESTING.md and DESIGN.md. `env -i` with an allowlist; one live run at a time, ea
 ## Route
 
 - 2026-12-02: `Architecture Design Complete` → `/implementation_engineer`.
+
+## Revision SR-002 (2026-12-03): Design Impact IR-001 on AC-010 (M-C)
+
+- Decision: option (b), DEC-007 in the requirements. UC-002's ability to fail is its red on the base (by reading, as every case) plus its `offline` observation, the same read M-A, M-D and M-E turned red. The three-layer finding (IMP-16..18) is recorded; it is defense in depth (each layer owns a different concern), not a defect, and no follow-up.
+- Not taken: (a) a three-place product mutation that may throw at settle instead of shutting down; (c) as a product question.
+- Your next round: record SR-002/DEC-007 in your handoff (Checks Run and Verdict: M-C's runs stay as the evidence of the finding), commit the documents, and route as usual. No more runs needed for this decision.
+- For validation (API/E2E): the helper `delegated-copy-live-gate.ts` changed, and 701's two gates use it but were not rerun live; rerun 701's Claude gate once on the final commit (cheaper) and judge whether the AGY gate needs a run.
+- FU-001 (Claude allows a run's own Agent Tools without asking under manual approval) is recorded; I send it with the result.
