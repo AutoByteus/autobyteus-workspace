@@ -26,13 +26,14 @@ The held commits exist on the ticket branch `codex/autobyteus-721-release-proced
 ## Verification state
 
 - Proven: AC-001, 002, 003, 004, 005, 006, 010 (API/E2E 96%; code review CRR-001 and CRR-002 Pass; delivery's own runs on the merged tree: the real gate exit 0, 84/84 desktop-package tests, 24/24 release script tests).
-- AC-008 (the manual start): proven by delivery on `personal` after the merge: see the release/deployment report.
+- AC-008 (the manual start): **proven** by delivery on `personal` @ `59294f2dde`: `gh workflow run docker-launcher-windows.yml --ref personal` → run 47093480477 success; `gh workflow run private-network-windows.yml --ref personal` → run 47093487149 success. The push-triggered Docker run 47093409075 failed once in the runner's `Get-NetIPConfiguration` (a flake in a file the ticket does not touch) and passed on rerun: FU-721-03.
 - AC-007 and AC-009 (RELEASE.md wording) and the TESTING.md signing row: held, not delivered.
 - Not tested: a real tag on a changed signing file (the gate's refusal is proven on a scratch commit and by tests; no tag was made).
 
 ## Follow-ups
 
 - **FU-721-01 (urgent: fails on the base):** 27 cases of `desktop-trust-provision.test.mjs` fail on macOS with the default `TMPDIR` (`/var/folders/…` resolves to `/private/var`), also on the base. Sent to the Solution Designer with this result, per the PM's rule.
+- **FU-721-03 (not urgent; a flake found by the AC-008 runs):** the Windows launcher smoke's real `Get-NetIPConfiguration` call failed once on the push-triggered run, passed on rerun and on the manual run; make the call tolerant (a `try`/`catch` and a fallback, or one retry). Sent with this result.
 - **FU-721-02 (urgent: fails on the base; found by delivery):** 2 subtests of `scripts/tests/test_desktop_release_clean_image_step.py` fail on macOS with the default `TMPDIR` (same cause); sent with this result, best done in the same Task as FU-721-01.
 - Design case number: autobyteus-708 Round 2 (held) must take **Case 39** when it merges.
 

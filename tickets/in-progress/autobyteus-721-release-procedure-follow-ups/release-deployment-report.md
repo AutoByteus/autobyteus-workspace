@@ -64,7 +64,7 @@
 | AC-005 (the record of what releases were checked with) | `investigation-notes.md` (the witness table), `probes/published-linux-signatures.txt` | 14 releases (v1.5.14-beta.6 … v1.5.15-beta.8), 28 records, last line "ALL VERIFIED"; the 13 releases after beta.6 were checked against v1.5.14-beta.6, run 44901757001 | Proven |
 | AC-006 (drift is caught by a test) | API-721-03; `ac-006-drift-mutation.log` | One byte appended to `sign-release.mjs`: `not ok 32 - (f) repository drift…`, the error names that file, 83 pass, 1 fails; the file was restored; the clean control is 84/84 | Proven |
 | AC-007 (RELEASE.md says 27) | `2280db8890` | Written correctly (27; same as the table), **held for the founder's yes** | Not delivered in round 1 (held by the PM's ruling) |
-| AC-008 (both Windows workflows start by hand and pass) | `ac-008-dispatch-before-merge.log` (HTTP 422 on all four attempts: the branch is not on GitHub, and `personal` has no trigger yet); after the merge, see "Finalization Record" | Not testable before the merge by design; proven by delivery on `personal` (below) | See the Finalization Record |
+| AC-008 (both Windows workflows start by hand and pass) | `ac-008-dispatch-before-merge.log` (HTTP 422 on all four attempts: the branch is not on GitHub, and `personal` has no trigger yet); after the merge: runs 47093480477 and 47093487149, both success (Repository Finalization, below) | Not testable before the merge by design; proven by delivery on `personal` (Repository Finalization, below) | Proven (both manual runs passed on `personal` @ `59294f2dde`) |
 | AC-009 (the guides carry the hand-start command and the close-PR step) | TESTING.md row (delivered); RELEASE.md bullet (`2280db8890`) | The command is in TESTING.md's row. The close-PR-before-finalize step is in the held RELEASE.md commit | Partly delivered; the rest held |
 | AC-010 (the release helpers still call the gate; rotation works) | `desktop-release.sh` unchanged (lines 184 and 234); `generate-desktop-signing-key.mjs` still imports `check()` with an unchanged signature; my run of the 24 release script tests | Gate called before any version change, also with `--no-push` (the trust-boundary test: exit 1, nothing changed); the provisioning tests (the code that calls `check()` for rotation) are among the 84 | Proven |
 
@@ -90,11 +90,30 @@
 
 ## Repository Finalization
 
-(Completed after the push: see "Finalization Record" below.)
+- Finalization target: `personal` (RELEASE.md "Finalization Target"). Finalize branch: `finalize/autobyteus-721-round-1`, created from `origin/personal` `c7810e742c`, with the delivery branch `delivery/autobyteus-721-round-1` merged `--no-ff` (merge commit `8aa5d6b924`), then the report-update commit `59294f2dde`.
+- Right before the push: `git fetch` (base unchanged, `c7810e742c`), `origin/personal` an ancestor of the head (a fast-forward push). Secret Gate `scripts/check_secrets.sh origin/personal..HEAD`: exit 0, 8 commits, "PASS (no secrets found)". Hygiene: the push touches six files outside the ticket folder (the two workflows, `TESTING.md`, `docs/design-cases.md`, the gate script and its test) and the ticket's own documents; no env, key or vault file; no untracked file other than generated `dist/` folders (not added). `git diff --check` found one nit: a blank line at the end of `scripts/desktop-package/desktop-signing-witness.test.mjs` (reviewed code, cosmetic, not changed by delivery).
+- Pushed: `git push origin HEAD:personal`: `c7810e742c..59294f2dde`. No tag, no release, no deployment.
+- The held commits (`2280db8890`, `8fdbab7fcc`) were NOT pushed. The ticket branch `codex/autobyteus-721-release-procedure-follow-ups` and its worktree were not touched, pushed or removed.
+
+### AC-008: both Windows checks start by hand and pass (proven on `personal` after the merge)
+
+Evidence: `evidence/delivery/ac-008-windows-runs.txt` (run ids, steps, attempts, the failed attempt's cause line).
+
+| Run | Workflow | Started by | Commit | Result |
+| --- | --- | --- | --- | --- |
+| 47093480477 | Docker launcher access code (Windows) | `gh workflow run docker-launcher-windows.yml --ref personal` | `59294f2dde` | success (every step; the access-code cases against the fake Docker) |
+| 47093487149 | Private Network hand-over (Windows) | `gh workflow run private-network-windows.yml --ref personal` | `59294f2dde` | success (the hand-over tests over a named pipe) |
+| 47093409075 | Docker launcher access code (Windows) | the push to `personal` (its own file is in the path filter) | `59294f2dde` | attempt 1: **failure** in the real `Get-NetIPConfiguration` step (`launcher-access-code-smoke.ps1:112`: `Exception setting "NetAdapter"`); attempt 2 (rerun of the failed job, same commit): success |
+
+- Judgement: AC-008 `Proven`: both workflows start with `workflow_dispatch` (the earlier HTTP 422 is gone because `personal` now carries the trigger) and each started run passed on the first attempt. The one failure is a runner flake in a file this ticket does not touch (the ticket changed only the two workflows' triggers): the launcher cases before it passed, the manual run and the rerun on the same commit passed. It is recorded as FU-721-03 (not urgent) instead of being hidden.
+- Not proven here: the push-triggered path for `private-network-windows.yml` (the ticket removed it; there is no push trigger left to test).
 
 ## Post-Finalization Cleanup
 
-(See the Finalization Record.)
+- Background tasks of this delivery (the run watchers): all stopped before this record and before the result was sent.
+- The user's checkout of `personal` (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, at `8e1609ec00`, 47 uncommitted entries): only `git fetch` and `git merge --ff-only origin/personal`, no stash, reset, checkout or commit; its `git status --porcelain` list is compared before and after (before: 47 entries); the commit it ends on is in the result message.
+- To be removed by exact name after the final push (the result message confirms it): the delivery worktree `autobyteus-721-delivery` with its branches `delivery/autobyteus-721-round-1` and `finalize/autobyteus-721-round-1`, and my scratch folder `/tmp/del721`. **Kept:** the ticket worktree `autobyteus-721-release-procedure-follow-ups` and its branch (the held commits live only there), and the remote state (nothing of the ticket branch was pushed).
+- Ticket folder stays in `tickets/in-progress/`.
 
 ## Release Notes Summary
 
@@ -111,5 +130,6 @@
 ## Follow-ups
 
 - **FU-721-01 (urgent: fails on the base):** the 27 provisioning cases on macOS with the default `TMPDIR`: in `follow-ups.md`, sent with this result.
+- **FU-721-03 (not urgent; a runner flake found by the AC-008 runs):** the real `Get-NetIPConfiguration` step of the Windows launcher smoke failed once (attempt 1), passed on rerun and on the manual run; in `follow-ups.md`, sent with this result.
 - **FU-721-02 (urgent: fails on the base; found by delivery):** 2 subtests of `scripts/tests/test_desktop_release_clean_image_step.py`, same cause; in `follow-ups.md`, sent with this result (best done in the same Task as FU-721-01).
 - autobyteus-708 Round 2 must use design **Case 39** (Case 38 is now this ticket's).
