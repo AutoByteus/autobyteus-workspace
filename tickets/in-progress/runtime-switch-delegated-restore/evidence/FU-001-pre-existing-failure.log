@@ -1,4 +1,4 @@
-# FU-001 | pnpm exec vitest run tests/agent-work-journal/services/work-journal-run-updater.test.ts --no-watch, run twice (with this ticket's changes present, and with them stashed back to the unmodified branch state) | commit (uncommitted; committed as part of this implementation round) | macOS (Darwin 25.6.0), Node 22.23.3, pnpm 10.28.2 via corepack | 2026-12-03
+# FU-001 | pnpm exec vitest run tests/agent-work-journal/services/work-journal-run-updater.test.ts --no-watch, run twice (with this ticket's changes present, and with them stashed back to the unmodified branch state) | commit 0f12e06d1a | macOS (Darwin 25.6.0), Node 22.23.3, pnpm 10.28.2 via corepack | 2026-12-03
 
 ## Run 1 — with this ticket's full changeset present (working tree as implemented)
 

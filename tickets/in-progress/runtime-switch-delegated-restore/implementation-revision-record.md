@@ -20,7 +20,7 @@
 - Related code-review revision IDs: `N/A` (direct implementation route; independent Code Review not selected).
 - Related API/E2E revision IDs: `N/A` (not yet reached).
 - Related delivery revision IDs: `N/A` (not yet reached).
-- Why this baseline is recorded: first and only implementation round for this ticket; records the full delta against `fefc2f2167` (requirements, investigation, design, SR-002 commit).
+- Why this baseline is recorded: first and only implementation round for this ticket; records the full delta against `fefc2f2167` (requirements, investigation, design, SR-002 commit). Implementation committed as `0f12e06d1a` on `codex/runtime-switch-delegated-restore`.
 - Approved behavior or requirement IDs affected: BEH-001…BEH-005; REQ-001…REQ-007; AC-001…AC-007; QR-001, QR-002.
 - Implementation delta:
   - D-1: `src/agent-memory/services/agent-conversation-activity-inspector.ts` — `hasConversationTrace` → `hasConversationRecord`, extended to count `system_task_notification` with `sender_id === TASK_DELEGATION_NOTICE_SENDER_ID` as conversation, at both call sites in `inspect`.
