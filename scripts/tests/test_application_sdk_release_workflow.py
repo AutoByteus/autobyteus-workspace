@@ -178,17 +178,14 @@ class ApplicationSdkWorkflowStructureTest(unittest.TestCase):
         self.assertEqual(wiring_installs, installed, "the wiring installs the npm spec the publish job installs")
         run_check = "python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py"
         self.assertEqual(wiring.count(run_check), 2, "the check runs once per npm")
-        bin_path = '${RUNNER_TEMP}/publish-job-npm/node_modules/.bin'
-        first, install, put_first, second = (
-            wiring.index(run_check),
-            wiring.index("npm install --prefix"),
-            wiring.index(f'export PATH="{bin_path}:${{PATH}}"'),
-            wiring.rindex(run_check),
-        )
-        self.assertLess(first, install)
-        self.assertLess(install, put_first)
-        self.assertLess(put_first, second)
-        self.assertIn(f'test "$(command -v npm)" = "{bin_path}/npm"', wiring)
+        bin_path = "${RUNNER_TEMP}/publish-job-npm/node_modules/.bin"
+        install = "npm install --prefix"
+        put_first = f'export PATH="{bin_path}:${{PATH}}"'
+        for marker in (install, put_first, f'test "$(command -v npm)" = "{bin_path}/npm"'):
+            self.assertIn(marker, wiring)
+        self.assertLess(wiring.index(run_check), wiring.index(install), "the first run is before the install")
+        self.assertLess(wiring.index(install), wiring.index(put_first), "the installed npm is put first on PATH after the install")
+        self.assertLess(wiring.index(put_first), wiring.rindex(run_check), "the second run is after that")
 
     def test_publish_order_is_dependency_order(self) -> None:
         run = step_run("publish", PUBLISH_STEP)
