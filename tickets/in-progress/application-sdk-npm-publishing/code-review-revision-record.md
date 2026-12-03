@@ -15,6 +15,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-007 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 2 (API-REV-004, fix `27d0c1a6f8`) | Fail (CRR-006) | Pass | CR-007 (resolved) |
 | CRR-008 | `code-review-report.md` | API/E2E Failure-Origin Review, round 8 (API-REV-005: the first real publish, DR-003) | Pass (CRR-007) | Fail (origin confirmed: implementation defect, owner implementation) | CR-008 |
 | CRR-009 | `code-review-report.md` | Implementation Review, round 9, targeted delta (IR-004, code `c88d328edc`) | Fail (origin confirmed) | Pass | CR-008 (resolved) |
+| CRR-010 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 3 (API-REV-006) | Pass (CRR-009) | Fail | CR-009, CR-010 |
 
 ## Revision Entries
 
@@ -286,3 +287,32 @@ None.
 - Material score or classification changes: every category ≥ 9.4 (average 9.48). The API/E2E Readiness rationale reopened in CRR-008 is restored.
 - Recommended recipient: `/api_e2e_engineer`; informational note to `/implementation_engineer`
 - Remaining risks or uncertainty: OIDC, Sigstore and npmjs.org acceptance of the token are shown only by a real publish; `application-sdk-v0.1.0` tagged with nothing published (Delivery); DEC-006; API-23; FU-003..FU-008.
+
+### CRR-010 — Test-code review of the real-npm workflow check: Fail (where and with which npm CI runs it)
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (round 2, CRR-007, is at commit `65269309ca`)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 3
+- Review scope: `N/A` (proportional test review)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-006: API-40..API-44)
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-006`
+- Relevant delivery revision IDs: `DR-003` (waits on this result)
+- Prior authoritative result: Pass (CRR-009)
+- Current authoritative result: Fail
+- What changed in the review result and why:
+  - The check (`scripts/tests/test_application_sdk_release_workflow.py`) is sound.
+    - It runs the step verbatim with the real npm against an authenticating stand-in registry, with an offline git/ssh tripwire and a scrubbed environment.
+    - `artifact_directory()` resolves the two expressions that matter and refuses the rest.
+    - The "failed publish stops the rest" case is valid for a local failure.
+    - API-42's mutations each fail it.
+  - Two gaps in its CI wiring, both in this ticket:
+    - CR-009: CI runs it only with the `verify` job's npm 10, while the publish step calls npm `^11.5.1` (TESTING.md rule 14).
+    - CR-010: the `push.paths` filter omits the check's own file, so a change to the check alone does not run it.
+  - Both are `Local Fix`, API/E2E. No product change.
+- Supported product scenario / material-premise basis changes: none.
+- New or remaining finding IDs: CR-009, CR-010
+- Material score or classification changes: N/A
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: OIDC, Sigstore and npmjs.org acceptance of the token are shown only by a real publish; DEC-006; API-23; FU-003..FU-008.
