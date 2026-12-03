@@ -1,0 +1,60 @@
+# API-39: the GitHub verify run of the pushed check (autobyteus-45, round 5)
+# Commands: git push origin codex/application-sdk-npm-publishing (Secret Gate PASS, 2 commits); gh run view 47100493757 --json …; gh run view 47100493757 --log (gzipped in full beside this file)
+# Date: 2026-12-03 11:55-12:00 UTC
+# ----
+run 47100493757: status=completed conclusion=failure event=push branch=codex/application-sdk-npm-publishing headSha=fb5b0c623d7e0e56a7e73706060de80851e003c5
+job Verify the four packages: failure
+  step  1 Set up job: success
+  step  2 Run actions/checkout@v4: success
+  step  3 Setup pnpm: success
+  step  4 Setup Node: success
+  step  5 Test the publish step with the real npm: failure
+  step  6 Install dependencies: skipped
+  step  7 Build the four packages: skipped
+  step  8 Test the four packages: skipped
+  step  9 Check the versions and, for a tag, the tag and the minimum AutoByteus version: skipped
+  step 10 Pack, inspect and install the packed packages from an empty folder: skipped
+  step 11 Dry-run npm publish for each tarball: skipped
+  step 12 Keep the verified tarballs: skipped
+  step 22 Post Setup Node: skipped
+  step 23 Post Setup pnpm: success
+  step 24 Post Run actions/checkout@v4: success
+  step 25 Complete job: success
+job Publish to npm: skipped
+jobs overall: Verify the four packages=failure; Publish to npm=skipped
+credential-like lines in the 943-line log: 0
+---- the failing step's test output (from the log, the step 'Test the publish step with the real npm')
+test_each_package_names_the_repository_the_provenance_statement_will_name (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkManifestsTest.test_each_package_names_the_repository_the_provenance_statement_will_name) ... ok
+test_a_failed_publish_stops_the_packages_that_depend_on_it (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_a_failed_publish_stops_the_packages_that_depend_on_it) ... FAIL
+test_a_package_already_on_npm_is_skipped (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_a_package_already_on_npm_is_skipped) ... FAIL
+test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order) ... FAIL
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_only_a_tag_push_publishes_after_verify_in_the_protected_environment) ... ok
+test_publish_order_is_dependency_order (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_publish_order_is_dependency_order) ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_the_credential_is_in_one_step_of_the_publish_job_only) ... ok
+test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads) ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags) ... ok
+test_verify_runs_the_checks_and_publishes_nothing (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_verify_runs_the_checks_and_publishes_nothing) ... ok
+FAIL: test_a_failed_publish_stops_the_packages_that_depend_on_it (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_a_failed_publish_stops_the_packages_that_depend_on_it)
+AssertionError: Lists differ: ['git --no-replace-objects ls-remote https[199 chars]git'] != []
+'git --no-replace-objects ls-remote https://github.com/tarballs/autobyteus-application-sdk-contracts-not-semver.tgz.git'
+- ['git --no-replace-objects ls-remote '
+-  'git --no-replace-objects ls-remote '
+-  'ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-not-semver.tgz.git'] : npm tried to clone a tarball path as a git repository. A path with a slash and no leading ./ is a GitHub shorthand (user/repo) to npm; the step must pass npm a path npm reads as a file (./tarballs/x.tgz or an absolute path).
+npm error command git --no-replace-objects ls-remote ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-not-semver.tgz.git
+FAIL: test_a_package_already_on_npm_is_skipped (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_a_package_already_on_npm_is_skipped)
+AssertionError: Lists differ: ['git --no-replace-objects ls-remote https[185 chars]git'] != []
+'git --no-replace-objects ls-remote https://github.com/tarballs/autobyteus-application-backend-sdk-0.1.0.tgz.git'
+- ['git --no-replace-objects ls-remote '
+-  'git --no-replace-objects ls-remote '
+-  'ssh://git@github.com/tarballs/autobyteus-application-backend-sdk-0.1.0.tgz.git'] : npm tried to clone a tarball path as a git repository. A path with a slash and no leading ./ is a GitHub shorthand (user/repo) to npm; the step must pass npm a path npm reads as a file (./tarballs/x.tgz or an absolute path).
+npm error command git --no-replace-objects ls-remote ssh://git@github.com/tarballs/autobyteus-application-backend-sdk-0.1.0.tgz.git
+FAIL: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order)
+AssertionError: Lists differ: ['git --no-replace-objects ls-remote https[189 chars]git'] != []
+'git --no-replace-objects ls-remote https://github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git'
+- ['git --no-replace-objects ls-remote '
+-  'git --no-replace-objects ls-remote '
+-  'ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git'] : npm tried to clone a tarball path as a git repository. A path with a slash and no leading ./ is a GitHub shorthand (user/repo) to npm; the step must pass npm a path npm reads as a file (./tarballs/x.tgz or an absolute path).
+npm error command git --no-replace-objects ls-remote ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git
+Ran 10 tests in 3.278s
+FAILED (failures=3)
+##[error]Process completed with exit code 1.

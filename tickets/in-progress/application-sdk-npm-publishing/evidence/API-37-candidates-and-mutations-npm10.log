@@ -1,0 +1,55 @@
+# API-37 (npm 10.9.9 = the verify job's npm): the durable workflow check under four correct fixes and ten mutations, scratch trees, final run on the committed test file
+# worktree /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing; script API-37-candidates-and-mutations.script.py
+00 as committed (the defect: tarballs/<file>.tgz)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 2.539s; FAILED (failures=3); 2.6s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+C1 fix: ./tarballs/<file>.tgz
+    expected PASS; got PASS (as expected): Ran 10 tests in 4.129s; OK; 4.2s
+C2 fix: ${GITHUB_WORKSPACE}/tarballs/<file>.tgz (absolute)
+    expected PASS; got PASS (as expected): Ran 10 tests in 4.770s; OK; 4.8s
+C3 fix: artifact downloaded to ${{ runner.temp }}/application-sdk-tarballs, the verify job's own spelling
+    expected PASS; got PASS (as expected): Ran 10 tests in 4.302s; OK; 4.4s
+C4 fix: cd into the folder, then ./<file>.tgz
+    expected PASS; got PASS (as expected): Ran 10 tests in 4.001s; OK; 4.1s
+M1 order: contracts and devkit swapped
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 2.054s; FAILED (failures=4); 2.1s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+      failing: test_publish_order_is_dependency_order
+M2 the already-published skip removed (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 3.566s; FAILED (failures=2); 3.6s
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+M3 --provenance dropped (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.405s; FAILED (failures=2); 4.5s
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+      failing: test_verify_runs_the_checks_and_publishes_nothing
+M4 --access public dropped (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.116s; FAILED (failures=2); 4.2s
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+      failing: test_verify_runs_the_checks_and_publishes_nothing
+M5 a failed publish ignored: `|| true` (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 5.236s; FAILED (failures=1); 5.3s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+M6 the token printed (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 1.514s; FAILED (failures=3); 1.7s
+      failing: test_a_failed_publish_stops_the_packages_that_depend_on_it
+      failing: test_a_package_already_on_npm_is_skipped
+      failing: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+M7 setup-node without registry-url (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.109s; FAILED (failures=1); 4.2s
+      failing: test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads
+M8 the artifact downloaded under another name (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.343s; FAILED (failures=1); 4.4s
+      failing: test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads
+M9 the publish step without the token (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.152s; FAILED (failures=1); 4.2s
+      failing: test_the_credential_is_in_one_step_of_the_publish_job_only
+M10 a package's repository.url names another repository (with the fix C1)
+    expected FAIL; got FAIL (as expected): Ran 10 tests in 4.111s; FAILED (failures=1); 4.2s
+      failing: test_each_package_names_the_repository_the_provenance_statement_will_name
+
+SUMMARY: all as expected

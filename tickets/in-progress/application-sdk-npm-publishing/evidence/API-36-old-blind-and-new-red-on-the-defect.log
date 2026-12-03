@@ -1,0 +1,134 @@
+HEAD a339d871b107aad0ca36544e8b5e8eed351389d6; workflow sha256 aa2d2706d06e4ce7; node v22.23.5; real npm on PATH 10.9.9; python Python 3.13.18
+workflow diff against the tag commit c7810e742c: 0 lines of stat (0 = identical)
+
+=== OLD file (fake npm that records the argument), defective workflow
+test_a_package_already_on_npm_is_skipped ... ok
+test_publishes_the_four_in_order_with_public_access_and_provenance ... ok
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment ... ok
+test_publish_order_is_dependency_order ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags ... ok
+test_verify_runs_the_checks_and_publishes_nothing ... ok
+Ran 7 tests in 0.353s
+OK
+
+=== NEW file (real npm), defective workflow
+test_each_package_names_the_repository_the_provenance_statement_will_name (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkManifestsTest.test_each_package_names_the_repository_the_provenance_statement_will_name) ... ok
+test_a_failed_publish_stops_the_packages_that_depend_on_it (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_a_failed_publish_stops_the_packages_that_depend_on_it) ... FAIL
+test_a_package_already_on_npm_is_skipped (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_a_package_already_on_npm_is_skipped) ... FAIL
+test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order) ... FAIL
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_only_a_tag_push_publishes_after_verify_in_the_protected_environment) ... ok
+test_publish_order_is_dependency_order (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_publish_order_is_dependency_order) ... ok
+test_the_credential_is_in_one_step_of_the_publish_job_only (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_the_credential_is_in_one_step_of_the_publish_job_only) ... ok
+test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads) ... ok
+test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags) ... ok
+test_verify_runs_the_checks_and_publishes_nothing (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_verify_runs_the_checks_and_publishes_nothing) ... ok
+
+======================================================================
+FAIL: test_a_failed_publish_stops_the_packages_that_depend_on_it (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_a_failed_publish_stops_the_packages_that_depend_on_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/.autobyteus-e2e/ab45-api5/r35/clone/scripts/tests/test_application_sdk_release_workflow.py", line 395, in test_a_failed_publish_stops_the_packages_that_depend_on_it
+    self.assert_npm_never_needed_git(step)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/root/.autobyteus-e2e/ab45-api5/r35/clone/scripts/tests/test_application_sdk_release_workflow.py", line 351, in assert_npm_never_needed_git
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        step.git_calls,
+        ^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        "(./tarballs/x.tgz or an absolute path).\n" + step.output,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Lists differ: ['git --no-replace-objects ls-remote https[189 chars]git'] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+'git --no-replace-objects ls-remote https://github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git'
+
++ []
+- ['git --no-replace-objects ls-remote '
+-  'https://github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git',
+-  'git --no-replace-objects ls-remote '
+-  'ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git'] : npm tried to clone a tarball path as a git repository. A path with a slash and no leading ./ is a GitHub shorthand (user/repo) to npm; the step must pass npm a path npm reads as a file (./tarballs/x.tgz or an absolute path).
+npm error code 1
+npm error An unknown git error occurred
+npm error command git --no-replace-objects ls-remote ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git
+npm error A complete log of this run can be found in: /tmp/tmph8xqqek_/home/npm-cache/_logs/2026-12-03T11_35_24_170Z-debug-0.log
+
+
+======================================================================
+FAIL: test_a_package_already_on_npm_is_skipped (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_a_package_already_on_npm_is_skipped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/.autobyteus-e2e/ab45-api5/r35/clone/scripts/tests/test_application_sdk_release_workflow.py", line 385, in test_a_package_already_on_npm_is_skipped
+    self.assert_npm_never_needed_git(step)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/root/.autobyteus-e2e/ab45-api5/r35/clone/scripts/tests/test_application_sdk_release_workflow.py", line 351, in assert_npm_never_needed_git
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        step.git_calls,
+        ^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        "(./tarballs/x.tgz or an absolute path).\n" + step.output,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Lists differ: ['git --no-replace-objects ls-remote https[185 chars]git'] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+'git --no-replace-objects ls-remote https://github.com/tarballs/autobyteus-application-backend-sdk-0.1.0.tgz.git'
+
++ []
+- ['git --no-replace-objects ls-remote '
+-  'https://github.com/tarballs/autobyteus-application-backend-sdk-0.1.0.tgz.git',
+-  'git --no-replace-objects ls-remote '
+-  'ssh://git@github.com/tarballs/autobyteus-application-backend-sdk-0.1.0.tgz.git'] : npm tried to clone a tarball path as a git repository. A path with a slash and no leading ./ is a GitHub shorthand (user/repo) to npm; the step must pass npm a path npm reads as a file (./tarballs/x.tgz or an absolute path).
+@autobyteus/application-sdk-contracts@0.1.0 is already published; skipping.
+@autobyteus/application-frontend-sdk@0.1.0 is already published; skipping.
+npm error code 1
+npm error An unknown git error occurred
+npm error command git --no-replace-objects ls-remote ssh://git@github.com/tarballs/autobyteus-application-backend-sdk-0.1.0.tgz.git
+npm error A complete log of this run can be found in: /tmp/tmp6osddszv/home/npm-cache/_logs/2026-12-03T11_35_25_236Z-debug-0.log
+
+
+======================================================================
+FAIL: test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkPublishStepTest.test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/.autobyteus-e2e/ab45-api5/r35/clone/scripts/tests/test_application_sdk_release_workflow.py", line 361, in test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order
+    self.assert_npm_never_needed_git(step)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/root/.autobyteus-e2e/ab45-api5/r35/clone/scripts/tests/test_application_sdk_release_workflow.py", line 351, in assert_npm_never_needed_git
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        step.git_calls,
+        ^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        "(./tarballs/x.tgz or an absolute path).\n" + step.output,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Lists differ: ['git --no-replace-objects ls-remote https[189 chars]git'] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+'git --no-replace-objects ls-remote https://github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git'
+
++ []
+- ['git --no-replace-objects ls-remote '
+-  'https://github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git',
+-  'git --no-replace-objects ls-remote '
+-  'ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git'] : npm tried to clone a tarball path as a git repository. A path with a slash and no leading ./ is a GitHub shorthand (user/repo) to npm; the step must pass npm a path npm reads as a file (./tarballs/x.tgz or an absolute path).
+npm error code 1
+npm error An unknown git error occurred
+npm error command git --no-replace-objects ls-remote ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git
+npm error A complete log of this run can be found in: /tmp/tmpxvhzh0dy/home/npm-cache/_logs/2026-12-03T11_35_25_925Z-debug-0.log
+
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.429s
+
+FAILED (failures=3)
