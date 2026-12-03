@@ -570,8 +570,7 @@ server code; it runs the engine of the developer's installed AutoByteus.
   package without a contracts change is not allowed: change the contract types first. The release
   step writes the value into the devkit (`MINIMUM_AUTOBYTEUS_VERSION`); the devkit refuses an older
   installation. Only the tag run checks it (before an AutoByteus release carries a branch's SDK changes
-  there is no minimum). Between releases the committed value is the last one written; the initial
-  value `1.5.15-beta.7` is a development value that the first release replaces.
+  there is no minimum). Between releases the committed value is the last one written.
 - **When.** The release owner decides. The minimum must be an existing `v*` release, so SDK changes
   ship after an AutoByteus release that carries them (the next beta suffices).
 - **Steps.** On a finalize branch from `origin/personal` (see [Finalization Target](#finalization-target)):
