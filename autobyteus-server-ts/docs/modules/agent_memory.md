@@ -421,7 +421,10 @@ Memory availability (`MemoryAvailabilitySummary`) is `latestMemoryAt`, `hasWorkJ
   service reaches the catalog through the process binding `getProcessEpisodicCatalog()`, which both composition roots
   set right after creating the catalog (before the HTTP server serves) and release at close; a missing binding throws
   `EPISODIC_CATALOG_NOT_COMPOSED` (no fallback). A run reaches the catalog after its journal's first write (the
-  catalog's 5 s quiet window), or at the next start.
+  catalog's 5 s quiet window), or at the next start. A journal change refreshes a run's entry exactly as the start
+  pass reports it (the catalog's "Journal change", [agent_episodic_catalog.md](agent_episodic_catalog.md)): an Org
+  unit's run stays its Org's member, so a card's recorded name and an episode's `subject` and `place` (read from
+  the entry's root) do not depend on which pass wrote last (autobyteus-703).
 - **Cards:** the shared (not team-local) agent definitions, with or without runs, and every definition the catalog
   holds runs of (team-local ones included), newest change first, then "Unattributed runs": the standalone runs with
   memory that no record attributes (a run's history row names its definition without a file read; its metadata is read
