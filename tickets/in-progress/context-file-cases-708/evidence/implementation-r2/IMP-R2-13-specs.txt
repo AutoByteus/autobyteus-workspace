@@ -1,0 +1,1435 @@
+commit 04a9ab356e; load { 31.83 28.13 29.55 }
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > the pair table is every candidate P with every family S registered after it; no S waits for its P
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-e1BYfL
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-e1BYfL/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-e1BYfL/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-e1BYfL/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-e1BYfL
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-e1BYfL/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-e1BYfL/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-e1BYfL/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-e1BYfL/memory
+============================================================
+
+(node:46504) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261015_collaborators_to_delegated_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-zWD1Tv
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-zWD1Tv/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-zWD1Tv/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-zWD1Tv/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-zWD1Tv
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-zWD1Tv/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-zWD1Tv/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-zWD1Tv/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-zWD1Tv/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-nXSf9w/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > the pair table is every candidate P with every family S registered after it; no S waits for its P 1026ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261015_collaborators_to_delegated_runs_v1
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-bZ4t3P/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261017_task_agent_own_run_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0dCpUp
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0dCpUp/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0dCpUp/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0dCpUp/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0dCpUp
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0dCpUp/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0dCpUp/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0dCpUp/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0dCpUp/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-CYGIuG/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261015_collaborators_to_delegated_runs_v1 470ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-QIAeSO/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261019_delegated_copy_own_file_complete_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-QViaSA
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-QViaSA/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-QViaSA/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-QViaSA/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-QViaSA
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-QViaSA/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-QViaSA/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-QViaSA/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-QViaSA/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-a9ftH1/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261017_task_agent_own_run_v1 369ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-KunWbQ/.env // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261111_delegated_runs_own_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Driv9Q
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Driv9Q/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Driv9Q/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Driv9Q/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Driv9Q
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Driv9Q/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Driv9Q/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Driv9Q/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Driv9Q/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-LKmJOg/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261019_delegated_copy_own_file_complete_v1 362ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Wjy0eD/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261119_delegated_run_own_attachment_links
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aJwpuh
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aJwpuh/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aJwpuh/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aJwpuh/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aJwpuh
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aJwpuh/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aJwpuh/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aJwpuh/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aJwpuh/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-E6oXjR/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261111_delegated_runs_own_runs_v1 371ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-CoZBMt/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261122_agent_org_units_own_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fBwJfH
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fBwJfH/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fBwJfH/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fBwJfH/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fBwJfH
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fBwJfH/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fBwJfH/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fBwJfH/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fBwJfH/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-XMeTUp/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261119_delegated_run_own_attachment_links 374ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-RTkP6g/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261015_collaborators_to_delegated_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0e5JMr
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0e5JMr/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0e5JMr/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0e5JMr/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0e5JMr
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0e5JMr/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0e5JMr/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0e5JMr/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0e5JMr/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-1adrHA/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260814_team_run_execution_tree_v1 late after 20261122_agent_org_units_own_runs_v1 357ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-xjFNH3/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261017_task_agent_own_run_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-sWkdGp
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-sWkdGp/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-sWkdGp/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-sWkdGp/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-sWkdGp
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-sWkdGp/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-sWkdGp/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-sWkdGp/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-sWkdGp/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-v2blcj/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261015_collaborators_to_delegated_runs_v1 136ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-CNhXnp/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261019_delegated_copy_own_file_complete_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-S0wNr6
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-S0wNr6/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-S0wNr6/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-S0wNr6/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-S0wNr6
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-S0wNr6/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-S0wNr6/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-S0wNr6/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-S0wNr6/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-EuUjNv/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261017_task_agent_own_run_v1 129ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Dhruv9/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261111_delegated_runs_own_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-OGa74t
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-OGa74t/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-OGa74t/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-OGa74t/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-OGa74t
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-OGa74t/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-OGa74t/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-OGa74t/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-OGa74t/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-RmzyS9/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261019_delegated_copy_own_file_complete_v1 128ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-5SgB4h/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261119_delegated_run_own_attachment_links
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-rDhq8F
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-rDhq8F/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-rDhq8F/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-rDhq8F/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-rDhq8F
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-rDhq8F/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-rDhq8F/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-rDhq8F/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-rDhq8F/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-MSwGZd/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261111_delegated_runs_own_runs_v1 128ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-DbYUg6/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261122_agent_org_units_own_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-KkZvgj
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-KkZvgj/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-KkZvgj/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-KkZvgj/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-KkZvgj
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-KkZvgj/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-KkZvgj/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-KkZvgj/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-KkZvgj/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-qa1a2V/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261119_delegated_run_own_attachment_links 134ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Pxiiib/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261015_collaborators_to_delegated_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-jF23ZC
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-jF23ZC/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-jF23ZC/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-jF23ZC/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-jF23ZC
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-jF23ZC/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-jF23ZC/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-jF23ZC/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-jF23ZC/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-3LIuXF/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-FNTroC/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260823_repair_team_agent_memory_layout late after 20261122_agent_org_units_own_runs_v1 126ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261017_task_agent_own_run_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-TNMIIp
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-TNMIIp/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-TNMIIp/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-TNMIIp/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-TNMIIp
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-TNMIIp/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-TNMIIp/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-TNMIIp/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-TNMIIp/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-oAdCkf/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261015_collaborators_to_delegated_runs_v1 119ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-E8pHQ1/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261019_delegated_copy_own_file_complete_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-r3pESi
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-r3pESi/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-r3pESi/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-r3pESi/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-r3pESi
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-r3pESi/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-r3pESi/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-r3pESi/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-r3pESi/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aQqEUG/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-E9oe1B/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261017_task_agent_own_run_v1 126ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261111_delegated_runs_own_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-D7DAbk
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-D7DAbk/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-D7DAbk/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-D7DAbk/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-D7DAbk
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-D7DAbk/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-D7DAbk/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-D7DAbk/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-D7DAbk/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-xWdGdh/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261019_delegated_copy_own_file_complete_v1 116ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-ddb8oJ/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261119_delegated_run_own_attachment_links
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-L1wER5
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-L1wER5/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-L1wER5/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-L1wER5/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-L1wER5
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-L1wER5/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-L1wER5/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-L1wER5/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-L1wER5/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-9H9H1H/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-KX5jo1/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261111_delegated_runs_own_runs_v1 133ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261122_agent_org_units_own_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fHQVB6
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fHQVB6/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fHQVB6/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fHQVB6/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fHQVB6
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fHQVB6/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fHQVB6/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fHQVB6/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fHQVB6/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-3UQVJU/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-2Gj8Wh/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261119_delegated_run_own_attachment_links 120ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261015_collaborators_to_delegated_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-yHes41
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-yHes41/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-yHes41/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-yHes41/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-yHes41
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-yHes41/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-yHes41/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-yHes41/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-yHes41/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-pdltpu/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260824_team_run_execution_tree_v2 late after 20261122_agent_org_units_own_runs_v1 121ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-NwZy1m/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261017_task_agent_own_run_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-gc8u9R
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-gc8u9R/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-gc8u9R/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-gc8u9R/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-gc8u9R
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-gc8u9R/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-gc8u9R/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-gc8u9R/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-gc8u9R/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-yWaSQt/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261015_collaborators_to_delegated_runs_v1 155ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-9L7QQN/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261019_delegated_copy_own_file_complete_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-61uXsT
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-61uXsT/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-61uXsT/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-61uXsT/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-61uXsT
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-61uXsT/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-61uXsT/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-61uXsT/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-61uXsT/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-FRno0v/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261017_task_agent_own_run_v1 153ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-iCZCGG/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261111_delegated_runs_own_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-cCMSJD
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-cCMSJD/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-cCMSJD/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-cCMSJD/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-cCMSJD
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-cCMSJD/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-cCMSJD/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-cCMSJD/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-cCMSJD/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-7XQltG/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261019_delegated_copy_own_file_complete_v1 176ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-1mt506/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261119_delegated_run_own_attachment_links
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-W27giL
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-W27giL/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-W27giL/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-W27giL/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-W27giL
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-W27giL/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-W27giL/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-W27giL/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-W27giL/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-PpAYfj/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261111_delegated_runs_own_runs_v1 150ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-LvJ30e/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261122_agent_org_units_own_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-E1rTQj
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-E1rTQj/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-E1rTQj/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-E1rTQj/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-E1rTQj
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-E1rTQj/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-E1rTQj/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-E1rTQj/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-E1rTQj/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-LUwR9U/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261119_delegated_run_own_attachment_links 144ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-o8nP05/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261015_collaborators_to_delegated_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aeqn99
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aeqn99/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aeqn99/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aeqn99/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aeqn99
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aeqn99/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aeqn99/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aeqn99/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aeqn99/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-aalHWh/.env // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-7SWaVt/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260901_agent_org_flat_team_families_v1 late after 20261122_agent_org_units_own_runs_v1 145ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261017_task_agent_own_run_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-B98miP
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-B98miP/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-B98miP/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-B98miP/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-B98miP
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-B98miP/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-B98miP/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-B98miP/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-B98miP/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-fNMgyz/.env // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-VErIGG/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261015_collaborators_to_delegated_runs_v1 113ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261019_delegated_copy_own_file_complete_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-NCxjbK
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-NCxjbK/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-NCxjbK/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-NCxjbK/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-NCxjbK
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-NCxjbK/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-NCxjbK/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-NCxjbK/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-NCxjbK/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-kmhto0/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-nsGgmm/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261017_task_agent_own_run_v1 106ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261111_delegated_runs_own_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-1FPNl0
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-1FPNl0/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-1FPNl0/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-1FPNl0/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-1FPNl0
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-1FPNl0/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-1FPNl0/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-1FPNl0/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-1FPNl0/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-r2Iwk9/.env // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-8zw8vY/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261119_delegated_run_own_attachment_links
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-6nJnok
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-6nJnok/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-6nJnok/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-6nJnok/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-6nJnok
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-6nJnok/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-6nJnok/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-6nJnok/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-6nJnok/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-7eYRSg/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261019_delegated_copy_own_file_complete_v1 94ms
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261111_delegated_runs_own_runs_v1 94ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-3HFqcy/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261122_agent_org_units_own_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wo6V95
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wo6V95/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wo6V95/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wo6V95/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wo6V95
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wo6V95/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wo6V95/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wo6V95/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wo6V95/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-OALCve/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-oBodkH/.env // tip: ⌁ auth for agents [www.vestauth.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261119_delegated_run_own_attachment_links 98ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261015_collaborators_to_delegated_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-MZHDoF
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-MZHDoF/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-MZHDoF/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-MZHDoF/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-MZHDoF
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-MZHDoF/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-MZHDoF/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-MZHDoF/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-MZHDoF/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-rsLLVJ/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261015_collaborators_to_delegated_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-RURN18/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260905_agent_org_history_first_message_summary_v1 late after 20261122_agent_org_units_own_runs_v1 97ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261017_task_agent_own_run_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-y5z8Kb
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-y5z8Kb/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-y5z8Kb/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-y5z8Kb/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-y5z8Kb
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-y5z8Kb/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-y5z8Kb/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-y5z8Kb/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-y5z8Kb/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-I9pCFv/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-A6fARU/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261015_collaborators_to_delegated_runs_v1 172ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261019_delegated_copy_own_file_complete_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wLGP3P
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wLGP3P/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wLGP3P/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wLGP3P/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wLGP3P
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wLGP3P/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wLGP3P/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wLGP3P/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-wLGP3P/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-y0jhF0/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261017_task_agent_own_run_v1 174ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-FRKmUZ/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261111_delegated_runs_own_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-BZqtNI
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-BZqtNI/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-BZqtNI/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-BZqtNI/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-BZqtNI
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-BZqtNI/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-BZqtNI/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-BZqtNI/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-BZqtNI/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-d3AUFb/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261019_delegated_copy_own_file_complete_v1 206ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-T31G4b/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261119_delegated_run_own_attachment_links
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-AZ83UR
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-AZ83UR/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-AZ83UR/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-AZ83UR/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-AZ83UR
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-AZ83UR/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-AZ83UR/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-AZ83UR/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-AZ83UR/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-z2HlTP/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261111_delegated_runs_own_runs_v1 186ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-tihSSY/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261122_agent_org_units_own_runs_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-2kITOg
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-2kITOg/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-2kITOg/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-2kITOg/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-2kITOg
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-2kITOg/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-2kITOg/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-2kITOg/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-2kITOg/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-qqww4m/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261119_delegated_run_own_attachment_links 173ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-g1n5US/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261017_task_agent_own_run_v1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-t9WKab
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-t9WKab/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-t9WKab/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-t9WKab/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-t9WKab
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-t9WKab/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-t9WKab/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-t9WKab/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-t9WKab/memory
+============================================================
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-FQxja9/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20260926_team_context_file_execution_locators_v1 late after 20261122_agent_org_units_own_runs_v1 178ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261017_task_agent_own_run_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-9O2pI2/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-CGioQo/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-y8dchE/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261017_task_agent_own_run_v1 2765ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-oukrWC/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-csrvjF/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-0cqs27/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261019_delegated_copy_own_file_complete_v1 997ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Ik1zhT/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-5FcdUM/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-ncPiqr/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261111_delegated_runs_own_runs_v1 562ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-DMECdR/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-4EDzBL/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-lET773/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261119_delegated_run_own_attachment_links 546ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-xfuD5j/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-RsZtC1/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-UqApIW/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261015_collaborators_to_delegated_runs_v1 late after 20261122_agent_org_units_own_runs_v1 543ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261019_delegated_copy_own_file_complete_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-pHOPmL/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-ANfTdA/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-TFjC7V/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261019_delegated_copy_own_file_complete_v1 1500ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-kAEREf/.env // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-8yeN0S/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-opUWRg/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261111_delegated_runs_own_runs_v1 706ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-o07gEq/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-hFHx39/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-gm974K/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261119_delegated_run_own_attachment_links 775ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-RUIjWX/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-PIGizO/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-OYqoSX/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261017_task_agent_own_run_v1 late after 20261122_agent_org_units_own_runs_v1 758ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261111_delegated_runs_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-nUGK6A/.env // tip: ⌘ suppress logs { quiet: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-dlgOgL/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-ZHoj7e/.env // tip: ⌘ suppress logs { quiet: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261111_delegated_runs_own_runs_v1 348ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261119_delegated_run_own_attachment_links
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-pQYplF/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Ka7uyc/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-JPxoQm/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261119_delegated_run_own_attachment_links 360ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261122_agent_org_units_own_runs_v1
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-lA2GK5/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Vyeypi/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-WZscol/.env // tip: ⌘ enable debugging { debug: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > 20261019_delegated_copy_own_file_complete_v1 late after 20261122_agent_org_units_own_runs_v1 349ms
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-5f7BNl/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-dirGaR/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-bdsmQ1/.env // tip: ⌘ enable debugging { debug: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-mJPcle/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-Ibq1un/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-bNKVK4/.env // tip: ⌘ override existing { override: true }
+
+stdout | tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/late-predecessor-audit-dtR759/.env // tip: ⌘ override existing { override: true }
+
+ ✓ tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts > late-predecessor audit (autobyteus-708 R2-c, AR-004) > DI-R2-1: 20261111_delegated_runs_own_runs_v1 alone, run while P is FAILED, leaves each lost P unable to convert 418ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts > sealed app-data migration area > allows no import between production code and migration code, nor between migration folders 586ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts > sealed app-data migration area > reaches every frozen file from a migration folder 350ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts > sealed app-data migration area > fails on each kind of crossing and reports an unused frozen file 7ms
+(node:46544) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > converts every released packet into a New task notice and marks every peer owner message, everywhere stored; every other line keeps its bytes
+20261130_message_sender_marks: 8 trace file(s) scanned, 8 converted (20 work packet(s), 4 peer owner message(s)), 0 failed.
+
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > converts every released packet into a New task notice and marks every peer owner message, everywhere stored; every other line keeps its bytes 123ms
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a second attempt finds every file current and changes nothing (no backup, no rewrite)
+20261130_message_sender_marks: 8 trace file(s) scanned, 8 converted (20 work packet(s), 4 peer owner message(s)), 0 failed.
+
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a second attempt finds every file current and changes nothing (no backup, no rewrite)
+20261130_message_sender_marks: 8 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a second attempt finds every file current and changes nothing (no backup, no rewrite) 111ms
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > N-3: what an interrupted attempt left (a copy of a now current file, a temporary file) is never restored, and goes
+20261130_message_sender_marks: 8 trace file(s) scanned, 8 converted (20 work packet(s), 4 peer owner message(s)), 0 failed.
+
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > N-3: what an interrupted attempt left (a copy of a now current file, a temporary file) is never restored, and goes
+20261130_message_sender_marks: 8 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+
+stderr | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > N-4: a file that cannot be parsed is left exactly as it is, counted, and the attempt succeeds with warnings
+20261130_message_sender_marks: 1 trace file(s) that cannot be parsed were left as they are. [
+  'agents/writer_run_1/raw_traces_active.jsonl (line 2 is not a JSON object)'
+]
+
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > N-4: a file that cannot be parsed is left exactly as it is, counted, and the attempt succeeds with warnings
+20261130_message_sender_marks: 8 trace file(s) scanned, 7 converted (19 work packet(s), 3 peer owner message(s)), 0 failed.
+
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > N-3: what an interrupted attempt left (a copy of a now current file, a temporary file) is never restored, and goes 121ms
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > N-4: a file that cannot be parsed is left exactly as it is, counted, and the attempt succeeds with warnings 99ms
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a failed rewrite restores the original byte for byte, fails the attempt with no copy left, and the next start converts it
+20261130_message_sender_marks: 8 trace file(s) scanned, 7 converted (16 work packet(s), 4 peer owner message(s)), 1 failed.
+
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a failed rewrite restores the original byte for byte, fails the attempt with no copy left, and the next start converts it
+20261130_message_sender_marks: 8 trace file(s) scanned, 1 converted (4 work packet(s), 0 peer owner message(s)), 0 failed.
+
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a failed rewrite restores the original byte for byte, fails the attempt with no copy left, and the next start converts it 133ms
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a rewrite that does not read back as written is restored too
+20261130_message_sender_marks: 8 trace file(s) scanned, 7 converted (16 work packet(s), 4 peer owner message(s)), 1 failed.
+
+stdout | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > is registered after the four that read a run's first user trace (its prerequisites); every earlier migration is classified
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > a rewrite that does not read back as written is restored too 123ms
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts > 20261130_message_sender_marks > is registered after the four that read a run's first user trace (its prerequisites); every earlier migration is classified 15ms
+(node:46545) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts > every late predecessor of 20261111_delegated_runs_own_runs_v1 (SR-079) > every migration registered before ours is classified once: a writer or reader with a follow-up, a rebuilder, or none
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts > every late predecessor of 20261111_delegated_runs_own_runs_v1 (SR-079) > every migration registered before ours is classified once: a writer or reader with a follow-up, a rebuilder, or none 7ms
+ ✓ tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts > every late predecessor of 20261111_delegated_runs_own_runs_v1 (SR-079) > F-53: token usage FAILED on the first start, so the flat-families migration runs on the restart after ours; its follow-up leaves no stored list 181ms
+ ✓ tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts > every late predecessor of 20261111_delegated_runs_own_runs_v1 (SR-079) > 20261020 FAILED on the first start and finishing on the next: the improver's delegated copy is kept, then converted (F-25) 187ms
+ ✓ tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts > every late predecessor of 20261111_delegated_runs_own_runs_v1 (SR-079) > a late index rebuild: the agent index keeps every delegated run's row; the team index drops the delegated team runs' rows and its follow-up restores them 232ms
+(node:46546) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > K1, K2, K3: converts every provable old link to the link served today; every other byte stays; no backup is left 74ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > leaves every unprovable link as it is, names each in a SKIPPED detail, and succeeds with warnings 62ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > K4: a run of its own converts its own Team-route links (a task run 20261017 moved); another run's Team-route link is not read 68ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > a second attempt finds every file current and changes nothing (no backup, no rewrite) 56ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > what an interrupted attempt left is never restored over a converted file, and goes; a still-old file's left copy is replaced 74ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > a failed rewrite restores the original byte for byte, fails the attempt with no copy left, and the next start converts it 87ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > a rewrite that does not read back as written is restored too 63ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > leaves a file it cannot parse exactly as it is, counted, and succeeds with warnings 48ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > on an install with nothing to repair: scans every trace, converts none, writes nothing 11ms
+ ✓ tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts > 20261203_old_team_member_attachment_links_v1 > is registered last, dated after every released migration, after the three that place its run folders; every earlier migration is classified 10ms
+(node:46547) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts > every late predecessor of 20261122_agent_org_units_own_runs_v1 > every migration registered before ours is classified once: a writer or reader with a follow-up, a rebuilder, or none
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts > every late predecessor of 20261122_agent_org_units_own_runs_v1 > every migration registered before ours is classified once: a writer or reader with a follow-up, a rebuilder, or none 5ms
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts > every late predecessor of 20261122_agent_org_units_own_runs_v1 > a reader FAILED on the first start: every Org waits as it is; on the next start the reader's follow-up converts it 23ms
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts > every late predecessor of 20261122_agent_org_units_own_runs_v1 > a writer late: the flat-families migration writes a released Org tree after ours; its follow-up converts it 10ms
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts > every late predecessor of 20261122_agent_org_units_own_runs_v1 > a late index rebuild lists an agent unit as a top-level run; its follow-up removes the row (the Org's stays) 24ms
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts > every late predecessor of 20261122_agent_org_units_own_runs_v1 > the Team-folder predecessors run late leave a Team unit as it is (classified none) 23ms
+(node:46548) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > registers the token-usage, custom-provider, node-identity and Memory Sync migrations as the holders of their capabilities
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > rejects true duplicate concurrent retry attempts 5ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > runs a RUNNING record again when no run of this process holds it, and its log names the resume 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > resumes an interrupted migration first at start-up, in its registered order, before every later migration 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > refuses runMigration for a migration this process's start-up pass is running 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > answers NONE for a migration this process is running, for either execution policy 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > lists registered migrations that do not have DB records 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > classifies public recovery from execution policy, scheduling and status; an interrupted RUNNING record as FAILED 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > requires restart for manual execution of a startup-only migration 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > retries a startup-only FAILED record only through the next ordinary startup 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > retries a startup-only RUNNING record only through the next ordinary startup 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > keeps a startup-only warning terminal without advertising recovery 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > does not rewrite terminal missing-tree and typed-token warning details on later pending runs 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > attempts, persists, and returns every required result without an aggregate startup throw 2ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > blocks a failed dependent before attempt creation and continues independent migrations 2ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > admits a dependent when its prerequisite is SUCCEEDED 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > admits a dependent when its prerequisite is SUCCEEDED_WITH_WARNINGS 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > rejects manual dependent execution when its prerequisite is FAILED 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > rejects manual dependent execution when its prerequisite is RUNNING 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > rejects manual dependent execution when its prerequisite is NOT_RUN 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > rejects invalid prerequisite topology at registry construction 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > accepts persisted SUCCEEDED and SUCCEEDED_WITH_WARNINGS results without rerunning them 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > answers a capability ready only when every migration holding it back has succeeded 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > registers the token-usage, custom-provider, node-identity and Memory Sync migrations as the holders of their capabilities 3ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > exposes warning results for manual retry and records a successful retry attempt 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > persists only the canonical summary while preserving the full attempt log 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts > AppDataMigrationRunner > stores and logs the canonical zero-count summary for a thrown failure 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-record-repository.test.ts > AppDataMigrationRecordRepository > persists and reads one nullable string summary with existing record metadata 20ms
+(node:46550) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the released order is recorded (a release writes it) and is not empty 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the released migrations come first, in their released order 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > every later migration runs after them, in date order, none dated before the newest released one 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the registry meets the rule 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > AC-009: moving a released entry, inserting one before it, or appending one dated earlier breaks the rule 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > autobyteus-461's migration runs after the Skill Improvement removal, which deletes the improver's helper runs first 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-summary-formatter.test.ts > formatAppDataMigrationSummary > formats independent aggregate counts without including item details 2ms
+
+ Test Files  10 passed (10)
+      Tests  113 passed (113)
+   Start at  03:09:24
+   Duration  24.31s (transform 2.62s, setup 410ms, import 1.53s, tests 21.06s, environment 0ms)
+
+exit 0; leftover audit roots:        0

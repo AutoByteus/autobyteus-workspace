@@ -1,0 +1,144 @@
+K4 case before K4 (served check first); commit 13cd8e3c0a plus the new case; start 03:05:53 load { 15.05 27.69 30.01 }
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/context-file-cases-708/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ↓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > delivers agent image/file bytes through HTTP, WS and synchronous provider reads, then survives restart
+ ↓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > delivers team image/file bytes through HTTP, WS and synchronous provider reads, then survives restart
+ ↓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > rejects uncontained and cross-owner final-file symlinks at HTTP access without blocking valid attachments
+ ↓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > uploads, previews and removes Team drafts before launch, then binds remaining bytes to the returned exact execution
+ ↓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart
+ ↓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes
+ ↓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > repairs old Team member links an interrupted upgrade left: converted, served, no backup left, and a second start changes nothing
+ × tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > repairs a moved task run's Team-route links: the stored form is not served, the converted one is 3844ms
+   → expected { …(2) } to match object { …(2) }
+(1 matching property omitted from actual)
+ ↓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > leaves a fresh and a fully-migrated install byte-identical, its repair converting none
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts > Context-file built-process runtime and upgrade > repairs a moved task run's Team-route links: the stored form is not served, the converted one is
+AssertionError: expected { …(2) } to match object { …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+@@ -2,8 +2,8 @@
+    "20261017_task_agent_own_run_v1": {
+      "status": "SUCCEEDED",
+    },
+    "20261203_old_team_member_attachment_links_v1": {
+      "status": "SUCCEEDED",
+-     "summary": StringMatching /migrated 1;/,
++     "summary": "Scanned 1; migrated 0; skipped 1; failed 0.",
+    },
+  }
+
+ ❯ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts:320:74
+    318|     // The stored form is not served: the task is no longer in its Tea…
+    319|     for (const file of files) expect((await fetch(f.origin + teamRoute…
+    320|     expect(await ledger([taskAgentMigrationIds[0]!, repairMigrationId]…
+       |                                                                          ^
+    321|       [taskAgentMigrationIds[0]!]: { status: "SUCCEEDED" },
+    322|       [repairMigrationId]: { status: "SUCCEEDED", summary: expect.stri…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  03:05:53
+   Duration  4.39s (transform 95ms, setup 101ms, import 50ms, tests 3.84s, environment 0ms)
+
+exit 1 end 03:05:57

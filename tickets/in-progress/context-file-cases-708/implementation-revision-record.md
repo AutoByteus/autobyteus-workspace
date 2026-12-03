@@ -8,6 +8,7 @@ The current code and `implementation-handoff.md` are authoritative.
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, design spec SR-001 (direct); Round 1 per the designer's split of 2026-12-03 | FU-707-01, FU-707-03 | `Initial Baseline` | SR-001 | Case 1 green; case 2 (A), a product defect, reported and left red for Round 2; FU-707-03 done |
 | IR-002 | Architecture reviewer, ARCH-REV-003 (Pass); the designer's Round 2 notes; Round 2 | R2-a…R2-d, FU-001; new DI-R2-1 | `Requirement/Design Revision` | SR-003…SR-005, ARCH-REV-003 | Runner and repair done; AC-R2-1…3 green; audit 48 pairs decided; four predecessors lost when late (DI-R2-1), routed as Design Impact |
+| IR-003 | Solution Designer, SR-006 (decisions on IR-002); Round 2 | DI-R2-1, the unchecked in-order link | `Requirement/Design Revision` | SR-006, ARCH-REV-003 | DI-R2-1 a follow-up (autobyteus-713, FU-002); the in-order Team-route link answers 404, so K4 added (red then green); the 48-pair table in the handoff |
 
 ## Revision Entries
 
@@ -54,3 +55,24 @@ The current code and `implementation-handoff.md` are authoritative.
 - Local validation and result: `implementation-handoff.md`, Checks Run; `evidence/implementation-r2/IMP-R2-00-summary.md`.
 - Next recipient or routing: `/solution_designer` (Design Impact, DI-R2-1); then `/code_reviewer`.
 - Remaining limitations or risks: `implementation-handoff.md`, Known Risks. They are DI-R2-1; the repair covers traces only; `20261017`'s inert residue; an unchecked in-order link form; the `memory/episodic/` exclusion.
+
+### IR-003 — Round 2: SR-006's decisions; K4
+
+- Triggering role, report path, and round: the Solution Designer, `design-spec.md` "Round 2 decisions on implementation's IR-002 (SR-006)"; Round 2.
+- Triggering finding IDs: DI-R2-1; the unchecked in-order Team-route link.
+- Classification: `Requirement/Design Revision`.
+- Prior authoritative result: IR-002. DI-R2-1 was routed as Design Impact, and the in-order link was unchecked.
+- Current authoritative result:
+  - **DI-R2-1** is out of this ticket, as autobyteus-713. `follow-ups.md` FU-002 records it as sent to `/project_task_manager` on 2026-12-03 (urgent). The audit keeps the four "lost" pairs and the cause test.
+  - **The in-order link:** on the built server, the stored Team-route link of a task run that `20261017` moved answers 404 (IMP-R2-12). So K4 was added: a run of its own converts its own Team-route link to its own-run link, with K2's proof. The E2E K4 case was red before K4 (IMP-R2-12) and is green after (IMP-R2-14).
+  - The audit's 20260926 pairs now end with the same data in order and late.
+  - The handoff lists all 48 pairs.
+  - The `memory/episodic/` exclusion is accepted.
+- Related solution revision IDs: SR-006.
+- Related architecture-review, code-review, API/E2E and delivery revision IDs: ARCH-REV-003.
+- Why this implementation revision is recorded: SR-006.
+- Approved behavior or requirement IDs affected: REQ-R2-2 (K4), REQ-R2-4 / AC-R2-4.
+- Implementation delta: `old-member-link-conversion.ts` (K4, the owner-aware byte pre-check), the migration's description, the predecessors' note on `20260926`; the repair spec (a K4 test); the audit (20260926's outcome); a new E2E case; `follow-ups.md` FU-002. Commit `04a9ab356e`.
+- Local validation and result: `implementation-handoff.md`, Checks Run.
+- Next recipient or routing: `/code_reviewer`.
+- Remaining limitations or risks: `implementation-handoff.md`, Known Risks.
