@@ -1,0 +1,148 @@
+# API-08..API-12 live DEC-006 (a) pair, run r3 (vitest console, ANSI stripped)
+# Command (repository root): env -i PATH HOME USER LOGNAME TMPDIR RUN_CODEX_RELAY_DOCKER_E2E=1 CODEX_RELAY_DOCKER_E2E_IMAGE=autobyteus-server:api19-766024702f CODEX_RELAY_DOCKER_E2E_EVIDENCE_DIR=<ticket>/evidence/API-08-12-live-r3 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts --no-watch
+# Code: ccc09d2282 (HEAD 766024702f/0076ccdac7, docs only after it); relay node = worktree dist/app.js; container image autobyteus-server:api19-766024702f (autobyteus/autobyteus-server:beta 6afd5fcec183 + this worktree's server package), Codex 0.172.0; Linux x86_64, Docker 29.8.1, Node 22.23.2; 2026-12-02/03
+# Suite revision: r1/r2 = earlier harness revisions (see the execution report's Cases notes); r3, r4 = the committed suite less the two r3 fixes (r3) / the committed suite (r4)
+
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/codex-relay-https-19/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/codex-relay-https-19/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:549536) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts (5 tests | 2 failed) 155375ms
+     × CRD-01: Codex not listed is signed out; listed, a Codex run answers through the relay node's login; the container holds no Codex credential 21831ms
+     ✓ CRD-02: the same run takes a shell tool call, compacts a long conversation and answers after it  29561ms
+     ✓ CRD-03: the relay node's refusals reach the owner in the run (login missing, then back; C2 off), and nothing is forwarded  18886ms
+     × CRD-04 / CRD-05: Claude on the login token and Gemini on the API-key relay (answers with the test vault's credentials, else the routing) 6333ms
+     ✓ CRD-06 (AC-004): after every relayed call, the relay node's Codex login file is unchanged (content and mtime) 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts > Codex on the relay node's ChatGPT login, on a relayed Docker node (DEC-006 a) > CRD-01: Codex not listed is signed out; listed, a Codex run answers through the relay node's login; the container holds no Codex credential
+AssertionError: expected [] to include '/home/autobyteus/data/codex-relay-hom…'
+ ❯ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts:442:58
+    440|         content.fill(0);
+    441|       }
+    442|       expect(summary.authFiles.map((f: Json) => f.file)).toContain(`${…
+       |                                                          ^
+    443|       expect(summary.authFiles.flatMap((f: Json) => [...f.tokenHits, .…
+    444|       const placeholder = JSON.parse(await docker("exec", CONTAINER, "…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts > Codex on the relay node's ChatGPT login, on a relayed Docker node (DEC-006 a) > CRD-04 / CRD-05: Claude on the login token and Gemini on the API-key relay (answers with the test vault's credentials, else the routing)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts:612:27
+    610|         expect(claudeLines.some((l) => l.error === "RELAY_LOGIN_TOKEN_…
+    611|         expect(claudeLines.some((l) => l.status === 200)).toBe(false);
+    612|         expect(gemini.ok).toBe(false);
+       |                           ^
+    613|         expect(geminiLines.some((l) => l.error === "RELAY_KEY_NOT_SET"…
+    614|         expect(geminiLines.some((l) => l.status === 200)).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  11:36:09
+   Duration  196.57s (transform 158ms, setup 80ms, import 164ms, tests 155.38s, environment 0ms)
+
+exit=1
