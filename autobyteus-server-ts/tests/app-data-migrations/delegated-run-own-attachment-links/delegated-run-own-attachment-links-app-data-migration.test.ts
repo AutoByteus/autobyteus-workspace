@@ -202,7 +202,9 @@ describe("the follow-up after 20261017_task_agent_own_run_v1 (M-7, S-3b)", () =>
       // by content, wherever a trace file is; no run tree or message log), after the readers of a run's first user trace.
       "20261130_message_sender_marks",
       // autobyteus-661: pairings move to node keys (its own files only).
-      "20261201_peers_to_node_keys"]);
+      "20261201_peers_to_node_keys",
+      // autobyteus-708: Team members' old attachment links (run traces only).
+      "20261203_old_team_member_attachment_links_v1"]);
     expect(new AppDataMigrationRegistry().getDefinition(DELEGATED_RUN_OWN_ATTACHMENT_LINKS_AFTER_TASK_AGENT_OWN_RUN_MIGRATION_ID)).toMatchObject({
       requiredOnStartup: true, prerequisiteMigrationIds: ["20261017_task_agent_own_run_v1", DELEGATED_RUN_OWN_ATTACHMENT_LINKS_MIGRATION_ID] });
     expect(new AppDataMigrationRegistry().getDefinition(DELEGATED_RUN_OWN_ATTACHMENT_LINKS_MIGRATION_ID)?.holdsBackCapabilities).toBeUndefined();

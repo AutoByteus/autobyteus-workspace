@@ -51,9 +51,14 @@ beforeEach(async () => { appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "a
 afterEach(async () => { await fs.rm(appDataDir, { recursive: true, force: true }); });
 
 describe("PeersToNodeKeysMigration (20261201_peers_to_node_keys)", () => {
-  it("is registered last and runs on startup without holding back anything (no lockout: the rest of the node works)", () => {
-    // The registered definition: the last one, this migration, under its dated ID (guideline §4).
-    const registered = new AppDataMigrationRegistry().listDefinitions().at(-1);
+  it("is registered right after 20261130_message_sender_marks and runs on startup without holding back anything (no lockout: the rest of the node works)", () => {
+    // The registered definition: this migration under its dated ID (guideline §4), right after 20261130_message_sender_marks;
+    // only autobyteus-708's repair of old Team member attachment links is registered after it.
+    const definitions = new AppDataMigrationRegistry().listDefinitions();
+    const at = definitions.findIndex((definition) => definition.id === "20261201_peers_to_node_keys");
+    expect(definitions[at - 1]!.id).toBe("20261130_message_sender_marks");
+    expect(definitions.slice(at + 1).map((definition) => definition.id)).toEqual(["20261203_old_team_member_attachment_links_v1"]);
+    const registered = definitions[at];
     expect(registered).toBeInstanceOf(PeersToNodeKeysMigration);
     expect(registered!.id).toBe("20261201_peers_to_node_keys");
     const migration = new PeersToNodeKeysMigration("/unused");
