@@ -70,7 +70,10 @@ const runScopedMcpMessage = async (kind: "team" | "org") => {
     for (let attempt = 0; attempt < 180 && !events.some((event) => event.eventType === AgentRunEventType.TURN_COMPLETED); attempt++)
       await new Promise((resolve) => setTimeout(resolve, 500));
     const report = { base, deliveries, dispatch, events };
-    await fs.writeFile(path.resolve(globalThis.process.cwd(), `../tickets/in-progress/antigravity-cli-runtime-redesign-20260924/implementation-local-mcp-${kind}-live.json`), JSON.stringify(report, null, 2));
+    // The evidence folder: AGY_LIVE_EVIDENCE_DIR, else a temp folder (the ticket folder it named was archived; autobyteus-717).
+    const evidenceDir = path.resolve(process.env["AGY_LIVE_EVIDENCE_DIR"] ?? path.join(os.tmpdir(), "agy-mcp-team-live-evidence"));
+    await fs.mkdir(evidenceDir, { recursive: true });
+    await fs.writeFile(path.join(evidenceDir, `agy-mcp-${kind}-live.json`), JSON.stringify(report, null, 2));
     expect(events.some((event) => event.eventType === AgentRunEventType.TURN_COMPLETED)).toBe(true);
     expect(deliveries).toHaveLength(1);
     expect(JSON.stringify(deliveries[0])).toContain(marker);
