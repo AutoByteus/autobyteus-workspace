@@ -78,3 +78,4 @@ See requirements-doc.md once written; the list as reported to the founder on 202
 - 2026-12-02, PM: quiet window 13:30–14:15 CET (from 13:25 until the PM says it is over): no build, tsc, test, probe or live run in this ticket; reading, editing and git allowed.
 - 2026-12-02, PM: quiet window over (13:57 CET). TESTING.md load rule: one heavy run at a time, no wait loops.
 - 2026-12-03, PM: release freeze for v1.5.15-beta.8 — merge nothing into origin/personal until the PM ends it; branch work continues.
+- 2026-12-03, PM: release freeze over (beta.8 published; origin/personal 251999bb7f).
