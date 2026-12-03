@@ -69,6 +69,10 @@ it.skipIf(process.env.AGY_LIVE !== "1")("restores the exact AGY conversation, im
     expect(providerId).not.toBe("restore-run");
     const first = await ask(initial, "What is your exact identity marker? Reply with the marker only.");
     await initial.terminate();
+    // A stopped run's local sessions are released by its run manager before it is restored (agent-run-manager.ts,
+    // `releaseLocalSessions` → `deactivateForRun`); this test drives the backend factory directly, so it releases the run's
+    // Agent Tools session itself (autobyteus-716).
+    agentTools.runSessions.deactivateForRun("restore-run");
     evidence.first = first;
     expect(first).toContain("ORIGINAL-AGY-4481");
     definitionInstructions = "Your exact identity marker is REVISED-AGY-0000.";
