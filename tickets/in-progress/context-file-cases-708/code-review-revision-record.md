@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-003, Round 2's code) | N/A | Pass | None |
+| CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-R2-06) | Pass | Fail: implementation Local Fix | CR-001 (new) |
 
 ## Revision Entries
 
@@ -37,3 +38,32 @@ None.
 - Material score or classification changes: N/A
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: N-1 (REQ-R2-1's wording); the handoff's Known Risks; C-1, C-2 and C-4 notes.
+
+### CRR-002: failure-origin review of API-R2-06 (stale registry-position tests)
+
+- Canonical review report updated: `tickets/in-progress/context-file-cases-708/code-review-report.md` ("Round 2 Failure-Origin Finding")
+- Review entry point and round: API/E2E Failure-Origin Review, round 2
+- Review scope: `N/A` (failure-origin). Read: the four tests' registry assertions; a sweep for tests pinning the registry's tail.
+- Triggering role, report path, and finding or scenario IDs: API/E2E, `api-e2e-execution-coverage-report.md` (evidence commit `6c9257fceb`): API-R2-06
+- Relevant solution revision IDs: SR-003…SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-001)
+- Current authoritative result: Fail. The origin is implementation: CR-001, `Local Fix`.
+- What changed in the review result and why:
+  - Appending the repair (REQ-R2-5) left four tests asserting the previous tail. They fail 4 here and pass 37/37 on Round 1's tree.
+  - The fix restates them with the repair last, as 677 (`67f9349d08`) and 661 did.
+  - The watcher timeout is TESTING.md's busy-Mac case and not this change.
+- **Review gap I own:** I did not sweep for tests that pin the registry's tail.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None (CRR-001 had no findings).
+
+- New or remaining finding IDs: CR-001
+- Material score or classification changes: cleanup completeness falls below 9.2 until CR-001 is fixed.
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: as CRR-001 (N-1; the Known Risks; the C-1, C-2 and C-4 notes).

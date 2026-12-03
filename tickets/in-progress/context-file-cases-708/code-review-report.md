@@ -16,8 +16,8 @@
 - Implementation Revision Record Reviewed As Context: IR-001…IR-003
 - Relevant Implementation Revision IDs: IR-002, IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: `1` (Round 1 of the ticket went the direct route, so this is the first code review on 708)
+- Current Code Review Revision ID: `CRR-002`. Round 2 is the `API/E2E Failure-Origin Review` of API-R2-06 (API/E2E evidence commit `6c9257fceb`; code tested `04a9ab356e`). Round 1 (`CRR-001`, below) stays as recorded.
+- Current Review Round: `2` (round 1 was the first code review on 708; the ticket's Round 1 went the direct route)
 - Review Scope: `Full Review` of Round 2's code: `git diff 76954a6776 04a9ab356e`, where `76954a6776` is the base merged at `5e3c05c0a9`. The branch head `307cb1fd0d` changes only ticket documents after `04a9ab356e`.
 - Trigger: implementation engineer, IR-003, Large / High
 - Prior Review Round Reviewed: N/A
@@ -154,9 +154,29 @@ None. `isCurrentlyRunning`, `DEFAULT_STALE_RUNNING_MS`, the `staleRunningMs` opt
 | 9 | No Backward-Compatibility / No Legacy Retention | 9.6 | The window was removed outright | — | — |
 | 10 | Cleanup Completeness | 9.5 | No leftovers of the window anywhere | — | — |
 
+## Round 2 Failure-Origin Finding (CRR-002)
+
+### CR-001 (API-R2-06): four registry-position tests still pin `20261201_peers_to_node_keys` as the registry's tail
+
+- **Failure:** the server unit suite gives `4 failed | 9636 passed`. The four files alone pass 37/37 on Round 1's tree `91019ace0d` and fail 4 on `04a9ab356e`, so this change caused it. Evidence: `evidence/api-e2e/R2/API-R2-06-server-unit-FAIL.txt`.
+  - `peers-to-node-keys-migration.test.ts:54-58`: "is registered last" (`listDefinitions().at(-1)` is `PeersToNodeKeysMigration`);
+  - `delegated-run-own-attachment-links-app-data-migration.test.ts:197-205`: `ids.slice(at - 1)` ends at `20261201_peers_to_node_keys`;
+  - `delegated-copy-own-file-complete-v1-app-data-migration.test.ts:144-…`: `definitions.slice(at + 1)` lists the tail;
+  - `collaborators-to-delegated-runs-v1-app-data-migration.test.ts:124-…`: the tail list after `index`.
+- **The approved behavior still holds:** REQ-R2-5 appends the repair last. These tests assert the previous tail, which this change replaced, so they are stale. The product is not wrong.
+- **Origin:** implementation, `Local Fix`. The repository's practice is that the change appending a migration updates these pins: 677 did it in `67f9349d08` ("pinned migration lists"), and 661 did it for `20261201`. IMP-R2-13's spec set ran the registry-order test but not these four.
+- **Required action:**
+  - Append `20261203_old_team_member_attachment_links_v1` after `20261201_peers_to_node_keys` in the three tail lists, with a one-line comment in their style.
+  - Restate peers-to-node-keys' "is registered last" test as its position: right after `20261130_message_sender_marks`, followed only by the repair. Rule 11: a test of the old tail is rewritten to today's order, not loosened.
+  - Rerun the four files, and record the server's whole `test:unit`.
+  - My sweep for tests pinning the tail (`listDefinitions().at(-1)` and lists ending at `20261201_peers_to_node_keys`) finds exactly these four.
+- **Review gap I own:** in CRR-001 I reused IMP-R2-13 and did not sweep for tests that pin the registry's tail, although the change appends to the registry. The pattern was known from 677's `67f9349d08`.
+- **Not this change:** `file-system-watcher.integration.test.ts` timed out twice, then passed 2/2 on `04a9ab356e` and 3/3 on Round 1's tree, with `fseventsd` near 80% CPU. That is TESTING.md's "File watching on a busy Mac"; Round 2 touches no watcher code. No follow-up: it does not fail on the base.
+- **Not affected:** typecheck; `test:integration` otherwise (550 passed); 677's released-build upgrade E2E through this build's chain, with the repair (UP-001, UP-002); the reused gated E2E and spec set.
+
 ## Findings
 
-None.
+Round 1: none. Round 2: CR-001 (above).
 
 ## Follow-ups
 
@@ -168,7 +188,7 @@ N/A (Pass).
 
 ## Recommended Recipient
 
-`/api_e2e_engineer`
+Round 2: `/implementation_engineer` (CR-001). Round 1 was `/api_e2e_engineer`.
 
 ## Residual Risks
 
@@ -183,10 +203,8 @@ N/A (Pass).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`
-- Score Summary: 9.5 / 10; every category ≥ 9.4
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: no checks were re-run; the recorded results at `04a9ab356e` hold (no code changed after them).
+- Review Decision: `Fail` (round 2, CRR-002). The origin is implementation: CR-001, `Local Fix` (four stale registry-position tests).
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Failure Origin: implementation (the change appends to the registry and left four tests pinning the old tail)
+- Recommended Recipient: `/implementation_engineer`. Then a targeted delta review, then API/E2E (the server unit suite and the whole server E2E).
+- Round 1 result (CRR-001, superseded): `Pass`, `Implementation Review`, 9.5 / 10, to `/api_e2e_engineer`. Its cleanup-completeness score falls below 9.2 until CR-001 is fixed.
