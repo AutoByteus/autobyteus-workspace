@@ -140,35 +140,9 @@ describe("AppDataMigrationRunner", () => {
     expect((await repository.getRecord("m1"))?.attempts).toBe(1);
   });
 
-  it("treats stale RUNNING records as retryable", async () => {
-    const repository = new InMemoryMigrationRepository();
-    repository.records.set("m1", {
-      migrationId: "m1",
-      displayName: "Migration m1",
-      status: "RUNNING",
-      attempts: 1,
-      startedAt: new Date(Date.now() - 10_000),
-      completedAt: null,
-      summary: null,
-      errorMessage: null,
-      logPath: null,
-    });
-    const runner = new AppDataMigrationRunner(
-      new AppDataMigrationRegistry([
-        createDefinition("m1", async () => ({ status: "SUCCEEDED", summary })),
-      ]),
-      repository,
-      { staleRunningMs: 1, logsDir: tempDir },
-    );
-
-    const result = await runner.runMigration("m1");
-
-    expect(result.status).toBe("SUCCEEDED");
-    expect(result.attempts).toBe(2);
-  });
-
-  it("keeps ordinary recent persisted RUNNING records protected by the timestamp guard", async () => {
-    const execute = vi.fn(async () => ({ status: "SUCCEEDED" as const, summary }));
+  // autobyteus-708 R2-a: under one live server process per data root (MP-001), a RUNNING record this process is not running
+  // (no `inFlight` entry) was left by a process that is gone: it runs again at once, whenever it started.
+  it("runs a RUNNING record again when no run of this process holds it, and its log names the resume", async () => {
     const repository = new InMemoryMigrationRepository();
     repository.records.set("m1", {
       migrationId: "m1",
@@ -182,15 +156,97 @@ describe("AppDataMigrationRunner", () => {
       logPath: null,
     });
     const runner = new AppDataMigrationRunner(
-      new AppDataMigrationRegistry([createDefinition("m1", execute)]),
+      new AppDataMigrationRegistry([
+        createDefinition("m1", async () => ({ status: "SUCCEEDED", summary })),
+      ]),
       repository,
       { logsDir: tempDir },
     );
 
-    await expect(runner.runMigration("m1"))
-      .rejects.toBeInstanceOf(AppDataMigrationDuplicateRunError);
-    expect(execute).not.toHaveBeenCalled();
-    expect((await repository.getRecord("m1"))?.attempts).toBe(1);
+    const result = await runner.runMigration("m1");
+
+    expect(result.status).toBe("SUCCEEDED");
+    expect(result.attempts).toBe(2);
+    expect(await fs.readFile(result.logPath!, "utf-8")).toContain("resumed=after an interrupted start");
+  });
+
+  it("resumes an interrupted migration first at start-up, in its registered order, before every later migration", async () => {
+    const order: string[] = [];
+    const repository = new InMemoryMigrationRepository();
+    repository.records.set("interrupted", {
+      migrationId: "interrupted",
+      displayName: "Migration interrupted",
+      status: "RUNNING",
+      attempts: 1,
+      startedAt: new Date(),
+      completedAt: null,
+      summary: null,
+      errorMessage: null,
+      logPath: null,
+    });
+    const step = (id: string) => createDefinition(id, async () => { order.push(id); return { status: "SUCCEEDED", summary }; });
+    const runner = new AppDataMigrationRunner(
+      new AppDataMigrationRegistry([step("earlier"), step("interrupted"), step("later")]),
+      repository,
+      { logsDir: tempDir },
+    );
+    repository.records.set("earlier", {
+      migrationId: "earlier", displayName: "Migration earlier", status: "SUCCEEDED", attempts: 1,
+      startedAt: new Date(), completedAt: new Date(), summary: persistedSummary, errorMessage: null, logPath: null,
+    });
+
+    await expect(runner.runPending()).resolves.toMatchObject([
+      { migrationId: "earlier", status: "SUCCEEDED", attempts: 1 },
+      { migrationId: "interrupted", status: "SUCCEEDED", attempts: 2, recoveryAction: AppDataMigrationRecoveryAction.NONE },
+      { migrationId: "later", status: "SUCCEEDED", attempts: 1 },
+    ]);
+    expect(order).toEqual(["interrupted", "later"]);
+  });
+
+  it("refuses runMigration for a migration this process's start-up pass is running", async () => {
+    let release!: () => void;
+    let markStarted!: () => void;
+    const blocking = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
+    const repository = new InMemoryMigrationRepository();
+    const runner = new AppDataMigrationRunner(
+      new AppDataMigrationRegistry([
+        createDefinition("m1", async () => { markStarted(); await blocking; return { status: "SUCCEEDED", summary }; }),
+      ]),
+      repository,
+      { logsDir: tempDir },
+    );
+
+    const pass = runner.runPending();
+    await started;
+    await expect(runner.runMigration("m1")).rejects.toBeInstanceOf(AppDataMigrationDuplicateRunError);
+    release();
+    await expect(pass).resolves.toMatchObject([{ migrationId: "m1", status: "SUCCEEDED", attempts: 1 }]);
+  });
+
+  it("answers NONE for a migration this process is running, for either execution policy", async () => {
+    for (const executionPolicy of ["ANYTIME", "STARTUP_ONLY"] as const) {
+      let release!: () => void;
+      let markStarted!: () => void;
+      const blocking = new Promise<void>((resolve) => { release = resolve; });
+      const started = new Promise<void>((resolve) => { markStarted = resolve; });
+      const runner = new AppDataMigrationRunner(
+        new AppDataMigrationRegistry([{
+          ...createDefinition("m1", async () => { markStarted(); await blocking; return { status: "SUCCEEDED", summary }; }),
+          executionPolicy,
+        }]),
+        new InMemoryMigrationRepository(),
+        { logsDir: tempDir },
+      );
+
+      const run = executionPolicy === "ANYTIME" ? runner.runMigration("m1") : runner.runPending();
+      await started;
+      await expect(runner.listStatuses()).resolves.toMatchObject([{
+        migrationId: "m1", status: "RUNNING", recoveryAction: AppDataMigrationRecoveryAction.NONE, canRetry: false,
+      }]);
+      release();
+      await run;
+    }
   });
 
   it("lists registered migrations that do not have DB records", async () => {
@@ -213,10 +269,9 @@ describe("AppDataMigrationRunner", () => {
     ]);
   });
 
-  it("classifies public recovery from execution policy, scheduling, status, and staleness", async () => {
+  it("classifies public recovery from execution policy, scheduling and status; an interrupted RUNNING record as FAILED", async () => {
     const repository = new InMemoryMigrationRepository();
-    const staleStartedAt = new Date(Date.now() - 10_000);
-    const activeStartedAt = new Date();
+    const startedAt = new Date();
     const persist = (
       migrationId: string,
       status: AppDataMigrationRecordSnapshot["status"],
@@ -235,12 +290,10 @@ describe("AppDataMigrationRunner", () => {
 
     persist("anytime-failed", "FAILED");
     persist("anytime-warning", "SUCCEEDED_WITH_WARNINGS");
-    persist("anytime-stale", "RUNNING", staleStartedAt);
-    persist("anytime-active", "RUNNING", activeStartedAt);
+    persist("anytime-interrupted", "RUNNING", startedAt);
     persist("anytime-succeeded", "SUCCEEDED");
     persist("startup-failed", "FAILED");
-    persist("startup-stale", "RUNNING", staleStartedAt);
-    persist("startup-active", "RUNNING", activeStartedAt);
+    persist("startup-interrupted", "RUNNING", startedAt);
     persist("startup-warning", "SUCCEEDED_WITH_WARNINGS");
     persist("startup-succeeded", "SUCCEEDED");
     persist("startup-unscheduled", "FAILED");
@@ -249,14 +302,12 @@ describe("AppDataMigrationRunner", () => {
       createDefinition("anytime-not-run", vi.fn()),
       createDefinition("anytime-failed", vi.fn()),
       createDefinition("anytime-warning", vi.fn()),
-      createDefinition("anytime-stale", vi.fn()),
-      createDefinition("anytime-active", vi.fn()),
+      createDefinition("anytime-interrupted", vi.fn()),
       createDefinition("anytime-succeeded", vi.fn()),
       ...[
         "startup-not-run",
         "startup-failed",
-        "startup-stale",
-        "startup-active",
+        "startup-interrupted",
         "startup-warning",
         "startup-succeeded",
       ].map((id) => ({
@@ -272,7 +323,7 @@ describe("AppDataMigrationRunner", () => {
     const runner = new AppDataMigrationRunner(
       new AppDataMigrationRegistry(definitions),
       repository,
-      { staleRunningMs: 1_000, logsDir: tempDir },
+      { logsDir: tempDir },
     );
 
     const publicRecovery = Object.fromEntries(
@@ -298,13 +349,11 @@ describe("AppDataMigrationRunner", () => {
       "anytime-not-run": manual,
       "anytime-failed": manual,
       "anytime-warning": manual,
-      "anytime-stale": manual,
-      "anytime-active": none,
+      "anytime-interrupted": manual,
       "anytime-succeeded": none,
       "startup-not-run": restart,
       "startup-failed": restart,
-      "startup-stale": restart,
-      "startup-active": none,
+      "startup-interrupted": restart,
       "startup-warning": none,
       "startup-succeeded": none,
       "startup-unscheduled": none,
@@ -365,7 +414,7 @@ describe("AppDataMigrationRunner", () => {
       const runner = new AppDataMigrationRunner(
         new AppDataMigrationRegistry([definition]),
         repository,
-        { staleRunningMs: 1, logsDir: tempDir },
+        { logsDir: tempDir },
       );
 
       await expect(runner.listStatuses()).resolves.toMatchObject([{

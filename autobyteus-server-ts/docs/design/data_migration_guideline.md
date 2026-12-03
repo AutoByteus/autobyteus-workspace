@@ -471,6 +471,13 @@ The migration runner already owns:
 - the attempt log;
 - execution policy and recovery actions: manual retry versus restart-to-retry.
 
+One live server process per data root is the supported model: the desktop, a
+Docker node and the standalone application host each run one, and two servers
+started by hand on one data root are not supported (autobyteus-708 MP-001). So a
+`RUNNING` record that the process is not running was left by a process that is
+gone, and at start-up the runner runs it again at once, in its registered order,
+before any later migration (autobyteus-708).
+
 A migration definition returns its aggregate counts and item details. It does not
 format status text, add persisted count fields, or put item arrays, source rows
 or exception dumps into database, API or UI status fields; full details belong in

@@ -26,8 +26,6 @@ import {
   getAppDataMigrationRecordRepository,
 } from "./repositories/app-data-migration-record-repository.js";
 
-const DEFAULT_STALE_RUNNING_MS = 15 * 60 * 1000;
-
 const emptySummary = (): AppDataMigrationSummary => ({
   scannedCount: 0,
   migratedCount: 0,
@@ -36,13 +34,18 @@ const emptySummary = (): AppDataMigrationSummary => ({
   details: [],
 });
 
+/**
+ * Runs the registered app-data migrations. One live server process per data root is the supported model (MP-001), so
+ * `inFlight` alone says whether a migration is running: a `RUNNING` record this process is not running was left by a
+ * process that is gone, and runs again at once, in its registered order, before every later migration (autobyteus-708).
+ */
 export class AppDataMigrationRunner {
   private readonly inFlight = new Map<string, Promise<AppDataMigrationRecordSnapshot>>();
 
   constructor(
     private readonly registry: AppDataMigrationRegistry = getAppDataMigrationRegistry(),
     private readonly repository: AppDataMigrationRecordRepositoryLike = getAppDataMigrationRecordRepository(),
-    private readonly options: { staleRunningMs?: number; logsDir?: string } = {},
+    private readonly options: { logsDir?: string } = {},
   ) {}
 
   async listStatuses(): Promise<AppDataMigrationStatusSnapshot[]> {
@@ -133,13 +136,11 @@ export class AppDataMigrationRunner {
   private async runDefinitionWithRecordLock(
     definition: AppDataMigrationDefinition,
   ): Promise<AppDataMigrationRecordSnapshot> {
-    const existingRecord = await this.repository.getRecord(definition.id);
-    if (this.isCurrentlyRunning(existingRecord)) {
-      throw new AppDataMigrationDuplicateRunError(definition.id);
-    }
+    // `runDefinition` already refused a run of this process; a RUNNING record here is an interrupted run of a gone one.
+    const resumed = (await this.repository.getRecord(definition.id))?.status === "RUNNING";
     await this.assertPrerequisites(definition);
 
-    return this.executeDefinition(definition);
+    return this.executeDefinition(definition, resumed);
   }
 
   private async assertPrerequisites(definition: AppDataMigrationDefinition): Promise<void> {
@@ -157,22 +158,13 @@ export class AppDataMigrationRunner {
     }
   }
 
-  private isCurrentlyRunning(record: AppDataMigrationRecordSnapshot | null): boolean {
-    if (record?.status !== "RUNNING") {
-      return false;
-    }
-    if (!record.startedAt) {
-      return false;
-    }
-    const staleMs = this.options.staleRunningMs ?? DEFAULT_STALE_RUNNING_MS;
-    return Date.now() - record.startedAt.getTime() < staleMs;
-  }
-
   private classifyRecoveryAction(
     definition: AppDataMigrationDefinition,
     record: AppDataMigrationRecordSnapshot | null,
   ): AppDataMigrationRecoveryAction {
-    if (this.isCurrentlyRunning(record)) {
+    // Running in this process: nothing to do. A RUNNING record no run of this process holds is an interrupted run, answered
+    // as a FAILED one below.
+    if (record?.status === "RUNNING" && this.inFlight.has(definition.id)) {
       return AppDataMigrationRecoveryAction.NONE;
     }
 
@@ -194,6 +186,7 @@ export class AppDataMigrationRunner {
 
   private async executeDefinition(
     definition: AppDataMigrationDefinition,
+    resumed: boolean,
   ): Promise<AppDataMigrationRecordSnapshot> {
     await this.repository.markRunning({
       migrationId: definition.id,
@@ -204,7 +197,7 @@ export class AppDataMigrationRunner {
     try {
       const result = await definition.execute();
       const summary = formatAppDataMigrationSummary(result.summary);
-      const logPath = await this.writeLog(definition, result.summary, result.errorMessage ?? null);
+      const logPath = await this.writeLog(definition, result.summary, result.errorMessage ?? null, resumed);
       return await this.repository.complete({
         migrationId: definition.id,
         displayName: definition.displayName,
@@ -217,7 +210,7 @@ export class AppDataMigrationRunner {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       const summary = emptySummary();
-      const logPath = await this.writeLog(definition, summary, message);
+      const logPath = await this.writeLog(definition, summary, message, resumed);
       return await this.repository.markFailed({
         migrationId: definition.id,
         displayName: definition.displayName,
@@ -256,6 +249,7 @@ export class AppDataMigrationRunner {
     definition: AppDataMigrationDefinition,
     summary: AppDataMigrationSummary,
     errorMessage: string | null,
+    resumed: boolean,
   ): Promise<string | null> {
     const logsRoot = this.options.logsDir ?? path.join(appConfigProvider.config.getLogsDir(), "app-data-migrations");
     await fs.mkdir(logsRoot, { recursive: true });
@@ -266,6 +260,7 @@ export class AppDataMigrationRunner {
     const lines = [
       `migrationId=${definition.id}`,
       `displayName=${definition.displayName}`,
+      ...(resumed ? ["resumed=after an interrupted start"] : []),
       `statusSummary=${JSON.stringify({
         scannedCount: summary.scannedCount,
         migratedCount: summary.migratedCount,

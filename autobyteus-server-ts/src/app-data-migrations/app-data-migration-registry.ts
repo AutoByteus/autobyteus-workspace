@@ -51,6 +51,7 @@ import { NodeIdentityFileNameMigration } from "./migrations/node-identity-file-n
 import { MemorySyncSourceIdNamesMigration } from "./migrations/memory-sync-source-id-names/memory-sync-source-id-names-migration.js";
 import { PeersToNodeKeysMigration } from "./migrations/peers-to-node-keys/peers-to-node-keys-migration.js";
 import { MessageSenderMarksMigration } from "./migrations/message-sender-marks/message-sender-marks-app-data-migration.js";
+import { OldTeamMemberAttachmentLinksV1AppDataMigration } from "./migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.js";
 
 /**
  * Definition names as the application resolves them. The definition providers are loaded only when a migration needs a
@@ -197,6 +198,11 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // role → sandbox) and .env loses ENABLE_REMOTE_COLLABORATION. Reads only its own files; no other migration touches
     // them (677's reads only run traces under memory/), so it is appended after 677's, released in v1.5.15-beta.5.
     new PeersToNodeKeysMigration(appDataDir),
+    // autobyteus-708 R2-b: a Team member's attachment link an interrupted upgrade left in its pre-20260926 form gets the
+    // link served today, proven by the folder holding the trace (a backup of each file first, deleted once verified).
+    // Appended after every released migration, after the three that place the run folders it reads (its prerequisites;
+    // every other predecessor is classified in its predecessors file).
+    new OldTeamMemberAttachmentLinksV1AppDataMigration(appDataDir, memoryDir),
   ];
 };
 
