@@ -24,6 +24,7 @@
     - K1, a Team member, and K3, a Team unit of an Org: the selector names exactly one member of that Team's tree (current `members` and `formerMembers`), and the file is in that member's `context_files`. Result: `/rest/team-runs/<team>/agent-runs/<m>/context-files/<file>`.
     - K2, a run of its own (a 461 own run, or an Org agent unit): the file must be in the run's own `context_files`. Result: `/rest/runs/<run>/context-files/<file>`.
     - K4 (SR-006), a run of its own whose trace holds its own Team-route link `/rest/team-runs/<X>/agent-runs/<run>/context-files/<file>`: `20260926` wrote it while the task was in its Team's folder, and `20261017` then moved the task to `memory/agents/<run>/`. Today's server answers that link with 404 (IMP-R2-12). K2's proof (the file in the run's own `context_files`) gives `/rest/runs/<run>/context-files/<file>`. A Team-route link naming another run is not read; one whose file is missing is named as unprovable.
+    - K5 (DEL-O05), a run of its own whose trace holds its own Org-route link `/rest/agent-org-runs/<X>/agent-runs/<run>/context-files/<file>` (the v1.5.12 web stored it for an Org agent the user messaged): after an ordinary upgrade, an Org member's delegated run is a run of its own that today's Org route answers with 404 (IMP-R2-18). K4's path and K2's proof give `/rest/runs/<run>/context-files/<file>`. An Org agent unit is a run of its own too; its Org-route link is served, and its own-run link serves the same file, so converting it is harmless. A Team unit's member stays in its Team's folder, where its Org-route link is served; a Team member's trace is never read for K5.
     - The old `<X>` proves nothing. A multi-match, no match, a missing file, a draft or absolute URL, or a bad file name is unprovable: the link stays, and the reason is named.
   - **Per file, the 677 backup rule:** a byte pre-check, then the frozen locator transform (only `media.*[]` and `file_attachments[].uri`), a backup copy, an atomic rewrite, a re-read, and removal of the copy. A failed rewrite or re-read restores the original and fails the attempt. A retry finds converted files current and never restores a leftover copy over them.
   - **Status (AR-005):** `scannedCount`, `migratedCount`, and one `SKIPPED` detail per unprovable link (`<file> line N.media.images[i]`, "left as it is: <reason>"). The record is `SUCCEEDED_WITH_WARNINGS` when any link is unprovable or any file unparseable.
@@ -109,15 +110,70 @@ P is run late (FAILED once, then run at the next start with every migration that
 - With `20260823`, `20260824`, `20260901` or `20260905` FAILED at a start, `20261111_delegated_runs_own_runs_v1` (no prerequisites) rewrites the Team and Org trees still in that P's input shape without their `taskExecutions`; P's frozen reader (or that of its held `20260824`) then rejects them at every later start. The run is not converted or admitted, and the Org's history summary stays empty.
 - SR-006 made it an urgent follow-up Task, autobyteus-713 (`follow-ups.md` FU-002, sent to `/project_task_manager` 2026-12-03). The audit keeps the four "lost" pairs asserting today's outcome, and the test that isolates `20261111`; a fix flips them in `OUTCOMES`.
 
+### Evidence round for the founder's merge decision (the PM, via the Solution Designer)
+
+**1. First release where a retained task's stored link stops being served on an ORDINARY upgrade** (IMP-R2-22; driver `IMP-R2-22-release-bisect.mjs`, every line in `IMP-R2-22-release-bisect.txt`).
+- **The base:** v1.5.0-beta.1 is the first tag whose registry has `20260926`. Its own server created the synthetic base, as its E2E fixture does: a Team run with member `/worker` and an attachment finalized for that member. Stopped, the base was staged as a release before `20260926` stored it, as that release's case 1 does:
+  - a retained task of `/worker` in the tree's `taskExecutions`, with its own file in its folder;
+  - the member's and the task's traces holding the old form `/rest/team-runs/<team>/members/%2Fworker/context-files/<file>`;
+  - `20260926`'s record deleted.
+- **The probe:** each release was built from a worktree at its tag. It started once, under `env -i`, on a fresh copy, so its migrations ran in order and uninterrupted. Then the link stored in the task's trace was fetched. The member's stored link is the control.
+
+| Release (commit) | Task run's folder after the start | Task's stored link | Status | Member's link (control) |
+| --- | --- | --- | --- | --- |
+| v1.5.0-beta.1 (`12f92f057b`) | `agent_teams/<team>/retained-task` | `/rest/team-runs/<team>/agent-runs/retained-task/…` | 200 | 200 |
+| v1.5.6-beta.1 (`fe6c696e9e`, first with `20261017`) | `agents/retained-task` | the same | 200 | 200 |
+| v1.5.13-beta.4 (`1ca4be9bfb`) | `agents/retained-task` | the same | 200 | 200 |
+| `bff4faa6f6` (469's merge's first parent) | `agents/retained-task` | the same | 200 | 200 |
+| `1ee1ea61cf` (469's merge) | `agents/retained-task` | the same | **404** | 200 |
+| **v1.5.13-beta.5** (`f35447286d`) | `agents/retained-task` | the same | **404** | 200 |
+| v1.5.13 (`f7b4d68711`) | `agents/retained-task` | the same | 404 | 200 |
+| v1.5.14 (`4b73fccae2`) | `agents/retained-task` | the same | 404 | 200 |
+| v1.5.15-beta.8 (`0aa999bdc2`) | `agents/retained-task` | the same | 404 | 200 |
+| this branch, `de4503a0af` (K4) | `agents/retained-task` | `/rest/runs/retained-task/…` (converted) | 200 | 200 |
+
+- **The first release that answers 404 is v1.5.13-beta.5.** The change is 469's merge `1ee1ea61cf`: its first parent `bff4faa6f6` serves, the merge does not. This confirms delivery's reading.
+- **`20261017` alone is not the cause.** It moved the task to `agents/` from v1.5.6-beta.1 on, and the Team route still served it until 469.
+- **Every release from v1.5.13-beta.5 on answers 404:** the stables v1.5.13 and v1.5.14, and v1.5.15-beta.8. The betas between the probed tags were not each run. They contain `1ee1ea61cf` and no fix, and the probes on both sides of them agree.
+- Every probe's migrations all succeeded.
+
+**2. Start-up cost (guideline §9)** (IMP-R2-21; harness `IMP-R2-21-startup-cost.mjs`, output `IMP-R2-21-startup-cost.txt`).
+- **The data root:** synthetic, 677's IMP-05 size: 7,514 trace files, 8.60 GB, largest 42.0 MB.
+- **Links to convert:** 440 (K1, K2, K4 and K5 mixed), plus 26 files that are parsed and need nothing. Built server at `de4503a0af`.
+- **Conditions:** warm cache (the files had just been written); cold not measured. The 1-minute load was 41–59 from other work throughout, so the times are on the high side.
+
+| Start | Time | What runs |
+| --- | --- | --- |
+| Built server, every migration done but the repair, 440 links to convert | health at **23.9 s** after spawn; the repair's line at 23.2 s, "Server listening" at 23.7 s | the repair: 7,514 scanned, 440 converted |
+| Built server, the next start (unchanged) | health at **2.8 s** | nothing pending (the empty root's first start: 3.3 s) |
+| Runner in-process: first start, 440 links | **15.9 s** | `Scanned 7514; migrated 440` |
+| Runner: unchanged second start (record `SUCCEEDED`) | **0.03 ms** | skipped by its record |
+| Runner: resume of an interrupted (`RUNNING`) record, every file current | **6.8 s** | the full scan again, 0 converted (attempts 2) |
+| Runner: an install with no link to convert | **6.5 s** | `Scanned 7514; migrated 0` |
+
+- **The cost:** one full read of every trace file for the byte pre-check, about 6.5 s for 8.6 GB here. A file with a marker is parsed. Each converted file costs a backup copy, an atomic rewrite, a re-read and the copy's removal; that is about 9 s more for 440 files. No backup is left.
+
+**What the app does meanwhile.** This is read from the code and confirmed by the run's own timestamps.
+- **The server serves nothing until every pending migration has finished.**
+  - `server-runtime.ts:172–190` awaits `runner.runPending()`, then capability readiness and the run-package readiness index. Only after that is the Studio server built and listening (`buildStudioServer`, `:200`).
+  - In IMP-R2-21 the repair's completion line comes at 23.2 s, "Server listening" at 23.7 s, and the first health 200 at 23.9 s. Before 23.7 s every request is refused, because no port is open yet.
+- **The desktop window opens at once, on a starting screen:**
+  - `electronApplication.ts:443–447` opens the window, then starts the server in the background.
+  - `app.vue` renders the app (`NuxtLayout`) only once the server's status is `RUNNING`, that is, when `/rest/health` answers.
+  - Until then the window shows only `ServerLoading.vue`: "Starting AutoByteus..." and "Initial server startup may take a moment. Please be patient...", with an expandable "Backend service initializing..." detail and a health-check button.
+  - Nothing else is usable: no runs, history or settings.
+  - After 100 s without health (`baseServerManager.ts:47`, informational, not a deadline), the overlay adds "Startup is taking longer than usual. Waiting for the backend; see logs for details."
+- **For this repair on 677's size:** roughly 15 to 25 s more on the starting screen at the first start after the upgrade, then nothing on later starts.
+
 Revision references:
 
 - Implementation cycle: Round 2
 - Implementation revision record: `tickets/in-progress/context-file-cases-708/implementation-revision-record.md`
-- Current implementation revision ID: `IR-005` (CR-002, a Local Fix after CRR-004; IR-004 was CR-001)
+- Current implementation revision ID: `IR-006` (the PM's evidence round and K5, DEL-O05; IR-005 was CR-002, IR-004 CR-001)
 - Related solution revision IDs: SR-003, SR-004, SR-005, SR-006
 - Related architecture-review revision IDs: ARCH-REV-003 (AR-003…AR-007)
 - Related code-review, API/E2E and delivery revision IDs: delivery's FU-001 (Round 1)
-- Commits: `c5d1d9562d`, `5e3c05c0a9` (merge), `c38e933483`, `fc549d793d`, `1f454b26cc` (documents), `c198aff3e9`, `04a9ab356e` (K4), `0bc3bd009f` (CR-001: the pinned migration lists), `182ddfc860` (CR-002: the custom-provider RUNNING-record E2E)
+- Commits: `c5d1d9562d`, `5e3c05c0a9` (merge), `c38e933483`, `fc549d793d`, `1f454b26cc` (documents), `c198aff3e9`, `04a9ab356e` (K4), `0bc3bd009f` (CR-001: the pinned migration lists), `182ddfc860` (CR-002: the custom-provider RUNNING-record E2E), `de4503a0af` (K5, DEL-O05)
 - Triggering finding IDs: R2-a…R2-d, FU-001; DI-R2-1 (now autobyteus-713); SR-006 (K4)
 
 ## Routing Classification (Mandatory)
@@ -137,6 +193,7 @@ Revision references:
 | --- | --- | --- | --- |
 | R2-a / REQ-R2-1 / AC-R2-1 | An interrupted migration resumes first, in order; `inFlight` owns "running"; no time window | `app-data-migration-runner.ts` (`runDefinitionWithRecordLock`, `classifyRecoveryAction`, `writeLog`); guideline §8 | runner spec 34/34 (red 4 on the base runner); case 2 passes as written (IMP-R2-14) |
 | R2-b / REQ-R2-2 / AC-R2-2 | Old Team member links converted to the served form, owner proven K1–K3; the 677 backup rule; AR-005 status | `migrations/old-team-member-attachment-links-v1/*` | spec 10/10; E2E repair case passes, red on the base (IMP-R2-06) |
+| DEL-O05 K5 | An Org member's delegated run's own Org-route link converted to its own-run link (K2's proof); Org units' links left served | `old-member-link-conversion.ts` (`COLLABORATION_ROUTE`, `convertOwnCollaborationRouteLink`) | probe IMP-R2-18; spec K5 test; E2E K5 case red before (IMP-R2-19), green after (IMP-R2-24); audit's 20261017 pairs |
 | SR-006 K4 | A moved task run's own Team-route link converted to its own-run link (K2's proof) | `old-member-link-conversion.ts` (`convertOwnTeamRouteLink`, `mayHoldConvertibleLink`) | spec K4 test; E2E K4 case red before (IMP-R2-12), green after (IMP-R2-14); audit's 20260926 pairs |
 | REQ-R2-3 / AC-R2-3 | Fresh and fully migrated installs byte-identical | the same; E2E byte-identical case | passes (IMP-R2-14); `memory/episodic/` excluded (accepted, SR-006) |
 | R2-c / REQ-R2-4 / AC-R2-4 | Each P × S pair run late, decided | `late-predecessor-audit.test.ts` | 48 pairs + table + cause test, 50/50; DI-R2-1 is autobyteus-713 |
@@ -166,6 +223,7 @@ Revision references:
 - **DI-R2-1** is autobyteus-713 (SR-006): the four "lost" pairs.
 - **The repair scans run traces only** (AR-003). An old link in a Team's task records or message logs is not converted; SR-006 put that question into autobyteus-713.
 - **`20261017` run late** leaves inert residue: stale `taskExecutions` lists in trees, an unread `collaboration_tree.json`, and the hub's `address`, which is written again on restore. Recorded as fine.
+- **K5 also converts an Org agent unit's own Org-route link**, which today's server still serves; its own-run link serves the same file (IMP-R2-18). It is harmless, and it keeps one rule for every run of its own.
 - **K4 converts a run's own Team-route link whatever its Task's state.** For an open Task's run (still in its Team's tree), the Team route serves it too; the own-run link serves the same file. Only the moved, Task-less case is proven over HTTP (IMP-R2-14).
 - **AC-R2-3's hash excludes `memory/episodic/`**, accepted by SR-006 (a derived catalog written asynchronously, autobyteus-493).
 
@@ -210,11 +268,19 @@ The round's code is at `04a9ab356e` (K4, the last source change). Details: `evid
 | IMP-R2-15 | the gated E2E file, the other five cases (Round 1's) | `04a9ab356e` | env -i | uploads, serving, restart, case 1's upgrade | earlier cases | Pass | `IMP-R2-15-gated-file.txt`, `IMP-R2-15/` | `5 passed \| 4 skipped (9)` |
 | IMP-R2-16 | the server's whole `pnpm run test:unit --maxWorkers=2`, after CR-001 | `0bc3bd009f` | env -i | every server unit, migration, architecture and work-journal test | CR-001, REQ-R2-5 | Pass | `IMP-R2-16-server-unit.txt` | `Tests  9640 passed \| 9 skipped (9649)` |
 | IMP-R2-17 | `custom-provider-readable-id-startup-migration.e2e.test.ts` alone, `--maxWorkers=1`, after CR-002 (server built at `04a9ab356e`, the same source); `tsc` of the file | `182ddfc860` | env -i | the custom-provider start-up migrations and the resume-first runner | CR-002, REQ-R2-1 | Pass | `IMP-R2-17-custom-provider-e2e.txt` | `Tests  5 passed (5)`; tsc exit 0 |
+| IMP-R2-18 | a throwaway probe case: the released Org of `writeReleasedDataRoot` with Org-route links, one start, each link fetched | server built at `04a9ab356e` | env -i | today's Org route after an ordinary upgrade | DEL-O05 | (a) Org units served; (b) delegated runs 404 | `IMP-R2-18-k5-probe.txt` | `c5-analyst … -> 404`; `director-o … -> 200` |
+| IMP-R2-19 | the K5 E2E case before K5 | `182ddfc860` + the case, its build | env -i | the repair, HTTP serving | K5 | Fail (expected red) | `IMP-R2-19-k5-red.txt`, `IMP-R2-19/` | `Expected: "/rest/runs/c5-analyst/…"` |
+| IMP-R2-23 | the server's prebuild and build | `de4503a0af` | macOS | — | — | Pass | `IMP-R2-23-server-build.log` | `exit 0` |
+| IMP-R2-24 | the whole gated E2E file (10 cases, K5 included) | `de4503a0af` | env -i | the whole start-up and HTTP serving | AC-R2-1…3, K4, K5 | Pass | `IMP-R2-24-gated-file.txt`, `IMP-R2-24/` | `Tests  10 passed (10)` |
+| IMP-R2-25 | the spec set: runner, registry order, record repository, formatter, repair spec (K4, K5), audit, 461's, 29's, 677's, 661's specs and the three pinned lists, boundaries | `de4503a0af` | macOS | runner, repair, registry, sealed area | R2-a…c, K4, K5, CR-001 | Pass | `IMP-R2-25-specs.txt` | `151 passed (151)`; leftover audit roots 0 |
+| IMP-R2-09 (again) | `tsc` of every changed `.ts` file | `de4503a0af` | macOS | changed files | — | Pass for the round's code; one pre-existing error in the typecheck baseline (see the file) | `IMP-R2-09-narrow-tsc.txt` | `exit 2`, the error at `:445` from `dd8d688fba` |
+| IMP-R2-21 | start-up cost on 8.6 GB synthetic data (built server and runner) | `de4503a0af` build | env -i | the repair, the runner's resume | guideline §9 | measured | `IMP-R2-21-startup-cost.mjs`, `IMP-R2-21-startup-cost.txt` | the table above |
+| IMP-R2-22 | the release bisect | the tags above; this branch | env -i | each release's upgrade and serving | PM | measured | `IMP-R2-22-release-bisect.mjs`, `IMP-R2-22-release-bisect.txt` | the table above |
 
 - Superseded, kept for history: IMP-R2-02…05, 07, 08, 10 and 11 ran on earlier trees of this round. IMP-R2-13 and IMP-R2-14/15 rerun them on `04a9ab356e`.
 - Base merged this round: `Yes`, `76954a6776` at `5e3c05c0a9`. The base changed only 708's own Round 1 test files (identical to the branch's) and ticket documents, so no check reran for the merge.
 - Not run, and why: the server's whole `pnpm typecheck` (the round's files are typechecked narrowly). The server's whole unit suite ran after CR-001 (IMP-R2-16); API/E2E owns the whole server E2E.
-- CR-001 (`0bc3bd009f`) and CR-002 (`182ddfc860`) changed test files only, so the source checks at `04a9ab356e` (IMP-R2-09, 13, 14, 15) stand.
+- K5 (`de4503a0af`) changed the source: the server was rebuilt (IMP-R2-23), the whole gated E2E file (IMP-R2-24), the spec set (IMP-R2-25) and the narrow `tsc` reran at it. IMP-R2-13…15 are superseded by them. CR-002's custom-provider file (IMP-R2-17) does not reach the repair's conversion, so it stands.
 - **Load rule:** one heavy run at a time on one worker, with no wait loop. The 1-minute load was 8–60 from other work. The E2E file ran in two parts; IMP-R2-15 ran at a load of 46–51 after the other work was done, and its start and end loads are in its file.
 
 ## Frontend Rendered-Result Check (When Applicable)

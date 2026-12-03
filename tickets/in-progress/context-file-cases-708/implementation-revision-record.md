@@ -11,6 +11,7 @@ The current code and `implementation-handoff.md` are authoritative.
 | IR-003 | Solution Designer, SR-006 (decisions on IR-002); Round 2 | DI-R2-1, the unchecked in-order link | `Requirement/Design Revision` | SR-006, ARCH-REV-003 | DI-R2-1 a follow-up (autobyteus-713, FU-002); the in-order Team-route link answers 404, so K4 added (red then green); the 48-pair table in the handoff |
 | IR-004 | Code reviewer, CRR-002 (failure-origin review of API/E2E API-R2-06); Round 2 | CR-001 | `Local Fix` | SR-006, CRR-001, CRR-002, API-REV-002 | Four tests that pinned `20261201_peers_to_node_keys` as the list's end now include the repair; server `test:unit` 9640 passed, 0 failed |
 | IR-005 | Code reviewer, CRR-004 (failure-origin review of API/E2E API-R2-09); Round 2 | CR-002 | `Local Fix` | SR-005, CRR-004, API-REV-003 | The custom-provider RUNNING-record E2E proves the resume-first rule; its file 5/5 |
+| IR-006 | Solution Designer for the PM (evidence round before the founder's merge decision) and delivery's DEL-O05; Round 2 | DEL-O05; guideline §9; the release bisect | `Requirement/Design Revision` | SR-006, CRR-005 | Org members' delegated runs' Org-route links 404, so K5 added (red, then green); start-up cost measured; first 404 on an ordinary upgrade: v1.5.13-beta.5 (469's `1ee1ea61cf`) |
 
 ## Revision Entries
 
@@ -116,3 +117,30 @@ The current code and `implementation-handoff.md` are authoritative.
 - Local validation and result: the file alone under `env -i` on the server built at `04a9ab356e` (the same source), 5/5; `tsc` of the file, exit 0.
 - Next recipient or routing: `/code_reviewer` (a targeted delta review).
 - Remaining limitations or risks: none new.
+
+### IR-006 — Round 2: K5, the start-up cost, the release bisect
+
+- Triggering role, report path, and round: the Solution Designer, passing on the PM's evidence round and delivery's DEL-O05; Round 2.
+- Triggering finding IDs: DEL-O05; guideline §9; the K4 bisect.
+- Classification: `Requirement/Design Revision`.
+- Prior authoritative result: IR-005.
+- Current authoritative result:
+  - **DEL-O05:** after an ordinary upgrade, an Org member's delegated run (a run of its own) is not served at the Org route the v1.5.12 web stored; Org units are served (IMP-R2-18). So **K5** is added: a run of its own converts its own Org-route link to its own-run link, with K2's proof. The E2E K5 case was red before (IMP-R2-19) and green after; the whole gated file passes 10/10 (IMP-R2-24).
+  - **Start-up cost on 677's size (8.6 GB, 7,514 files), warm:**
+    - the first start with 440 links: the server serves at 23.9 s, the repair alone 15.9 s;
+    - an unchanged second start: 2.8 s;
+    - a resume or an install with no link: about 6.5–6.8 s for the scan.
+    - Cold was not measured.
+  - **What the app does:** the server listens only after the migrations finish, and the desktop window shows only "Starting AutoByteus..." until health answers.
+  - **The release bisect:** v1.5.13-beta.5 is the first release where a retained task's stored link answers 404 on an ordinary upgrade. The change is 469's merge `1ee1ea61cf` (its parent `bff4faa6f6` serves). v1.5.13, v1.5.14 and v1.5.15-beta.8 answer 404; this branch serves it.
+- Related solution revision IDs: SR-006.
+- Related architecture-review, code-review, API/E2E and delivery revision IDs: CRR-005; delivery DEL-O05.
+- Why this implementation revision is recorded: the PM's evidence round and DEL-O05.
+- Approved behavior or requirement IDs affected: REQ-R2-2 (K5).
+- Implementation delta:
+  - `old-member-link-conversion.ts` (K5: the Team- or Org-route pattern), the migration's description and its detail and warning texts, the predecessors' note;
+  - the repair spec (a K5 test), the audit's 20261017 world, a new E2E case;
+  - commit `de4503a0af`. Harnesses `IMP-R2-21-startup-cost.mjs` and `IMP-R2-22-release-bisect.mjs` under the ticket's evidence.
+- Local validation and result: `implementation-handoff.md`, Checks Run and "Evidence round".
+- Next recipient or routing: `/code_reviewer` (the K5 delta); the Solution Designer and `/delivery_engineer` get the evidence commit.
+- Remaining limitations or risks: `implementation-handoff.md`, Known Risks.

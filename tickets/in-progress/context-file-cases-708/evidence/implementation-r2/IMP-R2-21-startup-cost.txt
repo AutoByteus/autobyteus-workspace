@@ -1,0 +1,95 @@
+IMP-R2-21 at 584677495a + the harness's prerequisite stubs (server built at de4503a0af, IMP-R2-23); start 08:18:17 load { 58.93 42.55 39.24 }
+{
+  "case": "IMP-R2-21 start-up cost",
+  "date": "2026-12-03T07:18:17.158Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "serverEmptyRootFirstStart": {
+    "label": "empty root, every migration",
+    "healthMs": 3301,
+    "repairLine": {
+      "ms": 2914,
+      "text": "20261203_old_team_member_attachment_links_v1: 0 trace file(s) scanned, 0 converted (0 link(s)), 0 link(s) unprovable, 0 failed."
+    },
+    "listeningLine": {
+      "ms": 3098,
+      "text": "{\"level\":30,\"time\":1796282300256,\"pid\":38273,\"hostname\":\"MacBookPro\",\"msg\":\"Server listening at http://127.0.0.1:64972\"}"
+    },
+    "firstLine": {
+      "ms": 67,
+      "text": "Platform detection: Windows=false"
+    }
+  },
+  "data": {
+    "files": 7514,
+    "bytes": 8603841496,
+    "largestBytes": 41999823,
+    "candidates": 440,
+    "parseOnlyFiles": 26,
+    "ms": 8569
+  },
+  "pendingBesidesRepair": 0,
+  "serverRepairStart": {
+    "label": "the repair pending, links to convert",
+    "healthMs": 23916,
+    "repairLine": {
+      "ms": 23191,
+      "text": "20261203_old_team_member_attachment_links_v1: 7514 trace file(s) scanned, 440 converted (440 link(s)), 0 link(s) unprovable, 0 failed."
+    },
+    "listeningLine": {
+      "ms": 23707,
+      "text": "{\"level\":30,\"time\":1796282332784,\"pid\":38357,\"hostname\":\"MacBookPro\",\"msg\":\"Server listening at http://127.0.0.1:65025\"}"
+    },
+    "firstLine": {
+      "ms": 52,
+      "text": "Platform detection: Windows=false"
+    }
+  },
+  "serverUnchangedSecondStart": {
+    "label": "unchanged second start",
+    "healthMs": 2775,
+    "repairLine": null,
+    "listeningLine": {
+      "ms": 2535,
+      "text": "{\"level\":30,\"time\":1796282335855,\"pid\":38522,\"hostname\":\"MacBookPro\",\"msg\":\"Server listening at http://127.0.0.1:65039\"}"
+    },
+    "firstLine": {
+      "ms": 61,
+      "text": "Platform detection: Windows=false"
+    }
+  },
+  "runner": [
+    {
+      "label": "first start: links to convert",
+      "ms": 15863.1165,
+      "status": "SUCCEEDED",
+      "attempts": 1,
+      "summary": "Scanned 7514; migrated 440; skipped 7074; failed 0."
+    },
+    {
+      "label": "unchanged second start (record SUCCEEDED)",
+      "ms": 0.026458,
+      "status": "SUCCEEDED",
+      "attempts": 1,
+      "summary": "Scanned 7514; migrated 440; skipped 7074; failed 0."
+    },
+    {
+      "label": "resume: an interrupted (RUNNING) record, every file already current",
+      "ms": 6754.437083,
+      "status": "SUCCEEDED",
+      "attempts": 2,
+      "summary": "Scanned 7514; migrated 0; skipped 7514; failed 0."
+    },
+    {
+      "label": "clean run: no link to convert (the same root, every file current)",
+      "ms": 6540.480958,
+      "status": "SUCCEEDED",
+      "attempts": 1,
+      "summary": "Scanned 7514; migrated 0; skipped 7514; failed 0."
+    }
+  ],
+  "backupsLeft": false,
+  "cache": "warm (the files were just written); cold not measured",
+  "passes": "every trace file: one full read for the byte pre-check; a file with a marker: parse; a converted file: a copy (write + fsync + rename), the rewrite (write + fsync + rename), one re-read, the copy deleted"
+}
+end 08:19:28 load { 53.45 44.28 40.15 }

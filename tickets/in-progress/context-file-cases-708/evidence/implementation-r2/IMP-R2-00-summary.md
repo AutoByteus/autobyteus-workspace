@@ -21,7 +21,7 @@ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts [-t <case>]`, after t
 | `IMP-R2-06-base-red.txt` (+ build, install logs) | case 2, the repair case and the byte-identical case on the base (throwaway worktree at `76954a6776`, removed) | base | the three fail |
 | `IMP-R2-07-specs.txt` | runner, registry order, record repository, summary formatter, repair spec, audit (50), 461's and 29's late-predecessor specs, 677's spec | `fc549d793d` | `9 passed (9)`, `109 passed (109)` |
 | `IMP-R2-08-boundaries.txt` | sealed-area boundaries | `fc549d793d` | `3 passed` |
-| `IMP-R2-09-narrow-tsc.txt` | `tsc` of every `.ts` file the round changed, under `tsconfig.tests.json` | `04a9ab356e` | `exit 0` |
+| `IMP-R2-09-narrow-tsc.txt` | `tsc` of every `.ts` file the round changed, under `tsconfig.tests.json` | `de4503a0af` | one pre-existing baseline error (`:445`, `dd8d688fba`); none in the round's code |
 | `IMP-R2-11-audit.txt` | the audit after its temp-root fix, leftover roots counted before and after | `c198aff3e9` | `50 passed (50)`; 0 and 0 |
 | `IMP-R2-12-k4-red.txt`, `IMP-R2-12/` | the new K4 E2E case before K4: the stored Team-route link of the moved task answers 404, and the repair converts nothing ("Scanned 1; migrated 0; skipped 1") | `c198aff3e9` + the new case, its build | `1 failed`; the failure is at the ledger line, after the 404 checks passed |
 | `IMP-R2-13-specs.txt` | the spec set: runner, registry order, record repository, formatter, repair spec (with K4), audit, 461's, 29's and 677's specs, boundaries | `04a9ab356e` | `113 passed (113)`; leftover audit roots 0 |
@@ -30,6 +30,13 @@ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts [-t <case>]`, after t
 | `IMP-R2-15-gated-file.txt`, `IMP-R2-15/` | the other five E2E cases (Round 1's) | `04a9ab356e` | `5 passed \| 4 skipped (9)` |
 | `IMP-R2-16-server-unit.txt` | the server's whole `test:unit` after CR-001 (the pinned migration lists) | `0bc3bd009f` | `9640 passed \| 9 skipped (9649)` |
 | `IMP-R2-17-custom-provider-e2e.txt` | the custom-provider start-up E2E file after CR-002 (the RUNNING-record case to the resume-first rule) | `182ddfc860` | `5 passed (5)` |
+| `IMP-R2-18-k5-probe.txt` | DEL-O05: stored Org-route links after an ordinary upgrade (a throwaway probe case) | server at `04a9ab356e` | Org units 200; delegated runs 404 |
+| `IMP-R2-19-k5-red.txt`, `IMP-R2-19/` | the K5 E2E case before K5 | `182ddfc860` + the case | `1 failed`, at the conversion |
+| `IMP-R2-21-startup-cost.mjs`, `.txt` | guideline §9: the repair's start-up cost on 8.6 GB synthetic data, a built server and the runner | `de4503a0af` build | health 23.9 s (first) and 2.8 s (unchanged); runner 15.9 s, 0.03 ms, 6.8 s, 6.5 s |
+| `IMP-R2-22-release-bisect.mjs`, `.txt` | the first release where a retained task's stored link answers 404 on an ordinary upgrade | tags v1.5.0-beta.1 … v1.5.15-beta.8, 469's merge and parent, this branch | first 404: v1.5.13-beta.5 (`1ee1ea61cf`) |
+| `IMP-R2-23-server-build.log` | the server's build | `de4503a0af` | `exit 0` |
+| `IMP-R2-24-gated-file.txt`, `IMP-R2-24/` | the whole gated E2E file, K5 included | `de4503a0af` | `10 passed (10)` |
+| `IMP-R2-25-specs.txt` | the spec set | `de4503a0af` | `151 passed (151)` |
 | `IMP-R2-10-gated-file.txt`, `IMP-R2-10/` | the three Round 2 E2E cases (case 2, the repair, byte-identical) on the final tree; run narrowly under the load rule (load 48–60) | `fc549d793d` | `3 passed \| 5 skipped (8)` |
 
 ## The audit's pair table (R2-c, AR-004; `late-predecessor-audit.test.ts`)
