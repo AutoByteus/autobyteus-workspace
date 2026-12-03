@@ -52,6 +52,10 @@ it.skipIf(process.env.AGY_LIVE !== "1")("restores the exact AGY conversation, im
     autoExecuteTools: true, workspaceId: "workspace", memoryDir: path.join(base, "memory"),
     runtimeKind: RuntimeKind.ANTIGRAVITY_CLI });
   let active: AgyAgentRunBackend | undefined;
+  // A run's local sessions are released by its run manager whenever the run stops or an activation fails
+  // (agent-run-manager.ts, `releaseLocalSessions` → `deactivateForRun`); this test drives the backend factory directly, so
+  // it releases the run's Agent Tools session itself at those points (autobyteus-716).
+  const releaseLocalSessions = () => { agentTools.runSessions.deactivateForRun("restore-run"); };
   const evidence: Record<string, unknown> = { base, workspace };
   try {
     const initial = await factory.beginPreparation({ kind: "new", config: config, runId: "restore-run" }).prepare();
@@ -69,10 +73,7 @@ it.skipIf(process.env.AGY_LIVE !== "1")("restores the exact AGY conversation, im
     expect(providerId).not.toBe("restore-run");
     const first = await ask(initial, "What is your exact identity marker? Reply with the marker only.");
     await initial.terminate();
-    // A stopped run's local sessions are released by its run manager before it is restored (agent-run-manager.ts,
-    // `releaseLocalSessions` → `deactivateForRun`); this test drives the backend factory directly, so it releases the run's
-    // Agent Tools session itself (autobyteus-716).
-    agentTools.runSessions.deactivateForRun("restore-run");
+    releaseLocalSessions();
     evidence.first = first;
     expect(first).toContain("ORIGINAL-AGY-4481");
     definitionInstructions = "Your exact identity marker is REVISED-AGY-0000.";
@@ -85,12 +86,13 @@ it.skipIf(process.env.AGY_LIVE !== "1")("restores the exact AGY conversation, im
       evidence.second = second;
       expect(second).toContain("ORIGINAL-AGY-4481");
       expect(second).not.toContain("REVISED-AGY-0000");
-    } finally { await restored.terminate(); }
+    } finally { await restored.terminate(); releaseLocalSessions(); }
     expect(await fs.readFile(path.join(capsulePath, "manifest.json"), "utf8")).toBe(manifestBefore);
     expect(await fs.readFile(markdownPath, "utf8")).toBe(markdownBefore);
     evidence.capsuleBytesUnchanged = true;
     selectedWorkspace = changedWorkspace;
     await expect(factory.beginPreparation({ kind: "restore", context: context }).prepare()).rejects.toThrow("AGY_WORKSPACE_CHANGED");
+    releaseLocalSessions();
     selectedWorkspace = workspace;
     await expect(factory.beginPreparation({ kind: "restore", context: new AgentRunContext({ runId: "restore-run", config,
       runtimeContext: new AgyAgentRunContext("00000000-0000-4000-8000-000000000000") }) }).prepare()).rejects.toThrow(/AGY_CONVERSATION_ID_CONFLICT|AGY_STARTUP_TIMEOUT/);
