@@ -1,0 +1,11 @@
+point pre461 1e8b6e5d0a start 01:54:52 load 61.99 54.18 48.65
+commit 1e8b6e5d0a 2026-11-15 docs(web-typecheck-gate): delivery report and revision record DR-001 (autobyteus-workspace-9; no release)
+install exit 0
+build exit 0
+vitest exit 1
+× converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart 5075ms
+✓ resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes  9832ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Test Files  1 failed (1)
+Tests  1 failed | 1 passed | 4 skipped (6)
+end 01:56:14 load 71.63 58.88 50.96

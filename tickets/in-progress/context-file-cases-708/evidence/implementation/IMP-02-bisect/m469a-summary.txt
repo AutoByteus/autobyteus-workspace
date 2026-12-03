@@ -1,0 +1,11 @@
+point m469a 1ee1ea61cf start 02:01:28 load 30.33 42.36 46.06
+commit 1ee1ea61cf 2026-11-11 Merge branch 'codex/collaboration-tree-open-tasks-only-469' into personal
+install exit 0
+build exit 0
+vitest exit 1
+× converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart 4472ms
+✓ resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes  6579ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Test Files  1 failed (1)
+Tests  1 failed | 1 passed | 4 skipped (6)
+end 02:02:45 load 72.88 52.81 49.69

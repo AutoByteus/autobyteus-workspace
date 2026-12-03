@@ -1,0 +1,7 @@
+at 91019ace0d
+start 02:15:53 { 39.19 41.98 46.36 }
+end 02:16:01 exit 0
+ ✓ tests/e2e/token-usage/token-usage-ledger-provider-semantics.e2e.test.ts (3 tests) 177ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+grep DB_TYPE|DATABASE_URL in the file: only line 113, initializePrisma({ datasourceUrl: process.env.DATABASE_URL }) — the test setup's own test database, not the .env

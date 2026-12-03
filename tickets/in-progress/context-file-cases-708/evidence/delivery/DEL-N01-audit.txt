@@ -1,0 +1,62 @@
+# DEL-N01 delivery's audit of autobyteus-708 Round 1 (documents and logs read; no suite run: the base had not moved and API/E2E validated the committed code in its own checkout)
+date: 2026-12-03 02:21 CET; delivery worktree HEAD d92e73f865; origin/personal b8dc529f701d (the delivery branch is cut from it)
+
+## the ticket branch is moving; Round 1 is pinned to four commits (applied to the base with git cherry-pick, no conflict)
+ticket       delivery     what
+763d618fad   2602a6c26b   docs(context-file-cases-708): investigation, requirements and design (autobyteus-708, SR-001)
+ce66b5f5f3   b69a848afb   docs(context-file-cases-708): case 2 is a product data defect; the ticket splits (autobyteus-708, SR-002)
+91019ace0d   b1af849640   test(e2e): context-file case 1 on the current model; case 2 left red on a migration-order defect (Round 2); FU
+d911dfdaf0   d92e73f865   docs(context-file-cases-708): Round 1 API/E2E validation, Pass 95% (AC-001 Round 2) (autobyteus-708 API-REV-00
+left on the ticket branch for Round 2 (design and proposal documents, Round 2 only): b4d2c6bb68 (proposal), 51b294c049 (SR-003), b416176c4f (SR-004), e56d372ecc (SR-005, landed while delivery was assembling); and the architecture reviewer's two untracked documents in the ticket's worktree
+
+## the code is the code API/E2E validated (non-ticket files differing from 91019ace0d; empty = identical)
+(end)
+
+## ticket documents against their source commits
+requirements-doc.md = 763d618fad's
+design-spec.md = 763d618fad's
+investigation-notes.md = 763d618fad's
+solution-revision-record.md = ce66b5f5f3's (SR-001, SR-002)
+api-e2e-execution-coverage-report.md = d911dfdaf0's
+api-e2e-revision-record.md = d911dfdaf0's
+api-e2e-coverage-investigation.md = d911dfdaf0's
+api-e2e-test-progress.md = d911dfdaf0's
+implementation-handoff.md = 91019ace0d's
+implementation-revision-record.md = 91019ace0d's
+
+## the diff outside tickets/ (own set) and the base's position
+ .../context-file-storage-runtime.e2e.test.ts       | 28 +++++++++++++++++-----
+ ...ken-usage-ledger-provider-semantics.e2e.test.ts |  2 --
+ 2 files changed, 22 insertions(+), 8 deletions(-)
+origin/personal is contained: no merge, no rerun plan (reusing-test-results.md)
+
+## build inputs, generated files and project rule files among the non-ticket files
+(none above = none)
+
+## the gate: where RUN_CONTEXT_FILE_PROCESS_E2E is read, and whether any workflow or script sets it
+autobyteus-server-ts/tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts:11:const run = process.env.RUN_CONTEXT_FILE_PROCESS_E2E === "1" ? describe : describe.ski
+autobyteus-server-ts/tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts:8:// Run after `pnpm -C autobyteus-server-ts build` with RUN_CONTEXT_FILE_PROCESS_E2E=1.
+autobyteus-server-ts/tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts:11:const run = process.env.RUN_CONTEXT_FILE_PROCESS_E2E === "1" ? describe : describe.skip
+workflows/scripts that set it:        0
+
+## workflows a push of these paths could trigger (push filters)
+docker-launcher-windows.yml      branch push: yes path filter: yes matched by the ticket's files: none
+private-network-windows.yml      branch push: yes path filter: yes matched by the ticket's files: none
+release-android.yml              branch push: no  path filter: no  matched by the ticket's files: none
+release-application-sdk.yml      branch push: yes path filter: yes matched by the ticket's files: none
+release-desktop.yml              branch push: no  path filter: no  matched by the ticket's files: none
+release-ios.yml                  branch push: no  path filter: no  matched by the ticket's files: none
+release-server-docker.yml        branch push: no  path filter: no  matched by the ticket's files: none
+
+## commits the implementation cites
+1ee1ea61cf 2026-11-11 Merge branch 'codex/collaboration-tree-open-tasks-only-469' into personal
+d5d4fc7c81 2026-11-17 Merge branch 'codex/delegated-copies-outlive-delegator-461' into personal
+1e8b6e5d0a 2026-11-15 docs(web-typecheck-gate): delivery report and revision record DR-001 (autobyteus-workspace-9; no release)
+bff4faa6f6 2026-11-10 docs(delivery): record model-settings-reality finalization (autobyteus-9, DR-001; no release)
+ec2380485c 2026-11-08 Merge node-universal-authentication-437 (every node refuses any request without a key: desktop, phones, linked nodes, 
+827f1e68dc 2026-11-11 Merge branch 'codex/collaboration-tree-open-tasks-only-469-ac007' into personal
+
+## the long evidence file names (checkout-risk path length; RELEASE.md's hygiene check allows up to 200)
+234 tickets/in-progress/context-file-cases-708/evidence/implementation/IMP-08-whole-file-final/converts-a-copied-retaine
+228 tickets/in-progress/context-file-cases-708/evidence/implementation/IMP-07-whole-file/converts-a-copied-retained-dupl
+after the move to tickets/done the longest is 7 characters shorter

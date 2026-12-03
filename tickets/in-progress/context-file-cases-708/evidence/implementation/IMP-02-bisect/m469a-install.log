@@ -1,0 +1,28 @@
+Scope: all 13 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1662
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1662, reused 1658, downloaded 0, added 35
+Progress: resolved 1662, reused 1658, downloaded 0, added 376
+Progress: resolved 1662, reused 1658, downloaded 0, added 616
+Progress: resolved 1662, reused 1658, downloaded 0, added 820
+Progress: resolved 1662, reused 1658, downloaded 0, added 1091
+Progress: resolved 1662, reused 1658, downloaded 0, added 1538
+Progress: resolved 1662, reused 1658, downloaded 0, added 1662, done
+ WARN  Failed to create bin at /private/tmp/708-tmp.WKGg/bisect/m469a/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/708-tmp.WKGg/bisect/m469a/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/708-tmp.WKGg/bisect/m469a/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/708-tmp.WKGg/bisect/m469a/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/708-tmp.WKGg/bisect/m469a/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /private/tmp/708-tmp.WKGg/bisect/m469a/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/708-tmp.WKGg/bisect/m469a/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/708-tmp.WKGg/bisect/m469a/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/708-tmp.WKGg/bisect/m469a/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 7.9s using pnpm v10.28.2
