@@ -1,0 +1,2 @@
+{"migration_id":"20260926_team_context_file_execution_locators_v1","status":"SUCCEEDED_WITH_WARNINGS","attempts":2,"started_at":"2026-12-03T01:04:07.562Z","completed_at":"2026-12-03T01:04:07.566Z","summary":"Scanned 1; migrated 0; skipped 1; failed 0."}
+{"migration_id":"20261111_delegated_runs_own_runs_v1","status":"SUCCEEDED","attempts":1,"started_at":"2026-12-03T01:04:05.876Z","completed_at":"2026-12-03T01:04:05.899Z","summary":"Scanned 1; migrated 1; skipped 0; failed 0."}
