@@ -1,8 +1,180 @@
 # API/E2E Execution Coverage Report — application-configuration-follow-ups (autobyteus-39)
 
-The run record and the result: what ran, what it proves, how confident I am, and the outcome. This file holds Round B (the current round, `API-REV-002`) first and Round A (delivered, `API-REV-001`) below it. The coverage investigation (`api-e2e-coverage-investigation.md`) is the plan; `api-e2e-revision-record.md` is the history across rounds.
+The run record and the result: what ran, what it proves, how confident I am, and the outcome. This file holds the Round B rerun (the current round, `API-REV-003`) first, then Round B's first run (`API-REV-002`, `Fail`, superseded by the rerun for every case the rerun repeats), and Round A (delivered, `API-REV-001`) below them. The coverage investigation (`api-e2e-coverage-investigation.md`) is the plan; `api-e2e-revision-record.md` is the history across rounds.
 
-# Round B — standalone configuration command, secrets of gone applications, setup header
+# Round B rerun (API-REV-003) — after the fixes of F-1 (CR-005) and F-2 (CR-006 / SR-006)
+
+## Round
+
+- Coverage investigation: `tickets/in-progress/application-configuration-follow-ups/api-e2e-coverage-investigation.md` (Round B rerun part, at the top)
+- API/E2E revision record and current revision ID: `tickets/in-progress/application-configuration-follow-ups/api-e2e-revision-record.md` / `API-REV-003`
+- Test progress log: `tickets/in-progress/application-configuration-follow-ups/api-e2e-test-progress.md` (the rows of the rerun)
+- Round and trigger: Round 3 of the ticket's API/E2E (the rerun of Round B), triggered by code review CRR-007 Pass for IR-005 (`/code_reviewer`): the fixes of F-1 (CR-005: `HiddenLineEditor`) and F-2 (CR-006 / SR-006 / ARCH-REV-004: a 5 s wait on a locked application database, `openApplicationDatabase`), and DEC-009 (the card pill and the entry gate, my FU-008)
+- Prior round reviewed: Round B first run (API-REV-002, `Fail`, 89%: F-1, F-2); Round A (API-REV-001, `Pass`, 95%)
+- Base merged since the prior round: `No` (no merge commit between `231faa4c7b` and `ef69ad8737`), so the reuse rule's merge plan does not apply; the plan followed the delta (`git diff --name-only 231faa4c7b 171048d178 -- . ':!tickets'`: 25 files)
+- Deviations from the investigation's plan, and why:
+  - A failing case was added during the run: a **bare Escape key** at the hidden prompt (finding F-3, below). I first filed it as a follow-up (FU-012); the Solution Designer ruled it this ticket's (new code of the change, the same consequence as F-1), so it is a failing case of this rerun and FU-012 stays as the record, "taken into this ticket".
+  - `API-B15` (a packaged devkit outside the repository) stays `Not Tested` (as in API-REV-002).
+  - Round A's Electron cases and `API-B12`, `API-B14`'s logic, `API-B16` were not repeated: the delta does not reach them (`reusing-test-results.md`). The docs of the delta (README, `applications.md`) were reread against the behavior.
+  - Failing tests outside the change were each run on the base `9cd1281f13` (a detached worktree, `pnpm install --frozen-lockfile --offline`, `test:integration:prepare`); all of them fail there with the same error: FU-009, FU-010, FU-011 (the last two urgent, sent by the Solution Designer).
+- Evidence folder (absolute path; the handoff message gives the commit that holds it): `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups/evidence` (files `B-rerun-*`)
+
+## Routing Classification
+
+- Task size (`Small`/`Medium`/`Large`): `Medium` (carried; confirmed by CRR-007)
+- Architectural risk (`Low`/`High`): `High` (carried; confirmed by CRR-007)
+- Input route (`Reviewed`/`Direct Low-Risk`): `Reviewed`
+- Successful-output route (`Code Review`/`Delivery`): `Code Review`
+- Proportional test-code review decision: `Required` (not reached: the result is `Fail`; failure-origin review comes first)
+
+## Tested Builds And Environments
+
+| Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
+| --- | --- | --- | --- | --- |
+| ENV-1 | `ef69ad8737` (product code `171048d178`, on `342ab60d39`; later commits add ticket documents only) + my test changes in the working tree | Linux aarch64 Docker container (`/.dockerenv`), root; load average 3 to 76 (other agents share the machine) | Node v22.23.5; server and devkit built from this commit (`test:integration:prepare`, devkit `build`); Vitest 4; `node --test` | E2E under `env -i` with a resolved temp HOME; `NUXT_TEST=true` for web specs; python 3.13 for the pseudo-terminal |
+| ENV-2 | same | same | the built devkit CLI (`autobyteus-application-devkit/dist/cli.js`) and the built standalone host (`startStandaloneApplicationHost` in a child process) on test-owned data dirs; a real pseudo-terminal (`pty.fork()`) | own data dir and vault; synthetic secrets; a fake LM Studio server for the load probe's agent runs (inference only); a lock sidecar (`BEGIN EXCLUSIVE`) for the host-side measure |
+| ENV-3 | same | same | headless Chromium `/usr/bin/chromium` (`--no-sandbox`, as the repository probes launch it); probe-owned built node and Nuxt dev server; owner credential on the browser context | viewport 1280×1000; English and Chinese |
+| ENV-4 (base) | `9cd1281f13` (before Round B), detached worktree `/root/.autobyteus-e2e/a39/base-b` | same | built the same way | only to decide whether a failure is this ticket's |
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-B01 | REQ-008…REQ-010 | typecheck (server, web) | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck` | ENV-1 | Pass | `B-rerun-01-server-typecheck.log`, `B-rerun-01-web-typecheck.log` | server `production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)`; web `85 in 35 files (baseline 85 in 35 files)` | no type error added by the delta or by my tests |
+| API-B02 | AC-009 (devkit); the delta's server folders | devkit tests; server unit + architecture + storage + orchestration + engine + platform + backend + standalone host | `pnpm -C autobyteus-application-devkit test`; `cd autobyteus-server-ts && vitest run tests/architecture tests/unit/application-storage tests/unit/application-orchestration tests/unit/application-engine tests/unit/application-platform tests/unit/application-backend tests/unit/standalone-application-host --testTimeout=60000 --no-watch` | ENV-1/2 | Pass for the delta; 2 failures outside it (FU-011) | `B-rerun-02-devkit-tests-first-run.log`, `B-rerun-02-server-unit-and-architecture.log`, `B-rerun-05-failures-on-base.log` §1 | server: 419 tests pass; the 2 failing files are `socratic-live-tutor-renderer.test.ts` and `socratic-runtime-lifecycle.test.ts` (`No such built-in module: node:` at import), identical on the base. Devkit first run 54 of 56: both failures were faults of my own two new terminal cases (a one-character secret left by one case made the worker redact inside `resolved`; the next case ran with a CJK secret an HTTP header cannot carry); fixed, see `API-B10` | the architecture guard `application-database-opens` and the unit tests of `openApplicationDatabase` pass; the whole server `test:unit` is not rerun (the delta's server folders are all in this run, and the rest is untouched) |
+| API-B03 | AC-013 | web specs and guards | `cd autobyteus-web && NUXT_TEST=true vitest run components/applications utils/application localization stores/__tests__/applicationStore.spec.ts pages scripts/__tests__/mobileBuildChecks.spec.ts`; the three guards | ENV-1 | Pass | `B-rerun-03a-web-specs.log`, `B-rerun-03b-web-guards.log` | `Test Files  45 passed (45)`, `Tests  215 passed (215)`; guards `Passed` | |
+| API-B04 | all (the open sites are a foundation every application store sits on) | whole `test:integration` | `pnpm -C autobyteus-server-ts test:integration` | ENV-1 | Pass | `B-rerun-04-server-integration-suite.log` | `Test Files  97 passed \| 21 skipped (118)`, `Tests  556 passed \| 73 skipped (629)` | the skipped files are gated live suites |
+| API-B05 | the standalone host's startup and close; AC-010…AC-012 | built-server E2E: every suite that imports, reloads or removes a package or starts the standalone host; the gated real-host shutdown E2E | `env -i … vitest run tests/e2e/applications tests/e2e/runtime/application-import-codex-launch… application-reload-repair… agent-runtimes-running-agents… tests/e2e/projects/projects-startup-migration… tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup… --no-watch` (the gated shutdown E2E: `RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 vitest run tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts`) | ENV-1, ENV-4 | Pass for everything the change reaches; 3 failures outside it (explained) | `B-rerun-05-server-e2e-subset.log`, `B-rerun-05-failures-on-base.log` §2 and §3 | `Test Files  7 passed \| 1 failed`, 43 tests pass; the failing two are E-002 and E-004 of `remove-built-in-project-task-manager-startup` (root ignores the `chmod` that blocks the removal: FU-010), identical on the base. The gated shutdown E2E fails the same way on the base and on the commit under test (a stopped command stays a zombie of PID 1: FU-009) | `application-configuration` (14 cases incl. `API-29`, `API-31`), `application-import-codex-launch`, `application-reload-repair`, `agent-runtimes-running-agents` and the two standalone-host cases of `projects-startup-migration` pass |
+| API-B10 | AC-009; REQ-008 "hidden prompt"; CR-005 | **durable** `config set-secret` at a real pseudo-terminal, the built host running on the same data dir | `cd autobyteus-application-devkit && node --test tests/application-config-terminal.test.mjs` | ENV-2 | **Fail** (23 of 28 pass; the 5 bare-Escape cases fail: F-3) | `B-rerun-10-terminal-tests.log` (before the Escape cases: 23 of 23), `B-rerun-10-terminal-tests-bare-escape.log` (28 cases), `B-rerun-10-lone-escape-exploration.log` | **F-1 is fixed**: the 8 cases of API-REV-002 all pass (the four that were red: left arrow, Delete, Ctrl-D, Ctrl-U); 15 new cases pass with the exact saved value: left arrow `abc`, Delete `abcd`, Home/End `abcd`, F1 `abc`, Alt-b `abc`, Tab `abc`, Ctrl-W `ab cde`, Ctrl-D mid-line `abc`, Ctrl-U `xyz`, bracketed paste `pasted`, Backspace over a multi-byte character `ab`, Latin-1 `café`; an escape sequence split across two writes is dropped whole; a multi-byte character split across two writes is kept (length 4); Ctrl-D on an empty line cancels. **F-3 (red):** after a bare Escape key (alone in its write, the next key a second later) `abc`, Esc, `de`, Enter saves `abce`; Esc at the start drops the first typed character; `ab`, Esc, `Ocd` saves `abd` and `ab`, Esc, `[x` saves `ab`; `abc`, Esc, Enter does not end the line (the first Enter is swallowed; the case sees no `Set` line within 10 s and the driver interrupts the command) | the command prints `Set` and the typist cannot see the loss: the same silent wrong secret as F-1, from the one key a person presses to try to cancel. `HiddenLineEditor` starts an escape sequence at every Escape, also when nothing follows it in the same write |
+| API-B10-wait | AC-009 "busy" | **new durable** the built CLI against a real data dir whose `platform.sqlite` another connection holds with `BEGIN EXCLUSIVE` | `cd autobyteus-application-devkit && node --test tests/application-config-lock-wait.test.mjs` | ENV-2 | Pass | `B-rerun-10-lock-wait-tests.log`, `B-rerun-10-lock-wait-negative-control.log` | `# pass 2`, `# fail 0`: a lock released 2 s after the command printed `Secret vault:` is waited out (the command ends after the release, exit 0, prints the saved line); a lock held throughout gives exit 1, the fixed line `The standalone data dir is busy; run the command again.` on stderr, empty stdout, after at least the wait (`5000 − 1500` ms longer than the unlocked baseline), and the value is unchanged | **negative control:** with the wait removed from the built server (`timeout: 0` in `dist/.../open-application-database.js`) both cases fail (`the command refused after only 44 ms more than the unlocked command`; the first refuses at once); `dist` restored and `diff`ed identical |
+| API-B11 | AC-009; the design's escalation trigger (SR-006 / ARCH-REV-004) | the built devkit CLI against a standalone host whose agents are working; the host's own calls under locks | `node probes/API-B-config-load-probe.mjs --output-dir=<dir> --idle --load --burst --runs=N` (the unchanged load probe, three samples); `--mode=holds --runs=3 --holds=12 --hold-ms=1500` (a sidecar takes an exclusive lock on every application database for 1.5 s, twelve times, while the host's agents work) on the fixed build and on the base build | ENV-2, ENV-4 | Pass | `B-rerun-11-config-under-write-load.log`, `B-rerun-11-host-holds-fixed.log`, `B-rerun-11-host-holds-base-negative-control.log`, `B-rerun-11-electron-node-sqlite-timeout.log` | **0 busy answers** in all three samples (A 61 commands, B 46, C 56: 163 commands, with a person's pauses, back to back and four at once; API-REV-002 had 8 of 146), 0 host busy lines, `healthStatus` 200, vault `orphanEntries` 0, no secret in any output. **Holds, fixed build:** feeder 274 calls, **0 failures**, longest wait 1,641 ms (a hold is 1.5 s), 12 calls over 500 ms (one per hold); health longest 1,491 ms; 0 busy lines; 0 dispatch errors. **Holds, base build (negative control):** feeder 411 calls, **117 failures** | the SR-006 residual risk is real and bounded: while a lock is held the host's event loop waits (health 1.5 s). The Node of the desktop shell (Electron 42.11.16 → Node 24.19.0) honours the wait: a second connection with `timeout: 1500` was blocked 1,540 ms, then `database is locked`. The README names Node ≥ 22.16 |
+| API-B13 | AC-013; REQ-010; DEC-009 | **durable** real Chromium + Nuxt dev + built node, owner credential on every request | `pnpm -C autobyteus-web test:e2e:application-setup-header -- --output-dir=<new folder>` | ENV-3 | Pass | `B-rerun-13-header-probe-result.log`, `B-rerun-13-header-*.png` (13 screenshots) | `"result": "Pass"`, `pageErrors` `[]`; for each of settings-only, slots-only and both, in `en` and `zh-CN`: the setup page and the Configure panel carry the DEC-006 texts; **the application card's pill and the pre-entry gate beside Enter now follow the kind** (the gate title, description and pill per DEC-009; slots-only keeps the pre-Round-B texts); while the descriptor is held (2.5 s after Enter) the starting canvas says the same; while loading the pill reads "App setup" / "应用准备" and the gate title is neutral | the expected texts are written in the probe from the requirements, not read from the catalogs. This closes my observation FU-008 |
+| API-B12 | AC-010…AC-012 | built Studio, real vault | — | — | Reused (`API-REV-002`: 14 of 14) | `B-12-*` | the delta does not reach the transition plan, the transition service, the configuration service or the routes (`git diff --name-only 231faa4c7b 171048d178` lists none); the E2E file ran again inside `API-B05` and the whole integration inside `API-B04` | |
+| API-B14 | AC-009 "Documented" | docs | reread the README and `docs/modules/applications.md` changes of the delta against the behavior | — | Pass | the files themselves | the README states Node ≥ 22.16, the wait (up to 5 s) and that only a longer lock prints the fixed line; `applications.md` names `openApplicationDatabase`, `APPLICATION_DATABASE_BUSY_TIMEOUT_MS` and the source guard; each statement matches what `API-B10-wait`, `API-B11` and the Electron Node check showed | the README does not mention the keys the prompt ignores or that a bare Escape misbehaves (F-3) |
+| API-B15 | AC-009 packaged | `npm pack` | — | — | Not Tested | — | — | optional; the packed devkit needs the server package, which cannot be installed offline here |
+| API-B16 | AC-014; REQ-011 | docs review | — | — | Reused (`API-REV-002`) | `follow-ups.md` FU-006 | nothing of FU-006 is in the diff | |
+
+## Acceptance-Criteria Proof
+
+| Acceptance-Criteria ID | Critical (`Yes`/`No`) | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part: What You Tried And Why It Could Not Be Proven Here |
+| --- | --- | --- | --- | --- |
+| AC-009 | Yes | API-B02 (devkit tests), API-B10 (23 cases), API-B10-wait, API-B11, API-B14 | **Not Proven** for the hidden prompt: a bare Escape key (F-3) silently changes the secret. Proven: the F-1 keys (arrows, Delete, Home/End, F1, Alt-key, Tab, Ctrl-W, Ctrl-D, Ctrl-U, paste markers, multi-byte and Latin-1 text), a split sequence and a split character, Ctrl-C and Ctrl-D cancel; the busy trigger is settled (0 busy answers with the wait in place; 5 s refusal with the fixed line when a lock outlasts it) | one key a person presses by reflex still corrupts the secret the typist cannot see |
+| AC-010 | Yes | API-B05 (`API-29`, `API-31`), API-B04, API-B02 | Proven (reused logic, rerun inside the E2E and the whole integration suite) | |
+| AC-011 | Yes | API-B05, API-B04 | Proven | |
+| AC-012 | Yes | API-B05, API-B04 | Proven | |
+| AC-013 | No | API-B13, API-B03 | Proven | rendered in both locales on the setup page, the Configure panel, the card pill, the entry gate and the starting canvas, with the loading moment |
+| AC-014 | No | API-B16 | Proven (reused) | |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 82% | 88% | API-B10, B10-wait, B11, B13 | AC-009's hidden prompt: a bare Escape key (F-3) | the fix of F-3 and its 5 red cases turning green |
+| Changed-boundary execution directness | 90% | 95% | the real built CLI, host, vault, pseudo-terminal, lock sidecar and browser | none material | — |
+| Cross-boundary integration realism and mock gap | 88% | 93% | API-B10 (real pty + running host), API-B11 (a host with working agents and real locks), API-B13 | the agent runs' model is a fake streaming server (inference only) | a real model run under `config` |
+| Environment, configuration, identity, and fixture fidelity | 85% | 90% | ENV-1…4; the Node of the desktop shell checked (24.19.0) | a Linux container (PID 1 reaps late: FU-009); no macOS/Windows terminal; Electron not run for the header or for the lock (the same Vue code; the shell's Node checked separately) | a macOS terminal run of `API-B10` |
+| Failure, edge-case, lifecycle, and recovery evidence | 80% | 88% | API-B10 (28 key cases), API-B10-wait with its negative control, API-B11 holds with its negative control on the base | F-3 was found by trying one more key; keys I did not try cannot be excluded (Alt-Enter, ESC-ESC, a very long paste) | F-3 fixed; one more pass over reflex keys |
+| User-surface, browser, and desktop-shell confidence | 85% | 93% | API-B13 (rendered, two locales, five surfaces, loading), API-B10 (a real terminal) | the Electron window not run | — |
+| Durable regression coverage quality and relevance | 85% | 93% | API-B10 (28 cases; the 5 for F-3 are red), API-B10-wait (negative control proven), API-B13 (extended), API-B11's `--mode=holds` (ticket-owned: timing) | the load and holds measurements stay ticket-owned (timing-dependent) | the five F-3 cases green |
+
+- Overall post-repository confidence: 85% (simple average of 82, 90, 88, 85, 80, 85, 85 = 85.0)
+- Overall final confidence: 91% (simple average of 88, 95, 93, 90, 88, 93, 93 = 91.4)
+- Calculation method: simple average of the seven categories
+- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `No` (AC-009: the bare Escape key)
+- Any final applicable category below `90%`: `Yes` — requirement and acceptance-criteria proof (88%), failure and edge-case evidence (88%)
+- Default final confidence target of `95%` met: `No`
+- Confidence-limiting residual risks: F-3; Linux container only for the terminal; the gated host-shutdown E2E cannot pass in this container (FU-009)
+
+## Broader Validation Decision (Mandatory)
+
+- Decision: `Required` — executed
+- Execution mode: `CLI` (real terminal; the host under agent load and under held locks), `Browser` (rendered header), `Live API` (built Studio, whole integration suite)
+- Confidence gap or residual risk it addresses, and the expected gain: the two fixes could only be judged in the real conditions they were made for: a person at a terminal pressing keys, and a host whose writes meet another process's lock. Both were run with negative controls (the wait removed from the build; the base build under the same holds). The terminal run found one more key (F-3)
+- Browser validation needed, and why or why not: yes for AC-013's widened scope (DEC-009: the card pill and the entry gate); done in headless Chromium; the Electron window was not needed (no shell code changed)
+
+## Desktop Application Validation (When Applicable)
+
+- Approach executed, and any deviation from the investigation's plan: not run as a window (no shell code changed); the desktop shell's Node was checked directly (`ELECTRON_RUN_AS_NODE=1`, Electron 42.11.16 = Node 24.19.0): it honours the busy wait
+- Effect on any already-running desktop application: `None`
+- Behavior not directly proven and its confidence consequence: the header in the real Electron window (the same Vue component and catalogs; low)
+
+## Persisted-Data Transition Checks (When Applicable)
+
+- Approved persisted-data decision: no schema change; secrets of gone applications are deleted by an approved rule (DEC-005); the delta changes how application databases are opened (a 5 s wait), not what they hold
+- Representative existing data used: the data dirs and vaults of the load, holds and terminal runs
+- Approved transition followed without an unnecessary migration: `Yes`
+- Cases proving the outcome: `API-B05`, `API-B04` (`API-29`, `API-31`, both rollback shapes), `API-B11` (`orphanEntries: 0` after the 163 commands and the holds)
+- Version-specific runtime branch, dual read/write, or compatibility fallback observed: `No` (the README names the Node needed for the wait; no fallback code)
+- Residual untested persisted-data risk: FU-007 (drops while the server is stopped; out of scope by design)
+
+## Compatibility / Legacy Scope Check
+
+- Reviewed requirements/design introduce, tolerate, or ambiguously describe backward compatibility in scope: `No`
+- Compatibility-only or legacy-retention behavior observed in implementation: `No`
+- Durable coverage added or retained only for compatibility-only behavior: `No`
+- If compatibility-related invalid scope was observed, reroute classification used: N/A
+- Upstream recipient notified: N/A
+
+## Durable Coverage Changed In The Codebase
+
+- Repository-resident durable coverage added, updated, or removed this round: `Yes`
+
+| Path / Test | Change | Case IDs | For A Removal: Obsolete Assertion, Upstream Evidence, And Replacement Or No-Replacement Rationale |
+| --- | --- | --- | --- |
+| `autobyteus-application-devkit/tests/application-config-terminal.test.mjs` (8 → 28 cases: 15 exact-value and split-write cases for CR-005's editor, 5 bare-Escape cases that are red until F-3 is fixed; the driver now interrupts a command that did not reach the expected output) | Updated | API-B10 | — |
+| `autobyteus-application-devkit/tests/application-config-lock-wait.test.mjs` and its name in the devkit's `test` script (`autobyteus-application-devkit/package.json`) | Added | API-B10-wait | — |
+| `autobyteus-web/tests/e2e/application-setup-header-probe.mjs` (the card pill, the entry gate and the starting canvas, both locales, loading) | Updated | API-B13 | — |
+| `autobyteus-server-ts/tests/e2e/applications/application-configuration.e2e.test.ts` (`API-31`, from API-REV-002) | Retained | API-B05 | — |
+
+- Added or updated paths attached for proportional test-code review: `Yes`
+- Diff or repository evidence supplied for removed paths: not applicable
+- Ticket-owned automation (not repository coverage): `probes/API-B-config-load-probe.mjs` (now with `--mode=holds`, the feeder statistics and the host-side read)
+
+## Dependencies Mocked Or Emulated
+
+| Dependency | Method | Why Real Dependency Was Not Used | Confidence Limitation |
+| --- | --- | --- | --- |
+| Model inference of the host's agent runs (load and holds probes) | a fake LM Studio server streaming many chunks | the runs only need to write the data dir; a real model adds cost and nondeterminism | the write pattern of real streaming is similar in kind, not identical in rate |
+| The typist | a pseudo-terminal driven by `python3 pty` | a real keyboard is not available; the terminal driver, raw mode and line discipline are the real ones | a person's key timing is emulated by pauses (0.15 s default, 1 s for the Escape cases) |
+| The other writer's lock | a second `DatabaseSync` connection holding `BEGIN EXCLUSIVE` | it is exactly what a host's write transaction is to the command | none for the wait; the lock is held longer than a real write |
+| Packages | the configuration fixture package (`buildConfigurationProbePackage`) | it declares every field kind | none |
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run (`Yes`/`No`) | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| Hosts, fake models, Nuxt dev servers, probe nodes, test data dirs, temp projects | Yes | each test's or probe's own `finally`; the Nuxt dev server and node of one crashed header-probe run (port 32811, 41179) killed by process group; temp folders removed | no leftover process of mine (checked with `ps`) |
+| The base worktree `/root/.autobyteus-e2e/a39/base-b` (detached `9cd1281f13`, installed and built) | Yes | `git worktree remove --force`, `git worktree prune` | removed |
+| The mutated `dist` of the negative control (`open-application-database.js`) | Yes | restored from the backup and `diff`ed identical | restored |
+| Probe working dirs and temp files under `/root/.autobyteus-e2e/a39/` and `/tmp/a39-*` | Yes | deleted after the evidence was copied | removed |
+| `*/dist` build outputs and `autobyteus-application-devkit/.tmp-tests/` | Yes | left untracked, never staged | `git status` shows them as untracked only |
+| `autobyteus-web/docker-compose.yml` modified in `git status` | No | untouched | not staged |
+
+## Preliminary Classification (On `Fail`)
+
+- **F-3 — `Local Fix`** (owner: implementation engineer). `HiddenLineEditor` (`autobyteus-application-devkit/src/commands/hidden-line-editor.ts`) starts an escape sequence at every Escape key and drops the next character as part of it, also when nothing followed the Escape in the same write (`ESC x`, `ESC [ …`, `ESC O x` are dropped whole even when split across writes: the editor's documented rule). The bare Escape key therefore has no effect of its own but swallows the next typed character (or the first Enter), and the command prints `Set`. The Solution Designer's intended behavior: a bare Escape key has no effect on what is typed before or after it, and the line still ends at Enter; a sequence that arrives split across writes is still dropped whole. Evidence: `B-rerun-10-terminal-tests-bare-escape.log` (cases 22-26 red), `B-rerun-10-lone-escape-exploration.log` (the same inputs fed straight to the built editor). Possible fixes (the implementation engineer's choice): end a pending Escape when no further byte arrives within a short time (a timer, as terminals' escape-time does), or treat an Escape that ends a write as the key itself and keep dropping a sequence whose bytes arrive together; either must keep the split-sequence case (`ab`, `ESC [`, 0.4 s, `3~c` → `abc`) green. The five red cases are committed as the regression check.
+
+This is the API/E2E engineer's evidence-based recommendation. The failure-origin review confirms the origin and final owner before rework begins.
+
+## Latest Authoritative Result
+
+- Result: `Fail` (API-REV-003)
+- Criteria not proven, parts only the user can check, or accepted as unverified risk (IDs, with `DEC-*`): AC-009 (hidden prompt: F-3). AC-010…AC-014 are proven
+- Evidence decisions requested (criterion, date sent, `DEC-*` once decided): `None`
+- Preliminary classification and recommended owner (on `Fail`): F-3 `Local Fix` → implementation engineer
+- Next recipient from `get_handoff_rules` (`Blocked`: none): `/code_reviewer` (failure-origin review)
+- Notes:
+  - **F-1 and F-2 are fixed and verified.** F-1: 23 key cases pass with exact saved values (the four red ones of API-REV-002 included). F-2: the unchanged load probe gave 0 busy answers in 163 commands (API-REV-002: 8 of 146); the host's own calls under twelve 1.5 s exclusive locks gave 0 failures (the base build: 117); the lock-wait test file passes 2 of 2 and fails 2 of 2 when the wait is removed from the build. Any busy answer with the wait in place would have been a Design Impact; there was none.
+  - DEC-009 is verified rendered (the card pill and the entry gate, settings-only, slots-only and both, `en` and `zh-CN`, with the loading moment).
+  - The busy-lock CLI case gives the fixed line after the 5 s wait, empty stdout, value unchanged.
+  - Outside this ticket (all fail on the base `9cd1281f13` with the same error): FU-009, FU-010 and FU-011 (the last two urgent, sent by the Solution Designer). FU-008 is resolved by DEC-009. FU-012 (the bare Escape) was taken into this ticket and is F-3.
+  - The first run's report (API-REV-002) follows unchanged, then Round A's.
+
+---
+
+# Round B, first run (API-REV-002) — standalone configuration command, secrets of gone applications, setup header
+
+*Superseded by the rerun above for the cases it repeats (`API-B01…B05`, `B10`, `B11`, `B13`); kept unchanged as the record of what the first run found (F-1, F-2).*
 
 ## Round
 

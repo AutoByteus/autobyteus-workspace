@@ -1,0 +1,75 @@
+# the host-side check of SR-006 as a NEGATIVE CONTROL on the code without the wait: probes/API-B-config-load-probe.mjs --mode=holds --runs=3 --holds=12 --hold-ms=1500 --server-dir=/root/.autobyteus-e2e/a39/base-b/autobyteus-server-ts (the host runs the BASE build 9cd1281f13, which opens application storage with no busy wait)
+# commit of the host under test: 9cd1281f13 (probe from ef69ad8737); Linux aarch64 container, Node v22.23.5, root; 2026-12-03T21:25:48Z; case API-B11 (holds, control)
+# the fixed build for comparison: B-rerun-11-host-holds-fixed.log
+# EXPECTED without the wait: the host's own calls fail with "database is locked" while a lock is held; actual below (host.feeder.failures)
+{
+  "result": "Fail",
+  "mode": "holds",
+  "machineLoad": [
+    3.7,
+    3.8,
+    4.5
+  ],
+  "phases": {
+    "holds": {
+      "holds": 12,
+      "holdMs": 1500,
+      "everyMs": 2500,
+      "locksTaken": 36,
+      "filesLockedPerHold": 3,
+      "locksMissed": 0,
+      "hostWritesDuring": {
+        "chatCalls": 108,
+        "chunksStreamed": 12946
+      },
+      "healthSamples": 237,
+      "healthMaxMs": 49,
+      "healthP95Ms": 7,
+      "healthOver1sCount": 0
+    }
+  },
+  "host": {
+    "runs": 3,
+    "inputsSent": 111,
+    "feeder": {
+      "calls": 411,
+      "failures": 117,
+      "maxMs": 52,
+      "over500ms": 0,
+      "samples": [
+        "queries/turns 500 {\"detail\":\"database is locked\"}",
+        "queries/turns 500 {\"detail\":\"database is locked\"}",
+        "queries/turns 500 {\"detail\":\"database is locked\"}"
+      ]
+    },
+    "chatCalls": 111,
+    "chunksStreamed": 13001,
+    "turnsAnswered": 108,
+    "healthStatus": 200,
+    "hostLogLinesBusy": 0,
+    "hostLogLinesWithSecret": 0
+  },
+  "hostSide": {
+    "journalEvents": 3,
+    "journalTurnCompleted": 0,
+    "journalDispatchErrors": 0,
+    "logFilesSearched": 77,
+    "logBusyLines": 0,
+    "sample": [],
+    "modelCalls": 111
+  },
+  "vault": {
+    "appConfigEntries": 0,
+    "referencedByRows": 0,
+    "orphanEntries": 0
+  },
+  "overall": {
+    "commands": 0,
+    "ok": 0,
+    "busy": 0,
+    "other": 0,
+    "secretInOutput": 0,
+    "failures": []
+  },
+  "error": null
+}

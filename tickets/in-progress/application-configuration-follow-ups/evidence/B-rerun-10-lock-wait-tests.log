@@ -1,0 +1,25 @@
+# autobyteus-app config meets a lock another connection holds on the application database (SR-006 at the command level): cd autobyteus-application-devkit && node --test tests/application-config-lock-wait.test.mjs (new durable file, 2 cases; the built CLI against a real standalone data dir, an exclusive transaction held on its platform.sqlite)
+# commit: ef69ad8737 (product code 171048d178) + my test changes in the working tree; Linux aarch64 container, Node v22.23.5, root; 2026-12-03T21:25:48Z; case API-B10 (lock wait)
+
+TAP version 13
+# Subtest: a lock released soon is waited out: the command finishes after the release and saves its value
+ok 1 - a lock released soon is waited out: the command finishes after the release and saves its value
+  ---
+  duration_ms: 13696.65734
+  type: 'test'
+  ...
+# Subtest: a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+ok 2 - a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+  ---
+  duration_ms: 16798.874466
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34324.271016

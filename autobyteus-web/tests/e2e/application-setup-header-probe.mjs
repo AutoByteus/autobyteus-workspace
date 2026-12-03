@@ -7,7 +7,10 @@
 //   1. the setup page shows the DEC-006 pill, heading and description of what the application declares, in English and in
 //      Chinese; the slots-only texts are the ones Studio showed before Round B;
 //   2. while the setup loads, only the pill "App setup" is shown (no heading, no description);
-//   3. after Enter, the in-app Configure panel shows the same header for the same application.
+//   3. after Enter, the in-app Configure panel shows the same header for the same application;
+//   4. (DEC-009) on the setup page the application card's pill, the entry gate's title and the gate's description follow the
+//      same kind, in both locales; while the setup loads the card pill reads "App setup" and the gate title is the neutral
+//      one; and the starting canvas shown while the page is fetched after Enter carries the kind's gate description.
 // The expected texts are written out here from the requirements (DEC-006), not read from the catalogs under test.
 // Prerequisites: `pnpm -C autobyteus-server-ts build` (this worktree), a Chromium (see --browser-executable).
 // Run: `pnpm -C autobyteus-web test:e2e:application-setup-header -- --output-dir=<new folder>`.
@@ -85,6 +88,20 @@ const EXPECTED = {
   },
 };
 const PILL_WHILE_LOADING = { en: 'App setup', 'zh-CN': '应用准备' };
+// DEC-009 (requirements-doc.md "Header texts"): the card pill is the panel pill; the entry gate has its own title and description.
+const EXPECTED_GATE = {
+  en: {
+    settings: { pill: 'App setup', title: 'Check the settings before opening the app', description: 'Review or save the application settings below, then enter the application. This gate never starts a run by itself.' },
+    both: { pill: 'App setup', title: 'Check the setup before opening the app', description: 'Review or save the resources and settings below, then enter the application. This gate never starts a run by itself.' },
+    slots: { pill: 'Launch setup', title: 'Confirm launch setup before opening the app', description: 'Review or save the host-managed resource and launch defaults below, then enter the application. This gate never starts a run by itself.' },
+  },
+  'zh-CN': {
+    settings: { pill: '应用准备', title: '进入应用前先检查设置', description: '请先查看或保存下方的应用设置，然后再进入应用程序。这个步骤本身不会启动运行。' },
+    both: { pill: '应用准备', title: '进入应用前先检查应用准备', description: '请先查看或保存下方的资源与设置，然后再进入应用程序。这个步骤本身不会启动运行。' },
+    slots: { pill: '启动设置', title: '进入应用前先确认启动设置', description: '请先查看或保存下方由宿主管理的资源与启动默认值，然后再进入应用程序。这个步骤本身不会启动运行。' },
+  },
+};
+
 
 let ownedRoot, backend, frontend, browser;
 await fs.mkdir(outputDir, { recursive: true });
@@ -137,6 +154,18 @@ try {
 
   browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const test = id => `[data-testid="${id}"]`;
+  /** The setup page's card pill, entry gate title and gate description (null when not shown). */
+  const gateOf = async page => {
+    const text = async selector => {
+      const locator = page.locator(selector);
+      return (await locator.count()) === 0 ? null : (await locator.first().innerText()).trim();
+    };
+    return {
+      pill: await text(test('application-setup-card-pill')),
+      title: await text(test('application-pre-entry-gate-title')),
+      description: await text(`${test('application-pre-entry-gate-title')} + p`),
+    };
+  };
   const headerOf = async scope => {
     const read = async id => {
       const locator = scope.locator(test(id));
@@ -165,11 +194,27 @@ try {
       await page.screenshot({ path: path.join(outputDir, `application-setup-header-${locale}-${kind}-setup-page.png`) });
       assert(JSON.stringify(onPage) === JSON.stringify(EXPECTED[locale][kind]), `${locale}/${kind} setup page header: ${JSON.stringify(onPage)}`);
       record[`${kind}-setup-page`] = onPage;
+      // DEC-009: the card pill and the entry gate beside Enter say the same kind (the gate shows its waiting reason, not its
+      // description, while the setup is blocked: these three applications are ready, so the description shows)
+      const gate = await gateOf(page);
+      await page.locator(test('application-pre-entry-gate')).screenshot({ path: path.join(outputDir, `application-setup-header-${locale}-${kind}-entry-gate.png`) });
+      assert(JSON.stringify(gate) === JSON.stringify(EXPECTED_GATE[locale][kind]), `${locale}/${kind} card pill and entry gate: ${JSON.stringify(gate)}`);
+      record[`${kind}-card-pill-and-entry-gate`] = gate;
 
       // in-app Configure panel: enter the application, open the control panel, then Configure
       const enter = page.locator('button').filter({ hasText: locale === 'en' ? 'Enter application' : /进入/ }).first();
       await waitFor(`${locale}/${kind} Enter enabled`, async () => enter.isEnabled());
+      // the starting canvas (shown while the page's descriptor is fetched after Enter): hold that one request so it can be read
+      await page.route('**/rest/applications/*/page', async route => { await sleep(2500); await route.continue().catch(() => undefined); });
       await enter.click();
+      const canvas = page.locator(test('application-immersive-loading-canvas'));
+      await waitFor(`${locale}/${kind} starting canvas`, async () => (await canvas.count()) > 0);
+      const canvasDescription = (await canvas.locator('p').nth(1).innerText()).trim();
+      await page.screenshot({ path: path.join(outputDir, `application-setup-header-${locale}-${kind}-starting-canvas.png`) });
+      assert(canvasDescription === EXPECTED_GATE[locale][kind].description, `${locale}/${kind} starting canvas description: ${canvasDescription}`);
+      record[`${kind}-starting-canvas`] = canvasDescription;
+      await waitFor(`${locale}/${kind} the starting canvas gives way to the page`, async () => (await canvas.count()) === 0);
+      await page.unroute('**/rest/applications/*/page');
       await page.waitForSelector(test('application-immersive-phase'), { timeout: timeoutMs });
       await page.locator(test('application-immersive-trigger')).click().catch(() => undefined);
       await page.locator(test('application-immersive-configure-toggle')).click();
@@ -182,8 +227,8 @@ try {
     }
 
     // while the setup loads: only the pill. The node's setup answers are held back so the loading state can be read.
-    await page.route('**/execution-resource-configurations', async route => { await sleep(3500); await route.continue(); });
-    await page.route('**/configuration', async route => { await sleep(3500); await route.continue(); });
+    await page.route('**/execution-resource-configurations', async route => { await sleep(3500); await route.continue().catch(() => undefined); });
+    await page.route('**/configuration', async route => { await sleep(3500); await route.continue().catch(() => undefined); });
     await page.goto(`${frontendUrl}/applications/${encodeURIComponent(idOf('both'))}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
     const loadingPanel = page.locator(test('application-launch-setup-panel')).first();
     await waitFor(`${locale} loading pill`, async () => (await loadingPanel.locator(test('application-launch-setup-title')).count()) > 0);
@@ -192,10 +237,16 @@ try {
     assert(whileLoading[0] === PILL_WHILE_LOADING[locale] && whileLoading[1] === null && whileLoading[2] === null,
       `${locale} while loading only the pill: ${JSON.stringify(whileLoading)}`);
     record['both-while-loading'] = whileLoading;
+    const gateWhileLoading = await gateOf(page);
+    await page.locator(test('application-pre-entry-gate')).screenshot({ path: path.join(outputDir, `application-setup-header-${locale}-both-loading-entry-gate.png`) });
+    assert(gateWhileLoading.pill === PILL_WHILE_LOADING[locale] && gateWhileLoading.title === EXPECTED_GATE[locale].both.title && Boolean(gateWhileLoading.description),
+      `${locale} while loading: the card pill reads "${PILL_WHILE_LOADING[locale]}" and the gate title is the neutral one: ${JSON.stringify(gateWhileLoading)}`);
+    record['both-while-loading-card-pill-and-entry-gate'] = gateWhileLoading;
     await page.unroute('**/execution-resource-configurations');
     await page.unroute('**/configuration');
     await waitFor(`${locale} loaded after the hold`, async () => (await loadingPanel.locator(test('application-launch-setup-heading')).count()) > 0);
     assert(JSON.stringify(await headerOf(loadingPanel)) === JSON.stringify(EXPECTED[locale].both), `${locale} the header after loading`);
+    assert(JSON.stringify(await gateOf(page)) === JSON.stringify(EXPECTED_GATE[locale].both), `${locale} the card pill and entry gate after loading`);
     record.pageErrors = errors.map(message => message.slice(0, 160));
     await context.close();
   }

@@ -29,9 +29,18 @@ const idleOps = Number(arg('idle', '20'));
 const loadOps = Number(arg('load', '40'));
 const burstOps = Number(arg('burst', '20'));
 const runCount = Number(arg('runs', '3'));
+// --mode=commands (default): the operator's `config` commands against the working host (B-11).
+// --mode=holds: no commands; a sidecar takes an exclusive lock on every application storage database of the host, one hold after
+//   another, while its agents work (the host-side check of SR-006: the host's own writes must wait the lock out). `--server-dir`
+//   points the host at another build of the server (the pre-fix tree as a negative control).
+const mode = arg('mode', 'commands');
+const holdMs = Number(arg('hold-ms', '1500'));
+const holdCount = Number(arg('holds', '12'));
+const holdEveryMs = Number(arg('hold-every', '2500'));
+const serverDir = path.resolve(arg('server-dir', path.join(worktree, 'autobyteus-server-ts')));
 const cliPath = path.join(worktree, 'autobyteus-application-devkit/dist/cli.js');
-const serverIndex = path.join(worktree, 'autobyteus-server-ts/dist/index.js');
-const modelCatalogModule = path.join(worktree, 'autobyteus-server-ts/dist/llm-management/services/model-catalog-service.js');
+const serverIndex = path.join(serverDir, 'dist/index.js');
+const modelCatalogModule = path.join(serverDir, 'dist/llm-management/services/model-catalog-service.js');
 const { materializeApplicationTemplate } = await import(pathToFileURL(path.join(worktree, 'autobyteus-application-devkit/dist/index.js')).href);
 const { buildConfigurationProbePackage } = await import(pathToFileURL(path.join(worktree, 'autobyteus-server-ts/tests/fixtures/application-configuration/build-package.mjs')).href);
 
@@ -94,7 +103,7 @@ const commandMix = index => {
   if (n === 2) return config(['set', 'maxLeads', String(1 + (index % 49))]);
   return config(['set-secret', 'apiKey'], { stdin: `${SECRET}-${index}\n` });
 };
-const summarize = results => ({
+const summarize = results => results.length === 0 ? { commands: 0, ok: 0, busy: 0, other: 0, secretInOutput: 0, failures: [] } : ({
   commands: results.length,
   ok: results.filter(r => r.kind === 'ok').length,
   busy: results.filter(r => r.kind === 'busy').length,
@@ -103,6 +112,27 @@ const summarize = results => ({
   msMin: Math.min(...results.map(r => r.ms)), msMedian: results.map(r => r.ms).sort((a, b) => a - b)[Math.floor(results.length / 2)], msMax: Math.max(...results.map(r => r.ms)),
   failures: results.filter(r => r.kind !== 'ok').slice(0, 8).map(r => ({ args: r.args, code: r.code, kind: r.kind, lastStderr: r.lastStderr })),
 });
+
+const filesBelow = async directory => (await fs.readdir(directory, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath ?? entry.path, entry.name));
+const BUSY_TEXT = /SQLITE_BUSY|SQLITE_LOCKED|database is locked/i;
+/** After the host has closed: what its own storage and logs say (journal rows, dispatch errors, any busy or locked line). */
+const readHostSide = async () => {
+  const files = await filesBelow(dataDir).catch(() => []);
+  let journalEvents = 0; let journalTurnCompleted = 0; let journalDispatchErrors = 0;
+  for (const file of files.filter(item => item.endsWith('platform.sqlite'))) {
+    const database = new DatabaseSync(file, { readOnly: true });
+    try {
+      journalEvents += database.prepare('SELECT COUNT(*) AS n FROM __autobyteus_execution_event_journal').get().n;
+      journalTurnCompleted += database.prepare("SELECT COUNT(*) AS n FROM __autobyteus_execution_event_journal WHERE payload_json LIKE '%TURN_COMPLETED%'").get().n;
+      journalDispatchErrors += database.prepare('SELECT COUNT(*) AS n FROM __autobyteus_execution_event_journal WHERE last_error_kind IS NOT NULL').get().n;
+    } catch { /* no journal in this database */ } finally { database.close(); }
+  }
+  const sample = []; let logBusyLines = 0;
+  const lines = [...hostLogs.split('\n')];
+  for (const file of files.filter(item => /\.log$/.test(item))) lines.push(...(await fs.readFile(file, 'utf8').catch(() => '')).split('\n'));
+  for (const line of lines) if (BUSY_TEXT.test(line)) { logBusyLines += 1; if (sample.length < 3) sample.push(line.slice(0, 220)); }
+  return { journalEvents, journalTurnCompleted, journalDispatchErrors, logFilesSearched: files.filter(item => /\.log$/.test(item)).length, logBusyLines, sample };
+};
 
 await fs.mkdir(outputDir, { recursive: true });
 try {
@@ -164,8 +194,10 @@ process.on('message', async message => { if (message === 'close') { await host.c
 
   // phase idle
   const idle = [];
-  for (let i = 0; i < idleOps; i += 1) idle.push(await commandMix(i));
-  evidence.phases.idle = summarize(idle);
+  if (mode === 'commands') {
+    for (let i = 0; i < idleOps; i += 1) idle.push(await commandMix(i));
+    evidence.phases.idle = summarize(idle);
+  }
 
   // phase load: the runs keep the host writing
   const workspace = path.join(root, 'workspace'); await fs.mkdir(workspace, { recursive: true });
@@ -177,39 +209,94 @@ process.on('message', async message => { if (message === 'close') { await host.c
   }
   let stopLoad = false;
   const turnsAnswered = async () => (await call('queries', 'turns')).body.result;
+  // The feeder is the host's own backend traffic (each `turn` and `turns` call reads the run bindings of application storage):
+  // every call's outcome and wait is kept, because a host write or read that meets a locked database fails or waits here.
+  const feederStats = { calls: 0, failures: 0, maxMs: 0, over500ms: 0, samples: [] };
+  const observed = async (kind, name, input) => {
+    const started = Date.now();
+    feederStats.calls += 1;
+    try {
+      const answer = await call(kind, name, input);
+      if (answer.status !== 200) { feederStats.failures += 1; if (feederStats.samples.length < 3) feederStats.samples.push(`${kind}/${name} ${answer.status} ${JSON.stringify(answer.body).slice(0, 160)}`); }
+      return answer;
+    } catch (error) {
+      feederStats.failures += 1; if (feederStats.samples.length < 3) feederStats.samples.push(`${kind}/${name} ${String(error?.message ?? error).slice(0, 160)}`);
+      throw error;
+    } finally {
+      const waited = Date.now() - started;
+      feederStats.maxMs = Math.max(feederStats.maxMs, waited); if (waited > 500) feederStats.over500ms += 1;
+    }
+  };
   const feeder = (async () => {
     let sent = 0;
     while (!stopLoad) {
-      const answered = await turnsAnswered().catch(() => 0);
+      const answered = await observed('queries', 'turns', {}).then(answer => answer.body.result, () => 0);
       // keep every run busy: at most two turns waiting per run
-      if (sent - answered < runCount * 2) for (const bindingId of bindings) { await call('commands', 'turn', { bindingId, text: `turn ${sent}` }).catch(() => undefined); sent += 1; }
+      if (sent - answered < runCount * 2) for (const bindingId of bindings) { await observed('commands', 'turn', { bindingId, text: `turn ${sent}` }).catch(() => undefined); sent += 1; }
       await sleep(150);
     }
     return sent;
   })();
   await waitFor('the runs are writing', async () => chatCalls >= runCount, 60000);
   const personGaps = () => 300 + Math.floor(Math.random() * 1200);
-  const underLoadPerson = [];
-  const hostWritesBefore = { chatCalls, chunksSent };
-  for (let i = 0; i < loadOps; i += 1) { underLoadPerson.push(await commandMix(i)); await sleep(personGaps()); }
-  evidence.phases.loadWithPersonGaps = { ...summarize(underLoadPerson), hostWritesDuring: { chatCalls: chatCalls - hostWritesBefore.chatCalls, chunksStreamed: chunksSent - hostWritesBefore.chunksSent } };
-  const burst = [];
-  const burstBefore = { chatCalls, chunksSent };
-  for (let i = 0; i < burstOps; i += 1) burst.push(await commandMix(i + 100));
-  evidence.phases.loadNoGap = { ...summarize(burst), hostWritesDuring: { chatCalls: chatCalls - burstBefore.chatCalls, chunksStreamed: chunksSent - burstBefore.chunksSent } };
-  // and several commands at once (two operators or a script and a person)
-  const parallel = await Promise.all([0, 1, 2, 3].map(i => config(['set', 'greeting', `parallel-${i}`])));
-  evidence.phases.loadParallel4 = summarize(parallel);
+  const underLoadPerson = []; const burst = []; let parallel = [];
+  if (mode === 'commands') {
+    const hostWritesBefore = { chatCalls, chunksSent };
+    for (let i = 0; i < loadOps; i += 1) { underLoadPerson.push(await commandMix(i)); await sleep(personGaps()); }
+    evidence.phases.loadWithPersonGaps = { ...summarize(underLoadPerson), hostWritesDuring: { chatCalls: chatCalls - hostWritesBefore.chatCalls, chunksStreamed: chunksSent - hostWritesBefore.chunksSent } };
+    const burstBefore = { chatCalls, chunksSent };
+    for (let i = 0; i < burstOps; i += 1) burst.push(await commandMix(i + 100));
+    evidence.phases.loadNoGap = { ...summarize(burst), hostWritesDuring: { chatCalls: chatCalls - burstBefore.chatCalls, chunksStreamed: chunksSent - burstBefore.chunksSent } };
+    // and several commands at once (two operators or a script and a person)
+    parallel = await Promise.all([0, 1, 2, 3].map(i => config(['set', 'greeting', `parallel-${i}`])));
+    evidence.phases.loadParallel4 = summarize(parallel);
+  } else {
+    // holds: a sidecar takes an exclusive lock on every application storage database for holdMs, holdCount times, while the
+    // agents work; the host's health is sampled meanwhile (node:sqlite waits synchronously, so a wait can stall the host's loop)
+    const latencies = []; let sampling = true;
+    const sampler = (async () => {
+      while (sampling) {
+        const started = Date.now();
+        try { await fetch(`${hostUrl}/_autobyteus/health`, { signal: AbortSignal.timeout(15000) }); latencies.push(Date.now() - started); } catch { latencies.push(15000); }
+        await sleep(200);
+      }
+    })();
+    const hostWritesBefore = { chatCalls, chunksSent };
+    let held = 0; let missed = 0; let heldFilesMax = 0;
+    for (let i = 0; i < holdCount; i += 1) {
+      const files = (await filesBelow(dataDir)).filter(file => file.endsWith('.sqlite') && /[\\/]applications[\\/]|orchestration\.sqlite$/.test(file));
+      const locks = [];
+      for (const file of files) {
+        let database = null;
+        for (let attempt = 0; attempt < 80 && !database; attempt += 1) {
+          try { database = new DatabaseSync(file); database.exec('BEGIN EXCLUSIVE'); } catch { try { database?.close(); } catch { /* not open */ } database = null; await sleep(25); }
+        }
+        if (database) locks.push(database); else missed += 1;
+      }
+      held += locks.length; heldFilesMax = Math.max(heldFilesMax, locks.length);
+      await sleep(holdMs);
+      for (const database of locks) { try { database.exec('ROLLBACK'); } catch { /* released */ } try { database.close(); } catch { /* closed */ } }
+      await sleep(holdEveryMs);
+    }
+    sampling = false; await sampler;
+    const sorted = [...latencies].sort((a, b) => a - b);
+    evidence.phases.holds = {
+      holds: holdCount, holdMs, everyMs: holdEveryMs, locksTaken: held, filesLockedPerHold: heldFilesMax, locksMissed: missed,
+      hostWritesDuring: { chatCalls: chatCalls - hostWritesBefore.chatCalls, chunksStreamed: chunksSent - hostWritesBefore.chunksSent },
+      healthSamples: latencies.length, healthMaxMs: sorted.at(-1) ?? null, healthP95Ms: sorted[Math.floor(sorted.length * 0.95)] ?? null, healthOver1sCount: latencies.filter(ms => ms > 1000).length,
+    };
+  }
   stopLoad = true;
   const sent = await feeder;
-  evidence.host = { runs: runCount, inputsSent: sent, chatCalls, chunksStreamed: chunksSent, turnsAnswered: await turnsAnswered(), healthStatus: (await fetch(`${hostUrl}/_autobyteus/health`)).status,
+  evidence.host = { runs: runCount, inputsSent: sent, feeder: feederStats, chatCalls, chunksStreamed: chunksSent, turnsAnswered: await turnsAnswered(), healthStatus: (await fetch(`${hostUrl}/_autobyteus/health`)).status,
     hostLogLinesBusy: hostLogs.split('\n').filter(line => /SQLITE_BUSY|database is locked/i.test(line)).length,
     hostLogLinesWithSecret: hostLogs.split('\n').filter(line => line.includes(SECRET)).length };
   // the host sees the last values
-  const last = await call('queries', 'readConfiguration');
-  evidence.host.hostReadsLastGreeting = last.body.result.values.greeting;
+  if (mode === 'commands') {
+    const last = await call('queries', 'readConfiguration');
+    evidence.host.hostReadsLastGreeting = last.body.result.values.greeting;
+  }
   // After the host and the commands are done: the vault holds exactly the secrets the rows reference (no orphan entry from a busy save)
-  const filesBelow = async directory => (await fs.readdir(directory, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath ?? entry.path, entry.name));
   const files = await filesBelow(dataDir);
   const entries = files.filter(file => file.endsWith('production.db')).flatMap(file => {
     const database = new DatabaseSync(file, { readOnly: true });
@@ -223,15 +310,24 @@ process.on('message', async message => { if (message === 'close') { await host.c
   const all = [...idle, ...underLoadPerson, ...burst, ...parallel];
   evidence.overall = summarize(all);
   evidence.result = evidence.overall.other === 0 && evidence.overall.secretInOutput === 0 && evidence.host.hostLogLinesWithSecret === 0 && evidence.vault.orphanEntries === 0 ? 'Pass' : 'Fail';
+  evidence.mode = mode; evidence.serverDir = serverDir; evidence.machineLoad = os.loadavg().map(value => Math.round(value * 10) / 10);
 } catch (error) {
   evidence.error = error?.stack || String(error);
   process.stderr.write(`${evidence.error}\n`);
 } finally {
   try { if (hostChild && hostChild.exitCode === null) { hostChild.send('close'); await Promise.race([new Promise(resolve => hostChild.once('exit', resolve)), sleep(30000)]); if (hostChild.exitCode === null) hostChild.kill('SIGKILL'); } } catch { /* gone */ }
   await model?.close();
+  try {
+    evidence.hostSide = await readHostSide();
+    evidence.hostSide.modelCalls = chatCalls;
+    // (the fixture application has no event handlers, so its journal holds a few lifecycle rows only: the journal figures are
+    // information; the host-side measure is the feeder's own backend calls and the busy or locked lines of the host's logs)
+    if (evidence.hostSide.logBusyLines > 0 || evidence.hostSide.journalDispatchErrors > 0 || evidence.host?.feeder?.failures > 0) evidence.hostSideFindings = true;
+    if (mode === 'holds') evidence.result = evidence.hostSide.logBusyLines === 0 && evidence.hostSide.journalDispatchErrors === 0 && evidence.host?.feeder?.failures === 0 && !evidence.error ? 'Pass' : 'Fail';
+  } catch (error) { evidence.hostSide = { error: String(error?.message ?? error) }; }
   evidence.finishedAt = new Date().toISOString();
   await fs.writeFile(path.join(outputDir, 'result.json'), JSON.stringify(evidence, null, 2));
   await fs.rm(root, { recursive: true, force: true }).catch(() => undefined);
-  process.stdout.write(`${JSON.stringify({ result: evidence.result, phases: evidence.phases, host: evidence.host, vault: evidence.vault, overall: evidence.overall, error: evidence.error }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ result: evidence.result, mode: evidence.mode, machineLoad: evidence.machineLoad, phases: evidence.phases, host: evidence.host, hostSide: evidence.hostSide, vault: evidence.vault, overall: evidence.overall, error: evidence.error }, null, 2)}\n`);
   process.exit(evidence.result === 'Pass' ? 0 : 1);
 }

@@ -2,6 +2,35 @@
 
 The plan: what must be proven, how, the decisions about existing tests, and the planned cases. Results, scores and the broader-validation decision are in `api-e2e-execution-coverage-report.md`. This file holds Round B (the current round) first and Round A (delivered, API-REV-001) below it.
 
+# Round B rerun (API-REV-003) — the plan
+
+Trigger: code review CRR-007 Pass for IR-005, after my API-REV-002 `Fail` (F-1 → CR-005, F-2 → CR-006 / SR-006). Commit under test: `ef69ad8737` (product code `171048d178`; later commits add ticket documents only). Base merged since the prior round: `No` (no merge commit between `231faa4c7b` and `ef69ad8737`), so the reuse rule's merge plan does not apply; the plan follows the delta.
+
+**The delta** (`git diff --name-only 231faa4c7b 171048d178 -- . ':!tickets'`: 25 files):
+
+| Area | Files | What it can make untrue |
+| --- | --- | --- |
+| Devkit | `config.ts` (the hidden prompt now uses `HiddenLineEditor` and a `StringDecoder`), new `hidden-line-editor.ts`, README, `package.json`, `application-config-command.test.mjs`, new `hidden-line-editor.test.mjs` | `API-B10` (the pseudo-terminal cases), the devkit tests, the busy-lock case after the wait |
+| Server | new `application-storage/utils/open-application-database.ts` (5 s busy timeout) and its 7 consumers (`application-engine-storage-health`, `application-execution-event-journal-store`, `application-run-binding-store`, `application-migration-service`, `application-storage-lifecycle-service`, `application-global-platform-state-store`, `application-platform-state-store`), a guard test, a unit test, `applications.md` | every application store of the host and of the command: the units of those folders, the whole `test:integration`, every E2E that imports, reloads or starts an application, `API-B11` (the load measurement, the SR-006 escalation trigger), the gated real-host shutdown E2E |
+| Web | `applicationSetupHeader.ts` (`kind`, gate texts), `ApplicationLaunchSetupPanel.vue`, `ApplicationShell.vue`, both catalogs, specs | web specs and guards, typecheck, `API-B13` (the header probe, now with the card pill, entry gate and starting canvas: DEC-009) |
+| Not touched | the transition plan and service, the configuration service, the REST routes, the page routes and gate, Electron | `AC-010…AC-012` logic, Round A's isolation proof (`API-REV-001`, Electron `API-20…24`), `AC-014` |
+
+**Decisions.**
+
+- **Rerun** (the change reaches them): typechecks (`API-B01`); the devkit tests including the busy-lock case after the 5 s wait and the terminal file (`API-B02`, `API-B10`); the server units of `tests/architecture`, `application-storage`, `application-orchestration`, `application-engine`, `application-platform`, `application-backend` and `standalone-application-host` (`API-B02`); web specs and guards (`API-B03`); the **whole** `test:integration` (`API-B04`): the open sites are a foundation every application store sits on, which is where `TESTING.md` places a whole-suite run; the E2E files that reach application storage (`API-B05`, which holds `API-29`/`API-31` and Round A's `API-10`); the header probe (`API-B13`); the load probe (`API-B11`).
+- **Added** (the delta has a new claim no case covers): `API-B10` gains exact-value cases for the new editor's rules (arrow, Delete, Home/End, F1, Alt-key, Tab, Ctrl-W, Ctrl-D, Ctrl-U, bracketed-paste markers, Backspace over a multi-byte character, Latin-1 text), a split escape sequence and a split multi-byte character, and Ctrl-D on an empty line; `API-B11` gains a host-side `holds` mode (an exclusive lock on every application storage database while the host's agents work: the host's own writes must wait the lock out, which the config-command measurement alone cannot show) and a negative control on the pre-fix build; `API-B13` gains the card pill, the entry gate title and description and the starting canvas in both locales.
+- **Reused** (the delta does not reach them): `API-B12`'s logic, `API-B14` docs (reread: the README and `applications.md` changed), `API-B16` (AC-014), Round A's Electron cases (`API-20…API-26`; the page routes, gate and shell are untouched).
+- **A failure that is not this change's** is run on the base commit (`9cd1281f13`, before Round B); when it fails there too it is a follow-up, as the team's reuse rule says.
+
+**Plan updates during execution (rerun).**
+
+| Change | Evidence | Effect on the plan |
+| --- | --- | --- |
+| Ran the new exact-value terminal cases (15) | first devkit run 54 of 56: two of my own new cases were wrong (a one-character secret left by the Ctrl-U case made the worker redact inside `resolved`, then a CJK secret an HTTP header cannot carry) | fixed in the test file (the Ctrl-U case types `abc\u0015defg`; the split-character case reads only the length and restores a plain secret); the file is 23 of 23 (`B-rerun-10-terminal-tests.log`) |
+| Added a lock-wait test file (`application-config-lock-wait.test.mjs`) and a negative control on the built server | the busy-lock case after the 5 s wait needs a lock released soon and one held throughout | 2 of 2 pass; with the wait removed from `dist` both fail (`B-rerun-10-lock-wait-negative-control.log`) |
+| Ran the failing suites on the base `9cd1281f13` | E-002/E-004 of `remove-built-in-project-task-manager-startup`, the two Socratic jsdom files, the gated shutdown E2E | all fail there too: urgent follow-ups FU-010, FU-011 and FU-009 (`B-rerun-05-failures-on-base.log`) |
+| Added a bare Escape key to the terminal cases (finding F-3) | the exploration (`B-rerun-10-lone-escape-exploration.log`): after a lone Escape the editor drops the next character and swallows the first Enter. First filed as FU-012; the Solution Designer ruled it this ticket's (new code, the same consequence as F-1) | five cases in `application-config-terminal.test.mjs`, red on the code under test (`B-rerun-10-terminal-tests-bare-escape.log`): `API-REV-003` is `Fail` |
+
 # Round B — standalone configuration command, secrets of gone applications, setup header
 
 ## Investigation Meta

@@ -33,3 +33,12 @@ Your own progress log while tests run. Read it first whenever you pick the run b
 | 09:51 | API-B10 | Completed | Fail | pseudo-terminal: typing/Backspace/Ctrl-C/empty pass; arrow, Delete, Ctrl-D, Ctrl-U corrupt the secret (F-1) |
 | 09:51 | API-B11 | Completed | Fail | host under write load: busy 8/146 under load (7/110 with a person's pauses), idle 0/17, no orphan vault entry, host unaffected (F-2) |
 | 09:51 | ROUND B | Completed | Fail | F-1 Local Fix, F-2 Design Impact for the Solution Designer; reports, revision record API-REV-002, follow-ups FU-008/FU-009 written |
+| 21:20 | ROUND B RERUN | Started | | API-REV-003 for CRR-007 / IR-005 (code 171048d178): the delta read (25 files); plan at the top of the investigation; builds done; repository runner started; terminal, lock-wait, header and load tests extended |
+| 21:25 | API-B01..B05 | Completed | Pass (3 outside the change) | typechecks at baseline; server units 419 pass (2 Socratic jsdom files fail at import: FU-011); web 45 files / 215 tests, guards; whole integration 97 files / 556 tests; E2E subset 43 pass, E-002/E-004 fail as root (FU-010); gated shutdown E2E fails (FU-009); all three run on the base `9cd1281f13`: identical |
+| 21:26 | API-B10-wait | Completed | Pass | lock-wait file 2 of 2; negative control (wait removed from built server) 0 of 2, dist restored and diffed |
+| 21:28 | API-B11 | Completed | Pass | unchanged load probe 163 commands, 0 busy, 0 host busy lines; holds on the fixed build 0 failed calls (max wait 1,641 ms), on the base build 117; Electron 42 Node 24.19.0 honours the wait |
+| 21:29 | API-B13 | Completed | Pass | header probe: card pill, entry gate, starting canvas, loading; settings-only, slots-only, both; en and zh-CN; no page errors; FU-008 resolved |
+| 21:30 | API-B10 | Checkpoint | Pass (23 of 23) | the 8 old cases and 15 new exact-value cases pass: F-1 verified fixed |
+| 21:31 | API-B10 | Completed | Fail | 5 new bare-Escape cases red (22-26): `abc`+Esc+`de` saves `abce`; Esc first drops a character; `Ocd` and `[x` swallowed; Esc then Enter does not end the line. FU-012 first filed, then taken into this ticket by the Solution Designer: F-3 `Local Fix` |
+| 21:32 | ROUND B RERUN | Completed | Fail | report, revision record API-REV-003, follow-ups FU-010/011 (urgent, sent) and FU-012 (taken in); hand off to `/code_reviewer` (failure-origin review) |
+

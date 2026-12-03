@@ -60,9 +60,13 @@ ok = True
 for step in steps:
     if not pump(step['wait'], step.get('timeout', 180)):
         ok = False
+        try:
+            os.write(fd, b'\\x03')  # a command that did not reach the expected output is interrupted, not left running
+        except OSError:
+            pass
         break
     time.sleep(step.get('pause', 0.15))
-    os.write(fd, step['send'].encode())
+    os.write(fd, bytes.fromhex(step['hex']) if 'hex' in step else step['send'].encode())
 pump(None, 0)
 # let the command finish and drain what it prints
 end = time.time() + 120
@@ -237,7 +241,7 @@ for (const [name, typed] of [
   ['the left arrow', 'ab\u001b[Dc'],
   ['the Delete key', 'abc\u001b[3~d'],
   ['Ctrl-D', 'ab\u0004c'],
-  ['Ctrl-U', 'abc\u0015d'],
+  ['Ctrl-U', 'abc\u0015defg'],
 ]) {
   test(`${name} at the hidden prompt does not put control characters into the secret`, { skip, timeout: 600_000 }, async () => {
     const before = await secretAsUsed();
@@ -253,3 +257,90 @@ for (const [name, typed] of [
       `the saved secret holds a control character (the backend could not use it: ${JSON.stringify(answer).slice(0, 200)})`);
   });
 }
+
+/**
+ * What the prompt keeps of a line typed with editing keys (CR-005, `HiddenLineEditor`): printable characters only; an
+ * escape sequence is dropped as a whole, Ctrl-U clears the line, Backspace removes one character, other control keys do
+ * nothing. The expected value is what the backend sends once the secret is saved, so it is the saved secret itself.
+ */
+for (const [name, typed, expected] of [
+  ['the left arrow', 'ab\u001b[Dc', 'abc'],
+  ['the Delete key', 'abc\u001b[3~d', 'abcd'],
+  ['Home and End', 'ab\u001b[Hc\u001b[Fd', 'abcd'],
+  ['F1 (an SS3 sequence)', 'ab\u001bOPc', 'abc'],
+  ['Alt-b (ESC and a letter)', 'ab\u001bbc', 'abc'],
+  ['the Tab key', 'ab\tc', 'abc'],
+  ['Ctrl-W', 'ab cd\u0017e', 'ab cde'],
+  ['Ctrl-D in the middle of a line', 'ab\u0004c', 'abc'],
+  ['Ctrl-U (clears the line)', 'abc\u0015xyz', 'xyz'],
+  ['bracketed-paste markers around pasted text', '\u001b[200~pasted\u001b[201~', 'pasted'],
+  ['Backspace over a multi-byte character', 'a\u5bc6\u007fb', 'ab'],
+  ['Latin-1 text', 'caf\u00e9', 'caf\u00e9'],
+]) {
+  test(`${name} at the hidden prompt: the saved secret is exactly "${expected}"`, { skip, timeout: 600_000 }, async () => {
+    const result = await runInTerminal(['set-secret', 'apiKey', ...pkg()], [{ wait: PROMPT, send: `${typed}\r` }]);
+    assert.equal(result.exit, 0, result.screen);
+    assert.equal(await secretAsUsed(), `Bearer ${expected}`);
+  });
+}
+
+test('an escape sequence split across two writes (a slow link) is still dropped as a whole', { skip, timeout: 600_000 }, async () => {
+  const result = await runInTerminal(['set-secret', 'apiKey', ...pkg()], [
+    { wait: PROMPT, send: 'ab\u001b[' },
+    { wait: '', send: '3~c\r', pause: 0.4 },
+  ]);
+  assert.equal(result.exit, 0, result.screen);
+  assert.equal(await secretAsUsed(), 'Bearer abc');
+});
+
+/**
+ * A bare Escape key (CR-005's editor, REQ-008 "hidden prompt"): the key a person presses to try to cancel. It arrives alone
+ * in its write, and the person's next key comes later (here a second later). It has no effect on what is typed before or
+ * after it, and the line still ends at Enter. (A sequence that arrives split across writes is still dropped whole: the case
+ * above, whose second write follows within 0.4 s.)
+ */
+const SAVED_LINE = `apiKey${' '.repeat(5)}secret${' '.repeat(7)}Set`;
+for (const [name, steps, expected] of [
+  ['before the first character', [{ wait: PROMPT, send: '\u001b' }, { wait: '', send: 'abc\r', pause: 1 }], 'abc'],
+  ['before more text', [{ wait: PROMPT, send: 'abc\u001b' }, { wait: '', send: 'de\r', pause: 1 }], 'abcde'],
+  ['before a capital O (not an SS3 sequence)', [{ wait: PROMPT, send: 'ab\u001b' }, { wait: '', send: 'Ocd\r', pause: 1 }], 'abOcd'],
+  ['before a [ (not a CSI sequence)', [{ wait: PROMPT, send: 'ab\u001b' }, { wait: '', send: '[x\r', pause: 1 }], 'ab[x'],
+  ['before Enter: the line still ends there', [
+    { wait: PROMPT, send: 'abc\u001b' },
+    { wait: '', send: '\r', pause: 1 },
+    { wait: SAVED_LINE, send: '', timeout: 10 },
+  ], 'abc'],
+]) {
+  test(`a bare Escape key ${name} does not change the secret: it is saved as "${expected}"`, { skip, timeout: 600_000 }, async () => {
+    const result = await runInTerminal(['set-secret', 'apiKey', ...pkg()], steps);
+    assert.equal(result.exit, 0, result.screen);
+    assert.equal(await secretAsUsed(), `Bearer ${expected}`);
+  });
+}
+
+test('a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)', { skip, timeout: 600_000 }, async () => {
+  // U+5BC6 is E5 AF 86 in UTF-8; the second write starts in its middle. The backend reports the secret's length. (Its worker
+  // replaces every secret it has resolved, so a short one typed earlier would also be replaced inside the answer's words:
+  // only the length is read, and the secret is put back to a plain one afterwards, which an HTTP header can carry.)
+  try {
+    const result = await runInTerminal(['set-secret', 'apiKey', ...pkg()], [
+      { wait: PROMPT, send: '', hex: '6162e5af' },
+      { wait: '', send: '', hex: '8663', pause: 0.4 },
+      { wait: '', send: '\r', pause: 0.2 },
+    ]);
+    assert.equal(result.exit, 0, result.screen);
+    const answer = await callBackend(host, 'resolveOutcome', { key: 'apiKey' });
+    assert.equal(answer.result.length, 4, JSON.stringify(answer));
+  } finally {
+    const restored = await runInTerminal(['set-secret', 'apiKey', ...pkg()], [{ wait: PROMPT, send: 'plain-again\r' }]);
+    assert.equal(restored.exit, 0, restored.screen);
+  }
+});
+
+test('Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was', { skip, timeout: 600_000 }, async () => {
+  const before = await secretAsUsed();
+  const result = await runInTerminal(['set-secret', 'apiKey', ...pkg()], [{ wait: PROMPT, send: '\u0004' }]);
+  assert.equal(result.exit, 1, result.screen);
+  assert.ok(result.screen.includes('Cancelled; nothing changed.'), result.screen);
+  assert.equal(await secretAsUsed(), before);
+});

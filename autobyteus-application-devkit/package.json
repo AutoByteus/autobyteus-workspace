@@ -15,7 +15,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "test": "pnpm build && node --test tests/application-devkit.test.mjs tests/application-config-command.test.mjs tests/application-config-terminal.test.mjs tests/hidden-line-editor.test.mjs"
+    "test": "pnpm build && node --test tests/application-devkit.test.mjs tests/application-config-command.test.mjs tests/application-config-terminal.test.mjs tests/application-config-lock-wait.test.mjs tests/hidden-line-editor.test.mjs"
   },
   "dependencies": {
     "@autobyteus/application-sdk-contracts": "workspace:*",
