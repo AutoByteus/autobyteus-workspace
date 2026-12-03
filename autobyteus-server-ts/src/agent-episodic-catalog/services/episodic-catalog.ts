@@ -123,9 +123,15 @@ export class EpisodicCatalog {
     this.settleStartPass();
   }
 
+  /**
+   * A journal change refreshes the root the full pass reports its run folder under (autobyteus-703 REQ-004: an Org's unit
+   * run is refreshed as its Org's member, so the refresh writes what the start pass writes). Fire-and-forget: a failure is
+   * logged as a refresh failure and the change waits for the next start or change.
+   */
   private journalChanged(change: WorkJournalChange): void {
-    const root = this.discovery.rootOf(change.memoryDir);
-    if (root) this.request({ root, action: "refresh" });
+    void this.discovery.rootOf(change.memoryDir)
+      .then((root) => { if (root) this.request({ root, action: "refresh" }); })
+      .catch((error) => console.warn("EPISODIC_CATALOG_REFRESH_FAILED", { memoryDir: change.memoryDir, error: message(error) }));
   }
 
   private request(request: RootRequest): void {

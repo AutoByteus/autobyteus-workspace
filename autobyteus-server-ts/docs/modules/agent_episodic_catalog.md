@@ -126,7 +126,10 @@ and never reads its own files back.
   (`EpisodicCatalogStore.listCatalogDefinitionIds`), each attributed run's `readJournalSpans`, then every catalog and
   `index.md`. Server start and runs are not delayed.
 - **Journal change:** the changed run folder's root (`RunFolderDiscovery.rootOf`) is queued; a pass refreshes each
-  queued root with `findRunsOfRoot(root)`, replacing all of that root's entries.
+  queued root with `findRunsOfRoot(root)`, replacing all of that root's entries. `rootOf` is the root the start pass
+  reports the folder under, so a refresh names and attributes a run exactly as the start pass does: an Org's unit run (a
+  direct agent in `agents/`, a Team unit's member) is refreshed as its Org's member when its own record names the Org,
+  the Org is admitted and its tree lists it; otherwise by its family root (autobyteus-703).
 - **Delete:** after a committed delete, `AgentRunHistoryService`, `TeamRunHistoryService` and `AgentOrgRunService` call
   `runDeleted(root)`; the next pass drops the root's entries. Archive tells it nothing.
 - **Timing:** a pass starts 5 s after the latest request and at most 30 s after the oldest; one pass at a time, the
