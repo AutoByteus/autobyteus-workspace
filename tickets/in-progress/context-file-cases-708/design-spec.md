@@ -64,3 +64,62 @@
   - the gated E2E (case 2 unchanged as a proof) and new specs;
   - docs: the Data Migration Guideline's module doc, if the runner rule needs a sentence.
 - **Not changed:** released migrations (sealed); project rule files.
+
+### Round 2 revision after ARCH-REV-001 (SR-004): this section replaces R2-a, R2-b and R2-c above where they differ
+
+**MP-001, decided: one live server process per data root is the supported model.**
+- The desktop never starts a second server on the same data (`electronApplication.ts:463–464`, autobyteus-284).
+- A Docker node is one container per data volume.
+- The standalone application host runs on its own `appDataDir` (`start-standalone-application-host.ts:165`).
+- Studio's `runPending` (`server-runtime.ts:174`) runs at start-up, before the server serves.
+- Two servers started by hand on one data root are not supported; they already share the database and every run folder. The guideline's module doc says so in one sentence.
+
+**R2-a (revised): resume an interrupted migration at start-up, first.**
+- In the start-up pass (`runPending`), a `RUNNING` record that this process is not running (`inFlight` has no entry for it) was left by a process that is gone, because of MP-001. `runPending` therefore **runs it again at once, in its registered order**, with no new field and no change to the record schema. `classifyRecoveryAction` already names `RUNNING` as `RESTART_TO_RETRY`.
+- Later migrations run only after it has finished. If it ends `FAILED`, they run as today: FAILED holds back only itself.
+- The 15-minute stale window stays only where two calls can meet within one live process: `runMigration` (Settings → Migrations) against a start-up pass. There, `inFlight` decides, as today.
+- **Reporting:** nothing is held across a start any more. A resumed migration reports its normal result, and the migration log names it "resumed after an interrupted start".
+- The founder's text says: "on restart, an interrupted conversion is finished first, before any later one".
+
+**R2-b (revised): the repair migration is frozen (guideline §4; `app-data-migration-boundaries.test.ts`).**
+- It carries frozen copies of what it reads and writes:
+  - the record sources and the locator transform (the frozen `context-files/services/context-file-record-locators.js` that `20260926` uses);
+  - a Team-tree member reader (`members[].address`, `agentRunId`);
+  - the folder-owner rule and the two target forms of `20261119` (`attachment-link-conversion.ts:5–15`);
+  - a stored-filename validator.
+- It imports no current code. **Serving over HTTP is the E2E proof only.**
+
+**AR-003, the owner proof per kind.** The old locator in every case is `/rest/team-runs/<X>/members/<selector>/context-files/<file>`. `<X>` is not used as authority, because it can be the pre-29 Org run or a pre-461 host. The folder holding the trace, and the file, prove the owner, as `20261119` does.
+
+| Kind | Folder of the trace | Proof | Target |
+| --- | --- | --- | --- |
+| K1, a Team member in its Team tree | `memory/agent_teams/<team>/<run>/` | `<selector>` maps, in `<team>`'s tree, to exactly one member `<m>` (address forms as `20260926`: `/a`, `a`, the last segment), and `memory/agent_teams/<team>/<m>/context_files/<file>` exists with a valid stored name | `/rest/team-runs/<team>/agent-runs/<m>/context-files/<file>` |
+| K2, a 461 own run | `memory/agents/<run>/` | `memory/agents/<run>/context_files/<file>` exists with a valid stored name (no tree: the folder's own run) | `/rest/runs/<run>/context-files/<file>` |
+| K3, a Team under a 29 Org unit | `memory/agent_teams/<unitTeam>/<run>/` (the unit's own Team run in an Org container) | As K1, in the unit Team's tree | `/rest/team-runs/<unitTeam>/agent-runs/<m>/context-files/<file>` |
+
+- **Cross-member references:** allowed in K1 and K3, through the Team tree and the file's presence in that member's folder. In K2, where there is no tree, a reference whose file is not in the run's own folder is **unprovable**: it is left and listed.
+- Two members matching one selector is unprovable too.
+
+**AR-004, the audit's selection rule, applied.**
+- **The rule.** For each released migration **S** that reshapes run data (a tree's shape, a run's folder, or a locator form), every released **P** registered before S whose **frozen scan, validator or matcher requires a shape S changes** is a pair. A pair is fine when:
+  - P is a prerequisite of S, so it can never run after S; or
+  - P, run late on S's output, still does all its work.
+
+  Otherwise it needs repair. The reshaping S in the released list: `20261015`, `20261017`, `20261019`, `20261111` (and its `20261114` follow-ups), `20261119` and `20261122` (and its follow-ups).
+- **The candidate P**, those whose frozen code reads pre-461 shapes (`frozen/released-run-package-shapes/*-before-task-agent-own-run*`, `frozen/server/run-history/store/run-execution-tree-*`):
+  - `20260905` (Org first-message summary);
+  - `20260926`;
+  - `20261015`;
+  - `20261017`;
+  - `20261019`;
+  - and the tree-shape migrations before them: `20260814`/`20260824` tree v1/v2, `20260823` team layout and `20260901` Org flat families.
+- **Applying it:** implementation builds the full pair table from these sets (each P × each later S whose output it would read), removes the pairs where P is a prerequisite of S (`prerequisiteMigrationIds`), and runs each remaining pair as a synthetic late run. The table records each pair as fine or repaired, and where it is repaired: in this repair migration or a second, named.
+- **Known:** `20260926 × 20261111` loses work and is repaired here (K1–K3).
+
+**AR-005, the status.** The record uses the runner's existing summary:
+- `scannedCount` = trace files scanned;
+- `migratedCount` = files rewritten;
+- each unprovable reference is a `SKIPPED` detail with its reason;
+- the record is `SUCCEEDED_WITH_WARNINGS` when any reference is unprovable, otherwise `SUCCEEDED`.
+
+**AR-006, the byte-identical scope.** Hashed: the whole data root's user files (`memory/**`, the `.env`, `mcps.json`, `remote-collaboration/**`, `agents/**` definition folders). Excluded: the database (its new migration record row) and the migration log files the runner writes (`runner.ts:199–214`, `255–280`).

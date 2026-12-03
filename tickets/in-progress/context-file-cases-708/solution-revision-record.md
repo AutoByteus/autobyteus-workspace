@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-004 | ARCH-REV-001 Fail (AR-001…AR-006, MP-001 Unclear) (2026-12-03) | SR-003 | MP-001 decided (one live server per data root); R2-a: an interrupted migration resumes first at start-up; R2-b frozen; owner proof per kind K1–K3; the audit's selection rule; the status mapping; the hashed scope | `design-spec.md`, `round-2-proposal.md` |
 | SR-003 | The PM's go for Round 2 review and implementation (2026-12-03) | SR-002 | Round 2 requirements (REQ-R2-1…6) and design (R2-a…d); Large / High, architecture review; the founder decides at merge time | `requirements-doc.md`, `design-spec.md`, `round-2-proposal.md` |
 | SR-002 | Implementation confirms case 2 as (A) (2026-12-03) | SR-001 | A product data defect in migration ordering, reported urgent; the ticket splits into Round 1 (case 1, FU-707-03; case 2 red as documentation) and Round 2 (the fix, architecture review, founder decision) | `solution-revision-record.md` |
 | SR-001 | Task autobyteus-708 from `/project_task_manager` (2026-12-03) | N/A | Case 2's "rejects" is the test's injected SIGKILL during the locator migration, not a product refusal. "Resolves" means the migration did not commit through the patched writer: (A) the product does not convert old Team member traces, or (B) the wrapper patches the wrong writer. Designed Small–Medium / Low, direct, with a Design Impact stop for (A) | all |
@@ -30,3 +31,13 @@
   - (c) a synthetic late-run check for each of the four audited migrations.
 - **Two added requirements:** untouched installs stay byte-identical; the new id comes after every released one.
 - **Classification:** Large / High, so the package goes to `/architecture_reviewer`.
+
+### SR-004 — After ARCH-REV-001
+
+- **AR-001 / MP-001:** one live server process per data root is the supported model (desktop 284, Docker one container per volume, the standalone host's own root). At start-up a `RUNNING` record not in this process's `inFlight` is from a gone process, so it resumes at once, in order. There is no new record field. "Waits for the lock" is gone, and the proposal text is aligned.
+- **AR-002:** the repair is frozen; HTTP serving is proof only.
+- **AR-003:** the owner proof per kind (K1 Team member, K2 461 own run, K3 a 29 Org unit's Team) follows `20261119`'s folder-plus-file rule. The old locator's team id is not authority. Cross-member references are allowed only through a Team tree.
+- **AR-004:** the selection rule is stated and applied to the released list. Implementation runs each non-prerequisite pair as a synthetic late run and records fine or repaired (where).
+- **AR-005:** the existing summary fields; `SUCCEEDED_WITH_WARNINGS` when unprovable.
+- **AR-006:** the hashed scope excludes the DB record and the migration log.
+- **Design-case note:** 461's predecessor classification judged a late predecessor by what it *writes*, not by whether it can still *run* on the new shape. It is to be recorded as a design case with this ticket's final result.

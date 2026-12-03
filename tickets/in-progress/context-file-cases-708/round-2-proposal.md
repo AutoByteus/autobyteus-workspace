@@ -18,12 +18,13 @@ The run's older history files then keep their old file references. **Those attac
 ## Proposal (two parts; nothing ships before your word)
 
 **(a) Stop it happening again: the migration runner.**
-- When a conversion is still "in progress" (its lock is held, including a crash less than 15 minutes ago), no later conversion runs in that start. The later ones run in order once the earlier one has finished, at the next start or when its lock is released.
+- AutoByteus runs one server per data folder (the desktop never starts a second one on the same data).
+- So on a restart, a conversion that was interrupted is **finished first, before any later conversion runs**. Today the app waits up to 15 minutes and runs the later ones meanwhile.
+- A conversion that *failed* (for example on one unreadable file) still does not hold back the later ones. Holding them back would lock users out of later fixes, which the Data Migration Guideline forbids and 461 decided against.
 - The released conversions stay exactly as released (sealed).
-- *Trade-off:* "unfinished" could also mean "failed". Holding back every later conversion behind one that failed (for example on one unreadable file) would lock users out of later fixes, which the Data Migration Guideline forbids, and 461 decided against it. **Recommendation:** a held lock blocks later conversions; a failure does not. The audit below covers what a late, failed-then-retried conversion can still do. The architecture review decides how a crashed process's lock is recognized at start-up, so a restart soon after a crash doesn't wait the full 15 minutes.
 
 **(b) Repair installs that may already be affected: one new conversion.**
-- A new one-time conversion, run at start-up, finds run history files that still hold a Team member's old file reference and rewrites each to the run's own current reference.
+- A new one-time conversion, run at start-up, finds run history files that still hold a Team member's old file reference and rewrites each to the run's own current reference. It is self-contained: it carries its own frozen copy of the rules it uses, so later app changes cannot change what it does.
   - It uses the same mapping the September conversion used, from the member's address in its Team to that member's run.
   - It touches only those references, and every other byte stays as it was.
 - Each file it rewrites is backed up first and verified, and the backup is removed automatically after success (your rule from autobyteus-677).
