@@ -133,8 +133,10 @@ they are settings until the user locks or moves them.
   part of one is returned). The move saves each selected value that is still
   plain as a new MCP secret, then the provider, in one locked write, writes the
   backup `mcps.json.backup-before-vault-move-<timestamp>` (mode 0600, next to
-  `mcps.json`; it holds the plain values) and rewrites the file with the
-  references; the cache follows. If that write fails, the new entries are
+  `mcps.json`; it holds the plain values) and replaces only each changed
+  server's entry with the references (the rest of the file stays as it was,
+  see "What the app changes in `mcps.json`"); the cache follows. If that
+  write fails, the new entries are
   removed and the file is unchanged. After the service lock is released, each
   changed server is added again and its tools are re-registered. The result
   names the backup path, the moved and skipped fields, and servers whose tools
