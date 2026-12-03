@@ -2,3 +2,15 @@ API-01-unit exit=0 start-load 11.20 ::       Tests  7 passed (7)
 API-02-uv-scripted exit=0 start-load 12.14 ::       Tests  2 passed (2)
 API-03-red-retired exit=1 start-load 13.69 ::       Tests  3 skipped (3)
 API-04-unit-live-retired exit=1 start-load 16.07 ::       Tests  1 failed (1)
+API-04r2-restore-live exit=1 start-load 33.25 ::       Tests  1 failed (1)
+API-06a-context-files REFUSED: load 41.29 > 40 at 06:36:49
+API-06b-background-task REFUSED: load 41.29 > 40 at 06:36:49
+API-06c-701-gate REFUSED: load 41.29 > 40 at 06:36:49
+seq done 06:36:49
+API-06a-context-files exit=0 start-load 37.71 ::       Tests  3 passed (3)
+API-06b-background-task REFUSED: load 43.43 > 40 at 06:42:58
+API-06c-701-gate REFUSED: load 43.43 > 40 at 06:42:58
+seq done 06:42:58
+API-06b-background-task exit=0 start-load 13.37 ::       Tests  3 passed (3)
+API-06c-701-gate exit=0 start-load 35.81 ::       Tests  1 passed (1)
+seq done 07:03:50

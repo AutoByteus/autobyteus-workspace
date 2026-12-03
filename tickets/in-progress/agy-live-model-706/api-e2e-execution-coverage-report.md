@@ -1,5 +1,62 @@
 # API/E2E Execution Coverage Report — agy-live-model-706
 
+## Latest Round (API-REV-002, round 2) — authoritative
+
+- Trigger: IR-002, the Local Fix for CRR-001 CR-001, plus autobyteus-716 and autobyteus-717 placed in this branch (SR-004, SR-005). SR-006/DEC-009 makes `agy-restore-live`'s last step the reproduction of product defect autobyteus-718.
+- Code: `d6cfc028fa`, `541993d75e`, `f3300473c8`, `c2e01a1a5b`, `8f14c009f1`, `a683b7be84`, `5d93e52c86`; documents `e1233274a7`. No product source change.
+- Routing: Medium / Low, direct. Successful-output route: `/delivery_engineer`. Test-code review: `Not Required — direct low-risk route`.
+- Base merged since the prior round: `No`.
+- Evidence: `evidence/API-04r2-*`, `API-06a-*`, `API-06b-*`, `API-06c-*` (with `-receipts/`), `API-summary.log`. Every live run started at a load of 40 or less (refusals are logged).
+
+**Review of IR-002 (no assertion changed):**
+- The four `AGY_LIVE=1` tests take `AGY_LIVE_MODEL`, with `requireOfferedAgyModel()` in `beforeAll` (the product's `agy models` reader). `agy-image-input-live`'s `AGY_LIVE_MODEL` environment read is gone.
+- 716 releases the run's Agent Tools session after each stop and after the expected failed restore, as the run manager does.
+- 717:
+  - the image counts as opened under `view_file` or the CLI's own alias `read_file`;
+  - the evidence path is now a temp or `AGY_LIVE_EVIDENCE_DIR` folder;
+  - `agy-mcp-team-live` installs a process `SendMessageToDispatcher`. The stub router and tree back only the not-found fallback (`send-message-to-dispatcher.ts:96-120`), so the marker still travels the real MCP `send_message_to` to the member's own `deliver`.
+- **AC-002 regrep:** every remaining `gemini-3.8-flash` hit in a live-named file runs the fixture CLI: `projects/project-task-{comments,parts}-live`, `runtime-switch-members-live`, `search-memory-default-tool-live`, `sandbox-live`. The other hits are the Gemini API suites (FU-001). No `AGY_LIVE_MODEL` environment read remains.
+
+| Case ID | Criteria | Command | Env | Result | Evidence | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| API-04 (round 2) | AC-002, AC-011 (716); 718 reproduction | `AGY_LIVE=1 vitest run tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts` | load 33.25 | Expected red at the 718 step | `API-04r2-restore-live.log` | `expected [Function] to throw error matching /AGY_CONVERSATION_ID_CONFLICT\|AGY_STARTUP_TIMEOUT/ but got 'AGY_STREAM_BEFORE_INIT'` at `:99` (the line marked for autobyteus-718) | Every earlier step of the test passes, including the restore that 716's release fixed (round 1's `already active` is gone). The red is autobyteus-718's by DEC-009 |
+| API-06a | AC-005, AC-009 | `RUN_AGY_CONTEXT_FILES_E2E=1 … agy-context-files-live.e2e.test.ts` | load 37.71 → 43.43 | Pass | `API-06a-context-files.log` | `Tests  3 passed (3)` (LIVE-CF-001..003) | repeat after IMP-green-context-files |
+| API-06b | AC-005, AC-010 | `RUN_AGY_BACKGROUND_E2E=1 … agy-background-task-live.e2e.test.ts` | load 13.37 → 35.81 | Pass | `API-06b-background-task.log` | `Tests  3 passed (3)`: SCN-001, SCN-002 (342.6 s), Stop | repeat after IMP-green-background-task |
+| API-06c | AC-004, AC-005 | `RUN_AGY_BACKGROUND_E2E=1 RUN_CLAUDE_E2E=1 … agy-delegated-background-task.e2e.test.ts` | load 35.81 → 27.65 | Pass | `API-06c-701-gate.log`, `-receipts/` | `copyRuntimeKind antigravity_cli`, `agyModel gemini-4-hydrogen-medium`, `launchToTaskEndMs` 184635, `taskEndToOfflineMs` 60181, pid `10003` throughout, `ALIVE` | the copy goes through `expectAgyLaunch` |
+| API-R2 | AC-003 (four tests' preflight), AC-008, CR-001 greens, 717 greens | IMP-unit-live-red, IMP-typecheck-ir002, IMP-unit-live-production-green, IMP-717-image-input-green, IMP-unit-live-mcp-team-green | — | Reused | (handoff) | — | ran on the final code of each file |
+| API-01..03 (round 1) | AC-001, AC-003, AC-006 | — | — | Reused (still hold) | round 1 | — | the helper and the user-view suite are unchanged since |
+
+**Acceptance (round 2):**
+- AC-001, AC-002: Proven (one override; every live path on the shared model).
+- AC-003, AC-004, AC-006, AC-007, AC-008: Proven.
+- AC-005, AC-009, AC-010: Proven, each sample green twice.
+- AC-011: 716 proven (the restore steps pass); the last step is autobyteus-718's, per DEC-009.
+- AC-012: 717 proven (reused greens).
+
+**Scorecard (final):**
+
+| Category | Score |
+| --- | --- |
+| requirement proof | 95% |
+| boundary directness | 95% |
+| realism | 95% |
+| environment | 95% |
+| failure and recovery | 93% |
+| user surface | N/A |
+| durable regression | 93% (`agy-restore-live` stays red until 718) |
+
+The average is **94.3%**. No category is below 90%, and every critical criterion is proven or owned by the product Task by decision.
+
+**Broader validation:** `Not Required`. **Durable coverage changed by API/E2E:** none.
+
+**Cleanup:** the runner scripts were removed. The live runs added about seven conversations to the user's agy history (REQ-006 accepts this).
+
+**Latest Authoritative Result: `Pass`.** Next recipient: `/delivery_engineer`. The known red is `agy-restore-live:99` until autobyteus-718. Release only on the founder's word.
+
+---
+
+## Round 1 (API-REV-001) — superseded, kept for the record
+
 ## Round
 
 - Investigation: `api-e2e-coverage-investigation.md`; revision record: `api-e2e-revision-record.md` (`API-REV-001`); progress log: `api-e2e-test-progress.md`.
