@@ -191,6 +191,9 @@ delegated tasks and inter-agent messages keep their own `Reference files:`
 text. The displayed and stored user message is not changed. The opt-in live
 check is `AGY_LIVE=1 pnpm -C autobyteus-server-ts exec vitest run
 tests/unit/agent-execution/backends/antigravity/agy-image-input-live.test.ts --no-watch`.
+It runs on the shared live AGY model (`tests/e2e/helpers/agy-live-model.ts`: `gemini-4-hydrogen-medium`,
+overridden by `AGY_E2E_MODEL` only) and fails before any run when the installed `agy` does not offer
+that model.
 
 ## Tools, permissions, and events
 
