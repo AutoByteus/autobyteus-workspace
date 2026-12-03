@@ -28,6 +28,8 @@
 //          as at base (`returnToHostWhenUnlisted`), page B's view returns to the delegator, so the web offers no view of the closed
 //          run to send from (C15-03 is not applicable in the rendered layer; proven at the server: the DS-15 suite, DRO-3). The
 //          closed run's row stays gone from the delegator's view (page A) and the delegator's row keeps its status.
+//   SDV-08 autobyteus-704 (696 FU-001): an Org's lookups of its member's and workers' runs (L-2, L-3, L-1):
+//          `stopped-delegator-org-lookups-cases.mjs`.
 // In each case the stopped root's own row in the run list is sampled while its view is open and for 15 s after the child
 // command (past the history poll): it must show stopped (code review O-1, CRR-008).
 // The probe owns a private data root, free ports, the backend and Nuxt process groups and Chrome, and removes them in
@@ -44,6 +46,7 @@ import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 import { waitRunSocketReady } from './fixtures/run-socket-ready.mjs';
 import { readRunTree, asTaskExecutions } from './fixtures/run-tree.mjs';
+import { orgLookupsCase } from './stopped-delegator-org-lookups-cases.mjs';
 attachToProbeProcess();
 
 const require = createRequire(import.meta.url);
@@ -61,7 +64,7 @@ const outputDir = path.resolve(webDir, getArg('output-dir', 'test-results/stoppe
 const executablePath = getArg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH)
   || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']
     .find((candidate) => fs.existsSync(candidate));
-const ALL_CASES = ['SDV-01', 'SDV-02', 'SDV-03', 'SDV-04', 'SDV-05', 'SDV-06', 'SDV-07'];
+const ALL_CASES = ['SDV-01', 'SDV-02', 'SDV-03', 'SDV-04', 'SDV-05', 'SDV-06', 'SDV-07', 'SDV-08'];
 const selectedCases = (getArg('cases') ?? ALL_CASES.join(',')).split(',').map((c) => c.trim()).filter(Boolean);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -674,6 +677,8 @@ const CASES = {
   'SDV-03': ['Org view: stored mode while stopped; the worker answers live; the org stays stopped; it starts on its first input', () => caseStoppedRoot('org')],
   'SDV-04': ["Agent-run view: the worker's row leaves at DONE and is listed again, live, after the Manager reopens and continues it (CR-461-042)", caseReopenedRow],
   'SDV-06': ["CR-461-076 / SR-080: a worker opens from its Task's card for every delegator kind × worker kind", caseTaskCardMatrix],
+  'SDV-08': ['autobyteus-704: an Org\'s lookups (L-2 no stray top-level row, L-3 Show Task in Projects, L-1 Projects after the Org stops and is deleted)', orgLookupsCase({ definitions, gql, createTask, createRoot, managerInput, callTool, segment, until, taskRootOf, newPage, sleep, stack,
+    centerText, openRoot, childRow, shot, isActive, assert, config })],
   'SDV-07': ["CR-461-076, SR-083 (FU-031): a running delegated Team opens from its own row, at its coordinator, in Agent, Team and Org delegators", caseRunningTeamRow],
   'SDV-05': ["C15-03: with the closed run's view open when its Task closes, the view returns to the delegator as at base (no rendered path to message a closed run); its row stays gone and the delegator's row keeps its status", caseClosedRunInput],
 };

@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import {spawn, execFile, type ChildProcess} from "node:child_process";
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import {once} from "node:events";
 import {promisify} from "node:util";
 import {expect, it} from "vitest";
@@ -39,7 +40,8 @@ class NodeFixture {
     // Minimal environment: no host secrets/provider configuration/package discovery. The launch owner credential, as
     // the desktop app starts its node; it is attached to this process's loopback requests (node access model NA-5).
     return {PATH: process.env.PATH, HOME: path.join(this.root, "home"), APP_ENV: "test",
-      DATABASE_URL: `file:${path.join(this.root, "db", "test.db")}`,
+      // Prisma's input for this node's `migrate deploy` (the server itself opens the same file from its data folder).
+      DATABASE_URL: `file:${serverDatabasePath(this.root, "test")}`,
       AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(this.root, "temp_workspace"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
       ...builtServerLaunchEnvironment()};
   }

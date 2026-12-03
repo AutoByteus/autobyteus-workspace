@@ -13,6 +13,7 @@ import {
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { pickOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 // LIVE switch BACK to Antigravity on the BUILT server (switch-back-eexist, autobyteus-440, API/E2E): a Team member runs on the REAL Antigravity
 // CLI (`agy`), switches to the real Claude Agent SDK (or Codex App Server), then back to Antigravity. The second Antigravity era used to fail with
@@ -138,7 +139,8 @@ describe.runIf(ENABLED)("LIVE switch back to Antigravity on a Team member", () =
       runtimeRoot,
       environment: { HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.LOGNAME },
     });
-    agyModel = await pickModel(CLAUDE, ["flash-low", "flash"]);
+    // The shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); not offered: fails.
+    agyModel = pickOfferedAgyModel(await modelsOf(AGY));
     codexModel = await pickModel(CODEX, OTHER_IS_CODEX ? [process.env.CODEX_E2E_MODEL?.trim() || "gpt-5.6-luna", "mini"] : ["haiku"]);
   }, 300_000);
 

@@ -12,8 +12,11 @@ import { AgentDefinitionService } from "../../../src/agent-definition/services/a
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
+// Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
+// fails before any run when the installed agy does not offer it, and each run must launch on it.
 const live = process.env["RUN_AGY_CAPABILITY_E2E"] === "1" &&
   spawnSync("agy", ["--version"], { stdio: "ignore" })["status"] === 0;
 const suite = live ? describe : describe.skip;
@@ -55,6 +58,7 @@ suite("real AutoByteus AGY standalone native image chat", () => {
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;
+    await requireOfferedAgyModel(graphql);
   });
   afterAll(async () => {
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
@@ -81,12 +85,13 @@ suite("real AutoByteus AGY standalone native image chat", () => {
     const started = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string | null } }>(
       "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
       { input: { agentDefinitionId: id, workspaceRootPath: workspace,
-        llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: {},
+        llmModelIdentifier: AGY_LIVE_MODEL, llmConfig: {},
         autoExecuteTools: true, runtimeKind: "antigravity_cli" } });
     expect(started.createAgentRun.success, started.createAgentRun.message).toBe(true);
     const runId = started.createAgentRun.runId;
     expect(runId).toBeTruthy();
     runIds.push(runId!);
+    expectAgyLaunch(await agentRunLaunch(graphql, runId!), `the run ${runId}`);
     const nativeGrantLine = await readNativeGrantLine(runId!);
     expect(nativeGrantLine).toBe("tools: [" + exactNativeNames.join(", ") + "]");
     expect(nativeGrantLine).not.toMatch(/call_mcp_tool|send_message|subagent|manage_task/);
@@ -122,7 +127,7 @@ suite("real AutoByteus AGY standalone native image chat", () => {
     }));
     await fs.mkdir(evidenceDir, { recursive: true });
     await fs.writeFile(path.join(evidenceDir, "app-native-image-chat.json"), JSON.stringify({
-      runId, model: "gemini-3.8-flash-low", nativeGrantLine, events: simplified,
+      runId, model: AGY_LIVE_MODEL, nativeGrantLine, events: simplified,
     }, null, 2));
     const starts = messages.filter((m) => m.type === "TOOL_EXECUTION_STARTED" && m.payload["tool_name"] === "generate_image");
     const success = messages.filter((m) => m.type === "TOOL_EXECUTION_SUCCEEDED" && m.payload["tool_name"] === "generate_image");
@@ -214,12 +219,13 @@ suite("real AutoByteus AGY standalone native image chat", () => {
     const started = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string | null } }>(
       "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
       { input: { agentDefinitionId: "codex", workspaceRootPath: workspace,
-        llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null,
+        llmModelIdentifier: AGY_LIVE_MODEL, llmConfig: null,
         autoExecuteTools: true, runtimeKind: "antigravity_cli" } });
     expect(started.createAgentRun.success, started.createAgentRun.message).toBe(true);
     const runId = started.createAgentRun.runId;
     expect(runId).toBeTruthy();
     runIds.push(runId!);
+    expectAgyLaunch(await agentRunLaunch(graphql, runId!), `the run ${runId}`);
     expect(await readNativeGrantLine(runId!)).toBe("tools: [" + exactNativeNames.join(", ") + "]");
     const socket = new WebSocket("ws://" + url.hostname + ":" + url.port + "/ws/agent/" + runId);
     sockets.push(socket);

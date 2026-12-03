@@ -195,6 +195,8 @@
 //   MSP-684-1 autobyteus-684 AC-003  A fresh Org started from its own view on the desktop: while its member runs the first
 //                  turn, Stop is offered and enabled; once the turn ends by itself, Send comes back and a second message is
 //                  answered: `desktop-org-composer-cases.mjs` (after 540's cases, before MSP-13).
+//   MSP-704-1 autobyteus-704 REQ-001  An Org's manager member view and its worker's view add no top-level row to the
+//                  phone's run list: `mobile-stopped-delegator-cases.mjs` (after MSP-58).
 //   MSP-119 autobyteus-541 AC-001  A Team member's stream given a real gap (a frame withheld by the phone's wire) recovers
 //                  by itself, with no reselect, within one attempt; the member Idle, no notice, a message right after is
 //                  answered. MSP-120 AC-002: with the recovery's reads refused, a message meanwhile comes back with text (a),

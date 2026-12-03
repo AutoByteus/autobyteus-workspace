@@ -26,7 +26,7 @@ The four packages always carry the same version. A version records the applicati
 
 | SDK version | Manifest | Frontend SDK | Backend definition | Backend bundle | Minimum AutoByteus |
 | --- | --- | --- | --- | --- | --- |
-| 0.1.0 | 5 | 6 | 7 | 1 | the first AutoByteus release that carries these packages (the publishing step records its version here) |
+| 0.1.1 | 5 | 6 | 7 | 1 | 1.5.15-beta.8 |
 
 Every command that runs the engine prints which AutoByteus it uses (`Using AutoByteus 1.5.16 at /Applications/AutoByteus.app`). An installation older than the devkit's minimum is refused before any engine work, with a message that names both versions and tells you to update AutoByteus. A built server folder (a repository checkout) has no version and is not checked.
 
@@ -73,7 +73,7 @@ pnpm install
 
 With npm: `npx --package @autobyteus/application-devkit autobyteus-app create my-autobyteus-app --id my-autobyteus-app --name "My AutoByteus App"`, then `npm install`. The starter's dependencies point at the published version of the packages.
 
-The starter has a `.gitignore` (`node_modules/`, `dist/`, `.autobyteus/`) and a `pnpm-workspace.yaml` that approves esbuild's install script: pnpm 11 and later fail `pnpm install` on a dependency whose build script nobody approved (pnpm 10 only warns). Keep that file in your project; npm ignores it.
+The starter has a `.gitignore` (`node_modules/`, `dist/`, `.autobyteus/`) and a `pnpm-workspace.yaml` that approves esbuild's install script: pnpm 11 and later fail `pnpm install` on a dependency whose build script nobody approved (pnpm 10 only warns). Keep that file in your project; npm ignores it. pnpm 11 and later also hold back a package version that is less than a day old (`minimumReleaseAge`); on the first install of a fresh SDK version pnpm adds the four `@autobyteus/application-*` versions (for example `@autobyteus/application-devkit@0.1.1`) to `minimumReleaseAgeExclude` in that same file and goes on, and the entries can stay.
 
 The starter frontend calls `startApplication(...)` once. It does not include a dev-only alternate startup path.
 

@@ -1,0 +1,27 @@
+not ok 27 - ordered first setup, sole backup, no accidental replacement
+not ok 28 - interruption after material write 1 cannot regenerate
+not ok 29 - interruption after material write 2 cannot regenerate
+not ok 30 - interruption after material write 3 cannot regenerate
+not ok 31 - interruption after material write 4 cannot regenerate
+not ok 32 - interruption after material write 5 cannot regenerate
+not ok 33 - interruption after material write 6 cannot regenerate
+not ok 37 - explicit saved confirmation and exact backup identity required
+not ok 39 - disposable rotation checks the prior witness and fingerprint; unused on production
+not ok 41 - changed protection or lost claim refuses before upload and preserves custody
+not ok 43 - empty settings do not allow first provisioning: one prior signed sidecar on an older release
+not ok 44 - empty settings do not allow first provisioning: prior signer executed but assets absent
+not ok 45 - empty settings do not allow first provisioning: prior ambiguous execution
+not ok 46 - empty settings do not allow first provisioning: active managed release
+not ok 47 - empty settings do not allow first provisioning: release metadata denied
+not ok 48 - empty settings do not allow first provisioning: job metadata denied
+not ok 49 - empty settings do not allow first provisioning: release disappeared
+not ok 50 - empty settings do not allow first provisioning: previously observed run unavailable
+not ok 51 - empty settings do not allow first provisioning: unknown workflow code
+not ok 52 - empty settings do not allow first provisioning: partial release page
+not ok 53 - empty settings do not allow first provisioning: partial asset listing
+not ok 54 - empty settings do not allow first provisioning: attempt mismatch
+not ok 55 - empty settings do not allow first provisioning: missing signer
+not ok 56 - empty settings do not allow first provisioning: earlier successful attempt later skipped
+not ok 57 - complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+not ok 58 - scope conflict appearing during read-only history inspection still refuses before claim
+not ok 59 - custody reserved during history inspection is preserved before any provisioning write

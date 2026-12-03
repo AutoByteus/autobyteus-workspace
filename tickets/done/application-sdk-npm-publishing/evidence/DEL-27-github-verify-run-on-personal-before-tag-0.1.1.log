@@ -1,0 +1,35 @@
+# Delivery check DEL-27: the verify job on personal at the merge commit of 0.1.1, before the tag (autobyteus-45, DR-004)
+# Commands: gh run watch 47122402432 --exit-status; gh run view 47122402432 --json …; gh run view 47122402432 --log (scanned, excerpted); pnpm application-sdk:verify --tag application-sdk-v0.1.1 on the merge commit
+# Commit: d05a365fff8f9445c5e3a83ddcce6deb5f19a965 (the merge into personal); Date: 2026-12-03
+# ----
+{"conclusion":"success","event":"push","headBranch":"personal","headSha":"d05a365fff8f9445c5e3a83ddcce6deb5f19a965","jobs":[{"conclusion":"success","name":"Verify the four packages"},{"conclusion":"skipped","name":"Publish to npm"}],"status":"completed"}
+== local: pnpm application-sdk:verify --tag application-sdk-v0.1.1 on the merge commit
+Application SDK versions are consistent.
+== log summary (2147 lines)
+runner's npm: 10.9.9
+Ran 11 tests in 6.099s
+OK
+the publish job's npm: 11.21.3
+Ran 11 tests in 5.708s
+OK
+# tests 11
+# pass 11
+# fail 0
+# tests 12
+# pass 12
+# fail 0
+ok 29 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+# tests 72
+# pass 72
+# fail 0
+# tests 13
+# pass 13
+# fail 0
+[verify-packed] pnpm 12.26.0: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.1 install, create a starter, pack and validate
++ @autobyteus/application-backend-sdk@0.1.1
++ @autobyteus/application-devkit@0.1.1
++ @autobyteus/application-frontend-sdk@0.1.1
++ @autobyteus/application-sdk-contracts@0.1.1
+Artifact application-sdk-tarballs.zip successfully finalized. Artifact ID 15731653607
+== lines naming NPM_TOKEN, NODE_AUTH_TOKEN or _authToken: 0

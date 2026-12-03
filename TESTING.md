@@ -41,7 +41,7 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
 | Server typecheck | `src` and the test files (`tests/`, `../test-support/`) under the build type policy, so a test that calls a removed or renamed API fails it. Production files must have no errors; test files may not exceed `typecheck-baseline.json`. A lower count also fails until `pnpm -C autobyteus-server-ts typecheck:update-baseline` shrinks the baseline; the update refuses growth. It builds the shared packages first | `pnpm -C autobyteus-server-ts typecheck` |
 | Docker starter | The starter in the server image (`autobyteus-server-ts/docker/starter/`): package selection, supervision, its socket and command, with fake server packages | `pnpm -C autobyteus-server-ts test:starter` |
 | Docker launcher (offline) | `scripts/public/docker/` bash launcher commands against a fake Docker, with a real `node` client against a real Unix socket where a case needs it; no daemon. The helper (`fake_docker_environment`) puts the fake first on `PATH`, sets `DOCKER_HOST` to a socket that does not exist in the test folder, unsets `DOCKER_CONTEXT` and sets `DOCKER_CONFIG` to the test folder, so a real `docker` that runs anyway finds no daemon. Its default state is the scratch home's, through a fake `id` that names an account without an OS record; no launcher test reads or writes the real `~/.autobyteus/docker-server`. The PowerShell launcher is only parsed (when `pwsh` is installed) and text-checked here | `python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'` |
-| Docker launcher on Windows | The PowerShell launcher executed on a Windows runner against a PowerShell fake Docker (`scripts/tests/windows/`): parse, `new-container` with no, one and two existing nodes, `access-code`, the real `Get-NetIPConfiguration`, and state ownership from a temporary state directory; no daemon (`DOCKER_HOST` an unused pipe, no `DOCKER_CONTEXT`, `DOCKER_CONFIG` in the work folder). Everything but the `Get-NetIPConfiguration` step also runs in `pwsh` on macOS or Linux | Workflow `.github/workflows/docker-launcher-windows.yml` (pushes to `personal` and `codex/autobyteus-661-**` touching the launcher); locally `pwsh -File scripts/tests/windows/launcher-access-code-smoke.ps1` |
+| Docker launcher on Windows | The PowerShell launcher executed on a Windows runner against a PowerShell fake Docker (`scripts/tests/windows/`): parse, `new-container` with no, one and two existing nodes, `access-code`, the real `Get-NetIPConfiguration`, and state ownership from a temporary state directory; no daemon (`DOCKER_HOST` an unused pipe, no `DOCKER_CONTEXT`, `DOCKER_CONFIG` in the work folder). Everything but the `Get-NetIPConfiguration` step also runs in `pwsh` on macOS or Linux | Workflow `.github/workflows/docker-launcher-windows.yml` (pushes to `personal` touching the launcher, pull requests, or by hand for any branch: `gh workflow run docker-launcher-windows.yml --ref <branch>`); locally `pwsh -File scripts/tests/windows/launcher-access-code-smoke.ps1` |
 | Server Docker Release workflow steps | The workflow's job graph and the `run:` blocks of its steps (publish metadata, disk guard, multi-arch index check, package extraction by digest, wait, upload, `Move beta tag`), run with bash against a fake `docker`, `gh` and `df`; no daemon, network or registry. Timing, native arm64 and the registry are proven only by the build-only run (RELEASE.md) | `python3 -m unittest scripts/tests/test_server_package_release.py scripts/tests/test_release_channel_workflow_steps.py scripts/tests/test_server_docker_cli_latest_defaults.py scripts/tests/test_docker_build_context_sources.py` |
 | Server E2E | Real HTTP/GraphQL/WebSocket boundaries on a test-owned server and database (`tests/e2e/`). A suite that needs a prepared build output names it when it is missing | `pnpm test:e2e`, or one file with `vitest run` as above |
 | Gated runtime suites | Real or scripted runtimes and providers (gates, usually `RUN_*`, in `autobyteus-server-ts/tests/e2e/`) | The gate and command are in the test file |
@@ -49,7 +49,7 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
 | Core library tests | `autobyteus-ts` runtime, tools, LLM layer (credential-free; live provider tests stay skipped without their gate) | `pnpm -C autobyteus-ts test`; one folder: `pnpm -C autobyteus-ts exec vitest run tests/unit` |
 | Core library MCP integration | The MCP client against the repository's tiny real MCP servers (Python via `uv`, else Node), stdio and HTTP; an opt-in check against a real `uv` server folder | `env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-ts exec vitest run tests/integration/tools/mcp`; the opt-in gate is in the file header |
 | Other packages | SDKs, contracts, message gateway | `pnpm -C <package> test` |
-| Application SDK and devkit | The four `@autobyteus/application-*` packages and the standalone devkit: their tests, the release checks, and the packed packages installed into empty folders with npm and with pnpm 10 (the repository's), 11 and the latest (the last two through corepack; `--installed-pnpm-only` skips them when corepack or the network is missing) (a starter created, packed and validated with `--target package`; its `.gitignore` and `pnpm-workspace.yaml` checked). The devkit needs no built server; its pseudo-terminal tests need POSIX with `python3` and `bash`. Engine commands (`validate`, `dev`, `start`) are proven against an extracted released AutoByteus ([Rule 13](#rules)) | `pnpm -C autobyteus-application-devkit test` (builds first; the other three: `pnpm -C <package> test`), `pnpm application-sdk:verify`, `pnpm application-sdk:verify-packed` |
+| Application SDK and devkit | The four `@autobyteus/application-*` packages and the standalone devkit: their tests, the release checks, and the packed packages installed into empty folders with npm and with pnpm 10 (the repository's), 11 and the latest (the last two through corepack; `--installed-pnpm-only` skips them when corepack or the network is missing) (a starter created, packed and validated with `--target package`; its `.gitignore` and `pnpm-workspace.yaml` checked). The devkit needs no built server; its pseudo-terminal tests need POSIX with `python3` and `bash`. Engine commands (`validate`, `dev`, `start`) are proven against an extracted released AutoByteus ([Rule 13](#rules)). The release workflow's `publish` step is run verbatim with the real `npm` against a stand-in registry on 127.0.0.1 and the four packages' real manifests (needs `npm`, `node` and `python3`; the SDK `verify` job runs it twice, with the runner's npm and with the `npm@^11.5.1` the `publish` job installs, [Rule 14](#rules)) | `pnpm -C autobyteus-application-devkit test` (builds first; the other three: `pnpm -C <package> test`), `pnpm application-sdk:verify`, `pnpm application-sdk:verify-packed`, `python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py` |
 | In-repository applications | `applications/brief-studio` and `applications/socratic-math-teacher` pack and validate with the devkit. They name the repository's server in their scripts (`--autobyteus ../../autobyteus-server-ts`), so `validate`, `dev` and `start` need the server built; the `autobyteus-app` bin links only after the devkit is built and `pnpm install --frozen-lockfile --offline` ran again | `pnpm -C autobyteus-server-ts build`, `pnpm -C autobyteus-application-devkit build`, then `pnpm -C applications/<app> build` and `validate` |
 | Browser probes | Renderer journeys in headless Chrome, against fixture pages or a probe-owned real stack | `pnpm -C autobyteus-web test:e2e:<name>` (sources in `autobyteus-web/tests/e2e/`) |
 | Packaged Electron harness | Packaged launch, isolation and cleanup | `pnpm -C autobyteus-web test:e2e:electron`, `test:e2e:electron:isolation`, `test:e2e:isolated-app` |
@@ -239,7 +239,8 @@ or because Gradle's cache already holds a dependency the runner must download.
   `pnpm application-sdk:verify`, `pnpm application-sdk:verify-packed --keep` (which also runs the starter with pnpm 11 and the
   latest pnpm through corepack, so the job needs the network for them), `npm publish --dry-run` per tarball).
   Run them from the clone, then read the branch's own `verify` run on GitHub. The `publish` job
-  needs the npm credential and a tag: record it as not tested.
+  needs the npm credential and a tag: its step is run from the clone with the real npm as
+  [Rule 14](#rules) says, and what only the first real publish shows is recorded as not tested.
 - **A change to a build step or gate** also needs the build-only release run on the ticket
   branch before the merge, as [DESIGN.md](DESIGN.md) rule 12 and RELEASE.md say. The desktop
   build's run is `pnpm release:test`; a change to `.github/workflows/release-server-docker.yml` or
@@ -703,9 +704,15 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     metadata file) waits for it with `until` and a bounded, labelled limit, and does not read
     it the moment the message that causes it arrives: the write comes after. A `beforeAll`
     that loads something heavy (a Monaco import) gets its own hook timeout, not the default
-    10 s. Load changes when things happen, not what happens: a failure that only a slow
-    machine causes is the test's to fix (Rule 9: find the cause first), not one to rerun until
-    it passes.
+    10 s. A case that edits a watched file waits until the watcher is up: a line a command
+    prints before that ("ready", a crash report) is not that proof, and a watcher never
+    reports what was written before it started. Where only the speed of a start decides a
+    case, make that start late on purpose in the test, so the mistake fails every time: the
+    application devkit's `dev` cases run with `tests/helpers/slow-watcher.mjs`, which starts
+    the watcher late and prints a line when it is up: each case asserts the first line and
+    waits for the second before its first edit. Load changes when things happen,
+    not what happens: a failure that only a slow machine causes is the test's to fix (Rule 9:
+    find the cause first), not one to rerun until it passes.
 
 13. **Prove an outside-the-repository path from an empty folder with the tools users have.** The
     application SDK's starter and its packed packages are installed with npm and with the current major
@@ -721,6 +728,34 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     with `--autobyteus`) started by the test, with its own data folders and port, never the AutoByteus
     that is running on the machine. A starter project made through a local registry is the check
     before the first publish; the release run is the check after it.
+
+14. **Run a release step with the tool it calls, never against a fake that records the argument.**
+    A fake `npm` proves the step passes what the test expects, not what npm makes of it. The first
+    publish of the application SDK (tag `application-sdk-v0.1.0`) failed because
+    `npm publish tarballs/x.tgz` reads a path with a slash and no leading `./` as a GitHub
+    `user/repo` and clones it over ssh; the workflow test asserted that very call against a fake, and
+    the `verify` job's dry run passed an absolute path. The `publish` step is therefore run verbatim
+    (its `run:` block extracted from the workflow) with the real `npm` on `PATH`, the four real
+    manifests packed as tarballs in the folder the `download-artifact` step names, a stand-in
+    registry on 127.0.0.1 that answers 401 without the token, an `.npmrc` like `setup-node`'s, and
+    `NPM_CONFIG_DRY_RUN=true` (npm then does everything but the final `PUT`). `git` and `ssh` are
+    failing stubs that record their calls, so a tarball read as a repository fails the case at once,
+    offline. The check runs in CI with the tool the step calls: the `verify` job runs it with the
+    runner's npm and again with the npm the `publish` job installs (the same `npm@^11.5.1` spec,
+    installed under `${RUNNER_TEMP}`; a structure assertion keeps the two specs equal, because a
+    floating spec lets a new minor read the step differently first in a tag run), and the check's own
+    file is in the workflow's `push.paths`, so a branch that changes only the check still runs it.
+    A new release step that hands a path, a name or a flag to a package manager gets the
+    same kind of case before it is tagged. A real attempt from a fresh start (the ticket's API-38)
+    shows what a local run does not reach: outside GitHub `--provenance` stops at `Automatic
+    provenance generation not supported for provider: null`; with `GITHUB_ACTIONS` and no ID-token
+    variables at `requires "write" access to the "id-token" permission`; with the variables npm asks
+    the endpoint for a token (audience `sigstore`) and then needs Sigstore. So GitHub issuing the ID
+    token, Sigstore signing the statement, and npmjs.org accepting the token (valid and not expired,
+    the organization's two-factor policy, write permission to create packages in the scope) and
+    the provenance (a public repository, the package's `repository.url` naming it) are shown only
+    by the first real publish of a new package. The check covers the last of these statically
+    (each package's `repository.url`); the rest is the release's own risk: record it as not tested.
 
 ## Evidence and cleanup
 

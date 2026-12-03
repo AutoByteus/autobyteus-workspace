@@ -57,7 +57,7 @@ export async function recordAcceptedAttachmentMessage(input: {
   await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledOnce());
   // The input's turn starts: the run publishes the input's row right after it (autobyteus-688 C-3), which the recorder keeps.
   for (const listener of sourceListeners) listener([{ eventType: AgentRunEventType.TURN_STARTED, runId: input.id, statusHint: null,
-    payload: { turnId, turn_id: turnId } }]);
+    payload: { turnId, turn_id: turnId, origin: "input" } }]);
   await vi.waitFor(() => expect(store.listTurnRawTracesOrdered()).toHaveLength(1));
   await recorder.waitForIdle(input.id);
   expect(store.listTurnRawTracesOrdered()).toHaveLength(1);

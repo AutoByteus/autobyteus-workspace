@@ -171,7 +171,7 @@ const createAgentRun = (input: { runId: string; agentDefinitionId: string; memor
   const dispatchUserInput = vi.fn(async () => {
     const turnId = `turn-${++turns}`;
     // The runtime starts the turn as it takes the input: the run then shows the input's row and its notice (autobyteus-688 C-3).
-    await listener?.([{ eventType: AgentRunEventType.TURN_STARTED, runId: input.runId, statusHint: null, payload: { turnId, turn_id: turnId } }]);
+    await listener?.([{ eventType: AgentRunEventType.TURN_STARTED, runId: input.runId, statusHint: null, payload: { turnId, turn_id: turnId, origin: "input" } }]);
     return { forwarded: true, turnId };
   });
   const backend = {

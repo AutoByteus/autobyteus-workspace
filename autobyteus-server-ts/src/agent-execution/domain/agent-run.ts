@@ -419,9 +419,9 @@ export class AgentRun {
       }
       if (result) {
         const application = this.inputAdmissionState.applyDispatchResult(input.claim, result);
-        // C-3: an input appended to the running turn shows its row at its forward (not awaited: this is the queue).
-        const appended = application.forwarded ? this.inputRows.appendedRow(input.claim) : null;
-        if (appended) for (const event of inputRowEvents(this.runId, appended)) void this.publishEvent(event).catch(() => undefined);
+        // C-3: an input entering a turn already started shows its row at its forward (not awaited: this is the queue).
+        const joined = application.forwarded ? this.inputRows.forwardedRow(input.claim, application.turnId) : null;
+        if (joined) for (const event of inputRowEvents(this.runId, joined)) void this.publishEvent(event).catch(() => undefined);
         if (input.commandToken !== null) {
           if (application.forwarded) {
             this.lifecycleState.acceptCommand(input.commandToken, application.turnId);

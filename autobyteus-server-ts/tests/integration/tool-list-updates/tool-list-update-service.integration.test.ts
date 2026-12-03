@@ -117,7 +117,7 @@ const createAgentRun = (input: {
     activeTurn = `turn-${++turns}`;
     // The runtime starts the turn as it takes the input: the run then shows the input's row and its notice (autobyteus-688 C-3).
     for (const listener of sourceListeners) await listener([{ eventType: AgentRunEventType.TURN_STARTED, runId: input.runId, statusHint: null,
-      payload: { turnId: activeTurn, turn_id: activeTurn } }]);
+      payload: { turnId: activeTurn, turn_id: activeTurn, origin: "input" } }]);
     return { forwarded: true, turnId: activeTurn };
   });
   const backend = {

@@ -87,10 +87,13 @@ const show = (rows: readonly Row[]) => rows.map((row) => row.filter((part) => pa
 const rowShapingPipeline = () => new AgentRunEventPipeline([new FileChangeEventProcessor()],
   [new AgentSegmentLifecycleEventTransformer(), new AgentRunInputRowEventTransformer()], [new LifecycleStatusEventTransformer()]);
 
-/** The run's answer to "which input starts this turn" for one forwarded input: once, as the run's ledger answers it. */
+/**
+ * The run's answer to "which input starts this turn" for one forwarded input: once, at an input's turn start, as the run's
+ * ledger answers it (a turn the runtime started on its own starts no input, autobyteus-695).
+ */
 const inputStarting = (message: AgentInputUserMessage): AgentRunInputRowSource => {
   let taken = false;
-  return { inputStartingTurn: (turnId) => taken ? null : (taken = true, { message, turnId, preface: null }) };
+  return { rowForTurnStart: (turnId, origin) => taken || origin !== 'input' ? null : (taken = true, { message, turnId, preface: null }) };
 };
 
 /** A turn of a runtime: the person's input and the runtime's converter output for it. */
@@ -185,7 +188,7 @@ describe('Step 1 writer gate: each runtime\'s stored history folds to its live r
     const turn = (turnId: string, body: (emit: Emit) => void) => (): AgentRunEvent[] => {
       const events: AgentRunEvent[] = [];
       const emit: Emit = (method, params) => { events.push(...converter.convert({ method, params: { turnId, turn_id: turnId, ...params } as never })); };
-      emit(ClaudeSessionEventName.TURN_STARTED, {});
+      emit(ClaudeSessionEventName.TURN_STARTED, { origin: 'input' }); // As the session's turn tracker sends it (autobyteus-695).
       body(emit);
       emit(ClaudeSessionEventName.TURN_COMPLETED, {});
       return events;
@@ -222,7 +225,7 @@ describe('Step 1 writer gate: each runtime\'s stored history folds to its live r
       { text: 'Watch the logs.', events: () => {
         const events: AgentRunEvent[] = [];
         const emit: Emit = (method, params) => { events.push(...converter.convert({ method, params: { turnId: 'claude-turn-4', turn_id: 'claude-turn-4', ...params } as never })); };
-        emit(ClaudeSessionEventName.TURN_STARTED, {});
+        emit(ClaudeSessionEventName.TURN_STARTED, { origin: 'input' });
         emit(ClaudeSessionEventName.ITEM_ADDED, { id: 'toolu-3', segment_type: 'tool_call', tool_name: 'Bash', arguments: { command: 'tail -f app.log' } });
         emit(ClaudeSessionEventName.ITEM_COMMAND_EXECUTION_STARTED, { invocation_id: 'toolu-3', tool_name: 'Bash', arguments: { command: 'tail -f app.log' } });
         emit(ClaudeSessionEventName.TURN_INTERRUPTED, {});

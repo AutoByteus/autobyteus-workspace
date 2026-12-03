@@ -18,6 +18,8 @@
 //   - the user opens the root and messages its own member (the Manager): the root starts (agent) or is restored (team,
 //     org) and the Manager's reply shows live.
 //   MSP-56 agent root, MSP-57 team root, MSP-58 org root.
+// MSP-704-1 (autobyteus-704 L-2, REQ-001): after MSP-58, the Org, its manager's member view and its worker's view are opened
+//   and the run list's top-level rows are read after each: the manager's unit run and the worker are never one of them.
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -34,7 +36,7 @@ const RUNNING = new Set(['running', 'initializing', 'idle', 'active']);
  */
 export const runStoppedDelegatorCases = async (probe) => {
   const { runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact } = probe;
-  const ids = ['MSP-56', 'MSP-57', 'MSP-58'];
+  const ids = ['MSP-56', 'MSP-57', 'MSP-58', 'MSP-704-1'];
   if (!ids.some((id) => !selected || selected.has(id))) return;
   const shot = (page, name) => page.screenshot({ path: path.join(outputDir, `${name}.png`) }).catch(() => undefined);
   const eta = await serverAt('eta', await freePort(), { AGY_FAKE_CASE: 'linked_skills' });
@@ -279,6 +281,44 @@ export const runStoppedDelegatorCases = async (probe) => {
     await journey('MSP-56', 'agent');
     await journey('MSP-57', 'team');
     await journey('MSP-58', 'org');
+
+    // autobyteus-704 L-2 (REQ-001): opening the Org, its manager's member view and its worker's view never adds a top-level
+    // row on the phone: the manager's unit run and the worker stay under the Org (CM-3, SR-080).
+    await runCase('MSP-704-1', async () => {
+      const root = roots.org;
+      const inOrg = [root.managerRunId, root.worker];
+      const out = { root: { rootId: root.rootId, managerRunId: root.managerRunId, worker: root.worker }, topLevel: {}, strays: [] };
+      const checkTopLevel = async (label) => {
+        await toList();
+        await sleep(1_500);
+        const rows = (await listedRows()).filter((r) => r.depth === '0');
+        out.topLevel[label] = rows;
+        const stray = rows.filter((r) => inOrg.some((id) => r.key?.includes(id)));
+        if (stray.length) { out.strays.push({ label, stray }); await shot(page, `msp-704-1-stray-${label.replace(/[^a-z0-9]+/gi, '-')}`); }
+      };
+      await checkTopLevel('listed');
+      await openRow(page.locator(`[data-testid="mobile-run-row-${root.key}"]`).first(), 'msp-704-1-org');
+      await checkTopLevel('the Org opened');
+      await unfold(root);
+      let managerRow = null;
+      for (const candidate of await page.locator(`[data-test="mobile-run-row"][data-testid^="mobile-run-row-${root.key}"]`).all()) {
+        const key = await candidate.getAttribute('data-testid');
+        const name = (await candidate.locator('[data-testid="mobile-run-name"]').first().innerText().catch(() => '')).trim();
+        if (!key.includes(root.worker) && (key.includes(root.managerRunId) || /^manager$/i.test(name))) { managerRow = candidate; break; }
+      }
+      assert(managerRow, "the Org's manager row is listed under it", { rows: await listedRows() });
+      await openRow(managerRow, 'msp-704-1-manager');
+      await checkTopLevel("the manager's member view");
+      await unfold(root);
+      let row = null;
+      await waitFor("the worker's row under the Org", async () => { await unfold(root); return Boolean(row = await workerRow(root)); }, 30_000);
+      await openRow(row, 'msp-704-1-worker');
+      await checkTopLevel("the worker's view");
+      await shot(page, 'msp-704-1-run-list');
+      assert(errors.length === 0, 'phone page errors', errors);
+      assert(out.strays.length === 0, "an Org's member or worker became a top-level row on the phone", out);
+      return out;
+    });
   } finally {
     await phoneBrowser?.close().catch(() => undefined);
     await eta.stop?.().catch(() => undefined);

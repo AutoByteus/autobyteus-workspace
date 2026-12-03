@@ -1,0 +1,43 @@
+# IMP-00 autobyteus-704 implementation evidence summary, 2026-12-02/03, macOS Darwin 25.5, Node 22, headless Chrome
+# Every probe under env -i (PATH, a fresh HOME, TMPDIR, USER, LANG, PLAYWRIGHT_BROWSERS_PATH, PLAYWRIGHT_CHROME_EXECUTABLE_PATH),
+# test data only; the server built from this worktree (setup/server-build.log), the phone bundle by build:mobile-web.
+# Desktop: node autobyteus-web/tests/e2e/stopped-delegator-views-probe.mjs [--cases SDV-08] --output-dir <IMP folder>
+# Phone:   node autobyteus-web/tests/e2e/mobile-shell-probe.mjs --cases=MSP-704-1 --output-dir=<IMP folder>
+
+## IMP-01-sdv08-base: SDV-08 (the case's final logic, then still inside the probe file; moved unchanged into its module after)
+## on the base component (AgentOrgRunMemberTree.vue as at 12ee8f0e34)
+SDV-08 Fail — L-3: the agent worker's row in the Org's tree has no Task summary ("Show Task in Projects")
+  L-2 Pass
+  L-3 Fail — the agent worker's row in the Org's tree has no Task summary ("Show Task in Projects")
+  L-1 Pass
+  browser Pass
+
+## IMP-02 the Org tree spec (components/workspace/history/__tests__/WorkspaceAgentOrgDelegatedRows.spec.ts), vitest --maxWorkers=2
+red (base component): 'Tests  1 failed | 5 passed (6)', 'Cannot call text on an empty DOMWrapper' (no Task summary)  -> IMP-02-org-tree-spec-red.txt
+green (with TaskWorkerTaskSummaryHosts.spec.ts): 'Tests  10 passed (10)'  -> IMP-02-org-tree-spec-green.txt
+
+## IMP-03-msp-704-1: the phone, MSP-704-1 (L-2): Pass; strays []; console IMP-03-msp-704-1.console.txt
+
+## IMP-04-sdv-whole: the whole SDV probe on this round's web change (before SDV-08's selector and navigation fixes)
+SDV-01 Pass
+SDV-02 Pass
+SDV-03 Pass
+SDV-04 Pass
+SDV-05 Pass
+SDV-06 Pass
+SDV-07 Pass
+SDV-08 Fail
+SDV-08 there: its parts' results were not recorded, because its browser-error check threw first (an aborted settings fetch
+on the case's own navigation). L-3 stopped at the Team worker: its selector picked the coordinator's member row
+(sdv-08-l3-team-no-summary.png shows the Team row itself with its summary), after the Agent worker's card was located
+(sdv-08-l3-agent-located.png).
+Both are fixed in the case; SDV-01…SDV-07 are unchanged by those fixes, so their results here stand.
+
+## IMP-05-sdv08-head: SDV-08 on the round's final tree (the case in stopped-delegator-org-lookups-cases.mjs)
+SDV-08 Pass
+  L-2 Pass
+  L-3 Pass
+  L-1 Pass
+  browser Pass
+
+## IMP-06-web-typecheck.log: pnpm -C autobyteus-web typecheck: '[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)', '[typecheck] PASS'

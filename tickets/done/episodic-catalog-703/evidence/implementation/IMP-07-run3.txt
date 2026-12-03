@@ -1,0 +1,730 @@
+the whole file at 74bf2a3a59, built at it (IMP-06); run 3; start 12:41:19 load { 20.25 21.87 22.76 }
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:88387) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU
+Updated config file path to /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/.env
+Loading environment from: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/.env
+◇ injected env (2) from ../../../../../../tmp/703fix/t/episodic-catalog-e2e-7gvtyU/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU
+DB DIRECTORY: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/db
+LOGS DIRECTORY: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/logs
+DOWNLOAD DIRECTORY: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/download
+MEMORY DIRECTORY: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+AgentRunManager initialized.
+
+stderr | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+[2026-12-03T11:41:31.841Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+AgentRunManager initialized.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Creating temp workspace at: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/temp_workspace.
+Initialized TempWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Agent Definition created successfully with ID: ec-writer-6a93ec
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Agent Definition created successfully with ID: ec-host-6a93ec
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Agent Definition created successfully with ID: ec-solo-6a93ec
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor)
+Agent Team Definition created successfully with ID: ec-squad-6a93ec
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Created and registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_writer_6a93ec_98a09945ae5a4d978a4fd69128883bfd: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Agent websocket attached for run ec_writer_6a93ec_98a09945ae5a4d978a4fd69128883bfd
+Created agent session 0b57e204-bae8-4ec6-9edf-b63ddfdd89cf for run ec_writer_6a93ec_98a09945ae5a4d978a4fd69128883bfd
+Agent WebSocket connected: session=0b57e204-bae8-4ec6-9edf-b63ddfdd89cf, run=ec_writer_6a93ec_98a09945ae5a4d978a4fd69128883bfd
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_host_6a93ec_f10d53a4df224c2ca2ab32d3a4baa2db: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Agent websocket attached for run ec_host_6a93ec_f10d53a4df224c2ca2ab32d3a4baa2db
+Created agent session 7a7f5fdb-051b-4aa8-bc9d-b77cffbb93f3 for run ec_host_6a93ec_f10d53a4df224c2ca2ab32d3a4baa2db
+Agent WebSocket connected: session=7a7f5fdb-051b-4aa8-bc9d-b77cffbb93f3, run=ec_host_6a93ec_f10d53a4df224c2ca2ab32d3a4baa2db
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_writer_6a93ec_311ef684bfc54cab8ef637ef4ea695cc: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_writer_6a93ec_50202913579f45a1b9ed2240e4176afd: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_host_6a93ec_2886eb6b2e06476c9abfe19ed948aba2: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Agent websocket attached for run ec_writer_6a93ec_311ef684bfc54cab8ef637ef4ea695cc
+Created agent session 5646b02a-0c62-4c08-9691-5031695bba41 for run ec_writer_6a93ec_311ef684bfc54cab8ef637ef4ea695cc
+Agent WebSocket connected: session=5646b02a-0c62-4c08-9691-5031695bba41, run=ec_writer_6a93ec_311ef684bfc54cab8ef637ef4ea695cc
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Created agent session e1fc96f4-f1d4-4000-9ef0-2fb63fd085e1 for run ec_squad_6a93ec_4ea831a303684d6aaf40f212841c8f64
+Agent team websocket attached for team run ec_squad_6a93ec_4ea831a303684d6aaf40f212841c8f64
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Agent Team WebSocket connected: session=e1fc96f4-f1d4-4000-9ef0-2fb63fd085e1, run=ec_squad_6a93ec_4ea831a303684d6aaf40f212841c8f64
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_writer_6a93ec_65f844dfa7e94b40b5dbd69a8c371d5f: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Created agent session 926ef48f-61dd-4a0a-97ac-3a54369dcfdf for run ec_squad_6a93ec_082226457f4540b5b2e643e650c0296a
+Agent team websocket attached for team run ec_squad_6a93ec_082226457f4540b5b2e643e650c0296a
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Agent Team WebSocket connected: session=926ef48f-61dd-4a0a-97ac-3a54369dcfdf, run=ec_squad_6a93ec_082226457f4540b5b2e643e650c0296a
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_host_6a93ec_3e11f032c4ce446f9fa011134d66c266: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_writer_6a93ec_531ae2edae1040dda2ec94b7a011677d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_host_6a93ec_02ec58dd9e5f4702ab0dea8ce8869af0: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_writer_6a93ec_5a66b3e071064466b8d85bc89e31ebd5: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Created agent session 48f06953-80df-47f2-9f41-5753e34c07aa for run ec_local_team_6a93ec_2241ba23a53741199dacd6025150d2fe
+Agent team websocket attached for team run ec_local_team_6a93ec_2241ba23a53741199dacd6025150d2fe
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Agent Team WebSocket connected: session=48f06953-80df-47f2-9f41-5753e34c07aa, run=ec_local_team_6a93ec_2241ba23a53741199dacd6025150d2fe
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_lead_6a93ec_9e8332e02efa4cb0ba9ab0a00bd30c04: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_writer_6a93ec_6efe531490974870b22646f71d2a34a6: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+AGY compaction detection off for run ec_solo_6a93ec_65f7793d3e8748ff99ef5b713c84313b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent
+Agent websocket attached for run ec_solo_6a93ec_65f7793d3e8748ff99ef5b713c84313b
+Created agent session b37a095a-82fe-442f-98db-0cdaea7b924f for run ec_solo_6a93ec_65f7793d3e8748ff99ef5b713c84313b
+Agent WebSocket connected: session=b37a095a-82fe-442f-98db-0cdaea7b924f, run=ec_solo_6a93ec_65f7793d3e8748ff99ef5b713c84313b
+
+ ✓ tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent 23891ms
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-02: a turn updates its entry within 60 s; a new run's first turn adds an entry; a burst of turns gives at most two rewrites
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-02: a turn updates its entry within 60 s; a new run's first turn adds an entry; a burst of turns gives at most two rewrites
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-02: a turn updates its entry within 60 s; a new run's first turn adds an entry; a burst of turns gives at most two rewrites
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-02: a turn updates its entry within 60 s; a new run's first turn adds an entry; a burst of turns gives at most two rewrites
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-02: a turn updates its entry within 60 s; a new run's first turn adds an entry; a burst of turns gives at most two rewrites
+AGY compaction detection off for run ec_writer_6a93ec_3afb48c839fd479987a1498a9c2e8e81: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-02: a turn updates its entry within 60 s; a new run's first turn adds an entry; a burst of turns gives at most two rewrites
+Agent websocket attached for run ec_writer_6a93ec_3afb48c839fd479987a1498a9c2e8e81
+Created agent session a4686aad-b68f-43da-9039-4895a53b72d7 for run ec_writer_6a93ec_3afb48c839fd479987a1498a9c2e8e81
+Agent WebSocket connected: session=a4686aad-b68f-43da-9039-4895a53b72d7, run=ec_writer_6a93ec_3afb48c839fd479987a1498a9c2e8e81
+
+ ✓ tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-02: a turn updates its entry within 60 s; a new run's first turn adds an entry; a burst of turns gives at most two rewrites 65507ms
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+AGY compaction detection off for run ec_writer_6a93ec_d0a7bb7e625a4b0595c4f576bca19d57: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Agent websocket attached for run ec_writer_6a93ec_d0a7bb7e625a4b0595c4f576bca19d57
+Created agent session a3efe55e-ef35-465b-bba5-52755e42ce48 for run ec_writer_6a93ec_d0a7bb7e625a4b0595c4f576bca19d57
+Agent WebSocket connected: session=a3efe55e-ef35-465b-bba5-52755e42ce48, run=ec_writer_6a93ec_d0a7bb7e625a4b0595c4f576bca19d57
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Created agent session 9d01bcae-c5cc-47b5-b944-14073c990880 for run ec_squad_6a93ec_ea328e6236684e9fbf138ba8ab73c4a4
+Agent team websocket attached for team run ec_squad_6a93ec_ea328e6236684e9fbf138ba8ab73c4a4
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Agent Team WebSocket connected: session=9d01bcae-c5cc-47b5-b944-14073c990880, run=ec_squad_6a93ec_ea328e6236684e9fbf138ba8ab73c4a4
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+AGY compaction detection off for run ec_writer_6a93ec_9539517aee3b41cf853227bdf2162c66: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+AGY compaction detection off for run ec_writer_6a93ec_f1d8d1c6665d4388a9cc334532537c65: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Created agent session 784f71b8-2f36-47de-846c-c687d4e847c5 for run ec_squad_6a93ec_957fe0f649d34ef39e207a1256ce79ce
+Agent team websocket attached for team run ec_squad_6a93ec_957fe0f649d34ef39e207a1256ce79ce
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Agent Team WebSocket connected: session=784f71b8-2f36-47de-846c-c687d4e847c5, run=ec_squad_6a93ec_957fe0f649d34ef39e207a1256ce79ce
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+AGY compaction detection off for run ec_writer_6a93ec_517e09497e7947c3999f695445941cf3: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+AGY compaction detection off for run ec_writer_6a93ec_4c3ebd76deaf428e9c42e43138396a78: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Closed agent session a4686aad-b68f-43da-9039-4895a53b72d7
+Agent WebSocket disconnected: a4686aad-b68f-43da-9039-4895a53b72d7
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Closed agent session a3efe55e-ef35-465b-bba5-52755e42ce48
+Agent WebSocket disconnected: a3efe55e-ef35-465b-bba5-52755e42ce48
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Closed agent session 926ef48f-61dd-4a0a-97ac-3a54369dcfdf
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Closed agent session 9d01bcae-c5cc-47b5-b944-14073c990880
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s
+Closed agent session 784f71b8-2f36-47de-846c-c687d4e847c5
+
+ ✓ tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s 72991ms
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-04: a hand-edited catalog is rewritten at the agent's next change; an unwritable episodic/ is logged and the run goes on; writable again, it heals
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-04: a hand-edited catalog is rewritten at the agent's next change; an unwritable episodic/ is logged and the run goes on; writable again, it heals
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-04: a hand-edited catalog is rewritten at the agent's next change; an unwritable episodic/ is logged and the run goes on; writable again, it heals
+Creating new workspace for rootPath: /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace
+Created metadata-only FileSystemWorkspace at /tmp/703fix/t/episodic-catalog-e2e-7gvtyU/workspace.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-04: a hand-edited catalog is rewritten at the agent's next change; an unwritable episodic/ is logged and the run goes on; writable again, it heals
+Reusing registered workspace ID: agent_ws_1f6c39f947a57bccaf8f37078a7f4e49105917328ac724e3fb088e688bff2a47
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-04: a hand-edited catalog is rewritten at the agent's next change; an unwritable episodic/ is logged and the run goes on; writable again, it heals
+AGY compaction detection off for run ec_writer_6a93ec_e0ea9a5ebc7c4b3fa2e8215363d901c3: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-04: a hand-edited catalog is rewritten at the agent's next change; an unwritable episodic/ is logged and the run goes on; writable again, it heals
+Agent websocket attached for run ec_writer_6a93ec_e0ea9a5ebc7c4b3fa2e8215363d901c3
+Created agent session 16e56bd1-22be-4bbf-af1b-7997adb6a7e0 for run ec_writer_6a93ec_e0ea9a5ebc7c4b3fa2e8215363d901c3
+Agent WebSocket connected: session=16e56bd1-22be-4bbf-af1b-7997adb6a7e0, run=ec_writer_6a93ec_e0ea9a5ebc7c4b3fa2e8215363d901c3
+
+ ✓ tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-04: a hand-edited catalog is rewritten at the agent's next change; an unwritable episodic/ is logged and the run goes on; writable again, it heals 33605ms
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date
+Closed agent session 7a7f5fdb-051b-4aa8-bc9d-b77cffbb93f3
+Agent WebSocket disconnected: 7a7f5fdb-051b-4aa8-bc9d-b77cffbb93f3
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date
+Closed agent session 48f06953-80df-47f2-9f41-5753e34c07aa
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date
+Closed agent session b37a095a-82fe-442f-98db-0cdaea7b924f
+Agent WebSocket disconnected: b37a095a-82fe-442f-98db-0cdaea7b924f
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date
+Closed agent session 16e56bd1-22be-4bbf-af1b-7997adb6a7e0
+Agent WebSocket disconnected: 16e56bd1-22be-4bbf-af1b-7997adb6a7e0
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date
+Closed agent session e1fc96f4-f1d4-4000-9ef0-2fb63fd085e1
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date
+Closed agent session 5646b02a-0c62-4c08-9691-5031695bba41
+Agent WebSocket disconnected: 5646b02a-0c62-4c08-9691-5031695bba41
+
+stdout | tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date
+Closed agent session 0b57e204-bae8-4ec6-9edf-b63ddfdd89cf
+Agent WebSocket disconnected: 0b57e204-bae8-4ec6-9edf-b63ddfdd89cf
+
+ ✓ tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date 26273ms
+ ✓ tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-06: a start with no episodic/ rebuilds every catalog as it was, with a run without a journal and an older manifest; a damaged team tree, an org unit's and a standalone run's damaged run metadata and a non-JSON manifest are left out with a warning naming each; nothing outside episodic/ changes 7594ms
+ ✓ tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-07: a restart with no change writes no file under episodic/ 27690ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  12:41:19
+   Duration  270.39s (transform 8.55s, setup 143ms, import 11.57s, tests 258.16s, environment 0ms)
+
+exit 0 end 12:45:50 load { 16.43 20.16 21.90 }

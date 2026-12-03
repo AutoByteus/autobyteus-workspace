@@ -1,0 +1,10 @@
+typecheck-server2.log:[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.9s
+typecheck-server2.log:[typecheck] server tests (tsconfig.tests.json): 965 errors, exit 2, 31.8s
+typecheck-server2.log:[typecheck] production errors: 0; test-file errors: 965 in 296 files (baseline 965 in 296 files)
+typecheck-server2.log:[typecheck] PASS
+typecheck-web2.log:[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 43.8s
+typecheck-web2.log:[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.2s
+typecheck-web2.log:[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+typecheck-web2.log:[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.0s
+typecheck-web2.log:[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+typecheck-web2.log:[typecheck] PASS

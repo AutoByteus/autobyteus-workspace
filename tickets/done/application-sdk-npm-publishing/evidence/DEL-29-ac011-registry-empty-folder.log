@@ -1,0 +1,292 @@
+# Delivery check DEL-29: AC-011, AC-001 to AC-005 against the real registry from a clean empty folder, no checkout (autobyteus-45, DR-004)
+# Setup: scratch root /root/.autobyteus-e2e/ab45-dr004 (outside any git checkout: 'git rev-parse' says not a repository), a throwaway HOME, an empty npm config and an empty npm cache (so nothing comes from this machine's earlier installs), the public registry https://registry.npmjs.org/, no AUTOBYTEUS_INSTALLATION, no AutoByteus at a standard location.
+# Installation under test: the released AutoByteus v1.5.15-beta.8 linux-arm64 AppImage downloaded from the GitHub release into its own folder (sha256 a58b067ea5e490cd932f60ac87b86ddaa0d9f97edfa30c9deaae20d3fe3b8336 = the release record's value), extracted with --appimage-extract into another (Electron's Node 24.19.0).
+# The only repository data used: two static fixtures copied as data (applications/brief-studio agent-teams and application.json slots) to make a defect only the engine detects.
+# Scripts: DEL-29-ac011-a.script.sh, -b, -c (and API-16-pty-terminal.py.copy for the closed terminal). Date: 2026-12-03 14:19-14:28 UTC. Devkit under test: @autobyteus/application-devkit@0.1.1 from the registry.
+# NOTE on part B: its AC-003 section stands. Its AC-005 section (after the dev case) is SUPERSEDED by part C: my script signalled the 'npm exec' wrapper instead of the devkit's node process, so one case left a process that polluted the later cases. Part C reruns the whole lifecycle with the devkit's own pid and process group and a zero-residue check before each case. A first run of part C was cut short by a pkill in my own script that matched the tool's shell; the second run below is complete. Kept for transparency.
+# ----
+
+######## PART A: AC-001, AC-002, AC-004 (ac011-a)
+14:19:56 cwd /root/.autobyteus-e2e/ab45-dr004/work; inside a git checkout? fatal: not a git repository (or any parent up to mount point /); node v22.23.5 npm 10.9.9; registry https://registry.npmjs.org/; AUTOBYTEUS_INSTALLATION=''; HOME=/root/.autobyteus-e2e/ab45-dr004/home
+no AutoByteus installation at the standard places: 3/3 absent
+
+=== AC-001 with npm: create (npx, the published devkit) and npm install
+$ npx --yes --package @autobyteus/application-devkit autobyteus-app create app-npm --id app-npm --name App Npm
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-dr004/work/app-npm
+Application id: app-npm
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+exit 0
+$ npm install --no-audit --no-fund
+
+added 11 packages in 2s
+exit 0
+--- installed @autobyteus packages (from the registry)
+@autobyteus/application-backend-sdk@0.1.1 license=Apache-2.0 workspace:/server deps=none
+@autobyteus/application-devkit@0.1.1 license=Apache-2.0 workspace:/server deps=none
+@autobyteus/application-frontend-sdk@0.1.1 license=Apache-2.0 workspace:/server deps=none
+@autobyteus/application-sdk-contracts@0.1.1 license=Apache-2.0 workspace:/server deps=none
+resolved from: https://registry.npmjs.org/…/-/application-backend-sdk-0.1.1.tgz https://registry.npmjs.org/…/-/application-devkit-0.1.1.tgz https://registry.npmjs.org/…/-/application-frontend-sdk-0.1.1.tgz https://registry.npmjs.org/…/-/application-sdk-contracts-0.1.1.tgz 
+starter scripts: {"build":"autobyteus-app pack","validate":"autobyteus-app validate --package-root dist/importable-package","dev":"autobyteus-app dev","dev:studio":"autobyteus-app dev --host studio","start":"autobyteus-app start"}
+
+=== AC-002: pack with no AutoByteus installation
+$ npx autobyteus-app pack
+Generated importable package at /root/.autobyteus-e2e/ab45-dr004/work/app-npm/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-dr004/work/app-npm/dist/importable-package/applications/app-npm
+exit 0
+pack files:
+dist/importable-package/applications/app-npm/agents/.gitkeep
+dist/importable-package/applications/app-npm/agent-teams/.gitkeep
+dist/importable-package/applications/app-npm/application.json
+dist/importable-package/applications/app-npm/backend/bundle.json
+dist/importable-package/applications/app-npm/ui/app.js
+dist/importable-package/applications/app-npm/ui/icon.svg
+dist/importable-package/applications/app-npm/ui/index.html
+dist/importable-package/applications/app-npm/ui/styles.css
+
+=== AC-004: validate, dev and start with no installation: exit 1, how to fix, no stack trace
+--- autobyteus-app validate --package-root dist/importable-package
+No AutoByteus installation found. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage with --appimage-extract
+exit 1; stack-trace lines ('    at '): 0
+--- autobyteus-app dev --no-open
+No AutoByteus installation found. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage with --appimage-extract
+exit 1; stack-trace lines ('    at '): 0
+--- autobyteus-app start
+No AutoByteus installation found. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage with --appimage-extract
+exit 1; stack-trace lines ('    at '): 0
+engine processes left: 0
+
+=== AC-001 with pnpm, the docs' literal command (pnpm dlx)
+$ pnpm dlx --package @autobyteus/application-devkit autobyteus-app create app-pnpm --id app-pnpm --name App Pnpm
+Downloading the pnpm 12.26.0 binary for linux-arm64...
+.../mx7n64ti-17ah                        | Progress: resolved 0, reused 0, downloaded 1, added 0
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /root/.autobyteus-e2e/ab45-dr004/home/.local/share/pnpm/store/v11
+  Virtual store is at:             ../home/.cache/pnpm/dlx/bd4d8dc1878fc2a0bc7423d49eba05df/mx7n64ti-17ah/node_modules/.pnpm
+.../mx7n64ti-17ah                        | Progress: resolved 8, reused 0, downloaded 8, added 8, done
+Packages: +8 (100% downloaded)
+↓↓↓↓↓↓↓↓
+
+dependencies:
++ @autobyteus/application-devkit 0.1.1
+
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-dr004/work/app-pnpm
+Application id: app-pnpm
+exit 0
+pnpm 12.26.0
+$ pnpm install
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /root/.autobyteus-e2e/ab45-dr004/home/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Added 4 entries to minimumReleaseAgeExclude in pnpm-workspace.yaml (set minimumReleaseAgeStrict to true to gate these updates with a prompt):
+  @autobyteus/application-backend-sdk@0.1.1
+  @autobyteus/application-devkit@0.1.1
+  @autobyteus/application-frontend-sdk@0.1.1
+  @autobyteus/application-sdk-contracts@0.1.1
+Progress: resolved 11, reused 8, downloaded 3, added 11, done
+Packages: +11 (72% reused)
+↓↓↓++++++++
+
+✓ 1 dependency was built: esbuild@0.27.7
+exit 0
+@autobyteus/application-backend-sdk@0.1.1 workspace:/server deps=none
+@autobyteus/application-devkit@0.1.1 workspace:/server deps=none
+@autobyteus/application-frontend-sdk@0.1.1 workspace:/server deps=none
+esbuild's install script ran: 1 esbuild dir(s); build: Generated application root at /root/.autobyteus-e2e/ab45-dr004/work/app-pnpm/dist/importable-package/applications/app-pn
+$ pnpm exec autobyteus-app pack
+Generated importable package at /root/.autobyteus-e2e/ab45-dr004/work/app-pnpm/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-dr004/work/app-pnpm/dist/importable-package/applications/app-pnpm
+exit 0
+14:20:12 done
+
+######## PART B: AC-003 (ac011-b; its AC-005 section is superseded by part C)
+14:20:49 installation: ; engine pids before: 0
+Electron Node 24.19.0
+
+=== AC-003: validate with the installation
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-dr004/inst/squashfs-root
+Using AutoByteus 1.5.15-beta.8 at /root/.autobyteus-e2e/ab45-dr004/inst/squashfs-root
+AgentFactory (Singleton) initialized.
+Package is valid: /root/.autobyteus-e2e/ab45-dr004/work/app-npm/dist/importable-package
+exit 0
+
+=== AC-003: a defect only the engine detects (a Team slot whose package default launch config is incomplete), in a second project
+--- a valid package with a Team slot
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-dr004/inst/squashfs-root
+Using AutoByteus 1.5.15-beta.8 at /root/.autobyteus-e2e/ab45-dr004/inst/squashfs-root
+AgentFactory (Singleton) initialized.
+Package is valid: /root/.autobyteus-e2e/ab45-dr004/work/app-defect/dist/importable-package
+exit 0
+--- the defect: (a) the devkit's own checks only
+$ npx autobyteus-app validate --package-root dist/importable-package --target package
+Package is valid: /root/.autobyteus-e2e/ab45-dr004/work/app-defect/dist/importable-package
+exit 0
+--- the defect: (b) with the engine
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-dr004/inst/squashfs-root
+Using AutoByteus 1.5.15-beta.8 at /root/.autobyteus-e2e/ab45-dr004/inst/squashfs-root
+AgentFactory (Singleton) initialized.
+Application slot 'draftingTeam' has unknown package runtime 'null'.
+exit 1
+--- restored: passes again
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-dr004/inst/squashfs-root
+Using AutoByteus 1.5.15-beta.8 at /root/.autobyteus-e2e/ab45-dr004/inst/squashfs-root
+AgentFactory (Singleton) initialized.
+Package is valid: /root/.autobyteus-e2e/ab45-dr004/work/app-defect/dist/importable-package
+exit 0
+
+=== AC-005: dev serves the page; a source edit rebuilds and the restarted host serves the change; Ctrl-C leaves nothing (14:21:01)
+   ready lines: 1; GET / -> 200; app.js -> 200; styles.css -> 200; engines: 1
+   page title: <title>App Npm</title>; first line of output: Using AutoByteus 1.5.15-beta.8 at /root/.autobyteus-e2e/ab45-dr004/inst/squashfs-root
+   edit attempts needed: 1; ready lines: 2; 'source changed' lines: 1; engines now: 1
+   restarted host serves the edit: styles.css contains the marker: 1
+--- a failing rebuild keeps the previous package and says so
+   output about the failure: 20261130_message_sender_marks: 0 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.|Application rebuild failed: Build failed with 1 error:|; GET / still -> 000; engines: 0
+   after the fix: ready lines 3; GET / -> 200
+--- Ctrl-C (SIGINT to the process group)
+   devkit processes left: 0; engine processes left: 0; port 18990: 000 (000 = refused)
+
+=== AC-005: start serves the existing build; SIGTERM to the devkit (14:21:25)
+   ready: 1; GET / -> 200; engines: 1
+   devkit processes left: 1; engine processes left: 1; port 18991: 200 (000 = refused)
+
+=== AC-005: Ctrl-C on start (14:22:12)
+   ready: 1; GET / -> 200
+   devkit processes left: 3; engine processes left: 1; port 18992: 200 (000 = refused)
+
+=== AC-005: the terminal window is closed under start (14:22:57)
+   terminal is ready; GET / -> 200; engines: 2; devkits: 7
+   ENGINE STILL RUNNING: 1
+   devkit processes left: 3; engine processes left: 1; port 18993: 000 (000 = refused)
+
+=== AC-005: the terminal window is closed under dev (14:24:03)
+   terminal is ready; GET / -> 200; engines: 2; devkits: 7
+   ENGINE STILL RUNNING: 1
+   devkit processes left: 3; engine processes left: 1; port 18994: 000 (000 = refused)
+
+14:25:08 done; all processes: engines 1, devkits 3, stray http.server 1
+
+######## PART C: AC-005 lifecycle (ac011-c, second run, complete)
+14:27:10 AC-005 lifecycle, installation  inst
+
+=== dev: page, edit, rebuild, a failing rebuild, Ctrl-C (14:27:10)
+   before: engines 0, devkits 0
+   devkit pid 66386 (process group 66370); ready lines: 1; GET / -> 200; engines: 1
+   page title: <title>App Npm</title>; styles.css -> 200
+   edit attempts needed: 1; 'source changed': 1; ready lines: 2; the restarted host serves the edit: 2 marker line(s); engines: 1
+   breaking edit: 'Application rebuild failed: Build failed with 1 error: src/frontend/app.ts:41:6: ERROR: Expected identifier but found "=" '; the previous package kept on disk (styles marker): 2; devkit still running: 1; engines while broken: 0; GET / -> 000
+   after the fix: ready lines 3; GET / -> 200; engines 1
+   Ctrl-C: SIGINT to process group 66370
+   after: devkit processes 0; engine processes 0; port 18990: 000 (000 = refused); the engine's own start-up lines about errors: 0
+
+=== start: serves the existing build; SIGTERM to the devkit process (14:27:24)
+   before: engines 0, devkits 0
+   devkit pid 66841 (process group 66825); ready lines: 1; GET / -> 200; engines: 1
+   after: devkit processes 0; engine processes 0; port 18991: 000 (000 = refused); the engine's own start-up lines about errors: 0
+
+=== start: Ctrl-C (14:27:28)
+   before: engines 0, devkits 0
+   devkit pid 67049 (process group 67026); ready lines: 1; GET / -> 200; engines: 1
+   after: devkit processes 0; engine processes 0; port 18992: 000 (000 = refused); the engine's own start-up lines about errors: 0
+
+=== start: the devkit is killed with SIGKILL (no chance to clean up); the engine sees its channel close (14:27:32)
+   before: engines 0, devkits 0
+   devkit pid 67228 (process group 67212); ready lines: 1; GET / -> 200; engines: 1
+   after SIGKILL of the devkit: engine processes 0; port 18995: 000 (000 = refused)
+
+=== the terminal window is closed under start (14:27:37)
+   before: engines 0, devkits 0
+   terminal is ready; GET / -> 200; engines: 1; devkits: 1
+   engine processes: 0 after 516 ms
+   after: devkit processes 0; engine processes 0; port 18993: 000 (000 = refused)
+
+=== the terminal window is closed under dev (14:27:42)
+   before: engines 0, devkits 0
+   terminal is ready; GET / -> 200; engines: 1; devkits: 1
+   engine processes: 0 after 518 ms
+   after: devkit processes 0; engine processes 0; port 18994: 000 (000 = refused)
+
+14:27:47 done; processes left: engines 0, devkits 0
+
+######## after all parts: processes left (self-excluding pattern): 2; test ports listening: 0
+
+######## PART D: what pnpm 10 and pnpm 11 do with the fresh 0.1.1 versions on the first install (ac011-d, 14:37 UTC; added after the rest, so the RELEASE.md and guide sentences rest on a logged run). Scratch root and throwaway HOME as above.
+14:37:17 cwd /root/.autobyteus-e2e/ab45-dr004/work-pm2; inside a git checkout? fatal: not a git repository (or any parent up to mount point /); registry https://registry.npmjs.org/
+
+=== pnpm 10.28.2: create a starter with the published devkit, then the first pnpm install
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-dr004/work-pm2/app-q10
+Application id: app-q10
+--- pnpm-workspace.yaml before the install:
+packages:
+  - "."
+allowBuilds:
+  esbuild: true
+--- npx pnpm@10.28.2 install
++++++++++++
+Progress: resolved 36, reused 11, downloaded 0, added 11, done
+.../esbuild@0.27.7/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.27.7/node_modules/esbuild postinstall: Done
+
+dependencies:
++ @autobyteus/application-backend-sdk 0.1.1
++ @autobyteus/application-frontend-sdk 0.1.1
+
+devDependencies:
++ @autobyteus/application-devkit 0.1.1
++ typescript 5.9.3 (7.0.2 is available)
+
+Done in 1.5s using pnpm v10.28.2
+exit 0
+--- pnpm-workspace.yaml after the install:
+packages:
+  - "."
+allowBuilds:
+  esbuild: true
+--- installed @autobyteus versions:
+@autobyteus/application-backend-sdk@0.1.1
+@autobyteus/application-devkit@0.1.1
+@autobyteus/application-frontend-sdk@0.1.1
+
+=== pnpm 11.29.0: create a starter with the published devkit, then the first pnpm install
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-dr004/work-pm2/app-q11
+Application id: app-q11
+--- pnpm-workspace.yaml before the install:
+packages:
+  - "."
+allowBuilds:
+  esbuild: true
+--- npx pnpm@11.29.0 install
+  @autobyteus/application-backend-sdk@0.1.1
+  @autobyteus/application-devkit@0.1.1
+  @autobyteus/application-frontend-sdk@0.1.1
+  @autobyteus/application-sdk-contracts@0.1.1
+
+dependencies:
++ @autobyteus/application-backend-sdk 0.1.1
++ @autobyteus/application-frontend-sdk 0.1.1
+
+devDependencies:
++ @autobyteus/application-devkit 0.1.1
++ typescript 5.9.3 (7.0.2 is available)
+
+Done in 887ms using pnpm v11.29.0
+exit 0
+--- pnpm-workspace.yaml after the install:
+packages:
+  - "."
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@autobyteus/application-backend-sdk@0.1.1'
+  - '@autobyteus/application-devkit@0.1.1'
+  - '@autobyteus/application-frontend-sdk@0.1.1'
+  - '@autobyteus/application-sdk-contracts@0.1.1'
+--- installed @autobyteus versions:
+@autobyteus/application-backend-sdk@0.1.1
+@autobyteus/application-devkit@0.1.1
+@autobyteus/application-frontend-sdk@0.1.1
+14:37:24 done
+exit=0

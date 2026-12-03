@@ -33,7 +33,10 @@ describe("AutoByteusStreamEventConverter", () => {
       runId: "run-1",
       payload: isStatusEvent
         ? { status: "idle" }
-        : { invocation_id: "inv-1", detail: "ok" },
+        // autobyteus-695: the native runtime starts turns only for input.
+        : streamEventType === StreamEventType.TURN_STARTED
+          ? { invocation_id: "inv-1", detail: "ok", origin: "input" }
+          : { invocation_id: "inv-1", detail: "ok" },
       statusHint:
         streamEventType === StreamEventType.TURN_STARTED
             ? "ACTIVE"

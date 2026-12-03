@@ -1,0 +1,426 @@
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/.env
+◇ injected env (0) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:53589
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:53589
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "development.db" at "file:/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/db/development.db"
+
+SQLite database development.db created at file:/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/db/development.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Database migrations completed successfully.
+(node:1159) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prisma:info Starting a sqlite pool with 21 connections.
+[2026-12-02T23:12:02.347Z] [INFO] [secret-management.vault] Secret vault: application database
+20261130_message_sender_marks: 0 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+Initialized server settings service with 39 predefined settings
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 110 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 107 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/private-network/caller.sock. Use a shorter data folder path.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+Registered required tool unit: Agent Runtime Tools
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1796253122841,"pid":1159,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:53597"}
+{"level":30,"time":1796253122867,"pid":1159,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:53589"}
+[2026-12-02T23:12:02.867Z] [INFO] [server.runtime] Server listening on 127.0.0.1:53589
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 33 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.
+GraphQL mutation to create workspace metadata
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace.
+Created and registered workspace ID: agent_ws_d361192cd8ecd5f89a7f519fe65f9d445f2f6c008bb055b349e176551e0bc01b
+Agent Definition created successfully with ID: manager-lk-ec33
+Agent Definition created successfully with ID: worker-lk-ec33
+Agent Definition created successfully with ID: helper-lk-ec33
+Agent Team Definition created successfully with ID: team-lk-ec33
+Agent Team Definition created successfully with ID: squad-lk-ec33
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace.
+Reusing registered workspace ID: agent_ws_d361192cd8ecd5f89a7f519fe65f9d445f2f6c008bb055b349e176551e0bc01b
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace.
+Reusing registered workspace ID: agent_ws_d361192cd8ecd5f89a7f519fe65f9d445f2f6c008bb055b349e176551e0bc01b
+AGY compaction detection off for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace.
+Reusing registered workspace ID: agent_ws_d361192cd8ecd5f89a7f519fe65f9d445f2f6c008bb055b349e176551e0bc01b
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace.
+Reusing registered workspace ID: agent_ws_d361192cd8ecd5f89a7f519fe65f9d445f2f6c008bb055b349e176551e0bc01b
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace.
+Reusing registered workspace ID: agent_ws_d361192cd8ecd5f89a7f519fe65f9d445f2f6c008bb055b349e176551e0bc01b
+AGY compaction detection off for run manager_lk_ec33_bf83ee9dcf33472094fc9b947316adf6: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/manager_lk_ec33_bf83ee9dcf33472094fc9b947316adf6/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace.
+Reusing registered workspace ID: agent_ws_d361192cd8ecd5f89a7f519fe65f9d445f2f6c008bb055b349e176551e0bc01b
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace.
+Reusing registered workspace ID: agent_ws_d361192cd8ecd5f89a7f519fe65f9d445f2f6c008bb055b349e176551e0bc01b
+AGY compaction detection off for run worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa/raw_traces_manifest.json
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace.
+Reusing registered workspace ID: agent_ws_d361192cd8ecd5f89a7f519fe65f9d445f2f6c008bb055b349e176551e0bc01b
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/workspace.
+Reusing registered workspace ID: agent_ws_d361192cd8ecd5f89a7f519fe65f9d445f2f6c008bb055b349e176551e0bc01b
+AGY compaction detection off for run worker_lk_ec33_33edc1bff78e4a7da04bb95952ca595f: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agent_teams/squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6/worker_lk_ec33_33edc1bff78e4a7da04bb95952ca595f/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Agent websocket attached for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Created agent session 1154082f-3088-4b0e-9b43-79ef6f8ae0cb for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Agent WebSocket connected: session=1154082f-3088-4b0e-9b43-79ef6f8ae0cb, run=helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Created terminal session facc73d4-4653-4830-924c-a5648dc6f69d using backend IsolatedPtySession for target /tmp/704-home-sdv8.CfRx
+Terminal WebSocket connected: facc73d4-4653-4830-924c-a5648dc6f69d
+Terminal websocket attached for cwd /tmp/704-home-sdv8.CfRx
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/manager_lk_ec33_bf83ee9dcf33472094fc9b947316adf6/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa/raw_traces_manifest.json
+Agent websocket attached for run worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa
+Created agent session c70c43f6-dd1e-489c-85f2-6583df4acf2b for run worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa
+Agent WebSocket connected: session=c70c43f6-dd1e-489c-85f2-6583df4acf2b, run=worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agent_teams/squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6/worker_lk_ec33_33edc1bff78e4a7da04bb95952ca595f/raw_traces_manifest.json
+Created agent session 0a793507-4af2-430a-bc41-0389484913f1 for run squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6
+Agent team websocket attached for team run squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6
+Agent Team WebSocket connected: session=0a793507-4af2-430a-bc41-0389484913f1, run=squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agent_teams/squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6/worker_lk_ec33_33edc1bff78e4a7da04bb95952ca595f/raw_traces_manifest.json
+Closed agent session 1154082f-3088-4b0e-9b43-79ef6f8ae0cb
+Agent WebSocket disconnected: 1154082f-3088-4b0e-9b43-79ef6f8ae0cb
+Closed agent session 0a793507-4af2-430a-bc41-0389484913f1
+Closed agent session c70c43f6-dd1e-489c-85f2-6583df4acf2b
+Agent WebSocket disconnected: c70c43f6-dd1e-489c-85f2-6583df4acf2b
+Closed PTY session facc73d4-4653-4830-924c-a5648dc6f69d
+Terminal WebSocket disconnected: facc73d4-4653-4830-924c-a5648dc6f69d
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Agent websocket attached for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Created agent session bb9c6849-b4de-4c27-a46c-85379d9e5a83 for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Agent WebSocket connected: session=bb9c6849-b4de-4c27-a46c-85379d9e5a83, run=helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Created terminal session 7c055105-1acb-423c-8c3d-cc21fa05de09 using backend IsolatedPtySession for target /tmp/704-home-sdv8.CfRx
+Terminal WebSocket connected: 7c055105-1acb-423c-8c3d-cc21fa05de09
+Terminal websocket attached for cwd /tmp/704-home-sdv8.CfRx
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa/raw_traces_manifest.json
+Agent websocket attached for run worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa
+Created agent session 2e225cbc-5479-42f1-9ff9-bad92c527099 for run worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa
+Agent WebSocket connected: session=2e225cbc-5479-42f1-9ff9-bad92c527099, run=worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa/raw_traces_manifest.json
+Closed agent session bb9c6849-b4de-4c27-a46c-85379d9e5a83
+Agent WebSocket disconnected: bb9c6849-b4de-4c27-a46c-85379d9e5a83
+Closed agent session 2e225cbc-5479-42f1-9ff9-bad92c527099
+Agent WebSocket disconnected: 2e225cbc-5479-42f1-9ff9-bad92c527099
+Closed PTY session 7c055105-1acb-423c-8c3d-cc21fa05de09
+Terminal WebSocket disconnected: 7c055105-1acb-423c-8c3d-cc21fa05de09
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Agent websocket attached for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Created agent session c77b1c1a-3f0e-4423-a95f-f26cd24422f7 for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Agent WebSocket connected: session=c77b1c1a-3f0e-4423-a95f-f26cd24422f7, run=helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Created terminal session 63595f0f-4181-470a-bde6-9c486fdf0ad7 using backend IsolatedPtySession for target /tmp/704-home-sdv8.CfRx
+Terminal WebSocket connected: 63595f0f-4181-470a-bde6-9c486fdf0ad7
+Terminal websocket attached for cwd /tmp/704-home-sdv8.CfRx
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agent_teams/squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6/worker_lk_ec33_33edc1bff78e4a7da04bb95952ca595f/raw_traces_manifest.json
+Created agent session 00bc1bf0-d782-45d7-a939-1b4557343355 for run squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6
+Agent team websocket attached for team run squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6
+Agent Team WebSocket connected: session=00bc1bf0-d782-45d7-a939-1b4557343355, run=squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agent_teams/squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6/worker_lk_ec33_33edc1bff78e4a7da04bb95952ca595f/raw_traces_manifest.json
+Closed agent session c77b1c1a-3f0e-4423-a95f-f26cd24422f7
+Agent WebSocket disconnected: c77b1c1a-3f0e-4423-a95f-f26cd24422f7
+Closed agent session 00bc1bf0-d782-45d7-a939-1b4557343355
+Closed PTY session 63595f0f-4181-470a-bde6-9c486fdf0ad7
+Terminal WebSocket disconnected: 63595f0f-4181-470a-bde6-9c486fdf0ad7
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Agent websocket attached for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Created agent session 91735776-de42-4e7d-8ccf-c7907ed4dd3e for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Agent WebSocket connected: session=91735776-de42-4e7d-8ccf-c7907ed4dd3e, run=helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Created terminal session a9a998d4-e9b5-4f36-8052-5e62aa0c3e13 using backend IsolatedPtySession for target /tmp/704-home-sdv8.CfRx
+Terminal WebSocket connected: a9a998d4-e9b5-4f36-8052-5e62aa0c3e13
+Terminal websocket attached for cwd /tmp/704-home-sdv8.CfRx
+Closed agent session 91735776-de42-4e7d-8ccf-c7907ed4dd3e
+Agent WebSocket disconnected: 91735776-de42-4e7d-8ccf-c7907ed4dd3e
+Closed PTY session a9a998d4-e9b5-4f36-8052-5e62aa0c3e13
+Terminal WebSocket disconnected: a9a998d4-e9b5-4f36-8052-5e62aa0c3e13
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Agent websocket attached for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Created agent session aedbacbd-532e-41db-b0e4-2b32a4d2082a for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Agent WebSocket connected: session=aedbacbd-532e-41db-b0e4-2b32a4d2082a, run=helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Created terminal session 7c40b832-6f5b-41a0-885b-3065cf859d67 using backend IsolatedPtySession for target /tmp/704-home-sdv8.CfRx
+Terminal WebSocket connected: 7c40b832-6f5b-41a0-885b-3065cf859d67
+Terminal websocket attached for cwd /tmp/704-home-sdv8.CfRx
+Closed agent session aedbacbd-532e-41db-b0e4-2b32a4d2082a
+Agent WebSocket disconnected: aedbacbd-532e-41db-b0e4-2b32a4d2082a
+Closed PTY session 7c40b832-6f5b-41a0-885b-3065cf859d67
+Terminal WebSocket disconnected: 7c40b832-6f5b-41a0-885b-3065cf859d67
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Agent websocket attached for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Created agent session ac8a42e5-1492-4e51-9ae2-7723669826cd for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Agent WebSocket connected: session=ac8a42e5-1492-4e51-9ae2-7723669826cd, run=helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Created terminal session 69f6b9ee-6f49-457b-b100-edd2beecaada using backend IsolatedPtySession for target /tmp/704-home-sdv8.CfRx
+Terminal WebSocket connected: 69f6b9ee-6f49-457b-b100-edd2beecaada
+Terminal websocket attached for cwd /tmp/704-home-sdv8.CfRx
+Closed agent session ac8a42e5-1492-4e51-9ae2-7723669826cd
+Agent WebSocket disconnected: ac8a42e5-1492-4e51-9ae2-7723669826cd
+Closed PTY session 69f6b9ee-6f49-457b-b100-edd2beecaada
+Terminal WebSocket disconnected: 69f6b9ee-6f49-457b-b100-edd2beecaada
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Agent websocket attached for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Created agent session 89263b1f-64f0-462e-8027-430bb71810fc for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Agent WebSocket connected: session=89263b1f-64f0-462e-8027-430bb71810fc, run=helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa/raw_traces_manifest.json
+Agent websocket attached for run worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa
+Created agent session 3d9fac2c-d268-4b12-9216-d1b46bdeefc6 for run worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa
+Agent WebSocket connected: session=3d9fac2c-d268-4b12-9216-d1b46bdeefc6, run=worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa/raw_traces_manifest.json
+Closed agent session 3d9fac2c-d268-4b12-9216-d1b46bdeefc6
+Agent WebSocket disconnected: 3d9fac2c-d268-4b12-9216-d1b46bdeefc6
+Closed agent session 89263b1f-64f0-462e-8027-430bb71810fc
+Agent WebSocket disconnected: 89263b1f-64f0-462e-8027-430bb71810fc
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Agent websocket attached for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Created agent session 5e2ccac0-ddb2-456c-b8ab-f01df9649d9c for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Agent WebSocket connected: session=5e2ccac0-ddb2-456c-b8ab-f01df9649d9c, run=helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agent_teams/squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6/worker_lk_ec33_33edc1bff78e4a7da04bb95952ca595f/raw_traces_manifest.json
+Created agent session 95199dd7-10b1-4174-b8fd-4a9fad629d86 for run squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6
+Agent team websocket attached for team run squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6
+Agent Team WebSocket connected: session=95199dd7-10b1-4174-b8fd-4a9fad629d86, run=squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agent_teams/squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6/worker_lk_ec33_33edc1bff78e4a7da04bb95952ca595f/raw_traces_manifest.json
+Closed agent session 5e2ccac0-ddb2-456c-b8ab-f01df9649d9c
+Agent WebSocket disconnected: 5e2ccac0-ddb2-456c-b8ab-f01df9649d9c
+Closed agent session 95199dd7-10b1-4174-b8fd-4a9fad629d86
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Agent websocket attached for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Created agent session 95327bec-697d-4b3d-abe2-798c989c451d for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Agent WebSocket connected: session=95327bec-697d-4b3d-abe2-798c989c451d, run=helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Created terminal session 43e19b11-4fab-46bc-a441-c828602283e3 using backend IsolatedPtySession for target /tmp/704-home-sdv8.CfRx
+Terminal WebSocket connected: 43e19b11-4fab-46bc-a441-c828602283e3
+Terminal websocket attached for cwd /tmp/704-home-sdv8.CfRx
+Closed agent session 95327bec-697d-4b3d-abe2-798c989c451d
+Agent WebSocket disconnected: 95327bec-697d-4b3d-abe2-798c989c451d
+Closed PTY session 43e19b11-4fab-46bc-a441-c828602283e3
+Terminal WebSocket disconnected: 43e19b11-4fab-46bc-a441-c828602283e3
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Agent websocket attached for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Created agent session 1b1fbeaf-8242-49ce-95e6-4e0ba57487e5 for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Agent WebSocket connected: session=1b1fbeaf-8242-49ce-95e6-4e0ba57487e5, run=helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Created terminal session 023c7430-8951-461d-bf82-cbf2e15ca1ac using backend IsolatedPtySession for target /tmp/704-home-sdv8.CfRx
+Terminal WebSocket connected: 023c7430-8951-461d-bf82-cbf2e15ca1ac
+Terminal websocket attached for cwd /tmp/704-home-sdv8.CfRx
+Closed agent session 1b1fbeaf-8242-49ce-95e6-4e0ba57487e5
+Agent WebSocket disconnected: 1b1fbeaf-8242-49ce-95e6-4e0ba57487e5
+Closed PTY session 023c7430-8951-461d-bf82-cbf2e15ca1ac
+Terminal WebSocket disconnected: 023c7430-8951-461d-bf82-cbf2e15ca1ac
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Agent websocket attached for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Created agent session 8c1761bb-37a0-4a23-a663-c75d250165f8 for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Agent WebSocket connected: session=8c1761bb-37a0-4a23-a663-c75d250165f8, run=helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa/raw_traces_manifest.json
+Closed agent session 8c1761bb-37a0-4a23-a663-c75d250165f8
+Agent WebSocket disconnected: 8c1761bb-37a0-4a23-a663-c75d250165f8
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Agent websocket attached for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Created agent session 1f246a51-8e34-4140-bb07-225e07132ef3 for run helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Agent WebSocket connected: session=1f246a51-8e34-4140-bb07-225e07132ef3, run=helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agents/helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp/memory/agent_teams/squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6/worker_lk_ec33_33edc1bff78e4a7da04bb95952ca595f/raw_traces_manifest.json
+Created agent session 827cbe59-b487-4a8c-9439-9c8661b46472 for run squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6
+Agent team websocket attached for team run squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6
+Agent Team WebSocket connected: session=827cbe59-b487-4a8c-9439-9c8661b46472, run=squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6
+Closed agent session 827cbe59-b487-4a8c-9439-9c8661b46472
+Closed agent session 1f246a51-8e34-4140-bb07-225e07132ef3
+Agent WebSocket disconnected: 1f246a51-8e34-4140-bb07-225e07132ef3
+Recorded 1 running run(s) to bring back after the restart

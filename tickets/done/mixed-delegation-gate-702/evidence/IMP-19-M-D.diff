@@ -1,0 +1,14 @@
+diff --git a/autobyteus-server-ts/src/agent-team-execution/services/delegated-team-idle-shutdown.ts b/autobyteus-server-ts/src/agent-team-execution/services/delegated-team-idle-shutdown.ts
+index fda72595b1..7e0a7581d5 100644
+--- a/autobyteus-server-ts/src/agent-team-execution/services/delegated-team-idle-shutdown.ts
++++ b/autobyteus-server-ts/src/agent-team-execution/services/delegated-team-idle-shutdown.ts
+@@ -47,7 +47,8 @@ export class DelegatedTeamIdleShutdown {
+   }
+ 
+   /** A quiet signal: a fresh grace period. */
+-  private arm(): void { this.schedule.arm(this.reference); }
++  // M-D (autobyteus-702, temporary, never committed): a delegated Team copy is never shut down as a whole.
++  private arm(): void { /* never armed */ }
+ 
+   dispose(): void { this.schedule.dispose(); }
+ }

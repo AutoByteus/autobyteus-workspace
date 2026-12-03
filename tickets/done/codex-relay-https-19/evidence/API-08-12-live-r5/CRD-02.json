@@ -1,0 +1,96 @@
+{
+  "shell": {
+    "ok": true,
+    "ms": 5508,
+    "text": "relay19-shell-42",
+    "errors": [],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "TURN_STARTED",
+      "SEGMENT_START",
+      "TOOL_EXECUTION_STARTED",
+      "TOOL_EXECUTION_SUCCEEDED",
+      "SEGMENT_END",
+      "TOKEN_USAGE_UPDATED",
+      "SEGMENT_CONTENT",
+      "TURN_COMPLETED"
+    ],
+    "relayLines": [
+      "openai/loginToken POST /backend-api/codex/responses -> 200",
+      "openai/loginToken POST /backend-api/codex/responses -> 200",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200"
+    ],
+    "toolFrames": [
+      "TOOL_EXECUTION_STARTED",
+      "TOOL_EXECUTION_SUCCEEDED"
+    ],
+    "toolOutputHasValue": true
+  },
+  "long": {
+    "ok": true,
+    "ms": 3511,
+    "text": "OK DUMP",
+    "errors": [],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "TURN_STARTED",
+      "SEGMENT_START",
+      "SEGMENT_CONTENT",
+      "SEGMENT_END",
+      "TOKEN_USAGE_UPDATED",
+      "TURN_COMPLETED"
+    ],
+    "relayLines": [
+      "openai/loginToken POST /backend-api/codex/responses -> 200",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200"
+    ]
+  },
+  "after": {
+    "ok": true,
+    "ms": 5507,
+    "text": "relay19-shell-42",
+    "errors": [],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "TURN_STARTED",
+      "COMPACTION_STATUS",
+      "TOKEN_USAGE_UPDATED",
+      "SEGMENT_START",
+      "SEGMENT_CONTENT",
+      "SEGMENT_END",
+      "TURN_COMPLETED"
+    ],
+    "relayLines": [
+      "openai/loginToken POST /backend-api/codex/responses -> 200",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200",
+      "openai/loginToken POST /backend-api/codex/responses -> 200",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200"
+    ]
+  },
+  "compactionStatuses": [
+    "compacting",
+    "compacted"
+  ],
+  "recalledShellOutput": true,
+  "promptTokens": [
+    {
+      "call": true,
+      "prompt": 32464
+    },
+    {
+      "call": false,
+      "prompt": 29398
+    },
+    {
+      "call": true,
+      "prompt": 32443
+    }
+  ]
+}

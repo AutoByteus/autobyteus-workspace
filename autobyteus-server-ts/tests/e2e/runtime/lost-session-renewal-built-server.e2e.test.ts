@@ -21,6 +21,9 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 //         lost-session marker, the earlier records kept as one segment; after a server restart the renewed session is restored.
 //   LS-02 Team member: the same through the Team root; the tree takes the new session, and a later activation resumes it.
 //   LS-03 A different conversation WITHOUT the not-found warning is still a conflict: the message fails, nothing changes.
+//   LS-04, LS-05 (autobyteus-718): LS-01 and LS-02 on agy 1.5.22's answer (a lost-file line `gone:<id>`: the CLI refuses the
+//         conversation before `init`, `result` ERROR "conversation \"<id>\" not found", exit 1).
+// LOST_SESSION_E2E_EVIDENCE_DIR (optional) keeps what each case's chat received after the loss (LS-01, LS-02, LS-04, LS-05).
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 \
 //     ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs \
 //     pnpm exec vitest run tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts --no-watch
@@ -33,6 +36,11 @@ const AGY_MODEL = "gemini-3.8-flash-low";
 const MARKER_TEXT = "The saved Antigravity CLI session of this run was no longer available, so a new session continues from the work journal.";
 /** The start of the hand-over notice the fresh session's first input carries (AC-008). */
 const HANDOVER_NOTICE_START = "[System: runtime hand-over]";
+const EVIDENCE_DIR = process.env.LOST_SESSION_E2E_EVIDENCE_DIR?.trim() || "";
+/** How the scripted CLI answers a lost conversation: agy 1.5.14 (autobyteus-599, PRB-004) or agy 1.5.22 (autobyteus-718). */
+type LostShape = Readonly<{ agy: string; line: (id: string) => string }>;
+const AGY_1_5_14: LostShape = { agy: "1.5.14", line: (id) => id };
+const AGY_1_5_22: LostShape = { agy: "1.5.22", line: (id) => `gone:${id}` };
 
 type Json = Record<string, any>;
 type Wire = { type: string; payload: Json };
@@ -116,11 +124,19 @@ describe.runIf(ENABLED)("a lost runtime session on the built server: standalone 
     socket.close();
     return { messages, completed: messages.some((m) => stream.turnEnded(m, agentRunId)), failures: messages.filter(failed).map((m) => m.payload) };
   };
-  const talk = async (stream: Stream, agentRunId: string, content: string, label: string) => {
+  const talk = async (stream: Stream, agentRunId: string, content: string, label: string, evidence?: Readonly<{ file: string; agy: string }>) => {
     const outcome = await send(stream, agentRunId, content, label);
+    if (evidence) await keep(evidence.file, { agy: evidence.agy, label, completed: outcome.completed, failures: outcome.failures,
+      received: outcome.messages.filter((m) => m.type === "ERROR" || m.type === "AGENT_COMMAND_ACK" || m.type === "AGENT_STATUS"
+        || m.type === "TURN_COMPLETED" || m.type === "TURN_INTERRUPTED") });
     expect(outcome.failures, `${label}: errors`).toEqual([]);
     expect(outcome.completed, `${label}: the turn ended`).toBe(true);
     return outcome.messages;
+  };
+  const keep = async (file: string, value: unknown) => {
+    if (!EVIDENCE_DIR) return;
+    await fs.mkdir(EVIDENCE_DIR, { recursive: true });
+    await fs.writeFile(path.join(EVIDENCE_DIR, file), `${JSON.stringify(value, null, 2).replaceAll(runtimeRoot, "<RUNTIME_ROOT>")}\n`);
   };
 
   const active = (dir: string) => readRaw(path.join(dir, "raw_traces_active.jsonl"));
@@ -160,16 +176,16 @@ describe.runIf(ENABLED)("a lost runtime session on the built server: standalone 
   const terminate = async (runId: string) =>
     expect((await gql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: runId })).terminateAgentRun.success).toBe(true);
 
-  it("LS-01: a standalone run continues in a fresh session behind the marker; after a restart the renewed session is restored", async () => {
-    const { runId, dir } = await createStandalone("ls-standalone");
+  const standaloneRenewal = async (shape: LostShape, id: string) => {
+    const { runId, dir } = await createStandalone(`ls-standalone-${shape.agy}`);
     await talk(agentStream(runId), runId, "ECHO_INPUT", "era 1");
     const lost = (await runMetadata(dir())).platformAgentRunId as string;
     expect(lost).toEqual(expect.any(String));
     const era1 = ids(active(dir()));
     await terminate(runId);
-    await loseConversation(lost);
+    await loseConversation(lost, shape.line(lost));
 
-    await talk(agentStream(runId), runId, "ECHO_INPUT after the loss", "after the loss");
+    await talk(agentStream(runId), runId, "ECHO_INPUT after the loss", "after the loss", { file: `${id}-after-the-loss.json`, agy: shape.agy });
 
     const key = `session_renewal:${runId}:${lost}`;
     expect(segmentByKey(dir(), key), "the earlier records kept as one segment (AC-006)").toEqual({ ids: era1, runtimeKind: AGY, boundaryType: "runtime_switch" });
@@ -192,12 +208,20 @@ describe.runIf(ENABLED)("a lost runtime session on the built server: standalone 
     expect((await runMetadata(dir())).platformAgentRunId).toBe(renewed);
     expect(markers(dir()), "no second marker").toHaveLength(1);
     expect(completeSegments(dir()), "no second segment").toHaveLength(1);
+  };
+
+  it("LS-01: a standalone run continues in a fresh session behind the marker; after a restart the renewed session is restored", async () => {
+    await standaloneRenewal(AGY_1_5_14, "LS-01");
   }, 600_000);
 
-  it("LS-02: a Team member is renewed through the Team root, and a later activation resumes the renewed session (AC-005)", async () => {
+  it("LS-04: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004)", async () => {
+    await standaloneRenewal(AGY_1_5_22, "LS-04");
+  }, 600_000);
+
+  const memberRenewal = async (shape: LostShape, id: string) => {
     const workspace = path.join(runtimeRoot, "workspace");
     await fs.mkdir(workspace, { recursive: true });
-    const agent = await agentDefinition("ls-team-member");
+    const agent = await agentDefinition(`ls-team-member-${shape.agy}`);
     const definition = (await gql("mutation($input: CreateAgentTeamDefinitionInput!) { createAgentTeamDefinition(input: $input) { id } }",
       { input: { name: `ls-team ${randomUUID().slice(0, 6)}`, description: "members", instructions: "Wait for input.", coordinatorMemberName: "lead",
         nodes: ["lead", "worker"].map((memberName) => ({ memberName, ref: agent.id, refScope: "SHARED" })) } })).createAgentTeamDefinition as { id: string };
@@ -218,9 +242,9 @@ describe.runIf(ENABLED)("a lost runtime session on the built server: standalone 
     const lead = (await node("/lead")).platformAgentRunId;
     const era1 = ids(active(dir()));
     await stopTeam();
-    await loseConversation(lost);
+    await loseConversation(lost, shape.line(lost));
 
-    await talk(teamStream(teamRunId), worker, "ECHO_INPUT after the loss", "worker after the loss");
+    await talk(teamStream(teamRunId), worker, "ECHO_INPUT after the loss", "worker after the loss", { file: `${id}-after-the-loss.json`, agy: shape.agy });
 
     const key = `session_renewal:${worker}:${lost}`;
     expect(segmentByKey(dir(), key)).toEqual({ ids: era1, runtimeKind: AGY, boundaryType: "runtime_switch" });
@@ -241,6 +265,14 @@ describe.runIf(ENABLED)("a lost runtime session on the built server: standalone 
     expect((await node("/worker")).platformAgentRunId).toBe(renewed);
     expect(markers(dir())).toHaveLength(1);
     expect(completeSegments(dir())).toHaveLength(1);
+  };
+
+  it("LS-02: a Team member is renewed through the Team root, and a later activation resumes the renewed session (AC-005)", async () => {
+    await memberRenewal(AGY_1_5_14, "LS-02");
+  }, 600_000);
+
+  it("LS-05: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004)", async () => {
+    await memberRenewal(AGY_1_5_22, "LS-05");
   }, 600_000);
 
   it("LS-03: a different conversation without the not-found warning is still a conflict: the message fails and nothing changes (AC-003)", async () => {

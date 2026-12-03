@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -133,7 +134,7 @@ const faithfulRoot = async () => {
   // Ours and every migration registered after it never ran there (TESTING.md, autobyteus-619). The hand-kept list this
   // replaced had missed seven of them, which then counted as done on data that predates them (autobyteus-546 A10).
   await faithfulUpgradeLedger({
-    databaseFile: path.join(root, "db", "test.db"),
+    databaseFile: serverDatabasePath(root, "test"),
     firstStart: async () => {
       const fresh = await studio(root);
       startTimes.fresh = Date.now() - freshStart;

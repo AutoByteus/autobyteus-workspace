@@ -13,6 +13,7 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
 import { readLiveTestSecret } from "../../../../test-support/test-vault/live-test-secret.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
@@ -112,6 +113,7 @@ const envOf = (text: string) => new Map(text.split("\n").filter((line) => /^[A-Z
 
 suite("Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)", () => {
   let dataDir = "", workspace = "", argvLog = "", probeRoot = "", integrationSource = "";
+  let restoreSharedDatabase: (() => Promise<void>) | undefined;
   let app: FastifyInstance | undefined;
   let url!: URL;
   let secret: string | null = null;
@@ -238,6 +240,10 @@ suite("Skills added to or removed from a running agent's definition on Antigravi
     process.env["AGY_SHELL_PROBE_SCRIPT"] = SHELL_PROBE;
     process.env["AGY_SHELL_PROBE_DIR"] = probeRoot;
     appConfigProvider.config.setCustomAppDataDir(dataDir);
+    appConfigProvider.config.initialize();
+    // The server's database is its data folder's own (autobyteus-623), where the vault opens: a migrated copy, with
+    // Prisma bound to it before the server starts.
+    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;
@@ -257,6 +263,7 @@ suite("Skills added to or removed from a running agent's definition on Antigravi
     if (secret) await graphql("mutation { disconnectIntegration(id: \"github\") { state } }").catch((error) => errors.push(String(error)));
     if (app) await app.close();
     await resetSecretVaultRuntimeForTests();
+    await restoreSharedDatabase?.();
     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
     if (dataDir) await fs.rm(dataDir, { recursive: true, force: true });
     expect(errors, "owned cleanup").toEqual([]);

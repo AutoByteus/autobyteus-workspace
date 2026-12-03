@@ -5,6 +5,7 @@ import { readPresentAsNotice } from "autobyteus-ts/agent/message/present-as-noti
 import { readPeerOwnerNode } from "autobyteus-ts/agent/message/peer-owner-metadata.js";
 import { AgentRunEventType, type AgentRunEvent } from "../domain/agent-run-event.js";
 import type { AgentRunPreface } from "../domain/agent-run-input-preface.js";
+import type { AgentRunTurnStartOrigin } from "../domain/agent-run-event-turn-id.js";
 import { interAgentMessageRowPayload, userMessageRowPayload } from "./agent-run-input-row-payloads.js";
 
 /** An input entering a turn (autobyteus-688 C-3): its message, the turn, and the platform notice it carried, if any. */
@@ -14,9 +15,12 @@ export type AgentRunInputRow = Readonly<{
   preface: AgentRunPreface | null;
 }>;
 
-/** The run's answer to "which input starts this turn", asked by the row step when a turn start passes. */
+/**
+ * The run's answer to "which input starts this turn", asked by the row step as each turn start passes, with who started
+ * the turn (autobyteus-695): a turn the runtime started on its own starts no input.
+ */
 export type AgentRunInputRowSource = Readonly<{
-  inputStartingTurn(turnId: string): AgentRunInputRow | null;
+  rowForTurnStart(turnId: string, origin: AgentRunTurnStartOrigin): AgentRunInputRow | null;
 }>;
 
 const text = (value: unknown): string | null => typeof value === "string" && value.trim().length > 0 ? value.trim() : null;

@@ -23,7 +23,7 @@ const createState = () => {
     admit(content);
     const claim = state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: SUPPORTED })!;
     expect(claim.dispatch.kind).toBe("start_turn");
-    state.observeTurnStarted(turnId);
+    state.observeTurnStarted(turnId, "input");
     expect(state.applyDispatchResult(claim, { forwarded: true, turnId })).toEqual({ forwarded: true, turnId });
   };
   const kinds = (content: string) => facts.get(content)!.map((fact) => fact.kind);
@@ -135,7 +135,7 @@ describe("AgentRunInputAdmissionState definitely-undelivered append (AC-016)", (
 
       const restart = state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: SUPPORTED })!;
       expect(restart.dispatch.kind).toBe("start_turn");
-      state.observeTurnStarted("turn-B");
+      state.observeTurnStarted("turn-B", "input");
       state.applyDispatchResult(restart, { forwarded: true, turnId: "turn-B" });
       expect(kinds("B")).toEqual(["admitted", "forwarded", "turn_associated"]);
 
@@ -169,13 +169,88 @@ describe("AgentRunInputAdmissionState definitely-undelivered append (AC-016)", (
     expect(facts.get("B")!.at(-1)).toMatchObject({ kind: "failed", code: "CODEX_TURN_STEER_REJECTED" });
   });
 
-  it("ignores the undelivered flag on a start_turn dispatch", () => {
-    const { state, admit, facts } = createState();
+  // autobyteus-695: a start the runtime proves undelivered (its own turn runs) keeps the entry at its FIFO place.
+  it("requeues an undelivered start_turn at its FIFO place, before a later input", () => {
+    const { state, admit, kinds } = createState();
     admit("A");
     const claim = state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: SUPPORTED })!;
 
-    state.applyDispatchResult(claim, { forwarded: false, code: "X", message: "x", turnId: null, undeliveredRetryAsStart: true });
+    expect(state.applyDispatchResult(claim, { forwarded: false, code: "X", message: "x", turnId: null, undeliveredRetryAsStart: true }))
+      .toEqual({ forwarded: false });
+    admit("B");
 
-    expect(facts.get("A")!.at(-1)).toMatchObject({ kind: "failed", code: "X" });
+    expect(kinds("A")).toEqual(["admitted"]);
+    expect(state.queuedEntryCount).toBe(2);
+    expect(state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: SUPPORTED })!.dispatch.message.content).toBe("A");
+  });
+});
+
+/**
+ * autobyteus-695: a turn the runtime started on its own is no message's turn (REQ-001); a start the message caused must
+ * still match (REQ-002, AC-004); a refused start is requeued only when the claim saw no start of its own (R-1).
+ */
+describe("AgentRunInputAdmissionState turn origin and refused starts (autobyteus-695)", () => {
+  const claimStart = (state: AgentRunInputAdmissionState) => {
+    const claim = state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: UNSUPPORTED })!;
+    expect(claim.dispatch.kind).toBe("start_turn");
+    return claim;
+  };
+  const refused = { forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", message: "own turn",
+    turnId: null, undeliveredRetryAsStart: true as const };
+
+  it("never takes a provider-origin start as the claim's turn: the backend's result decides", () => {
+    const { state, admit, kinds, facts } = createState();
+    admit("A");
+    const claim = claimStart(state);
+    state.observeTurnStarted("own-1", "provider");
+    state.observeTurnTerminal({ kind: "completed", turnId: "own-1" });
+    state.observeTurnStarted("own-2", "provider");
+
+    expect(state.applyDispatchResult(claim, { forwarded: true, turnId: "turn-A" })).toEqual({ forwarded: true, turnId: "turn-A" });
+    expect(kinds("A")).toEqual(["admitted", "forwarded", "turn_associated"]);
+    state.observeTurnTerminal({ kind: "completed", turnId: "turn-A" });
+    expect(facts.get("A")!.at(-1)).toEqual({ kind: "completed", turnId: "turn-A" });
+  });
+
+  it("does not associate a forwarded, unassociated entry with a provider-origin start", () => {
+    const { state, admit, kinds } = createState();
+    admit("A");
+    state.applyDispatchResult(claimStart(state), { forwarded: true, turnId: null });
+    state.observeTurnStarted("own-1", "provider");
+    expect(kinds("A")).toEqual(["admitted", "forwarded"]);
+    state.observeTurnStarted("turn-A", "input");
+    expect(kinds("A")).toEqual(["admitted", "forwarded", "turn_associated"]);
+  });
+
+  it("still fails an input-origin start that differs from the backend's result (AC-004)", () => {
+    const { state, admit, facts } = createState();
+    admit("A");
+    const claim = claimStart(state);
+    state.observeTurnStarted("turn-A", "input");
+
+    expect(state.applyDispatchResult(claim, { forwarded: true, turnId: "turn-B" })).toEqual({ forwarded: false });
+    expect(facts.get("A")!.at(-1)).toEqual({ kind: "failed", code: "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+      message: "Provider input result conflicted with the canonical turn identity.", turnId: "turn-A" });
+  });
+
+  it("still fails two input-origin starts during one claim (AC-004 alternate)", () => {
+    const { state, admit, facts } = createState();
+    admit("A");
+    const claim = claimStart(state);
+    state.observeTurnStarted("turn-A", "input");
+    state.observeTurnStarted("turn-B", "input");
+    state.applyDispatchResult(claim, { forwarded: true, turnId: "turn-A" });
+    expect(facts.get("A")!.at(-1)).toMatchObject({ kind: "failed", code: "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+      message: "Provider published conflicting canonical turn-start identities." });
+  });
+
+  it("takes the refusal path only when the claim saw no start of its own (R-1)", () => {
+    const { state, admit, facts } = createState();
+    admit("A");
+    const claim = claimStart(state);
+    state.observeTurnStarted("turn-A", "input");
+    state.applyDispatchResult(claim, refused);
+    expect(facts.get("A")!.at(-1)).toMatchObject({ kind: "failed", code: "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+      message: "Provider rejected input after publishing a canonical turn start.", turnId: "turn-A" });
   });
 });

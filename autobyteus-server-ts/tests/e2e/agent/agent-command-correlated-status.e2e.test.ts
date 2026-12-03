@@ -156,7 +156,7 @@ class ScriptedAgentRunBackend implements AgentRunBackend {
     await this.emit([{
       runId: this.runId,
       eventType: AgentRunEventType.TURN_STARTED,
-      payload: { turn_id: turnId, turnId },
+      payload: { turn_id: turnId, turnId, origin: "input" },
       statusHint: "ACTIVE",
     }]);
   }

@@ -65,8 +65,10 @@
         :continuing-ancestor-depths="[...display.continuingAncestorDepths]"
         :has-following-sibling="display.hasFollowingSibling"
         :stop-root="orgRoot"
+        :task="taskOf(display.delegatedRun!)"
         @select="openDelegated(display.tree)"
         @toggle="state.toggleAgentOrgTaskTeam?.(run.rootRunId, display.tree.key)"
+        @locate-task="(task: TaskWorkerTask) => locate(task, () => openDelegated(display.tree))"
       />
     </template>
   </TransitionGroup>
@@ -93,6 +95,8 @@ import { useRunTreeStore } from '~/stores/runTreeStore'
 import { useRunStatusStore } from '~/stores/runStatusStore'
 import { isTeamRow, runTreeDisplayRows } from '~/utils/runTree/runTreeDisplayRows'
 import { resolveTeamStatus, teamActivityOf } from '~/utils/workspaceTeamAggregateStatus'
+import { useTaskWorkerTasks } from '~/composables/projects/useTaskWorkerTasks'
+import type { TaskWorkerTask } from '~/types/project'
 import { agentActivityLabel } from '~/utils/agentActivityPresentation'
 
 const props = defineProps<{
@@ -165,6 +169,9 @@ const rows = computed<OrgDisplayRow[]>(() => runTreeDisplayRows({
   }
   return { ...base, row: { key: tree.key, kind: 'delegated', address: tree.address ?? '' }, delegatedRun: display.row, teamStatus: display.teamStatus }
 }))
+// Task workers show their current Task's summary; it locates the Task in Projects, as in the Agent and Team trees
+// (autobyteus-704 L-3). Without a right panel, the worker's row opens first, as clicking it does.
+const { taskOf, locate } = useTaskWorkerTasks(() => rows.value.flatMap((display) => display.delegatedRun ? [display.delegatedRun] : []))
 const selectTeam = (address: string) => {
   props.state.toggleAgentOrgTeam?.(props.run.rootRunId, address)
   return props.actions.onSelectAgentOrgMember?.(props.run, address)

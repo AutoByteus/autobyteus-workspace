@@ -11,19 +11,21 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
+import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Real AGY automatic compaction through the real server (REQ-A01, AC-A01c). AGY 1.2.16 compacts after
 // ~340K accumulated input; this sends ~90K-token data dumps (one per turn) until a checkpoint arrives
 // (expected on turn 5), then one short turn. It then checks reopened history (BEH-A4), terminates and
 // restores the run, and continues it on the restored AGY process. Opt-in: uses the local `agy` login and
-// quota (about 1–2 minutes on gemini-3.8-flash-low). AGY_COMPACTION_E2E_CHECKPOINTS=2 keeps dumping until
+// quota (about 1–2 minutes). AGY_COMPACTION_E2E_CHECKPOINTS=2 keeps dumping until
 // a second checkpoint (SCN-A2; AGY compacted again on turn 9 in the investigation, A17).
+// Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
+// fails before any run when the installed agy does not offer it, and each run must launch on it.
 // Run: RUN_AGY_COMPACTION_E2E=1 pnpm exec vitest run tests/e2e/runtime/agy-compaction-rotation-live.e2e.test.ts --no-watch
 const live = process.env["RUN_AGY_COMPACTION_E2E"] === "1" && !process.env["ANTIGRAVITY_CLI_COMMAND"] &&
   spawnSync("agy", ["--version"], { stdio: "ignore" })["status"] === 0;
 const suite = live ? describe : describe.skip;
-const MODEL = "gemini-3.8-flash-low";
 const TARGET_CHECKPOINTS = Number(process.env["AGY_COMPACTION_E2E_CHECKPOINTS"] || 1);
 const MAX_DUMP_TURNS = 8 * TARGET_CHECKPOINTS;
 const TURN_TIMEOUT_MS = 180_000;
@@ -68,6 +70,7 @@ suite("real AGY automatic compaction rotates AutoByteus raw traces", () => {
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;
+    await requireOfferedAgyModel(graphql);
     definitionId = (await graphql<{ createAgentDefinition: { id: string } }>(
       "mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
       { input: { name: "agy-compaction-live-" + randomUUID(), role: "assistant", description: "compaction live probe",
@@ -88,10 +91,11 @@ suite("real AGY automatic compaction rotates AutoByteus raw traces", () => {
   it("records one completed compaction and one archive segment per AGY checkpoint", async () => {
     const started = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string | null } }>(
       "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
-      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: MODEL,
+      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: AGY_LIVE_MODEL,
         llmConfig: null, autoExecuteTools: true, runtimeKind: "antigravity_cli" } });
     expect(started.createAgentRun.success, started.createAgentRun.message).toBe(true);
     runId = started.createAgentRun.runId!;
+    expectAgyLaunch(await agentRunLaunch(graphql, runId), `the run ${runId}`);
     const messages: Wire[] = [];
     const connect = async () => {
       socket = new WebSocket("ws://" + url.hostname + ":" + url.port + "/ws/agent/" + runId);

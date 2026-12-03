@@ -1,0 +1,26 @@
+# IMP-04 the three cases on this round's tree, alone and in the failing order (autobyteus-705 REQ-001, AC-001), 2026-12-02,
+# macOS Darwin 25.5, headless Chrome. The server built with the fix; script /tmp/705-case.sh (env -i, fresh HOME, as IMP-02).
+# The summary line's "M …environment-assignment-lines.ts" is this round's fix, uncommitted while it ran.
+## SIR-002 alone (the first attempt at load 107–162 ended at "Timed out waiting for backend health"; the backend log shows a slow start with no error; this is the rerun)
+start 20:06:53 5e389e641f  M autobyteus-server-ts/src/config/environment-assignment-lines.ts  load 76.06 108.65 80.69
+exit 0 end 20:08:57 load 21.82 77.14 71.83
+SIR-002 Pass
+## DLP-006 alone (after the second probe edit: stripped members carry the Team launch)
+start 20:11:04 5e389e641f  M autobyteus-server-ts/src/config/environment-assignment-lines.ts  load 26.33 57.57 64.62
+exit 0 end 20:13:14 load 33.86 53.70 62.34
+DLP-006 Pass
+## DLP-006 then G5-001
+start 20:13:18 5e389e641f  M autobyteus-server-ts/src/config/environment-assignment-lines.ts  load 37.95 54.22 62.48
+exit 0 end 20:16:00 load 82.11 65.08 65.36
+DLP-006 Pass
+G5-001 Pass
+## G5-001 alone
+start 20:16:02 5e389e641f  M autobyteus-server-ts/src/config/environment-assignment-lines.ts  load 82.11 65.08 65.36
+exit 0 end 20:17:28 load 47.33 58.55 62.86
+G5-001 Pass
+DLP-006 stripped: {"files": ["memory/agent_teams/pair_team_b96a_985209afdbe84ddf96966771007d1aa6/team_run_execution_tree.json", "memory/agent_teams/squad_team_26e7_069df86948a040c8afbe3c481ca61853/team_run_execution_tree.json", "memory/agent_teams/squad_team_26e7_83d7a3b78ba54bd39a141e218d5af2a1/team_run_execution_tree.json"], "stripped": 3}
+DLP-006 engineerLaunches: ['gemini-3.8-flash-low'] (the Team value)
+DLP-006 restarted backend: 0 lines "missing required field"
+## the first DLP-006 attempt after the first probe edit (members kept their own launch): Fail
+"Agent run: copy engineer on the Team value, source not recorded": the rows came back with source not_recorded, but the
+engineer showed its own default (grok-4.7). A pre-change member had no launch of its own; the upgrade gives it the Team's.

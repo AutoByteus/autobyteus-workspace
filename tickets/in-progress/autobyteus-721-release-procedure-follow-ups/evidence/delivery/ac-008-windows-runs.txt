@@ -1,0 +1,49 @@
+AC-008 evidence: Windows workflow runs on personal @ 59294f2dde (round 1 push), 2026-12-03
+
+run 47093409075 | Docker launcher access code (Windows) | event push | branch personal | sha 59294f2dde | attempt 2 | completed/success | 2026-12-03T11:10:57Z -> 2026-12-03T11:18:00Z
+  https://github.com/AutoByteus/autobyteus-workspace/actions/runs/47093409075
+  job: PowerShell launcher access code = success
+    1 Set up job = success
+    2 Checkout = success
+    3 Setup Python = success
+    4 Tool versions = success
+    5 The PowerShell launcher sources parse = success
+    6 The launcher's access code against a fake Docker = success
+    11 Post Setup Python = success
+    12 Post Checkout = success
+    13 Complete job = success
+
+run 47093480477 | Docker launcher access code (Windows) | event workflow_dispatch | branch personal | sha 59294f2dde | attempt 1 | completed/success | 2026-12-03T11:11:24Z -> 2026-12-03T11:14:06Z
+  https://github.com/AutoByteus/autobyteus-workspace/actions/runs/47093480477
+  job: PowerShell launcher access code = success
+    1 Set up job = success
+    2 Checkout = success
+    3 Setup Python = success
+    4 Tool versions = success
+    5 The PowerShell launcher sources parse = success
+    6 The launcher's access code against a fake Docker = success
+    11 Post Setup Python = success
+    12 Post Checkout = success
+    13 Complete job = success
+
+run 47093487149 | Private Network hand-over (Windows) | event workflow_dispatch | branch personal | sha 59294f2dde | attempt 1 | completed/success | 2026-12-03T11:11:26Z -> 2026-12-03T11:15:26Z
+  https://github.com/AutoByteus/autobyteus-workspace/actions/runs/47093487149
+  job: Caller hand-over over a named pipe = success
+    1 Set up job = success
+    2 Checkout workspace + submodules = success
+    3 Setup pnpm = success
+    4 Setup Node = success
+    5 Install workspace dependencies = success
+    6 Prepare the server sources = success
+    7 Run the hand-over tests = success
+    12 Post Setup Node = success
+    13 Post Setup pnpm = success
+    14 Post Checkout workspace + submodules = success
+    15 Complete job = success
+
+Attempt 1 of run 47093409075 (push event) failed at step 6; the cause line (colour codes removed):
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-03T11:13:16.4428910Z Get-NetIPConfiguration: D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\launcher-access-code-smoke.ps1:112
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-03T11:13:16.4431677Z      | Exception setting "NetAdapter": "Cannot convert the "System.Object[]" value of type "System.Object[]" to type
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-12-03T11:13:16.4432572Z      | "Microsoft.Management.Infrastructure.CimInstance"."
+
+Attempt 2 of the same run (rerun --failed, same commit): success.

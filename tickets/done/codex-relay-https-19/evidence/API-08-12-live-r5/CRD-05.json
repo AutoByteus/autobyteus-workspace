@@ -1,0 +1,55 @@
+{
+  "mode": "routing only (CRD-05): no test vault with both credentials",
+  "claudeCatalogLines": [],
+  "claudeModel": "haiku",
+  "claude": {
+    "ok": false,
+    "ms": 2503,
+    "text": "Failed to authenticate. API Error: 403 The relay node has no Anthropic login token. Its owner stores one from `claude setup-token` with `pnpm secrets:import` (CLAUDE_CODE_OAUTH_TOKEN).",
+    "errors": [
+      "CLAUDE_RUNTIME_TURN_FAILED: CLAUDE_RUNTIME_RESULT_ERROR: Failed to authenticate. API Error: 403 The relay node has no Anthropic login token. Its owner stores one from `claude setup-token` with `pnpm secrets:import` (CLAUDE_CODE_OAUTH_TOKEN)."
+    ],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "TURN_STARTED",
+      "SYSTEM_INSTRUCTIONS_SUPPLIED",
+      "SEGMENT_START",
+      "SEGMENT_CONTENT",
+      "SEGMENT_END",
+      "TOKEN_USAGE_UPDATED",
+      "ERROR"
+    ],
+    "relayLines": [
+      "anthropic/loginToken POST /v1/messages -> RELAY_LOGIN_TOKEN_NOT_SET",
+      "anthropic/loginToken POST /v1/messages -> RELAY_LOGIN_TOKEN_NOT_SET"
+    ]
+  },
+  "geminiModels": [
+    "gemini-3.1-pro-preview",
+    "gemini-3.8-flash"
+  ],
+  "geminiCatalogLines": [],
+  "gemini": {
+    "ok": true,
+    "ms": 2003,
+    "text": "",
+    "errors": [
+      "LLM_PROVIDER_ERROR: {\"type\":\"error\",\"error\":{\"type\":\"permission_error\",\"code\":\"RELAY_KEY_NOT_SET\",\"message\":\"The relay node has no Google AI Studio API key.\"}}"
+    ],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "SYSTEM_INSTRUCTIONS_SUPPLIED",
+      "TURN_STARTED",
+      "ERROR",
+      "ASSISTANT_COMPLETE",
+      "TURN_COMPLETED"
+    ],
+    "relayLines": [
+      "gemini/apiKey POST /v1beta/models/gemini-3.8-flash:streamGenerateContent -> RELAY_KEY_NOT_SET"
+    ]
+  }
+}

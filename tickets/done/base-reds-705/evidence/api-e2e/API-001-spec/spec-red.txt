@@ -1,0 +1,11 @@
+at 5f7b4203a9 (spec-red: environment-assignment-lines.ts at f63dbee98d, restored)
+start 20:58:27 { 48.34 55.53 62.76 }
+end 20:58:28 exit 1
+     × add then remove gives the original bytes (\n, no final newline) 4ms
+     × add then remove gives the original bytes (\r\n, no final newline) 1ms
+     × add then remove gives the original bytes (one line, no final newline) 0ms
+     × removes a file's last line without an ending together with the ending before it (as SIR-002's retired keys) 0ms
+     × appends a setting in the file's own convention 0ms
+       × a set of a new key adds only its line, after the file's own last line 0ms
+       × a removal of the file's last line takes the separator before it, and keeps every other line 0ms
+      Tests  7 failed | 10 passed (17)

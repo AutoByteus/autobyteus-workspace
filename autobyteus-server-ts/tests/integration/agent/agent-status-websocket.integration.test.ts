@@ -266,7 +266,7 @@ describe("Agent status WebSocket contract integration", () => {
 
         backend.setSnapshot(runningSnapshot("turn-a"));
         await backend.emitSource([
-          event(run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-a" }),
+          event(run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-a", origin: "input" }),
           event(run.runId, AgentRunEventType.SEGMENT_START, {
             id: "content-a",
             turn_id: "turn-a",
@@ -551,7 +551,7 @@ describe("Agent status WebSocket contract integration", () => {
 
       backend.setSnapshot(runningSnapshot("turn-a"));
       await backend.emitSource([
-        event(run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-a" }),
+        event(run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-a", origin: "input" }),
         event(run.runId, AgentRunEventType.SEGMENT_START, {
           id: "late-content-a",
           turn_id: "turn-a",
@@ -573,7 +573,7 @@ describe("Agent status WebSocket contract integration", () => {
 
       backend.setSnapshot(runningSnapshot("turn-b"));
       await backend.emitSource([
-        event(run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-b" }),
+        event(run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-b", origin: "input" }),
       ]);
       await backend.emitSource([
         event(run.runId, AgentRunEventType.TURN_COMPLETED, { turn_id: "turn-a" }),
@@ -648,7 +648,7 @@ describe("Agent status WebSocket contract integration", () => {
       await waitForMessageCount(connection.messages, 2);
       backend.setSnapshot(runningSnapshot("turn-error"));
       await backend.emitSource([
-        event(run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-error" }),
+        event(run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-error", origin: "input" }),
         event(run.runId, AgentRunEventType.ERROR, {
           turn_id: "turn-error",
           error_scope: "turn",

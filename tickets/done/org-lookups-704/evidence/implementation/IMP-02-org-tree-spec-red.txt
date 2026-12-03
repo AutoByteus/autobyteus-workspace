@@ -1,0 +1,48 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/org-lookups-704/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/workspace/history/__tests__/WorkspaceAgentOrgDelegatedRows.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/history/__tests__/WorkspaceAgentOrgDelegatedRows.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ components/workspace/history/__tests__/WorkspaceAgentOrgDelegatedRows.spec.ts (6 tests | 1 failed) 107ms
+   ✓ Org history delegated rows (SR-084) > shows the Org's own agents and mounted team, and each delegated run under the agent that delegated it, its starter in the accessible label only 32ms
+   ✓ Org history delegated rows (SR-084) > org-teams-follow-definition (REQ-009): a unit leaving the Org (its agent, its mounted team and members) is tagged Leaving while it finishes 11ms
+   ✓ Org history delegated rows (SR-084) > gives the mounted team and a delegated team one Team status dot each; a delegated team's is its run's own (SR-086 G-A4) 15ms
+   ✓ Org history delegated rows (SR-084) > a delegated team starts expanded; its click opens its coordinator without folding it; its chevron folds it (CR-461-108) 23ms
+   × Org history delegated rows (SR-084) > autobyteus-704 L-3: its Task workers show their Task's summary, which locates the Task; on a page without a right panel the worker's row opens first 12ms
+     → Cannot call text on an empty DOMWrapper.
+   ✓ Org history delegated rows (SR-084) > a delegated row leaves when the tree's change removes it 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/workspace/history/__tests__/WorkspaceAgentOrgDelegatedRows.spec.ts > Org history delegated rows (SR-084) > autobyteus-704 L-3: its Task workers show their Task's summary, which locates the Task; on a page without a right panel the worker's row opens first
+Error: Cannot call text on an empty DOMWrapper.
+ ❯ Object.get ../node_modules/.pnpm/@vue+test-utils@2.4.6/node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:1574:27
+    1572|                     return function () { return false; };
+    1573|                 default:
+    1574|                     throw new Error("Cannot call ".concat(String(prop)…
+       |                           ^
+    1575|             }
+    1576|         }
+ ❯ components/workspace/history/__tests__/WorkspaceAgentOrgDelegatedRows.spec.ts:103:63
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  23:56:04
+   Duration  7.86s (transform 4.23s, setup 7.00s, collect 322ms, tests 107ms, environment 155ms, prepare 114ms)
+

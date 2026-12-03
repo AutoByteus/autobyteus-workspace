@@ -1,0 +1,29 @@
+# Handoff — autobyteus-721 (Architecture Design Complete, SR-001)
+
+- **Request:** Task autobyteus-721 from `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), the follow-ups FU-719-01…04 of the beta.8 release. To be done before the stable v1.5.15 is cut.
+- **Goals:**
+  - the desktop signing-readiness gate fails on a changed signing pipeline (proven by a mutation) and passes on the current one with a current witness;
+  - RELEASE.md's asset count is 27;
+  - both Windows check workflows can be started by hand;
+  - no check-only PR reaches generated notes.
+- **Constraints (Task):**
+  - RELEASE.md changes are the smallest wording, in their own commit, and the PM approves them;
+  - DESIGN.md and TESTING.md apply;
+  - no tag, no release, no signing key touched or printed;
+  - no Docker against the real daemon;
+  - one result per round, then stop.
+- **Workspace:** `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-721-release-procedure-follow-ups`, branch `codex/autobyteus-721-release-procedure-follow-ups`, base `origin/personal` @ `251999bb7f`. Target: `origin/personal`. Nothing is committed yet: the ticket folder and `docs/design-cases.md` (Case 38) are uncommitted. Implementation commits them with its first commit, or as the Solution Designer's documents commit.
+- **Ticket folder:** `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-721-release-procedure-follow-ups/tickets/in-progress/autobyteus-721-release-procedure-follow-ups/`.
+- **Documents:** `requirements-doc.md` (Approved), `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md` (SR-001), and the probe `probes/verify-published-linux-signatures.mjs` with its result `probes/published-linux-signatures.txt`.
+- **Approval:** Solution Designer within the direction, user informed. DEC-721-01 is explained in the requirements doc.
+- **Classification:** `task_size` Medium, `architectural_risk` High (a release security gate's acceptance rules).
+- **Answers to the Task's questions (REQ-004):**
+  - v1.5.14-beta.7 through v1.5.15-beta.8 (13 releases, stable v1.5.14 included) were all checked against the witness v1.5.14-beta.6, run 44901757001.
+  - The published Linux signatures of v1.5.14-beta.6 through v1.5.15-beta.8 were verified read-only now: 28/28 pass, and each record matches its AppImage's size and SHA-256. No further verification is needed.
+- **Open risks:**
+  - AC-008: dispatch from the ticket branch may be refused until the trigger is on `personal`. Then delivery proves it after the merge.
+- **Follow-ups:** none.
+- **Next:** independent architecture review (per the handoff rules).
+- **Route recorded:** `/architecture_reviewer` (architectural_risk High), 2026-12-03.
+- **SR-002 (PM, 2026-12-03):** the RELEASE.md wording needs the founder's own yes, which the PM is getting. Build and validate as designed. Do not merge the RELEASE.md commit until the PM passes on his answer. The code part can merge without it and still be correct (design spec, Change Sequence); delivery says so at delivery, or holds the whole merge.
+- **Architecture review:** Pass, ARCH-REV-001 on SR-001 (10/10, no findings; DEC-721-01 holds), `design-review-report.md`. The reviewer sent it on to `/implementation_engineer`. SR-002 changes no design, so the Pass covers it too.

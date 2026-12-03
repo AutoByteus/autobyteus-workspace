@@ -39,7 +39,7 @@ const receivingRun = () => {
     isActive: () => true, getLifecycleSnapshot: () => ({ availability: "active", phase: "idle", currentTurn: { kind: "NONE" } }),
     subscribeToSourceEventBatches: (next: typeof listener) => { listener = next; return () => { listener = null; }; },
     dispatchUserInput: vi.fn(async () => {
-      await listener?.([event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", turn_id: "turn-1" })]);
+      await listener?.([event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", turn_id: "turn-1", origin: "input" })]);
       return { forwarded: true, turnId: null };
     }),
     approveToolInvocation: vi.fn(async () => ({ accepted: true })), interrupt: vi.fn(async () => ({ accepted: true })),

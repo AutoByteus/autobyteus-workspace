@@ -1,0 +1,509 @@
+IMP-09: unit suites (agent-memory, agent-episodic-catalog, memory-search; the two AC-006 tests included) at d4bf21186d; load { 35.90 39.27 31.30 }
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/agent-episodic-catalog/episodic-catalog.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:93750) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > EpisodicCatalog > builds every attributed run's catalog at start from one full discovery, with titles once per Task (AC-001, AC-002, AC-007) 58ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > EpisodicCatalog > writes nothing at a start with no changes; after changes made while stopped, rewrites only what changed (AC-007) 181ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > EpisodicCatalog > follows journal changes: a burst of one root's changes is one refresh of that root, within the quiet time (AC-004) 111ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > EpisodicCatalog > starts a pass at most the longest wait after the oldest request, while requests keep coming 262ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > EpisodicCatalog > drops a deleted root's runs; other runs and catalogs stay as they are (AC-005) 162ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > EpisodicCatalog > applies a delete that came before start after the start pass 56ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > EpisodicCatalog > leaves out a run whose journal manifest cannot be read, warning once per run and reason; the others are catalogued (AC-009, API-15) 160ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > EpisodicCatalog > gives entries only to attributed runs; an unreadable run (discovery warns) and an unattributed one are not read 59ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > EpisodicCatalog > logs a folder it cannot write and keeps following changes (AC-009) 113ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > EpisodicCatalog > starts once; after stop it follows no change 121ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > EpisodicCatalog > read API for the Memory page (autobyteus-554) > settles whenStartPassDone after the start pass, and then reads each definition's entries from memory 31ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > EpisodicCatalog > read API for the Memory page (autobyteus-554) > settles whenStartPassDone when the start pass fails or the catalog stops first 1ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts > the process episodic catalog binding (autobyteus-554) > throws EPISODIC_CATALOG_NOT_COMPOSED until a composition root sets it, and clears only its own catalog on release 1ms
+ ✓ tests/unit/agent-memory/agent-org-memory-explorer-service.test.ts > AgentOrgMemoryExplorerService > groups org runs with member memory by org definition and prefers the history catalog name 233ms
+ ✓ tests/unit/agent-memory/agent-org-memory-explorer-service.test.ts > AgentOrgMemoryExplorerService > lists every agent of the org with memory in its structure, depth-first (REQ-012, AC-014); a run it delegated to is its own run 157ms
+ ✓ tests/unit/agent-memory/agent-org-memory-explorer-service.test.ts > AgentOrgMemoryExplorerService > searches org runs by summary, workspace and any member's address or own run ID, and pages 181ms
+ ✓ tests/unit/agent-memory/agent-org-memory-explorer-service.test.ts > AgentOrgMemoryExplorerService > omits a member that has no memory 171ms
+ ✓ tests/unit/agent-memory/agent-org-memory-explorer-service.test.ts > AgentOrgMemoryExplorerService > falls back to the tree name and createdAt when the org has no history row 183ms
+ ✓ tests/unit/agent-memory/agent-org-memory-explorer-service.test.ts > AgentOrgMemoryExplorerService > reads each admitted org tree once per request and skips a tree corrupted after admission with a warning 162ms
+ ✓ tests/unit/agent-memory/agent-org-memory-explorer-service.test.ts > AgentOrgMemoryExplorerService > returns an empty page for an unknown org definition and requires a definition ID 178ms
+stdout | tests/unit/memory-search/memory-search.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:93757) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > before the first build says so, writes no journal and starts nothing
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > before the first build says so, writes no journal and starts nothing 11ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > builds on Index now: every run's journal made current, text and meaning indexed, steps done 30ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > finds a run by words: pointer, snippet with secrets masked, days, source; the asking run left out 35ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > finds Chinese by two-character phrases, and a run by meaning only, pointing at its first request 21ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > names the query words each text match holds, and the words no journal holds (UD-020) 37ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > names a text match's words by the index's rule: separator variants count; punctuation is no word (CR-004, CR-005) 33ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > names no word as not found while the text index is incomplete: a shown pass is still indexing 44ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > a queued or running live pass does not hold back the words not found: the new word is named until indexed (R-13) 57ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > does not name a word that only the asking run's journal holds as not found (R-15) 18ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > masks a secret before cutting a snippet line, so a cut never leaves part of it (C-06) 19ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > lists lines found by both tiers once, as the text match with its words (SR-006) 19ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > says when nothing matches, never that memory is empty 16ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > keeps itself current after a turn: the changed journal is findable by words after the quiet period 58ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > queues a live change made while a pass runs: during the first build and during a later full pass (CR-001) 101ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > drops only its own Journals step's notifications: a build is not followed by a live pass of every run 321ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > reports the settled index while a live update runs; a search during it claims no missing coverage (CR-002) 69ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > in modelChanged, a search after a restart asks for no meaning sync, and nothing shows as building (CR-002) 32ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > after a restart catches up without loading the model; the first search syncs the meaning index 45ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > neutral vocabulary: journals are rendered again after an update, with no migration (AC-008, AC-009) > a new renderer revision changes every run's fingerprint: the next pass renders every journal again; an unchanged one renders none 43ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > neutral vocabulary: journals are rendered again after an update, with no migration (AC-008, AC-009) > Rebuild asks every journal to be regenerated; Index now does not 32ms
+ ✓ tests/unit/memory-search/memory-search.test.ts > MemorySearch (pipeline and search over Work Journals) > after an embedding model switch keeps text current, skips the meaning index and says so until Rebuild 67ms
+ ✓ tests/unit/agent-memory/memory-layout-cleanup-regression.test.ts > memory layout cleanup regression > keeps removed run-specific layout symbols out of source and tests 631ms
+stdout | tests/unit/agent-memory/runtime-switch-recorder.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts > RuntimeSwitchRecorder > builds the marker sentence with the agent runtime names of the glossary, the key from the switch ID and a marker ID derived from the key 3ms
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts > RuntimeSwitchRecorder > begin takes the last record as the watermark and writes nothing 3ms
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts > RuntimeSwitchRecorder > archives the previous agent's records and starts the new file with the marker (I-2, I-3, I-7) 144ms
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts > RuntimeSwitchRecorder > keeps the records the new agent's candidate wrote while it prepared out of the previous agent's segment (I-7) 147ms
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts > RuntimeSwitchRecorder > is idempotent by key: a repeated call and a retry with a new ticket write no second marker and no second segment (I-5, AC-009) 90ms
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts > RuntimeSwitchRecorder > a failed attempt leaves nothing behind: discard removes what the candidate wrote, and the retry archives the same records (AC-009) 65ms
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts > RuntimeSwitchRecorder > discard is a no-op once the marker is in the file (the attempt reached record) 52ms
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts > RuntimeSwitchRecorder > a failed attempt on a run that already switched once still discards: the file starts with the earlier marker 71ms
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts > RuntimeSwitchRecorder > finishes a switch whose archive was written and whose rewrite was interrupted 66ms
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts > RuntimeSwitchRecorder > a run with no earlier records only gets the marker as the first record: no empty segment 15ms
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts > RuntimeSwitchRecorder > two switches in a row: every segment has its own runtime and the second segment starts with the first marker (I-4, I-7) 107ms
+stdout | tests/unit/agent-memory/team-memory-explorer-service.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:93780) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-memory/team-memory-explorer-service.test.ts > TeamMemoryExplorerService current V1 tree > uses one read per admitted root for each imported-style list request and leaves all files unchanged 84ms
+ ✓ tests/unit/agent-memory/team-memory-explorer-service.test.ts > TeamMemoryExplorerService current V1 tree > groups stored V1 roots by Team definition and exact configured Agent address 62ms
+ ✓ tests/unit/agent-memory/team-memory-explorer-service.test.ts > TeamMemoryExplorerService current V1 tree > lists and filters current run/member targets without route/path compatibility identity 58ms
+ ✓ tests/unit/agent-memory/team-memory-explorer-service.test.ts > TeamMemoryExplorerService current V1 tree > reads each root tree exactly once per request (AC-003) 67ms
+ ✓ tests/unit/agent-memory/team-memory-explorer-service.test.ts > TeamMemoryExplorerService current V1 tree > orders runs newest first and pages them 63ms
+ ✓ tests/unit/agent-memory/team-memory-explorer-service.test.ts > TeamMemoryExplorerService member identity and invalid roots > skips a corrupt root tree with a readiness diagnostic while other roots still list (AC-003) 37ms
+ ✓ tests/unit/agent-memory/team-memory-explorer-service.test.ts > TeamMemoryExplorerService member identity and invalid roots > skips a root folder whose tree names a different team run, while other roots still list 49ms
+ ✓ tests/unit/agent-memory/team-memory-explorer-service.test.ts > TeamMemoryExplorerService lists team roots only: a Team unit of an Org stays under its Org (autobyteus-619 REQ-002) > leaves the units out of the team cards and of a definition's runs 78ms
+stdout | tests/unit/agent-memory/agent-memory-location-service.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:93785) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-memory/agent-memory-location-service.test.ts > AgentMemoryLocationService current V1 tree > derives each member's memory from its own root and AgentRun ID 52ms
+ ✓ tests/unit/agent-memory/agent-memory-location-service.test.ts > AgentMemoryLocationService current V1 tree > resolves only one exact current address/run match 46ms
+ ✓ tests/unit/agent-memory/agent-memory-location-service.test.ts > AgentMemoryLocationService current V1 tree > reads only the requested root's tree when the team run ID is a stored root (REQ-005) 46ms
+ ✓ tests/unit/agent-memory/agent-memory-location-service.test.ts > AgentMemoryLocationService current V1 tree > resolves a delegated team run's member in its own root, never in the delegator's 45ms
+ ✓ tests/unit/agent-memory/agent-memory-location-service.test.ts > AgentMemoryLocationService current V1 tree > does not resolve members of a stored root that the package readiness index did not admit 53ms
+ ✓ tests/unit/agent-memory/agent-memory-location-service.test.ts > AgentMemoryLocationService current V1 tree > resolves an AgentOrg member's own run: an Org container's member in its unit run (org-teams-follow-definition) 106ms
+ ✓ tests/unit/agent-memory/agent-memory-location-service.test.ts > AgentMemoryLocationService current V1 tree > places a standalone run's memory in its own run folder 46ms
+stdout | tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > rejects segment lifecycle without an exact turn instead of inventing a fallback turn
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-memory-accumulator-JN4q6x/raw_traces_active.jsonl
+
+stderr | tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > does not substitute an active turn when forwarded input lacks its exact turn identity
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-memory-accumulator-3EDcdR/raw_traces_active.jsonl
+
+stderr | tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > does not create a fallback turn for a segment without exact turn identity
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-memory-accumulator-aU6UCC/raw_traces_active.jsonl
+
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > persists run-owned reasoning closure exactly once before the next tool 5ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > rejects segment lifecycle without an exact turn instead of inventing a fallback turn 2ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > persists one trace for adjacent reasoning deltas and a new trace after a tool boundary 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > tolerates lifecycle-before-command ordering and flushes text and reasoning on turn completion 2ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > persists open reasoning before a following tool call without duplicating later flushes 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > persists open reasoning before an inferred tool call from a terminal tool result 2ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > keeps reasoning open across a matching result and flushes one trace at the next tool 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > preserves post-card reasoning when authoritative call arguments arrive only at result 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > keeps the first boundary for an unseen insufficient terminal when readiness arrives later 2ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > keeps reasoning open across matching TOOL_EXECUTION_FAILED updates 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > keeps reasoning open across matching TOOL_DENIED updates 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > persists open reasoning before assistant text without requiring turn completion 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > persists open reasoning before assistant complete output 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > records the sender of a forwarded agent-to-agent delivery on its user trace (RD-004) 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > autobyteus-646 R-10: an input presented as a notice is recorded once, as the notice the run publishes, never as a user trace 23ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > does not substitute an active turn when forwarded input lacks its exact turn identity 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > records tool traces once from lifecycle events when matching tool segments are present 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > preserves assistant-tool-assistant raw trace order from distinct text segment ids 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > does not create a fallback turn for a segment without exact turn identity 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > ignores provider compaction/status payloads without local raw-trace pruning 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > persists optional provider compaction details only when the provider reports them 52ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > rotates once for an Antigravity checkpoint boundary and ignores the same boundary again 63ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > stores the RuntimeKind value in the manifest entry and records no boundary whose runtime is not a RuntimeKind (AC-001) 45ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > writes provider compaction markers and rotates settled active traces into segmented archives 43ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > dedupes replayed provider boundaries without dropping post-boundary active records 59ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > retries rotation from an existing provider boundary marker when no complete segment exists 50ms
+stdout | tests/unit/agent-episodic-catalog/episodic-catalog-org-unit-refresh.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:93790) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog-org-unit-refresh.test.ts > EpisodicCatalog: an Org unit's journal change (autobyteus-703 REQ-004) > keeps the unit's catalog as the start pass wrote it, and an Org delete then removes the units' entries 269ms
+stdout | tests/unit/agent-memory/run-folder-discovery-root-of.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:93791) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-memory/run-folder-discovery-root-of.test.ts > RunFolderDiscovery.rootOf (autobyteus-703 REQ-004) > a refresh of the root a folder's journal change maps to reports that folder exactly as the full pass does 263ms
+ ✓ tests/unit/agent-memory/run-folder-discovery-root-of.test.ts > RunFolderDiscovery.rootOf (autobyteus-703 REQ-004) > leaves a folder to its family root when a record it reads for the Org fails, as the full pass's guarded sources do 2ms
+stdout | tests/unit/agent-memory/external-runtime-memory-writer.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > keeps every trace appended after a zero-filled end left by an unclean shutdown (AC-004) 7ms
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > keeps every trace appended after a torn last record left by an unclean shutdown (AC-004) 2ms
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > writes exact normalized raw fields without creating a WorkingContext snapshot 3ms
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > continues sequence numbers from active and complete archived traces after recreation 55ms
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > writes strict call/result rows and hydrates archived calls with active null results 44ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > classifies user or assistant records in the active trace as present without mutating files 4ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > finds conversation activity in a complete archived segment when the active trace is empty 49ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > returns none for an absent trace corpus and for non-conversation records 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > fails closed as indeterminate for malformed active JSONL with a plain-words reason 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > fails closed as indeterminate for a manifest that is not JSON with a plain-words reason 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > fails closed as indeterminate for malformed manifest with a plain-words reason 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > fails closed as indeterminate for a manifest segment with an invalid status with a plain-words reason 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > fails closed as indeterminate for a complete segment without file name with a plain-words reason 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > fails closed as indeterminate for a complete segment outside the run folder with a plain-words reason 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > fails closed as indeterminate for unreadable complete segment with a plain-words reason 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > treats missing required identity or memory path as indeterminate 0ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > after an unclean shutdown (synthesized logs) > classifies a log ending in 1,241 zero bytes as present and leaves it byte for byte unchanged (AC-001) 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > after an unclean shutdown (synthesized logs) > classifies a log ending in a torn final record as present and leaves it byte for byte unchanged (AC-001) 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > after an unclean shutdown (synthesized logs) > classifies a log without conversation records and with a damaged end as none (AC-002) 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > after an unclean shutdown (synthesized logs) > reports a zero run inside a record before the last record as indeterminate with the file and line (AC-002) 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > after an unclean shutdown (synthesized logs) > reports a zero run joining two records before the last record as indeterminate with the file and line (AC-002) 1ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts > AgentConversationActivityInspector > after an unclean shutdown (synthesized logs) > reads a complete archive segment with a damaged end tolerantly without cutting it 1ms
+stdout | tests/unit/agent-memory/agent-run-memory-recorder.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:93794) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-memory/agent-run-memory-recorder.test.ts > AgentRunMemoryRecorder > records forwarded commands and normalized events without a stream subscriber 63ms
+ ✓ tests/unit/agent-memory/agent-run-memory-recorder.test.ts > AgentRunMemoryRecorder > skips non-external runtime autobyteus and detaches subscriptions 2ms
+ ✓ tests/unit/agent-memory/agent-run-memory-recorder.test.ts > AgentRunMemoryRecorder > skips non-external runtime future_runtime and detaches subscriptions 1ms
+ ✓ tests/unit/agent-memory/agent-run-memory-recorder.test.ts > AgentRunMemoryRecorder > detaches event subscriptions for recordable runs 1ms
+ ✓ tests/unit/agent-memory/agent-run-memory-recorder.test.ts > AgentRunMemoryRecorder > records canonical route-backed send_message_to tool traces with MCP content result shape 3ms
+stdout | tests/unit/agent-memory/run-folder-discovery.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:93795) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-memory/run-folder-discovery.test.ts > RunFolderDiscovery > finds every run kind with names, workspace and runtime as recorded, and folders no record attributes 11ms
+ ✓ tests/unit/agent-memory/run-folder-discovery.test.ts > RunFolderDiscovery > finds one root's run folders, and names the root of any run folder 6ms
+ ✓ tests/unit/agent-memory/run-folder-discovery.test.ts > RunFolderDiscovery > attribution outcomes (SR-003): attributed, unattributed, or unreadable with one warning > gives each family each outcome, and logs each unreadable record once per root with how many run folders it leaves out 14ms
+ ✓ tests/unit/agent-memory/run-folder-discovery.test.ts > RunFolderDiscovery > attribution outcomes (SR-003): attributed, unattributed, or unreadable with one warning > logs again when the reason changes 8ms
+ ✓ tests/unit/agent-memory/run-folder-discovery.test.ts > RunFolderDiscovery > attribution outcomes (SR-003): attributed, unattributed, or unreadable with one warning > makes every team member folder no tree locates unreadable when the whole scan failed (the index files it as team root `*`) 8ms
+ ✓ tests/unit/agent-memory/run-folder-discovery.test.ts > RunFolderDiscovery > attribution outcomes (SR-003): attributed, unattributed, or unreadable with one warning > keeps memory search's runs exactly as before for every outcome 8ms
+ ✓ tests/unit/agent-memory/run-folder-discovery.test.ts > RunFolderDiscovery > targets a pending agent runtime switch's journal with the agent runtime that wrote the open file: the previous one (ARCH-F-003, I-4) 2ms
+ ✓ tests/unit/agent-memory/run-folder-discovery.test.ts > RunFolderDiscovery > targets a Team or Org member's journal with the previous agent runtime while its switch is pending (autobyteus-348) 3ms
+ ✓ tests/unit/agent-memory/run-folder-discovery.test.ts > RunFolderDiscovery > leaves a source that cannot be read to the folder rule, with one warning 3ms
+ ✓ tests/unit/agent-memory/run-folder-discovery.test.ts > RunFolderDiscovery > never finds runs imported from another node by Memory Sync (AC-006) 3ms
+stdout | tests/unit/agent-memory/agent-memory-service.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/agent-memory/agent-memory-service.test.ts > AgentMemoryService > returns raw traces only: the old working-context, episodic and semantic files are not read 4ms
+ ✓ tests/unit/agent-memory/agent-memory-service.test.ts > AgentMemoryService > applies raw trace limits 1ms
+ ✓ tests/unit/agent-memory/agent-memory-service.test.ts > AgentMemoryService > reads archive segments plus active traces as the complete corpus 55ms
+ ✓ tests/unit/agent-memory/agent-memory-service.test.ts > AgentMemoryService > lists raw trace files active first and reads only the selected segment filename 3ms
+ ✓ tests/unit/agent-memory/agent-memory-service.test.ts > AgentMemoryService > falls back to the default raw trace file for invalid selected filenames 2ms
+ ✓ tests/unit/agent-memory/agent-memory-service.test.ts > AgentMemoryService > does not create a missing run directory for includeArchive raw-trace reads 1ms
+ ✓ tests/unit/agent-memory/agent-memory-service.test.ts > AgentMemoryService > reads raw traces only when asked 1ms
+stdout | tests/unit/agent-memory/agent-memory-explorer-service.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:93803) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-memory/agent-memory-explorer-service.test.ts > Agents cards, this node (from the episodic catalog) > lists shared agents (with or without runs) and every agent with runs, newest change first; a catalog definition without runs and not shared is left out 4ms
+ ✓ tests/unit/agent-memory/agent-memory-explorer-service.test.ts > Agents cards, this node (from the episodic catalog) > waits for the catalog's start pass before reading it (N-9) 23ms
+ ✓ tests/unit/agent-memory/agent-memory-explorer-service.test.ts > Agents cards, this node (from the episodic catalog) > leaves out an internal agent and its episodes while it is hidden (AC-008) 1ms
+ ✓ tests/unit/agent-memory/agent-memory-explorer-service.test.ts > Agents cards, this node (from the episodic catalog) > puts "Unattributed runs" last: the standalone runs with memory that no record attributes 3ms
+ ✓ tests/unit/agent-memory/agent-memory-explorer-service.test.ts > Agents cards, this node (from the episodic catalog) > refuses without a composed catalog (EPISODIC_CATALOG_NOT_COMPOSED), with no fallback 3ms
+ ✓ tests/unit/agent-memory/agent-memory-explorer-service.test.ts > an agent's episodes, this node > lists its runs from every place, newest first, with the subject that opens each and the place it ran in 1ms
+ ✓ tests/unit/agent-memory/agent-memory-explorer-service.test.ts > an agent's episodes, this node > filters by run ID, Task title and run summary (N-8), and pages 2ms
+ ✓ tests/unit/agent-memory/agent-memory-explorer-service.test.ts > an agent's episodes, this node > requires a definition ID for an attributed selector 0ms
+ ✓ tests/unit/agent-memory/agent-memory-explorer-service.test.ts > an imported source (one discovery per request, never the catalog) > builds the cards from the discovered runs, with Unattributed last; a collaboration folder no record attributes has no card 1ms
+ ✓ tests/unit/agent-memory/agent-memory-explorer-service.test.ts > an imported source (one discovery per request, never the catalog) > lists an agent's discovered episodes with the recorded place name when no history row names it 1ms
+stdout | tests/unit/agent-memory/definition-folder-names.test.ts > one name for a long ID everywhere (AC-013) > 255 bytes: the full name, the same for the semantic folder, the episodic folder and the semantic_ws_ lookup (autobyteus-576 AC-001)
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/definition-folder-names-cCoqDb/memory/semantic/yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy%3A.
+
+stdout | tests/unit/agent-memory/definition-folder-names.test.ts > one name for a long ID everywhere (AC-013) > 256 bytes: the shortened name, the same for the semantic folder, the episodic folder and the semantic_ws_ lookup (autobyteus-576 AC-001)
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/definition-folder-names-xKOgcL/memory/semantic/yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy#50b72cdf60e7fd9f.
+
+stdout | tests/unit/agent-memory/definition-folder-names.test.ts > one name for a long ID everywhere (AC-013) > prepares the semantic folder, writes the catalog and opens the Semantic tab's workspace under the same name
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/definition-folder-names-kbZ6iu/memory/semantic/team-local-agent%3Abundle-team__6170706c69636174696f6e2d6c6f63616c3a2532465573657273253246736f6d656f6e652532466175746f62#e3b8827b45d37ffe.
+
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that fit (unchanged) > computer-use-operator keeps exactly encodeURIComponent(id) 2ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that fit (unchanged) > team-local-agent:marketing-team:marketing-reply-scout keeps exactly encodeURIComponent(id) 1ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that fit (unchanged) > app-agent__6a2f9c__brief-writer keeps exactly encodeURIComponent(id) 1ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that fit (unchanged) > xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx keeps exactly encodeURIComponent(id) 0ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that fit (unchanged) > xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx keeps exactly encodeURIComponent(id) 1ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that fit (unchanged) > yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy: keeps exactly encodeURIComponent(id) 0ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that do not fit (shortened) > shortens a bundled team-local ID to a name every file system accepts (RE-05's 439 bytes) 1ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that do not fit (shortened) > shortens from 256 bytes on (autobyteus-576 AC-001) 1ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that do not fit (shortened) > gives two long IDs that share the first 120 bytes different names, and never a full name's 1ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that do not fit (shortened) > an escape starting at byte 117 keeps a prefix of 120 bytes that decodes 1ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that do not fit (shortened) > an escape starting at byte 118 keeps a prefix of 118 bytes that decodes 1ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that do not fit (shortened) > an escape starting at byte 119 keeps a prefix of 119 bytes that decodes 0ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that do not fit (shortened) > an escape starting at byte 120 keeps a prefix of 120 bytes that decodes 0ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > definition folder names that do not fit (shortened) > keeps whole escapes for an ID of multi-byte characters 0ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > one name for a long ID everywhere (AC-013) > 255 bytes: the full name, the same for the semantic folder, the episodic folder and the semantic_ws_ lookup (autobyteus-576 AC-001) 3ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > one name for a long ID everywhere (AC-013) > 256 bytes: the shortened name, the same for the semantic folder, the episodic folder and the semantic_ws_ lookup (autobyteus-576 AC-001) 2ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > one name for a long ID everywhere (AC-013) > prepares the semantic folder, writes the catalog and opens the Semantic tab's workspace under the same name 3ms
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts > one name for a long ID everywhere (AC-013) > does not read a shortened catalog folder back as a definition; full names still are 3ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentMemoryLayout semantic memory path (contract §3, QR-001) > computer-use-operator → semantic/computer-use-operator 2ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentMemoryLayout semantic memory path (contract §3, QR-001) > team-local-agent:marketing-team:marketing-reply-scout → semantic/team-local-agent%3Amarketing-team%3Amarketing-reply-scout 1ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentMemoryLayout semantic memory path (contract §3, QR-001) > agent-org-owned-agent:my-org:helper → semantic/agent-org-owned-agent%3Amy-org%3Ahelper 1ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentMemoryLayout semantic memory path (contract §3, QR-001) > app-agent__6a2f9c__brief-writer → semantic/app-agent__6a2f9c__brief-writer 0ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentMemoryLayout semantic memory path (contract §3, QR-001) > team/with/slash → semantic/team%2Fwith%2Fslash 1ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentMemoryLayout semantic memory path (contract §3, QR-001) > is a sibling of the run folders, not inside one 0ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentMemoryLayout semantic memory path (contract §3, QR-001) > refuses a blank ID or one that names no folder 1ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentSemanticMemory (every agent has one, autobyteus-554 REQ-001, REQ-010) > returns both folders without creating them on a read, and creates both for a run (REQ-001, REQ-010) 3ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentSemanticMemory (every agent has one, autobyteus-554 REQ-001, REQ-010) > gives every run of the definition the same folders and keeps what is in them (REQ-004, REQ-007, DEC-014) 3ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentSemanticMemory (every agent has one, autobyteus-554 REQ-001, REQ-010) > gives a team-local agent and a shared agent with the same local name different folders (AC-006) 3ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentSemanticMemory (every agent has one, autobyteus-554 REQ-001, REQ-010) > refuses a blank ID or one that would leave semantic/, touching no file for it (AC-006, DEC-015) 3ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentSemanticMemory (every agent has one, autobyteus-554 REQ-001, REQ-010) > prepares the global folder and logs the agent's when semantic/ is unwritable (AC-014) 2ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentSemanticMemory (every agent has one, autobyteus-554 REQ-001, REQ-010) > prepares the agent's folder and logs the global one when it cannot be created (AC-014) 2ms
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentSemanticMemory (every agent has one, autobyteus-554 REQ-001, REQ-010) > reports a folder's state for the Memory page without creating it: missing, empty, holding files (AC-005, AC-010) 2ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts > RuntimeToolTraceSequencer > observes an unseen insufficient terminal before readiness and never relocates its boundary 6ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts > RuntimeToolTraceSequencer > treats absent arguments as deferred and explicit empty arguments as ready 2ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts > RuntimeToolTraceSequencer > ignores an identity-only call observation and places the boundary at the later named card 2ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts > RuntimeToolTraceSequencer > leaves malformed terminals without observation, boundary, state, or writes 2ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts > RuntimeToolTraceSequencer > flushes an unseen ready result-first terminal before strict call and argument-free result writes 2ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts > RuntimeToolTraceSequencer > writes minimal failure and denial rows without moving an existing-card boundary 1ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts > RuntimeToolTraceSequencer > persists AGY denial provider state without adding it to other-runtime denials 1ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts > RuntimeToolTraceSequencer > rejects a conflicting terminal name without completing the lifecycle 1ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts > RuntimeToolTraceSequencer > hydrates physical lifecycle state and suppresses duplicate call/result writes 2ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts > RuntimeToolTraceSequencer > uses compound identity and rejects an ambiguous terminal without an explicit turn 1ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts > RuntimeToolTraceSequencer > interrupts only physical pending calls and discards observation-only state at turn cleanup 1ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog-store.test.ts > EpisodicCatalogStore > writes a whole file only when its content changed, leaving no temporary file 22ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog-store.test.ts > EpisodicCatalogStore > lists the definitions of existing catalog folders, decoded; other folders and files are not catalogs 2ms
+(node:93809) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/memory-search/memory-search-store.test.ts > MemorySearchStore > indexes chunks without keeping their text, finds them by words (Chinese too), and replaces or removes them 9ms
+ ✓ tests/unit/memory-search/memory-search-store.test.ts > MemorySearchStore > deletes and recreates a store it cannot open; clear drops everything 7ms
+stdout | tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts > system task notification memory trace (REQ-003, ARCH-F-004) > does not record notices from other producers (history behavior unchanged)
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-memory-notice-LntyXL/raw_traces_active.jsonl
+
+ ✓ tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts > system task notification memory trace (REQ-003, ARCH-F-004) > records a Claude background-task notice for its turn and replays it into the conversation 6ms
+ ✓ tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts > system task notification memory trace (REQ-003, ARCH-F-004) > records a Grok provider-started turn notice for its turn and replays it into the conversation 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts > system task notification memory trace (REQ-003, ARCH-F-004) > does not record notices from other producers (history behavior unchanged) 1ms
+ ✓ tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts > system task notification memory trace (REQ-003, ARCH-F-004) > records a skill update notice combined into an input as one system notice beside the unchanged user message 2ms
+ ✓ tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts > system task notification memory trace (REQ-003, ARCH-F-004) > records a notice-only skill update message once, as a system notice and never as a user message 2ms
+stdout | tests/unit/agent-memory/message-sender-recording.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > S-3: the packet records no user trace; its published notice is the one notice trace, from system.task_delegation, with its id
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/message-sender-recording-UYtE5n/agents/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > S-5: each peer owner's message is a user trace naming its own node; read back, each user message carries it
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/message-sender-recording-SDqae3/agents/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > the person's own message has no peer_owner_node key, and reads back without one
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/message-sender-recording-dcZCJL/agents/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > autobyteus-688 REQ-A5: an agent's direct message carries the one inter-agent origin, and its user trace keeps the sender's run
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/message-sender-recording-RyD8i7/agents/run-1/raw_traces_manifest.json
+
+ ✓ tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > S-3: the packet records no user trace; its published notice is the one notice trace, from system.task_delegation, with its id 6ms
+ ✓ tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > S-5: each peer owner's message is a user trace naming its own node; read back, each user message carries it 3ms
+ ✓ tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > the person's own message has no peer_owner_node key, and reads back without one 2ms
+ ✓ tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > autobyteus-688 REQ-A5: an agent's direct message carries the one inter-agent origin, and its user trace keeps the sender's run 2ms
+stdout | tests/unit/agent-memory/memory-group-members.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:93817) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-memory/memory-group-members.test.ts > TeamMemoryExplorerService members and cards > lists a team's members from its definition on this node: team-local agents by their team-local ID, shared agents marked 2ms
+ ✓ tests/unit/agent-memory/memory-group-members.test.ts > TeamMemoryExplorerService members and cards > lists an imported team's members from its newest stored run, named by this node's definitions where it has them 4ms
+ ✓ tests/unit/agent-memory/memory-group-members.test.ts > TeamMemoryExplorerService members and cards > lists this node's team definitions without runs after those with runs, each with its member count 3ms
+ ✓ tests/unit/agent-memory/memory-group-members.test.ts > AgentOrgMemoryExplorerService members and cards > lists an org's agents and teams from its definition, a team with its member count 1ms
+ ✓ tests/unit/agent-memory/memory-group-members.test.ts > AgentOrgMemoryExplorerService members and cards > lists an imported org's members from its newest stored run 1ms
+stderr | tests/unit/agent-memory/memory-file-store.test.ts > MemoryFileStore > returns null for missing or invalid JSON
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/memory-store-qcQ8Fs/missing.json
+Failed to decode JSON file /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/memory-store-qcQ8Fs/bad.json: SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+
+stderr | tests/unit/agent-memory/memory-file-store.test.ts > MemoryFileStore > reads JSONL and skips malformed lines
+Skipping malformed JSONL line in /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/memory-store-GWfpmw/agents/agent/raw_traces_active.jsonl: SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+
+stderr | tests/unit/agent-memory/memory-file-store.test.ts > MemoryFileStore > returns empty array for missing JSONL
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/memory-store-Tf3ITO/missing.jsonl
+
+ ✓ tests/unit/agent-memory/memory-file-store.test.ts > MemoryFileStore > lists run directories sorted 2ms
+ ✓ tests/unit/agent-memory/memory-file-store.test.ts > MemoryFileStore > reads JSON objects and returns null for arrays 2ms
+ ✓ tests/unit/agent-memory/memory-file-store.test.ts > MemoryFileStore > returns null for missing or invalid JSON 1ms
+ ✓ tests/unit/agent-memory/memory-file-store.test.ts > MemoryFileStore > reads JSONL and skips malformed lines 1ms
+ ✓ tests/unit/agent-memory/memory-file-store.test.ts > MemoryFileStore > returns empty array for missing JSONL 0ms
+ ✓ tests/unit/agent-memory/memory-file-store.test.ts > MemoryFileStore > does not warn when the optional archive file is missing 1ms
+ ✓ tests/unit/agent-memory/memory-file-store.test.ts > MemoryFileStore > can suppress missing-file warnings 0ms
+ ✓ tests/unit/agent-memory/memory-file-store.test.ts > MemoryFileStore > supports an explicit leaf run root for team-member directories 1ms
+ ✓ tests/unit/memory-search/memory-search-evaluation.test.ts > memory search evaluation > reads a question file with kinds (default: answerable with accepted runs, else off-topic) and refuses a bad one 4ms
+ ✓ tests/unit/memory-search/memory-search-evaluation.test.ts > memory search evaluation > scores gate 1 within three searches, gate 2 on the first search, and counts meaning pointers 2ms
+ ✓ tests/unit/memory-search/memory-search-evaluation.test.ts > memory search evaluation > counts words absent from the journals as the text index tokenizes them, independently of the index (R-14) 6ms
+stdout | tests/unit/agent-memory/external-runtime-user-message-identity.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/agent-memory/external-runtime-user-message-identity.test.ts > the identity of a stored external-runtime user message > stores message_id and dedupe_key from the forwarded message's metadata, and the projection returns them
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/external-user-identity-usROj7/agents/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/agent-memory/external-runtime-user-message-identity.test.ts > the identity of a stored external-runtime user message > writes no identity keys for a message without identity, and an older record without them still loads
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/external-user-identity-QVeZX3/agents/run-1/raw_traces_manifest.json
+
+ ✓ tests/unit/agent-memory/external-runtime-user-message-identity.test.ts > the identity of a stored external-runtime user message > stores message_id and dedupe_key from the forwarded message's metadata, and the projection returns them 6ms
+ ✓ tests/unit/agent-memory/external-runtime-user-message-identity.test.ts > the identity of a stored external-runtime user message > writes no identity keys for a message without identity, and an older record without them still loads 2ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts > memory text normalizer > drops stop words and short words, keeps code-like words, and makes ideograph runs two-character phrases 2ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts > memory text normalizer > finds a term in a text as the text index does: its tokens in a row, case and diacritics folded (CR-004) 1ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts > memory text normalizer > makes one term its own FTS phrase: a two-ideograph term as its two tokens, quotes doubled (SR-006) 0ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts > memory text normalizer > indexes ideographs as single tokens and queries them as phrases 0ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts > journal fingerprint (AC-008) > holds the raw-trace stamps and the renderer revision, so a new revision changes it and an empty folder has none 2ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts > neutral journal lines for readers and cards (AC-010) > new heads are actions: the entry reader and the card builder take them like any other 1ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts > journal chunker > groups whole entries up to 2,000 characters and splits a longer entry by lines 1ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts > journal card builder > names the agent, then requests, replies and one line of distinct actions, each part locating its entry 0ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts > journal card builder > stays within its character limit, keeping parts inside the text 1ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts > meaning candidates > keeps each kept run's first card in nearest order, without grades; no positive similarity is no match 0ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts > secret masker > masks keys, tokens, passwords and private keys, and keeps IP addresses, domains and paths 0ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts > memory search default-limit setting > accepts blank or 1–20; resolves an invalid value to 10 with one warning 1ms
+ ✓ tests/unit/agent-memory/runtime-handover-reader.test.ts > readPendingRuntimeHandover > is pending while the marker is the first record and no user record follows, and returns the marker 3ms
+ ✓ tests/unit/agent-memory/runtime-handover-reader.test.ts > readPendingRuntimeHandover > is done once any user record follows (the first input was recorded), whoever sent it 1ms
+ ✓ tests/unit/agent-memory/runtime-handover-reader.test.ts > readPendingRuntimeHandover > a run that never switched, a missing file and an empty file have none; the first record decides 1ms
+ ✓ tests/unit/agent-memory/runtime-handover-reader.test.ts > readPendingRuntimeHandover > a marker of another sender is not the hand-over marker 1ms
+ ✓ tests/unit/agent-memory/runtime-handover-reader.test.ts > readPendingRuntimeHandover > stops at the first user record: nothing after it is read, so later damage does not matter 1ms
+ ✓ tests/unit/agent-memory/runtime-handover-reader.test.ts > readPendingRuntimeHandover > reads without cutting a damaged end 1ms
+ ✓ tests/unit/agent-memory/runtime-handover-reader.test.ts > readPendingRuntimeHandover > is pending again for a marker that survives a restart without a user record (the notice may be carried once more) 1ms
+ ✓ tests/unit/agent-memory/agent-memory-layout.test.ts > AgentMemoryLayout > composes standalone and team memory paths under the canonical roots 2ms
+ ✓ tests/unit/agent-memory/agent-memory-layout.test.ts > AgentMemoryLayout > places every agent's memory by one rule (contract L1): a part of its own run, by physical scope 1ms
+ ✓ tests/unit/agent-memory/agent-memory-layout.test.ts > AgentMemoryLayout > guards against path traversal in team path segments 1ms
+ ✓ tests/unit/agent-memory/agent-memory-layout.test.ts > AgentMemoryLayout > names an agent's episodic folder exactly as its semantic folder, under episodic/ (REQ-001) 1ms
+ ✓ tests/unit/agent-memory/agent-memory-layout.test.ts > AgentMemoryLayout > guards against path traversal in standalone run segments 1ms
+ ✓ tests/unit/agent-episodic-catalog/catalog-entry-builder.test.ts > buildCatalogEntry > builds exactly the contract's attributes: start and last activity from the journal headers, Task title, workspace, files (AC-013) 2ms
+ ✓ tests/unit/agent-episodic-catalog/catalog-entry-builder.test.ts > buildCatalogEntry > uses the recorded start without a journal, and none when the records hold none; no Task, no About 1ms
+stdout | tests/unit/agent-memory/raw-trace-record-normalizer.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/agent-memory/raw-trace-record-normalizer.test.ts > raw trace record normalizer outcome presence > isolates malformed run rows and preserves strict run/turn scope
+[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+ ✓ tests/unit/agent-memory/raw-trace-record-normalizer.test.ts > raw trace record normalizer outcome presence > isolates malformed run rows and preserves strict run/turn scope 2ms
+ ✓ tests/unit/agent-memory/raw-trace-record-normalizer.test.ts > raw trace record normalizer outcome presence > normalizes only the production RawTraceMedia keys 0ms
+ ✓ tests/unit/agent-memory/raw-trace-record-normalizer.test.ts > raw trace record normalizer outcome presence > preserves physical order for every tie group containing a run-scoped row 0ms
+ ✓ tests/unit/agent-memory/raw-trace-record-normalizer.test.ts > raw trace record normalizer outcome presence > preserves absent historical outcome properties 0ms
+ ✓ tests/unit/agent-memory/raw-trace-record-normalizer.test.ts > raw trace record normalizer outcome presence > preserves explicit null outcome properties 0ms
+ ✓ tests/unit/agent-memory/raw-trace-record-normalizer.test.ts > retains normalized optional accepted keys only for user traces 1ms
+ ✓ tests/unit/agent-episodic-catalog/catalog-markdown-renderer.test.ts > catalog.md (contract §2) > renders the contract's example exactly (§2.5) 1ms
+ ✓ tests/unit/agent-episodic-catalog/catalog-markdown-renderer.test.ts > catalog.md (contract §2) > renders the absent forms: start unknown, a file without a range, one run, and no runs with the decoded definition ID 0ms
+ ✓ tests/unit/agent-episodic-catalog/catalog-markdown-renderer.test.ts > catalog.md (contract §2) > orders by start, oldest first, equal starts by run ID, start unknown last; the newest run with a start names the catalog 0ms
+ ✓ tests/unit/agent-episodic-catalog/catalog-markdown-renderer.test.ts > catalog.md (contract §2) > formats sizes in B, whole KB and MB with one decimal (base 1,024) 0ms
+ ✓ tests/unit/agent-episodic-catalog/catalog-markdown-renderer.test.ts > index.md (contract §3) > renders the contract's example exactly, ordered by agent name 0ms
+ ✓ tests/unit/agent-episodic-catalog/catalog-markdown-renderer.test.ts > index.md (contract §3) > names an agent without runs by its definition ID, says no activity without a journal, and orders equal names by folder 0ms
+ ✓ tests/unit/agent-memory/tool-result-interruption.test.ts > isInterruptedToolResult (autobyteus-609 D-D2) > the sequencer, a call the runtime reports interrupted: interrupted 1ms
+ ✓ tests/unit/agent-memory/tool-result-interruption.test.ts > isInterruptedToolResult (autobyteus-609 D-D2) > the sequencer, a call open when the turn is interrupted: interrupted 0ms
+ ✓ tests/unit/agent-memory/tool-result-interruption.test.ts > isInterruptedToolResult (autobyteus-609 D-D2) > native, a call open when the turn is interrupted: interrupted 0ms
+ ✓ tests/unit/agent-memory/tool-result-interruption.test.ts > isInterruptedToolResult (autobyteus-609 D-D2) > an error-only record with user_interrupt: interrupted 0ms
+ ✓ tests/unit/agent-memory/tool-result-interruption.test.ts > isInterruptedToolResult (autobyteus-609 D-D2) > an error-only record with the sequencer's text: interrupted 0ms
+ ✓ tests/unit/agent-memory/tool-result-interruption.test.ts > isInterruptedToolResult (autobyteus-609 D-D2) > a failed call: not interrupted 0ms
+ ✓ tests/unit/agent-memory/tool-result-interruption.test.ts > isInterruptedToolResult (autobyteus-609 D-D2) > a native failure: not interrupted 0ms
+ ✓ tests/unit/agent-memory/tool-result-interruption.test.ts > isInterruptedToolResult (autobyteus-609 D-D2) > a success: not interrupted 0ms
+ ✓ tests/unit/agent-memory/tool-result-interruption.test.ts > isInterruptedToolResult (autobyteus-609 D-D2) > nothing stored: not interrupted 0ms
+
+ Test Files  34 passed (34)
+      Tests  272 passed (272)
+   Start at  12:52:23
+   Duration  29.28s (transform 3.54s, setup 1.16s, import 17.26s, tests 7.53s, environment 2ms)
+
+exit 0
+--- narrow tsc of the changed files
+tsc exit 0

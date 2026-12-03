@@ -1,0 +1,1 @@
+2026-12-02T08:20:27.955567Z Turn error: unexpected status 403 Forbidden: The relay node's login-token setting is off, so it does not attach login tokens., url: http://127.0.0.1:47619/relay/openai/backend-api/codex/responses

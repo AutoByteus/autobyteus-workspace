@@ -50,8 +50,10 @@ export const convertCodexTurnEvent = (
       context.clearAllOrderedTools();
       return [
         ...startReasoningEnds,
+        // Codex starts turns only for input (autobyteus-695).
         context.createEvent(codexEventName, AgentRunEventType.TURN_STARTED, {
           ...(turnId ? { turnId } : {}),
+          origin: "input",
         }),
       ];
     case CodexThreadEventName.TURN_COMPLETED:

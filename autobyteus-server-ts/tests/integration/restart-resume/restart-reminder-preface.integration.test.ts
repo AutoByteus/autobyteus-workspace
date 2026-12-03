@@ -37,7 +37,7 @@ const createRun = (reminders: RestartReminderService, background: { running: boo
   const dispatchUserInput = vi.fn(async (_dispatch: AgentRunBackendInputDispatch) => {
     const turnId = `turn-${++turns}`;
     // The runtime starts the turn as it takes the input: the run then shows the input's row and its notice (autobyteus-688 C-3).
-    await listener?.([{ eventType: AgentRunEventType.TURN_STARTED, runId: "run-1", statusHint: null, payload: { turnId, turn_id: turnId } }]);
+    await listener?.([{ eventType: AgentRunEventType.TURN_STARTED, runId: "run-1", statusHint: null, payload: { turnId, turn_id: turnId, origin: "input" } }]);
     return { forwarded: true as const, turnId };
   });
   const backend = {

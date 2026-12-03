@@ -3,7 +3,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ContextFileProcessFixture } from "../helpers/context-file-process-fixture.js";
+import { ContextFileProcessFixture, contextFileFixtureDatabasePath } from "../helpers/context-file-process-fixture.js";
 import { testAgentNode, testExecutionTree } from "../../fixtures/current-team-run-fixtures.js";
 import { writeAttachmentSidecars } from "../../fixtures/current-attachment-package-fixtures.js";
 import { restoreByMemberMessage } from "../helpers/restore-by-member-message.js";
@@ -31,7 +31,7 @@ async function residue(root: string) {
     '{"id":"retained","trace_type":"user","content":"Keep this historical data"}\n');
 }
 async function record(root: string) {
-  const db = new PrismaClient({ datasources: { db: { url: `file:${path.join(root, "db", "production.db")}` } } });
+  const db = new PrismaClient({ datasources: { db: { url: `file:${contextFileFixtureDatabasePath(root)}` } } });
   try { return (await db.$queryRawUnsafe<any[]>("SELECT status, attempts, summary, error_message, log_path FROM app_data_migration_records WHERE migration_id = ?", ID))[0]; }
   finally { await db.$disconnect(); }
 }

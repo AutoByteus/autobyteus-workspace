@@ -76,7 +76,7 @@ describe("the example sequence through a scripted event-stream backend", () => {
       ({ taskId: "t1", kind: "shell", description: "pnpm build", command: "pnpm build", status, summary: null, endReason: null, exitCode: null, startedAt: "2026-11-17T10:00:00.000Z" });
 
     phase = "running";
-    emit([event(AgentRunEventType.TURN_STARTED)]);                                         // 1 turn starts
+    emit([event(AgentRunEventType.TURN_STARTED, { origin: "input" })]);                                         // 1 turn starts
     await vi.waitFor(() => expect(shown().at(-1)).toEqual(["running", 0]));
     tasks.push(task("running"));
     emit([event(AgentRunEventType.BACKGROUND_TASK_UPDATED, { task_id: "t1", status: "running" })]); // 2 task starts
@@ -96,7 +96,7 @@ describe("the example sequence through a scripted event-stream backend", () => {
     expect(dispatchUserInput).toHaveBeenCalledTimes(1);
     phase = "running";
     turnId = "turn-2";
-    emit([event(AgentRunEventType.TURN_STARTED)]);
+    emit([event(AgentRunEventType.TURN_STARTED, { origin: "input" })]);
     await vi.waitFor(() => expect(shown().at(-1)).toEqual(["running", 0]));
   });
 

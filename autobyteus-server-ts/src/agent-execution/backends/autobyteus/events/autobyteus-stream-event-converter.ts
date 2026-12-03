@@ -181,7 +181,10 @@ export class AutoByteusStreamEventConverter {
               ? event.timestamp.toISOString()
               : new Date().toISOString(),
           }
-        : payload;
+        : eventType === AgentRunEventType.TURN_STARTED
+          // The native runtime starts turns only for input; its platform notices are inputs too (autobyteus-695).
+          ? { ...payload, origin: "input" }
+          : payload;
 
     return {
       eventType,

@@ -102,7 +102,7 @@ describe("AgentRunMemoryRecorder", () => {
     await run.postUserMessage(new AgentInputUserMessage("hello"));
     await vi.waitFor(() => expect(dispatched).toHaveBeenCalledOnce());
     // The input's turn starts: the run publishes its row right after (autobyteus-688 C-3), which the recorder keeps.
-    emit([event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", turn_id: "turn-1" })]);
+    emit([event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", turn_id: "turn-1", origin: "input" })]);
     await vi.waitFor(() => expect(readView(memoryDir).rawTraces?.length).toBe(1));
     await run.publishEvent(event(AgentRunEventType.ASSISTANT_COMPLETE, {
       turn_id: "turn-1",

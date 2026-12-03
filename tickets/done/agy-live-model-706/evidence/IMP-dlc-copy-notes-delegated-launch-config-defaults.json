@@ -1,0 +1,3644 @@
+{
+  "agent": {
+    "squadSource": {
+      "defaultLaunchConfiguration": {
+        "runtimeKind": "antigravity_cli",
+        "llmModelIdentifier": "gemini-3.8-flash-low",
+        "llmConfig": null,
+        "autoExecuteTools": true,
+        "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+        "source": {
+          "origin": "inherited",
+          "fallbacks": [
+            {
+              "layer": "team_default",
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-no-such-team-model",
+              "reason": "model_unavailable",
+              "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+            }
+          ]
+        },
+        "ownSource": true
+      },
+      "defaultLaunchSource": {
+        "origin": "inherited",
+        "fallbacks": [
+          {
+            "layer": "team_default",
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "dlc-no-such-team-model",
+            "reason": "model_unavailable",
+            "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+          }
+        ]
+      },
+      "members": [
+        {
+          "address": "/lead",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "team_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-team-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            },
+            "ownSource": false
+          },
+          "launchSource": null
+        },
+        {
+          "address": "/engineer",
+          "launchConfiguration": {
+            "runtimeKind": "grok_build",
+            "llmModelIdentifier": "grok-4.7",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "agent_default",
+              "fallbacks": []
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "agent_default",
+            "fallbacks": []
+          }
+        },
+        {
+          "address": "/reviewer",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "dlc-alt-model",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "agent_default",
+              "fallbacks": []
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "agent_default",
+            "fallbacks": []
+          }
+        },
+        {
+          "address": "/offline",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "codex_app_server",
+                  "llmModelIdentifier": "gpt-5.5",
+                  "reason": "runtime_unavailable",
+                  "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                }
+              ]
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "agent_default",
+                "runtimeKind": "codex_app_server",
+                "llmModelIdentifier": "gpt-5.5",
+                "reason": "runtime_unavailable",
+                "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+              }
+            ]
+          }
+        },
+        {
+          "address": "/unoffered",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "agent_default",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-no-such-model",
+                "reason": "model_unavailable",
+                "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+              }
+            ]
+          }
+        },
+        {
+          "address": "/badsettings",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "grok_build",
+                  "llmModelIdentifier": "grok-4.7",
+                  "reason": "model_settings_invalid",
+                  "detail": "Its model settings are invalid: Value is not one of the supported options."
+                }
+              ]
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "agent_default",
+                "runtimeKind": "grok_build",
+                "llmModelIdentifier": "grok-4.7",
+                "reason": "model_settings_invalid",
+                "detail": "Its model settings are invalid: Value is not one of the supported options."
+              }
+            ]
+          }
+        },
+        {
+          "address": "/incomplete",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": null,
+                  "reason": "incomplete",
+                  "detail": "It names no model."
+                }
+              ]
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "agent_default",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": null,
+                "reason": "incomplete",
+                "detail": "It names no model."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "squad": {
+      "result": {
+        "delegated": true,
+        "target_kind": "team",
+        "target_team_run_id": "dlc_squad_550530_c6b4271097334a84a3ca3884900a0865",
+        "target_team_coordinator_agent_run_id": "dlc_worker_381d32_4cde53770a0148999c2c113d7b3a0c4b",
+        "task_id": "ad_hoc_task_c178cf44-938d-47e5-a70b-41a236ecd1c1",
+        "launch_notes": [
+          "DLC squad 550530: 'dlc-no-such-team-model' is no longer offered by Antigravity CLI, so its members without their own default run on Antigravity CLI / gemini-3.8-flash-low (inherited from the run). Choose another model in DLC squad 550530's settings to change it.",
+          "offline: its agent default Codex App Server / gpt-5.5 could not be used (Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run).",
+          "unoffered: 'dlc-no-such-model' is no longer offered by Antigravity CLI, so it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run). Choose another model in unoffered's settings to change it.",
+          "badsettings: its agent default Grok Build / grok-4.7 could not be used (Its model settings are invalid: Value is not one of the supported options); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run).",
+          "incomplete: its agent default Antigravity CLI / (no model) could not be used (It names no model); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+        ]
+      },
+      "source": {
+        "defaultLaunchConfiguration": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "team_default",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-no-such-team-model",
+                "reason": "model_unavailable",
+                "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+              }
+            ]
+          },
+          "ownSource": true
+        },
+        "defaultLaunchSource": {
+          "origin": "inherited",
+          "fallbacks": [
+            {
+              "layer": "team_default",
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-no-such-team-model",
+              "reason": "model_unavailable",
+              "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+            }
+          ]
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "team_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-team-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": false
+            },
+            "launchSource": null
+          },
+          {
+            "address": "/engineer",
+            "launchConfiguration": {
+              "runtimeKind": "grok_build",
+              "llmModelIdentifier": "grok-4.7",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "agent_default",
+              "fallbacks": []
+            }
+          },
+          {
+            "address": "/reviewer",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "agent_default",
+              "fallbacks": []
+            }
+          },
+          {
+            "address": "/offline",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "codex_app_server",
+                    "llmModelIdentifier": "gpt-5.5",
+                    "reason": "runtime_unavailable",
+                    "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "codex_app_server",
+                  "llmModelIdentifier": "gpt-5.5",
+                  "reason": "runtime_unavailable",
+                  "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/unoffered",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/badsettings",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "grok_build",
+                    "llmModelIdentifier": "grok-4.7",
+                    "reason": "model_settings_invalid",
+                    "detail": "Its model settings are invalid: Value is not one of the supported options."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "grok_build",
+                  "llmModelIdentifier": "grok-4.7",
+                  "reason": "model_settings_invalid",
+                  "detail": "Its model settings are invalid: Value is not one of the supported options."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/incomplete",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": null,
+                    "reason": "incomplete",
+                    "detail": "It names no model."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": null,
+                  "reason": "incomplete",
+                  "detail": "It names no model."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "mixedRuntime": {
+      "grokSessions": [
+        {
+          "model": null
+        },
+        {
+          "model": null
+        },
+        {
+          "model": null
+        },
+        {
+          "model": "grok-4.7"
+        },
+        {
+          "model": "grok-4.7"
+        },
+        {
+          "model": "grok-4.7"
+        }
+      ],
+      "agyLaunches": [
+        {
+          "runId": "dlc_reviewer_856f0e_f1fb8c358c9b465abcb91484d3c1ca78",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_reviewer_856f0e_3d93c60591d44df39287e0b0a4b5331b",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_reviewer_856f0e_460acb8f3192435bb3f7b1fa65456df1",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_unoffered_4c7ec7_574830c0821a4749b4f95ed62cb09f89",
+          "model": "gemini-3.8-flash-low"
+        },
+        {
+          "runId": "dlc_unoffered_4c7ec7_23898b2ac51447a1ba97beda6369fbf9",
+          "model": "gemini-3.8-flash-low"
+        },
+        {
+          "runId": "dlc_unoffered_4c7ec7_76659001fa94427e832337880a05e990",
+          "model": "gemini-3.8-flash-low"
+        }
+      ]
+    },
+    "teammates": {
+      "helper": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_badsettings_6dbee4_ed2e592297c746e9bc717f3cfcbad03c",
+        "launch_notes": [
+          "DLC badsettings 6dbee4: its agent default Grok Build / grok-4.7 could not be used (Its model settings are invalid: Value is not one of the supported options); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+        ]
+      },
+      "helperAgain": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_badsettings_6dbee4_6dbcccccc8a541f7a9f057c59e8858f3",
+        "launch_notes": [
+          "DLC badsettings 6dbee4: its agent default Grok Build / grok-4.7 could not be used (Its model settings are invalid: Value is not one of the supported options); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+        ]
+      },
+      "helperMessage": {
+        "accepted": false,
+        "code": "COLLABORATION_TARGET_NOT_FOUND",
+        "message": "No agent or agent team you can talk with has the address /dlc_badsettings_6dbee4. To answer a message or report your task result, use send_message_to with target_agent_run_id set to the sender run id. To have a task done by a new agent, use delegate_task."
+      }
+    },
+    "agents": {
+      "agentCopy": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_engineer_b0d1b7_088ee6fda30e4249aab0a8a6f8750422",
+        "task_id": "ad_hoc_task_01dd8426-ba88-4d70-9edd-80e2ad3cea56"
+      },
+      "plainCopy": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_plain_17632b_1b819d0072594f2599ee3cbba4eafc0b",
+        "task_id": "ad_hoc_task_29abbb2d-bc6a-49a9-bfc2-e5364d9581ba"
+      },
+      "usable": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_reviewer_856f0e_6ae89255c7c642d992699c140452351b",
+        "task_id": "ad_hoc_task_97e3d5cf-7d6b-43ae-b666-c1da68cc797d"
+      },
+      "unusable": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_unoffered_4c7ec7_2d9f6738edeb4b26bda7f73dea36ed35",
+        "task_id": "ad_hoc_task_3740c09f-51b4-4917-918b-d7f6056cca92",
+        "launch_notes": [
+          "DLC unoffered 4c7ec7: 'dlc-no-such-model' is no longer offered by Antigravity CLI, so it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run). Choose another model in DLC unoffered 4c7ec7's settings to change it."
+        ]
+      }
+    },
+    "pair": {
+      "pairIn": {
+        "delegated": true,
+        "target_kind": "team",
+        "target_team_run_id": "dlc_pair_72a175_bd4f54804b3847fcb5a9afbde844a3a9",
+        "target_team_coordinator_agent_run_id": "dlc_worker_381d32_1e66bbda2937401789f570bdc0ec0b1a",
+        "task_id": "ad_hoc_task_65b58341-99e7-4b91-a645-78b67ffbd722",
+        "launch_notes": [
+          "unoffered: 'dlc-no-such-model' is no longer offered by Antigravity CLI, so it runs on Antigravity CLI / dlc-alt-model (its team default). Choose another model in unoffered's settings to change it."
+        ]
+      },
+      "pair": {
+        "teamRunId": "dlc_pair_72a175_bd4f54804b3847fcb5a9afbde844a3a9",
+        "coordinatorAgentRunId": "dlc_worker_381d32_1e66bbda2937401789f570bdc0ec0b1a",
+        "address": "/dlc_pair_72a175",
+        "name": "dlc pair 72a175",
+        "kind": "team",
+        "startedAt": "listed",
+        "delegatorAgentRunId": "dlc_manager_c16bc1_816e6f61b4f04801940bed670687a54f",
+        "launch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "dlc-alt-model",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "ownSource": true
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "agentRunId": "dlc_worker_381d32_1e66bbda2937401789f570bdc0ec0b1a",
+            "launch": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": []
+              },
+              "ownSource": false
+            }
+          },
+          {
+            "address": "/engineer",
+            "agentRunId": "dlc_engineer_b0d1b7_4fdd2ff65db94ac49006cf43290ae714",
+            "launch": {
+              "runtimeKind": "grok_build",
+              "llmModelIdentifier": "grok-4.7",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            }
+          },
+          {
+            "address": "/unoffered",
+            "agentRunId": "dlc_unoffered_4c7ec7_7a5f1572f61f4a2f828807509c464aa7",
+            "launch": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            }
+          }
+        ],
+        "taskExecutions": [],
+        "source": {
+          "defaultLaunchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "dlc-alt-model",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "team_default",
+              "fallbacks": []
+            },
+            "ownSource": true
+          },
+          "defaultLaunchSource": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "members": [
+            {
+              "address": "/lead",
+              "launchConfiguration": {
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-alt-model",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "team_default",
+                  "fallbacks": []
+                },
+                "ownSource": false
+              },
+              "launchSource": null
+            },
+            {
+              "address": "/engineer",
+              "launchConfiguration": {
+                "runtimeKind": "grok_build",
+                "llmModelIdentifier": "grok-4.7",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "agent_default",
+                  "fallbacks": []
+                },
+                "ownSource": true
+              },
+              "launchSource": {
+                "origin": "agent_default",
+                "fallbacks": []
+              }
+            },
+            {
+              "address": "/unoffered",
+              "launchConfiguration": {
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-alt-model",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "team_default",
+                  "fallbacks": [
+                    {
+                      "layer": "agent_default",
+                      "runtimeKind": "antigravity_cli",
+                      "llmModelIdentifier": "dlc-no-such-model",
+                      "reason": "model_unavailable",
+                      "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                    }
+                  ]
+                },
+                "ownSource": true
+              },
+              "launchSource": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "extra": {
+        "delegated": true,
+        "target_kind": "team",
+        "target_team_run_id": "dlc_pair_72a175_de29ba927815451eb46345faf4b252d8",
+        "target_team_coordinator_agent_run_id": "dlc_worker_381d32_5708e8c9218b484f9e7de89d687207c8",
+        "task_id": "ad_hoc_task_870108bc-b581-4241-af50-350af7d8ea70",
+        "launch_notes": [
+          "unoffered: 'dlc-no-such-model' is no longer offered by Antigravity CLI, so it runs on Antigravity CLI / dlc-alt-model (its team default). Choose another model in unoffered's settings to change it."
+        ]
+      },
+      "extraCopy": {
+        "teamRunId": "dlc_pair_72a175_de29ba927815451eb46345faf4b252d8",
+        "coordinatorAgentRunId": "dlc_worker_381d32_5708e8c9218b484f9e7de89d687207c8",
+        "address": "/dlc_pair_72a175",
+        "name": "dlc pair 72a175",
+        "kind": "team",
+        "startedAt": "listed",
+        "delegatorAgentRunId": "dlc_manager_c16bc1_816e6f61b4f04801940bed670687a54f",
+        "launch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "dlc-alt-model",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "ownSource": true
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "agentRunId": "dlc_worker_381d32_5708e8c9218b484f9e7de89d687207c8",
+            "launch": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": []
+              },
+              "ownSource": false
+            }
+          },
+          {
+            "address": "/engineer",
+            "agentRunId": "dlc_engineer_b0d1b7_b5c028b57d3a4c57aa8417a45605f0cd",
+            "launch": {
+              "runtimeKind": "grok_build",
+              "llmModelIdentifier": "grok-4.7",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            }
+          },
+          {
+            "address": "/unoffered",
+            "agentRunId": "dlc_unoffered_4c7ec7_2a476f0745a8435fbbb14a65fd4cc50a",
+            "launch": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            }
+          }
+        ],
+        "taskExecutions": [],
+        "source": {
+          "defaultLaunchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "dlc-alt-model",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "team_default",
+              "fallbacks": []
+            },
+            "ownSource": true
+          },
+          "defaultLaunchSource": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "members": [
+            {
+              "address": "/lead",
+              "launchConfiguration": {
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-alt-model",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "team_default",
+                  "fallbacks": []
+                },
+                "ownSource": false
+              },
+              "launchSource": null
+            },
+            {
+              "address": "/engineer",
+              "launchConfiguration": {
+                "runtimeKind": "grok_build",
+                "llmModelIdentifier": "grok-4.7",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "agent_default",
+                  "fallbacks": []
+                },
+                "ownSource": true
+              },
+              "launchSource": {
+                "origin": "agent_default",
+                "fallbacks": []
+              }
+            },
+            {
+              "address": "/unoffered",
+              "launchConfiguration": {
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-alt-model",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "team_default",
+                  "fallbacks": [
+                    {
+                      "layer": "agent_default",
+                      "runtimeKind": "antigravity_cli",
+                      "llmModelIdentifier": "dlc-no-such-model",
+                      "reason": "model_unavailable",
+                      "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                    }
+                  ]
+                },
+                "ownSource": true
+              },
+              "launchSource": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "team": {
+    "squadSource": {
+      "defaultLaunchConfiguration": {
+        "runtimeKind": "antigravity_cli",
+        "llmModelIdentifier": "gemini-3.8-flash-low",
+        "llmConfig": null,
+        "autoExecuteTools": true,
+        "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+        "source": {
+          "origin": "inherited",
+          "fallbacks": [
+            {
+              "layer": "team_default",
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-no-such-team-model",
+              "reason": "model_unavailable",
+              "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+            }
+          ]
+        },
+        "ownSource": true
+      },
+      "defaultLaunchSource": {
+        "origin": "inherited",
+        "fallbacks": [
+          {
+            "layer": "team_default",
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "dlc-no-such-team-model",
+            "reason": "model_unavailable",
+            "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+          }
+        ]
+      },
+      "members": [
+        {
+          "address": "/lead",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "team_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-team-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            },
+            "ownSource": false
+          },
+          "launchSource": null
+        },
+        {
+          "address": "/engineer",
+          "launchConfiguration": {
+            "runtimeKind": "grok_build",
+            "llmModelIdentifier": "grok-4.7",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "agent_default",
+              "fallbacks": []
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "agent_default",
+            "fallbacks": []
+          }
+        },
+        {
+          "address": "/reviewer",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "dlc-alt-model",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "agent_default",
+              "fallbacks": []
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "agent_default",
+            "fallbacks": []
+          }
+        },
+        {
+          "address": "/offline",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "codex_app_server",
+                  "llmModelIdentifier": "gpt-5.5",
+                  "reason": "runtime_unavailable",
+                  "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                }
+              ]
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "agent_default",
+                "runtimeKind": "codex_app_server",
+                "llmModelIdentifier": "gpt-5.5",
+                "reason": "runtime_unavailable",
+                "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+              }
+            ]
+          }
+        },
+        {
+          "address": "/unoffered",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "agent_default",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-no-such-model",
+                "reason": "model_unavailable",
+                "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+              }
+            ]
+          }
+        },
+        {
+          "address": "/badsettings",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "grok_build",
+                  "llmModelIdentifier": "grok-4.7",
+                  "reason": "model_settings_invalid",
+                  "detail": "Its model settings are invalid: Value is not one of the supported options."
+                }
+              ]
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "agent_default",
+                "runtimeKind": "grok_build",
+                "llmModelIdentifier": "grok-4.7",
+                "reason": "model_settings_invalid",
+                "detail": "Its model settings are invalid: Value is not one of the supported options."
+              }
+            ]
+          }
+        },
+        {
+          "address": "/incomplete",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": null,
+                  "reason": "incomplete",
+                  "detail": "It names no model."
+                }
+              ]
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "agent_default",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": null,
+                "reason": "incomplete",
+                "detail": "It names no model."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "squad": {
+      "result": {
+        "delegated": true,
+        "target_kind": "team",
+        "target_team_run_id": "dlc_squad_550530_19777221db4648b7aa2435e1b38f4a8f",
+        "target_team_coordinator_agent_run_id": "dlc_worker_381d32_624795bc287042cba17d8676e40f7260",
+        "task_id": "ad_hoc_task_ac47752d-5fe1-4779-8061-50347b29d726",
+        "launch_notes": [
+          "DLC squad 550530: 'dlc-no-such-team-model' is no longer offered by Antigravity CLI, so its members without their own default run on Antigravity CLI / gemini-3.8-flash-low (inherited from the run). Choose another model in DLC squad 550530's settings to change it.",
+          "offline: its agent default Codex App Server / gpt-5.5 could not be used (Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run).",
+          "unoffered: 'dlc-no-such-model' is no longer offered by Antigravity CLI, so it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run). Choose another model in unoffered's settings to change it.",
+          "badsettings: its agent default Grok Build / grok-4.7 could not be used (Its model settings are invalid: Value is not one of the supported options); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run).",
+          "incomplete: its agent default Antigravity CLI / (no model) could not be used (It names no model); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+        ]
+      },
+      "source": {
+        "defaultLaunchConfiguration": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "team_default",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-no-such-team-model",
+                "reason": "model_unavailable",
+                "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+              }
+            ]
+          },
+          "ownSource": true
+        },
+        "defaultLaunchSource": {
+          "origin": "inherited",
+          "fallbacks": [
+            {
+              "layer": "team_default",
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-no-such-team-model",
+              "reason": "model_unavailable",
+              "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+            }
+          ]
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "team_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-team-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": false
+            },
+            "launchSource": null
+          },
+          {
+            "address": "/engineer",
+            "launchConfiguration": {
+              "runtimeKind": "grok_build",
+              "llmModelIdentifier": "grok-4.7",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "agent_default",
+              "fallbacks": []
+            }
+          },
+          {
+            "address": "/reviewer",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "agent_default",
+              "fallbacks": []
+            }
+          },
+          {
+            "address": "/offline",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "codex_app_server",
+                    "llmModelIdentifier": "gpt-5.5",
+                    "reason": "runtime_unavailable",
+                    "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "codex_app_server",
+                  "llmModelIdentifier": "gpt-5.5",
+                  "reason": "runtime_unavailable",
+                  "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/unoffered",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/badsettings",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "grok_build",
+                    "llmModelIdentifier": "grok-4.7",
+                    "reason": "model_settings_invalid",
+                    "detail": "Its model settings are invalid: Value is not one of the supported options."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "grok_build",
+                  "llmModelIdentifier": "grok-4.7",
+                  "reason": "model_settings_invalid",
+                  "detail": "Its model settings are invalid: Value is not one of the supported options."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/incomplete",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": null,
+                    "reason": "incomplete",
+                    "detail": "It names no model."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": null,
+                  "reason": "incomplete",
+                  "detail": "It names no model."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "mixedRuntime": {
+      "grokSessions": [
+        {
+          "model": null
+        },
+        {
+          "model": null
+        },
+        {
+          "model": null
+        },
+        {
+          "model": "grok-4.7"
+        },
+        {
+          "model": "grok-4.7"
+        },
+        {
+          "model": "grok-4.7"
+        }
+      ],
+      "agyLaunches": [
+        {
+          "runId": "dlc_reviewer_856f0e_f1fb8c358c9b465abcb91484d3c1ca78",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_reviewer_856f0e_3d93c60591d44df39287e0b0a4b5331b",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_reviewer_856f0e_460acb8f3192435bb3f7b1fa65456df1",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_unoffered_4c7ec7_574830c0821a4749b4f95ed62cb09f89",
+          "model": "gemini-3.8-flash-low"
+        },
+        {
+          "runId": "dlc_unoffered_4c7ec7_23898b2ac51447a1ba97beda6369fbf9",
+          "model": "gemini-3.8-flash-low"
+        }
+      ]
+    },
+    "teammates": {
+      "helper": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_badsettings_6dbee4_386cdc6580b1464c9e3b15cb32d5aac7",
+        "launch_notes": [
+          "DLC badsettings 6dbee4: its agent default Grok Build / grok-4.7 could not be used (Its model settings are invalid: Value is not one of the supported options); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+        ]
+      },
+      "helperAgain": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_badsettings_6dbee4_b1f2f5fa5ad443b785ab3aa6a25b17b8",
+        "launch_notes": [
+          "DLC badsettings 6dbee4: its agent default Grok Build / grok-4.7 could not be used (Its model settings are invalid: Value is not one of the supported options); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+        ]
+      },
+      "helperMessage": {
+        "accepted": false,
+        "code": "COLLABORATION_TARGET_NOT_FOUND",
+        "message": "No agent or agent team you can talk with has the address /dlc_badsettings_6dbee4. To answer a message or report your task result, use send_message_to with target_agent_run_id set to the sender run id. To have a task done by a new agent, use delegate_task."
+      }
+    },
+    "agents": {
+      "agentCopy": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_engineer_b0d1b7_8238aa23df1346d1926ff053fa7bde60",
+        "task_id": "ad_hoc_task_9b661197-02b9-4d04-9966-24e1646926b2"
+      },
+      "plainCopy": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_plain_17632b_3253c5109f8c4b1d909f958a76b8d4f5",
+        "task_id": "ad_hoc_task_a5482fea-7e64-4a85-b0d4-e60fac0ddfe0"
+      },
+      "usable": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_reviewer_856f0e_9df7ee2ba03d415f90b8c7ae64665e04",
+        "task_id": "ad_hoc_task_a88b1bb0-e713-4df3-a75d-c071dbcfda0c"
+      },
+      "unusable": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_unoffered_4c7ec7_eeaa938833c24c44acea4363fc4db484",
+        "task_id": "ad_hoc_task_a6595ad4-9f88-4c2a-8056-118c22edf55e",
+        "launch_notes": [
+          "DLC unoffered 4c7ec7: 'dlc-no-such-model' is no longer offered by Antigravity CLI, so it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run). Choose another model in DLC unoffered 4c7ec7's settings to change it."
+        ]
+      }
+    },
+    "pair": {
+      "pairIn": {
+        "delegated": true,
+        "target_kind": "team",
+        "target_team_run_id": "dlc_pair_72a175_d6c3073b90c64df88997f587386118cd",
+        "target_team_coordinator_agent_run_id": "dlc_worker_381d32_7aa6d596ffba41eb9a001965a29b4781",
+        "task_id": "ad_hoc_task_e7b989b7-b8ab-4b04-b46f-6d0252c59ea4",
+        "launch_notes": [
+          "unoffered: 'dlc-no-such-model' is no longer offered by Antigravity CLI, so it runs on Antigravity CLI / dlc-alt-model (its team default). Choose another model in unoffered's settings to change it."
+        ]
+      },
+      "pair": {
+        "teamRunId": "dlc_pair_72a175_d6c3073b90c64df88997f587386118cd",
+        "coordinatorAgentRunId": "dlc_worker_381d32_7aa6d596ffba41eb9a001965a29b4781",
+        "address": "/dlc_pair_72a175",
+        "name": "dlc pair 72a175",
+        "kind": "team",
+        "startedAt": "listed",
+        "delegatorAgentRunId": "dlc_manager_c16bc1_313e7f4637c144bf803c03f20faae871",
+        "launch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "dlc-alt-model",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "ownSource": true
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "agentRunId": "dlc_worker_381d32_7aa6d596ffba41eb9a001965a29b4781",
+            "launch": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": []
+              },
+              "ownSource": false
+            }
+          },
+          {
+            "address": "/engineer",
+            "agentRunId": "dlc_engineer_b0d1b7_a5fbbbb3d013435ea4704aa9526b3a61",
+            "launch": {
+              "runtimeKind": "grok_build",
+              "llmModelIdentifier": "grok-4.7",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            }
+          },
+          {
+            "address": "/unoffered",
+            "agentRunId": "dlc_unoffered_4c7ec7_fafc027d133b4bc5bf4f7a7f9ae41ec3",
+            "launch": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            }
+          }
+        ],
+        "taskExecutions": [],
+        "source": {
+          "defaultLaunchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "dlc-alt-model",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "team_default",
+              "fallbacks": []
+            },
+            "ownSource": true
+          },
+          "defaultLaunchSource": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "members": [
+            {
+              "address": "/lead",
+              "launchConfiguration": {
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-alt-model",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "team_default",
+                  "fallbacks": []
+                },
+                "ownSource": false
+              },
+              "launchSource": null
+            },
+            {
+              "address": "/engineer",
+              "launchConfiguration": {
+                "runtimeKind": "grok_build",
+                "llmModelIdentifier": "grok-4.7",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "agent_default",
+                  "fallbacks": []
+                },
+                "ownSource": true
+              },
+              "launchSource": {
+                "origin": "agent_default",
+                "fallbacks": []
+              }
+            },
+            {
+              "address": "/unoffered",
+              "launchConfiguration": {
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-alt-model",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "team_default",
+                  "fallbacks": [
+                    {
+                      "layer": "agent_default",
+                      "runtimeKind": "antigravity_cli",
+                      "llmModelIdentifier": "dlc-no-such-model",
+                      "reason": "model_unavailable",
+                      "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                    }
+                  ]
+                },
+                "ownSource": true
+              },
+              "launchSource": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "extra": {
+        "delegated": true,
+        "target_kind": "team",
+        "target_team_run_id": "dlc_pair_72a175_1c41492c3d8141009e88f82f1cfe6857",
+        "target_team_coordinator_agent_run_id": "dlc_worker_381d32_506c7527a6a84181b1b250a526a7a868",
+        "task_id": "ad_hoc_task_cd82c3ea-a092-4b09-b31f-dfae45b04acb",
+        "launch_notes": [
+          "unoffered: 'dlc-no-such-model' is no longer offered by Antigravity CLI, so it runs on Antigravity CLI / dlc-alt-model (its team default). Choose another model in unoffered's settings to change it."
+        ]
+      },
+      "extraCopy": {
+        "teamRunId": "dlc_pair_72a175_1c41492c3d8141009e88f82f1cfe6857",
+        "coordinatorAgentRunId": "dlc_worker_381d32_506c7527a6a84181b1b250a526a7a868",
+        "address": "/dlc_pair_72a175",
+        "name": "dlc pair 72a175",
+        "kind": "team",
+        "startedAt": "listed",
+        "delegatorAgentRunId": "dlc_manager_c16bc1_313e7f4637c144bf803c03f20faae871",
+        "launch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "dlc-alt-model",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "ownSource": true
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "agentRunId": "dlc_worker_381d32_506c7527a6a84181b1b250a526a7a868",
+            "launch": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": []
+              },
+              "ownSource": false
+            }
+          },
+          {
+            "address": "/engineer",
+            "agentRunId": "dlc_engineer_b0d1b7_4eead7c879a046dc953896298b9c859e",
+            "launch": {
+              "runtimeKind": "grok_build",
+              "llmModelIdentifier": "grok-4.7",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            }
+          },
+          {
+            "address": "/unoffered",
+            "agentRunId": "dlc_unoffered_4c7ec7_e881384fe010498e929d1cf91aab5bde",
+            "launch": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            }
+          }
+        ],
+        "taskExecutions": [],
+        "source": {
+          "defaultLaunchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "dlc-alt-model",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "team_default",
+              "fallbacks": []
+            },
+            "ownSource": true
+          },
+          "defaultLaunchSource": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "members": [
+            {
+              "address": "/lead",
+              "launchConfiguration": {
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-alt-model",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "team_default",
+                  "fallbacks": []
+                },
+                "ownSource": false
+              },
+              "launchSource": null
+            },
+            {
+              "address": "/engineer",
+              "launchConfiguration": {
+                "runtimeKind": "grok_build",
+                "llmModelIdentifier": "grok-4.7",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "agent_default",
+                  "fallbacks": []
+                },
+                "ownSource": true
+              },
+              "launchSource": {
+                "origin": "agent_default",
+                "fallbacks": []
+              }
+            },
+            {
+              "address": "/unoffered",
+              "launchConfiguration": {
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-alt-model",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "team_default",
+                  "fallbacks": [
+                    {
+                      "layer": "agent_default",
+                      "runtimeKind": "antigravity_cli",
+                      "llmModelIdentifier": "dlc-no-such-model",
+                      "reason": "model_unavailable",
+                      "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                    }
+                  ]
+                },
+                "ownSource": true
+              },
+              "launchSource": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "org": {
+    "squadSource": {
+      "defaultLaunchConfiguration": {
+        "runtimeKind": "antigravity_cli",
+        "llmModelIdentifier": "gemini-3.8-flash-low",
+        "llmConfig": null,
+        "autoExecuteTools": true,
+        "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+        "source": {
+          "origin": "inherited",
+          "fallbacks": [
+            {
+              "layer": "team_default",
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-no-such-team-model",
+              "reason": "model_unavailable",
+              "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+            }
+          ]
+        },
+        "ownSource": true
+      },
+      "defaultLaunchSource": {
+        "origin": "inherited",
+        "fallbacks": [
+          {
+            "layer": "team_default",
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "dlc-no-such-team-model",
+            "reason": "model_unavailable",
+            "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+          }
+        ]
+      },
+      "members": [
+        {
+          "address": "/lead",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "team_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-team-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            },
+            "ownSource": false
+          },
+          "launchSource": null
+        },
+        {
+          "address": "/engineer",
+          "launchConfiguration": {
+            "runtimeKind": "grok_build",
+            "llmModelIdentifier": "grok-4.7",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "agent_default",
+              "fallbacks": []
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "agent_default",
+            "fallbacks": []
+          }
+        },
+        {
+          "address": "/reviewer",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "dlc-alt-model",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "agent_default",
+              "fallbacks": []
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "agent_default",
+            "fallbacks": []
+          }
+        },
+        {
+          "address": "/offline",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "codex_app_server",
+                  "llmModelIdentifier": "gpt-5.5",
+                  "reason": "runtime_unavailable",
+                  "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                }
+              ]
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "agent_default",
+                "runtimeKind": "codex_app_server",
+                "llmModelIdentifier": "gpt-5.5",
+                "reason": "runtime_unavailable",
+                "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+              }
+            ]
+          }
+        },
+        {
+          "address": "/unoffered",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "agent_default",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-no-such-model",
+                "reason": "model_unavailable",
+                "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+              }
+            ]
+          }
+        },
+        {
+          "address": "/badsettings",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "grok_build",
+                  "llmModelIdentifier": "grok-4.7",
+                  "reason": "model_settings_invalid",
+                  "detail": "Its model settings are invalid: Value is not one of the supported options."
+                }
+              ]
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "agent_default",
+                "runtimeKind": "grok_build",
+                "llmModelIdentifier": "grok-4.7",
+                "reason": "model_settings_invalid",
+                "detail": "Its model settings are invalid: Value is not one of the supported options."
+              }
+            ]
+          }
+        },
+        {
+          "address": "/incomplete",
+          "launchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "gemini-3.8-flash-low",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": null,
+                  "reason": "incomplete",
+                  "detail": "It names no model."
+                }
+              ]
+            },
+            "ownSource": true
+          },
+          "launchSource": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "agent_default",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": null,
+                "reason": "incomplete",
+                "detail": "It names no model."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "squad": {
+      "result": {
+        "delegated": true,
+        "target_kind": "team",
+        "target_team_run_id": "dlc_squad_550530_1d39b2742f9644b7bab9f4edf9f82ebb",
+        "target_team_coordinator_agent_run_id": "dlc_worker_381d32_4cb087a195324decac875f02f84aba7a",
+        "task_id": "ad_hoc_task_e1cd6c92-a3e5-472d-ad77-65e902b697f4",
+        "launch_notes": [
+          "DLC squad 550530: 'dlc-no-such-team-model' is no longer offered by Antigravity CLI, so its members without their own default run on Antigravity CLI / gemini-3.8-flash-low (inherited from the run). Choose another model in DLC squad 550530's settings to change it.",
+          "offline: its agent default Codex App Server / gpt-5.5 could not be used (Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run).",
+          "unoffered: 'dlc-no-such-model' is no longer offered by Antigravity CLI, so it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run). Choose another model in unoffered's settings to change it.",
+          "badsettings: its agent default Grok Build / grok-4.7 could not be used (Its model settings are invalid: Value is not one of the supported options); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run).",
+          "incomplete: its agent default Antigravity CLI / (no model) could not be used (It names no model); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+        ]
+      },
+      "source": {
+        "defaultLaunchConfiguration": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "team_default",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-no-such-team-model",
+                "reason": "model_unavailable",
+                "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+              }
+            ]
+          },
+          "ownSource": true
+        },
+        "defaultLaunchSource": {
+          "origin": "inherited",
+          "fallbacks": [
+            {
+              "layer": "team_default",
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-no-such-team-model",
+              "reason": "model_unavailable",
+              "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+            }
+          ]
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "team_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-team-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": false
+            },
+            "launchSource": null
+          },
+          {
+            "address": "/engineer",
+            "launchConfiguration": {
+              "runtimeKind": "grok_build",
+              "llmModelIdentifier": "grok-4.7",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "agent_default",
+              "fallbacks": []
+            }
+          },
+          {
+            "address": "/reviewer",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "agent_default",
+              "fallbacks": []
+            }
+          },
+          {
+            "address": "/offline",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "codex_app_server",
+                    "llmModelIdentifier": "gpt-5.5",
+                    "reason": "runtime_unavailable",
+                    "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "codex_app_server",
+                  "llmModelIdentifier": "gpt-5.5",
+                  "reason": "runtime_unavailable",
+                  "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/unoffered",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/badsettings",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "grok_build",
+                    "llmModelIdentifier": "grok-4.7",
+                    "reason": "model_settings_invalid",
+                    "detail": "Its model settings are invalid: Value is not one of the supported options."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "grok_build",
+                  "llmModelIdentifier": "grok-4.7",
+                  "reason": "model_settings_invalid",
+                  "detail": "Its model settings are invalid: Value is not one of the supported options."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/incomplete",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": null,
+                    "reason": "incomplete",
+                    "detail": "It names no model."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": null,
+                  "reason": "incomplete",
+                  "detail": "It names no model."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "mixedRuntime": {
+      "grokSessions": [
+        {
+          "model": null
+        },
+        {
+          "model": null
+        },
+        {
+          "model": null
+        },
+        {
+          "model": "grok-4.7"
+        },
+        {
+          "model": "grok-4.7"
+        },
+        {
+          "model": "grok-4.7"
+        }
+      ],
+      "agyLaunches": [
+        {
+          "runId": "dlc_reviewer_856f0e_f1fb8c358c9b465abcb91484d3c1ca78",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_reviewer_856f0e_3d93c60591d44df39287e0b0a4b5331b",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_reviewer_856f0e_460acb8f3192435bb3f7b1fa65456df1",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_unoffered_4c7ec7_574830c0821a4749b4f95ed62cb09f89",
+          "model": "gemini-3.8-flash-low"
+        },
+        {
+          "runId": "dlc_unoffered_4c7ec7_23898b2ac51447a1ba97beda6369fbf9",
+          "model": "gemini-3.8-flash-low"
+        },
+        {
+          "runId": "dlc_unoffered_4c7ec7_76659001fa94427e832337880a05e990",
+          "model": "gemini-3.8-flash-low"
+        }
+      ]
+    },
+    "teammates": {
+      "helper": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_badsettings_6dbee4_41ad40e0409f4b55adedb3f2732d1485",
+        "launch_notes": [
+          "DLC badsettings 6dbee4: its agent default Grok Build / grok-4.7 could not be used (Its model settings are invalid: Value is not one of the supported options); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+        ]
+      },
+      "helperAgain": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_badsettings_6dbee4_8445bbbd371d4fedb927c99608b56a05",
+        "launch_notes": [
+          "DLC badsettings 6dbee4: its agent default Grok Build / grok-4.7 could not be used (Its model settings are invalid: Value is not one of the supported options); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+        ]
+      },
+      "helperMessage": {
+        "accepted": false,
+        "code": "COLLABORATION_TARGET_NOT_FOUND",
+        "message": "No agent or agent team you can talk with has the address /dlc_badsettings_6dbee4. To answer a message or report your task result, use send_message_to with target_agent_run_id set to the sender run id. To have a task done by a new agent, use delegate_task."
+      }
+    },
+    "agents": {
+      "agentCopy": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_engineer_b0d1b7_92a61ef587bf4ceca67daeb56fbcfd1a",
+        "task_id": "ad_hoc_task_88320fb6-b01e-46aa-86cb-8afb8867cab3"
+      },
+      "plainCopy": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_plain_17632b_bcc922748736460dbd23407c0694569f",
+        "task_id": "ad_hoc_task_81eda782-0451-48a7-a6cc-ed0e682e2f35"
+      },
+      "usable": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_reviewer_856f0e_97bbb6b633dc410e98ac308cf1cb23ac",
+        "task_id": "ad_hoc_task_d6211e4e-2b42-4e5a-8eaa-b2994b906ef0"
+      },
+      "unusable": {
+        "delegated": true,
+        "target_kind": "agent",
+        "target_agent_run_id": "dlc_unoffered_4c7ec7_72fed7b77ac74cf598070136c475fec0",
+        "task_id": "ad_hoc_task_715258e2-008a-47a2-a63b-8bde7317e94d",
+        "launch_notes": [
+          "DLC unoffered 4c7ec7: 'dlc-no-such-model' is no longer offered by Antigravity CLI, so it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run). Choose another model in DLC unoffered 4c7ec7's settings to change it."
+        ]
+      }
+    },
+    "pair": {
+      "pairIn": {
+        "delegated": true,
+        "target_kind": "team",
+        "target_team_run_id": "dlc_pair_72a175_befa6433ffc44896abf801af56aa911c",
+        "target_team_coordinator_agent_run_id": "dlc_worker_381d32_fb88f0a4307f4d3faa892dfc9886b9c6",
+        "task_id": "ad_hoc_task_a44bb2a1-6f2f-4ebf-a8ad-1a012ba6e6f8",
+        "launch_notes": [
+          "unoffered: 'dlc-no-such-model' is no longer offered by Antigravity CLI, so it runs on Antigravity CLI / dlc-alt-model (its team default). Choose another model in unoffered's settings to change it."
+        ]
+      },
+      "pair": {
+        "teamRunId": "dlc_pair_72a175_befa6433ffc44896abf801af56aa911c",
+        "coordinatorAgentRunId": "dlc_worker_381d32_fb88f0a4307f4d3faa892dfc9886b9c6",
+        "address": "/dlc_pair_72a175",
+        "name": "dlc pair 72a175",
+        "kind": "team",
+        "startedAt": "listed",
+        "delegatorAgentRunId": "dlc_manager_c16bc1_c0bbd9f6f4bc4fe7bcde0cd820644627",
+        "launch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "dlc-alt-model",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "ownSource": true
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "agentRunId": "dlc_worker_381d32_fb88f0a4307f4d3faa892dfc9886b9c6",
+            "launch": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": []
+              },
+              "ownSource": false
+            }
+          },
+          {
+            "address": "/engineer",
+            "agentRunId": "dlc_engineer_b0d1b7_5f8f1bff03d54a73b3e0de55fa8f69d1",
+            "launch": {
+              "runtimeKind": "grok_build",
+              "llmModelIdentifier": "grok-4.7",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            }
+          },
+          {
+            "address": "/unoffered",
+            "agentRunId": "dlc_unoffered_4c7ec7_c68ba76f7cb5454793285374e04d41fd",
+            "launch": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            }
+          }
+        ],
+        "taskExecutions": [],
+        "source": {
+          "defaultLaunchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "dlc-alt-model",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "team_default",
+              "fallbacks": []
+            },
+            "ownSource": true
+          },
+          "defaultLaunchSource": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "members": [
+            {
+              "address": "/lead",
+              "launchConfiguration": {
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-alt-model",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "team_default",
+                  "fallbacks": []
+                },
+                "ownSource": false
+              },
+              "launchSource": null
+            },
+            {
+              "address": "/engineer",
+              "launchConfiguration": {
+                "runtimeKind": "grok_build",
+                "llmModelIdentifier": "grok-4.7",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "agent_default",
+                  "fallbacks": []
+                },
+                "ownSource": true
+              },
+              "launchSource": {
+                "origin": "agent_default",
+                "fallbacks": []
+              }
+            },
+            {
+              "address": "/unoffered",
+              "launchConfiguration": {
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-alt-model",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "team_default",
+                  "fallbacks": [
+                    {
+                      "layer": "agent_default",
+                      "runtimeKind": "antigravity_cli",
+                      "llmModelIdentifier": "dlc-no-such-model",
+                      "reason": "model_unavailable",
+                      "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                    }
+                  ]
+                },
+                "ownSource": true
+              },
+              "launchSource": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "extra": {
+        "delegated": true,
+        "target_kind": "team",
+        "target_team_run_id": "dlc_pair_72a175_64065215ceed4028aa4cbc243c2f4647",
+        "target_team_coordinator_agent_run_id": "dlc_worker_381d32_b931799cdc0c4287ae20bbadaf2b4396",
+        "task_id": "ad_hoc_task_2514f186-c3cc-49ca-8008-20162e4d29f3",
+        "launch_notes": [
+          "unoffered: 'dlc-no-such-model' is no longer offered by Antigravity CLI, so it runs on Antigravity CLI / dlc-alt-model (its team default). Choose another model in unoffered's settings to change it."
+        ]
+      },
+      "extraCopy": {
+        "teamRunId": "dlc_pair_72a175_64065215ceed4028aa4cbc243c2f4647",
+        "coordinatorAgentRunId": "dlc_worker_381d32_b931799cdc0c4287ae20bbadaf2b4396",
+        "address": "/dlc_pair_72a175",
+        "name": "dlc pair 72a175",
+        "kind": "team",
+        "startedAt": "listed",
+        "delegatorAgentRunId": "dlc_manager_c16bc1_c0bbd9f6f4bc4fe7bcde0cd820644627",
+        "launch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "dlc-alt-model",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "ownSource": true
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "agentRunId": "dlc_worker_381d32_b931799cdc0c4287ae20bbadaf2b4396",
+            "launch": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": []
+              },
+              "ownSource": false
+            }
+          },
+          {
+            "address": "/engineer",
+            "agentRunId": "dlc_engineer_b0d1b7_79b2ebfa70ec4d45b34289e48fd3db5e",
+            "launch": {
+              "runtimeKind": "grok_build",
+              "llmModelIdentifier": "grok-4.7",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            }
+          },
+          {
+            "address": "/unoffered",
+            "agentRunId": "dlc_unoffered_4c7ec7_703f1b64ab76440da6998ff5e7221ec8",
+            "launch": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            }
+          }
+        ],
+        "taskExecutions": [],
+        "source": {
+          "defaultLaunchConfiguration": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "dlc-alt-model",
+            "llmConfig": null,
+            "autoExecuteTools": true,
+            "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+            "source": {
+              "origin": "team_default",
+              "fallbacks": []
+            },
+            "ownSource": true
+          },
+          "defaultLaunchSource": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "members": [
+            {
+              "address": "/lead",
+              "launchConfiguration": {
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-alt-model",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "team_default",
+                  "fallbacks": []
+                },
+                "ownSource": false
+              },
+              "launchSource": null
+            },
+            {
+              "address": "/engineer",
+              "launchConfiguration": {
+                "runtimeKind": "grok_build",
+                "llmModelIdentifier": "grok-4.7",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "agent_default",
+                  "fallbacks": []
+                },
+                "ownSource": true
+              },
+              "launchSource": {
+                "origin": "agent_default",
+                "fallbacks": []
+              }
+            },
+            {
+              "address": "/unoffered",
+              "launchConfiguration": {
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-alt-model",
+                "llmConfig": null,
+                "autoExecuteTools": true,
+                "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+                "source": {
+                  "origin": "team_default",
+                  "fallbacks": [
+                    {
+                      "layer": "agent_default",
+                      "runtimeKind": "antigravity_cli",
+                      "llmModelIdentifier": "dlc-no-such-model",
+                      "reason": "model_unavailable",
+                      "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                    }
+                  ]
+                },
+                "ownSource": true
+              },
+              "launchSource": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "inheritedUnusable": {
+    "delegated": {
+      "delegated": false,
+      "message": "DLC worker 381d32 can't be delegated to: it would use this run's model 'dlc-retiring-model', which Antigravity CLI no longer offers. Set a model for DLC worker 381d32 in its settings, or change this run's model, then delegate again."
+    },
+    "team": {
+      "delegated": false,
+      "message": "DLC squad 550530 can't be delegated to: it would use this run's model 'dlc-retiring-model', which Antigravity CLI no longer offers. Set a model for DLC squad 550530 in its settings, or change this run's model, then delegate again."
+    },
+    "brought": {
+      "accepted": false,
+      "code": "COLLABORATION_TARGET_NOT_FOUND",
+      "message": "No agent or agent team you can talk with has the address /dlc_unoffered_4c7ec7. To answer a message or report your task result, use send_message_to with target_agent_run_id set to the sender run id. To have a task done by a new agent, use delegate_task."
+    },
+    "own": {
+      "delegated": true,
+      "target_kind": "agent",
+      "target_agent_run_id": "dlc_reviewer_856f0e_3a88fd33ee5c47a5b19656ba413c4334",
+      "task_id": "ad_hoc_task_2414cc93-07cd-46a9-a7d6-badf34305e65"
+    }
+  },
+  "agentLifecycle": {
+    "copies": {
+      "first": "dlc_squad_550530_adfdd76bedfd4d74924f6856e01a3560",
+      "second": "dlc_squad_550530_847a5069ddc04868b51404055ae1aaac"
+    },
+    "restore": {
+      "secondSource": {
+        "defaultLaunchConfiguration": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "team_default",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-no-such-team-model",
+                "reason": "model_unavailable",
+                "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+              }
+            ]
+          },
+          "ownSource": true
+        },
+        "defaultLaunchSource": {
+          "origin": "inherited",
+          "fallbacks": [
+            {
+              "layer": "team_default",
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-no-such-team-model",
+              "reason": "model_unavailable",
+              "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+            }
+          ]
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "team_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-team-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": false
+            },
+            "launchSource": null
+          },
+          {
+            "address": "/engineer",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "agent_default",
+              "fallbacks": []
+            }
+          },
+          {
+            "address": "/reviewer",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "agent_default",
+              "fallbacks": []
+            }
+          },
+          {
+            "address": "/offline",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "codex_app_server",
+                    "llmModelIdentifier": "gpt-5.5",
+                    "reason": "runtime_unavailable",
+                    "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "codex_app_server",
+                  "llmModelIdentifier": "gpt-5.5",
+                  "reason": "runtime_unavailable",
+                  "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/unoffered",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/badsettings",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "grok_build",
+                    "llmModelIdentifier": "grok-4.7",
+                    "reason": "model_settings_invalid",
+                    "detail": "Its model settings are invalid: Value is not one of the supported options."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "grok_build",
+                  "llmModelIdentifier": "grok-4.7",
+                  "reason": "model_settings_invalid",
+                  "detail": "Its model settings are invalid: Value is not one of the supported options."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/incomplete",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": null,
+                    "reason": "incomplete",
+                    "detail": "It names no model."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": null,
+                  "reason": "incomplete",
+                  "detail": "It names no model."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "restoredPair": {
+        "defaultLaunchConfiguration": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "dlc-alt-model",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "ownSource": true
+        },
+        "defaultLaunchSource": {
+          "origin": "team_default",
+          "fallbacks": []
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": []
+              },
+              "ownSource": false
+            },
+            "launchSource": null
+          },
+          {
+            "address": "/engineer",
+            "launchConfiguration": {
+              "runtimeKind": "grok_build",
+              "llmModelIdentifier": "grok-4.7",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "agent_default",
+              "fallbacks": []
+            }
+          },
+          {
+            "address": "/unoffered",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "team_default",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "agyLaunches": [
+        {
+          "runId": "dlc_manager_c16bc1_b703610746044600b9f0f78a427e3bbb",
+          "model": "gemini-3.8-flash-low"
+        },
+        {
+          "runId": "dlc_manager_c16bc1_d8ca13b8db784426adcf68b32a3ef72a",
+          "model": "gemini-3.8-flash-low"
+        },
+        {
+          "runId": "dlc_engineer_b0d1b7_4880c9979ce247dcbbc775a5b6046db5",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_engineer_b0d1b7_4ab5d5980d084d96a1a2e7f82b9ac819",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_reviewer_856f0e_a6e219b500174975a5fb433048a70fd8",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_reviewer_856f0e_2f854835529549d6aaae57aaf9a599d0",
+          "model": "dlc-alt-model"
+        }
+      ],
+      "grokSessions": [
+        {
+          "model": null
+        },
+        {
+          "model": null
+        },
+        {
+          "model": "grok-4.7"
+        },
+        {
+          "model": "grok-4.7"
+        }
+      ]
+    }
+  },
+  "teamLifecycle": {
+    "copies": {
+      "first": "dlc_squad_550530_93087ea9a65c46ab89859c9366ae33ce",
+      "second": "dlc_squad_550530_da742a0bde654d19a2b3009ac28f8fcf"
+    },
+    "restore": {
+      "secondSource": {
+        "defaultLaunchConfiguration": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "inherited",
+            "fallbacks": [
+              {
+                "layer": "team_default",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "dlc-no-such-team-model",
+                "reason": "model_unavailable",
+                "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+              }
+            ]
+          },
+          "ownSource": true
+        },
+        "defaultLaunchSource": {
+          "origin": "inherited",
+          "fallbacks": [
+            {
+              "layer": "team_default",
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-no-such-team-model",
+              "reason": "model_unavailable",
+              "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+            }
+          ]
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "team_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-team-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-team-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": false
+            },
+            "launchSource": null
+          },
+          {
+            "address": "/engineer",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "agent_default",
+              "fallbacks": []
+            }
+          },
+          {
+            "address": "/reviewer",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "agent_default",
+              "fallbacks": []
+            }
+          },
+          {
+            "address": "/offline",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "codex_app_server",
+                    "llmModelIdentifier": "gpt-5.5",
+                    "reason": "runtime_unavailable",
+                    "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "codex_app_server",
+                  "llmModelIdentifier": "gpt-5.5",
+                  "reason": "runtime_unavailable",
+                  "detail": "Codex App Server command '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-fake-grok-s7zXNn/missing/codex' is not available."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/unoffered",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/badsettings",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "grok_build",
+                    "llmModelIdentifier": "grok-4.7",
+                    "reason": "model_settings_invalid",
+                    "detail": "Its model settings are invalid: Value is not one of the supported options."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "grok_build",
+                  "llmModelIdentifier": "grok-4.7",
+                  "reason": "model_settings_invalid",
+                  "detail": "Its model settings are invalid: Value is not one of the supported options."
+                }
+              ]
+            }
+          },
+          {
+            "address": "/incomplete",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "gemini-3.8-flash-low",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "inherited",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": null,
+                    "reason": "incomplete",
+                    "detail": "It names no model."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "inherited",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": null,
+                  "reason": "incomplete",
+                  "detail": "It names no model."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "restoredPair": {
+        "defaultLaunchConfiguration": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "dlc-alt-model",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+          "source": {
+            "origin": "team_default",
+            "fallbacks": []
+          },
+          "ownSource": true
+        },
+        "defaultLaunchSource": {
+          "origin": "team_default",
+          "fallbacks": []
+        },
+        "members": [
+          {
+            "address": "/lead",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": []
+              },
+              "ownSource": false
+            },
+            "launchSource": null
+          },
+          {
+            "address": "/engineer",
+            "launchConfiguration": {
+              "runtimeKind": "grok_build",
+              "llmModelIdentifier": "grok-4.7",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "agent_default",
+                "fallbacks": []
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "agent_default",
+              "fallbacks": []
+            }
+          },
+          {
+            "address": "/unoffered",
+            "launchConfiguration": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "dlc-alt-model",
+              "llmConfig": null,
+              "autoExecuteTools": true,
+              "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dlc-e2e-5bWL0f/workspace",
+              "source": {
+                "origin": "team_default",
+                "fallbacks": [
+                  {
+                    "layer": "agent_default",
+                    "runtimeKind": "antigravity_cli",
+                    "llmModelIdentifier": "dlc-no-such-model",
+                    "reason": "model_unavailable",
+                    "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                  }
+                ]
+              },
+              "ownSource": true
+            },
+            "launchSource": {
+              "origin": "team_default",
+              "fallbacks": [
+                {
+                  "layer": "agent_default",
+                  "runtimeKind": "antigravity_cli",
+                  "llmModelIdentifier": "dlc-no-such-model",
+                  "reason": "model_unavailable",
+                  "detail": "'dlc-no-such-model' is no longer offered by Antigravity CLI."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "agyLaunches": [
+        {
+          "runId": "dlc_manager_c16bc1_b703610746044600b9f0f78a427e3bbb",
+          "model": "gemini-3.8-flash-low"
+        },
+        {
+          "runId": "dlc_manager_c16bc1_d8ca13b8db784426adcf68b32a3ef72a",
+          "model": "gemini-3.8-flash-low"
+        },
+        {
+          "runId": "dlc_engineer_b0d1b7_4880c9979ce247dcbbc775a5b6046db5",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_engineer_b0d1b7_4ab5d5980d084d96a1a2e7f82b9ac819",
+          "model": "dlc-alt-model"
+        },
+        {
+          "runId": "dlc_reviewer_856f0e_a6e219b500174975a5fb433048a70fd8",
+          "model": "dlc-alt-model"
+        }
+      ],
+      "grokSessions": [
+        {
+          "model": null
+        },
+        {
+          "model": null
+        },
+        {
+          "model": "grok-4.7"
+        },
+        {
+          "model": "grok-4.7"
+        }
+      ]
+    }
+  },
+  "cleanup": {
+    "dataRemoved": true,
+    "grokRemoved": true,
+    "homeRemoved": true,
+    "serverClosed": true,
+    "remainingRoots": 0,
+    "leftoverProcesses": "",
+    "errors": []
+  }
+}

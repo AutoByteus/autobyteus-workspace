@@ -1,0 +1,176 @@
+{
+  "startedAt": "2026-12-02T23:11:59.042Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "SDV-08": {
+      "result": "Pass",
+      "description": "autobyteus-704: an Org's lookups (L-2 no stray top-level row, L-3 Show Task in Projects, L-1 Projects after the Org stops and is deleted)",
+      "details": {
+        "parts": {
+          "L-2": {
+            "result": "Pass",
+            "details": {
+              "the Org opened": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_ec33_bef1c08a4c1d4a679e28c20458ebd978"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096"
+                }
+              ],
+              "the manager's row": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_ec33_bef1c08a4c1d4a679e28c20458ebd978"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096"
+                }
+              ],
+              "the agent worker's row": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_ec33_bef1c08a4c1d4a679e28c20458ebd978"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096"
+                }
+              ],
+              "the team worker's row": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_ec33_bef1c08a4c1d4a679e28c20458ebd978"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096"
+                }
+              ],
+              "the agent Task's card": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_ec33_bef1c08a4c1d4a679e28c20458ebd978"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096"
+                }
+              ],
+              "the team Task's card": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_ec33_bef1c08a4c1d4a679e28c20458ebd978"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096"
+                }
+              ]
+            }
+          },
+          "L-3": {
+            "result": "Pass",
+            "details": {
+              "agent": {
+                "board": "project:project_9257ef47-14b7-450c-a93c-a9bd7d8d8e1d"
+              },
+              "team": {
+                "board": "project:project_9257ef47-14b7-450c-a93c-a9bd7d8d8e1d"
+              }
+            }
+          },
+          "L-1": {
+            "result": "Pass",
+            "details": {
+              "before": {
+                "serverRuns": [
+                  "helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096"
+                ],
+                "projectShown": true,
+                "listedRunShown": true,
+                "orgShown": false
+              },
+              "after the stop": {
+                "serverRuns": [
+                  "helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096"
+                ],
+                "projectShown": true,
+                "listedRunShown": true,
+                "orgShown": false
+              },
+              "after the stop: Task lines": "each opens its worker",
+              "after the deletion": {
+                "serverRuns": [
+                  "helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096"
+                ],
+                "projectShown": true,
+                "listedRunShown": true,
+                "orgShown": false
+              },
+              "after the deletion: Task lines": "each opens its worker",
+              "topLevelAfterDeletion": [
+                {
+                  "kind": "team",
+                  "runId": "squad_lk_ec33_916f581ea57c4fa7895d6ad1bc0f02b6"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096"
+                }
+              ]
+            }
+          },
+          "browser": {
+            "result": "Pass",
+            "details": "none"
+          }
+        },
+        "ids": {
+          "orgRunId": "org_lk_ec33_bef1c08a4c1d4a679e28c20458ebd978",
+          "managerRunId": "manager_lk_ec33_bf83ee9dcf33472094fc9b947316adf6",
+          "workers": {
+            "agent": "worker_lk_ec33_48142d4c365549dcbecf3cdddb576eaa",
+            "team": "worker_lk_ec33_33edc1bff78e4a7da04bb95952ca595f"
+          },
+          "listedAgentRunId": "helper_lk_ec33_618240ffe92e4dcb9de9f35c9c95c096",
+          "projectId": "project_9257ef47-14b7-450c-a93c-a9bd7d8d8e1d",
+          "tasks": {
+            "agent": "project_task_6098cbe4-783a-48c9-9800-57a8dd63a63e",
+            "team": "project_task_9f21d57c-913c-4466-8d98-f823a8a2024b"
+          }
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 1223,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 1159,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:53589",
+    "frontendUrl": "http://127.0.0.1:53590",
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-ZW1Qrp"
+  },
+  "browserVersion": "158.0.8127.89",
+  "result": "Pass",
+  "finishedAt": "2026-12-02T23:13:41.744Z"
+}

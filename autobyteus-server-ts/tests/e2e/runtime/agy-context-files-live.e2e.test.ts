@@ -12,18 +12,20 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
-import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
+import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 // Real AGY (agy-image-context-input AC-006): images and files attached in the app reach an Antigravity agent
 // through the real server (REST upload + finalize as the web stores do, app WebSocket send, normalizer, AGY
 // backend), the agent opens them with its native view_file and answers from their actual content. Solid-colour
 // PNGs make the colour unknowable without seeing the image. Standalone run and Team member.
 // Opt-in (about 1 minute; uses the local `agy` login; leave ANTIGRAVITY_CLI_COMMAND unset):
+// Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
+// fails before any run when the installed agy does not offer it, and each run and member must launch on it.
 //   RUN_AGY_CONTEXT_FILES_E2E=1 [AGY_E2E_MODEL=<id>] [AGY_CONTEXT_FILES_EVIDENCE_DIR=<dir>] vitest run tests/e2e/runtime/agy-context-files-live.e2e.test.ts
 const live = process.env["RUN_AGY_CONTEXT_FILES_E2E"] === "1" && !process.env["ANTIGRAVITY_CLI_COMMAND"] &&
   spawnSync("agy", ["--version"], { stdio: "ignore" })["status"] === 0;
 const suite = live ? describe : describe.skip;
-const MODEL = process.env["AGY_E2E_MODEL"] ?? "gemini-3.8-flash-low";
 const evidenceDir = path.resolve(process.env["AGY_CONTEXT_FILES_EVIDENCE_DIR"]
   ?? path.join(os.tmpdir(), "agy-context-files-live-evidence"));
 const TURN_MS = 150_000;
@@ -103,12 +105,18 @@ suite("real AGY sees app-attached images and files through the real server", () 
       } catch { /* Ignore only malformed diagnostic transport rows. */ }
     });
     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+    // A stream takes commands from its CONNECTED message, not from the socket's open (autobyteus-461; 706 FU-002).
+    await waitConnected(frames);
     return { socket, frames };
   };
   const send = (socket: WebSocket, agentRunId: string, content: string, images: string[], files: string[]) =>
     socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { ...buildE2eClientCommandIds(), agent_run_id: agentRunId,
       content, context_file_paths: files, image_urls: images } }));
-  /** Waits for the agent's turn to finish; returns its reply text and the paths it opened with view_file. */
+  /**
+   * Waits for the agent's turn to finish; returns its reply text and the paths it opened with view_file. The CLI shows the
+   * model `read_file` (with `Path`) for `view_file` (with `AbsolutePath`) since agy 1.5.15 (agy-native-tool-policy.ts,
+   * autobyteus-588): either name counts (706 FU-002).
+   */
   const turn = async (frames: Wire[], agentRunId: string | null, label: string) => {
     const mine = () => frames.filter((f) => !agentRunId || f.payload["agent_run_id"] === agentRunId);
     const deadline = Date.now() + TURN_MS;
@@ -118,8 +126,10 @@ suite("real AGY sees app-attached images and files through the real server", () 
     expect(mine().some((f) => f.type === "TURN_COMPLETED"), `${label}: ${JSON.stringify(mine()).slice(-3000)}`).toBe(true);
     const reply = mine().filter((f) => f.type === "SEGMENT_CONTENT" && f.payload["segment_type"] === "text")
       .map((f) => String(f.payload["delta"] ?? "")).join("");
-    const opened = mine().filter((f) => f.type === "TOOL_EXECUTION_SUCCEEDED" && f.payload["tool_name"] === "view_file")
-      .map((f) => String((f.payload["tool_args"] ?? f.payload["arguments"])?.["AbsolutePath"] ?? ""));
+    const opened = mine().filter((f) => f.type === "TOOL_EXECUTION_SUCCEEDED"
+      && (f.payload["tool_name"] === "view_file" || f.payload["tool_name"] === "read_file"))
+      .map((f) => { const args = (f.payload["tool_args"] ?? f.payload["arguments"]) as Record<string, unknown> | undefined;
+        return String(args?.["AbsolutePath"] ?? args?.["Path"] ?? ""); });
     return { reply, opened };
   };
   /** The finalized local path of an uploaded file (inside the server's data folder, named as stored). */
@@ -136,6 +146,7 @@ suite("real AGY sees app-attached images and files through the real server", () 
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;
+    await requireOfferedAgyModel(graphql);
     definitionId = (await graphql<{ createAgentDefinition: { id: string } }>(
       "mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
       { input: { name: "agy-context-files-live-" + randomUUID(), role: "assistant", description: "Daily assistant",
@@ -161,11 +172,12 @@ suite("real AGY sees app-attached images and files through the real server", () 
   const openStandaloneRun = async () => {
     const created = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string | null } }>(
       "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
-      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: MODEL,
+      { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: AGY_LIVE_MODEL,
         llmConfig: null, autoExecuteTools: true, runtimeKind: "antigravity_cli" } });
     expect(created.createAgentRun.success, created.createAgentRun.message).toBe(true);
     const runId = created.createAgentRun.runId!;
     runIds.push(runId);
+    expectAgyLaunch(await agentRunLaunch(graphql, runId), `the run ${runId}`);
     return { runId, ...(await connect("agent", runId)) };
   };
 
@@ -200,9 +212,9 @@ suite("real AGY sees app-attached images and files through the real server", () 
     const created = await graphql<{ createAgentTeamRun: { success: boolean; message: string; teamRunId: string | null } }>(
       "mutation($input: CreateAgentTeamRunInput!) { createAgentTeamRun(input: $input) { success message teamRunId } }",
       { input: { teamDefinitionId,
-        teamConfigs: [{ teamAddress: "/", llmModelIdentifier: MODEL, llmConfig: {}, autoExecuteTools: true,
+        teamConfigs: [{ teamAddress: "/", llmModelIdentifier: AGY_LIVE_MODEL, llmConfig: {}, autoExecuteTools: true,
           runtimeKind: "antigravity_cli", workspaceRootPath: workspace }],
-        memberConfigs: [{ memberAddress: "/alpha", agentDefinitionId: definitionId, llmModelIdentifier: MODEL,
+        memberConfigs: [{ memberAddress: "/alpha", agentDefinitionId: definitionId, llmModelIdentifier: AGY_LIVE_MODEL,
           llmConfig: {}, autoExecuteTools: true, runtimeKind: "antigravity_cli", workspaceRootPath: workspace }] } });
     expect(created.createAgentTeamRun.success, created.createAgentTeamRun.message).toBe(true);
     const teamRunId = created.createAgentTeamRun.teamRunId!;
@@ -210,7 +222,9 @@ suite("real AGY sees app-attached images and files through the real server", () 
     const tree = (await graphql<{ getTeamRunResumeConfig: { executionTree: Record<string, unknown> } }>(
       "query($id: String!) { getTeamRunResumeConfig(teamRunId: $id) { executionTree } }", { id: teamRunId }))
       .getTeamRunResumeConfig.executionTree;
-    const alpha = flattenE2eConfiguredAgentExecutions(tree).find((member) => member.memberName === "alpha")!.agentRunId;
+    const alphaMember = flattenE2eConfiguredAgentExecutions(tree).find((member) => member.memberName === "alpha")!;
+    expectAgyLaunch(alphaMember, "the Team member /alpha");
+    const alpha = alphaMember.agentRunId;
     const draftOwner = { kind: "team_member_draft", teamDraftId: teamRunId, memberAddress: "/alpha" };
     const [image, note] = await finalize(draftOwner, { kind: "team_member_final", teamRunId, agentRunId: alpha }, [
       await upload(draftOwner, "chart.png", solidPng(64, [30, 60, 220]), "image/png"),

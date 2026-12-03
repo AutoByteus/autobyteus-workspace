@@ -16,6 +16,7 @@ import {
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 // A lost runtime session with REAL agent runtimes on the BUILT server (autobyteus-599; AC-007, AC-001 and AC-002 live,
 // AC-003, AC-006, REQ-004, REQ-007; RSK-003). Synthetic runs on a test-owned data root; every runtime home is test-owned:
@@ -30,10 +31,17 @@ import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 //   LC-02 (Claude, RSK-003): the server stops while a run is busy in a foreground command; after the restart the run's
 //         next message resumes its saved session (the process now opens at activation) and recalls its context; no renewal.
 //   LC-03 (Codex, AC-002): the thread's rollout is removed from CODEX_HOME; the next message renews the same way.
-// Paid inference, one short turn per step, the cheapest models (Claude haiku, Codex gpt-5.6-luna or CODEX_E2E_MODEL).
+//   LC-04 (Antigravity, autobyteus-718 AC-007): era 1 answers; the run's saved conversation is then one the CLI does not have;
+//         the next message is answered in a new conversation behind the line, with the hand-over notice first. agy keeps its
+//         conversations in the user's own folder, which this test never touches: with the server stopped it replaces its own
+//         run's saved conversation ID with a never-used one in the test-owned data root (run_metadata.json), which agy answers
+//         exactly as a lost one (718 DEC-003; no public API loses a CLI conversation).
+// Paid inference, one short turn per step, the cheapest models (Claude haiku, Codex gpt-5.6-luna or CODEX_E2E_MODEL, AGY the
+// shared live AGY model of ../helpers/agy-live-model.ts: AGY_E2E_MODEL, default gemini-4-hydrogen-medium).
 // Gates (run each runtime alone):
 //   Claude: RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault (the `claude` CLI on PATH)
 //   Codex:  RUN_CODEX_E2E=1 (the host's ~/.codex/auth.json; the `codex` CLI on PATH)
+//   AGY:    RUN_AGY_E2E=1 (the host's agy login; the `agy` CLI on PATH; adds two conversations to the user's agy history)
 // Built server first: pnpm -C autobyteus-server-ts build. Command (resolved PATH, the real HOME only to find the CLIs' logins):
 //   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" <gate> \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/lost-session-renewal-live.e2e.test.ts --no-watch
@@ -54,6 +62,8 @@ const CODEX_CLI = which("codex");
 const CODEX_AUTH = path.join(os.homedir(), ".codex", "auth.json");
 const CLAUDE_ENABLED = process.env.RUN_CLAUDE_E2E === "1" && BUILT && TEST_VAULT !== "" && CLAUDE_CLI !== "";
 const CODEX_ENABLED = process.env.RUN_CODEX_E2E === "1" && BUILT && CODEX_CLI !== "" && existsSync(CODEX_AUTH);
+const AGY_CLI = which("agy");
+const AGY_ENABLED = process.env.RUN_AGY_E2E === "1" && BUILT && AGY_CLI !== "";
 const EVIDENCE_DIR = process.env.LOST_SESSION_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
 const HANDOVER_NOTICE_START = "[System: runtime hand-over]";
 const markerText = (runtimeName: string) =>
@@ -378,6 +388,72 @@ describe.runIf(CODEX_ENABLED)("a lost Codex thread with the real Codex app-serve
     const lastTurn = turnStarts.at(-1) ?? "";
     expect(lastTurn.includes(HANDOVER_NOTICE_START), "the fresh thread's first input carries the hand-over notice").toBe(true);
     await live.keep("LC-03-codex.json", { runId, lost, fresh, model, answer: renewed.text, marker: live.active(dir())[0] });
+    await live.terminate(runId);
+  }, 900_000);
+});
+
+describe.runIf(AGY_ENABLED)("a lost Antigravity conversation with the real agy on the built server (autobyteus-718 AC-007)", () => {
+  const live = liveServer("agy", async (root) => {
+    const recorder = path.join(root, "bin", "agy-recorder.cjs");
+    await fs.mkdir(path.join(root, "wire"), { recursive: true });
+    await fs.writeFile(recorder, recorderSource(AGY_CLI, path.join(root, "wire", "agy")), { mode: 0o755 });
+    // The real HOME: agy's login (and its conversations) are the host's.
+    return { HOME: os.homedir(), ANTIGRAVITY_CLI_COMMAND: recorder };
+  });
+  const wire = () => readWire(path.join(live.runtimeRoot, "wire", "agy"));
+  const MARKER = markerText("Antigravity CLI");
+  let model = "";
+
+  beforeAll(async () => {
+    await live.setUp();
+    model = await requireOfferedAgyModel(live.gql);
+  }, 300_000);
+  afterAll(async () => { await live.tearDown(); }, 180_000);
+
+  it("LC-04: a conversation agy no longer has continues in a new conversation with the line and the notice (718 AC-007)", async () => {
+    const { runId, dir } = await live.createRun("antigravity_cli", model, "lc04");
+    await live.talk(runId, "Reply only OK.", "era 1");
+    expectAgyLaunch(await agentRunLaunch(live.gql, runId), "the run", model);
+    const saved = (await live.metadata(dir())).platformAgentRunId as string;
+    expect(saved, "era 1 has an agy conversation").toMatch(/^[a-f\d-]{36}$/i);
+    const era1 = live.active(dir()).map((record) => record.id as string);
+    await live.terminate(runId);
+    // DEC-003: the run's own saved conversation becomes one agy never had; the user's agy folder is not touched.
+    await live.stop();
+    const lost = randomUUID();
+    const metadataFile = path.join(dir(), "run_metadata.json");
+    await fs.writeFile(metadataFile, JSON.stringify({ ...await live.metadata(dir()), platformAgentRunId: lost }, null, 2));
+    await live.launch();
+    const sentAt = Date.now();
+
+    const renewed = await live.talk(runId, "Reply with one short sentence saying you are ready.", "after the loss");
+
+    const key = `session_renewal:${runId}:${lost}`;
+    const segments = live.completeSegments(dir()).filter((segment) => segment.boundary_key === key);
+    expect(segments, "the earlier records kept as one segment").toHaveLength(1);
+    expect(readRaw(path.join(dir(), segments[0]!.file_name)).map((record) => record.id), "the segment is era 1's records").toEqual(era1);
+    expect(segments[0]).toMatchObject({ boundary_type: "runtime_switch", runtime_kind: "antigravity_cli" });
+    expect(live.renewalMarkers(dir()), "one marker").toHaveLength(1);
+    expect(live.active(dir())[0], "the marker first, in the 599 words").toMatchObject({ sender_id: "system.runtime_handover", correlation_id: key, content: MARKER });
+    const fresh = (await live.metadata(dir())).platformAgentRunId as string;
+    expect(fresh, "a new conversation").toMatch(/^[a-f\d-]{36}$/i);
+    expect([lost, saved]).not.toContain(fresh);
+    expect((await live.metadata(dir())).llmModelIdentifier, "the same model").toBe(model);
+    expectAgyLaunch(await agentRunLaunch(live.gql, runId), "the renewed run", model);
+    expect(renewed.text.trim().length, "the agent answered").toBeGreaterThan(0);
+    const after = wire().filter((p) => p.startedAt >= sentAt);
+    const triedLost = after.filter((p) => p.argv[p.argv.indexOf("--conversation") + 1] === lost);
+    expect(triedLost.length, "the saved conversation was tried at activation").toBeGreaterThanOrEqual(1);
+    const freshProcess = after.find((p) => p.argv.includes("--new-project") && p.sentText.includes("\"event\":\"user\""));
+    expect(freshProcess, "a new agy conversation took the message").toBeTruthy();
+    const firstInput = freshProcess!.sentText.split("\n").find((line) => line.includes("\"event\":\"user\"")) ?? "";
+    expect(firstInput.includes(HANDOVER_NOTICE_START), "the new conversation's first input carries the hand-over notice").toBe(true);
+    expect(firstInput.indexOf(HANDOVER_NOTICE_START)).toBeLessThan(firstInput.indexOf("saying you are ready"));
+    const warnings = live.serverLog().split("RUNTIME_SESSION_LOST").slice(1).map((text) => text.slice(0, 600));
+    expect(warnings.filter((warning) => warning.includes(runId)), "one warning for this run").toHaveLength(1);
+    await live.keep("LC-04-agy.json", { runId, saved, lost, fresh, model, answerAfterLoss: renewed.text,
+      triedLostArgv: triedLost.map((p) => p.argv.filter((arg) => !arg.includes(live.runtimeRoot))),
+      firstInputStart: firstInput.slice(0, 400), marker: live.active(dir())[0], warning: warnings.find((warning) => warning.includes(runId)) });
     await live.terminate(runId);
   }, 900_000);
 });

@@ -9,6 +9,9 @@ import { taskBearingTreeRows, taskBearingView } from '~/services/agentOrgExecuti
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import { useRunTreeStore } from '~/stores/runTreeStore';
 import { useRunStatusStore } from '~/stores/runStatusStore';
+import { useTaskWorkerTaskStore } from '~/stores/taskWorkerTaskStore';
+import { useTaskLocatorStore } from '~/stores/taskLocatorStore';
+import type { TaskWorkerRef, TaskWorkerTask } from '~/types/project';
 vi.mock('@iconify/vue', () => ({ Icon: { props: ['icon'], template: '<span :data-icon="icon" />' } }));
 
 /**
@@ -85,6 +88,33 @@ describe('Org history delegated rows (SR-084)', () => {
     expect(actions.onInspectAgentOrgExecution).toHaveBeenCalledWith(expect.objectContaining({ rootRunId: 'org-run' }), 'agent-task-lead', '');
     await wrapper.get('[data-agent-run-id="agent-worker-task"]').trigger('click');
     expect(actions.onInspectAgentOrgExecution).toHaveBeenLastCalledWith(expect.objectContaining({ rootRunId: 'org-run' }), 'agent-worker-task', '/worker');
+  });
+
+  it('autobyteus-704 L-3: its Task workers show their Task\'s summary, which locates the Task; on a page without a right panel the worker\'s row opens first', async () => {
+    const task = (taskId: string): TaskWorkerTask => ({ taskId, projectId: 'project-1', title: `Task ${taskId}`, description: `Do ${taskId}.`, status: 'TODO' });
+    const store = useTaskWorkerTaskStore();
+    const retained: TaskWorkerRef[][] = [];
+    vi.spyOn(store, 'retain').mockImplementation((workers) => { retained.push([...workers]); return () => undefined; });
+    vi.spyOn(store, 'taskOf').mockImplementation((worker) => worker.kind === 'agent' && worker.agentRunId === 'agent-worker-task' ? task('t-agent')
+      : worker.kind === 'team' && worker.teamRunId === 'team-task' ? task('t-team') : null);
+    const { wrapper, actions } = mountOrg();
+    await nextTick();
+    const summaryOf = (selector: string) => wrapper.get(selector).find('[data-test="workspace-task-worker-task-summary"]');
+    expect(summaryOf('[data-agent-run-id="agent-worker-task"]').text()).toBe('Task t-agent');
+    expect(summaryOf('[data-test="workspace-team-transient-execution-row"][data-delegated-run-kind="task_team"]').text()).toBe('Task t-team');
+    // A Team copy's member is no Task's worker: one line.
+    expect(summaryOf('[data-agent-run-id="agent-task-worker"]').exists()).toBe(false);
+    expect(retained.at(-1)).toEqual([{ kind: 'agent', agentRunId: 'agent-worker-task' }, { kind: 'team', teamRunId: 'team-task' }]);
+
+    const locator = useTaskLocatorStore();
+    await summaryOf('[data-agent-run-id="agent-worker-task"]').trigger('click');
+    expect(locator.request?.task).toEqual(task('t-agent'));
+    expect(actions.onInspectAgentOrgExecution).toHaveBeenCalledTimes(1);
+    expect(actions.onInspectAgentOrgExecution).toHaveBeenLastCalledWith(expect.objectContaining({ rootRunId: 'org-run' }), 'agent-worker-task', '/worker');
+    // With a right panel (a mounted workspace tool shell) the Task is located without opening anything.
+    locator.registerShell();
+    await summaryOf('[data-agent-run-id="agent-worker-task"]').trigger('click');
+    expect(actions.onInspectAgentOrgExecution).toHaveBeenCalledTimes(1);
   });
 
   it('a delegated row leaves when the tree\'s change removes it', async () => {

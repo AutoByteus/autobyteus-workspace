@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import net from "node:net";
@@ -134,7 +135,7 @@ class Node {
   constructor(readonly label: string, base: string, private readonly lm: FakeModel) { this.root = path.join(base, label); }
   get memory() { return path.join(this.root, "memory"); }
   get url() { return `http://127.0.0.1:${this.port}`; }
-  get database() { return path.join(this.root, "db", "test.db"); }
+  get database() { return serverDatabasePath(this.root, "test"); }
   async start(): Promise<void> {
     if (!this.port) this.port = await freePort();
     await fs.mkdir(path.join(this.root, "home"), { recursive: true });

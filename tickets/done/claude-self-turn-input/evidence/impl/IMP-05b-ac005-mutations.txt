@@ -1,0 +1,28 @@
+# IMP-05b
+# Command: source mutated in place (A: ACP refusal condition never true; B: claimNext ignores waitsForTerminalOf; C: provider-origin return removed), each restored with cp after its run
+# Commit: 4ee91427f6 (branch codex/claude-self-turn-input) (same source, before the commit)
+# Environment: macOS arm64, Node, vitest (autobyteus-server-ts); 2026-12-02
+
+== mutation A: the ACP refusal fails as before (no undelivered)
+     × is refused once, keeps its place before a later message, and starts its turn after the agent's turn ends 10082ms
+     × does not wait when the agent's turn has already ended by the time the refusal is applied 43ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed (2)
+== mutation B: claimNext ignores the wait
+1
+      Tests  2 passed (2)
+== restored
+== mutation B on the admission unit tests: claimNext ignores the wait
+     × keeps a refused start at its FIFO place, not claimable until its blocking turn ended; nothing overtakes it 4ms
+     × forgets the ends seen by an earlier claim: a later refusal naming that turn waits 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 20 passed (22)
+== mutation C: provider-origin starts attributed again (the base rule)
+     × never takes a provider-origin start as the claim's turn: the backend's result decides 4ms
+     × does not associate a forwarded, unassociated entry with a provider-origin start 1ms
+     × does not wait when the blocking turn ended while the claim was in flight 0ms
+     × is delivered when the self-started turn ends before the message reaches Claude 6ms
+     × is delivered when a second self-started turn is open by then (Monitor events) 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 27 passed (32)
+== restored

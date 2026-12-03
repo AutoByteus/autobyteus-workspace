@@ -1,0 +1,1172 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:75290) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts (13 tests | 13 skipped)
+(node:76808) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory
+============================================================
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+[2026-12-02T21:18:02.106Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Node access: local control socket not opened. The node's local control socket path is 119 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Private network: caller socket not opened. The private network's caller socket path is 116 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Registered required tool unit: Sandbox Tools
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+[2026-12-02T21:18:02.422Z] [INFO] [secret-management.vault] Secret vault: application database
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Agent Definition created successfully with ID: ab460-agy-f1ac7c
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Created and registered workspace ID: agent_ws_f4a033510d66c7de2577ff81838e7ba64a814c973d76038a348ae266df6e66da
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Reusing registered workspace ID: agent_ws_f4a033510d66c7de2577ff81838e7ba64a814c973d76038a348ae266df6e66da
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+AGY compaction detection off for run ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Agent websocket attached for run ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d
+Created agent session 872225ad-48db-4714-828d-db26ca285eb9 for run ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d
+Agent WebSocket connected: session=872225ad-48db-4714-828d-db26ca285eb9, run=ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Agent Definition with ID ab460-agy-f1ac7c updated successfully.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Agent Definition with ID ab460-agy-f1ac7c updated successfully.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Reusing registered workspace ID: agent_ws_f4a033510d66c7de2577ff81838e7ba64a814c973d76038a348ae266df6e66da
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+AGY compaction detection off for run ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Agent Definition with ID ab460-agy-f1ac7c updated successfully.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_agy_f1ac7c_f771647c8e0e4e3ebc5d95701134877d/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Agent Definition created successfully with ID: ab460-worker-28e5db
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Agent Definition created successfully with ID: ab460-plain-28e5db
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Agent Definition created successfully with ID: ab460-manager-28e5db
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Agent Team Definition created successfully with ID: ab460-team-28e5db
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Reusing registered workspace ID: agent_ws_f4a033510d66c7de2577ff81838e7ba64a814c973d76038a348ae266df6e66da
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Created agent session c8330dba-f2da-43d0-bee1-724d50e54775 for run ab460_team_28e5db_c4d760576c6748408359f0163078e3f6
+Agent team websocket attached for team run ab460_team_28e5db_c4d760576c6748408359f0163078e3f6
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Agent Team WebSocket connected: session=c8330dba-f2da-43d0-bee1-724d50e54775, run=ab460_team_28e5db_c4d760576c6748408359f0163078e3f6
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Reusing registered workspace ID: agent_ws_f4a033510d66c7de2577ff81838e7ba64a814c973d76038a348ae266df6e66da
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Reusing registered workspace ID: agent_ws_f4a033510d66c7de2577ff81838e7ba64a814c973d76038a348ae266df6e66da
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+AGY compaction detection off for run ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Agent websocket attached for run ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5
+Created agent session 818159ec-eca4-45c3-a7ef-5dceefc2abc0 for run ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5
+Agent WebSocket connected: session=818159ec-eca4-45c3-a7ef-5dceefc2abc0, run=ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Reusing registered workspace ID: agent_ws_f4a033510d66c7de2577ff81838e7ba64a814c973d76038a348ae266df6e66da
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Reusing registered workspace ID: agent_ws_f4a033510d66c7de2577ff81838e7ba64a814c973d76038a348ae266df6e66da
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+AGY compaction detection off for run ab460_worker_28e5db_9ae58dc8e6d94ec38acc6f79f638af43: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_worker_28e5db_9ae58dc8e6d94ec38acc6f79f638af43/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_worker_28e5db_9ae58dc8e6d94ec38acc6f79f638af43/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Reusing registered workspace ID: agent_ws_f4a033510d66c7de2577ff81838e7ba64a814c973d76038a348ae266df6e66da
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+AGY compaction detection off for run ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_plain_28e5db_dbe60ed1b68645258bfdaad3206e1d6d/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/workspace.
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Reusing registered workspace ID: agent_ws_f4a033510d66c7de2577ff81838e7ba64a814c973d76038a348ae266df6e66da
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_plain_28e5db_dbe60ed1b68645258bfdaad3206e1d6d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_plain_28e5db_dbe60ed1b68645258bfdaad3206e1d6d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_plain_28e5db_dbe60ed1b68645258bfdaad3206e1d6d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_plain_28e5db_dbe60ed1b68645258bfdaad3206e1d6d/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+AGY compaction detection off for run ab460_plain_28e5db_dbe60ed1b68645258bfdaad3206e1d6d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_plain_28e5db_dbe60ed1b68645258bfdaad3206e1d6d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_plain_28e5db_dbe60ed1b68645258bfdaad3206e1d6d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_plain_28e5db_dbe60ed1b68645258bfdaad3206e1d6d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_worker_28e5db_9ae58dc8e6d94ec38acc6f79f638af43/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Agent Definition with ID ab460-worker-28e5db updated successfully.
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_worker_28e5db_9ae58dc8e6d94ec38acc6f79f638af43/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_manager_28e5db_73ea2b17e2a6463f84967fcd9448e7a5/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agents/ab460_worker_28e5db_9ae58dc8e6d94ec38acc6f79f638af43/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_plain_28e5db_dbe60ed1b68645258bfdaad3206e1d6d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_plain_28e5db_dbe60ed1b68645258bfdaad3206e1d6d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI) > API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill-definition-e2e-bNC1GA/memory/agent_teams/ab460_team_28e5db_c4d760576c6748408359f0163078e3f6/ab460_worker_28e5db_280d0eaf653e4d8088f0511a5b1ecf56/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Closed agent session 818159ec-eca4-45c3-a7ef-5dceefc2abc0
+Agent WebSocket disconnected: 818159ec-eca4-45c3-a7ef-5dceefc2abc0
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Closed agent session c8330dba-f2da-43d0-bee1-724d50e54775
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+Closed agent session 872225ad-48db-4714-828d-db26ca285eb9
+Agent WebSocket disconnected: 872225ad-48db-4714-828d-db26ca285eb9
+
+stdout | tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts > Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)
+prisma:info Starting a sqlite pool with 21 connections.
+
+ ✓ tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts (3 tests | 1 skipped) 13019ms
+     ✓ API-05a (AC-012, AC-001, AC-003, AC-008): an added skill is linked into the capsule and announced; a package-file removal is announced; both survive stop, a save while stopped, and resume  10468ms
+     ✓ API-05b (AC-009): a Team member and a delegated copy of the same agent each get their own link and their own notice  1754ms
+(node:77700) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/memory
+============================================================
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+[2026-12-02T21:18:18.740Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Node access: local control socket not opened. The node's local control socket path is 117 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Private network: caller socket not opened. The private network's caller socket path is 114 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+[2026-12-02T21:18:18.913Z] [INFO] [secret-management.vault] Secret vault: application database
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Configuring MCP server with ID: matrix_stdio
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Populating MCP server config cache for the first time...
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+MCP server config cache populated with 0 items.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+In-memory cache: Added new MCP config matrix_stdio.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Attempting to discover and register tools for server ID: matrix_stdio
+
+stderr | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Overwriting existing MCP config with server_id 'matrix_stdio'.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully registered tool definition: 'matrix_stdio_echo'
+Successfully registered tool definition: 'matrix_stdio_add'
+Successfully registered tool definition: 'matrix_stdio_fail'
+Successfully registered tool definition: 'matrix_stdio_slow'
+Successfully registered tool definition: 'matrix_stdio_report_env_and_cwd'
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully discovered and registered 5 tools for server ID: matrix_stdio
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Configuring MCP server with ID: matrix_http
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+In-memory cache: Added new MCP config matrix_http.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Attempting to discover and register tools for server ID: matrix_http
+
+stderr | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Overwriting existing MCP config with server_id 'matrix_http'.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully registered tool definition: 'matrix_http_auth_probe'
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Successfully discovered and registered 1 tools for server ID: matrix_http
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP > agy (scripted CLI): all three tool kinds through autobyteus_agent_tools
+Agent Definition created successfully with ID: mcp-matrix-agy-dfa0de
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP > agy (scripted CLI): all three tool kinds through autobyteus_agent_tools
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/workspace-agy
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/workspace-agy.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP > agy (scripted CLI): all three tool kinds through autobyteus_agent_tools
+Created and registered workspace ID: agent_ws_0868ebc4a138e42c5362928141119da9db784835e05bac6e7c5b58065ed27842
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP > agy (scripted CLI): all three tool kinds through autobyteus_agent_tools
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/workspace-agy
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/workspace-agy.
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP > agy (scripted CLI): all three tool kinds through autobyteus_agent_tools
+Reusing registered workspace ID: agent_ws_0868ebc4a138e42c5362928141119da9db784835e05bac6e7c5b58065ed27842
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP > agy (scripted CLI): all three tool kinds through autobyteus_agent_tools
+AGY compaction detection off for run mcp_matrix_agy_dfa0de_8acb126993b944e5a2d75930d4be646d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP > agy (scripted CLI): all three tool kinds through autobyteus_agent_tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/memory/agents/mcp_matrix_agy_dfa0de_8acb126993b944e5a2d75930d4be646d/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP > agy (scripted CLI): all three tool kinds through autobyteus_agent_tools
+Agent websocket attached for run mcp_matrix_agy_dfa0de_8acb126993b944e5a2d75930d4be646d
+Created agent session d5008a2c-d233-48af-b0ce-f533bf8866c9 for run mcp_matrix_agy_dfa0de_8acb126993b944e5a2d75930d4be646d
+Agent WebSocket connected: session=d5008a2c-d233-48af-b0ce-f533bf8866c9, run=mcp_matrix_agy_dfa0de_8acb126993b944e5a2d75930d4be646d
+
+stderr | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP > agy (scripted CLI): all three tool kinds through autobyteus_agent_tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-runtime-matrix-e2e-t90AUj/memory/agents/mcp_matrix_agy_dfa0de_8acb126993b944e5a2d75930d4be646d/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP > agy (scripted CLI): all three tool kinds through autobyteus_agent_tools
+Closed agent session d5008a2c-d233-48af-b0ce-f533bf8866c9
+Agent WebSocket disconnected: d5008a2c-d233-48af-b0ce-f533bf8866c9
+
+stdout | tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+prisma:info Starting a sqlite pool with 21 connections.
+
+ ✓ tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts (6 tests | 5 skipped) 1394ms
+     ✓ agy (scripted CLI): all three tool kinds through autobyteus_agent_tools  788ms
+(node:78063) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-707-gated-suites-database/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/memory
+============================================================
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+[2026-12-02T21:18:23.152Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Node access: local control socket not opened. The node's local control socket path is 118 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Private network: caller socket not opened. The private network's caller socket path is 115 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Registered required tool unit: Browser Tools
+
+stderr | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully registered tool definition: 'search_web'
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+[2026-12-02T21:18:23.494Z] [INFO] [secret-management.vault] Secret vault: application database
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Configuring MCP server with ID: hdr
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Populating MCP server config cache for the first time...
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+MCP server config cache populated with 0 items.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+In-memory cache: Added new MCP config hdr.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Attempting to discover and register tools for server ID: hdr
+
+stderr | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Overwriting existing MCP config with server_id 'hdr'.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully registered tool definition: 'hdr_auth_probe'
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully discovered and registered 1 tools for server ID: hdr
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Configuring MCP server with ID: tok
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+In-memory cache: Added new MCP config tok.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Attempting to discover and register tools for server ID: tok
+
+stderr | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Overwriting existing MCP config with server_id 'tok'.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully registered tool definition: 'tok_auth_probe'
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Successfully discovered and registered 1 tools for server ID: tok
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: the agent's tool calls reach both servers with their credentials
+Agent Definition created successfully with ID: mcp-http-auth-agy-e4aa68b3-5005-4623-8aa4-0c6b0bfd611e
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: the agent's tool calls reach both servers with their credentials
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/workspace-agy
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/workspace-agy.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: the agent's tool calls reach both servers with their credentials
+Created and registered workspace ID: agent_ws_023067a41a221b7ccaf956c0efa58af4030e9bc343b85a1d652e902c93695878
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: the agent's tool calls reach both servers with their credentials
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/workspace-agy
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/workspace-agy.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: the agent's tool calls reach both servers with their credentials
+Reusing registered workspace ID: agent_ws_023067a41a221b7ccaf956c0efa58af4030e9bc343b85a1d652e902c93695878
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: the agent's tool calls reach both servers with their credentials
+AGY compaction detection off for run mcp_http_auth_agy_e4aa68b3_5005_4623_8aa4_0c6b0b_75c8270a12034d3786a1759ae96b1388: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: the agent's tool calls reach both servers with their credentials
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/memory/agents/mcp_http_auth_agy_e4aa68b3_5005_4623_8aa4_0c6b0b_75c8270a12034d3786a1759ae96b1388/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: the agent's tool calls reach both servers with their credentials
+Agent websocket attached for run mcp_http_auth_agy_e4aa68b3_5005_4623_8aa4_0c6b0b_75c8270a12034d3786a1759ae96b1388
+Created agent session f14518c5-5602-4f1c-ad8c-364f58d5b1ed for run mcp_http_auth_agy_e4aa68b3_5005_4623_8aa4_0c6b0b_75c8270a12034d3786a1759ae96b1388
+Agent WebSocket connected: session=f14518c5-5602-4f1c-ad8c-364f58d5b1ed, run=mcp_http_auth_agy_e4aa68b3_5005_4623_8aa4_0c6b0b_75c8270a12034d3786a1759ae96b1388
+
+stderr | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: the agent's tool calls reach both servers with their credentials
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/memory/agents/mcp_http_auth_agy_e4aa68b3_5005_4623_8aa4_0c6b0b_75c8270a12034d3786a1759ae96b1388/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: after the server revokes the token, the agent's tool call fails with the HTTP status
+Agent Definition created successfully with ID: mcp-http-auth-agy-revoked-fea2327a-11d9-4ef6-ad55-7f90dbecd511
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: after the server revokes the token, the agent's tool call fails with the HTTP status
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/workspace-agy-revoked
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/workspace-agy-revoked.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: after the server revokes the token, the agent's tool call fails with the HTTP status
+Created and registered workspace ID: agent_ws_a0e5fa2efd7e8e1acfd5e633d7a91e7f99a2490a727c58494f8dc41d7aee3619
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: after the server revokes the token, the agent's tool call fails with the HTTP status
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/workspace-agy-revoked
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/workspace-agy-revoked.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: after the server revokes the token, the agent's tool call fails with the HTTP status
+Reusing registered workspace ID: agent_ws_a0e5fa2efd7e8e1acfd5e633d7a91e7f99a2490a727c58494f8dc41d7aee3619
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: after the server revokes the token, the agent's tool call fails with the HTTP status
+AGY compaction detection off for run mcp_http_auth_agy_revoked_fea2327a_11d9_4ef6_ad5_8bc4f67e30d34c28abc30ec3f11bf92e: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: after the server revokes the token, the agent's tool call fails with the HTTP status
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/memory/agents/mcp_http_auth_agy_revoked_fea2327a_11d9_4ef6_ad5_8bc4f67e30d34c28abc30ec3f11bf92e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: after the server revokes the token, the agent's tool call fails with the HTTP status
+Agent websocket attached for run mcp_http_auth_agy_revoked_fea2327a_11d9_4ef6_ad5_8bc4f67e30d34c28abc30ec3f11bf92e
+Created agent session 75bfa860-59ef-47ba-b369-30a067a00157 for run mcp_http_auth_agy_revoked_fea2327a_11d9_4ef6_ad5_8bc4f67e30d34c28abc30ec3f11bf92e
+Agent WebSocket connected: session=75bfa860-59ef-47ba-b369-30a067a00157, run=mcp_http_auth_agy_revoked_fea2327a_11d9_4ef6_ad5_8bc4f67e30d34c28abc30ec3f11bf92e
+
+stderr | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers > agy: after the server revokes the token, the agent's tool call fails with the HTTP status
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mcp-http-auth-agent-e2e-f6taAR/memory/agents/mcp_http_auth_agy_revoked_fea2327a_11d9_4ef6_ad5_8bc4f67e30d34c28abc30ec3f11bf92e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Closed agent session f14518c5-5602-4f1c-ad8c-364f58d5b1ed
+Agent WebSocket disconnected: f14518c5-5602-4f1c-ad8c-364f58d5b1ed
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Closed agent session 75bfa860-59ef-47ba-b369-30a067a00157
+Agent WebSocket disconnected: 75bfa860-59ef-47ba-b369-30a067a00157
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Agent Definition with ID mcp-http-auth-agy-e4aa68b3-5005-4623-8aa4-0c6b0bfd611e deleted successfully.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Agent Definition with ID mcp-http-auth-agy-revoked-fea2327a-11d9-4ef6-ad55-7f90dbecd511 deleted successfully.
+
+stdout | tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+prisma:info Starting a sqlite pool with 21 connections.
+
+ ✓ tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts (8 tests | 6 skipped) 1792ms
+     ✓ agy: the agent's tool calls reach both servers with their credentials  493ms
+     ✓ agy: after the server revokes the token, the agent's tool call fails with the HTTP status  483ms
+
+ Test Files  3 passed | 1 skipped (4)
+      Tests  5 passed | 25 skipped (30)
+   Start at  22:17:42
+   Duration  41.98s (transform 12.04s, setup 415ms, import 24.41s, tests 16.21s, environment 0ms)
+

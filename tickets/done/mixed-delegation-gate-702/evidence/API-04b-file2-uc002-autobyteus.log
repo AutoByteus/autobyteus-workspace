@@ -1,0 +1,543 @@
+# API-04b-file2-uc002-autobyteus: mixed-task-delegation-approval-and-team.e2e.test.ts -t UC-002
+# commit 221d91f2ed (code c85c60874a), 2026-12-03 02:21:20 CET, uptime before:  2:21  up 1 day,  8:45, 10 users, load averages: 13.89 27.67 38.31
+# env -i PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT=$HOME/.autobyteus-test/vault RUN_DEEPSEEK_E2E=1 MIXED_DELEGATION_E2E_EVIDENCE_DIR=DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR=<evidence>/API-04b-file2-uc002-autobyteus-receipts
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:65524) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/.env
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39m[2026-12-03T01:21:30.917Z] [INFO] [secret-management.vault] Secret vault: test vault /Users/normy/.autobyteus-test/vault (read-only)
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mLoading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39m[2026-12-03T01:21:30.969Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 122 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 119 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mCreating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mSuccessfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mRegistered required tool unit: Sandbox Tools
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mRegistered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent Definition created successfully with ID: delegated-worker-00687375
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent Definition created successfully with ID: delegator-00687375
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/workspace-pErKFx
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/workspace-pErKFx.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mCreated and registered workspace ID: agent_ws_3423460fe6c9cd6c79095d52100003fccf24fb1f590f2cd6023b494bf5ecf49b
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/workspace-pErKFx
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/workspace-pErKFx.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mReusing registered workspace ID: agent_ws_3423460fe6c9cd6c79095d52100003fccf24fb1f590f2cd6023b494bf5ecf49b
+
+[90mstderr[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/memory/agents/delegator_00687375_53dbed3d4eb74eb4ade9a3d5552f04c8/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent websocket attached for run delegator_00687375_53dbed3d4eb74eb4ade9a3d5552f04c8
+Created agent session 13a1947f-838b-4482-a5f3-e08d94f257a2 for run delegator_00687375_53dbed3d4eb74eb4ade9a3d5552f04c8
+Agent WebSocket connected: session=13a1947f-838b-4482-a5f3-e08d94f257a2, run=delegator_00687375_53dbed3d4eb74eb4ade9a3d5552f04c8
+
+[90mstderr[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/memory/agents/delegator_00687375_53dbed3d4eb74eb4ade9a3d5552f04c8/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/workspace-pErKFx
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/workspace-pErKFx.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mReusing registered workspace ID: agent_ws_3423460fe6c9cd6c79095d52100003fccf24fb1f590f2cd6023b494bf5ecf49b
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent websocket attached for run delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mCreated agent session 1bf0d859-24eb-41f3-a739-c05c220afdf9 for run delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419
+Agent WebSocket connected: session=1bf0d859-24eb-41f3-a739-c05c220afdf9, run=delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419
+
+[90mstderr[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/memory/agents/delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/workspace-pErKFx
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/workspace-pErKFx.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mReusing registered workspace ID: agent_ws_3423460fe6c9cd6c79095d52100003fccf24fb1f590f2cd6023b494bf5ecf49b
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mMediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/media
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentRuntimeState initialized for agent_id 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': LLM instance 'DeepSeekLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419' with config: 'delegated-worker-00687375'.
+AgentWorker initialized for agent_id 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419'.
+Registered AgentContext for agent_id 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419'. Context registered.
+Agent facade initialized for agent_id 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419'.
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419' created and stored successfully.
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419' requesting runtime to start.
+AgentRuntime for 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Starting worker.
+AgentWorker 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Starting...
+AgentWorker 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419' asyncRun(): Starting.
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Runtime init completed (event store initialized).
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Runtime init completed (status deriver initialized).
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Runtime init completed (AgentEventInbox initialized).
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419' to become idle (timeout: 30s)...
+AgentEventStream (ID: 6178a731-3bcf-4b8d-818f-3fa5d6436eaf) initialized for agent_id 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419'. Subscribed to notifier.
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Bootstrapper starting direct lifecycle execution.
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Executing SystemPromptProcessingStep.
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': No configured skills. Skipping skill catalog.
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Final processed system prompt configured and captured. Trace ID: rt_1796260894638_7db925fe-0d12-4f87-a220-1ac69e3df8cf. Final length: 5912.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentWorker 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentEventStream (ID: 6178a731-3bcf-4b8d-818f-3fa5d6436eaf) for 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentEventStream (ID: a2a3f949-940b-46ab-9fb3-323d3799e22e) initialized for agent_id 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419'. Subscribed to notifier.
+
+[90mstderr[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/memory/agents/delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent run 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': UserInputContextBuildingProcessor completed. Final content length: 665
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstderr[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-bN7NBt/memory/agents/delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Stored pending tool invocation 'call_00_nfCdwfdPPgfw9cckOEbY2318' (search_tools).
+AgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_tool_approval_requested. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Retrieved pending tool invocation 'call_00_nfCdwfdPPgfw9cckOEbY2318' (search_tools).
+AgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_tool_approved. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent run 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': UserInputContextBuildingProcessor completed. Final content length: 50
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Stored pending tool invocation 'call_00_ET_m2yYb5LUEHa58AKdQssP2763' (send_message_to).
+AgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_tool_approval_requested. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Retrieved pending tool invocation 'call_00_ET_m2yYb5LUEHa58AKdQssP2763' (send_message_to).
+AgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_tool_approved. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgent run 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': UserInputContextBuildingProcessor completed. Final content length: 53
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes[2m > [22m[2mUC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[22m[39m[uc-002-autobyteus-delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419] {"runtime":"autobyteus","delegatorRunId":"delegator_00687375_53dbed3d4eb74eb4ade9a3d5552f04c8","copyRunId":"delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419","copyRuntimeKind":"autobyteus","copyLaunchAutoExecuteTools":false,"approvalTool":"search_tools","approvalArguments":"{\"query\":\"send_message_to\"}","heldMs":75078,"statusesWhileWaiting":[],"replyAfterApprovalMs":1222}
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419' requesting runtime interrupt.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_turn_interrupted. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mRemoving agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419'. Attempting graceful shutdown.
+Agent 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentWorker 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mClosed agent session 1bf0d859-24eb-41f3-a739-c05c220afdf9
+Agent WebSocket disconnected: 1bf0d859-24eb-41f3-a739-c05c220afdf9
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentExternalEventNotifier (NotifierID: 5887b0b4-9f86-4faf-90a3-d971bca8ce28, AgentID: delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419' asyncRun() loop has finished.
+AgentWorker 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentWorker 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Shutdown resource cleanup completed successfully.
+AgentWorker 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mUnregistered AgentContext for agent_id 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419'.
+AgentRuntime for 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentRuntime for 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentEventStream (ID: a2a3f949-940b-46ab-9fb3-323d3799e22e) for 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgentEventStream (ID: a2a3f949-940b-46ab-9fb3-323d3799e22e) for 'delegated_worker_00687375_f0e0ecc491a94607a1d28b3b45068419': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mClosed agent session 13a1947f-838b-4482-a5f3-e08d94f257a2
+Agent WebSocket disconnected: 13a1947f-838b-4482-a5f3-e08d94f257a2
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgent Definition with ID delegator-00687375 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts[2m > [22m[2mLive delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[22m[39mAgent Definition with ID delegated-worker-00687375 deleted successfully.
+
+ [32m✓[39m tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m3 skipped[39m[2m)[22m[33m 81777[2mms[22m[39m
+     [33m[2m✓[22m[39m UC-002 autobyteus: a copy whose tool call waits for approval past the grace period is not shut down, then completes [33m 80838[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m3 skipped[39m[90m (4)[39m
+[2m   Start at [22m 02:21:20
+[2m   Duration [22m 91.80s[2m (transform 6.60s, setup 110ms, import 9.26s, tests 81.78s, environment 0ms)[22m
+
+# exit=0 02:22:52, uptime after:  2:22  up 1 day,  8:47, 10 users, load averages: 13.85 23.84 35.75

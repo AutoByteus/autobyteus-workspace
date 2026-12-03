@@ -14,6 +14,7 @@ import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability 
 import { readRootMessages, readParticipantMessages, type ParticipantMessage } from "../../helpers/collaboration-participant-messages.js";
 import { delegatedRunsTree, readRunTree } from "../helpers/run-tree-delegated.js";
 import { projectionByOwnRun } from "../helpers/own-run-reads.js";
+import { pickOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 /**
@@ -51,7 +52,7 @@ import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history
  * key is reported as a skip), RUN_CODEX_E2E=1, RUN_CLAUDE_E2E=1, RUN_AGY_E2E=1, RUN_GROK_E2E=1 (ACP), plus the
  * runtime's CLI on PATH.
  * Root cases (LE-T1, LE-O1) run for the runtimes listed in AIC_ROOT_RUNTIMES (default: claude_agent_sdk).
- * Model overrides: LMSTUDIO_MODEL_ID, CODEX_E2E_TOOL_MODEL, CLAUDE_E2E_TOOL_MODEL, AGY_E2E_TOOL_MODEL, GROK_E2E_MODEL.
+ * Model overrides: LMSTUDIO_MODEL_ID, CODEX_E2E_TOOL_MODEL, CLAUDE_E2E_TOOL_MODEL, AGY_E2E_MODEL (the shared live AGY model, default gemini-4-hydrogen-medium), GROK_E2E_MODEL.
  * Per-step timeout override: COLLABORATOR_E2E_STEP_TIMEOUT_MS (default 360000).
  */
 
@@ -109,7 +110,8 @@ const RUNTIMES: readonly RuntimeCase[] = [
   {
     runtimeKind: "antigravity_cli",
     enabled: process.env.RUN_AGY_E2E === "1" && binaryReady("agy"),
-    pickModel: (models) => preferred(process.env.AGY_E2E_TOOL_MODEL, ["gemini-3.8-flash-low"], models) ?? models[0] ?? null,
+    // The shared live AGY model; a model the installed agy does not offer fails the case (`../helpers/agy-live-model.ts`).
+    pickModel: (models) => pickOfferedAgyModel(models),
     toolHint: ` AutoByteus tools such as ${TOOL_LIST} are invoked with call_mcp_tool, ServerName autobyteus_agent_tools and the tool name as ToolName. Do not use shell tools; when a tool result was saved to a file, read it with view_file.`,
   },
   {

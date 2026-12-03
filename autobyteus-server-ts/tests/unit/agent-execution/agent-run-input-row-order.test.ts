@@ -40,7 +40,14 @@ const NOT_THE_TURN = new Set<string>([AgentRunEventType.AGENT_STATUS, AgentRunEv
 
 const event = (eventType: AgentRunEventType, payload: Record<string, unknown>): AgentRunEvent =>
   ({ eventType, runId: RUN, payload, statusHint: null });
-const started = (turnId: string) => event(AgentRunEventType.TURN_STARTED, { turnId, turn_id: turnId });
+const started = (turnId: string) => event(AgentRunEventType.TURN_STARTED, { turnId, turn_id: turnId, origin: "input" });
+/** A turn the runtime started on its own (autobyteus-695): no message's turn. */
+const providerStarted = (turnId: string) => event(AgentRunEventType.TURN_STARTED, { turnId, turn_id: turnId, origin: "provider" });
+const segment = (turnId: string, id: string, delta: string): AgentRunEvent[] => [
+  event(AgentRunEventType.SEGMENT_START, { id, turn_id: turnId, segment_type: "text" }),
+  event(AgentRunEventType.SEGMENT_CONTENT, { id, turn_id: turnId, delta }),
+  event(AgentRunEventType.SEGMENT_END, { id, turn_id: turnId }),
+];
 const output = (turnId: string): AgentRunEvent[] => [
   event(AgentRunEventType.SEGMENT_START, { id: `${turnId}-s`, turn_id: turnId, segment_type: "text" }),
   event(AgentRunEventType.SEGMENT_CONTENT, { id: `${turnId}-s`, turn_id: turnId, delta: "Done." }),
@@ -282,5 +289,55 @@ describe("Step 1 order gate: an input's row in its turn (autobyteus-688 C-3)", (
     await vi.waitFor(() => expect(harness.dispatchUserInput).toHaveBeenCalledOnce());
     await vi.waitFor(() => expect(harness.run.getInputStateSnapshot().entries).toEqual([]));
     expect(harness.published.filter((value) => ROW_TYPES.has(value.eventType))).toEqual([]);
+  });
+});
+
+/**
+ * autobyteus-695 carried into C-3's row step: a turn the runtime started on its own (`origin: "provider"`) is no message's
+ * turn. It gets no input row; the waiting message's row comes with the turn the message starts, or, when the runtime
+ * joins the message to its own open turn, at the message's forward, in that turn (as an appended input's).
+ */
+describe("a turn the runtime starts on its own is no input's turn (autobyteus-695)", () => {
+  const person = () => new AgentInputUserMessage("Check the build.", SenderType.USER, null, { message_id: "person-1", dedupe_key: "input:person-1" });
+  const rows = (events: readonly AgentRunEvent[]) => events.filter((value) => ROW_TYPES.has(value.eventType));
+  const completed = (published: readonly AgentRunEvent[], turnId: string) =>
+    published.some((value) => value.eventType === AgentRunEventType.TURN_COMPLETED && value.payload.turn_id === turnId);
+
+  it("a provider turn during the message's dispatch gets no row; the message's own turn shows it, right after its start", async () => {
+    const harness = createHarness({ timing: TIMINGS[0]! });
+    harness.dispatchUserInput.mockImplementationOnce(async () => {
+      await harness.emit([providerStarted("turn-self"), ...output("turn-self")]);
+      await harness.emit([started("turn-own")]);
+      return { forwarded: true, turnId: null };
+    });
+    await harness.run.postUserMessage(person());
+    await vi.waitFor(() => expect(completed(harness.published, "turn-self")).toBe(true));
+    await harness.emit(output("turn-own"));
+    await vi.waitFor(() => expect(completed(harness.published, "turn-own")).toBe(true));
+    expect(rows(turnOf(harness.published, "turn-self"))).toEqual([]);
+    const own = turnOf(harness.published, "turn-own");
+    expect(own.slice(0, 2).map((value) => value.eventType)).toEqual([AgentRunEventType.TURN_STARTED, AgentRunEventType.USER_MESSAGE]);
+    expect(own[1]!.payload).toMatchObject({ turn_id: "turn-own", message_id: "person-1" });
+    expect(harness.published.filter((value) => value.eventType === AgentRunEventType.USER_MESSAGE)).toHaveLength(1);
+  });
+
+  it("a message the runtime joins to the turn it started itself shows its row at its forward, in that turn, after that turn's earlier output", async () => {
+    const harness = createHarness({ timing: TIMINGS[0]! });
+    harness.dispatchUserInput.mockImplementationOnce(async () => {
+      await harness.emit([providerStarted("turn-self"), ...segment("turn-self", "self-1", "Monitoring the build.")]);
+      return { forwarded: true, turnId: "turn-self" };
+    });
+    await harness.run.postUserMessage(person());
+    await vi.waitFor(() => expect(harness.published.some((value) => value.eventType === AgentRunEventType.USER_MESSAGE)).toBe(true));
+    await harness.emit([...segment("turn-self", "self-2", "The build passed."),
+      event(AgentRunEventType.TURN_COMPLETED, { turnId: "turn-self", turn_id: "turn-self" })]);
+    await vi.waitFor(() => expect(completed(harness.published, "turn-self")).toBe(true));
+    const turn = turnOf(harness.published, "turn-self").map((value) => value.eventType === AgentRunEventType.SEGMENT_START
+      ? `start:${String(value.payload.id)}` : value.eventType);
+    expect(turn.indexOf(AgentRunEventType.USER_MESSAGE)).toBeGreaterThan(turn.indexOf("start:self-1"));
+    expect(turn.indexOf(AgentRunEventType.USER_MESSAGE)).toBeLessThan(turn.indexOf("start:self-2"));
+    const published = harness.published.filter((value) => value.eventType === AgentRunEventType.USER_MESSAGE);
+    expect(published).toHaveLength(1);
+    expect(published[0]!.payload).toMatchObject({ turn_id: "turn-self", message_id: "person-1" });
   });
 });
