@@ -267,7 +267,7 @@ Round 1's findings in full: this file at commit `d69d64b549`.
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass` (SCN-001 through Open)
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.6 overall (9.54); every category ≥ 9.5
+- Score Summary: 9.6 overall (9.55); every category ≥ 9.5
 - Failure Origin: N/A
 - Recommended Recipient: `/api_e2e_engineer` (rerun BRW-01a with the click step `evidence/IMP-43-cr4-browser-probe/cr4-open-click-step.patch`, and DSK-02 on the rebuild; add the TESTING.md `codegen:check` line); informational to `/implementation_engineer`
 - Notes: CR-001…CR-005 resolved; OA-001 closed.
