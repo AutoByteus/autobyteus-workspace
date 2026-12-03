@@ -11,6 +11,7 @@ The latest `code-review-report.md` is authoritative for its current result.
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3, Targeted Delta (IR-004, code `1c296cbb7b`, `0d5a69ced4`; head `2dc8260453`) | Blocked | Pass | OA-001 closed |
 | CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review, round 4 (API-REV-001, F-1 BRW-01a, `e00f3e9d9e`) | Pass | Fail | CR-004 (Local Fix, implementation) |
 | CRR-005 | `code-review-report.md` | Implementation Review, round 5, Targeted Delta (IR-005, code `3cd635773a`) | Fail | Fail | CR-004 resolved; CR-005 (Low, Local Fix) |
+| CRR-006 | `code-review-report.md` | Implementation Review, round 6, Targeted Delta (IR-006, code `3c29decadd`) | Fail | Pass | CR-005 resolved |
 
 ## Revision Entries
 
@@ -149,3 +150,30 @@ None.
 - Material score or classification changes: API/E2E Readiness below the bar until CR-005 is fixed
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: MUT-20 (list query without `packageId`) is caught only on a real node; API/E2E's click step covers it. Open stays disabled without explanation while the catalog lacks the application (recorded by implementation).
+
+### CRR-006 — Generated types regenerated; Pass
+
+- Canonical review report updated: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/code-review-report.md`
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Targeted Delta Review` (`autobyteus-web/generated/graphql.ts`, 6 lines)
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` (IR-006); CR-005
+- Relevant solution revision IDs: SR-004, SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` (CRR-005)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: the committed generated types are byte-identical to what the current schema generates. The architecture test passes when I rerun it, and no other source changed since round 5.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-005 | Open (Low, Local Fix) | Resolved | IR-006, `3c29decadd` | `cmp` against my generated file; `evidence/CRR-005-review/arch-web-generated-graphql-current-r6.log` (1/1 passed); IMP-46, IMP-47 |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: 9.6 overall; Runtime Correctness 9.5, API/E2E Readiness 9.5; decision Fail → Pass
+- Recommended recipient: `/api_e2e_engineer`; informational to `/implementation_engineer`
+- Remaining risks or uncertainty: DSK-02 and the first real-listing check after OA-002; the TESTING.md `codegen:check` line for API/E2E to add.

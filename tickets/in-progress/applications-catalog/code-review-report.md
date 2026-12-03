@@ -1,10 +1,10 @@
 # Code Review Report
 
-Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-catalog`, worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, base `5dd41fbd33`. Round 5 is a targeted review of the CR-004 fix (IR-005, code `3cd635773a`); see "Round 5" below. Round 4 was an API/E2E failure-origin review of F-1 (BRW-01a) at `e00f3e9d9e` (source identical to `2dc8260453`); see "Round 4 — API/E2E Failure-Origin Review" below. Round 3 reviewed the OA-001 delta: code `1c296cbb7b`, `0d5a69ced4`, ticket-folder script `3b6e586f66`, at head `2dc8260453`. Round 2 reviewed code `6114ffe9ae` + spec-only `94ca435779`. Round 1 reviewed `d475aff472`; its full report is this file at commit `d69d64b549`. The sections below that round 2 did not reach keep round 1's evidence.
+Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-catalog`, worktree `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, base `5dd41fbd33`. Round 6 confirms the CR-005 fix (IR-006, `3c29decadd`): Pass; see "Round 6" below. Round 5 was a targeted review of the CR-004 fix (IR-005, code `3cd635773a`); see "Round 5" below. Round 4 was an API/E2E failure-origin review of F-1 (BRW-01a) at `e00f3e9d9e` (source identical to `2dc8260453`); see "Round 4 — API/E2E Failure-Origin Review" below. Round 3 reviewed the OA-001 delta: code `1c296cbb7b`, `0d5a69ced4`, ticket-folder script `3b6e586f66`, at head `2dc8260453`. Round 2 reviewed code `6114ffe9ae` + spec-only `94ca435779`. Round 1 reviewed `d475aff472`; its full report is this file at commit `d69d64b549`. The sections below that round 2 did not reach keep round 1's evidence.
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review` (round 5); round 4 `API/E2E Failure-Origin Review`; rounds 1–3 `Implementation Review`
+- Review Entry Point: `Implementation Review` (rounds 5–6); round 4 `API/E2E Failure-Origin Review`; rounds 1–3 `Implementation Review`
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-004)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (cited rows only, through the design spec)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
@@ -18,19 +18,26 @@ Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-ca
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-005`
-- Current Review Round: `5`
+- Current Code Review Revision ID: `CRR-006`
+- Current Review Round: `6`
 - Review Scope: `Targeted Delta Review` (round 4 was failure-origin, round 3 targeted delta)
-- Review Scope Evidence (round >1): round 5: `git diff 3031bfddf8..3cd635773a` touches 14 web files, all inside CR-004: the card, the manager's catalog read, `applicationStore` (`packageId` on catalog entries, `applicationIdOfPackage`), the two GraphQL fragments, two one-line reads in `ApplicationShell`/`ApplicationSurface`, en/zh-CN strings and specs. No server change. Docs and evidence in `150a6dfd44`, `a1310599c1`, `22bf6bf38b`. round 3: `git diff d55e159137..2dc8260453` outside the ticket folder touches `application-listing-source.ts` (the key constant and its comment), one new case in `application-listing-entry.test.ts`, and `.gitleaks.toml` (two allowlists). The ticket folder adds the founder setup script and its stub probe (not shipped). Round 2: `git diff d475aff472..94ca435779` outside `tickets/` touches 10 files, all inside CR-001 (web file client, `ownerRefusal.ts`, `applicationPackagesStore.ts`, their specs, one `ApplicationsManager` spec case) and CR-002 (`application-packages-composition.ts`, one name in `build-studio-server.ts`, the composition test); no spine, shared interface or data shape changed. CR-003 was decided by SR-006 (`f13ce93855`, requirements wording only).
-- Trigger: IR-005 handoff from `/implementation_engineer` (CR-004 fixed); round 4's trigger was API/E2E round 1 Fail (API-REV-001), finding F-1, from `/api_e2e_engineer`
-- Prior Review Round Reviewed: round 4 (CRR-004, `3031bfddf8`)
-- Latest Authoritative Round: 5
+- Review Scope Evidence (round >1): round 6: `git diff 3cd635773a..7d42fd2cde` outside `tickets/` is `autobyteus-web/generated/graphql.ts` (6 lines) and `autobyteus-web/docs/applications.md` (reviewed in round 5). Round 5: `git diff 3031bfddf8..3cd635773a` touches 14 web files, all inside CR-004: the card, the manager's catalog read, `applicationStore` (`packageId` on catalog entries, `applicationIdOfPackage`), the two GraphQL fragments, two one-line reads in `ApplicationShell`/`ApplicationSurface`, en/zh-CN strings and specs. No server change. Docs and evidence in `150a6dfd44`, `a1310599c1`, `22bf6bf38b`. round 3: `git diff d55e159137..2dc8260453` outside the ticket folder touches `application-listing-source.ts` (the key constant and its comment), one new case in `application-listing-entry.test.ts`, and `.gitleaks.toml` (two allowlists). The ticket folder adds the founder setup script and its stub probe (not shipped). Round 2: `git diff d475aff472..94ca435779` outside `tickets/` touches 10 files, all inside CR-001 (web file client, `ownerRefusal.ts`, `applicationPackagesStore.ts`, their specs, one `ApplicationsManager` spec case) and CR-002 (`application-packages-composition.ts`, one name in `build-studio-server.ts`, the composition test); no spine, shared interface or data shape changed. CR-003 was decided by SR-006 (`f13ce93855`, requirements wording only).
+- Trigger: IR-006 handoff from `/implementation_engineer` (CR-005 fixed); round 5: IR-005 (CR-004 fixed); round 4's trigger was API/E2E round 1 Fail (API-REV-001), finding F-1, from `/api_e2e_engineer`
+- Prior Review Round Reviewed: round 5 (CRR-005, `3cc7eeb1aa`)
+- Latest Authoritative Round: 6
 - Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md` (BRW-01 row)
 - Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md` (F-1)
 - API/E2E Revision Record Reviewed: API-REV-001
 - Failing Scenario IDs: BRW-01a (REQ-001, SCN-001)
 - Exact Failing Commands / Execution Mode: `pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=<dir>` (the probe's own built node, Nuxt dev server, Chromium)
 - Failure Evidence Paths: `evidence/API-BRW-01-04-browser-probe/result.json` (`"BRW-01a: the installed card offers Open; its buttons are: [\"Remove\"]"`), `LST-03-installed.png`; the same state in the implementation's `evidence/IMP-11-sr005-browser-probe/LST-03-installed.png`
+
+## Round 6 — CR-005 Fix Confirmed (IR-006)
+
+- `3c29decadd` changes only `autobyteus-web/generated/graphql.ts`: 6 lines, all of them `packageId` moving between the catalog and technical-details fragments and their queries. The committed file is byte-identical to the one I generated in round 5 from the current schema (`cmp`).
+- I reran `tests/architecture/web-generated-graphql-current.test.ts` on `7d42fd2cde`: 1/1 passed (`evidence/CRR-005-review/arch-web-generated-graphql-current-r6.log`; it failed on `3cd635773a`). The web typecheck is at baseline (IMP-47). Nothing in the web source imports the changed generated types.
+- No other source changed since round 5, so the round-5 spec run, IMP-41, IMP-43 and IMP-44 stand.
+- CR-005 resolved. Carried to API/E2E: TESTING.md's "GraphQL operations" row should also name `pnpm -C autobyteus-web codegen:check`, or the server test above (the project-documents rule for a problem a later stage caught; TESTING.md is API/E2E's document).
 
 ## Round 5 — Targeted Review Of The CR-004 Fix (IR-005)
 
@@ -198,7 +205,7 @@ None new or reclassified. Architecture premises (interrupted swap not recovered;
 ## Review Scorecard (Mandatory)
 
 - Overall score: 9.6 (9.55)
-- Score calculation note: simple average; the decision follows the findings, the design's OA-001 gate and the team's per-category bar (9.4). Round 2 rescored categories 7, 8 and 10 (reached by CR-001/CR-002); round 3 rescored category 7 (OA-001); the others carry round 1's evidence.
+- Score calculation note: simple average; the decision follows the findings, the design's OA-001 gate and the team's per-category bar (9.4). Round 2 rescored categories 7, 8 and 10 (reached by CR-001/CR-002); round 3 rescored category 7 (OA-001); rounds 5–6 rescored category 8 to 9.5 (CR-004 was a missed requirement action, now fixed) and rechecked 7; the others carry round 1's evidence.
 
 | Priority | Category | Score | Why This Score | What Is Weak | What Should Improve |
 | --- | --- | --- | --- | --- | --- |
@@ -208,8 +215,8 @@ None new or reclassified. Architecture premises (interrupted swap not recovered;
 | 4 | Separation of Concerns and File Placement | 9.5 | one concern per file; sizes fine | command service is the largest new owner (assessed) | — |
 | 5 | Shared-Structure / Data-Model Tightness | 9.5 | `SignedListSource` base, per-kind record union | — | — |
 | 6 | Naming Quality and Local Readability | 9.5 | listing/catalog kept apart everywhere | — | — |
-| 7 | API/E2E Readiness | 9.5 | evidence current (IMP-19…39); the key is built in, tested (Ed25519, fingerprint, not the Extensions key) and byte-identical to the published pem | no node has verified a real signed listing yet (no release until OA-002) | API/E2E runs the first real-listing check after OA-002 |
-| 8 | Runtime Correctness And Behavioral Fidelity | 9.6 | install, update, rollback, remove, file replace correct and mutation-proven; a gate refusal of the upload now shows the owner note | — | — |
+| 7 | API/E2E Readiness | 9.5 | evidence current (IMP-19…48; round 6: the generated types match the schema again, architecture test green); the key is built in, tested (Ed25519, fingerprint, not the Extensions key) and byte-identical to the published pem | no node has verified a real signed listing yet (no release until OA-002) | API/E2E runs the first real-listing check after OA-002 |
+| 8 | Runtime Correctness And Behavioral Fidelity | 9.5 | install, update, rollback, remove, file replace correct and mutation-proven; a gate refusal of the upload shows the owner note; Open on every installed card (CR-004, specs, real-node probe IMP-43) | — | — |
 | 9 | No Backward-Compatibility / No Legacy Retention | 9.7 | clean GitHub removal, no mapping | — | — |
 | 10 | Cleanup Completeness | 9.6 | no dead branch or test-only parameter left in the change | FU-006 (pre-existing, follow-up) | — |
 
@@ -256,11 +263,11 @@ Round 1's findings in full: this file at commit `d69d64b549`.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (Implementation Review, round 5, targeted delta)
+- Review Decision: `Pass` (Implementation Review, round 6)
 - Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass` (SCN-001 through Open, by spec and real-node probe IMP-43)
-- Material-Premise Gate: `Pass` (my round-4 premise on `packageId` corrected above)
-- Score Summary: CR-004 resolved in behavior. CR-005 (Low) keeps API/E2E Readiness below the bar while a repository test is red. Other categories stand as in round 3.
-- Failure Origin: implementation (CR-005, introduced by the CR-004 fix)
-- Recommended Recipient: `/implementation_engineer`
-- Notes: after CR-005, a short check by me (rerun the architecture test, read the regenerated diff), then API/E2E reruns BRW-01a with the click step and DSK-02.
+- Supported Product Scenario Gate: `Pass` (SCN-001 through Open)
+- Material-Premise Gate: `Pass`
+- Score Summary: 9.6 overall (9.54); every category ≥ 9.5
+- Failure Origin: N/A
+- Recommended Recipient: `/api_e2e_engineer` (rerun BRW-01a with the click step `evidence/IMP-43-cr4-browser-probe/cr4-open-click-step.patch`, and DSK-02 on the rebuild; add the TESTING.md `codegen:check` line); informational to `/implementation_engineer`
+- Notes: CR-001…CR-005 resolved; OA-001 closed.
