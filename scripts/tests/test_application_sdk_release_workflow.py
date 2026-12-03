@@ -14,7 +14,10 @@ GitHub Actions cannot run here, so these tests read the workflow text and run it
   The one difference from the job is `NPM_CONFIG_DRY_RUN=true`: npm then does everything but the
   final `PUT`. What only the first real publish shows (the signing of the provenance statement, the
   OIDC token, npmjs.org accepting the token and the scope) is listed in `TESTING.md`;
-- the four manifests name the GitHub repository the provenance statement will name.
+- the four manifests name the GitHub repository the provenance statement will name;
+- where CI runs this file: the `verify` job runs it twice, with the runner's npm and with the
+  `npm@^11.5.1` the `publish` job installs (the two specs are kept equal, because the spec floats),
+  and this file is in the workflow's `push.paths`, so a branch that changes only the check runs it.
 """
 
 import json
