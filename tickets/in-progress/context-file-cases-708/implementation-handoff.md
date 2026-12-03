@@ -70,6 +70,7 @@ Revision references:
 - Related solution revision IDs: SR-003, SR-004, SR-005
 - Related architecture-review revision IDs: ARCH-REV-003 (AR-003…AR-007)
 - Related code-review, API/E2E and delivery revision IDs: delivery's FU-001 (Round 1)
+- Commits: `c5d1d9562d`, `5e3c05c0a9` (merge), `c38e933483`, `fc549d793d`, `1f454b26cc` (documents), `c198aff3e9`
 - Triggering finding IDs: R2-a…R2-d, FU-001; new: DI-R2-1
 
 ## Routing Classification (Mandatory)
@@ -152,7 +153,7 @@ Revision references:
 
 ## Checks Run
 
-The round's code is at `fc549d793d` (the source unchanged since `c5d1d9562d`). Details: `evidence/implementation-r2/IMP-R2-00-summary.md`.
+The round's code is at `c198aff3e9` (the source unchanged since `c5d1d9562d`; `c198aff3e9` changes only the audit test's temp-root handling). Details: `evidence/implementation-r2/IMP-R2-00-summary.md`.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -160,13 +161,15 @@ The round's code is at `fc549d793d` (the source unchanged since `c5d1d9562d`). D
 | IMP-R2-06 | gated E2E cases 2, repair, byte-identical on the base | `76954a6776` | env -i | the whole start-up | AC-R2-1…3 | 3 Fail (expected red) | `IMP-R2-06-base-red.txt` | `3 failed` |
 | IMP-R2-07 | `vitest run --maxWorkers=2` runner, registry order, record repository, summary formatter, repair spec, audit, 461's and 29's late-predecessor specs, 677's spec | `fc549d793d` | macOS | runner, repair, registry | R2-a…c, AC-R2-4, AC-R2-5 | Pass | `IMP-R2-07-specs.txt` | `109 passed (109)` |
 | IMP-R2-08 | `vitest run tests/architecture/app-data-migration-boundaries.test.ts` | `fc549d793d` | macOS | the sealed area | R2-b (frozen) | Pass | `IMP-R2-08-boundaries.txt` | `3 passed` |
-| IMP-R2-09 | `tsc` of every changed `.ts` file, `tsconfig.tests.json` settings | `fc549d793d` | macOS | changed files | — | Pass | `IMP-R2-09-narrow-tsc.txt` | `exit 0` |
+| IMP-R2-09 | `tsc` of every changed `.ts` file, `tsconfig.tests.json` settings | `c198aff3e9` | macOS | changed files | — | Pass | `IMP-R2-09-narrow-tsc.txt` | `exit 0` |
+| IMP-R2-11 | `vitest run` the audit, after its temp-root fix; leftover roots counted before and after | `c198aff3e9` | macOS | the audit | R2-c, AC-R2-4 | Pass | `IMP-R2-11-audit.txt` | `50 passed (50)`; leftover roots 0 and 0 |
 | IMP-R2-10 | the gated E2E file, `-t` the three Round 2 cases (case 2, the repair, byte-identical) | `fc549d793d` | env -i | the whole start-up and HTTP serving | AC-R2-1…3 | Pass | `IMP-R2-10-gated-file.txt`, `IMP-R2-10/` | `3 passed \| 5 skipped (8)` |
 | IMP-R2-04 (reused for the other five cases) | the whole gated E2E file | `c38e933483` tree (same source and same five cases' code) | env -i | Round 1's cases | FU-707-01, earlier cases | 7 Pass; the byte-identical case failed then (fixed, IMP-R2-05 and IMP-R2-10) | `IMP-R2-04-gated-file.txt`, `IMP-R2-04/` | `7 passed` |
 
 - IMP-R2-02, 03 and 05 ran on earlier trees of this round and are superseded by IMP-R2-07, 08 and 10, which ran on `fc549d793d` (the same source). IMP-R2-04 is reused only for the five cases whose code and source have not changed since.
 - IMP-R2-10 ran three cases, not the whole file, under the load rule (1-minute load 48–60 at the time).
 - Base merged this round: `Yes`, `76954a6776` at `5e3c05c0a9`. The base changed only 708's own Round 1 test files (identical to the branch's) and ticket documents, so no check reran for the merge.
+- IMP-R2-07's audit result (on `fc549d793d`) is superseded by IMP-R2-11: `c198aff3e9` changed only the audit file. The other files in IMP-R2-07 did not change.
 - Not run, and why: the server's whole `pnpm typecheck` and full test suite (heavy; the round's files are typechecked narrowly, and the affected specs ran).
 - **Load rule:** one heavy run at a time with no wait loop. The 1-minute load was 8–56 from other work; the E2E ran when it allowed.
 

@@ -50,7 +50,7 @@ The current code and `implementation-handoff.md` are authoritative.
   - guideline §8;
   - the runner spec; the repair spec; the audit spec; two E2E cases and short evidence keys;
   - Round 1's seven long log names shortened; origin/personal merged.
-- Changed files or areas: `implementation-handoff.md`, Key Files Or Areas. Commits `c5d1d9562d`, `5e3c05c0a9` (merge), `c38e933483`, `fc549d793d`.
+- Changed files or areas: `implementation-handoff.md`, Key Files Or Areas. Commits `c5d1d9562d`, `5e3c05c0a9` (merge), `c38e933483`, `fc549d793d`, `c198aff3e9` (the audit no longer leaves empty roots in the temp folder).
 - Local validation and result: `implementation-handoff.md`, Checks Run; `evidence/implementation-r2/IMP-R2-00-summary.md`.
 - Next recipient or routing: `/solution_designer` (Design Impact, DI-R2-1); then `/code_reviewer`.
 - Remaining limitations or risks: `implementation-handoff.md`, Known Risks. They are DI-R2-1; the repair covers traces only; `20261017`'s inert residue; an unchecked in-order link form; the `memory/episodic/` exclusion.

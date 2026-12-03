@@ -2,7 +2,7 @@
 
 Base `76954a6776` (origin/personal, Round 1's delivery), merged into the branch at `5e3c05c0a9`. Round 2's commits:
 `c5d1d9562d` (R2-a runner, R2-b repair migration), `c38e933483` (E2E cases, FU-001 evidence keys),
-`fc549d793d` (R2-c audit). The source (`autobyteus-server-ts/src`) has not changed since `c5d1d9562d`; the server
+`fc549d793d` (R2-c audit), `c198aff3e9` (the audit gives every registry listing its own temp root; it had left one empty root per pair). The source (`autobyteus-server-ts/src`) has not changed since `c5d1d9562d`; the server
 build used by the E2E runs is newer than every source file.
 
 E2E runs: `env -i PATH HOME=<temp> TMPDIR=<owned temp> USER NO_COLOR=1 RUN_CONTEXT_FILE_PROCESS_E2E=1
@@ -21,7 +21,8 @@ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts [-t <case>]`, after t
 | `IMP-R2-06-base-red.txt` (+ build, install logs) | case 2, the repair case and the byte-identical case on the base (throwaway worktree at `76954a6776`, removed) | base | the three fail |
 | `IMP-R2-07-specs.txt` | runner, registry order, record repository, summary formatter, repair spec, audit (50), 461's and 29's late-predecessor specs, 677's spec | `fc549d793d` | `9 passed (9)`, `109 passed (109)` |
 | `IMP-R2-08-boundaries.txt` | sealed-area boundaries | `fc549d793d` | `3 passed` |
-| `IMP-R2-09-narrow-tsc.txt` | `tsc` of every `.ts` file the round changed, under `tsconfig.tests.json` | `fc549d793d` | `exit 0` |
+| `IMP-R2-09-narrow-tsc.txt` | `tsc` of every `.ts` file the round changed, under `tsconfig.tests.json` | `c198aff3e9` | `exit 0` |
+| `IMP-R2-11-audit.txt` | the audit after its temp-root fix, leftover roots counted before and after | `c198aff3e9` | `50 passed (50)`; 0 and 0 |
 | `IMP-R2-10-gated-file.txt`, `IMP-R2-10/` | the three Round 2 E2E cases (case 2, the repair, byte-identical) on the final tree; run narrowly under the load rule (load 48–60) | `fc549d793d` | `3 passed \| 5 skipped (8)` |
 
 ## The audit's pair table (R2-c, AR-004; `late-predecessor-audit.test.ts`)
