@@ -72,7 +72,7 @@ Repository finalization on `origin/personal` only. No release, publication or de
 - More evidence requested (from whom, what, result): `None`
 - User check needed: `No`: every critical criterion is directly proven and nothing is left to the user's accounts or devices. The user's own "Continue" on the two real runs is the first real use, not a verification gate.
 - User check reference, when needed: `N/A`
-- Re-verification after later re-integration: `@@REINTEGRATION@@`
+- Re-verification after later re-integration: ``Not needed`: `origin/personal` did not move again (`bade199959` at the refresh, after the archive commit, at both Secret Gate runs and right before the push), so nothing was re-integrated and no further rerun was owed`
 
 ## Release Decision
 
@@ -99,18 +99,18 @@ None: no release.
 
 - Bootstrap context source: `handoff-architecture-design-complete.md` (finalization target `origin/personal`) and `RELEASE.md` Finalization Target (remote `origin`, branch `personal`; `--no-ff` merge from a `finalize/` branch in the ticket worktree).
 - Ticket branch: `codex/runtime-switch-delegated-restore`
-- Ticket branch commit result: `Completed`: archive commit `@@ARCHIVE_COMMIT@@` on top of the delivery merge `446166a202`.
+- Ticket branch commit result: `Completed`: archive commit `96af8721e4` on top of the delivery merge `446166a202`.
 - Ticket branch push result: `Not applicable`: `RELEASE.md` pushes the merge to `personal`, not the ticket branch (no remote ticket branch exists). The Secret Gate ran on the new commits instead.
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: `@@TARGET_ADVANCED@@`
-- Delivery-owned edits protected before re-integration: `@@PROTECTED@@`
-- Re-integration before final merge result: `@@REINTEGRATION_RESULT@@`
-- Target branch update result: `@@TARGET_UPDATE@@`
-- Merge into target result: `@@MERGE@@`
-- Push target branch result: `@@PUSH@@`
-- User's checkout of the target branch (`/Users/normy/autobyteus-org/autobyteus-workspace`, the first line of `git worktree list`): `@@USER_CHECKOUT@@`
-- Repository finalization status: `@@FINALIZATION_STATUS@@`
+- Target advanced after verification / acceptance: ``No` (`bade199959` at the start of delivery, after the archive commit, before the first Secret Gate, and again after the second one right before the push)`
+- Delivery-owned edits protected before re-integration: ``Not needed``
+- Re-integration before final merge result: ``Not needed``
+- Target branch update result: ``finalize/runtime-switch-delegated-restore` created from `origin/personal` @ `bade199959` (`git checkout -b finalize/runtime-switch-delegated-restore origin/personal`)`
+- Merge into target result: ``--no-ff` merge `4a1cb5ff66`; its tree equals the ticket branch's (`git diff HEAD codex/runtime-switch-delegated-restore` empty) and `git diff 446166a202 HEAD -- . ':!tickets' ':!TESTING.md' ':!autobyteus-server-ts/docs'` is empty, so the tested code is what was merged. Secret Gate `origin/personal..codex/runtime-switch-delegated-restore` PASS (6 commits) before the merge, and `origin/personal..HEAD` PASS on the merged state (7 commits). `check_repository_artifact_hygiene.py` exit 0 (111 603 tracked files) and `check_licensing.py` exit 0`
+- Push target branch result: ``bade199959..4a1cb5ff66  HEAD -> personal` at about 2026-12-03T19:27Z. This record commit follows as a fast-forward after a fetch and a Secret Gate`
+- User's checkout of the target branch (`/Users/normy/autobyteus-org/autobyteus-workspace`, the first line of `git worktree list`): ``Updated to 4a1cb5ff66` with `git fetch` and `git merge --ff-only origin/personal`: it was on `personal` @ `4a8c53c0f4` with no local commits; its two uncommitted entries (`.claude/`, `task-plans/`) are identical before and after; nothing was stashed, reset, checked out or committed there. It is fast-forwarded again after this record commit's push; the terminal message names the final commit`
+- Repository finalization status: ``Completed``
 - Blocker (if applicable): `None`
 
 ## Release / Publication / Deployment
@@ -132,9 +132,9 @@ None: no release.
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/Users/normy/autobyteus-org/autobyteus-task-worktrees/runtime-switch-delegated-restore`
-- Worktree cleanup result: `@@CLEAN_WT@@`
-- Worktree prune result: `@@CLEAN_PRUNE@@`
-- Local ticket branch cleanup result (`codex/runtime-switch-delegated-restore`, `finalize/runtime-switch-delegated-restore`): `@@CLEAN_BRANCH@@`
+- Worktree cleanup result: ``Completed` (`git worktree remove --force` from the user's checkout; the five untracked install-output `dist/` folders and the ignored build folders went with it, nothing else was untracked)`
+- Worktree prune result: ``Completed` (`git worktree prune`)`
+- Local ticket branch cleanup result (`codex/runtime-switch-delegated-restore`, `finalize/runtime-switch-delegated-restore`): ``Completed`: `git branch -d` deleted `codex/runtime-switch-delegated-restore` (was `96af8721e4`) and `finalize/runtime-switch-delegated-restore` (was `4a1cb5ff66`), both merged into `personal`. This record was committed from a short-lived sparse scratch worktree of `origin/personal` (`_record-rsdr`), removed after its push`
 - Remote branch cleanup result: `Not required` (no ticket branch was pushed)
 - Blocker (if applicable): `None`
 
@@ -170,10 +170,10 @@ A revert of the merge commit on `personal` restores the old behavior (the guard 
 ## Final Status
 
 - Verification complete (from the evidence, or the user's check where needed): `Yes`
-- Repository finalization complete: `@@FINAL_YESNO@@`
+- Repository finalization complete: ``Yes``
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: `@@CLEAN_YESNO@@`
+- Applicable safe cleanup complete or not required: ``Yes``
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: `@@ELIGIBLE@@`
-- Terminal package sent to the Solution Designer: `@@SENT@@`
-- Terminal message/reference: `@@TERMINAL_REF@@`
+- Successful terminal package eligible for return: ``Yes``
+- Terminal package sent to the Solution Designer: ``Yes`, immediately after this record commit (this file is committed before the message)`
+- Terminal message/reference: ``send_message_to` the Solution Designer, `Delivery Completed``

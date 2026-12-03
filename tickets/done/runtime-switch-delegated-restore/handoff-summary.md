@@ -6,7 +6,7 @@
 - Date: `2026-12-03`
 - Classification: `task_size: Medium`, `architectural_risk: Low`.
 - Route: direct (Solution Designer SR-002 → implementation IR-001 → API/E2E API-REV-001 `Pass` 97.5 % → delivery DR-001). Architecture review, source review and test-code review: `Not Applicable`. Delivery does not reclassify.
-- Current Status: `@@FINAL_STATE@@` (the commits are in `release-deployment-report.md`).
+- Current Status: ``Verified from evidence and finalized on personal as merge 4a1cb5ff66; no release`` (the commits are in `release-deployment-report.md`).
 - Branch: `codex/runtime-switch-delegated-restore`, base `origin/personal` @ `4a8c53c0f4`. The base had moved by 16 commits (autobyteus-710 and autobyteus-725), so delivery merged it (`446166a202`, clean, no overlap outside `tickets/`) and reran the checks that reach the meeting point.
 
 ## Delivery Summary
