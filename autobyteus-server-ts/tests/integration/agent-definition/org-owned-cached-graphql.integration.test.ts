@@ -80,7 +80,7 @@ describe("Org-owned Agent exact lookup through the hosted definition catalog and
     registration = configureStudioApplicationApiServices({ runViewChildren: {} as never, delegatedRunAgents: {} as never, runTree: {} as never, runViewStreams: {} as never, ...definitions, bundleService,
       agentOrgDefinitionService: unused, agentRunService: unused, teamRunService: unused, agentOrgRunService: unused,
       definitionAdmissionService: unused, collaborationRootHistoryService: unused, runModelConfigService: unused,
-      capabilityService: unused, packageQueries: unused, packageCommands: unused,
+      capabilityService: unused, packageQueries: unused, packageCommands: unused, applicationListing: unused,
     } as never);
     schema = await buildSchema({ resolvers: [AgentDefinitionResolver], validate: false });
     originalFiles = await snapshot(root);

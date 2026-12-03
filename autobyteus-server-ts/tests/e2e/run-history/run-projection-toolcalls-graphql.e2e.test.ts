@@ -596,7 +596,7 @@ describe("Run projection tool-call GraphQL e2e", () => {
       canonicalEvents.forEach((canonicalEvent) => accumulator.recordRunEvent(stampForDelivery(canonicalEvent)));
     };
 
-    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-tool" }));
+    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-tool", origin: "input" }));
     recordCanonicalEvent(event(runId, AgentRunEventType.SEGMENT_START, {
       id: "reasoning-before-tool",
       turn_id: "turn-tool",
@@ -626,7 +626,7 @@ describe("Run projection tool-call GraphQL e2e", () => {
     }));
     recordCanonicalEvent(event(runId, AgentRunEventType.TURN_COMPLETED, { turnId: "turn-tool" }));
 
-    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-inferred" }));
+    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-inferred", origin: "input" }));
     recordCanonicalEvent(event(runId, AgentRunEventType.SEGMENT_START, {
       id: "reasoning-before-inferred-result",
       turn_id: "turn-inferred",
@@ -650,7 +650,7 @@ describe("Run projection tool-call GraphQL e2e", () => {
     }));
     recordCanonicalEvent(event(runId, AgentRunEventType.TURN_COMPLETED, { turnId: "turn-inferred" }));
 
-    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-text" }));
+    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-text", origin: "input" }));
     recordCanonicalEvent(event(runId, AgentRunEventType.SEGMENT_START, {
       id: "reasoning-before-text",
       turn_id: "turn-text",
@@ -681,7 +681,7 @@ describe("Run projection tool-call GraphQL e2e", () => {
     }));
     recordCanonicalEvent(event(runId, AgentRunEventType.TURN_COMPLETED, { turnId: "turn-text" }));
 
-    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-complete" }));
+    recordCanonicalEvent(event(runId, AgentRunEventType.TURN_STARTED, { turnId: "turn-complete", origin: "input" }));
     recordCanonicalEvent(event(runId, AgentRunEventType.SEGMENT_START, {
       id: "reasoning-before-complete",
       turn_id: "turn-complete",

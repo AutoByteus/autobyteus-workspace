@@ -1,0 +1,760 @@
+# IMP-A1b-02-live-refresh-suite
+# What: A1b: agent-package-definitions-live-refresh.e2e.test.ts whole, gated (DCF-E2E-007/008 on), with the raw-watch-up sentinel fix
+# Command (cwd /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts): env -i PATH=/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.nvm/versions/node/v22.21.1/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/opt/homebrew/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin HOME=/tmp/t725/home-a1b USER=normy LOGNAME=normy TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ NO_COLOR=1 RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs AGENT_PACKAGE_DEFINITIONS_E2E_EVIDENCE_DIR=/tmp/t725/a1b-evidence pnpm exec vitest run tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts --no-watch
+# Tree: 4a8c53c0f4 on codex/small-reds-725; changed files (tracked): autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts autobyteus-server-ts/src/agent-team-execution/services/delegated-team-idle-shutdown.ts autobyteus-server-ts/tests/agent-work-journal/services/work-journal-run-updater.test.ts autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts autobyteus-server-ts/tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts autobyteus-server-ts/tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-background-task-status.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-event-time.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-input-preface.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/agent-run-event-pipeline.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/agent-segment-lifecycle-event-transformer.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/lifecycle-status-event-transformer.test.ts autobyteus-server-ts/tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts autobyteus-server-ts/tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts autobyteus-server-ts/tests/unit/application-agent-streaming/application-agent-stream-subscription.test.ts autobyteus-server-ts/tests/unit/e2e-helpers/os-file-event-probe.test.ts autobyteus-server-ts/tests/unit/restart-resume/restart-notice.test.ts autobyteus-server-ts/tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts autobyteus-server-ts/tests/unit/services/agent-streaming/agent-stream-handler.test.ts autobyteus-web/tests/e2e/runtime-switch-members-probe.mjs 
+# Environment: macOS 26.5.2, node v22.23.1, env -i allowlist; load limit 40
+# Date: 2026-12-03 18:15:15 CET
+# uptime before: 18:15  up 2 days, 39 mins, 10 users, load averages: 26.10 25.02 35.36
+# ----
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:30543) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+AgentRunManager initialized.
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+[2026-12-03T17:15:27.956Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Node access: local control socket not opened. The node's local control socket path is 136 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+AgentRunManager initialized.
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Private network: caller socket not opened. The private network's caller socket path is 133 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Registered required tool unit: Sandbox Tools
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Registered required tool unit: Search Tools
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-001 (QR-006, REQ-005): `connected` first, no replay, broadcast; remote-access auth like the sibling sockets
+Node request refused NODE_CREDENTIAL_INVALID /ws/agent-package-definitions?access_token=%5BREDACTED%5D from 127.0.0.1
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-001 (QR-006, REQ-005): `connected` first, no replay, broadcast; remote-access auth like the sibling sockets
+Node request refused NODE_CREDENTIAL_INVALID /ws/projects?access_token=%5BREDACTED%5D from 127.0.0.1
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-001 (QR-006, REQ-005): `connected` first, no replay, broadcast; remote-access auth like the sibling sockets
+Node request refused REMOTE_ACCESS_DEVICE_REVOKED /ws/agent-package-definitions?access_token=%5BREDACTED%5D from 127.0.0.1
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-002 (AC-001…005, AC-007, REQ-009, REQ-014): an imported package's files on disk reach GraphQL and the feed without Reload
+Added new custom server setting: AUTOBYTEUS_AGENT_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-003 (AC-011, AC-012, REQ-015): a package folder moved away keeps its definitions and reports it; restore resumes; removal releases it
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-003 (AC-011, AC-012, REQ-015): a package folder moved away keeps its definitions and reports it; restore resumes; removal releases it
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-004 (AC-013, REQ-017): every manual Reload notifies another connected client of every list
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-004 (AC-013, REQ-017): every manual Reload notifies another connected client of every list
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-005 (AC-009, REQ-013, DSN-001): a GitHub package updates only on Update, and the result reaches another client
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-005 (AC-009, REQ-013, DSN-001): a GitHub package updates only on Update, and the result reaches another client
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-006 (DSN-002): a Team present in two packages is unavailable everywhere with DEFINITION_IDENTITY_DUPLICATED
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-006 (DSN-002): a Team present in two packages is unavailable everywhere with DEFINITION_IDENTITY_DUPLICATED
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-009 (REQ-007, REQ-009, DSN-003, DSN-004): broken org-owned nodes keep their last good version and are listed on the owning Org
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Agent Definition created successfully with ID: apar-manager-aeae11
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Created and registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+AGY compaction detection off for run apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Agent websocket attached for run apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50
+Created agent session cf5c66d8-812a-487e-bf9a-b31983553029 for run apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50
+Agent WebSocket connected: session=cf5c66d8-812a-487e-bf9a-b31983553029, run=apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+AGY compaction detection off for run apar_fresh_scout_c513d814e34b49b8a450026e3c585669: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_fresh_scout_c513d814e34b49b8a450026e3c585669/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_fresh_scout_c513d814e34b49b8a450026e3c585669/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44 EVENT AGENT_STATUS agent=? details={"status":"initializing","backgroundTasksRunning":0,"trigger":"member_command","toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318138711
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+AGY compaction detection off for run apar_fresh_scout_fd825f3021854c9c8e85604e2ea808db: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agent_teams/apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44/apar_fresh_scout_fd825f3021854c9c8e85604e2ea808db/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44 EVENT AGENT_STATUS agent=? details={"status":"initializing","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318138931
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44 EVENT AGENT_STATUS agent=? details={"status":"running","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318138932
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44 EVENT AGENT_STATUS agent=? details={"status":"running","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318138933
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44 EVENT AGENT_STATUS agent=? details={"status":"running","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318138933
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44 EVENT AGENT_STATUS agent=? details={"status":"running","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318138939
+[725-DIAG] team apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44 EVENT AGENT_STATUS agent=? details={"status":"running","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318138939
+[725-DIAG] team apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44 EVENT AGENT_STATUS agent=? details={"status":"running","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318138939
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44 EVENT AGENT_STATUS agent=? details={"status":"idle","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318138940
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agent_teams/apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44/apar_fresh_scout_fd825f3021854c9c8e85604e2ea808db/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_15934b3f31da4c93bcc124e7cc8895ab EVENT AGENT_STATUS agent=? details={"status":"initializing","backgroundTasksRunning":0,"trigger":"member_command","toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318139424
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44 EVENT AGENT_STATUS agent=? details={"status":"offline","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318139521
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+AGY compaction detection off for run apar_editor_4b3247ac6b114823a53de788d8433805: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agent_teams/apar_fresh_squad_15934b3f31da4c93bcc124e7cc8895ab/apar_editor_4b3247ac6b114823a53de788d8433805/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_15934b3f31da4c93bcc124e7cc8895ab EVENT AGENT_STATUS agent=? details={"status":"initializing","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318139670
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_15934b3f31da4c93bcc124e7cc8895ab EVENT AGENT_STATUS agent=? details={"status":"running","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318139670
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_15934b3f31da4c93bcc124e7cc8895ab EVENT AGENT_STATUS agent=? details={"status":"running","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318139672
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_15934b3f31da4c93bcc124e7cc8895ab EVENT AGENT_STATUS agent=? details={"status":"running","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318139672
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_15934b3f31da4c93bcc124e7cc8895ab EVENT AGENT_STATUS agent=? details={"status":"running","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318139673
+[725-DIAG] team apar_fresh_squad_15934b3f31da4c93bcc124e7cc8895ab EVENT AGENT_STATUS agent=? details={"status":"running","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318139673
+[725-DIAG] team apar_fresh_squad_15934b3f31da4c93bcc124e7cc8895ab EVENT AGENT_STATUS agent=? details={"status":"running","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318139674
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+[725-DIAG] team apar_fresh_squad_15934b3f31da4c93bcc124e7cc8895ab EVENT AGENT_STATUS agent=? details={"status":"idle","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318139674
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agent_teams/apar_fresh_squad_15934b3f31da4c93bcc124e7cc8895ab/apar_editor_4b3247ac6b114823a53de788d8433805/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+AGY compaction detection off for run apar_editor_07793e0bea6d4857ab86e8d1f6a2f128: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_editor_07793e0bea6d4857ab86e8d1f6a2f128/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_editor_07793e0bea6d4857ab86e8d1f6a2f128/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agent_teams/apar_fresh_squad_f52b3ab6756347ad915f62a1ad2c0b44/apar_fresh_scout_fd825f3021854c9c8e85604e2ea808db/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_manager_aeae11_5703720f8b7b4f04bc8de333e2fa8d50/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+AGY compaction detection off for run apar_steady_8b69321b1a834a0bb5616ac1618cd526: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_8b69321b1a834a0bb5616ac1618cd526/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Agent websocket attached for run apar_steady_8b69321b1a834a0bb5616ac1618cd526
+Created agent session e966eb1e-9eeb-4e7e-8f59-377403b2325e for run apar_steady_8b69321b1a834a0bb5616ac1618cd526
+Agent WebSocket connected: session=e966eb1e-9eeb-4e7e-8f59-377403b2325e, run=apar_steady_8b69321b1a834a0bb5616ac1618cd526
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_8b69321b1a834a0bb5616ac1618cd526/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_8b69321b1a834a0bb5616ac1618cd526/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_8b69321b1a834a0bb5616ac1618cd526/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_8b69321b1a834a0bb5616ac1618cd526/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_8b69321b1a834a0bb5616ac1618cd526/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_8b69321b1a834a0bb5616ac1618cd526/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+AGY compaction detection off for run apar_steady_7f3c4d45bb1247f5aa526409f155f17b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_7f3c4d45bb1247f5aa526409f155f17b/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Agent websocket attached for run apar_steady_7f3c4d45bb1247f5aa526409f155f17b
+Created agent session e053aad0-f68d-4d9f-ab6a-f9b243d7fc92 for run apar_steady_7f3c4d45bb1247f5aa526409f155f17b
+Agent WebSocket connected: session=e053aad0-f68d-4d9f-ab6a-f9b243d7fc92, run=apar_steady_7f3c4d45bb1247f5aa526409f155f17b
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_7f3c4d45bb1247f5aa526409f155f17b/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_7f3c4d45bb1247f5aa526409f155f17b/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_7f3c4d45bb1247f5aa526409f155f17b/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_7f3c4d45bb1247f5aa526409f155f17b/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_8b69321b1a834a0bb5616ac1618cd526/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/server-data/memory/agents/apar_steady_8b69321b1a834a0bb5616ac1618cd526/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-definitions-e2e-zOjOVf/workspace.
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found
+Reusing registered workspace ID: agent_ws_c57a379a46c10219e1010257441a08e29dbcb9e4bec2a96c8982d2b3fd507efa
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Closed agent session e053aad0-f68d-4d9f-ab6a-f9b243d7fc92
+Agent WebSocket disconnected: e053aad0-f68d-4d9f-ab6a-f9b243d7fc92
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Closed agent session e966eb1e-9eeb-4e7e-8f59-377403b2325e
+Agent WebSocket disconnected: e966eb1e-9eeb-4e7e-8f59-377403b2325e
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+Closed agent session cf5c66d8-812a-487e-bf9a-b31983553029
+Agent WebSocket disconnected: cf5c66d8-812a-487e-bf9a-b31983553029
+
+stdout | tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary
+[725-DIAG] team apar_fresh_squad_15934b3f31da4c93bcc124e7cc8895ab EVENT AGENT_STATUS agent=? details={"status":"offline","backgroundTasksRunning":0,"trigger":null,"toolName":null,"errorMessage":null,"errorDetails":null,"recoverableBlock":null} at 1796318141303
+
+ ✓ tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts (10 tests) 13549ms
+     ✓ DCF-E2E-001 (QR-006, REQ-005): `connected` first, no replay, broadcast; remote-access auth like the sibling sockets  603ms
+     ✓ DCF-E2E-002 (AC-001…005, AC-007, REQ-009, REQ-014): an imported package's files on disk reach GraphQL and the feed without Reload  2276ms
+     ✓ DCF-E2E-003 (AC-011, AC-012, REQ-015): a package folder moved away keeps its definitions and reports it; restore resumes; removal releases it  4447ms
+     ✓ DCF-E2E-005 (AC-009, REQ-013, DSN-001): a GitHub package updates only on Update, and the result reaches another client  1645ms
+     ✓ DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools  3161ms
+     ✓ DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found  726ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  18:15:16
+   Duration  25.12s (transform 7.39s, setup 123ms, import 10.48s, tests 13.55s, environment 0ms)
+
+# ----
+# exit: 0
+# uptime after: 18:15  up 2 days, 39 mins, 10 users, load averages: 24.10 24.61 34.91

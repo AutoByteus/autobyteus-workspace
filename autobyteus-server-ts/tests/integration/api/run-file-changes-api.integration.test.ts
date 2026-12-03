@@ -186,7 +186,7 @@ describe("Run file changes API integration", () => {
       "agentDefinitionService", "agentTeamDefinitionService", "agentOrgDefinitionService", "agentRunService",
       "teamRunService", "agentOrgRunService", "definitionAdmissionService", "collaborationRootHistoryService",
       "runModelConfigService", "runViewChildren", "delegatedRunAgents", "runTree", "runViewStreams", "bundleService", "capabilityService",
-      "packageQueries", "packageCommands",
+      "packageQueries", "packageCommands", "applicationListing",
     ].map((name) => [name, {}])) as never);
 
     const projectionService = new RunFileChangeProjectionService({

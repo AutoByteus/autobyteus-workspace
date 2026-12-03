@@ -1,0 +1,27 @@
+MUT-01 round 3 (api e2e engineer, 2026-12-03T14:47:59Z), commit 376a181b35 merged state, dist built from it (API-00-r3-server-build.log)
+script: tickets/in-progress/applications-catalog/probes/api-mutation-checks.sh (unchanged since round 1)
+----
+## M1 requireOwner never refuses (owner-access.js)
+     × API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008) 9803ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008)
+AssertionError: expected { name: 'applicationListing', …(3) } to deeply equal { name: 'applicationListing', …(3) }
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+## M2 the upload route is not an owner action (node-route-permissions.js)
+     × API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008) 9018ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008)
+AssertionError: expected { replace: false, status: 200, …(1) } to deeply equal { replace: false, status: 403, …(1) }
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+## M3 the busy lock never refuses (application-package-command-service.js)
+     × API-46-13 refuses every other action on an application while its install or update runs, and decides the repeated ones (AC-013, REQ-014) 97132ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-13 refuses every other action on an application while its install or update runs, and decides the repeated ones (AC-013, REQ-014)
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+restored: api/graphql/owner-access.js
+restored: api/security/node-route-permissions.js
+restored: application-packages/services/application-package-command-service.js
+done

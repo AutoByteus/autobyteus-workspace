@@ -1,0 +1,40 @@
+# "Release the listing": checks applications-listing.json, signs it with APPLICATIONS_LISTING_SIGNING_KEY and replaces the
+# two assets (applications-listing.json and applications-listing.json.sig) of the release `listing`: the files every
+# AutoByteus downloads. The check runs on every pull request that changes the listing; the release runs only when a
+# maintainer starts it (Actions → Release the listing), never on a merge by itself.
+name: Release the listing
+on:
+  pull_request:
+    paths: [applications-listing.json, scripts/**, tests/**, .github/workflows/release-listing.yml]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: release-listing, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Test the scripts
+        run: node --test "tests/*.test.mjs"
+      - name: Check every entry and its package
+        run: node scripts/check-listing.mjs --listing applications-listing.json
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Sign (the signature must verify with listing-public-key.pem)
+        env: { APPLICATIONS_LISTING_SIGNING_KEY: "${{ secrets.APPLICATIONS_LISTING_SIGNING_KEY }}" }
+        run: node scripts/sign-listing.mjs --listing applications-listing.json --public-key listing-public-key.pem --out "$RUNNER_TEMP/listing"
+      - name: Replace the assets of the release "listing"
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view listing >/dev/null 2>&1 || gh release create listing --title "Application listing" \
+            --notes "The signed list of applications AutoByteus offers. The assets are replaced by the workflow \"Release the listing\"."
+          gh release upload listing "$RUNNER_TEMP/listing/applications-listing.json" "$RUNNER_TEMP/listing/applications-listing.json.sig" --clobber

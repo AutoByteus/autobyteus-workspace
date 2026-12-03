@@ -66,14 +66,14 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
     ]);
   });
 
-  it("deletes a managed install only from the transition finalizer after commit", async () => {
+  it("deletes the folder of a listing package only from the transition finalizer after commit", async () => {
     const managedInstallPath = await fs.mkdtemp(path.join(os.tmpdir(), "managed-package-"));
     tempRoots.push(managedInstallPath);
     const order: string[] = [];
     const target = {
-      packageId: "github:owner/repo",
+      packageId: "application-listing:acme/todo",
       packageRootPath: managedInstallPath,
-      sourceKind: "GITHUB_REPOSITORY",
+      sourceKind: "LISTING",
       managedInstallPath,
       isPlatformOwned: false,
       isRemovable: true,

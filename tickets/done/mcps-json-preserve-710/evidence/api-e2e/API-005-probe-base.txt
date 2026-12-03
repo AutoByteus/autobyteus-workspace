@@ -1,0 +1,94 @@
+API-005 probe (base) — node probe710.mjs /private/tmp/api710/data-probe-base, from autobyteus-server-ts, env -i; built server: the base c91d5ce471 file-provider.ts and store-utils.ts swapped into my checkout, rebuilt 16:38; restored and rebuilt 16:39
+start 16:39:03 { 58.98 70.90 57.92 }
+end 16:39:06 exit 0
+{
+  "modeBeforeAnyWrite": "600",
+  "P1_vaultMove": {
+    "candidates": [
+      "alpha/env:API_TOKEN/NAME"
+    ],
+    "moved": [
+      {
+        "serverId": "alpha",
+        "field": "env:API_TOKEN"
+      }
+    ],
+    "skipped": [],
+    "errors": [],
+    "checks": {
+      "myNotes byte for byte": false,
+      "beta byte for byte": false,
+      "gamma byte for byte": false,
+      "zTrailer byte for byte": false,
+      "CRLF only": false,
+      "alpha x-note kept": true,
+      "alpha enabled false kept": true,
+      "alpha MODE kept": true,
+      "alpha API_TOKEN no longer plain": true,
+      "plain value gone from the file": true,
+      "backup exists": true,
+      "backup equals the file before the move": true,
+      "text outside alpha's entry identical": false
+    },
+    "alphaApiTokenShape": [
+      "vaultSecretId"
+    ],
+    "modeAfterWrite": "644"
+  },
+  "P2_import": {
+    "result": {
+      "success": true,
+      "message": "Import complete. Imported: 2, Failed: 0",
+      "importedCount": 2,
+      "failedCount": 0,
+      "failures": []
+    },
+    "errors": [],
+    "checks": {
+      "myNotes byte for byte": false,
+      "gamma byte for byte": false,
+      "zTrailer byte for byte": false,
+      "CRLF only": false,
+      "beta updated": true,
+      "beta x-note kept": false,
+      "beta still one line": false,
+      "epsilon created": true,
+      "alpha's entry byte for byte from P1": true
+    },
+    "servers": [
+      "alpha",
+      "beta",
+      "epsilon",
+      "gamma"
+    ]
+  },
+  "P3_concurrent": {
+    "errors": [],
+    "checks": {
+      "all eight in the file": true,
+      "all eight in the API": true,
+      "myNotes byte for byte": false,
+      "zTrailer byte for byte": false,
+      "CRLF only": false,
+      "every byte before the new entries kept": false
+    }
+  },
+  "P4_noop": {
+    "errors": [],
+    "checks": {
+      "bytes unchanged": false,
+      "mtime unchanged": false
+    }
+  },
+  "P5_duplicate": {
+    "errors": [],
+    "data": {
+      "savedConfig": {
+        "__typename": "StdioMcpServerConfig"
+      }
+    },
+    "checks": {
+      "file unchanged": false
+    }
+  }
+}

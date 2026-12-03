@@ -1,0 +1,4 @@
+# A private key never belongs in this repository.
+listing-signing-key.pem
+*.key
+node_modules/

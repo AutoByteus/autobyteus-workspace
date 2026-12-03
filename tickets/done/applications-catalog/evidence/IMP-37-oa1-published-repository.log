@@ -1,0 +1,31 @@
+Check: IMP-37 the published applications repository against the ticket's prepared content and the built-in key (read only)
+Command: gh api (tree, head, visibility, releases, listing-public-key.pem); gh run view 47063857271; git hash-object on applications-repository/
+Commit: 51d965bd84 (branch autobyteus-46-applications-catalog)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-03
+Note: published files are the prepared ones plus listing-public-key.pem; that file is byte-identical to APPLICATIONS_LISTING_PUBLIC_KEY_PEM; the secret-signs/public-key-verifies check passed on GitHub; no listing release yet (OA-002).
+------------------------------------------------------------------------
+== published files vs the ticket's prepared content (git blob ids)
+1653b01480f12e9bf62b4c91f1ed9c7a6b3050d2 applications-listing.json
+0ae63ccb41e960f68a3398dc83ce75d8a40d23bf .github/workflows/check-signing-key.yml
+76cb158ae777b2f2b1f0498791e92adf7fa6d342 .github/workflows/release-listing.yml
+ae4f1a883bcd43e75f8b7d3c7bfeee09b67d2f6d .gitignore
+5d58fb6c9da71240165031a1570731105683569e listing-public-key.pem
+78ea564d4a1c39dcb7c16dede56697f561808fd9 README.md
+c33338c7449043d4cb49d7c22e1defc55dee6ed5 scripts/check-listing.mjs
+1cd64d7210940825f2e7f1dba0694794deb10d2f scripts/sign-listing.mjs
+710d2b7164b690036b0b579558ea4fb8465c05aa tests/check-listing.test.mjs
+498883b85cca6ddb22236ff5dca15fbb20bddf06 tests/sign-listing.test.mjs
+-- diff (prepared < > published):
+4a5
+> 5d58fb6c9da71240165031a1570731105683569e listing-public-key.pem
+== head of main, visibility, releases
+3753196c55 feat: the applications listing, its checks and the listing public key (autobyteus-46)
+visibility=public
+releases=0
+== the signing-key check on GitHub (secret signs, public key verifies)
+Check the signing key: success at 3753196c55, 2026-12-03T08:08:22Z
+== listing-public-key.pem on GitHub vs the built module
+byte-identical: true
+built default source: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+key: ed25519 SHA256:691c15d153e0f7fc4bd6e20c357742fc5f7ec1b0a20f93cabba2111b6d30bd36

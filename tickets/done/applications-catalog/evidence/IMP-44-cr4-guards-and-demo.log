@@ -1,0 +1,21 @@
+Check: IMP-44 web guards, the mobile demo's operation coverage and the demo build after CR-004 (supersedes the guard part of IMP-27 and IMP-12)
+Command: pnpm -C autobyteus-web guard:web-boundary, guard:localization-boundary, audit:localization-literals; NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/mobileBuildChecks.spec.ts; autobyteus-ios/scripts/prepare-demo-web.sh --build
+Commit: 3cd635773a (branch autobyteus-46-applications-catalog)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-03
+Note: all pass. The demo build answers all 276 compiled operations; the list query's selection changed but no operation was added.
+------------------------------------------------------------------------
+== guard:web-boundary, guard:localization-boundary
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+== audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+== mobileBuildChecks.spec.ts
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+== prepare-demo-web.sh --build (tail)
+└  ✨ You can now deploy dist/public to any static hosting!
+The demo answers all 276 compiled operations (handled or listed as unreachable).
+Demo web assets written to /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-ios/DemoWeb (13M).
+exit=0

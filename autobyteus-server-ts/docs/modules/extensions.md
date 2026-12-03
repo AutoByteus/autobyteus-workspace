@@ -109,7 +109,9 @@ that needs a sign-in in the owner's browser (Private Network's Sign in with Tail
 ## On the node (AutoByteus-internal)
 
 Code: `src/extensions/` (`domain/`, `catalog/`, `packages/`, `server-parts/`, `storage/`, `services/extension-manager.ts`),
-composed in `src/compositions/extensions-composition.ts`.
+composed in `src/compositions/extensions-composition.ts`. The signed-list reader (fetch, signature check, last verified
+copy), the checked download, the safe unpack and the release-version comparison are shared with the application listing
+and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps the catalog's address and key. See [`application_listing.md`](./application_listing.md).
 
 | Endpoint (owner credential only) | Does |
 | --- | --- |

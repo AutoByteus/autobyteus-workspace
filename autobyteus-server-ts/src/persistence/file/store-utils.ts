@@ -193,6 +193,29 @@ export const writeRawFile = async (filePath: string, content: string): Promise<v
   });
 };
 
+/**
+ * A locked read-modify-write of a file's text: `updater` gets the current text (`null` when the file is missing) and
+ * returns the new text, or `null` to write nothing. The write is atomic (a temp file, then rename), as `writeRawFile`.
+ */
+export const updateRawFile = async <R>(
+  filePath: string,
+  updater: (text: string | null) => Promise<{ text: string | null; result: R }> | { text: string | null; result: R },
+): Promise<R> =>
+  withFilePathLock(filePath, async () => {
+    const current = await fs.readFile(filePath, "utf-8").catch((error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    });
+    const { text, result } = await updater(current);
+    if (text !== null && text !== current) {
+      await ensureParentDir(filePath);
+      const tempPath = getTempPath(filePath);
+      await fs.writeFile(tempPath, text, "utf-8");
+      await fs.rename(tempPath, filePath);
+    }
+    return result;
+  });
+
 export const updateJsonArrayFile = async <T>(
   filePath: string,
   updater: (rows: T[]) => Promise<T[]> | T[],

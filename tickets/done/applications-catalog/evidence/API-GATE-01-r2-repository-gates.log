@@ -1,0 +1,18 @@
+GATE-01 round 2 repository gates (api e2e engineer, 2026-12-03T13:48:17Z, head 2886454cfe) plus my uncommitted round-2 files
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9216
+exit=0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Tracked files scanned: 109536
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
+$ scripts/check_secrets.sh 8c81c0bd0e..HEAD
+secret gate: gitleaks is not installed (brew install gitleaks)
+exit=2
+$ pattern scan (git diff 8c81c0bd0e..HEAD plus the uncommitted round-2 files and evidence): private-key blocks, provider key prefixes, long bearer/own_ values
+8718
+86:+const MADE_UP_CREDENTIAL = "own_made_up_credential_for_api_46_not_issued_by_any_node";
+scan matches: 1
+note: the one match is the test's MADE_UP_CREDENTIAL constant (a string the test sends to prove a made-up credential is refused; issued by no node), not a secret. gitleaks is not installed: the Secret Gate is Not Tested here; delivery runs it (RELEASE.md).

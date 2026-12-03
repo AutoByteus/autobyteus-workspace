@@ -1,0 +1,23 @@
+Check: IMP-26 mutation checks of the CRR-001 fixes (MUT-10…MUT-13)
+Command: bash cr1-mutations.sh and cr1-mutations-server.sh: one-line mutation, the test files that must catch it, restore with git checkout (run on the committed code)
+Commit: 6114ffe9ae (branch autobyteus-46-applications-catalog)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: every mutation is caught; files restored. A first run of the web script was made before the fix was committed and its `git checkout` restored the sources to the old code; the fix was re-applied, committed, and the script rerun: the results below are of the committed code.
+------------------------------------------------------------------------
+== MUT-10-store-keeps-the-never-matching-condition: mutated stores/applicationPackagesStore.ts
+ FAIL  stores/__tests__/applicationPackagesStore.spec.ts > applicationPackagesStore (folder and file installs, Reload, Remove) > installFile (REQ-016) > a refusal of the node's request gate is notOwner: the codes and statuses it r
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+== MUT-11-client-drops-the-status: mutated services/applications/applicationPackageFileClient.ts
+ FAIL  services/applications/__tests__/applicationPackageFileClient.spec.ts > installApplicationPackageFile > keeps the HTTP status, and reads the code of the node's request gate from its body
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 14 passed (15)
+== MUT-12-owner-refusal-ignores-status: mutated utils/ownerRefusal.ts
+ FAIL  utils/__tests__/ownerRefusal.spec.ts > isOwnerRefusal > knows the status an error from a REST client keeps
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+== MUT-13-node-composition-supplies-the-wrong-source: mutated src/compositions/application-packages-composition.ts
+ FAIL  tests/unit/compositions/application-packages-composition.test.ts > composeApplicationPackages > the running node's composition reads the listing's address and key from the environment once, which fails closed without a key
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)

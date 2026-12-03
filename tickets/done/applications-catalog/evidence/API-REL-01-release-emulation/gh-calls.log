@@ -1,0 +1,5 @@
+gh release view listing
+gh release create listing --title Application listing --notes The signed list of applications AutoByteus offers. The assets are replaced by the workflow "Release the listing".
+gh release upload listing /tmp/api46-rel/run3/runner-temp/listing/applications-listing.json /tmp/api46-rel/run3/runner-temp/listing/applications-listing.json.sig --clobber
+gh release view listing
+gh release upload listing /tmp/api46-rel/run3/runner-temp/listing/applications-listing.json /tmp/api46-rel/run3/runner-temp/listing/applications-listing.json.sig --clobber

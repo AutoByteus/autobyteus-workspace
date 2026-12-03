@@ -1,14 +1,17 @@
+/** What `importApplicationPackage` takes: a built application folder on the node. */
 export const APPLICATION_PACKAGE_IMPORT_SOURCE_KINDS = [
   "LOCAL_PATH",
-  "GITHUB_REPOSITORY",
 ] as const;
 
 export type ApplicationPackageImportSourceKind =
   (typeof APPLICATION_PACKAGE_IMPORT_SOURCE_KINDS)[number];
 
+/** How a package came to the node: `LISTING` from the application listing, `FILE` from a package file someone sent. */
 export const APPLICATION_PACKAGE_SOURCE_KINDS = [
   "BUILT_IN",
-  ...APPLICATION_PACKAGE_IMPORT_SOURCE_KINDS,
+  "LOCAL_PATH",
+  "LISTING",
+  "FILE",
 ] as const;
 
 export type ApplicationPackageSourceKind =
@@ -28,6 +31,8 @@ export type ApplicationPackageListItem = ApplicationPackageSummary & {
   displayName: string;
   sourceKind: ApplicationPackageSourceKind;
   sourceSummary: string | null;
+  /** The package file installed last; `null` unless the package came from a file. */
+  fileName: string | null;
   isPlatformOwned: boolean;
   isRemovable: boolean;
 };
@@ -40,6 +45,7 @@ export type ApplicationPackageSourceRecord = ApplicationPackageSummary & {
   source: string;
   isPlatformOwned: boolean;
   isRemovable: boolean;
+  /** The folder AutoByteus owns and deletes on Remove (built-in, listing and file packages); `null` for a linked folder. */
   managedInstallPath: string | null;
   bundledSourceRootPath: string | null;
 };
@@ -48,34 +54,34 @@ export type ApplicationPackageDebugDetails = ApplicationPackageSourceRecord & {
   sourceSummary: string | null;
 };
 
-export type ApplicationPackageRecord = {
+type ApplicationPackageRecordBase = {
   packageId: string;
   rootPath: string;
-  sourceKind: ApplicationPackageImportSourceKind;
-  source: string;
-  normalizedSource: string;
-  managedInstallPath: string | null;
   createdAt: string;
   updatedAt: string;
 };
 
-export type GitHubRepositorySource = {
-  owner: string;
-  repo: string;
-  normalizedRepository: string;
-  canonicalUrl: string;
-  installKey: string;
+/** A built folder on the node, used in place. */
+export type LocalPathPackageRecord = ApplicationPackageRecordBase & {
+  sourceKind: "LOCAL_PATH";
 };
 
-export type GitHubRepositoryMetadata = {
-  owner: string;
-  repo: string;
-  canonicalUrl: string;
-  defaultBranch: string;
+/** One application installed from the application listing; `version` is the one installed. */
+export type ListingPackageRecord = ApplicationPackageRecordBase & {
+  sourceKind: "LISTING";
+  listingId: string;
+  name: string;
+  version: string;
 };
 
-export type ManagedGitHubInstallResult = {
-  rootPath: string;
-  managedInstallPath: string;
-  canonicalSourceUrl: string;
+/** One application installed from a package file; `fileName` is the file installed last. */
+export type FilePackageRecord = ApplicationPackageRecordBase & {
+  sourceKind: "FILE";
+  fileName: string;
 };
+
+/** A row of `<data>/application-packages/registry.json` (design-spec C-3). */
+export type ApplicationPackageRecord =
+  | LocalPathPackageRecord
+  | ListingPackageRecord
+  | FilePackageRecord;

@@ -27,7 +27,7 @@ describe("AgentRunEventPipeline", () => {
     const pipeline = new AgentRunEventPipeline([first, second]);
     const result = await pipeline.process({
       runContext: { runId: "run-pipeline", config: { workspaceId: null }, runtimeContext: null } as any,
-      events: [event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-1" })],
+      events: [event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-1", origin: "input" })],
     });
 
     expect(result.map((row) => row.payload.log_entry ?? row.eventType)).toEqual([

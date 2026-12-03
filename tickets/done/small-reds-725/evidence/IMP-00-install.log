@@ -1,0 +1,39 @@
+# IMP-00-install
+# What: pnpm install --frozen-lockfile for the worktree
+# Command (cwd /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725): env -i PATH=/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.nvm/versions/node/v22.21.1/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/opt/homebrew/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin HOME=/Users/normy USER=normy LOGNAME=normy TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm install --frozen-lockfile
+# Tree: 4a8c53c0f4 on codex/small-reds-725; changed files (tracked): autobyteus-server-ts/tests/agent-work-journal/services/work-journal-run-updater.test.ts autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts autobyteus-server-ts/tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts autobyteus-server-ts/tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-background-task-status.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-event-time.test.ts autobyteus-server-ts/tests/unit/agent-execution/agent-run-input-preface.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/agent-run-event-pipeline.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/agent-segment-lifecycle-event-transformer.test.ts autobyteus-server-ts/tests/unit/agent-execution/events/lifecycle-status-event-transformer.test.ts autobyteus-server-ts/tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts autobyteus-server-ts/tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts autobyteus-server-ts/tests/unit/application-agent-streaming/application-agent-stream-subscription.test.ts autobyteus-server-ts/tests/unit/e2e-helpers/os-file-event-probe.test.ts autobyteus-server-ts/tests/unit/restart-resume/restart-notice.test.ts autobyteus-server-ts/tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts autobyteus-server-ts/tests/unit/services/agent-streaming/agent-stream-handler.test.ts autobyteus-web/tests/e2e/runtime-switch-members-probe.mjs 
+# Environment: macOS 26.5.2, node v22.23.1, env -i allowlist; load limit 40
+# Date: 2026-12-03 17:02:47 CET
+# uptime before: 17:02  up 1 day, 23:26, 10 users, load averages: 13.62 38.48 58.50
+# ----
+Scope: all 13 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1672
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1672, reused 1668, downloaded 0, added 29
+Progress: resolved 1672, reused 1668, downloaded 0, added 372
+Progress: resolved 1672, reused 1668, downloaded 0, added 620
+Progress: resolved 1672, reused 1668, downloaded 0, added 825
+Progress: resolved 1672, reused 1668, downloaded 0, added 1124
+Progress: resolved 1672, reused 1668, downloaded 0, added 1581
+Progress: resolved 1672, reused 1668, downloaded 0, added 1672, done
+ WARN  Failed to create bin at /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 7.9s using pnpm v10.28.2
+# ----
+# exit: 0
+# uptime after: 17:02  up 1 day, 23:27, 10 users, load averages: 23.59 39.73 58.71

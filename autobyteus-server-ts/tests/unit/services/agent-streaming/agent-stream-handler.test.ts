@@ -310,7 +310,7 @@ describe("AgentStreamHandler", () => {
     await handler.connect(first, "agent-123");
     await vi.waitFor(() => expect(snapshotsOf(first)).toHaveLength(1));
     const emit = activeRun.subscribeToEvents.mock.calls[0][0];
-    emit({ runId: "agent-123", eventType: AgentRunEventType.TURN_STARTED, payload: { turnId: "turn-3" }, statusHint: "ACTIVE", occurredAt: 1795452909697 });
+    emit({ runId: "agent-123", eventType: AgentRunEventType.TURN_STARTED, payload: { turnId: "turn-3", origin: "input" }, statusHint: "ACTIVE", occurredAt: 1795452909697 });
 
     const second = { send: vi.fn(), close: vi.fn() };
     await handler.connect(second, "agent-123");

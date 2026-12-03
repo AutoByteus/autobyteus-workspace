@@ -1,0 +1,72 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web
+
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/applications/__tests__/ApplicationSurface.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/__tests__/ApplicationsManager.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/__tests__/ApplicationShell.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | stores/__tests__/applicationStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/applications/__tests__/ApplicationListingCard.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/__tests__/ApplicationCard.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/__tests__/ApplicationSurface.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/applications/__tests__/ApplicationShell.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/applications/__tests__/ApplicationCard.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/applications/__tests__/ApplicationListingCard.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/__tests__/ApplicationsManager.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/applicationStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/__tests__/ApplicationCard.spec.ts (1 test) 8ms
+ ✓ stores/__tests__/applicationStore.spec.ts (9 tests) 126ms
+stderr | components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > keeps bootstrap failures inside the transition state and allows retry without revealing the canvas
+[ApplicationSurface] launch failed applicationId=bundle-app__pkg__sample-app iframeLaunchId=bundle-app__pkg__sample-app::iframe-launch-1 message=Bootstrap bridge failed
+
+stderr | components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > shows the failure state when the node has no page for the application, and fetches again on retry
+[ApplicationSurface] page descriptor unavailable applicationId=bundle-app__pkg__sample-app message=Application 'bundle-app__pkg__sample-app' was not found.
+
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts (6 tests) 72ms
+ ✓ components/settings/__tests__/ApplicationsManager.spec.ts (12 tests) 91ms
+ ✓ components/settings/applications/__tests__/ApplicationListingCard.spec.ts (14 tests) 80ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts (3 tests) 472ms
+   ✓ ApplicationShell > shows the setup-first route, hides technical details by default, and does not auto-launch on initial load  452ms
+
+ Test Files  6 passed (6)
+      Tests  45 passed (45)
+   Start at  12:57:01
+   Duration  22.19s (transform 9.90s, setup 102.84s, collect 4.53s, tests 848ms, environment 12.04s, prepare 4.12s)
+

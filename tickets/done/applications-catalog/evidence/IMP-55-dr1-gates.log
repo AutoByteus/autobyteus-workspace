@@ -1,0 +1,20 @@
+Check: IMP-55 repository gates over the whole ticket branch after DR-001 (supersedes IMP-48)
+Command: python3 scripts/check_licensing.py; bash scripts/check_secrets.sh origin/personal..HEAD (gitleaks from /root/.local/bin); python3 scripts/check_repository_artifact_hygiene.py
+Commit: 2a22810242 (code 65664eb1c3)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, Python 3, gitleaks 8.30.1
+Date: 2026-12-03
+Note: origin/personal as of the last fetch in this worktree (the base merge e1434a8883); the range includes the base's own commits only where origin/personal does not hold them.
+------------------------------------------------------------------------
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9264
+
+== bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 65 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+
+== python3 scripts/check_repository_artifact_hygiene.py
+Tracked files scanned: 111301
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0

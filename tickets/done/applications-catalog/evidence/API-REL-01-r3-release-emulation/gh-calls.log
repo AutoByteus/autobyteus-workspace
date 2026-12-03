@@ -1,0 +1,5 @@
+gh release view listing
+gh release create listing --title Application listing --notes The signed list of applications AutoByteus offers. The assets are replaced by the workflow "Release the listing".
+gh release upload listing /home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/evidence/API-REL-01-r3-release-emulation/runner-temp/listing/applications-listing.json /home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/evidence/API-REL-01-r3-release-emulation/runner-temp/listing/applications-listing.json.sig --clobber
+gh release view listing
+gh release upload listing /home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/evidence/API-REL-01-r3-release-emulation/runner-temp/listing/applications-listing.json /home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/evidence/API-REL-01-r3-release-emulation/runner-temp/listing/applications-listing.json.sig --clobber

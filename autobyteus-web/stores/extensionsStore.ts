@@ -12,6 +12,7 @@ import { useVoiceInputStore } from '~/stores/voiceInputStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import type { ExtensionItem, ExtensionList } from '~/types/extensions';
 import { getApolloClient } from '~/utils/apolloClient';
+import { isOwnerRefusal, messageOf } from '~/utils/ownerRefusal';
 
 /** While an item is installing, updating or starting, the page reads the list again this often (DS-009). */
 export const EXTENSIONS_POLL_INTERVAL_MS = 1000;
@@ -37,13 +38,6 @@ interface ExtensionsStoreState {
 }
 
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
-const graphqlCode = (error: unknown): string | undefined =>
-  (error as { graphQLErrors?: { extensions?: { code?: string } }[] })?.graphQLErrors?.[0]?.extensions?.code;
-const isRefusal = (error: unknown): boolean => {
-  const status = (error as { networkError?: { statusCode?: number } })?.networkError?.statusCode;
-  return graphqlCode(error) === 'NODE_ROUTE_NOT_PERMITTED' || status === 401 || status === 403;
-};
-const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 /** What this computer's microphone button depends on (design AR-001): installed, on and ready. */
 const voiceAvailabilityOf = (list: ExtensionList | null): string => {
   const voice = list?.extensions.find((item) => item.id === 'voice-input');
@@ -117,7 +111,7 @@ export const useExtensionsStore = defineStore('extensions', {
           if (!item || item.state === 'failed' || (item.state === 'installed' && !item.starting)) delete this.justInstalled[id];
         }
       } catch (error) {
-        if (isRefusal(error)) this.notOwner = true;
+        if (isOwnerRefusal(error)) this.notOwner = true;
         else this.error = messageOf(error);
       }
       this.schedulePoll();

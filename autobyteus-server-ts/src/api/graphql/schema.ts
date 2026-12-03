@@ -37,6 +37,7 @@ import { TeamRunHistoryResolver } from './types/team-run-history.js';
 import { AgentRunHistoryPageResolver } from './types/agent-run-history-page.js';
 import { RuntimeAvailabilityResolver } from './types/runtime-availability.js';
 import { AgentPackageResolver } from './types/agent-packages.js';
+import { ApplicationListingResolver } from './types/application-listing.js';
 import { ApplicationPackageResolver } from './types/application-packages.js';
 import { AppDataMigrationResolver } from './types/app-data-migrations.js';
 import { DateTimeScalar } from './scalars/date-time.js';
@@ -98,6 +99,7 @@ export async function buildGraphqlSchema() {
       RuntimeAvailabilityResolver,
       AgentPackageResolver,
       ApplicationPackageResolver,
+      ApplicationListingResolver,
       AppDataMigrationResolver,
       UpdateNotificationResolver,
       SecretStorageResolver,

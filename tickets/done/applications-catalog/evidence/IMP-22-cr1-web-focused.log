@@ -1,0 +1,18 @@
+Check: IMP-22 the web specs the CRR-001 change reaches
+Command: NUXT_TEST=true pnpm -C autobyteus-web exec vitest run utils/__tests__/ownerRefusal.spec.ts services/applications stores/__tests__/applicationPackagesStore.spec.ts stores/__tests__/applicationListingStore.spec.ts stores/__tests__/extensionsStore.spec.ts components/settings/__tests__/ApplicationsManager.spec.ts components/settings/__tests__/ExtensionsManager.spec.ts --no-watch
+Commit: 94ca435779 (6114ffe9ae plus one ApplicationsManager spec case; no source change)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: 50 tests (the spec case "a node that refuses the file install shows the same note" was added after 6114ffe9ae). The three stores that call isOwnerRefusal (applicationPackagesStore, applicationListingStore, extensionsStore), the file client, the shared rule, and the two settings sections that read their notOwner.
+------------------------------------------------------------------------
+ ✓ utils/__tests__/ownerRefusal.spec.ts (3 tests) 2ms
+ ✓ services/applications/__tests__/applicationPackageFileClient.spec.ts (5 tests) 8ms
+ ✓ stores/__tests__/applicationPackagesStore.spec.ts (10 tests) 11ms
+ ✓ stores/__tests__/extensionsStore.spec.ts (7 tests) 14ms
+ ✓ stores/__tests__/applicationListingStore.spec.ts (8 tests) 13ms
+ ✓ components/settings/__tests__/ApplicationsManager.spec.ts (12 tests) 82ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts (5 tests) 32ms
+ Test Files  7 passed (7)
+      Tests  50 passed (50)
+   Duration  16.89s (transform 8.22s, setup 94.71s, collect 1.78s, tests 162ms, environment 11.93s, prepare 4.00s)
+exit=0

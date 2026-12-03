@@ -83,13 +83,13 @@ const ApplicationIframeHostStub = defineComponent({
 
 const buildApplication = (): ApplicationDetailRecord => ({
   id: 'bundle-app__pkg__sample-app',
+  packageId: 'pkg',
   name: 'Sample App',
   description: 'Sample description',
   iconAssetPath: null,
   executionResourceSlots: [],
   technicalDetails: {
     localApplicationId: 'sample-app',
-    packageId: 'pkg',
     writable: true,
     bundleResources: [],
   },

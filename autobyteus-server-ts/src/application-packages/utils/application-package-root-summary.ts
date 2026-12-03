@@ -61,5 +61,10 @@ export const buildApplicationPackageSummary = (
 export const buildLocalApplicationPackageId = (rootPath: string): string =>
   `application-local:${encodeURIComponent(path.resolve(rootPath))}`;
 
-export const buildGitHubApplicationPackageId = (normalizedRepository: string): string =>
-  `application-github:${normalizedRepository.toLowerCase()}`;
+/** The package identity of a listing entry (`<publisher>/<application>`): the same for every version, so data survives an update. */
+export const buildListingApplicationPackageId = (listingId: string): string =>
+  `application-listing:${listingId}`;
+
+/** The package identity of an application installed from a package file: one per application id. */
+export const buildFileApplicationPackageId = (applicationId: string): string =>
+  `application-file:${applicationId}`;

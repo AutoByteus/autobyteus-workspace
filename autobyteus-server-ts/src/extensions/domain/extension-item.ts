@@ -1,3 +1,4 @@
+import type { SignedListStatus } from "../../distribution/signed-list.js";
 import type { ExtensionTranslations } from "./extension-description.js";
 
 /**
@@ -5,9 +6,6 @@ import type { ExtensionTranslations } from "./extension-description.js";
  * Contract). One item per extension offered on this node, plus every installed one. Each field is set only in the
  * states the contract table names and is `null` otherwise.
  */
-
-/** The result of the latest catalog fetch; entries always come from the last verified copy. */
-export type ExtensionCatalogStatus = "verified" | "unverified" | "unreachable";
 
 export type ExtensionState = "notAvailableHere" | "notInstalled" | "installing" | "updating" | "installed" | "failed";
 
@@ -49,7 +47,7 @@ export type ExtensionItem = Readonly<{
 }>;
 
 export type ExtensionList = Readonly<{
-  catalog: ExtensionCatalogStatus;
+  catalog: SignedListStatus;
   /** This node's `<os>-<cpu>`: the card names it when an extension has no build for it. */
   platform: string;
   extensions: readonly ExtensionItem[];

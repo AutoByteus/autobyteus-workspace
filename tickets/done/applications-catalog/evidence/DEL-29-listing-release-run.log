@@ -1,0 +1,17 @@
+DEL-29: OA-002, the first release of the signed application listing (delivery, 2026-12-03)
+authority: Ryan's word, requirements-doc.md DEC-014 and 'Owner actions', solution-revision-record.md note 2026-12-03
+before: remote main applications-listing.json == the ticket copy ({ "applications": [] }), main at 3753196, secret APPLICATIONS_LISTING_SIGNING_KEY present (name only), no release (gh release list: empty)
+$ gh workflow run "Release the listing" --repo AutoByteus/autobyteus-applications --ref main
+run: 47138167442 (workflow_dispatch, headSha 3753196c5511e47199fa1c98f8a0d14fb28a1c5b), created 2026-12-03T15:24:27Z
+status=completed conclusion=success
+job check: success — steps: Test the scripts=success; Check every entry and its package=success
+job release: success — steps: Sign (the signature must verify with listing-public-key.pem)=success; Replace the assets of the release "listing"=success
+$ gh release view listing --json tagName,name,isDraft,isPrerelease,assets
+{"assets":[{"name":"applications-listing.json","size":25,"state":"uploaded"},{"name":"applications-listing.json.sig","size":88,"state":"uploaded"}],"isDraft":false,"isPrerelease":false,"name":"Application listing","publishedAt":"2026-12-03T15:24:44Z","tagName":"listing"}
+$ curl -fsSL .../releases/download/listing/applications-listing.json
+{
+  "applications": []
+}
+
+$ curl -fsSL .../applications-listing.json.sig | wc -c
+88

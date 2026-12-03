@@ -355,6 +355,17 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Application page token:** the unguessable path segment of an application page path,
   `base64url(HMAC-SHA256(processSecret, applicationId))`, new at each node start. It tells the application's own page from
   other `Origin: null` content. It is not a credential: the owner credential is still required.
+- **Application catalog:** the installed applications a node discovered from its package roots (what the Applications
+  page shows). Not the application listing.
+- **Application listing:** the list of applications AutoByteus offers for installation, `applications-listing.json`,
+  signed with AutoByteus's applications listing key and published on the release `listing` of
+  `AutoByteus/autobyteus-applications`; shown in Settings → Applications as the available applications.
+- **Listing entry:** one application in the application listing and its one released application package file.
+- **Listing ID:** a listing entry's identity, `<publisher id>/<application id>` (for example `autobyteus/lead-radar`).
+- **Application package file:** a released `.tar.gz` holding one `applications/<id>/` folder (and, at its root, plain
+  files such as a README): what a listing entry points at and what "Install from a file" takes.
+- **Install kinds** (of an application package): from the listing (`LISTING`), from a file (`FILE`), from a folder
+  (`LOCAL_PATH`, linked in place, for developers). The UI does not say "package".
 - **AutoByteus installation** (application devkit): a place on the developer's machine that carries a built AutoByteus
   server the devkit can run: a desktop install (macOS `.app`, the Windows install folder, an extracted Linux AppImage) or
   a built server folder (a repository checkout's `autobyteus-server-ts`). A *Managed Linux desktop installation* (below)

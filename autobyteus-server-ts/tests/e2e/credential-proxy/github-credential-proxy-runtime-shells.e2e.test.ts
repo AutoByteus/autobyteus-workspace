@@ -59,7 +59,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { createFakeGrokCommand, grokAcpFixturePath, overrideEnv } from "../helpers/grok-fake-cli.js";
 import { buildTeamLocalAgentDefinitionId } from "../../../src/agent-team-definition/utils/team-local-definition-id.js";
-import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
 import { pickOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 type Wire = { type: string; payload: Record<string, unknown> };
@@ -211,6 +211,18 @@ suite("Runtime shells use GitHub through the credential proxy (live GitHub)", ()
     const tail = mask(messages.slice(-12).map((m) => `${m.type}:${JSON.stringify(m.payload).slice(0, 200)}`).join(" | "));
     expect(messages.map((m) => m.type).filter((type) => ends.has(type)), tail).toEqual(["TURN_COMPLETED"]);
     return messages;
+  };
+  /**
+   * The Team's stream, open and ready: commands wait for the session, which `CONNECTED` announces (refused
+   * SESSION_NOT_READY before; the rule since autobyteus-461). Its frames are kept for a failure's message.
+   */
+  const openTeamStream = async (teamRunId: string) => {
+    const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent-team/${teamRunId}`);
+    const frames: Wire[] = [];
+    socket.on("message", (raw: unknown) => { try { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)))); } catch { /* not a frame */ } });
+    await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+    await waitConnected(frames);
+    return { socket, frames };
   };
   const waitForFile = async (file: string, timeoutMs = 90_000) => {
     const deadline = Date.now() + timeoutMs;
@@ -388,8 +400,7 @@ suite("Runtime shells use GitHub through the credential proxy (live GitHub)", ()
       "query($id: String!) { getTeamRunResumeConfig(teamRunId: $id) { executionTree } }", { id: team.teamRunId })).getTeamRunResumeConfig.executionTree;
     const runOf = new Map(flattenE2eConfiguredAgentExecutions(tree).map((m) => [m.memberName, m.agentRunId]));
     // A member's runtime starts with its first message, as when the user writes to it in the team view.
-    const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent-team/${team.teamRunId}`);
-    await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+    const { socket } = await openTeamStream(team.teamRunId!);
     for (const name of ["lead", "helper"]) sendE2eSendMessageCommand(socket, { agent_run_id: runOf.get(name), content: "Hello." });
     const leadProbe = await readProbe(path.join(probeRoot, runOf.get("lead")!));
     const helperProbe = await readProbe(path.join(probeRoot, runOf.get("helper")!));
@@ -443,8 +454,7 @@ suite("Runtime shells use GitHub through the credential proxy (live GitHub)", ()
     const tree = (await gql<{ getTeamRunResumeConfig: { executionTree: Record<string, unknown> } }>(
       "query($id: String!) { getTeamRunResumeConfig(teamRunId: $id) { executionTree } }", { id: team.teamRunId })).getTeamRunResumeConfig.executionTree;
     const localRunId = flattenE2eConfiguredAgentExecutions(tree).find((m) => m.memberName === "local")!.agentRunId;
-    const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent-team/${team.teamRunId}`);
-    await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+    const { socket } = await openTeamStream(team.teamRunId!);
     sendE2eSendMessageCommand(socket, { agent_run_id: localRunId, content: "Hello." });
     const probe = await readProbe(path.join(probeRoot, localRunId));
     socket.close();

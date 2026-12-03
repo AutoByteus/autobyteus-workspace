@@ -98,7 +98,7 @@ describe("restart notice in a run's memory", () => {
     const writer = new ExternalRuntimeMemoryWriter({ memoryDir });
     const accumulator = new RuntimeMemoryEventAccumulator({ runId: "host-1", writer, toolTraceLifecycleGroups: writer.readToolTraceLifecycleGroups() });
     const notice = buildRestartNotice({ agentRunId: "host-1", facts: facts(), resumedDelegated: [] });
-    accumulator.recordRunEvent({ eventType: AgentRunEventType.TURN_STARTED, runId: "host-1", payload: { turn_id: "turn-9" }, statusHint: null, occurredAt: Date.now() });
+    accumulator.recordRunEvent({ eventType: AgentRunEventType.TURN_STARTED, runId: "host-1", payload: { turn_id: "turn-9", origin: "input" }, statusHint: null, occurredAt: Date.now() });
     for (const row of inputRowEvents("host-1", { message: notice, turnId: "turn-9", preface: null })) {
       accumulator.recordRunEvent({ ...row, occurredAt: Date.now() });
     }

@@ -1,0 +1,104 @@
+### DEL-15 the sets and searches of the rerun plan (delivery, 2026-12-03)
+merge commit 464db0830d; parents 3fbdd269d0 (ticket head) and 4a8c53c0f4 (origin/personal)
+merge base with origin/personal: c91d5ce471
+
+## own set: git diff --name-only c91d5ce471 3fbdd269d0 -- . ':!tickets'  (5 files)
+autobyteus-server-ts/docs/modules/mcp_server_management.md
+autobyteus-server-ts/src/mcp-server-management/providers/file-provider.ts
+autobyteus-server-ts/src/mcp-server-management/providers/mcps-json-text.ts
+autobyteus-server-ts/src/persistence/file/store-utils.ts
+autobyteus-server-ts/tests/unit/mcp-server-management/file-provider.preserve.test.ts
+
+## incoming set: git diff --name-only 3fbdd269d0 464db0830d -- . ':!tickets'  (130 files)
+by top folder:
+   1 .gitleaks.toml
+   1 DESIGN.md
+   1 GLOSSARY.md
+   1 RELEASE.md
+   1 TESTING.md
+  74 autobyteus-server-ts
+  50 autobyteus-web
+   1 docs
+server src/ by folder:
+   5 distribution
+   5 api/graphql/types
+   4 api/graphql
+   3 compositions
+   3 application-packages/services
+   3 application-packages/listing
+   2 extensions/domain
+   2 extensions/catalog
+   2 application-packages/utils
+   2 application-packages/installers
+   2 application-packages
+   2 api/rest
+   1 extensions/services
+   1 extensions/packages
+   1 application-packages/stores
+   1 application-packages/domain
+   1 application-orchestration/services
+   1 api/security
+
+## both: comm -12 own incoming
+(none above this line)
+
+## lock, config, setup, schema, package, contract-package files in the incoming set
+autobyteus-server-ts/tests/e2e/helpers/studio-application-api-services.ts
+autobyteus-web/package.json
+(end of list)
+
+## GraphQL operation and generated files in the incoming set (codegen:check needed)
+autobyteus-web/generated/graphql.ts
+autobyteus-web/graphql/applicationListing.ts
+autobyteus-web/graphql/applicationPackages.ts
+autobyteus-web/graphql/queries/applicationQueries.ts
+
+## who imports the one changed shared E2E helper (tests/e2e/helpers/studio-application-api-services.ts: a two-line additive override for the new applicationListing service)
+tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts
+tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts
+tests/e2e/runtime/configured-skill-on-demand-loading.e2e.test.ts
+tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts
+tests/e2e/agent-definitions/agent-packages-graphql.e2e.test.ts
+tests/e2e/agent-definitions/agent-definitions-graphql.e2e.test.ts
+tests/e2e/agent-definitions/general-agent-identity.e2e.test.ts
+tests/e2e/agent-definitions/json-file-persistence-contract.e2e.test.ts
+tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts
+tests/e2e/workspaces/workspace-run-history-graphql.e2e.test.ts
+tests/e2e/workspaces/archive-run-history-graphql.e2e.test.ts
+tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts
+tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts
+tests/e2e/token-usage/token-usage-unit-prices-graphql.e2e.test.ts
+tests/e2e/token-usage/token-usage-ledger-graphql.e2e.test.ts
+## of those, the ones that exercise the ticket's provider (mcps.json, configureMcpServer, import, vault move):
+tests/e2e/agent-definitions/json-file-persistence-contract.e2e.test.ts
+
+## incoming server src/ and tests/ files naming a ticket symbol
+(grep -lwE 'FileMcpServerConfigProvider|mcps-json-text|updateRawFile|writeRawFile|McpConfigService|mcps.json|moveMcpSecretsToVault|configureMcpServer|importMcpServerConfigs')
+(grep exit 1; 1 = no file matched; 66 files searched)
+
+## tests that exercise the ticket's provider (the MCP files)
+tests/e2e/agent-definitions/json-file-persistence-contract.e2e.test.ts
+tests/e2e/mcp/mcp-github-remote-live.e2e.test.ts
+tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts
+tests/e2e/runtime/mcp-run-session-cleanup.e2e.test.ts
+tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts
+tests/e2e/tool-management/mcp-bulk-import.e2e.test.ts
+tests/e2e/tool-management/mcp-http-auth-remote-server.e2e.test.ts
+tests/e2e/tool-management/mcp-http-error-status.e2e.test.ts
+tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts
+tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts
+tests/integration/mcp-server-management/mcp-config-service.integration.test.ts
+tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts
+tests/unit/mcp-server-management/file-provider.http-auth.test.ts
+tests/unit/mcp-server-management/file-provider.import.test.ts
+tests/unit/mcp-server-management/file-provider.preserve.test.ts
+tests/unit/mcp-server-management/file-provider.secret-references.test.ts
+tests/unit/mcp-server-management/file-provider.transport-rule.test.ts
+tests/unit/mcp-server-management/persistence-provider.test.ts
+tests/unit/mcp-server-management/services/mcp-config-service.test.ts
+
+## the workflows a push of this range can trigger (read from each workflow's on: block)
+docker-launcher-windows.yml: push branch personal, paths scripts/public/docker/**, scripts/tests/windows/**, scripts/tests/test_public_docker_launcher_access_code.py, the workflow file
+release-application-sdk.yml: push (branches **), paths autobyteus-application-*/**, scripts/application-sdk/**, scripts/tests/test_application_sdk_release_workflow.py, pnpm-lock.yaml, the workflow file
+release-android.yml, release-desktop.yml, release-ios.yml, release-server-docker.yml: push tags v* only; private-network-windows.yml: pull_request and workflow_dispatch only
+the ticket's own files (5 product files, the ticket folder) match none of those paths; the base's files already on personal are not in the pushed range, but a push of the ticket branch carries them (see DEL-17 for the result)

@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ExtensionCatalog } from "../catalog/extension-catalog.js";
+import { compareReleaseVersions } from "../../distribution/release-version.js";
+import type { SignedList } from "../../distribution/signed-list.js";
 import type { ExtensionRole } from "../domain/extension-description.js";
 import {
-  compareExtensionVersions,
   isExtensionId,
   readExtensionDescription,
   SUPPORTED_CONTRACT_VERSION,
@@ -23,7 +23,7 @@ import type { ExtensionLog } from "../storage/extension-log.js";
 import type { ExtensionStateStore, ExtensionStates } from "../storage/extension-state-store.js";
 
 export type ExtensionManagerDependencies = Readonly<{
-  catalog: ExtensionCatalog;
+  catalog: SignedList<ExtensionCatalogEntry>;
   installer: ExtensionPackageInstaller;
   host: ServerPartHost;
   store: ExtensionStateStore;
@@ -320,7 +320,7 @@ export class ExtensionManager {
   }
 
   private updateOf(installed: ExtensionDescription, entry: ExtensionCatalogEntry | null): ExtensionUpdate {
-    if (!entry || compareExtensionVersions(entry.version, installed.version) <= 0 || !entry.platforms.includes(this.deps.platform)) return "none";
+    if (!entry || compareReleaseVersions(entry.version, installed.version) <= 0 || !entry.platforms.includes(this.deps.platform)) return "none";
     return entry.contractVersion === SUPPORTED_CONTRACT_VERSION ? "available" : "needsNewerAutoByteus";
   }
 

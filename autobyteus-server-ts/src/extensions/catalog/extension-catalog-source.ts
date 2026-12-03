@@ -1,3 +1,5 @@
+import { readSignedListSource, type SignedListSource } from "../../distribution/signed-list-source.js";
+
 /**
  * Where the signed list of extensions comes from (extension-contract.md §3): the assets of the fixed release tag
  * `catalog` of `AutoByteus/autobyteus-extensions`, the same URL in every released AutoByteus, and the public key of
@@ -7,13 +9,6 @@
  * `AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY` (a PEM), read once at startup. Whoever sets the node's environment
  * already controls that computer, so this is no way around "only AutoByteus-signed extensions" (DEC-011).
  */
-export type ExtensionCatalogSource = Readonly<{
-  /** The catalog JSON; its signature is the same URL with `.sig` (base64 Ed25519 over the file's exact bytes). */
-  url: string;
-  /** PEM of the Ed25519 public key the catalog must verify with. */
-  publicKeyPem: string;
-}>;
-
 export const EXTENSIONS_CATALOG_URL =
   "https://github.com/AutoByteus/autobyteus-extensions/releases/download/catalog/extensions-catalog.json";
 
@@ -30,8 +25,10 @@ MCowBQYDK2VwAyEACR475ne4cMdyszBfr56Wg/xrgIZd/FzdhLa9uvcCG2A=
 -----END PUBLIC KEY-----
 `;
 
-export const readExtensionCatalogSource = (env: NodeJS.ProcessEnv = process.env): ExtensionCatalogSource => {
-  const url = env.AUTOBYTEUS_EXTENSIONS_CATALOG_URL?.trim();
-  const publicKeyPem = env.AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY?.trim();
-  return { url: url || EXTENSIONS_CATALOG_URL, publicKeyPem: publicKeyPem || EXTENSIONS_CATALOG_PUBLIC_KEY_PEM };
-};
+export const readExtensionCatalogSource = (env: NodeJS.ProcessEnv = process.env): SignedListSource =>
+  readSignedListSource(env, {
+    url: EXTENSIONS_CATALOG_URL,
+    publicKeyPem: EXTENSIONS_CATALOG_PUBLIC_KEY_PEM,
+    urlVariable: "AUTOBYTEUS_EXTENSIONS_CATALOG_URL",
+    publicKeyVariable: "AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY",
+  });
