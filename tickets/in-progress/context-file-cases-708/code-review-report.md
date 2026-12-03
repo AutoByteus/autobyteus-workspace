@@ -16,8 +16,9 @@
 - Implementation Revision Record Reviewed As Context: IR-001…IR-003
 - Relevant Implementation Revision IDs: IR-002, IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`. Round 2 is the `API/E2E Failure-Origin Review` of API-R2-06 (API/E2E evidence commit `6c9257fceb`; code tested `04a9ab356e`). Round 1 (`CRR-001`, below) stays as recorded.
-- Current Review Round: `2` (round 1 was the first code review on 708; the ticket's Round 1 went the direct route)
+- Current Code Review Revision ID: `CRR-003`. Round 3 is a `Targeted Delta Review` of IR-004 (`0bc3bd009f`, tests only), the fix for CR-001.
+- Round 2 (`CRR-002`) was the `API/E2E Failure-Origin Review` of API-R2-06 (API/E2E evidence commit `6c9257fceb`; code tested `04a9ab356e`). Round 1 (`CRR-001`, below) stays as recorded.
+- Current Review Round: `3` (round 1 was the first code review on 708; the ticket's Round 1 went the direct route)
 - Review Scope: `Full Review` of Round 2's code: `git diff 76954a6776 04a9ab356e`, where `76954a6776` is the base merged at `5e3c05c0a9`. The branch head `307cb1fd0d` changes only ticket documents after `04a9ab356e`.
 - Trigger: implementation engineer, IR-003, Large / High
 - Prior Review Round Reviewed: N/A
@@ -174,9 +175,18 @@ None. `isCurrentlyRunning`, `DEFAULT_STALE_RUNNING_MS`, the `staleRunningMs` opt
 - **Not this change:** `file-system-watcher.integration.test.ts` timed out twice, then passed 2/2 on `04a9ab356e` and 3/3 on Round 1's tree, with `fseventsd` near 80% CPU. That is TESTING.md's "File watching on a busy Mac"; Round 2 touches no watcher code. No follow-up: it does not fail on the base.
 - **Not affected:** typecheck; `test:integration` otherwise (550 passed); 677's released-build upgrade E2E through this build's chain, with the repair (UP-001, UP-002); the reused gated E2E and spec set.
 
+## Round 3 Targeted Delta Review (CRR-003): IR-004
+
+- **Delta read:** `0bc3bd009f` changes four test files and no source (`git diff --name-only 04a9ab356e d35039a1cd` outside `tickets/`).
+  - The three tail lists end with `20261203_old_team_member_attachment_links_v1` after a one-line comment in their style.
+  - peers-to-node-keys' test now states its position: the entry before it is `20261130_message_sender_marks`, and after it only the repair. That is today's order restated exactly, not loosened (rule 11).
+- **Sweep repeated:** no test still pins `.at(-1)` or a list ending at `20261201_peers_to_node_keys`.
+- **Checks:** reused, not re-run. IMP-R2-16 ran the server's whole `test:unit` at `0bc3bd009f`: 1,151 files and 9,640 tests passed, exit 0. Every other recorded check stands, because no source changed after `04a9ab356e`.
+- **Result:** CR-001 resolved. No new findings. The CRR-001 scorecard is restored (9.5 / 10).
+
 ## Findings
 
-Round 1: none. Round 2: CR-001 (above).
+Round 1: none. Round 2: CR-001 (above). Round 3: CR-001 resolved; none new.
 
 ## Follow-ups
 
@@ -188,7 +198,7 @@ N/A (Pass).
 
 ## Recommended Recipient
 
-Round 2: `/implementation_engineer` (CR-001). Round 1 was `/api_e2e_engineer`.
+Round 3: `/api_e2e_engineer` (the server unit suite and the whole server E2E; then the test-code review). Round 2 was `/implementation_engineer` (CR-001); round 1 was `/api_e2e_engineer`.
 
 ## Residual Risks
 
@@ -203,8 +213,9 @@ Round 2: `/implementation_engineer` (CR-001). Round 1 was `/api_e2e_engineer`.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (round 2, CRR-002). The origin is implementation: CR-001, `Local Fix` (four stale registry-position tests).
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Failure Origin: implementation (the change appends to the registry and left four tests pinning the old tail)
-- Recommended Recipient: `/implementation_engineer`. Then a targeted delta review, then API/E2E (the server unit suite and the whole server E2E).
+- Review Decision: `Pass` (round 3, CRR-003: Targeted Delta of IR-004; CR-001 resolved)
+- Review Entry Point: `Implementation Review`
+- Score Summary: 9.5 / 10 (restored)
+- Recommended Recipient: `/api_e2e_engineer`
+- Round 2 result (CRR-002, superseded): `Fail`, CR-001, `Local Fix`, to `/implementation_engineer`.
 - Round 1 result (CRR-001, superseded): `Pass`, `Implementation Review`, 9.5 / 10, to `/api_e2e_engineer`. Its cleanup-completeness score falls below 9.2 until CR-001 is fixed.
