@@ -21,9 +21,11 @@ import {
   openTerminalWindow,
   terminalWindowSkipReason,
 } from './helpers/terminal-window.mjs';
+import { SLOW_WATCHER_NOTICE } from './helpers/slow-watcher-hooks.mjs';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cliPath = path.join(packageRoot, 'dist', 'cli.js');
+const slowWatcherUrl = new URL('./helpers/slow-watcher.mjs', import.meta.url).href;
 // Inside the package, so the starter's SDK imports resolve through the workspace node_modules.
 const tempRoot = path.join(packageRoot, '.tmp-tests', `cli-engine-${process.pid}`);
 
@@ -168,8 +170,11 @@ test('an installation older than the devkit minimum is refused before any engine
   assert.deepEqual(await readEngineLog(fake.logPath), []);
 });
 
+// Every `dev` run here has a late file watcher (helpers/slow-watcher.mjs), so a case that
+// relies on how soon the watcher is up fails every time, not only on a loaded machine.
 const spawnCli = (args, cwd) => {
-  const child = spawn(process.execPath, [cliPath, ...args], {
+  const faults = args[0] === 'dev' ? ['--import', slowWatcherUrl] : [];
+  const child = spawn(process.execPath, [...faults, cliPath, ...args], {
     cwd,
     env: cleanEnvironment(),
     detached: true,
@@ -215,6 +220,7 @@ test('dev packs, serves through the engine, restarts the host on a source change
   const secondPid = Number(log.filter((line) => line.startsWith('start'))[1].match(/pid=(\d+)/)[1]);
   assert.notEqual(secondPid, firstPid);
   assert.equal(isProcessAlive(firstPid), false, 'the previous host was closed before the restart');
+  assert.ok(output().includes(SLOW_WATCHER_NOTICE), 'the late watcher was applied to this run');
   assert.deepEqual(log.filter((line) => line.startsWith('close')), [`close pid=${firstPid}`]);
 
   process.kill(-child.pid, 'SIGINT');
@@ -236,6 +242,7 @@ test('dev reports an engine crash, keeps watching and starts a new host on the n
 
   await fs.appendFile(path.join(project, 'src/frontend/app.ts'), '\n// edited\n');
   await waitUntil(async () => (await readEngineLog(fake.logPath)).filter((line) => line.startsWith('start')).length === 2, `a new host (${output()})`);
+  assert.ok(output().includes(SLOW_WATCHER_NOTICE), 'the late watcher was applied to this run');
 
   process.kill(-child.pid, 'SIGINT');
   assert.deepEqual(await exited, { code: 0, signal: null }, output());
@@ -275,6 +282,7 @@ test('Ctrl-C on dev and on start force-stops an engine whose close never yields,
 
   const runs = await Promise.all([runOne('dev', 4605), runOne('start', 4606)]);
 
+  assert.ok(runs[0].output.includes(SLOW_WATCHER_NOTICE), 'the late watcher was applied to the dev run');
   for (const { command, exit, output, enginePid } of runs) {
     assert.deepEqual(exit, { code: 0, signal: null }, `${command}: ${output}`);
     assert.match(output, /The AutoByteus engine did not close within 15000ms\. It was force-stopped\./, command);
