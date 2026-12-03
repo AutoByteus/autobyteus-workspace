@@ -14,6 +14,7 @@ The latest `code-review-report.md` is authoritative for its current result.
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6, Targeted Delta (IR-006, code `3c29decadd`) | Fail | Pass | CR-005 resolved |
 | CRR-007 | `api-e2e-test-review-report.md` | API/E2E test-code review, round 1 (API-REV-002 Pass, `e389447f84`) | N/A | Pass | None |
 | CRR-008 | `code-review-report.md` | Implementation Review, round 7, Targeted Delta (IR-007 for delivery DR-001, `65664eb1c3`) | Pass | Pass | None (DR-001 resolved) |
+| CRR-009 | `api-e2e-test-review-report.md` | API/E2E test-code review, round 2 (API-REV-003 Pass on the merged state, `8e0ad67c1d`) | Pass | Pass | None |
 
 ## Revision Entries
 
@@ -231,3 +232,28 @@ None (no test-review findings before).
 - Material score or classification changes: none
 - Recommended recipient: `/api_e2e_engineer`; informational to `/implementation_engineer`
 - Remaining risks or uncertainty: MUT-01, REL-01, DSK-01 and DSK-02 not yet rerun on the merged state; the test-code review needs an update for the harness and probe changes after that.
+
+### CRR-009 — Test-code review after the merged-state run: Pass
+
+- Canonical review report updated: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E test-code review, round 2
+- Review scope: `listing-harness.ts` and `application-listing-probe.mjs` (changed by `65664eb1c3`); the ticket probes are evidence
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-003 Pass)
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: `Pass` (CRR-007)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: the harness and probe now use the base's test-runtime API in the base's own pattern; no assertion, case, trigger or fixture changed. MUT-01 shows the cases still catch their mutations through the new harness.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None (no open test-review findings).
+
+- New or remaining finding IDs: None
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: as the API/E2E round-3 report lists (OA-002 listing check, base refresh replan, RELEASE.md's sentence about a run that hasn't happened yet).
