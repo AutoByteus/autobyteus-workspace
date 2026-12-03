@@ -1,10 +1,10 @@
-# Handoff — application-configuration-follow-ups (autobyteus-39), Round B, revised for CR-006 (SR-006)
+# Handoff — application-configuration-follow-ups (autobyteus-39), Round B, revised for the base's devkit engine boundary (SR-007)
 
 - Classification: `Architecture Design Complete`. `task_size: Medium`, `architectural_risk: High`.
 - Route (handoff rules): independent architecture review → `/architecture_reviewer`
 - Package identifier: `application-configuration-follow-ups`
 - Project Task: `autobyteus-39` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`). Requested by `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`) for Ryan.
-- Current solution revision: `SR-006`. Round B was revised for CRR-006 CR-006 and DEC-009. Earlier: SR-005 (ARCH-REV-003 Pass), SR-004.
+- Current solution revision: `SR-007`, revised for delivery DR-002. Earlier: SR-006 (ARCH-REV-004 Pass), SR-005, SR-004.
 - Worktree / branch: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups` / `codex/application-configuration-follow-ups`
 - Base: `origin/personal` @ `fb5ee68322` (Round A merged as `14776d702b`). Finalization target: `origin/personal`.
 - Ticket folder: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups`
@@ -66,3 +66,18 @@ Architecture review of Round B.
   - WAL is out of scope; persisted data `Not Affected`.
   - Setup page card pill and entry gate follow the setup kind (DEC-009).
 - Evidence: `evidence/SD-03-sqlite-busy-timeout-probe.log`, `evidence/SD-04-prisma-busy-probe.log`, API/E2E's `evidence/B-11-config-under-write-load.log`.
+
+## SR-007 revision (current)
+
+- Trigger: delivery DR-002 Blocked, a Design Impact at the base integration: the base's devkit (autobyteus-45) no longer imports the server, and Round B's `config` did.
+- Review scope requested:
+  - the design spec section "Round B revision SR-007";
+  - REQ-008/AC-009 and AC-010 in the requirements doc;
+  - investigation notes F-33…F-39.
+- Key points:
+  - a third engine operation `configure`, and a third frozen export `configureStandaloneApplication` (added to DESIGN.md rule 9's third exception);
+  - a capability check instead of a version floor;
+  - the secret only over IPC;
+  - stdout routing;
+  - real-engine tests through a server-folder engine.
+- Base for implementation: `origin/personal` @ `76049d5fe1`, merged with delivery's rerun plan (`release-deployment-report.md`, Round B section).

@@ -661,3 +661,97 @@ CR-005 was already routed to `/implementation_engineer` by the code reviewer: no
 - API/E2E reruns the B-11 load probe unchanged. Expected: 0 busy answers under agent write load and 0 host busy lines. The safety properties hold as before.
 - Panel and shell specs for every kind in both locales (AC-013).
 - **Escalation trigger:** if B-11 still shows busy answers with the wait in place, return a Design Impact. The refusal would then come from somewhere this revision does not cover, such as the migration step.
+
+## Round B revision SR-007: `config` through the devkit's engine boundary (DR-002)
+
+Trigger: delivery DR-002 (Blocked, Design Impact). The base, `origin/personal` @ `76049d5fe1`, carries autobyteus-45: the devkit no longer imports `autobyteus-server-ts` and runs the installed AutoByteus's engine in a separate process (F-33, F-34). Round B's `config` command opened the data dir inside the devkit's own process, so the merged devkit does not build (F-35). Everything else in Round B integrates (delivery's probe: server, web, integration and E2E pass on the merged tree). Requirements: REQ-008/AC-009 and AC-010 refined (SR-007). Classification unchanged: Medium / High.
+
+### Decision: one more engine operation, `configure`, and one more frozen export
+
+`config` reaches the configuration code exactly as `validate`, `start` and `dev` reach theirs: the engine controller spawns the runner in the AutoByteus that `resolveAutoByteusInstallation` finds, and the runner calls an export of `<serverRoot>/dist/index.js`.
+
+**The new frozen export** in `autobyteus-server-ts/src/index.ts`. It joins rule 9's third exception (F-34) and from then on grows only by optional fields:
+
+```ts
+export const configureStandaloneApplication: (input: {
+  packageRoot: string;
+  localApplicationId: string;
+  appDataDir: string;
+  /** The SDK's ApplicationConfigurationChange list; empty to only read. */
+  changes: readonly ApplicationConfigurationChange[];
+}) => Promise<ApplicationConfigurationView>;
+```
+
+- **What it does.** It runs one call of the existing work, in the order SR-005 fixed:
+  1. validate the package;
+  2. Part 1 and Part 2 of the data dir, then Prisma, then the vault;
+  3. `ApplicationConfigurationService.saveChanges` (or `getView` when `changes` is empty);
+  4. close the data dir;
+  5. return the view.
+- **Errors.** It throws only value-free errors, and it is their owner:
+  - the declaration-based change messages (as in Studio);
+  - the vault's read-only and unavailable messages;
+  - the busy line;
+  - for anything else, `The application configuration could not be read or saved (<error name>).`
+
+  So the runner's `failed` message can never carry a value.
+- **Replaces** Round B's unreleased export `openStandaloneApplicationConfiguration`. That export leaves `index.ts` and stays internal to `standalone-application-configuration.ts`, so there is no second export.
+- **Why one function:** a cross-version contract should be the smallest one that serves every subcommand. `list` is `changes: []`; `set`, `set-secret` and `clear` are one change each. The input and output shapes are the SDK's own `ApplicationConfigurationChange` and `ApplicationConfigurationView`, which the devkit already formats, so there is no second representation.
+
+**Text to add to `DESIGN.md` rule 9, third exception** (implementation applies it after merging the base, where the exception exists): after "…exports `validateStandaloneApplicationPackage` and `startStandaloneApplicationHost` with their inputs and the `{ url, close }` they return", add: ", and `configureStandaloneApplication` with its input (package root, local application ID, data folder, configuration changes) and the configuration view it returns (autobyteus-39)".
+
+**Devkit** (all devkit code; nothing new is frozen on the devkit side):
+
+| File | Change |
+| --- | --- |
+| `src/engine/engine-protocol.ts` | `EngineConfigureRequest { operation: 'configure'; serverRoot; packageRoot; localApplicationId; appDataDir; changes }`; event `{ event: 'configured'; view }` |
+| `src/engine/autobyteus-engine-runner.ts` | `runConfigure`: load the entry. If `typeof entry.configureStandaloneApplication !== 'function'`, fail with `This AutoByteus cannot configure standalone applications. Update AutoByteus.`; otherwise call it and send `configured`. The runner never logs or echoes a request |
+| `src/engine/autobyteus-engine-controller.ts` | `configureWithEngine(installation, request) → { view, autobyteusVersion }`: one engine process per call, like `validate`. For this operation the child's stdout goes to the devkit's stderr (`stdio: ['ignore', 2, 'inherit', 'ipc']`), so the command's stdout holds only its own lines. This is ARCH-REV-003 N-B3, now in the right place |
+| `src/commands/config.ts` | No server import. It resolves the AutoByteus with `resolveAutoByteusInstallation({ explicitPath: --autobyteus })` and the paths with Round B's `resolveStandaloneApplicationTarget` (`start` and `dev` use it too, so `--dev` agrees with the dev session). It reads the secret in the devkit (hidden prompt or stdin) and sends it only inside the IPC `run` command |
+| `README.md`, `docs/custom-application-development.md` | `config` listed with the commands that use an installation. The "Node ≥ 22.16" requirement is moved to where it applies: a server-folder engine running on the developer's Node. An installation brings its own runtime (Electron 42, Node 24). The author guide's "the devkit contains no AutoByteus server code" stays true |
+
+### Version floor: a capability check, not a version
+
+`MINIMUM_AUTOBYTEUS_VERSION` stays as it is. Raising it would force every developer to update for `start` and `dev` too. Instead, the runner checks that the export exists, which is exactly the capability `config` needs:
+
+- the version of the first release that contains the export is not known until that release;
+- a server-folder engine has no version at all.
+
+The refusal is an explicit result with its own message, decided by the installation's actual contract (Principle 13 holds: the refusal is not a fallback).
+
+### The secret's path
+
+Hidden prompt or stdin in the devkit → the IPC `run` message (a private pipe to the child; not argv, environment or a file) → the export → the vault. It is never printed or logged on either side: the runner does not echo requests, and the export's errors are value-free by construction. The engine process's output goes to stderr and contains server log lines only.
+
+### Merge items (implementation, with delivery's rerun plan)
+
+- **Design case:** Round B's "Case 37" becomes **Case 39** (F-39). Update its citations: the comment in `start-standalone-application-host.ts` l.106, the test title in `standalone-application-host-lifecycle.test.ts` l.283, and this spec's SR-005 note (kept as history, with the new number added).
+- **`standalone-data-dir.ts` Part 1:** it calls the base's materializer as it is. That materializer no longer sets `DATABASE_URL` (F-36), and Round B's code already takes the database location from AppConfig. Fix the stale l.19 comment.
+- **The base's `update` kind (F-37):** it is a package content replacement, so REQ-009 covers it. The post-commit clean-up already runs for every kind. Add the AC-010 case for an update that drops an app.
+- **The five mechanical conflicts** (`cli.ts`, `start.ts`, `standalone-development-session.ts`, devkit `package.json`, README) follow from this decision: Round B's `resolveStandaloneApplicationTarget` for the paths, plus the base's `resolveAutoByteusInstallation` and `startEngineHost`.
+
+### Tests
+
+- **Controller and runner, with the fake engine** (`tests/helpers/fake-autobyteus.mjs` gains a `configureStandaloneApplication` behavior):
+  - the call succeeds, with the view coming back;
+  - an engine without the export is refused with the update line, and nothing is called;
+  - an error passes through unchanged;
+  - the child's stdout reaches the devkit's stderr, never its stdout;
+  - the secret appears in no output.
+- **Against the real engine:** the config command tests, the pseudo-terminal cases and the lock-wait test run with `--autobyteus <worktree>/autobyteus-server-ts`, a built server folder (F-38), so they exercise the real export, the real data dir and the real lock.
+  - These run in their own devkit script, `test:engine-config`, whose prepare step builds the server through the server's own build owner (DESIGN.md rule 12).
+  - The devkit's plain `test` gate stays independent of the server, as on the base.
+- **Escalation trigger:** if the real-engine run cannot hold REQ-008's guarantees (a value in any output, or a refusal that changed something), return a Design Impact.
+
+### Change Inventory (this revision)
+
+| File | Change |
+| --- | --- |
+| `autobyteus-server-ts/src/standalone-application-host/standalone-application-configuration.ts` | Add `configureStandaloneApplication`; `openStandaloneApplicationConfiguration` stays internal |
+| `autobyteus-server-ts/src/index.ts` | Export `configureStandaloneApplication`; remove the `openStandaloneApplicationConfiguration` export |
+| `autobyteus-application-devkit/src/engine/{engine-protocol,autobyteus-engine-runner,autobyteus-engine-controller}.ts` | Modify, as above |
+| `autobyteus-application-devkit/src/commands/config.ts` | Modify: through the engine controller |
+| `autobyteus-application-devkit/package.json` | `test:engine-config` with its prepare step |
+| `DESIGN.md` | Rule 9 third exception: the export (text above) |
+| `docs/design-cases.md` | Case 37 → 39 |
+| Docs | Devkit README, author guide |

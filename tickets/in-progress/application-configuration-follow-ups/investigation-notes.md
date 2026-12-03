@@ -11,7 +11,7 @@
 - Finalization target remote / branch: `origin` / `personal`
 - Bootstrap result: worktree created 2026-12-01. A first attempt was interrupted by the user and left a half-created folder and branch; both were removed and the worktree was created again cleanly.
 - Bootstrap blocker: none
-- Current solution revision ID: `SR-006`
+- Current solution revision ID: `SR-007`
 - Authorities read (design reading gate): `references/architecture-design.md`, `references/design-principles.md`, `DESIGN.md`, `autobyteus-server-ts/docs/design/node_access_model.md`, `GLOSSARY.md` (2026-12-01)
 - Authorities read (requirements reading gate): `references/requirements-engineering.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, `references/handoff.md` (2026-12-01)
 - Investigation status: Item 1 investigated to requirements and premises measured. Items 2–5 investigated enough to state options and decisions.
@@ -132,6 +132,20 @@
 
   None sets WAL. Only `memory-search/store/memory-search-store.ts` and `embeddings/store/embedding-vector-store.ts` use WAL, and the command touches neither.
 - **F-32 (Read).** The setup kind is decided once, by `buildApplicationSetupHeader` (`autobyteus-web/utils/application/applicationSetupHeader.ts` l.15-28). The page card pill (`ApplicationShell.vue` l.46) and the entry gate (l.101-104, l.233, l.345-348) use fixed keys.
+
+## Architecture Investigation Findings (Round B, base integration, DR-002)
+
+Read on `origin/personal` @ `76049d5fe1`, the base delivery tried to merge.
+
+- **F-33.** autobyteus-45 (`70ff73b05e`) made the devkit stop importing `autobyteus-server-ts`. The devkit resolves an AutoByteus with `resolveAutoByteusInstallation` (`--autobyteus`, `AUTOBYTEUS_INSTALLATION`, the standard install location). It accepts an installation, or a built server folder (`kind: 'serverFolder'`, run on the developer's Node) (`autobyteus-application-devkit/src/engine/autobyteus-installation.ts` l.10-19, l.79-86, l.168-190). It then spawns `autobyteus-engine-runner.js` in that AutoByteus's executable (`ELECTRON_RUN_AS_NODE=1` for an installation) with an IPC channel.
+  - The runner imports `<serverRoot>/dist/index.js` and calls one of two exports (`autobyteus-engine-runner.ts`; protocol in `engine-protocol.ts`: operations `validate` and `host`, events `engine`, `valid`, `ready`, `failed`, `closed`).
+  - The controller owns one engine process per operation and the version check (`autobyteus-engine-controller.ts`; `MINIMUM_AUTOBYTEUS_VERSION` 1.5.15-beta.8).
+- **F-34.** `DESIGN.md` rule 9, "the third exception: the devkit's engine entry" (Ryan's DEC-007, l.118-133), freezes what the runner relies on: `dist/index.js` exporting `validateStandaloneApplicationPackage` and `startStandaloneApplicationHost`, the server's place in an installation, Node mode and the version file. It "grows only by optional fields; nothing is renamed or removed", and a deliberate break needs a new devkit major version with a raised minimum.
+- **F-35.** Round B's `config.ts` imports the server in the devkit's own process (l.3, l.128, l.176). On the merged tree the devkit build fails with TS2307 (delivery evidence `evidence/delivery/DR-002-devkit-build-after-merge.log`).
+- **F-36.** On the base, the standalone host config materializer no longer sets `DATABASE_URL`: "the database is the data folder's own; AppConfig derives it (autobyteus-623)". It still sets `AUTOBYTEUS_SERVER_HOST`.
+- **F-37.** The base's transition service has the mutation kinds `import | update | reload | remove` (`application-catalog-transition-service.ts` l.24). `update` (autobyteus-46, an application listing update) replaces a package's content like a reload, and goes through the same post-commit path.
+- **F-38.** The devkit's tests reach the engine through real processes: `tests/helpers/fake-autobyteus.mjs` writes a fake `dist/index.js` that the real runner imports, and `--autobyteus <folder>` selects it (`tests/autobyteus-cli-engine.test.mjs`). A built `autobyteus-server-ts` folder is a valid `serverFolder` engine, so a test can run the real export.
+- **F-39.** `docs/design-cases.md` on the base already has Case 37 (autobyteus-623) and Case 38 (autobyteus-721). Round B's case must become Case 39.
 
 ## Requirement Implications
 
