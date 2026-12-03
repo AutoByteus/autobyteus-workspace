@@ -2,104 +2,178 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-001`
-- Approved requirements baseline: `requirements-doc.md` at SR-001. Items A, B, C, D.1, D.2, E approved by the Solution Designer within the direction (user informed, 2026-12-03). Item D.3 (REQ-D3, AC-D3) **pending the user's answer to DEC-005**; its design below is written for the recommended option (a) and is not to be implemented before SR-002 records the answer.
+- Current solution revision ID: `SR-002` (revises SR-001 after ARCH-REV-001: AR-001..AR-007)
+- Approved requirements baseline: `requirements-doc.md` at SR-002. Items A, B, C, D.1, D.2 and E were approved by the Solution Designer within the direction (SR-001, user informed 2026-12-03). The SR-002 refinements (BEH-A1 save-time checks, BEH-B4 current behaviour, REQ-B4/AC-B5 for start failures, DEC-008) were also approved by the Solution Designer within the direction, user informed 2026-12-03. Item D.3 (REQ-D3, AC-D3) **waits for the user's answer to DEC-005**. Its rows below are context only and are not to be implemented before a later revision records that answer.
 - Behavior-defining supplements: none
 - User approval of the design, when the direction requires it: `Not required`
-- Design status: `Ready` for A, B, C, D.1, D.2, E; `Blocked` (DEC-005) for D.3
+- Design status: `Ready` for A, B, C, D.1, D.2 and E; `Blocked` (DEC-005) for D.3
 - Canonical investigation-notes path: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/tickets/in-progress/autobyteus-22-small-follow-ups/investigation-notes.md`
-- Authorities read (2026-12-03): `references/architecture-design.md`, `references/design-principles.md`, `references/project-documents.md`, `references/handoff.md`; project `DESIGN.md` (root); `autobyteus-server-ts/docs/design/node_access_model.md` (NA-1, NA-3, NA-4, NA-6 and the scenario table, for D.3); `TESTING.md` (machine load, file watching, Rule 12); `docs/isolated-app-instances.md`
-- Project design-principle conflicts or discrepancies: none. Note: the PTM/Mac condition CON-002 forbids changing `DESIGN.md`, `TESTING.md`, `RELEASE.md` without the founder's yes; this design changes none of them. No design case is added (no design mistake fixed).
+- Authorities read (2026-12-03):
+  - `references/architecture-design.md`, `references/design-principles.md`, `references/project-documents.md`, `references/handoff.md`
+  - project `DESIGN.md` (root)
+  - `autobyteus-server-ts/docs/design/node_access_model.md` (NA-1, NA-3, NA-4, NA-6 and the scenario table, for D.3)
+  - `TESTING.md` (machine load, file watching, Rule 12)
+  - `docs/isolated-app-instances.md`
+  - SR-002 also read: `design-review-report.md` (ARCH-REV-001)
+- Project design-principle conflicts or discrepancies: none.
+  - Under the PTM/Mac condition CON-002, `DESIGN.md`, `TESTING.md` and `RELEASE.md` may not change without the founder's yes. This design changes none of them.
+  - No design case is added: no design mistake is fixed.
 
 ## Current-State Read
 
-- **A.** `server-settings-service.ts` (539 lines, over the 500-line limit) owns the sensitive-name rule at L104–108: `SENSITIVE_SETTING_NAME` plus one exact exemption; `updateSetting` refuses at L402–404; `getVisibleSettingKeys` hides unknown sensitive names at L345–352.
-- **B.** Each backend turns its runtime's failure into a run `ERROR` (`code`, `message`, `details`, `error_effect`):
-  - Codex: `codex-thread-notification-handler.ts` L100–120 maps `error` notifications (`willRetry` → `diagnostic`, else `terminal`); `codex-thread.ts` (561 lines, over the limit) routes notifications (L300) and owns `interrupt(turnId)` (L264–277). `codex-agent-runtime-strategy.ts` L52–62 interprets `account/read` (`account != null` → signed in; `requiresOpenaiAuth !== true` → not required; else signed out).
-  - Claude: `claude-session-output-events.ts` L54–100 classifies the turn's `result` as `CLAUDE_RUNTIME_AUTHENTICATION_FAILED` by markers and shows the CLI's text.
-  - Grok (ACP): `acp-session-launcher.ts` L147–181 runs `session/new`; a JSON-RPC error becomes `AgentCreationError(describeAcpActivationError(label, error))` (`runtime-management/acp/acp-error-message.ts` L22–26) → "Grok Build: Authentication required: no auth method id provided".
-  - Antigravity: `agy-stream-process.ts` L55–75 spawns agy with stream-json I/O; a pre-`init` `result` becomes `AgyStartupRefusedError` (`agy-startup-refused-error.ts`). `antigravity-cli-capability.ts` L57 owns `AGY_SIGN_IN_PATTERN` for `agy models` output.
-- **C.** `agent-package-folder-watcher.test.ts` L380–384 `advance()` = fake-timer advance + 50 `setImmediate` turns; L160–163 `settle()`; L371–374 `untilIdle` (up to 200 turns). The watcher (`agent-package-folder-watcher.ts`) runs catch-up work in its serial chain (L192–196, L305–335) with real file-system calls.
+- **A — settings rule.** `server-settings-service.ts` (539 lines, over the 500-line limit) owns the sensitive-name rule (L104–108): `SENSITIVE_SETTING_NAME` plus one exact exemption, `ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY`, which L154 also uses to register the setting.
+  - `updateSetting` refuses a sensitive name (L402–404). It then runs the setting's registered `valueValidation` (L438–460).
+  - The relay settings are registered without one (L314–321). Their values are checked only at startup, by `parseRelayedNodeSettings` (`provider-relay-settings.ts` L53–77), which owns `LOGIN_TOKEN_RUNTIME_KINDS` and the message `… names '<x>'; allowed: …` (E-A3).
+- **B — Codex.** Ending the turn involves these pieces (E-B10):
+  - The notification handler (L39–195) maps `error` notifications (`willRetry` → `diagnostic`, otherwise `terminal`, which also calls `markTurnFailed`). It maps `thread/status/changed` error/failed to `CODEX_THREAD_STATUS_FAILED`.
+  - `turn/completed` passes to the turn converter. That converter emits `CODEX_TURN_FAILED` *instead of* TURN_COMPLETED when the status is `failed` (`codex-turn-event-converter.ts` L72–81).
+  - `markTurnFailed` clears the active turn (`codex-thread.ts` L413–421). `interrupt(turnId)` requires that turn to be active (L264–277).
+  - The lifecycle converter drops any `details` (L82–96).
+  - `emitLocalDerivedEvent` is private (L525). `codex-thread.ts` is 561 lines.
+- **B — Claude.** On a `result` with `is_error`, `resolveClaudeTurnTerminalError` returns `{code, message}`. `ClaudeSession.handleTurnSettled` (`claude-session.ts` L496–501, 525 lines) emits code `CLAUDE_RUNTIME_TURN_FAILED` with message `"<code>: <message>"`; the converter's `buildErrorPayload` (L96–102) carries no `details`. `processOrderedClaudeContentBlocks` projects every assistant text block, including the synthetic "Not logged in · Please run /login" message (E-B11).
+- **B — Grok and Antigravity: start failures (E-B9).**
+  - Grok: `AcpSessionLauncher` turns a `session/new` error into `AgentCreationError(describeAcpActivationError(label, error))` (L147–181). The session profile's `isMissingSession` hook (`acp-agent-session-profile.ts` L114) is the precedent for runtime-specific error recognition.
+  - Antigravity: with the server's argv, agy refuses at once before `init` (`AgyStartupRefusedError`, reason "authentication failed or timed out"). There is no URL and no wait (E-B8, SD-B5). `agy-agent-run-backend-factory.ts` `lostSessionOr` (L44–46) already maps one startup refusal to its own error.
+  - Both reach the user only as a message. A standalone run gets the command failure `ACTIVATION_FAILED` → web `LOCAL_SUBMISSION_ERROR`. A team member or delegated agent gets `describeActivationFailure(error).description` (`"<code>: <message>"` when the error has a `code`).
+  - `antigravity-cli-capability.ts` L57 owns `AGY_SIGN_IN_PATTERN` for `agy models` output.
+- **C.** In `agent-package-folder-watcher.test.ts`:
+  - `waitFor` (L152–158) polls with `setTimeout`. `settle` (L160–163) runs `whenReady` followed by 20 `setImmediate` turns.
+  - The catch-up block fakes `setTimeout` and `clearTimeout` (L373–375). Its `untilIdle` takes up to 200 turns, and `advance` runs the fake clock followed by 50 turns (L380–384); that counted tail is the one that fails 4/10 on the HDD (SD-C1).
 - **D.1.** `NodeAccessNotice.vue` L11 passes `row.name` into `nodes.nodeCode.needsText`.
-- **D.2.** `phoneConnectionWays.ts` L67–75 `recognizeNodeKind`; `phoneAccessStore.ts` L121–138 reads the target's network, then the embedded node's network only for `local_container`.
-- **D.3.** `network-admission.ts` L82–97 `matches`; facts from `NodeNetworkService` (`remote-access/services/node-network-service.ts`) through `NetworkAdmissionFactsSource` (`node-access/domain/network-admission-facts.ts`, 32 lines); `network-interface-classifier.ts` L29–48 excludes bridge interfaces from phone ways.
-- **E.** `launchEnvironment.mjs` L26–45 passes only `isolatedBaselineEnv.json` names; Chromium prefers the build's own `chrome-sandbox` and reads `CHROME_DEVEL_SANDBOX` only when none is next to the executable (reproduced, E-E2).
+- **D.2.** `phoneConnectionWays.ts` L67–75 `recognizeNodeKind`; `phoneAccessStore.ts` L121–138.
+- **D.3.** `network-admission.ts` L82–97; facts from `NodeNetworkService` through `NetworkAdmissionFactsSource`.
+- **E.** `launchEnvironment.mjs` L26–45 passes only the names in `isolatedBaselineEnv.json` (read also by `serverRuntimeEnv.ts` L20–32). Chromium prefers the build's own `chrome-sandbox` (E-E2).
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- Task size: `Medium`
-- Size rationale: five independent, small deltas, each inside its existing owner: settings rule (1 new file, 1 changed), four backends' auth-failure classification (1 shared domain file, 2 new small files, ~8 changed), one test file, two web texts + one web rule, admission facts (pending), one JSON list + one doc. About 20 source files plus tests; no new subsystem, no persistence, no route or wire shape change.
+- Task size: `Medium` (confirmed by ARCH-REV-001)
+- Size rationale: five independent, small deltas, each inside its existing owner. About 20 source files plus tests. No new subsystem, no persistence, no wire-shape change.
 - Architectural risk: `High`
-- Risk rationale: two security boundaries change: which setting names count as secrets (A) and, after DEC-005, which client networks the node admits (D.3). B changes run failure handling in four runtime backends (turn interruption for Codex, early process stop for Antigravity), which touches turn lifecycle.
-- Escalation trigger: a backend's failure path needs a wire payload change; Codex's `codexErrorInfo` shape differs in the image's Codex; D.3 needs a change outside `node-access`/`remote-access` facts; any change under `scripts/public/docker/`.
+- Risk rationale: two security boundaries change: which setting names count as secrets (A) and, after DEC-005, network admission (D.3). B changes failure handling and the turn lifecycle in four runtime backends (it interrupts a Codex turn).
+- Escalation triggers:
+  - a backend's failure path needs a wire-payload change beyond the optional `details` already in the web ERROR payload;
+  - the shape of Codex's `codexErrorInfo` differs in the image's Codex;
+  - D.3 needs a change outside the facts in `node-access`/`remote-access`;
+  - any change under `scripts/public/docker/`.
 
 ## Architecture Investigation Evidence
 
-Investigation notes E-A1..E-E3 and the Source Log; reproductions `evidence/SD-B1`, `SD-B2`, `SD-B4`, `SD-C1`, `SD-E1..E4`.
+- Investigation notes: E-A1..E-A3, E-B1..E-B11, E-C1..E-C3, E-D1..E-D3, E-E1..E-E3.
+- Reproductions: `evidence/SD-B1`, `SD-B2`, `SD-B4`, `SD-B5` (agy with the server argv, SR-002), `SD-C1`, `SD-E1..E4`.
 
 ## Intended Change
 
-- A: a small owner of "which setting names are secret" with exact non-secret exemptions; the settings service uses it.
-- B: one shared "runtime not signed in" error (code + text) that each backend raises from its own runtime signal, promptly, once.
-- C: the watcher test waits on what it asserts.
-- D.1/D.2: correct hint text; recognise a container node at this computer's own addresses as "on this computer".
-- D.3 (pending DEC-005): admit this computer's Docker bridge subnets.
-- E: pass `CHROME_DEVEL_SANDBOX` in isolated launches; document the method.
+- **A:** a small owner of "which setting names are secret", with exact exemptions taken from the settings' own constants. The two relay settings get save-time value checks owned by the relay settings module.
+- **B:** one shared "runtime not signed in" text owner:
+  - Codex and Claude raise it as a run ERROR with the runtime's text as `details`.
+  - Grok and Antigravity raise it as a start-failure error whose message ends with the runtime's text.
+  - Codex ends the turn with one sequence and one driver.
+- **C:** the watcher test waits on what it asserts, with a wait that works under its fake clock.
+- **D.1/D.2:** correct hint text; a container node at this computer's own addresses is recognised as "on this computer".
+- **D.3** (blocked on DEC-005): admit this computer's Docker bridge subnets.
+- **E:** pass `CHROME_DEVEL_SANDBOX` in isolated launches, and document the method.
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-A1, UC-B1, UC-C1, UC-D1, UC-D2, UC-E1 (UC-D3 after DEC-005). Areas: server settings rule; Codex, Claude, ACP (Grok profile), Antigravity failure paths; one server test file; web node-access texts and Phone Setup kind rule; node network admission facts (pending); isolated launch baseline; contributor doc.
-- Derived consumers: `isolatedBaselineEnv.json` is also read by `electron/server/serverRuntimeEnv.ts` (embedded server's env in isolated launches): passing `CHROME_DEVEL_SANDBOX` there too is harmless (the server never reads it). `NetworkAdmissionFacts` (D.3) is read only by `NetworkAdmission`.
-- Deliberately left alone: `scripts/public/docker/` (no launcher change; D.1 is text in the app); the phone-way exclusion of bridges; Agent Runtimes page; DeepSeek Harness (ACP, API key); relayed nodes' refusal texts (already clear, Task); `TESTING.md`, `RELEASE.md`, `DESIGN.md` (CON-002).
-- Follow-ups: FU-001 (name the node from the app's node list), FU-002 (fixed-count waits in `standalone-remote-delegation.test.ts`).
+- **In scope:** UC-A1, UC-B1, UC-C1, UC-D1, UC-D2 and UC-E1 (UC-D3 after DEC-005). Areas:
+  - the server settings rule and the relay settings' save-time checks;
+  - the failure paths of Codex, Claude, ACP (Grok profile) and Antigravity, with the Codex and Claude error converters' `details` pass-through;
+  - one server test file;
+  - the web node-access texts and the Phone Setup kind rule;
+  - the node network admission facts (blocked on DEC-005);
+  - the isolated launch baseline;
+  - the contributor doc.
+- **Derived consumers:**
+  - `isolatedBaselineEnv.json` is also read by `serverRuntimeEnv.ts`. The server never reads `CHROME_DEVEL_SANDBOX`, so this is harmless.
+  - `NetworkAdmissionFacts` (D.3) is read only by `NetworkAdmission`.
+  - `ClaudeTurnFailure` is read by `claude-session.ts` and `claude-compaction-operation-tracker.ts` (code only). Adding an optional `details` changes neither.
+  - The web ERROR payload already has `details` (`messageParser.ts` `exactKeys`).
+- **Deliberately left alone:**
+  - `scripts/public/docker/`. D.1 is text in the app.
+  - The bridge exclusion for phone connection ways.
+  - The Agent Runtimes page, and the DeepSeek Harness (ACP, API key).
+  - The refusal texts of relayed nodes.
+  - Save-time checks of `AUTOBYTEUS_PROVIDER_RELAY_PEER` and `…_RELAYS`, and the cross-setting rule "the runtimes need a peer". These are pre-existing and only checked at startup (FU-003).
+  - `TESTING.md`, `RELEASE.md` and `DESIGN.md` (CON-002).
+- **Follow-ups:** FU-001, FU-002, FU-003.
 
 ## Relevant Behavior And Production-Path Map (Mandatory)
 
 | Behavior | Trigger | Target production path | Lifecycle boundary |
 | --- | --- | --- | --- |
-| BEH-A1 | `updateServerSetting` (GraphQL, Settings page) | resolver → `ServerSettingsService.updateSetting` → `isSensitiveSettingName` (new owner) → value check → config | one request |
-| BEH-B1 | user message to a Codex agent | `turn/start` → app-server `error` (401, willRetry) → notification handler (suppress, signal) → `CodexSignInFailure.check` → `account/read` on the thread's client → terminal `ERROR RUNTIME_NOT_SIGNED_IN` → `interrupt(turnId)` → turn ends; later errors of that turn dropped | one turn |
-| BEH-B2 | user message to a Claude agent | SDK stream → `result` with auth failure → `resolveClaudeTurnTerminalError` → `RUNTIME_NOT_SIGNED_IN` when Claude says no login | one turn |
-| BEH-B3 | first message / activation of a Grok agent | `session/new` → `-32000 Authentication required` → Grok session profile `isSignInRequired` → `AgentCreationError(not-signed-in text)` | run activation |
-| BEH-B4 | first message of an Antigravity agent | agy spawn → sign-in prompt line before `init` → `AgyStreamProcess` stops the process, rejects startup with the not-signed-in error | run start |
-| BEH-C1 | `pnpm test:unit` | test waits for asserted condition | test |
-| BEH-D1 | Manage Nodes "Needs connecting" | `NodeAccessNotice` → `needsText` with port | render |
-| BEH-D2 | Phone Setup open | `phoneAccessStore.readNetworkFacts` → target network → (container, non-loopback) embedded network → `recognizeNodeKind` with this computer's addresses | panel load |
-| BEH-D3 | container → desktop node request | `NodeAccessGate` → `NetworkAdmission.admits` → bridge subnet match (pending) | each request |
-| BEH-E1 | `pnpm isolated-app start` | `buildIsolatedLaunchEnvironment` passes `CHROME_DEVEL_SANDBOX` → Chromium uses that helper | instance start |
+| BEH-A1 | `updateServerSetting` (GraphQL, Settings page) | resolver → `ServerSettingsService.updateSetting` → `isSensitiveSettingName` (new owner) → registered `valueValidation.normalizeForPersistence` (relay owner's normalizer) → config | one request |
+| BEH-B1 | user message to a Codex agent | S-B1 below | one turn |
+| BEH-B2 | user message to a Claude agent | SDK stream → synthetic assistant message (not projected) → `result` → `resolveClaudeTurnTerminalError` → `RUNTIME_NOT_SIGNED_IN` failure → `handleTurnSettled` → ERROR with `details` | one turn |
+| BEH-B3 | first message / activation of a Grok agent | `session/new` → `-32000 Authentication required` → Grok session profile `isSignInRequired` → `RuntimeNotSignedInStartError("grok", text)` → start-failure path (S-B3) | run start |
+| BEH-B4 | first message / activation of an Antigravity agent | agy spawn → pre-`init` result refusal → `AgyStartupRefusedError` → factory: sign-in matcher → `RuntimeNotSignedInStartError("antigravity", reason)` → start-failure path | run start |
+| BEH-C1 | `pnpm test:unit` | the test waits on the asserted condition | test |
+| BEH-D1 | Manage Nodes "Needs connecting" | `NodeAccessNotice` → `needsText` with the port | render |
+| BEH-D2 | Phone Setup opens | `phoneAccessStore.readNetworkFacts` → `recognizeNodeKind` with this computer's addresses | panel load |
+| BEH-D3 | container → desktop node request | `NetworkAdmission.admits` (blocked) | each request |
+| BEH-E1 | `pnpm isolated-app start` | `buildIsolatedLaunchEnvironment` passes `CHROME_DEVEL_SANDBOX` | instance start |
 
 ## Relevant Supplemental Task Artifacts
 
-Evidence files listed in the investigation notes' Supplemental Artifact Inventory.
+The evidence files listed in the investigation notes' Supplemental Artifact Inventory, plus `SD-B5-*` (SR-002).
 
 ## Task Design Health Assessment (Mandatory)
 
 - Change posture: `Bug Fix` (A, B, C, D) and `Cleanup`/docs (E).
-- Current design issue found: `Yes` for A (the rule and its exemption list live inside an over-limit file and match by substring) and for B (four backends each word auth failures their own way; no shared code); `No` elsewhere.
+- Current design issue found: `Yes` for A and B; `No` elsewhere.
+  - A: the rule and its exemption live inside an over-limit file, and the relay values have no save-time owner.
+  - B: four backends each word auth failures their own way.
 - Structural triggers that fire:
-  - *Responsibility overload / file over the limit* (12): `server-settings-service.ts` 539 lines and `codex-thread.ts` 561 lines. Response: A's rule moves out into its own file (the big file shrinks); B's Codex logic lives in a new file, `codex-thread.ts` gets at most a net-zero delegation change. `server-settings-service.test.ts` (645 lines) gets no new cases; they go in a new test file.
-  - *Repeated coordination / derived data* (11, 13): the not-signed-in wording would otherwise be written four times; one owner (`runtime-not-signed-in-error.ts`) composes it. Codex's `account/read` interpretation exists in the strategy; the backend must not write a second copy: one function (`codex-account-sign-in.ts`) used by both. Antigravity's sign-in text recognition: one matcher in `antigravity-cli-capability.ts` used by `agy models` and by the turn start.
-  - *Several kinds or forms* (1): four runtimes, each traced with a reproduction (E-B1..B4); relayed nodes traced (placeholder Codex account → no claim; relay refusals unchanged).
-  - *Behavior by absence* (13): the Codex claim needs an explicit reading `signedOut`; `unknown` or a failed read keeps today's behaviour (raw error) — a deliberate rule, not a fallback for a missing owner.
-  - *Empty indirection* (13): no interface or wrapper is added; `CodexSignInFailure` owns per-turn state (checked once, error emitted) and a sequence (check → emit → interrupt).
-  - *Capability-area reuse* (4): error kinds live in `agent-execution/domain` next to `agent-run-error-kind.ts`.
+  - **Responsibility overload / file over the limit (12).**
+    - `server-settings-service.ts` (539): the rule moves out, so the file shrinks. Registering two validations adds two argument lines; the net change is still negative.
+    - `codex-thread.ts` (561): it gains a sign-in-failure member and the call into it. The timed startup wait moves to `codex-thread-startup-gate.ts`, where it belongs (it times the gate's own promise), so the net change is negative.
+    - `claude-session.ts` (525): one changed argument, same line count.
+    - `server-settings-service.test.ts` (645): no new cases; new tests go in a new file.
+    - `claude-session-event-converter.ts` (490) gains one line and stays under 500.
+  - **Repeated coordination / derived data (11, 13).**
+    - The not-signed-in text has one owner, `runtime-not-signed-in-error.ts`.
+    - Codex's `account/read` interpretation has one owner (`codex-account-sign-in.ts`), used by the strategy and the backend.
+    - Antigravity's sign-in wording has one matcher (`antigravity-cli-capability.ts`).
+    - The relay values' rule and message have one owner (`provider-relay-settings.ts`), used at save time and at startup.
+    - Claude's "no credential" has one predicate (`claude-session-output-events.ts`), used by the result classification and the text projection.
+  - **Several kinds or forms (1):** four runtimes, each reproduced (E-B1, B2, B4, B8). Three forms of start failure (standalone, team member, delegated), each walked in the Data Contract.
+  - **Behavior by absence (13):** the Codex claim needs an explicit `signedOut` reading. `unknown` or a failed read keeps today's behaviour; that is a deliberate rule (REQ-B2).
+  - **Empty indirection (13):** none. `CodexSignInFailure` owns per-turn state and a sequence.
+  - **Capability-area reuse (4):** the error owner lives in `agent-execution/domain`, next to `agent-run-error-kind.ts`.
 - Deliberate deviations: none.
-- Root cause classification: A `Missing Invariant` (exemptions by exact name exist but only for one name); B `Duplicated Policy Or Coordination` (no shared classification); C `Local Implementation Defect` (test); D.1/D.2 `Local Implementation Defect`; D.3 `Missing Invariant` (Linux container traffic not considered); E `Local Implementation Defect` (allowlist omission after autobyteus-623).
-- Refactor needed now: `Yes`, limited to moving the sensitive-name rule out of `server-settings-service.ts`; otherwise `No`.
-- Intentional deferrals: FU-001, FU-002.
+- Root-cause classification:
+  - A: `Missing Invariant`.
+  - B: `Duplicated Policy Or Coordination`.
+  - C, D.1, D.2, E: `Local Implementation Defect`.
+  - D.3: `Missing Invariant`.
+- Refactor needed now: `Yes`, limited to:
+  - moving the sensitive-name rule out of `server-settings-service.ts`;
+  - moving the timed startup wait out of `codex-thread.ts` to keep it within its size.
+- Intentional deferrals: FU-001, FU-002, FU-003.
 
 ## Terminology
 
-Project glossary `GLOSSARY.md` applies. Words used: *runtime* (agent runtime kind), *sign in / signed in* (as on the Agent Runtimes page), *node*, *Docker node*, *desktop node*, *network admission*, *isolated instance*. No new domain word; the error code `RUNTIME_NOT_SIGNED_IN` uses the existing "signed in" wording (`SignInReading.state = "signedOut"`).
+The project glossary `GLOSSARY.md` applies.
+
+- Terms used: *runtime*, *sign in / signed in*, *node*, *Docker node*, *desktop node*, *network admission*, *isolated instance*, *run start / activation*.
+- Error code `RUNTIME_NOT_SIGNED_IN`.
+- Runtime display names are those of the Agent Runtimes page: Codex, Claude, Grok, Antigravity.
 
 ## Legacy Removal Policy (Mandatory)
 
-- Obsolete paths: `ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY` single exemption (replaced by the exemption set); `CLAUDE_RUNTIME_AUTHENTICATION_FAILED` for the no-login case (it stays for other Claude auth failures such as an invalid API key); fixed-count waits in the watcher test.
+- Obsolete paths:
+  - the inline sensitive-name rule;
+  - for the no-login case: `CLAUDE_RUNTIME_AUTHENTICATION_FAILED`, `AGY_STARTUP_REFUSED: authentication failed…` and `Grok Build: Authentication required…`. Other failures keep their codes;
+  - the fixed-count waits in the watcher test.
 - Compatibility wrappers kept: `None`.
 
 ## Data Contract
 
-- No stored record and no wire shape changes. B adds one value of the existing run `ERROR` `code` field; the payload keys stay `code, message, details, provider_*, error_scope, error_effect, turn_id, occurred_at` (web `messageParser.ts` L93). Example (Codex):
+There is no stored record and no change to a wire shape. Two existing shapes carry the error.
+
+**1. Run `ERROR` event (Codex, Claude), during a turn.**
+- New value for the existing `code` field.
+- `details` is already a key of the web payload (`messageParser.ts` `exactKeys`). The Codex lifecycle converter and the Claude `buildErrorPayload` start passing a string `details` through (one line each).
+- Writers: `CodexSignInFailure` (Codex) and `buildClaudeTurnTerminalErrorEvent` (Claude). Reader: web `ErrorSegment` (message, then details).
 
 ```json
 { "type": "ERROR", "payload": { "code": "RUNTIME_NOT_SIGNED_IN",
@@ -108,54 +182,121 @@ Project glossary `GLOSSARY.md` applies. Words used: *runtime* (agent runtime kin
   "error_scope": "turn", "error_effect": "terminal", "turn_id": "019…", "occurred_at": "…" } }
 ```
 
-- For Grok the same text is the run activation error (`AgentCreationError` message), as other activation failures are shown today.
-- `details` never contains a sign-in URL or code: for Antigravity the prompt line (which holds the OAuth URL) is not copied; details are "Antigravity asked for a sign-in before it started." Codex/Claude/Grok details are their error texts (no URL in them, E-B1/B2/B4).
-- D.3 adds an in-process field to `NetworkAdmissionFacts` (not stored, not exchanged): `dockerBridgeSubnets: string[]` (`address/prefix`), written by `NodeNetworkService`, read by `NetworkAdmission`.
-- Persisted data: `Not Affected`.
+For Claude, `details` is `"Not logged in · Please run /login"`.
+
+**2. Start failure (Grok, Antigravity): message only (DEC-008).**
+- Writer: `RuntimeNotSignedInStartError` (extends `AgentCreationError`; **no `code` property**, so `describeActivationFailure` passes the message unchanged).
+- Message: `"<shared text> (<Runtime> said: <runtime text>.)"`. Grok's runtime text is `"<error.message>: <error.data>"` when `data` is a string. Antigravity's is the refusal reason.
+- Walked through each form:
+  - **Standalone run:** `AgentRunCommandCoordinator` (L116–119) → `failCommand(…, "ACTIVATION_FAILED", toMessage(error))` → command ack → web `failLocalSubmission` → segment `LOCAL_SUBMISSION_ERROR`, message = the composed text. Its `details` repeat it, as for every start failure today.
+  - **Team member:** `ConfiguredAgentExecutionHandle` L187 → `{ code: "AGENT_RUN_ACTIVATION_FAILED", message: describeActivationFailure(error).description }`, which equals the composed text.
+  - **Delegated agent:** L358 → `CollaborationAgentActivationError(cause.code ?? "COLLABORATION_AGENT_ACTIVATION_FAILED", …cause.message)`, which carries the composed text.
+- Examples:
+  - Grok: `"Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"`
+  - Antigravity: `"Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node. (Antigravity said: authentication failed or timed out.)"`
+
+**Rules for both shapes.**
+- No sign-in URL appears anywhere. With the server argv, agy prints none (SD-B5). The Antigravity runtime text is the `result.error` field only, never the stderr tail.
+- `runtimeNotSignedInText(runtime)` composes the first two sentences.
+
+**D.3 (blocked).** Adds an in-process field to `NetworkAdmissionFacts`: `dockerBridgeSubnets: string[]`.
+
+**Persisted data:** `Not Affected`.
 
 ## Data-Flow Spine Inventory
 
 | Spine | Scope | Start | End | Owner | Why |
 | --- | --- | --- | --- | --- | --- |
-| S-A | Save a setting | `updateServerSetting` | config written | `ServerSettingsService` | A |
-| S-B1 | Codex turn auth failure | app-server `error` 401 | one terminal ERROR, turn interrupted | `CodexThread` with `CodexSignInFailure` | B |
-| S-B2 | Claude turn auth failure | SDK `result` | terminal ERROR | Claude turn tracker | B |
-| S-B3 | Grok activation auth failure | `session/new` error | `AgentCreationError` | `AcpSessionLauncher` | B |
-| S-B4 | Antigravity start auth failure | sign-in prompt line | startup rejected, process stopped | `AgyStreamProcess` | B |
+| S-A | Save a setting | `updateServerSetting` | config written or refused | `ServerSettingsService` | A |
+| S-B1 | Codex turn auth failure | first 401 `error` (willRetry) | one terminal ERROR; turn interrupted | `CodexSignInFailure` (driven by `CodexThread`) | B |
+| S-B2 | Claude turn auth failure | synthetic assistant message, `result` | one terminal ERROR | Claude turn tracker / session | B |
+| S-B3 | Grok start auth failure | `session/new` error | start-failure message to the user | `AcpSessionLauncher` | B |
+| S-B4 | Antigravity start auth failure | pre-`init` refusal | start-failure message to the user | `AgyAgentRunBackendFactory` | B |
 | S-D2 | Phone Setup kind | panel load | kind + ways | `phoneAccessStore` | D.2 |
-| S-D3 | Admission (pending) | request | admit/refuse | `NetworkAdmission` | D.3 |
+| S-D3 | Admission (blocked) | request | admit/refuse | `NetworkAdmission` | D.3 |
 | S-E | Isolated launch env | `isolated-app start` | app env | `buildIsolatedLaunchEnvironment` | E |
 
 ## Primary Execution Spine(s)
 
-- S-B1: `User message → CodexThread.turn/start → Codex app-server (401 error, willRetry) → notification handler (suppress diagnostic, report 401) → CodexSignInFailure (once per turn: readCodexAccountSignIn(thread client)) → signedOut: emit terminal ERROR RUNTIME_NOT_SIGNED_IN, CodexThread.interrupt(turnId) → turn ends; run idle → chat shows one error`.
-- S-B4: `User message → AgyStreamProcess.start (spawn) → stdout/stderr line matches agy sign-in prompt before init → kill process, reject startup with not-signed-in error → backend factory → run ERROR → chat`.
-- S-D2: `Phone Setup → phoneAccessStore.readNetworkFacts → GET target /remote-access/network → (runsInContainer && host not loopback) GET embedded /remote-access/network → recognizeNodeKind({…, thisComputerAddresses}) → composeConnectionWays(local_container, hostNetwork) → readiness checks`.
+**S-A.** In call order:
+1. `updateSetting(key, value)` → `isSensitiveSettingName(key)`: false for the exempt names.
+2. Editable check.
+3. `normalizeSettingValueForPersistence`, which runs the registered `normalizeForPersistence`:
+   - `…_LOGIN_TOKEN_RUNTIMES`: `normalizeLoginTokenRuntimesForPersistence`.
+   - `…_LOGIN_TOKENS`: `normalizeLoginTokensForPersistence`.
+4. `[false, message]` → refused, nothing saved. `[true, normalized]` → `config.set` → listed.
 
-## Spine Narratives (Mandatory)
+**S-B1.** One driver, `CodexSignInFailure`, owned by the thread. In call order:
+1. A Codex `error` notification for active turn T arrives, with `willRetry: true` and `codexErrorInfo` (any variant, plain or object form) carrying `httpStatusCode: 401`.
+2. The notification handler calls `thread.signInFailure.observeUnauthorized(T, params)` and returns no emission: the retry notice is not shown.
+3. On its first call for T, `CodexSignInFailure` records `checking(T)` and starts the check without awaiting it (`void this.check(T, details)`). Later calls for T do nothing.
+4. `check`: `reading = await readCodexAccountSignIn(thread.client)`, on the thread's own app-server client.
+5. If `reading.state !== "signedOut"` (`signedIn`, `notRequired`, `unknown` or a failed read): record `passed(T)`. Nothing more happens; Codex's own terminal error shows later as today.
+6. If `signedOut` but `thread.activeTurnId !== T`: the turn already ended and today's error was already shown. Record `passed(T)`; nothing more.
+7. If `signedOut` and T is still active:
+   1. Record `reported(T)` synchronously.
+   2. `await thread.interrupt(T)` (T is still active, so the request is sent). A failure is caught and logged; the sequence continues.
+   3. Emit one ERROR through the emitter the thread gave at construction (`(event) => this.emitLocalDerivedEvent(event)`): `{ code: RUNTIME_NOT_SIGNED_IN, message, details, error_scope: "turn", error_effect: "terminal", turn_id: T }`.
+   4. Call `thread.markTurnFailed(T)`. It returns false if Codex ended the turn meanwhile; harmless, because the end was dropped (below).
+8. Result: one error; Codex stops retrying; the run reaches ERROR status, from which the user can send again, as after any failed turn today.
 
-- **S-B1.** The first `error` notification of a turn with `willRetry: true` whose `codexErrorInfo` (any variant, plain or object form) carries `httpStatusCode: 401` is not emitted; the handler reports it to the thread, which asks its `CodexSignInFailure` to check once for that turn. The check calls `readCodexAccountSignIn(client)` on the thread's own app-server client (the same process that failed, so the same account and the same relayed/unrelayed configuration). `signedOut` → emit one terminal `ERROR` (`RUNTIME_NOT_SIGNED_IN`, details = the error's `additionalDetails` or message), mark the turn failed, `interrupt(turnId)`. Every later `error` for that turn and the turn's own failure/interrupt ERROR are not emitted. `signedIn`, `notRequired` or `unknown` → nothing more; further 401 retry notices of that turn stay suppressed, and the final terminal error shows as today. Non-401 errors are untouched.
-- **S-B2.** `resolveClaudeTurnTerminalError` returns `RUNTIME_NOT_SIGNED_IN` (shared text; details = Claude's text) when the result's error says no login (`api_error: no_credential` on the preceding assistant message, or the text markers "not logged in"/"please run /login"); other authentication failures ("Invalid API key") keep `CLAUDE_RUNTIME_AUTHENTICATION_FAILED` with Claude's text. The CLI's synthetic assistant message for that error (`is_api_error_message: true`, model `<synthetic>`) is not shown as agent text (implementation verifies against `evidence/SD-B2`; if it is shown today, it is dropped so only the error appears).
-- **S-B3.** `AcpSessionLauncher` asks the launch profile's session profile `isSignInRequired(error)` (Grok: `RequestError` code `-32000` with message "Authentication required"); true → `AgentCreationError(runtimeNotSignedInText("Grok"))`. DeepSeek Harness has no such hook (API key).
-- **S-B4.** Before `init`, `AgyStreamProcess` tests each stdout/stderr line with the one Antigravity sign-in matcher (extended to "Authentication required"); on a match it kills the process and rejects `start` with an `AgyNotSignedInError` that the backend factory turns into the shared error. The line's URL is never logged or forwarded.
-- **S-D2.** `recognizeNodeKind` treats a node that runs in a container as `local_container` when the desktop's host for it is loopback **or** one of this computer's own addresses (embedded network: `tailscale.address`, `localNetwork.addresses`, `vpnAddresses`). The store reads the embedded network before recognising the kind when the target runs in a container and its host is not loopback (one extra local request only then).
+**ERROR producers for turn T, and who drops each once T is `reported`** (all in the notification handler, which asks `signInFailure.isReported(turnId)`):
+
+| Producer | Today | For a reported T |
+| --- | --- | --- |
+| `error` notification (any `willRetry`) | diagnostic or terminal ERROR | dropped (`noEmissionResult`) |
+| `thread/status/changed` error/failed | `CODEX_THREAD_STATUS_FAILED` | dropped, with the turn ID resolved as today (event turn, else active turn) |
+| `turn/completed` (`failed` → `CODEX_TURN_FAILED`; `interrupted` → TURN_INTERRUPTED) | via the turn converter | the native message is dropped (`noEmissionResult`) |
+
+- Dropping T's `turn/completed` loses no turn end. The `RUNTIME_NOT_SIGNED_IN` ERROR is turn-scoped and terminal, and the lifecycle converter already treats such an ERROR as the turn's end (it closes compactions and reasoning, L58–80). That is how every failed Codex turn ends today: `CODEX_TURN_FAILED` replaces TURN_COMPLETED.
+- `thread/status/changed` idle still passes, so the status projector sees the thread idle.
+- While T is `checking`, further 401 `willRetry` notices for T are also dropped. Other notices and other turns are untouched.
+- On `turn/started`, the state is replaced by the new turn's state.
+
+**S-B2.**
+1. The synthetic assistant message reaches `processOrderedClaudeContentBlocks`. `isClaudeNoCredential(chunk)` (`is_api_error_message === true && api_error === "no_credential"`) is true, so its text blocks are not projected (tool-lifecycle processing is unaffected; there are none).
+2. The `result` chunk (`is_error: true`, `api_error: "no_credential"`) goes to `resolveClaudeTurnTerminalError`. `isClaudeNoCredential(result)`, or the text markers "not logged in" / "please run /login", returns `{ code: RUNTIME_NOT_SIGNED_IN, message: runtimeNotSignedInText("claude"), details: <Claude's text, redacted as today> }`.
+3. `handleTurnSettled` calls `buildClaudeTurnTerminalErrorEvent(turnId, settlement.failure)`; the argument changes from a string to the failure, on the same line.
+4. The builder:
+   - `RUNTIME_NOT_SIGNED_IN` → params `{ code, message, details, error_scope: "turn", error_effect: "terminal", turn_id }`.
+   - Any other failure → today's shape: `code: CLAUDE_RUNTIME_TURN_FAILED`, `message: "<code>: <message>"`.
+5. Other authentication failures (e.g. "Invalid API key") keep `CLAUDE_RUNTIME_AUTHENTICATION_FAILED`.
+
+**S-B3.**
+1. `AcpSessionLauncher` gets a `session/new` error.
+2. `sessionProfile.isSignInRequired?.(error)` (Grok: `RequestError`, code `-32000`, message "Authentication required"):
+   - true → `throw new RuntimeNotSignedInStartError("grok", acpErrorText(error))`;
+   - otherwise → today's `AgentCreationError(describeAcpActivationError(…))`.
+3. The error then follows the start-failure path (Data Contract §2) in each form. DeepSeek Harness has no such hook.
+
+**S-B4.**
+1. `AgyStreamProcess.start` rejects with `AgyStartupRefusedError` (pre-`init` result; status ERROR; reason "authentication failed or timed out"). This is unchanged and happens at once (SD-B5).
+2. The factory's start `.catch` maps the error, sign-in first and then the lost session:
+   - `isAgySignInRefusal(error.reason)` → `RuntimeNotSignedInStartError("antigravity", error.reason)`;
+   - otherwise → `lostSessionOr(…)`.
+3. The preparation's release stops the process, as for any start refusal today.
+4. The error follows the start-failure path (Data Contract §2).
+
+**S-D2.** Unchanged from SR-001. ARCH-REV-001 passed it.
 
 ## Spine Actors / Main-Line Nodes
 
-`ServerSettingsService`; `CodexThread`, `CodexSignInFailure`; Claude turn tracker; `AcpSessionLauncher`; `AgyStreamProcess`; `phoneAccessStore`; `NetworkAdmission`; `buildIsolatedLaunchEnvironment`.
+`ServerSettingsService`; `CodexThread`, `CodexSignInFailure`, the Codex notification handler; the Claude session and turn tracker; `AcpSessionLauncher`; `AgyAgentRunBackendFactory`; `AgentRunCommandCoordinator` and `ConfiguredAgentExecutionHandle` (unchanged carriers); `phoneAccessStore`; `NetworkAdmission`; `buildIsolatedLaunchEnvironment`.
 
 ## Ownership Map
 
 | Owner | Owns |
 | --- | --- |
-| `server-setting-secret-names.ts` (new) | which setting names are secret: the pattern and the exact non-secret exemptions |
-| `runtime-not-signed-in-error.ts` (new, `agent-execution/domain`) | the code `RUNTIME_NOT_SIGNED_IN`, the runtime names (Codex, Claude, Grok, Antigravity) and the text |
-| `codex-account-sign-in.ts` (new, `runtime-management/codex`) | interpreting `account/read` into a `SignInReading` (used by the strategy and the backend) |
-| `codex-sign-in-failure.ts` (new, `backends/codex/thread`) | per-turn: recognise 401, check once, emit once, interrupt |
-| `antigravity-cli-capability.ts` | recognising Antigravity's sign-in text (one matcher) |
+| `server-setting-secret-names.ts` (new) | which setting names are secret: the pattern and the exact exemptions (imported constants), and `ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY`, which moves here and is exported |
+| `provider-relay-settings.ts` | the relay values' rules and messages, at save time (`normalize…ForPersistence`) and at startup (`parseRelayedNodeSettings`), through one shared per-value check |
+| `runtime-not-signed-in-error.ts` (new, `agent-execution/domain`) | the code, the display names, the shared text, the start-failure error class and its message composition |
+| `codex-account-sign-in.ts` (new) | interpreting `account/read` |
+| `codex-sign-in-failure.ts` (new) | per-turn state; the check → interrupt → emit → mark sequence; `isReported` |
+| `codex-thread-startup-gate.ts` | the gate and its timed wait (moved) |
+| `claude-session-output-events.ts` | the no-credential predicate, result classification, and the terminal error event shape |
+| `antigravity-cli-capability.ts` | recognising Antigravity's sign-in wording (one matcher, used by `agy models` and by the start refusal) |
 | Grok session profile | recognising Grok's sign-in-required error |
-| `phoneConnectionWays.ts` | node kind rule |
-| `NodeNetworkService` / `NetworkAdmission` | bridge subnets fact / admission (pending) |
+| `phoneConnectionWays.ts` | the node kind rule |
 | `isolatedBaselineEnv.json` | the isolated baseline list |
 
 ## Thin Entry Facades / Public Wrappers
@@ -164,124 +305,217 @@ N/A.
 
 ## Removal / Decommission Plan (Mandatory)
 
-- Remove the inline sensitive-name rule and `ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY` exemption from `server-settings-service.ts` (moved, the key constant stays where its registration uses it).
-- Remove the counted-turn waits (`advance`'s 50 turns, `settle`'s 20 turns, `untilIdle`'s 200-turn loop) from the watcher test.
-- No other code becomes unreachable. Dead code in touched files: implementation checks with the unused-export check.
+- Remove the inline rule and the constant from `server-settings-service.ts`; the constant moves.
+- Remove the timed wait body from `codex-thread.ts`; it moves to the gate module.
+- In the watcher test, remove the counted waits: `advance`'s 50 turns, `settle`'s 20, `untilIdle`'s 200.
+- The unused-export check covers touched files.
 
 ## Return Or Event Spine(s)
 
-Run `ERROR` event → run event stream → WebSocket → web `handleError` → `ErrorSegment` (unchanged).
+- Run `ERROR` → run event stream → WebSocket → web `handleError` → `ErrorSegment`.
+- Start failure → command ack / team member status → web segment. Both are unchanged.
 
 ## Bounded Local / Internal Spines
 
-- `CodexSignInFailure` per turn: `idle → checking (on first 401) → reported (signedOut) | passed (other readings)`; a new turn resets it.
+`CodexSignInFailure` holds one state per thread, for the current turn: `{ turnId, phase: checking | passed | reported }`. A new turn replaces it.
 
 ## Off-Spine Concerns Around The Spine
 
-Logging: each not-signed-in classification logs one line with run ID and runtime (no URL, no token).
+Logging: one line per classification, with the run ID and the runtime. No URL, no token, no stderr tail.
 
 ## Ownership Boundaries / Boundary Encapsulation Map / Dependency Rules
 
-- Backends depend on `agent-execution/domain/runtime-not-signed-in-error.ts` (domain → no backend imports). `backends/codex` may import `runtime-management/codex/codex-account-sign-in.ts` (as it already imports runtime-management). The strategy imports the same function. `AgentRuntimeSignInReader` is not used by backends (it answers relay status on a relayed node, which is not "the runtime here is signed out").
-- Web: `phoneAccessStore` → `phoneConnectionWays` only.
-- Forbidden: a backend composing its own not-signed-in text; a second `account/read` interpretation.
+- Backends depend on `agent-execution/domain/runtime-not-signed-in-error.ts`. The domain file imports only `agent-execution/errors.ts`.
+- `backends/codex` → `runtime-management/codex/codex-account-sign-in.ts`; the strategy imports it too.
+- `server-setting-secret-names.ts` → `credential-proxy/provider-relays/provider-relay-settings.ts` (constants). The settings service already imports that module.
+- Forbidden:
+  - a backend composing its own not-signed-in text;
+  - a second `account/read` interpretation;
+  - a second list of allowed relay runtimes;
+  - a string-literal copy of a setting name in the exemption set;
+  - any code that sends a sign-in URL to the user or a log.
 
 ## Interface Boundary Mapping
 
-- `isSensitiveSettingName(key: string): boolean` (moved).
-- `runtimeNotSignedInError(runtime: "codex" | "claude" | "grok" | "antigravity", runtimeText: string | null): { code: "RUNTIME_NOT_SIGNED_IN"; message: string; details: string | null }`.
+- `isSensitiveSettingName(key: string): boolean`; `ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY`.
+- `normalizeLoginTokenRuntimesForPersistence(raw): [true, string] | [false, string]`:
+  - trims each entry and drops empty ones;
+  - every entry must pass `isLoginTokenRuntimeKind`, else `[false, "<SETTING> names '<x>'; allowed: claude_agent_sdk, codex_app_server, grok_build."]` (the same text `parseRelayedNodeSettings` uses, through one shared `unknownLoginTokenRuntimeMessage(x)`);
+  - stores the comma-joined list, and accepts an empty value (clears the list).
+- `normalizeLoginTokensForPersistence(raw)`: `true`/`false` in any letter case, stored lowercase; anything else is refused with `"<SETTING> must be true or false."`. Its reader (`relayLoginTokensEnabled`) is unchanged.
+- `runtimeNotSignedInText(runtime: "codex" | "claude" | "grok" | "antigravity"): string`.
+- `class RuntimeNotSignedInStartError extends AgentCreationError`: `constructor(runtime, runtimeText: string | null)`. It has no `code` property.
 - `readCodexAccountSignIn(client: Pick<CodexAppServerClient, "request">): Promise<SignInReading>`.
-- `isCodexUnauthorizedError(params): boolean` (in `codex-sign-in-failure.ts`).
-- Grok session profile: `isSignInRequired(error: unknown): boolean`.
-- `recognizeNodeKind({ isEmbeddedEntry, targetBaseUrl, targetNetwork, thisComputerAddresses: string[] })`.
-- None of these is a forwarding wrapper: each owns a rule or state.
+- `class CodexSignInFailure`:
+  - `constructor(thread: CodexThread, emit: (e: CodexLocalDerivedEventInput) => void)`;
+  - `observeUnauthorized(turnId, params): void`;
+  - `isReported(turnId): boolean`;
+  - `isChecking(turnId): boolean`.
+- `isCodexUnauthorizedError(params): boolean`.
+- `awaitCodexThreadStartupReady(gate, runId): Promise<void>` in the startup-gate module.
+- `isClaudeNoCredential(chunkOrResult): boolean`.
+- `buildClaudeTurnTerminalErrorEvent(turnId, failure: ClaudeTurnFailure)`; `ClaudeTurnFailure` gains an optional `details`.
+- Grok session profile: `isSignInRequired?(error: unknown): boolean`.
+- `isAgySignInRefusal(text: string): boolean`: the one matcher, extended with `authentication (?:required|failed)`.
+- `recognizeNodeKind({ isEmbeddedEntry, targetBaseUrl, targetNetwork, thisComputerAddresses })`.
 
 ## Interface Boundary Check / Main Domain Subject Naming Check
 
-Each boundary has one subject; names use existing words (`signIn`, `node kind`, `secret names`).
+Each interface has one subject, and the names use existing words.
 
 ## Existing Capability / Subsystem Reuse Check
 
-Reused: run `ERROR` events and `ErrorSegment`; `CodexThread.interrupt`; `account/read` interpretation; `AGY_SIGN_IN_PATTERN` owner; ACP session profile hooks (`isMissingSession` precedent); embedded node `/remote-access/network`; admission facts refresh.
+Reused:
+- run `ERROR` and its `details` key;
+- the start-failure path (unchanged);
+- `CodexThread.interrupt`;
+- the `account/read` interpretation;
+- the `normalizeForPersistence` mechanism;
+- the agy sign-in matcher owner;
+- the ACP session-profile hooks;
+- `AgyStartupRefusedError`;
+- `/remote-access/network`.
 
 ## Subsystem / Capability-Area Allocation and Final File Responsibility Mapping
 
 | File | Change | Responsibility |
 | --- | --- | --- |
-| `autobyteus-server-ts/src/services/server-setting-secret-names.ts` | Add | pattern + exact non-secret names (`AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE`, `AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES`, `AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS`), `isSensitiveSettingName` |
-| `autobyteus-server-ts/src/services/server-settings-service.ts` | Modify | import the rule (net shrink) |
-| `autobyteus-server-ts/tests/unit/services/server-setting-secret-names.test.ts` | Add | AC-A1 (save both through the service, listed), AC-A2 (near misses refused/hidden) |
-| `autobyteus-server-ts/src/agent-execution/domain/runtime-not-signed-in-error.ts` | Add | code, names, text |
+| `autobyteus-server-ts/src/services/server-setting-secret-names.ts` | Add | pattern, `ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY`, exemption set from constants, `isSensitiveSettingName` |
+| `autobyteus-server-ts/src/services/server-settings-service.ts` | Modify (net shrink) | import the rule and the key; register both relay validations |
+| `autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts` | Modify | two normalizers; the shared unknown-runtime message used by `parseRelayedNodeSettings` |
+| `autobyteus-server-ts/tests/unit/services/server-setting-secret-names.test.ts` | Add | AC-A1 (save and list both; `codex` and `yes` refused, nothing saved), AC-A2 (near misses refused and hidden) |
+| `autobyteus-server-ts/src/agent-execution/domain/runtime-not-signed-in-error.ts` | Add | code, names, text, start error |
 | `autobyteus-server-ts/src/runtime-management/codex/codex-account-sign-in.ts` | Add | `readCodexAccountSignIn` |
 | `autobyteus-server-ts/src/runtime-management/agent-runtimes/strategies/codex-agent-runtime-strategy.ts` | Modify | use it |
-| `autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-sign-in-failure.ts` | Add | per-turn check/emit/interrupt |
-| `…/backends/codex/thread/codex-thread-notification-handler.ts` | Modify | suppress 401 diagnostics, report them; drop later errors of a reported turn |
-| `…/backends/codex/thread/codex-thread.ts` | Modify (net ≤ 0 lines) | own one `CodexSignInFailure`, call it |
-| `…/backends/claude/session/claude-session-output-events.ts` (+ converter/tracker if the synthetic text is shown) | Modify | no-login → shared error |
-| `autobyteus-server-ts/src/runtime-management/grok/grok-build-launch-profile.ts` (or its session profile file) | Modify | `isSignInRequired` |
-| `…/backends/acp/session/acp-session-launcher.ts` | Modify | use the hook |
-| `autobyteus-server-ts/src/runtime-management/antigravity-cli-capability.ts` | Modify | one sign-in matcher incl. "Authentication required" |
-| `…/backends/antigravity/stream/agy-stream-process.ts`, `agy-agent-run-backend-factory.ts` | Modify | recognise before init, stop, reject; map to shared error |
-| tests next to each (unit, recorded payloads from `evidence/SD-B*`) | Add/Modify | AC-B1..B6 |
-| `autobyteus-server-ts/docs/modules/agent_execution.md` | Modify | list `RUNTIME_NOT_SIGNED_IN` where run error codes are described (it names `CLAUDE_RUNTIME_AUTHENTICATION_FAILED`) |
+| `autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-sign-in-failure.ts` | Add | S-B1 driver |
+| `…/backends/codex/thread/codex-thread-notification-handler.ts` | Modify | call `observeUnauthorized`; drop the three producers for reported/checking turns |
+| `…/backends/codex/thread/codex-thread.ts` | Modify (net shrink) | own `signInFailure` (constructed with the private emitter in a closure); `awaitStartupReady` delegates to the gate module |
+| `…/backends/codex/thread/codex-thread-startup-gate.ts` | Modify | `awaitCodexThreadStartupReady` (moved) |
+| `…/backends/codex/events/codex-thread-lifecycle-event-converter.ts` | Modify (+1) | pass a string `details` through |
+| `…/backends/claude/session/claude-session-output-events.ts` | Modify | `isClaudeNoCredential`, classification, builder shape |
+| `…/backends/claude/session/claude-session-content-block-processor.ts` | Modify | skip projecting the text of no-credential synthetic messages |
+| `…/backends/claude/session/claude-turn-tracker.ts` | Modify (type only) | optional `details` on `ClaudeTurnFailure` |
+| `…/backends/claude/session/claude-session.ts` | Modify (same line count) | pass the failure to the builder |
+| `…/backends/claude/events/claude-session-event-converter.ts` | Modify (+1, 491) | pass a string `details` through |
+| `…/backends/acp/acp-agent-session-profile.ts` | Modify | optional `isSignInRequired` |
+| `autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-session-profile.ts` | Modify | implement it |
+| `…/backends/acp/session/acp-session-launcher.ts` | Modify | use it |
+| `autobyteus-server-ts/src/runtime-management/antigravity-cli-capability.ts` | Modify | `isAgySignInRefusal` (one matcher) |
+| `…/backends/antigravity/backend/agy-agent-run-backend-factory.ts` | Modify | map the sign-in refusal |
+| tests next to each (unit; recorded payloads from `evidence/SD-B1/B2/B4/B5`) | Add/Modify | AC-B1..B6, including the start-failure message at the coordinator and the team-member handle |
+| `autobyteus-server-ts/docs/modules/agent_execution.md` | Modify | list `RUNTIME_NOT_SIGNED_IN` |
 | `autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts` | Modify | condition waits (C) |
-| `autobyteus-web/localization/messages/en/privateNetworkNodes.ts`, `…/zh-CN/privateNetworkNodes.ts` | Modify | `needsText` (D.1) |
-| `autobyteus-web/components/settings/nodes/NodeAccessNotice.vue` | Modify | pass `port` |
-| `autobyteus-web/utils/phoneAccess/phoneConnectionWays.ts`, `autobyteus-web/stores/phoneAccessStore.ts` + specs | Modify | D.2 |
-| `autobyteus-server-ts/src/node-access/domain/network-admission-facts.ts`, `node-access/services/network-admission.ts`, `remote-access/services/node-network-service.ts` (+ classifier helper for bridge names), tests, `autobyteus-server-ts/docs/design/node_access_model.md` | Modify | D.3 — **only after SR-002** |
-| `autobyteus-web/electron/server/isolatedBaselineEnv.json` | Modify | add `CHROME_DEVEL_SANDBOX` |
-| `autobyteus-web/scripts/electron-launch/__tests__/…` (existing spec of `buildIsolatedLaunchEnvironment`) | Modify | AC-E2 |
-| `docs/isolated-app-instances.md` | Modify | REQ-E1 section |
+| `autobyteus-web/localization/messages/{en,zh-CN}/privateNetworkNodes.ts`, `components/settings/nodes/NodeAccessNotice.vue` | Modify | D.1 |
+| `autobyteus-web/utils/phoneAccess/phoneConnectionWays.ts`, `stores/phoneAccessStore.ts` + specs | Modify | D.2 |
+| D.3 files (`network-admission-facts.ts`, `network-admission.ts`, `node-network-service.ts`, tests, `node_access_model.md`) | Modify | **blocked on DEC-005** |
+| `autobyteus-web/electron/server/isolatedBaselineEnv.json` + the existing `buildIsolatedLaunchEnvironment` spec | Modify | E |
+| `docs/isolated-app-instances.md` | Modify | E |
+
+`AgyStreamProcess` is no longer changed (SR-001 planned to stop agy on a prompt line; SD-B5 shows there is no prompt with the server argv).
 
 ## Reusable Owned Structures Check / Shared Structure Tightness Check
 
-One shared error owner (B); one `account/read` interpretation; one Antigravity sign-in matcher. No shared base types added.
+- One shared error owner, one `account/read` interpretation, one agy matcher, one relay-runtime rule and message, one Claude no-credential predicate.
+- The exemption set holds imported constants only.
 
 ## Applied Patterns
 
-None beyond a small per-turn state holder.
+A small per-turn state holder.
 
 ## Target Subsystem / Folder / File Mapping and Folder Boundary Check
 
-Files stay in their existing folders (table above); no new folder.
+All files stay in their existing folders; no new folder.
 
 ## Concrete Examples / Shape Guidance
 
-**D.1 text (en):** "This AutoByteus does not control {{name}} yet. On the computer it runs on, run “autobyteus-docker status” to find its node name (the one with port {{port}}), then “autobyteus-docker access-code --name <node>” (Docker node), or “node dist/node-access-cli.js access-code --data-dir <data folder>” (server install). Or create one in an AutoByteus that controls it: This node → Create access code. Then paste it here." zh-CN equivalent. `{{port}}` from the row's address (`portOfBaseUrl`).
+**D.1 text (en):** "This AutoByteus does not control {{name}} yet. On the computer it runs on, run “autobyteus-docker status” to find its node name (the one with port {{port}}), then “autobyteus-docker access-code --name <node>” (Docker node), or “node dist/node-access-cli.js access-code --data-dir <data folder>” (server install). Or create one in an AutoByteus that controls it: This node → Create access code. Then paste it here."
+- zh-CN has the equivalent text.
+- `{{port}}` comes from the row's address.
 
-**E doc section (outline, "Linux: keep the sandbox without changing the host"):**
-1. When: the app aborts with "No usable sandbox!" or "The SUID sandbox helper binary was found, but is not configured correctly" (user namespaces restricted, e.g. Ubuntu 23.10+ with `kernel.apparmor_restrict_unprivileged_userns=1`).
-2. Prerequisites: an existing root-owned setuid Chromium helper on the host (`ls -l /opt/google/chrome/chrome-sandbox` shows `-rwsr-xr-x root root`; installed with Google Chrome); an extracted AppImage or worktree build owned by you.
-3. Steps: move the build's own `chrome-sandbox` out of the executable's folder in your extracted copy (never in the installed app); `CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox pnpm --dir <repo> isolated-app start --app <dir>/squashfs-root/autobyteus`.
-4. Confirm: for each renderer, `grep -E 'Seccomp|NoNewPrivs' /proc/<pid>/status` shows `Seccomp: 2`, `NoNewPrivs: 1`; no process has `--no-sandbox`; the log has no sandbox FATAL.
-5. Limits: uses a helper from another Chromium build (worked with Chrome's on 2026-12-03; not guaranteed by Chromium); never chown/chmod or delete files of the installed app; no sysctl or AppArmor change; an agent started from inside AutoByteus inherits the app's AppArmor profile, which allows namespaces, so its result does not show a contributor's terminal (check `/proc/self/attr/current`; use `systemd-run --user` to reproduce a terminal's context).
-6. What the sandbox does not do: it confines the renderer (web content) only. The embedded server, agent runtimes and their tools run as you, with your file access (they listed `/opt` and `~/.ssh` names in evaluations); use a throwaway user, container or VM for filesystem isolation.
+**E doc section** ("Linux: keep the sandbox without changing the host"):
+1. **When:** the app aborts with "No usable sandbox!" or "The SUID sandbox helper binary was found, but is not configured correctly" (user namespaces are restricted, e.g. Ubuntu 23.10+ with `kernel.apparmor_restrict_unprivileged_userns=1`).
+2. **Prerequisites:**
+   - a root-owned setuid Chromium helper on the host: `ls -l /opt/google/chrome/chrome-sandbox` shows `-rwsr-xr-x root root`;
+   - an extracted AppImage or a worktree build that you own.
+3. **Steps:**
+   1. Move the build's own `chrome-sandbox` out of the executable's folder in your extracted copy. Never do this in the installed app.
+   2. Run `CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox pnpm --dir <repo> isolated-app start --app <dir>/squashfs-root/autobyteus`.
+4. **Confirm:**
+   - each renderer shows `Seccomp: 2` and `NoNewPrivs: 1` in `/proc/<pid>/status`;
+   - no process runs with `--no-sandbox`;
+   - the log shows no sandbox FATAL.
+5. **Limits:**
+   - the helper comes from another Chromium build. It worked with Chrome's on 2026-12-03; Chromium does not guarantee this;
+   - never chown, chmod or delete files of the installed app;
+   - no sysctl or AppArmor change;
+   - an agent started from AutoByteus inherits the app's AppArmor profile, so its result does not show what a contributor's terminal would. Use `systemd-run --user` to reproduce that context.
+6. **What the sandbox does not do:** it confines the renderer only. The embedded server, the agent runtimes and their tools run as you, with your file access. Use a throwaway user, a container or a VM for filesystem isolation.
 
-**Bad shape avoided (B):** four backends each writing "… isn't signed in …" with their own words and checks.
+**Shape avoided (B):** four backends each wording "… isn't signed in …" their own way. Also avoided: an error code prefixed into the user's message ("RUNTIME_NOT_SIGNED_IN: Grok isn't…").
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
-No compatibility path. `CLAUDE_RUNTIME_AUTHENTICATION_FAILED` stays for a different failure (not a compatibility alias).
+No compatibility path.
 
 ## Change / Refactor Sequence
 
-Commits, so the merge plan can list them (CON-001, CON-004): (1) A; (2) B shared error + Codex; (3) B Claude, Grok, Antigravity; (4) C; (5) D.1 + D.2 (web); (6) E; (7) D.3 after SR-002. No commit touches `scripts/public/docker/`, `TESTING.md`, `RELEASE.md` or `DESIGN.md`.
+One commit per step, so the merge plan can list them (CON-001, CON-004):
+
+1. A
+2. B: the shared error and Codex
+3. B: Claude, Grok and Antigravity
+4. C
+5. D.1 and D.2 (web)
+6. E
+7. D.3, after the revision that records DEC-005
+
+No commit touches `scripts/public/docker/`, `TESTING.md`, `RELEASE.md` or `DESIGN.md`.
 
 ## Key Tradeoffs
 
-- B text names the node relatively rather than by name (DEC-003); naming it needs run contexts to carry their node (FU-001).
-- B Codex: a short delay (one `account/read`, ~100 ms) after the first 401 instead of ~19 s of retries.
-- E: relies on Chrome's helper when present; documented as a limit.
+- The B text names the node relatively (DEC-003; FU-001).
+- For start failures the runtime's text is the message's closing sentence, not a details field (DEC-008).
+- Codex shows one error about 100 ms after the first 401, instead of about 19 s of retries.
+- A signed-in Codex with a transient 401 now hides its retry notices while the check runs. Only its final error shows, which REQ-B2 permits.
+- E relies on Chrome's helper; this is documented as a limit.
 
 ## Risks
 
-- Codex `codexErrorInfo` shape changes on upgrade → unit tests on recorded payloads; the gated live check in AC-B1.
-- Interrupting a Codex turn while its last retry is in flight → the handler drops later errors of the reported turn.
-- D.3 widens admission (user decision).
+- **The shape of Codex's `codexErrorInfo` changes on upgrade.** Mitigation: unit tests on recorded payloads, plus the gated live check in AC-B1.
+- **Codex answers the interrupt with `failed` or `interrupted` (P-001).** Mitigation: both are dropped for a reported turn.
+- **agy wording changes.** Mitigation: the matcher lives with the other agy sign-in phrasings; an unrecognised wording keeps today's `AGY_STARTUP_REFUSED` message.
+- **D.3 widens admission.** This is the user's decision.
 
 ## Guidance For Implementation
 
-- Reproduction to start from: B — `evidence/SD-B1-codex-not-signed-in-probe.mjs <throwaway CODEX_HOME> <cwd>` (host; safe), `evidence/SD-B4-grok-acp-probe.mjs` (only in a disposable container: `docker run --rm -v <probe>:/probe/p.mjs:ro --entrypoint bash autobyteus/autobyteus-server:beta -lc 'node /probe/p.mjs'`); C — the loop in `evidence/SD-C1-hdd-10-runs.log`'s header (fails ~4/10 on the HDD today); E — `evidence/SD-E-probe-isolated-sandbox.sh` through `systemd-run --user` (see SD-E4 for the env flags).
-- Never probe Antigravity on the host (it uses the user's sign-in; E-B3). Never touch docker-8001/8002 or the running app.
-- Server test runs: one at a time, `pnpm prepare:source` first in a fresh worktree; pnpm via corepack (TESTING.md).
-- The watcher test: positive steps wait with a bounded, labelled `until`/`vi.waitFor` on the asserted condition (TESTING Rule 12); "nothing happened" checks write a sentinel change after the ignored one and wait for the sentinel's effect, or await `monitor.whenReady()` where no fake watch's `ready` is pending. No production member is added for tests (DESIGN rule 11).
+- **Reproductions to start from:**
+  - B, Codex: `evidence/SD-B1-codex-not-signed-in-probe.mjs <throwaway CODEX_HOME> <cwd>`. It runs on the host and is safe.
+  - B, Grok: `evidence/SD-B4-grok-acp-probe.mjs`.
+  - B, Antigravity: `evidence/SD-B5-agy-server-argv-probe.sh`. Grok and Antigravity probes run only in a disposable `docker run --rm … autobyteus/autobyteus-server:beta`.
+  - C: the loop in the header of `evidence/SD-C1-hdd-10-runs.log`.
+  - E: `evidence/SD-E-probe-isolated-sandbox.sh` through `systemd-run --user`.
+- **Safety:**
+  - never probe Antigravity on the host;
+  - never touch docker-8001/8002 or the running app;
+  - run one server test at a time, with `pnpm prepare:source` first in a fresh worktree;
+  - do not commit the untracked SDK `dist/` folders.
+- **B tests at the boundary the user reads:**
+  - the Codex handler and `CodexSignInFailure` with recorded notifications. Cover:
+    - signed out;
+    - a signed-in transient 401;
+    - an `account/read` failure;
+    - the turn ending before the reading;
+    - the interrupt rejecting;
+    - each of the three producers dropped;
+  - Claude with the SD-B2 chunks: no projected text, and one ERROR with `details`;
+  - the start-failure message through `AgentRunCommandCoordinator` and `describeActivationFailure`;
+  - no URL in any message or log.
+- **C, the watcher test (AR-007):**
+  - **Outside the fake-timer block:** positive steps use the file's `waitFor` (real `setTimeout`), or `vi.waitFor`.
+  - **Inside the catch-up block** (`setTimeout`/`clearTimeout` faked): use a block-local `until(done, label, boundMs = 4_000)` (the bound stays under vitest's 5 s test timeout, so a miss fails with the label, not a bare timeout) that polls `done()` with `setImmediate` (not faked) under a `Date.now()` bound (`Date` is not faked). On timeout it fails with the label. It never calls `vi.advanceTimersByTime` or `vi.waitFor`.
+    - `advance(ms)` becomes only `vi.advanceTimersByTimeAsync(ms)`.
+    - Each assertion that depends on the catch-up's file-system work first waits `until` on its own condition (e.g. `until(() => watches.length === 2, "re-armed watch")`).
+  - **"Nothing happened" checks** wait on a positive sentinel that the monitor can only produce after the work in question. For example, emit a later event whose effect is observable and wait for it; or await `monitor.whenReady()` only when every fake watch has emitted `ready`.
+  - This is the bounded, labelled `until` wait of TESTING.md Rule 12, and it meets the Mac's condition 3: it waits on a condition, not for a longer fixed time, and never waits for the load to fall.
+  - No production member is added for tests (DESIGN rule 11).
+  - Prove AC-C1 with 20 runs on the HDD and 20 on tmpfs, plus the mutation check.

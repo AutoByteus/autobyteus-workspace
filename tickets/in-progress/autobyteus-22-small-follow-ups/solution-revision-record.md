@@ -5,6 +5,7 @@
 | Revision ID | Phase | Trigger / Report / Round | Finding IDs | Prior Status | Current Status | Affected Behavior / Requirement IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Initial baseline: Task autobyteus-22 (items A–E) + PTM merge-plan conditions | N/A | N/A | Requirements Approved for A, B, C, D.1, D.2, E; Ready for Approval for D.3 (DEC-005). Design Ready for A–E except D.3 (Blocked on DEC-005) | BEH-A1..E1, REQ-A1..E2, AC-A1..E2 | A, B, C, D.1, D.2, E handed off; D.3 awaits the user's DEC-005 answer |
+| SR-002 | Mixed | ARCH-REV-001 Fail (AR-001..AR-007, Design Impact) | AR-001..AR-007 | Design Ready (A–E), D.3 Blocked | Requirements Approved (refined within direction) for A–E; Design Ready for A–E; D.3 Blocked (DEC-005) | BEH-A1, BEH-B4, REQ-B4, AC-A1, AC-B5, DEC-008 | Revised design back to architecture review |
 
 ## Revision Entries
 
@@ -30,3 +31,33 @@
 - Downstream impact: none yet.
 - Remaining gaps: DEC-005.
 - Next action: record the user's DEC-005 answer as SR-002, finish the D.3 design and route it as a separate round (its own commit). Merge hold stands (PTM confirms before any merge into origin/personal).
+
+### SR-002 — Architecture review round 1 corrections
+
+- Phase and classification: Mixed. `Design Impact` (AR-001, AR-002, AR-003, AR-007) plus `Refinement` of requirements within the direction (no scope change).
+- Trigger: ARCH-REV-001 (`design-review-report.md`), Fail at 8.7/10.
+- Triggering finding IDs: AR-001..AR-007.
+- Prior status: requirements Approved for A, B, C, D.1, D.2, E; design Ready, except D.3 Blocked.
+- Current status: requirements Approved for A, B, C, D.1, D.2, E, with the SR-002 refinements; design Ready, except D.3 Blocked (DEC-005).
+- IDs affected:
+  - BEH-A1 (save-time checks)
+  - AC-A1 (alternate outcome)
+  - BEH-B4 (current behaviour corrected by SD-B5)
+  - REQ-B4, AC-B5 (start failures carry the runtime text in the message)
+  - DEC-008 (new)
+- Scenario-basis changes: none.
+- Why recorded: four blocking design findings and three low ones. One new reproduction (SD-B5) changed the Antigravity facts: with the server argv there is no prompt, no URL and no 60 s wait; agy refuses at once.
+- Canonical sections changed:
+  - `design-spec.md`: approval basis, current state, data contract (start-failure path walked), spines S-A, S-B1..S-B4 (S-B1 rewritten in call order with one driver and the three producers), ownership, interfaces, file mapping, guidance (C wait under the fake clock)
+  - `requirements-doc.md`: the rows above, plus DEC-008
+  - `investigation-notes.md`: E-A3, E-B8..E-B11
+- Supplemental artifacts: `evidence/SD-B5-agy-server-argv-probe.sh` and `SD-B5-agy-server-argv-not-signed-in.log`; `follow-ups.md` FU-003.
+- Intended behavior changed: refined, not changed in direction.
+  - Relay settings are checked when saved, the outcome AC-A1 already asked for.
+  - For Grok and Antigravity, the runtime's text moves from "details" to the end of the message. The text still reaches the user.
+- Approval: Solution Designer within the direction, user informed 2026-12-03 in the Solution Designer's conversation.
+- Design/review basis invalidated: ARCH-REV-001's Fail findings; the review repeats on SR-002.
+- Classification: unchanged, task_size Medium and architectural_risk High.
+- Handoff: `handoff-SR-002.md` to `/architecture_reviewer`.
+- Remaining gaps: DEC-005 (D.3).
+- Next action: architecture review of SR-002. D.3 follows after the user's DEC-005 answer.
