@@ -1,0 +1,42 @@
+# v1.5.15-beta.8 (BETA) published state, 2026-12-03T07:45:18Z
+## release
+name v1.5.15-beta.8; prerelease true draft false tag v1.5.15-beta.8 target 0aa999bdc22d67a4b39fc4aad6f9db816091ebda published 2026-12-03T06:56:47Z
+GitHub Latest: v1.5.14
+assets: 27
+2026-12-03T06:56:53Z	120	sha256:8255dcc9dd629cdad4050515977820ac072110e8f9621b8177f1fde07f9f737b	AutoByteus_personal_android-1.5.15-beta.8-release.apk.sha256
+2026-12-03T06:56:55Z	4669384	sha256:3563bb340390409da9f143691572db56ba3b6a782371bf86f20b26ea2de0dff7	AutoByteus_personal_android-1.5.15-beta.8-release.apk
+2026-12-03T07:04:33Z	149843458	sha256:e84d8455537742abf939856c1a7c970d96aab59b72dd41a24a3fae0e179b521c	autobyteus-server-1.5.15-beta.8-linux-arm64.tar.gz
+2026-12-03T07:04:34Z	3838	sha256:d7d5a8722d225e301bdd7b82937d75a54835b22b1095ad948d2b370ed8a4b830	autobyteus-server-1.5.15-beta.8-linux-arm64.json
+2026-12-03T07:04:35Z	88	sha256:8c6008fd1d2fe4af0bfcf1b372d3075a2220fadcbed23d95a62411cbb115e11d	autobyteus-server-1.5.15-beta.8-linux-arm64.json.sig
+2026-12-03T07:04:47Z	150650309	sha256:8a8292df1531402b7f0bc24eb21ad408a8e0e256278cd113f14b56d28d101601	autobyteus-server-1.5.15-beta.8-linux-x64.tar.gz
+2026-12-03T07:04:48Z	3834	sha256:76204bdbda829536c471770319047488c44c68c1091e2365311cc18df65f4193	autobyteus-server-1.5.15-beta.8-linux-x64.json
+2026-12-03T07:04:50Z	88	sha256:6254d953992d5c51e5ad4f092ac1e24401818445ffb8f1fefd242836355ea3a7	autobyteus-server-1.5.15-beta.8-linux-x64.json.sig
+2026-12-03T07:12:03Z	251	sha256:191e03e75470c31cd991706da47edb102852042fb1eb4b8b2c7fc0d80867b9ba	AutoByteus_personal_linux-x64-1.5.15-beta.8.AppImage.release.json
+2026-12-03T07:12:03Z	253	sha256:f13ee9600ffb9342525c6ba4e61b360f09abc4c269a196e64fd5d8fc82ed8f6f	AutoByteus_personal_linux-arm64-1.5.15-beta.8.AppImage.release.json
+2026-12-03T07:12:03Z	407009	sha256:3a6eb27d2d5def155363b8e1a0c68ed35372b39092c14e48af1e7fdd70cfea6b	AutoByteus_personal_macos-arm64-1.5.15-beta.8.zip.blockmap
+2026-12-03T07:12:03Z	419979	sha256:1d0ec210d0ca1d95fa909cbdb2c9884d399b8982b3c847b28affc88106fe0831	AutoByteus_personal_macos-arm64-1.5.15-beta.8.dmg.blockmap
+2026-12-03T07:12:03Z	430153	sha256:fdf7b36acf9a2851cda28bfad2e997fae99fbb1a63e6c799dc6aadb9de782c50	AutoByteus_personal_macos-x64-1.5.15-beta.8.zip.blockmap
+2026-12-03T07:12:03Z	88	sha256:08c5644f0f20cf614099d7c25b76e43ad75e4e53ada9ed14e20436cdb45ce56e	AutoByteus_personal_linux-x64-1.5.15-beta.8.AppImage.release.json.sig
+2026-12-03T07:12:03Z	88	sha256:46cb77132cbef9a90189523bcc777ec125ee502513039e31620db3bed4c3934f	AutoByteus_personal_linux-arm64-1.5.15-beta.8.AppImage.release.json.sig
+2026-12-03T07:12:04Z	444987	sha256:c5072a4abab9a531311f85013fd61df30b1908ee1b206b60c2502630494f7912	AutoByteus_personal_macos-x64-1.5.15-beta.8.dmg.blockmap
+2026-12-03T07:12:19Z	275040209	sha256:3a9a8fad4079924554896c38d10a39afa437d38415676502cc9e50071f90a3d2	AutoByteus_personal_windows-1.5.15-beta.8.exe
+2026-12-03T07:12:22Z	351469031	sha256:a58b067ea5e490cd932f60ac87b86ddaa0d9f97edfa30c9deaae20d3fe3b8336	AutoByteus_personal_linux-arm64-1.5.15-beta.8.AppImage
+2026-12-03T07:12:22Z	360782245	sha256:d745293e99f44afaf296266549ca2b13235596208276819dcc302bcb37230deb	AutoByteus_personal_linux-x64-1.5.15-beta.8.AppImage
+2026-12-03T07:12:23Z	426220095	sha256:b02f2cf2538d28cf9ff5a048d2b2ab4b80527a043a62f1d926e9bc69f9b09179	AutoByteus_personal_macos-x64-1.5.15-beta.8.dmg
+2026-12-03T07:12:24Z	398901140	sha256:31846f3aa5dde10bc89f28926f60d770fc3f5cd297683d456a11ae655a832282	AutoByteus_personal_macos-arm64-1.5.15-beta.8.zip
+2026-12-03T07:12:24Z	402081844	sha256:022677c469a4e85f80ff6b20adc19818101ab832f72264557eb30d75ec2bfcd0	AutoByteus_personal_macos-arm64-1.5.15-beta.8.dmg
+2026-12-03T07:12:26Z	422667057	sha256:65e69e862a47a09387e5186be6343304a01f508bce2bccd189617229868eaa72	AutoByteus_personal_macos-x64-1.5.15-beta.8.zip
+2026-12-03T07:12:28Z	375	sha256:3e5123520bfbb79643a12496c24a26683f7b37ee08fa66c203ce8a71e0a23ff9	latest.yml
+2026-12-03T07:12:28Z	434	sha256:2bff287d366bf85857cbfbc5ff6cfffa1e9112e6c43dfe9de149fdd79aafc137	latest-linux.yml
+2026-12-03T07:12:28Z	438	sha256:4570197bd028889ac4a20e9abcd6423b56c19df5657445300e292dabf222bb28	latest-linux-arm64.yml
+2026-12-03T07:12:28Z	939	sha256:39cbf007305b0c8fc52db55959bbd86cc0752c0362b64a61d5e44c4f05752888	latest-mac.yml
+ORDER: 6 server files, last 2026-12-03T07:04:50Z; latest*.yml 4, first 2026-12-03T07:12:28Z; every latest*.yml newer than all server files: true
+## tag
+5ca5b2eacbc0598ba0cb3c3543d6bce510ea7193	refs/tags/v1.5.15-beta.8
+0aa999bdc22d67a4b39fc4aad6f9db816091ebda	refs/tags/v1.5.15-beta.8^{}
+## docker (registry API)
+1.5.15-beta.8 sha256:12bd3d995daa1d539416eb61d9ef7a2829010e43e3ebcc394248f2a7b1f726b4
+beta sha256:12bd3d995daa1d539416eb61d9ef7a2829010e43e3ebcc394248f2a7b1f726b4
+latest sha256:70dee9a69e29e055e7608dc621ec6e4dffa8171fc0f260af81ae2ddb9060161f
+1.5.14 sha256:70dee9a69e29e055e7608dc621ec6e4dffa8171fc0f260af81ae2ddb9060161f
+1.5.15-beta.7 sha256:6afd5fcec1835c0414787f13baf59f0626ae10a7458a7d69624b44c62eaaddc3

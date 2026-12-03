@@ -6,7 +6,7 @@
 - Date: `2026-12-03`
 - Classification: `task_size: Medium`, `architectural_risk: Low`.
 - Route: direct (implementation IR-001 → API/E2E API-REV-001 `Fail` 85.3% (F-01) → code reviewer failure-origin CRR-001 (`Local Fix` CR-001) → implementation IR-002 (with 716, 717 and SR-006/DEC-009) → API/E2E API-REV-002 `Pass` 94.3% → delivery DR-001). Architecture review, source review and test-code review: `Not Applicable`. (The failure-origin report says the changed test code then gets a post-API/E2E test review; the direct low-risk route has none, and API/E2E's handoff rules sent the Pass to delivery. Delivery follows the classification and does not reclassify.)
-- Current Status: `Verified from evidence; held before the merge by the release freeze for beta v1.5.15-beta.8; not finalized; no release for this ticket` (see `release-deployment-report.md`).
+- Current Status: `Verified from evidence / finalized on personal after the beta.8 release freeze; no release for this ticket` (the commits are in `release-deployment-report.md`). It is not in beta.8.
 - Branch: `codex/agy-live-model-706`, base `origin/personal` @ `ca6f2adb64`; the base had not moved, so delivery made no merge. Code commits: `8323e56037` (the shared model, preflight and launch check), `d6cfc028fa` (the four `AGY_LIVE=1` unit tests), `541993d75e` and `f3300473c8` (716), `c2e01a1a5b`, `a683b7be84` and `5d93e52c86` (717), `8f14c009f1` (the mark on `agy-restore-live`'s last step). Documents: `39a8854b53`, `e2737aa206`, `e1233274a7`, `42d497188f`, `3d547f2253`.
 
 ## Delivery Summary
