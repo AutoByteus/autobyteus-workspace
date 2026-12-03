@@ -1,0 +1,6 @@
+migrationId=20260926_team_context_file_execution_locators_v1
+displayName=Exact Team attachment execution locators
+statusSummary={"scannedCount":1,"migratedCount":0,"skippedCount":1,"failedCount":0}
+error=
+details=
+{"itemId":"PRESERVED_INVALID_PACKAGE","status":"SKIPPED","message":"1 item(s). agent_team:attachment_fixture_team_a66d0ff37a124157a1c3d90a85343353: rootTeam is missing required field(s): taskExecutions."}
