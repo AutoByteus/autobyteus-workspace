@@ -69,10 +69,17 @@ autobyteus-app config clear greeting            # back to the default (a secret:
 - A running host reads the new values and secrets on its next read; no restart is needed. When the host is writing at
   the same moment, the command waits for it (up to 5 s); only a data dir locked longer than that prints
   `The standalone data dir is busy; run the command again.` and changes nothing.
-- The command opens the same vault as a host of that data dir started in the same environment: `AUTOBYTEUS_TEST_VAULT`
-  from the environment, else from the data dir's `.env`. A shell and a host started with different
-  `AUTOBYTEUS_TEST_VAULT` values use different vaults. A test vault is read-only: `set-secret` is refused there.
-- stdout carries only the command's lines; the server's own lines (data dir, migrations, vault) go to stderr.
+- It runs in the AutoByteus engine, like `start` (`--autobyteus <path>`; see "The AutoByteus installation" above). An AutoByteus from before this command
+  is refused with `This AutoByteus cannot configure standalone applications. Update AutoByteus.`, before any secret is
+  asked for. The secret reaches the engine only over the devkit's private channel to it, never argv or the environment.
+- The command opens the same database and vault as a host of that data dir started in the same environment: `APP_ENV`
+  names the data dir's database (which holds the vault), and the vault is `AUTOBYTEUS_TEST_VAULT` from the environment,
+  else from the data dir's `.env`. A shell and a host started with a different `APP_ENV` or `AUTOBYTEUS_TEST_VAULT` use
+  different vaults. A test vault is read-only: `set-secret` is refused there.
+- `set` types the value by the kind the field declares in the package (number, `true`/`false`, a comma-separated
+  multi-choice); anything else is sent as text, and the engine's validator decides.
+- stdout carries only the command's lines; the engine's own lines (its announcement, data dir, migrations, vault) go to
+  stderr.
 
 ## Atomic package publication
 

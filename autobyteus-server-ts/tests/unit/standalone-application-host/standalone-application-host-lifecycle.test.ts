@@ -280,7 +280,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
     mocks.capabilityReadiness.mockResolvedValue({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true });
   });
 
-  it("opens the data dir in the host's order (design case 37): Part 1, logging, Part 2, file-tool paths, Prisma, token usage, vault, app data", async () => {
+  it("opens the data dir in the host's order (design case 39): Part 1, logging, Part 2, file-tool paths, Prisma, token usage, vault, app data", async () => {
     const handle = await startStandaloneApplicationHost(input);
 
     const order = [

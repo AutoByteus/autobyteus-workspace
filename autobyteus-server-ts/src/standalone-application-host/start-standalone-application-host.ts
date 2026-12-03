@@ -103,7 +103,7 @@ const initializeStandaloneProcessResources = async (
   let prismaInitializationStarted = false;
   let vaultInitializationStarted = false;
   try {
-    // The host's order (design case 37): Part 1, logging, Part 2, file-tool paths, Prisma, token usage, vault, app data.
+    // The host's order (design case 39): Part 1, logging, Part 2, file-tool paths, Prisma, token usage, vault, app data.
     const appConfig = await loadStandaloneDataDirConfig(config);
     const loggingConfig = getLoggingConfigFromEnv(process.env);
     initializeRuntimeLoggerBootstrap({

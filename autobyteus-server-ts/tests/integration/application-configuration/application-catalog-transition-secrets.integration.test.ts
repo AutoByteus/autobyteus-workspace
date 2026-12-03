@@ -7,7 +7,8 @@
  *
  * Purpose:
  * - AC-010: a package reload where A was deleted removes A's vault entry and secret row, keeps A's value row, and leaves
- *   B's secret alone; a single-application reload of a deleted A does the same;
+ *   B's secret alone; so does a package update to a version without A (the `update` kind, autobyteus-46) and a
+ *   single-application reload of a deleted A;
  * - AC-011: while A is invalid (a diagnostic in the candidate), its entry is kept; once fixed, its secret is Set again;
  * - AC-012: removing a package whose A is invalid in the live catalog removes A's and B's secrets;
  * - both rollback shapes remove nothing: staging throws before the commit (the source is rolled back), and readiness fails
@@ -135,7 +136,7 @@ describe("catalog transitions remove the secrets of gone applications only (real
   } as never);
 
   /** A package transition as the package services run it; `edit` changes the source, `restore` puts it back. */
-  const packageTransition = (kind: "reload" | "remove", edit: () => void = () => undefined) => {
+  const packageTransition = (kind: "reload" | "update" | "remove", edit: () => void = () => undefined) => {
     const before = structuredClone(source);
     return transitions.runPackageTransition({
       kind,
@@ -203,6 +204,17 @@ describe("catalog transitions remove the secrets of gone applications only (real
     expect(entryIds()).not.toContain(entryA);
     expect(platformRows(A)).toEqual([{ field_key: "greeting", value_json: JSON.stringify(`hello from ${A}`), vault_secret_id: null }]);
     expect(entryOf(B)).toBe(entryB);
+    expect(await configuration.resolveSecretForBackend(B, "apiKey")).toBe(SECRET_B);
+  });
+
+  it("AC-010 a package update to a version without A removes A's entry and secret row, keeps A's value row, and leaves B alone", async () => {
+    const entryA = entryOf(A)!;
+    const entryB = entryOf(B)!;
+    await packageTransition("update", () => { source.applications = [app(B)]; });
+
+    expect(entryIds()).toEqual([entryB]);
+    expect(entryIds()).not.toContain(entryA);
+    expect(platformRows(A)).toEqual([{ field_key: "greeting", value_json: JSON.stringify(`hello from ${A}`), vault_secret_id: null }]);
     expect(await configuration.resolveSecretForBackend(B, "apiKey")).toBe(SECRET_B);
   });
 

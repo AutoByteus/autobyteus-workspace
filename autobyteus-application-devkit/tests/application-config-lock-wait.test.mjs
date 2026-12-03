@@ -18,6 +18,8 @@ import {
 
 const devkitRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cliPath = path.join(devkitRoot, 'dist', 'cli.js');
+// The engine: this repository's built server folder (`test:engine-config` builds it), so the real export runs.
+const serverRoot = path.resolve(devkitRoot, '..', 'autobyteus-server-ts');
 const root = path.join(devkitRoot, '.tmp-tests', `${Date.now()}-${process.pid}-config-lock-wait`);
 const home = path.join(root, 'home');
 const projectRoot = path.join(root, 'configuration-probe');
@@ -39,7 +41,7 @@ const DATA_DIR_OPEN_LINE = 'Secret vault:';
 const startCli = (args) => {
   const startedAt = Date.now();
   let openedAt = null;
-  const child = spawn(process.execPath, [cliPath, 'config', ...args, '--package-root', packageRoot, '--data-dir', dataDir], {
+  const child = spawn(process.execPath, [cliPath, 'config', ...args, '--package-root', packageRoot, '--data-dir', dataDir, '--autobyteus', serverRoot], {
     cwd: projectRoot,
     env: { PATH: process.env.PATH, HOME: home, TMPDIR: root, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '' },
     stdio: ['ignore', 'pipe', 'pipe'],

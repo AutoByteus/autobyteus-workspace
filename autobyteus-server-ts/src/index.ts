@@ -16,7 +16,7 @@ export {
   validateStandaloneApplicationPackage,
 } from "./application-platform/launch-configuration/application-standalone-package-validator.js";
 export {
-  openStandaloneApplicationConfiguration,
-  type StandaloneApplicationConfiguration,
+  configureStandaloneApplication,
+  type StandaloneConfigurationChange,
+  type StandaloneConfigurationResult,
 } from "./standalone-application-host/standalone-application-configuration.js";
-export { ApplicationConfigurationChangeError } from "./application-platform/configuration/application-configuration-service.js";

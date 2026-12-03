@@ -17,6 +17,8 @@ import {
 
 const devkitRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cliPath = path.join(devkitRoot, 'dist', 'cli.js');
+// The engine: this repository's built server folder (`test:engine-config` builds it), so the real export runs.
+const serverRoot = path.resolve(devkitRoot, '..', 'autobyteus-server-ts');
 const testVaultCliPath = path.resolve(devkitRoot, '..', 'autobyteus-server-ts', 'dist', 'secret-management', 'cli', 'test-vault-cli.js');
 const SECRET = 'synthetic-config-secret-7f3a9c';
 const SECOND_SECRET = 'synthetic-config-secret-second-2b8e';
@@ -26,12 +28,15 @@ const home = path.join(root, 'home');
 const projectRoot = path.join(root, 'configuration-probe');
 let packageRoot;
 
-/** A clean environment: no provider keys and no test vault unless a case gives one. */
-const baseEnv = () => ({ PATH: process.env.PATH, HOME: home, TMPDIR: root, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '' });
+/**
+ * A clean environment: no provider keys and no test vault unless a case gives one. The host and the command share it:
+ * `APP_ENV` names the data dir's database (autobyteus-623), which holds the vault, so both must have the same one.
+ */
+const baseEnv = () => ({ PATH: process.env.PATH, HOME: home, TMPDIR: root, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', APP_ENV: 'test' });
 
 /** Runs the built CLI; `stdin` is piped (the secret) or closed. Returns argv, exit code, stdout and stderr. */
 const runCli = (args, { stdin = '', env = {} } = {}) => new Promise((resolve, reject) => {
-  const argv = [cliPath, 'config', ...args];
+  const argv = [cliPath, 'config', ...args, '--autobyteus', serverRoot];
   const child = spawn(process.execPath, argv, { cwd: projectRoot, env: { ...baseEnv(), ...env }, stdio: ['pipe', 'pipe', 'pipe'] });
   let stdout = '';
   let stderr = '';
@@ -80,9 +85,9 @@ const assertRefused = (result, message) => {
 };
 
 const startHost = (dataDirArgs) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, [cliPath, 'start', '--package-root', packageRoot, ...dataDirArgs, '--port', '0'], {
+  const child = spawn(process.execPath, [cliPath, 'start', '--package-root', packageRoot, ...dataDirArgs, '--port', '0', '--autobyteus', serverRoot], {
     cwd: projectRoot,
-    env: { ...baseEnv(), APP_ENV: 'test' },
+    env: baseEnv(),
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const host = { child, logs: '', url: null };

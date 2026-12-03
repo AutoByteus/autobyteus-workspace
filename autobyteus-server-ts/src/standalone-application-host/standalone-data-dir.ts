@@ -16,8 +16,9 @@ import { materializeStandaloneHostConfig } from "./config/standalone-host-config
  */
 
 /**
- * Part 1: creates the data dir and its `.env`, sets `DATABASE_URL` and `AUTOBYTEUS_SERVER_HOST` from `config` (in the
- * process environment only), and loads the data dir's app config.
+ * Part 1: creates the data dir and its `.env`, sets `AUTOBYTEUS_SERVER_HOST` from `config` (in the process environment
+ * only), and loads the data dir's app config. The database is the data dir's own: the app config derives its location
+ * from the data dir and `APP_ENV` (autobyteus-623), so a host and a command of one data dir share it in one environment.
  */
 export const loadStandaloneDataDirConfig = async (config: StandaloneApplicationHostConfig): Promise<AppConfig> => {
   await materializeStandaloneHostConfig(config);

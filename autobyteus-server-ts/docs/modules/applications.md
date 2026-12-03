@@ -79,11 +79,11 @@ inside each `applications/<application-id>/` package root.
 ### The devkit runs this server as its engine
 
 The published devkit contains no server code. For `validate` (standalone check),
-`dev` and `start` it starts the AutoByteus installation's executable in Node mode
+`dev`, `start` and `config` it starts the AutoByteus installation's executable in Node mode
 (`ELECTRON_RUN_AS_NODE=1`) as a separate process, loads `resources/server/dist/index.js`
-and calls two of this package's exports: `validateStandaloneApplicationPackage` and
-`startStandaloneApplicationHost` (`src/index.ts`). Because a devkit from npm meets whatever
-AutoByteus a developer has installed, these two exports, their inputs and results, the
+and calls three of this package's exports: `validateStandaloneApplicationPackage`,
+`startStandaloneApplicationHost` and `configureStandaloneApplication` (`src/index.ts`). Because a devkit from npm meets whatever
+AutoByteus a developer has installed, these three exports, their inputs and results, the
 `resources/server` location and the version in `resources/app.asar/package.json` are a
 contract kept stable across versions: they grow only by optional fields, and a deliberate
 break needs a new major devkit version with a raised minimum AutoByteus version
@@ -91,6 +91,88 @@ break needs a new major devkit version with a raised minimum AutoByteus version
 [Choose the AutoByteus installation](../../../docs/custom-application-development.md#choose-the-autobyteus-installation)).
 The package format itself (manifest, backend bundle and SDK contract versions) is not part of
 that exception.
+
+#### `configureStandaloneApplication`
+
+The normative text of the frozen `configure` contract (autobyteus-39 SR-007, SR-008). The server
+(`src/standalone-application-host/standalone-application-configuration.ts`) and the devkit
+(`src/engine/engine-protocol.ts`) each declare these shapes themselves, because the devkit does not depend on the
+server; the devkit's `test:engine-config` run against a built server proves they agree. Only these fields are frozen:
+the manifest declarations, the SDK's `ApplicationConfigurationChange` / `ApplicationConfigurationView` and the Studio
+REST view behind them stay a clean cut, and the export translates between them.
+
+```ts
+configureStandaloneApplication(input: {
+  packageRoot: string;
+  localApplicationId: string;
+  appDataDir: string;
+  changes: StandaloneConfigurationChange[]; // empty: only read
+}): Promise<StandaloneConfigurationResult>;
+
+type StandaloneConfigurationChange =
+  | { key: string; action: "SET_VALUE"; value: string | number | boolean | string[] }
+  | { key: string; action: "SET_SECRET"; secret: string }
+  | { key: string; action: "CLEAR" };
+
+type StandaloneConfigurationResult = {
+  fields: Array<{
+    key: string;
+    kind: string;              // open word; today text | number | boolean | choice | multiChoice | secret
+    required: boolean;
+    value: string | number | boolean | string[] | null; // a non-secret field's effective value; null for none and for every secret field
+    valueSource: string | null; // open word; today SAVED | DEFAULT | NONE; null for a secret field
+    secretState: string | null; // open word; today SET | NOT_SET | UNAVAILABLE; null for a non-secret field
+    issue: string | null;       // a value-free message built from the declaration
+  }>;
+  ready: boolean;
+  issues: Array<{ fieldKey: string; message: string }>;
+};
+```
+
+- **What one call does.** It checks every change's action, validates the package and derives the application ID as
+  the host does, opens the data dir (Part 1, Part 2, Prisma, the vault), reads (`changes` empty) or saves the changes
+  in one save, closes the data dir and returns the result. A field is a secret field when its `secretState` is not null.
+- **Engine rule for changes.** Before anything is opened or written, the export checks every change's `action`. An
+  action it does not know refuses the whole call with `This AutoByteus does not support the configuration change
+  '<action>'. Update AutoByteus.`, and nothing is written. Unknown extra properties of a change are ignored.
+- **Errors are value-free.** The package check's own messages (as `validateStandaloneApplicationPackage` throws them);
+  the declaration-based change messages, one `<key>: <message>` line per issue; the unsupported-action line; the
+  vault's read-only and unavailable messages; the busy line; for anything else `The application configuration could
+  not be read or saved (<error name>).` So the devkit runner's `failed` message never carries a value.
+- **Reader rule (the devkit's).** A word the devkit does not know (`kind`, `valueSource`, `secretState`) is printed as
+  given, never mapped to another state and never a failure. Unknown extra properties are ignored, and a missing
+  optional property is shown as `(none)`. The devkit maps only the words it knows: `SET`, `NOT_SET` and `UNAVAILABLE`
+  become `Set`, `Not set` and `Vault unavailable`; `SAVED` becomes `= <value>`, `DEFAULT` becomes
+  `= <value> (default)` and `NONE` becomes `(none)`; any other source word becomes `= <value> (<word>)`, or `(none)`
+  when the value is null.
+- **Typing a value.** `config set <key> <value>` types the value by the kind the field declares in the package's
+  `application.json` (number, `true`/`false`, a comma-separated multi-choice). Text that is not of the kind's form,
+  and a kind the devkit does not know, is sent as text, and the engine's validator decides.
+- **Capability.** An engine without the export cannot configure: the runner reports it (`canConfigure` in its `engine`
+  event) and `config` refuses with `This AutoByteus cannot configure standalone applications. Update AutoByteus.`
+  before it asks for a secret; the runner checks again at `run`.
+- **The secret's path.** Hidden prompt or stdin in the devkit, then the runner's private IPC channel, then this export,
+  then the vault: never argv, environment, a file or output.
+
+Examples. What crosses for `list`:
+
+```json
+{ "fields": [
+    { "key": "searchRegion", "kind": "choice", "required": true, "value": "us", "valueSource": "DEFAULT", "secretState": null, "issue": null },
+    { "key": "maxResults", "kind": "number", "required": false, "value": null, "valueSource": "NONE", "secretState": null, "issue": null },
+    { "key": "serpApiKey", "kind": "secret", "required": false, "value": null, "valueSource": null, "secretState": "NOT_SET", "issue": null } ],
+  "ready": true, "issues": [] }
+```
+
+A newer engine with an unknown member and an unknown word:
+
+```json
+{ "fields": [ { "key": "crmToken", "kind": "oauthToken", "required": true, "value": null, "valueSource": null, "secretState": "EXPIRED", "issue": "CRM token must be connected again.", "connectedAt": "2027-02-01" } ],
+  "ready": false, "issues": [ { "fieldKey": "crmToken", "message": "CRM token must be connected again." } ] }
+```
+
+The devkit prints `crmToken  oauthToken, required  EXPIRED  CRM token must be connected again.` and then
+`Not ready: 1 issue(s)`. It ignores `connectedAt` and exits 0 for `list`.
 
 ## Current Authoring Samples
 
@@ -174,11 +256,13 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   - **Rollback removes nothing.** The clean-up runs only after the forward commit: in a package transition after the
     `try` (never on the restoring commit's plan), in a single-application reload directly after its commit. A failure
     before the commit (staging throws) or after it (readiness fails) rolls back and removes no secret.
-- Standalone: `openStandaloneApplicationConfiguration` (`src/standalone-application-host/standalone-application-configuration.ts`)
-  composes the same service for an operator command in its own process (`autobyteus-app config`): it validates the package
-  and derives the application ID as the host does, opens the standalone data dir with the host's own parts
-  (`standalone-data-dir.ts`: Part 1 `loadStandaloneDataDirConfig`, Part 2 `migrateStandaloneDatabase`, then Prisma and the
-  same vault), and builds no platform runtime. A running host reads the rows and entries it writes on its next read.
+- Standalone: `configureStandaloneApplication` (`src/standalone-application-host/standalone-application-configuration.ts`,
+  the frozen contract above) composes the same service for the operator command `autobyteus-app config`, in the devkit's
+  engine process: it validates the package and derives the application ID as the host does, opens the standalone data
+  dir with the host's own parts (`standalone-data-dir.ts`: Part 1 `loadStandaloneDataDirConfig`, Part 2
+  `migrateStandaloneDatabase`, then Prisma and the same vault), and builds no platform runtime. A running host reads the
+  rows and entries it writes on its next read. The host and the command share the data dir's database (and so its
+  vault) when they run with the same `APP_ENV`, which names that database.
   Every application storage database is opened through `openApplicationDatabase`
   (`src/application-storage/utils/open-application-database.ts`), host and command alike, which waits up to
   `APPLICATION_DATABASE_BUSY_TIMEOUT_MS` (5 s, Prisma's bound for the data dir's own database) for another

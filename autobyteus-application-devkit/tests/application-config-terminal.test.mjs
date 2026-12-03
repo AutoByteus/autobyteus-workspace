@@ -18,6 +18,8 @@ import {
 
 const devkitRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cliPath = path.join(devkitRoot, 'dist', 'cli.js');
+// The engine: this repository's built server folder (`test:engine-config` builds it), so the real export runs.
+const serverRoot = path.resolve(devkitRoot, '..', 'autobyteus-server-ts');
 const root = path.join(devkitRoot, '.tmp-tests', `${Date.now()}-${process.pid}-config-terminal`);
 const home = path.join(root, 'home');
 const projectRoot = path.join(root, 'configuration-probe');
@@ -101,9 +103,10 @@ print(json.dumps({'ok': ok, 'exit': status, 'screen': screen.decode('utf-8', 're
 `;
 
 const runInTerminal = (args, steps, env = {}) => new Promise((resolve, reject) => {
-  const argv = [process.execPath, cliPath, 'config', ...args];
+  const argv = [process.execPath, cliPath, 'config', ...args, '--autobyteus', serverRoot];
   const child = spawn('python3', ['-I', '-c', PTY_DRIVER, JSON.stringify(argv), JSON.stringify(steps), projectRoot,
-    JSON.stringify({ PATH: process.env.PATH, HOME: home, TMPDIR: root, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', TERM: 'xterm', ...env })],
+    // APP_ENV as the host has it: it names the data dir's database, which holds the vault (autobyteus-623).
+    JSON.stringify({ PATH: process.env.PATH, HOME: home, TMPDIR: root, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', APP_ENV: 'test', TERM: 'xterm', ...env })],
   { stdio: ['ignore', 'pipe', 'pipe'] });
   let out = '';
   let err = '';
@@ -128,7 +131,7 @@ const startService = async () => {
 };
 
 const startHost = (packageRoot) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, [cliPath, 'start', '--package-root', packageRoot, '--data-dir', dataDir, '--port', '0'], {
+  const child = spawn(process.execPath, [cliPath, 'start', '--package-root', packageRoot, '--data-dir', dataDir, '--port', '0', '--autobyteus', serverRoot], {
     cwd: projectRoot,
     env: { PATH: process.env.PATH, HOME: home, TMPDIR: root, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', APP_ENV: 'test' },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -198,7 +201,9 @@ test('a person types the secret at the hidden prompt: nothing is echoed, Backspa
   assert.equal(result.ok, true, result.screen);
   assert.equal(result.exit, 0, result.screen);
   // What the terminal showed: the prompt, then a new line (the characters typed in between are not echoed), later the
-  // command's own lines. The distinctive characters typed appear nowhere on the screen.
+  // command's own lines. The distinctive characters typed appear nowhere on the screen. The engine process shares this
+  // terminal (its output goes to stderr) and is idle while the prompt waits: nothing of it lands on the prompt's line
+  // (ARCH-REV-006 residual note).
   assert.match(result.screen.slice(result.screen.indexOf(PROMPT) + PROMPT.length), /^\r?\n/, `something was echoed after the prompt\n${result.screen}`);
   for (const echoed of ['Zq9', 'm-7', typed]) assert.equal(result.screen.includes(echoed), false, `echoed ${JSON.stringify(echoed)}\n${result.screen}`);
   assert.match(result.screen, /apiKey {5}secret {7}Set\r?\n$/);
