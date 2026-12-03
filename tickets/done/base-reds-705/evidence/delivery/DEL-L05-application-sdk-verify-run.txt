@@ -1,0 +1,22 @@
+# DEL-L05 the one pipeline my pushes triggered: the Application SDK Release workflow's verify job, on the ticket branch push
+workflow: Application SDK Release; run 46984961652; event push on codex/base-reds-705; head 54bd99f357; 2026-12-02T22:26:21Z -> 2026-12-02T22:29:04Z; conclusion: success
+url: https://github.com/AutoByteus/autobyteus-workspace/actions/runs/46984961652
+why it ran: the workflow runs on a push to any branch when the pushed range changes the application SDK packages, scripts/application-sdk/** or pnpm-lock.yaml; the base merged into the delivery branch (autobyteus-45) changed them. The push of `personal` (927b427c6c) matched no workflow's paths and triggered none (gh run list shows none for that head).
+why nothing was published: `publish` runs only on a push of a tag `application-sdk-v*` (its `if:`); `verify` ends in `npm publish --dry-run`.
+job Verify the four packages: success
+  success  Set up job
+  success  Run actions/checkout@v4
+  success  Setup pnpm
+  success  Setup Node
+  success  Install dependencies
+  success  Build the four packages
+  success  Test the four packages
+  success  Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  success  Pack, inspect and install the packed packages from an empty folder
+  success  Dry-run npm publish for each tarball
+  success  Keep the verified tarballs
+  success  Post Setup Node
+  success  Post Setup pnpm
+  success  Post Run actions/checkout@v4
+  success  Complete job
+job Publish to npm: skipped

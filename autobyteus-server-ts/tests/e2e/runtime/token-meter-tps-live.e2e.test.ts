@@ -26,9 +26,10 @@
  * - antigravity_cli: the host `agy` login. TPS_LIVE_AGY_MODEL (default gemini-3.8-flash-low) and
  *   TPS_LIVE_AGY_THINKING_MODEL (default gemini-3.8-flash-high).
  * - grok_build: the host `grok` login. TPS_LIVE_GROK_MODEL (default grok-4.7, low reasoning effort).
- * - autobyteus + DeepSeek (API-L09): a DeepSeek key in the target database's vault. Import it with
- *   `pnpm secrets:import -- --source <key file> --database-url file:<abs>/autobyteus-server-ts/db/test.db`, start
- *   the built test server on that database (test-support/live-e2e/test-runtime-bootstrap.mjs) and pass its URL
+ * - autobyteus + DeepSeek (API-L09): a DeepSeek key in the target database's vault. The built test server opens its
+ *   runtime root's own database, `<runtimeRoot>/db/test.db` (`testRuntimeDatabase`, autobyteus-623). Import the key
+ *   there with `pnpm secrets:import -- --source <key file> --database-url file:<runtimeRoot>/db/test.db`, start the
+ *   built test server on that runtime root (test-support/live-e2e/test-runtime-bootstrap.mjs) and pass its URL
  *   as AUTOBYTEUS_TEST_SERVER_URL; in that mode the suite uses the external server instead of an in-process one
  *   (select the case with -t API-L09). TPS_LIVE_DEEPSEEK_MODEL (default deepseek-v4-flash).
  * Optional raw-wire evidence: point CODEX_APP_SERVER_COMMAND or ANTIGRAVITY_CLI_COMMAND at a

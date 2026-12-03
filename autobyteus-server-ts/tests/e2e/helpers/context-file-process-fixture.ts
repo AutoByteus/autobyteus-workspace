@@ -8,6 +8,13 @@ import { pathToFileURL } from "node:url";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 import WebSocket from "ws";
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
+
+/** The `APP_ENV` the fixture's server runs with (its data folder's `.env`), which names its database (autobyteus-623). */
+export const CONTEXT_FILE_FIXTURE_APP_ENV = "test";
+
+/** The database the fixture's server opens in `dataDir` (a copy of the root included): the server's own naming rule. */
+export const contextFileFixtureDatabasePath = (dataDir: string): string => serverDatabasePath(dataDir, CONTEXT_FILE_FIXTURE_APP_ENV);
 import { expect } from "vitest";
 import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
 import { builtServerLaunchEnvironment } from "./built-server-launch-credential.js";
@@ -56,7 +63,7 @@ export class ContextFileProcessFixture {
     });
     this.provider.listen(0, "127.0.0.1"); await once(this.provider, "listening");
     this.providerOrigin = `http://127.0.0.1:${(this.provider.address() as { port: number }).port}`;
-    await fs.writeFile(path.join(this.root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
+    await fs.writeFile(path.join(this.root, ".env"), `APP_ENV=${CONTEXT_FILE_FIXTURE_APP_ENV}\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n`);
     await options.seed?.(this.root);
     await this.start();
     await this.gql(`mutation($value:String!){updateServerSetting(key:"LMSTUDIO_HOSTS",value:$value)}`, { value: this.providerOrigin });

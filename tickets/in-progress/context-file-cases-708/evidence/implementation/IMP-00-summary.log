@@ -1,0 +1,141 @@
+# IMP-00 autobyteus-708 Round 1 implementation evidence summary, 2026-12-03, macOS Darwin 25.5, Node 22
+# Gated cases: cd autobyteus-server-ts && env -i PATH HOME=<temp> TMPDIR=<owned temp> USER NO_COLOR=1 RUN_CONTEXT_FILE_PROCESS_E2E=1 \
+#   [CONTEXT_FILE_E2E_EVIDENCE_DIR=<IMP folder>] node_modules/.bin/vitest run --no-watch --maxWorkers=1 \
+#   tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts [-t <case>]   (after the server's prebuild + build: setup/)
+# Each IMP-*/ folder holds a failed case's server log ('Fixture root: …' first line, kept root removed after); the .vitest.txt the run.
+
+## IMP-01 the base (763d618fad): both cases red
+  × converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart 2931ms
+  × resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes 3797ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'push')
+AssertionError: promise resolved "undefined" instead of rejecting
+  Tests  2 failed | 4 skipped (6)
+  case 2's root after the start: 20260926 'Scanned 1; migrated 0; skipped 1' — PRESERVED_INVALID_PACKAGE: rootTeam is missing required field(s): taskExecutions
+  (the migration skips a Team tree the current server writes, so it never commits through the patched frozen writer: no kill)
+
+## IMP-02-bisect (each point: that commit's own build and test, worktrees under the owned temp folder)
+### p437
+point p437 ec2380485c start 01:57:12 load 63.01 59.71 51.83
+commit ec2380485c 2026-11-08 Merge node-universal-authentication-437 (every node refuses any request without a key: desktop, phones, linked nodes, Memory Sync and MCP clients each hold their own; network admission first; Nodes page setup codes and Disconnect; one-step pairing; revocation closes open sockets at once) (autobyteus-437)
+install exit 0
+build exit 0
+vitest exit 0
+✓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts (6 tests | 4 skipped) 13005ms
+✓ converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart  6330ms
+✓ resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes  6674ms
+Test Files  1 passed (1)
+Tests  2 passed | 4 skipped (6)
+end 01:58:32 load 45.60 54.58 50.55
+### pre469
+point pre469 bff4faa6f6 start 02:00:04 load 25.43 45.09 47.29
+commit bff4faa6f6 2026-11-10 docs(delivery): record model-settings-reality finalization (autobyteus-9, DR-001; no release)
+install exit 0
+build exit 0
+vitest exit 0
+✓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts (6 tests | 4 skipped) 12611ms
+✓ converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart  6165ms
+✓ resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes  6445ms
+Test Files  1 passed (1)
+Tests  2 passed | 4 skipped (6)
+end 02:01:21 load 31.23 42.74 46.22
+### m469a
+point m469a 1ee1ea61cf start 02:01:28 load 30.33 42.36 46.06
+commit 1ee1ea61cf 2026-11-11 Merge branch 'codex/collaboration-tree-open-tasks-only-469' into personal
+install exit 0
+build exit 0
+vitest exit 1
+× converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart 4472ms
+✓ resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes  6579ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Test Files  1 failed (1)
+Tests  1 failed | 1 passed | 4 skipped (6)
+end 02:02:45 load 72.88 52.81 49.69
+### p469
+point p469 827f1e68dc start 01:58:37 load 43.71 54.04 50.38
+commit 827f1e68dc 2026-11-11 Merge branch 'codex/collaboration-tree-open-tasks-only-469-ac007' into personal
+install exit 0
+build exit 0
+vitest exit 1
+× converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart 4537ms
+✓ resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes  6814ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Test Files  1 failed (1)
+Tests  1 failed | 1 passed | 4 skipped (6)
+end 02:00:00 load 26.08 45.55 47.46
+### pre461
+point pre461 1e8b6e5d0a start 01:54:52 load 61.99 54.18 48.65
+commit 1e8b6e5d0a 2026-11-15 docs(web-typecheck-gate): delivery report and revision record DR-001 (autobyteus-workspace-9; no release)
+install exit 0
+build exit 0
+vitest exit 1
+× converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart 5075ms
+✓ resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes  9832ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Test Files  1 failed (1)
+Tests  1 failed | 1 passed | 4 skipped (6)
+end 01:56:14 load 71.63 58.88 50.96
+reading: case 1 green at ec2380485c and bff4faa6f6, red from 1ee1ea61cf (469: the tree holds open Tasks' runs only, so the
+Team route stopped serving the Task-less retained task); then 461's merge d5d4fc7c81 removed taskExecutions (the setup's .push
+failed). Case 2 green at 1e8b6e5d0a (before 461's merge), red on the base (its package skipped, see IMP-01).
+
+## IMP-03-try1: both cases with the released-shape staging (rootTeam.taskExecutions, 20261111's record deleted)
+  × converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart 5240ms
+  × resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes 6988ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '{"detail":"File not found."}' to be 'other execution image.png' // Object.is equality
+  ❯ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts:177:114
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+  ❯ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts:229:84
+  Tests  2 failed | 4 skipped (6)
+  case 1: conversions and own-run move pass; the Team route's 404 for the retained task (469) remains
+  case 2: the injected crash fires; then 'converts what is still old' fails: the known product defect (IMP-04)
+
+## IMP-04-case2-interrupted-upgrade: case 2's records, migration logs and traces after the resume (the defect's evidence)
+{"migration_id":"20260926_team_context_file_execution_locators_v1","status":"SUCCEEDED_WITH_WARNINGS","attempts":2,"started_at":"2026-12-03T01:04:07.562Z","completed_at":"2026-12-03T01:04:07.566Z","summary":"Scanned 1; migrated 0; skipped 1; failed 0."}
+{"migration_id":"20261111_delegated_runs_own_runs_v1","status":"SUCCEEDED","attempts":1,"started_at":"2026-12-03T01:04:05.876Z","completed_at":"2026-12-03T01:04:05.899Z","summary":"Scanned 1; migrated 1; skipped 0; failed 0."}
+  traces-after.txt: raw_traces_active.jsonl converted; raw_traces_000001.jsonl still /members/%2Fworker/…
+
+## IMP-05-try2: case 1 with its retained task served by its own run's route
+  ✓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts (6 tests | 5 skipped) 6439ms
+  ✓ converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart  6438ms
+  Tests  1 passed | 5 skipped (6)
+
+## IMP-06 the token-usage E2E (FU-707-03) without the DB_TYPE / DATABASE_URL lines
+  ✓ tests/e2e/token-usage/token-usage-ledger-provider-semantics.e2e.test.ts (3 tests) 138ms
+  Tests  3 passed (3)
+
+## IMP-07-whole-file (before the restart-resume race fix): case 1 raced the run brought back (a 4th trace row, system_instruction)
+  ✓ delivers agent image/file bytes through HTTP, WS and synchronous provider reads, then survives restart  4076ms
+  ✓ delivers team image/file bytes through HTTP, WS and synchronous provider reads, then survives restart  4229ms
+  ✓ rejects uncontained and cross-owner final-file symlinks at HTTP access without blocking valid attachments  2256ms
+  ✓ uploads, previews and removes Team drafts before launch, then binds remaining bytes to the returned exact execution  3118ms
+  × converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart 7258ms
+  × resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes 6997ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '4906851e50494a0902d4715097eb2313f420a…' to be '16b60550ee78a1a6557388d60179f7d0a1dc1…' // Object.is equality
+  ❯ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts:187:48
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+  ❯ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts:231:84
+  Tests  2 failed | 4 passed (6)
+
+## IMP-08-whole-file-final: the round's tree
+start 02:07:36 load 40.26 51.12 50.60
+  ✓ delivers agent image/file bytes through HTTP, WS and synchronous provider reads, then survives restart  3951ms
+  ✓ delivers team image/file bytes through HTTP, WS and synchronous provider reads, then survives restart  4024ms
+  ✓ rejects uncontained and cross-owner final-file symlinks at HTTP access without blocking valid attachments  2193ms
+  ✓ uploads, previews and removes Team drafts before launch, then binds remaining bytes to the returned exact execution  2247ms
+  ✓ converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart  6191ms
+  × resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes 8216ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+  ❯ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts:235:84
+  234|     await f.start(); await verifyBytes(files);
+  Tests  1 failed | 5 passed (6)
+exit 1 end 02:08:04 load 42.08 50.75 50.49
+
+## IMP-09 case 1 alone twice more on the round's tree
+  Tests  1 passed | 5 skipped (6)
+  Tests  1 passed | 5 skipped (6)
+
+## IMP-10 narrow tsc of the two changed test files (tsconfig extending tsconfig.tests.json): exit 0, 0 errors

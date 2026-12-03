@@ -1,0 +1,335 @@
+# API-01-claude-gate: claude-delegated-background-task.e2e.test.ts
+# commit 266683dce2 (code 1c4038b0e0), 2026-12-02 21:38:00 CET, uptime before: 21:38  up 1 day,  4:02, 10 users, load averages: 36.59 40.37 37.58
+# env -i PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT=$HOME/.autobyteus-test/vault RUN_CLAUDE_E2E=1 DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR=<evidence>/API-01-claude-gate-receipt
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:52057) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/.env
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39m[2026-12-02T20:38:12.445Z] [INFO] [secret-management.vault] Secret vault: test vault /Users/normy/.autobyteus-test/vault (read-only)
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mLoading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39m[2026-12-02T20:38:12.503Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 119 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 116 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mCreating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mSuccessfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mAgent Definition created successfully with ID: delegated-worker-a0a81db3
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mAgent Definition created successfully with ID: delegator-a0a81db3
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/workspace-0CbuUl
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/workspace-0CbuUl.
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mCreated and registered workspace ID: agent_ws_eb522a3fa8b98c68055cce76761e32339ddebdd9178f98325e964392206f6e6e
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/workspace-0CbuUl
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/workspace-0CbuUl.
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mReusing registered workspace ID: agent_ws_eb522a3fa8b98c68055cce76761e32339ddebdd9178f98325e964392206f6e6e
+
+[90mstderr[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/memory/agents/delegator_a0a81db3_0f64e44b19eb4a62b3f3b231924c8fd6/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mAgent websocket attached for run delegator_a0a81db3_0f64e44b19eb4a62b3f3b231924c8fd6
+Created agent session b8f3f07f-3dbb-44ea-ad60-3715680666c5 for run delegator_a0a81db3_0f64e44b19eb4a62b3f3b231924c8fd6
+Agent WebSocket connected: session=b8f3f07f-3dbb-44ea-ad60-3715680666c5, run=delegator_a0a81db3_0f64e44b19eb4a62b3f3b231924c8fd6
+
+[90mstderr[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/memory/agents/delegator_a0a81db3_0f64e44b19eb4a62b3f3b231924c8fd6/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/workspace-0CbuUl
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/workspace-0CbuUl.
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mReusing registered workspace ID: agent_ws_eb522a3fa8b98c68055cce76761e32339ddebdd9178f98325e964392206f6e6e
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/workspace-0CbuUl
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/workspace-0CbuUl.
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mReusing registered workspace ID: agent_ws_eb522a3fa8b98c68055cce76761e32339ddebdd9178f98325e964392206f6e6e
+
+[90mstderr[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/memory/agents/delegated_worker_a0a81db3_d97f8cfe784d48ff8106f9aeb40dd324/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mAgent websocket attached for run delegated_worker_a0a81db3_d97f8cfe784d48ff8106f9aeb40dd324
+Created agent session 33ad3203-6b62-48db-b241-de251cc58d13 for run delegated_worker_a0a81db3_d97f8cfe784d48ff8106f9aeb40dd324
+Agent WebSocket connected: session=33ad3203-6b62-48db-b241-de251cc58d13, run=delegated_worker_a0a81db3_d97f8cfe784d48ff8106f9aeb40dd324
+
+[90mstderr[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-delegated-background-live-1wodFw/memory/agents/delegated_worker_a0a81db3_d97f8cfe784d48ff8106f9aeb40dd324/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)[2m > [22m[2mAC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet
+[22m[39m[AC-001/AC-005 delegated Claude background task] {"delegatorRunId":"delegator_a0a81db3_0f64e44b19eb4a62b3f3b231924c8fd6","childRunId":"delegated_worker_a0a81db3_d97f8cfe784d48ff8106f9aeb40dd324","copyRuntimeKind":"claude_agent_sdk","taskId":"b9oh1n2na","model":"haiku","graceMs":60000,"outcome":"report","idleToOutcomeMs":90600,"quietToOfflineMs":61476,"statuses":["running@-3612","running@-592","idle@0","idle@89452","running@89467","idle@91206","offline@152682"],"backgroundTask":["running@-592","running@-592","completed@89452","completed@89452"],"markerContent":"done\n"}
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mClosed agent session b8f3f07f-3dbb-44ea-ad60-3715680666c5
+Agent WebSocket disconnected: b8f3f07f-3dbb-44ea-ad60-3715680666c5
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mClosed agent session 33ad3203-6b62-48db-b241-de251cc58d13
+Agent WebSocket disconnected: 33ad3203-6b62-48db-b241-de251cc58d13
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mAgent Definition with ID delegated-worker-a0a81db3 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts[2m > [22m[2mDelegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)
+[22m[39mAgent Definition with ID delegator-a0a81db3 deleted successfully.
+
+ [32m✓[39m tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 163462[2mms[22m[39m
+     [33m[2m✓[22m[39m AC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet [33m 162547[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 21:38:00
+[2m   Duration [22m 175.23s[2m (transform 8.19s, setup 142ms, import 11.10s, tests 163.46s, environment 0ms)[22m
+
+# exit=0 21:40:56, uptime after: 21:40  up 1 day,  4:05, 10 users, load averages: 48.23 46.00 40.51

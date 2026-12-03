@@ -1,0 +1,31 @@
+# Evidence files renamed by delivery (autobyteus-708 Round 1): their names were the full test titles and the paths were longer than 200 characters
+RELEASE.md's artifact-hygiene check (`scripts/check_repository_artifact_hygiene.py`, threshold 200) failed on these 7 files (longest 234); the release build runs the same guard, and a GitHub-hosted Windows checkout can fail on such paths. Only the file names changed; the folders and the contents are as the implementation wrote them. Nothing in the ticket's documents names these files (they refer to the folders).
+The ticket branch still holds the long names; the later rounds' evidence needs short names, or the same renames at their delivery.
+
+evidence/implementation/IMP-01-base-cases/
+    was: converts-a-copied-retained-duplicate-address-package-before-admission-and-preserves-bytes-history-and-inert-released-residue-across-restart.log
+    now: case-1-converts-retained-package.log
+
+evidence/implementation/IMP-03-try1/
+    was: converts-a-copied-retained-duplicate-address-package-before-admission-and-preserves-bytes-history-and-inert-released-residue-across-restart.log
+    now: case-1-converts-retained-package.log
+
+evidence/implementation/IMP-05-try2/
+    was: converts-a-copied-retained-duplicate-address-package-before-admission-and-preserves-bytes-history-and-inert-released-residue-across-restart.log
+    now: case-1-converts-retained-package.log
+
+evidence/implementation/IMP-07-whole-file/
+    was: converts-a-copied-retained-duplicate-address-package-before-admission-and-preserves-bytes-history-and-inert-released-residue-across-restart.log
+    now: case-1-converts-retained-package.log
+
+evidence/implementation/IMP-07-whole-file/
+    was: uploads-previews-and-removes-Team-drafts-before-launch-then-binds-remaining-bytes-to-the-returned-exact-execution.log
+    now: team-drafts-upload-preview-remove.log
+
+evidence/implementation/IMP-08-whole-file-final/
+    was: converts-a-copied-retained-duplicate-address-package-before-admission-and-preserves-bytes-history-and-inert-released-residue-across-restart.log
+    now: case-1-converts-retained-package.log
+
+evidence/implementation/IMP-08-whole-file-final/
+    was: uploads-previews-and-removes-Team-drafts-before-launch-then-binds-remaining-bytes-to-the-returned-exact-execution.log
+    now: team-drafts-upload-preview-remove.log

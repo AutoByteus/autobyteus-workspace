@@ -1,0 +1,12 @@
+{
+  "runtime": "claude",
+  "delegatorRunId": "delegator_3ab0f61d_831ad0f911d743768a96ffbd9c8da34b",
+  "copyRunId": "delegated_worker_3ab0f61d_29595eaa6d1f4a14bfdd0d5cf2b14942",
+  "copyRuntimeKind": "claude_agent_sdk",
+  "copyLaunchAutoExecuteTools": false,
+  "approvalTool": "Write",
+  "approvalArguments": "{\"file_path\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-mTLqx9/workspace-4KuFT5/approval-8be63ba0.txt\",\"content\":\"GATE_8be63ba0\"}",
+  "heldMs": 75050,
+  "statusesWhileWaiting": [],
+  "replyAfterApprovalMs": 1278
+}

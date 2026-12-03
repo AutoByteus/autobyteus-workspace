@@ -1,0 +1,188 @@
+{
+  "startedAt": "2026-12-02T22:57:44.673Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 49734,
+      "nodeId": "srv_5LnVEKyMpZvqugKYvV7n3o_5K0aueL3I",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 49733,
+      "nodeId": "srv_tF7CUFV9-j7PeWvod1IYQy30yKPBZ-jX",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "eta": {
+      "port": 50088,
+      "nodeId": "srv_B0mT_AGHplJPEoYEbjgJdzcVSTnoYPlr",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_72645025c8944c2aac6b1e453f439818",
+    "writerRun": "release_notes_writer_a63057f4f4dc4f04acf4590573b9215c",
+    "squadRun": "docs_review_team_744edea968884a3aadf1860baded0b3c",
+    "reviewer": "release_notes_writer_041685e9c37140c792d934913f62fb2e",
+    "memberDelegated": "fact_checker_6156ef30afd948fd82270a1de685eff7",
+    "remoteAgentRun": "publisher_b7ea15b344bb4b23a28ae05a96ae1a56",
+    "remoteTeamRun": "studio_team_84da771b75a446f786cfcc883dca87b5",
+    "plain": [
+      "fact_checker_c9c404107ab1415cbf23c6288427b63c",
+      "fact_checker_7788ba8977964690b37d4d4c741364e4",
+      "fact_checker_4982291e86e74092be3a2ad54aedaa33"
+    ],
+    "org": "delivery_org_9f1cb1f8994f43a5bf6c0d8dd1fa094c",
+    "orgPlanner": "release_notes_writer_cdd74c100f13453386d29a1b013698f7",
+    "reviewOrg": "review_org_5502d051a5ee4fa7b200fca923456572",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_4c4b233b5eb74d58b5580876f40186da",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_cff70bad973a47549c40c79dc6753cc7",
+    "deliveryLead": "fact_checker_50a67541893b4bd1a44a4839cd7c1511",
+    "deliveryMate": "release_notes_writer_f06e469875c347b19abed2f6d043e909",
+    "leadDelegated": "changelog_helper_7881adc9dcb240f1b42bfbbe31d685e7",
+    "approver": "approver_cdffbbb0515842f1bde1b11a2f26a5e7",
+    "taskA": "launch-89432e-1",
+    "taskB": "launch-89432e-2"
+  },
+  "cases": {
+    "MSP-704-1": {
+      "result": "Pass",
+      "seconds": 11.6,
+      "root": {
+        "rootId": "org_org_c5b1_fe3b11029c0642af83b42d5c46c25e08",
+        "managerRunId": "manager_org_c5b1_a4ce8eb7aad34aa08453070427a23416",
+        "worker": "worker_org_c5b1_82817baa4385494382aebcb029053334"
+      },
+      "topLevel": {
+        "listed": [
+          {
+            "key": "mobile-run-row-org:org_org_c5b1_fe3b11029c0642af83b42d5c46c25e08",
+            "depth": "0",
+            "expanded": "true",
+            "name": "Org org c5b1"
+          },
+          {
+            "key": "mobile-run-row-team:team_team_2941_e9e838feb34443c5b0c4f5cc1c59cc1f",
+            "depth": "0",
+            "expanded": "false",
+            "name": "Team team 2941"
+          },
+          {
+            "key": "mobile-run-row-agent:manager_agent_8387_ac5a17ed1f46472b8fe80b9822bb67ed",
+            "depth": "0",
+            "expanded": "true",
+            "name": "Manager agent 8387"
+          }
+        ],
+        "the Org opened": [
+          {
+            "key": "mobile-run-row-org:org_org_c5b1_fe3b11029c0642af83b42d5c46c25e08",
+            "depth": "0",
+            "expanded": "true",
+            "name": "Org org c5b1"
+          },
+          {
+            "key": "mobile-run-row-team:team_team_2941_e9e838feb34443c5b0c4f5cc1c59cc1f",
+            "depth": "0",
+            "expanded": "false",
+            "name": "Team team 2941"
+          },
+          {
+            "key": "mobile-run-row-agent:manager_agent_8387_ac5a17ed1f46472b8fe80b9822bb67ed",
+            "depth": "0",
+            "expanded": "true",
+            "name": "Manager agent 8387"
+          }
+        ],
+        "the manager's member view": [
+          {
+            "key": "mobile-run-row-org:org_org_c5b1_fe3b11029c0642af83b42d5c46c25e08",
+            "depth": "0",
+            "expanded": "true",
+            "name": "Org org c5b1"
+          },
+          {
+            "key": "mobile-run-row-team:team_team_2941_e9e838feb34443c5b0c4f5cc1c59cc1f",
+            "depth": "0",
+            "expanded": "false",
+            "name": "Team team 2941"
+          },
+          {
+            "key": "mobile-run-row-agent:manager_agent_8387_ac5a17ed1f46472b8fe80b9822bb67ed",
+            "depth": "0",
+            "expanded": "true",
+            "name": "Manager agent 8387"
+          }
+        ],
+        "the worker's view": [
+          {
+            "key": "mobile-run-row-org:org_org_c5b1_fe3b11029c0642af83b42d5c46c25e08",
+            "depth": "0",
+            "expanded": "true",
+            "name": "Org org c5b1"
+          },
+          {
+            "key": "mobile-run-row-team:team_team_2941_e9e838feb34443c5b0c4f5cc1c59cc1f",
+            "depth": "0",
+            "expanded": "false",
+            "name": "Team team 2941"
+          },
+          {
+            "key": "mobile-run-row-agent:manager_agent_8387_ac5a17ed1f46472b8fe80b9822bb67ed",
+            "depth": "0",
+            "expanded": "true",
+            "name": "Manager agent 8387"
+          }
+        ]
+      },
+      "strays": []
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "stoppedDelegatorRoots": {
+    "agent": {
+      "rootId": "manager_agent_8387_ac5a17ed1f46472b8fe80b9822bb67ed",
+      "worker": "worker_agent_8387_84f3d7943ae5476b83cb06f06609d75a"
+    },
+    "team": {
+      "rootId": "team_team_2941_e9e838feb34443c5b0c4f5cc1c59cc1f",
+      "worker": "worker_team_2941_0fd7346cac644753a898c98f0e52b94f"
+    },
+    "org": {
+      "rootId": "org_org_c5b1_fe3b11029c0642af83b42d5c46c25e08",
+      "worker": "worker_org_c5b1_82817baa4385494382aebcb029053334"
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-704-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-02T22:58:53.514Z"
+}

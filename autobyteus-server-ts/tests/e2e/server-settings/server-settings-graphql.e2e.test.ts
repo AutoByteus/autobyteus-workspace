@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import "reflect-metadata";
 import fs from "node:fs";
 import os from "node:os";
@@ -718,7 +719,7 @@ describe("Server settings GraphQL e2e", () => {
     // Durable writes require the same initialized AppConfig used by the server.
     process.env.APP_ENV = "test";
     process.env.DB_TYPE = "sqlite";
-    process.env.DATABASE_URL = `file:${path.join(tempDir, "db", "test.db")}`;
+    process.env.DATABASE_URL = `file:${serverDatabasePath(tempDir, "test")}`;
     process.env.AUTOBYTEUS_MEMORY_DIR = path.join(tempDir, "memory");
     appConfigProvider.config.initialize();
   };

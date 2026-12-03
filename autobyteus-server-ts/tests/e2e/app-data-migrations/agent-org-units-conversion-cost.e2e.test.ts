@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import "reflect-metadata";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
@@ -85,7 +86,7 @@ suite("SR-018 cost of the Org conversion on the built server's startup (syntheti
     for (const dir of [path.join(root, "home"), path.join(root, "db"), memory]) await fsp.mkdir(dir, { recursive: true });
     await fsp.writeFile(path.join(root, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     const { neverRan } = await faithfulUpgradeLedger({
-      databaseFile: path.join(root, "db", "test.db"),
+      databaseFile: serverDatabasePath(root, "test"),
       firstStart: async () => {
         const fresh = await start("first start (ledger)");
         const ids = ((await fresh.graphql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations as Rec[]).map((entry) => String(entry.migrationId));

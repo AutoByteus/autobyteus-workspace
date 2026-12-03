@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import "reflect-metadata";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
@@ -685,7 +686,7 @@ suite("A pre-change Org run converted at startup opens and its Team unit follows
     await server.stop();
     const neverRan = recorded.slice(recorded.indexOf(AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID));
     expect(neverRan).toEqual(expect.arrayContaining([AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id)]));
-    const db = new DatabaseSync(path.join(root, "db", "test.db"));
+    const db = new DatabaseSync(serverDatabasePath(root, "test"));
     for (const id of neverRan) db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);
     db.close();
     // The released Org tree v1 (hand-built in the shape the release wrote; tests/fixtures/app-data-migrations/released-org-tree-v1-fixtures.ts),
@@ -760,7 +761,7 @@ suite("A released Org with cross-node files is converted at startup with its sto
     await server.stop();
     const neverRan = recorded.slice(recorded.indexOf(AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID));
     expect(neverRan).toEqual(expect.arrayContaining([AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id)]));
-    const db = new DatabaseSync(path.join(root, "db", "test.db"));
+    const db = new DatabaseSync(serverDatabasePath(root, "test"));
     for (const id of neverRan) db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);
     db.close();
     const old = await writeBeta7CrossNodeOrg(root, memory);

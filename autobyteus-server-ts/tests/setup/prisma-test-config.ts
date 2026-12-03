@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../src/config/server-database-location.js";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -19,6 +20,6 @@ export const ensureTestDataDir = (): string => {
   return dataDir;
 };
 
-export const getTestDatabasePath = (): string => path.join(getTestDataDir(), "db", "test.db");
+export const getTestDatabasePath = (): string => serverDatabasePath(getTestDataDir(), "test");
 
 export const getTestDatabaseUrl = (): string => `file:${getTestDatabasePath().replace(/\\/g, "/")}`;
