@@ -10,6 +10,7 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-002 | Solution Designer, [handoff-part-b.md](handoff-part-b.md), Part B Step 1 | N/A (decisions DEC-011, DEC-012, DEC-013 from Step 1's gates) | `Part B step` | SR-012…SR-016, ARCH-REV-003 | Step 1: history frames, the input row step, the recorder from the row, DEC-011/012/013, the writer gate and the order gate |
 | IR-003 | Solution Designer, Part B Step 2 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 2: the frames snapshot, the pure fold and applyLiveAgentFrame, every run opens from its stream; F-4 fixed |
 | IR-004 | Solution Designer, Part B Step 3 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 3 (3a, 3b, 3c): members on their own streams; root streams number only what their views show; C-8 `lastActivityAt` |
+| IR-016 | Delivery Engineer, merge brief 6 (`/tmp/del688b/merge-brief-6.md`), Local Fix | N/A (merge of origin/personal `464bda0e9b`) | `Local Fix` | CRR-023 | Merged (`b730f7fbdf`, the freeze's start); the journal import and two live probes resolved; the delegated work packet is still recorded as a `system.task_delegation` notice on every writer (RS-10 passes); the plan and the fresh-start build pass (IMP-31) |
 | IR-015 | Delivery Engineer, merge brief 5 (`/tmp/del688b/merge-brief-5.md`), Local Fix | N/A (merge of origin/personal `bade199959`) | `Local Fix` | CRR-021 | Merged (`41dc2ade92`); 725's fixtures carried onto Part B's input rows; 725's runtime-switch probe kept (C-6, C-8); RSM-01..07 Pass; two docs corrected; the plan and the fresh-start build pass (IMP-30) |
 | IR-014 | Delivery Engineer, merge brief 4 (`/tmp/del688b/merge-brief-4.md`), Local Fix | N/A (merge of origin/personal `c91d5ce471`) | `Local Fix` | CRR-019, DEC-022 | Merged (`2ee980e082`); 695 carried into C-3's row step (no row for a provider turn; a joined input's row at its forward); live suites on 706's model; fixtures give `origin`; contract dist rebuilt (`93c0f97868`); the plan and the fresh-start build pass (IMP-29) |
 | IR-013 | Delivery Engineer, merge brief 2 (`/tmp/del688b/merge-brief-2.md`), Local Fix | N/A (merge of origin/personal `f50a80e57e`) | `Local Fix` | CRR-016, DEC-019 | Merged (`649ed9c482`); three test-only conflicts resolved (701's gate, the base's upgrade-gate setting, LRL-001 with `ownTeam` and the C-6 expectation); the four-group plan and the fresh-start build pass (IMP-28) |
@@ -23,6 +24,16 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-005 | Solution Designer, Part B Step 4; DEC-014 and DEC-015 answers | N/A (two design gaps raised and decided: DEC-014, DEC-015) | `Part B step` | SR-017, SR-018, ARCH-REV-003 | Step 4 (4a server, 4b web): the whole-turn window, `agentRunHistoryPage` the one stored read, earlier pages in the one conversation; F-3 fixed; A-1 full equality. Part B complete |
 
 ## Revision Entries
+
+### IR-016 — Merge of origin/personal 464bda0e9b
+
+- Triggering role and round: the Delivery Engineer's seventh base refresh (merge base `bade199959`; Part B at `b900837b57`). The merge freeze starts at this merge commit.
+- Finding IDs: N/A. A merge with three conflicts, one in production source (the journal's imports).
+- Classification: `Local Fix`. Prior result: IR-015 (`41dc2ade92`), with the reviews through CRR-023. Current: `b730f7fbdf`, plus the documents commit.
+- Behavior affected: none of Part B's. The base's `runtime-switch-delegated-restore` rule (a delegated run's work packet counts as saved conversation) holds on Part B's recorder, so no Design Impact.
+- Implementation delta and files: the handoff's "Merge of origin/personal 464bda0e9b (IR-016)".
+- Local validation: IMP-31.
+- Remaining limitations: the live probes and live suites are API/E2E's. Runner-only release steps were not tested.
 
 ### IR-015 — Merge of origin/personal bade199959
 

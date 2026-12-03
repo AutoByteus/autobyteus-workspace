@@ -1,5 +1,57 @@
 # Implementation Handoff — autobyteus-688
 
+## Merge of origin/personal 464bda0e9b (IR-016), delivery's seventh base refresh
+
+`origin/personal` `464bda0e9b` is merged as commit `b730f7fbdf` (parents `b900837b57`, `464bda0e9b`; merge base `bade199959`).
+- Validated before it: `b900837b57` (code `41dc2ade92`, CRR-023).
+- The merge freeze on `origin/personal` started at this commit. The Solution Designer was told its hash at once.
+- New on the base: 725 Round B (test code) and `runtime-switch-delegated-restore` (product code, `0f12e06d1a`).
+- Evidence: IMP-31, [evidence/IMP-31-merge-personal-464bda0e9b.log](evidence/IMP-31-merge-personal-464bda0e9b.log).
+- No push and no release.
+
+**The conflicts:**
+- `non-tool-record-lines.ts` (production): Part B's `parseTeammateMessage` from `received-message-envelope` (DEC-013), plus the base's `TASK_DELEGATION_NOTICE_SENDER_ID` import. The journal shows the work packet as "New task:". Nothing else anywhere uses the deleted `teammate-message-envelope`.
+- `agy-actual-solution-designer-skill-org-probe.mjs` and `agy-process-restart-focus-continuation-probe.mjs` (live): 725's shared live AGY model import and header, then Part B's `historyEntriesOfFrames` and `memberHistory`. Each file uses both.
+
+**The recorder question: it carries, so there is no Design Impact.** Since `0f12e06d1a`, a run has saved conversation when it holds a `user` or `assistant` record, or a raw `system_task_notification` whose `sender_id` is `system.task_delegation` (a delegated run's work packet). Part B still writes that record on every writer:
+- **External runtimes (Claude, Codex, AGY):**
+  - The packet is an input presented as a notice. Under C-3 it publishes its `SYSTEM_TASK_NOTIFICATION` row event, with that sender and its turn id, right after its turn's start.
+  - `RuntimeMemoryEventAccumulator.recordSystemTaskNotification` writes a `system_task_notification` record with that `senderId`. `TASK_DELEGATION_NOTICE_SENDER_ID` has been a recorded sender since 677 S-3.
+- **Native:** `autobyteus-ts`'s `MemoryIngestInputProcessor` writes a presented-as-notice input as `system_task_notification` with its `senderId`. Part B did not change it.
+- **Proven end to end:** `runtime-switch-native-built-server.e2e` passes on the merged tree (10/10), including RS-10, the base's own case. A delegated copy whose first turn fails before any reply continues with its Task, on its own runtime and after a switch.
+- **The base's unit tests pass:** the inspector, `run-conversation-availability`, `configured-agent-activation-planner`, and the "New task:" journal lines.
+
+**The rerun plan (IMP-31):**
+1. **Cheap gates:**
+   - frozen install: OK;
+   - both typechecks: at their baselines (925 in 291, 85 in 35);
+   - `codegen:check` and `check:contract-dist`: PASS;
+   - case-ID spec: 4/4;
+   - harness: 52/52;
+   - server build: OK;
+   - fresh-start build of `b730f7fbdf`: PASS.
+2. **The files both sides changed:**
+   - the resolved journal source: in the server run;
+   - the two live probes: compile; their live run is API/E2E's;
+   - `work-journal-file-renderer`: in the server run;
+   - `runtime-switch-native-built-server`: 10/10;
+   - the other live suites (`agent-runtime-graphql`, `codex-single-agent-history-title`, `live-skill-definition-changes`, `skill-update-notice-live`): compile; they are live-gated;
+   - the docs `agent_memory.md` and `agent_orgs.md` merged consistently.
+3. **The ticket's own tests, and 4. the base's new tests:**
+   - server: the ticket's own unit, integration and work-journal tests from its fork, with the base's new and changed unit tests: 202 files, 1942 passed;
+   - web specs: 137 files, 1345 tests.
+   - `claude-self-started-turn-lifecycle` is live (`RUN_CLAUDE_E2E`) and was not run.
+5. **Not triggered:** the scripted CLI's new behavior runs only under `AGY_FAKE_NO_REPLY_FIRST_TURN_MARKER`, and the live-model helpers serve live suites.
+6. **Lists:** none involved.
+
+The rule files and `GLOSSARY.md` equal the base's.
+
+**For the next stages:**
+- **Code review:** the three hunks and the recorder, as above.
+- **API/E2E:** the two resolved live probes. `claude-self-started-turn-lifecycle` and the live suites both sides changed are theirs if they judge them reached.
+
+Classification: still `Large` / `High`, so the route is code review.
+
 ## Merge of origin/personal bade199959 (IR-015), delivery's last base refresh
 
 `origin/personal` `bade199959` is merged as commit `41dc2ade92` (parents `dab2ea9243`, `bade199959`; merge base `c91d5ce471`).
