@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import WebSocket from "ws";
 import { agentStreamFramesOf, waitConnected } from "./agent-stream-frames.js";
+import { AGY_RUNTIME_KIND, expectAgyLaunch } from "./agy-live-model.js";
 import { segment } from "./collaboration-root-harness.js";
 import { delegatedRunsTree } from "./run-tree-delegated.js";
 import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
@@ -224,9 +225,12 @@ export const startDelegatedCopy = async (input: DelegatedCopyInput) => {
   // A Team copy's runtime is its coordinator's (each member's own default launch is checked by the case when it matters).
   const coordinatorRow = team ? ((row.members ?? []) as Rec[]).find((member) => member.agentRunId === copyRunId) : row;
   const copyRuntimeKind = coordinatorRow?.launch?.runtimeKind ?? null;
-  const expectedRuntime = team ? team.members[team.coordinator]!.runtimeKind : input.worker.runtimeKind;
-  if (copyRuntimeKind !== expectedRuntime) {
-    throw new Error(`the copy runs on ${String(copyRuntimeKind)}, not ${expectedRuntime}: ${JSON.stringify(row)}`);
+  const expected = team ? team.members[team.coordinator]! : input.worker;
+  // An AGY copy must also run the worker's model: a default the installed agy no longer offers falls back elsewhere
+  // (autobyteus-706); the shared check names the fallback.
+  if (expected.runtimeKind === AGY_RUNTIME_KIND) expectAgyLaunch(coordinatorRow?.launch, `the copy of ${workerName}`, expected.model);
+  else if (copyRuntimeKind !== expected.runtimeKind) {
+    throw new Error(`the copy runs on ${String(copyRuntimeKind)}, not ${expected.runtimeKind}: ${JSON.stringify(row)}`);
   }
   copyAgentRunIds = team ? ((row.members ?? []) as Rec[]).map((member) => String(member.agentRunId)) : [copyRunId];
   if (!team) {

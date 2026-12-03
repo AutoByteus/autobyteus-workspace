@@ -11,6 +11,7 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
+import { pickOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 /**
  * `list_available_agent_runtimes` used by a real agent on each real runtime (autobyteus-303, REQ-001, AC-001, AC-002,
@@ -35,7 +36,7 @@ import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability 
  * RUN_CLAUDE_E2E=1, RUN_AGY_E2E=1, RUN_GROK_E2E=1, plus the runtime's CLI on PATH, signed in. Live runs spend a little
  * of the account's usage (one short turn per case). The readers need the real HOME (and on macOS USER, LOGNAME) so the
  * signed-in CLIs answer; agy runs on the host login and adds its conversations to the host's agy history (TESTING.md).
- * Model overrides: LMSTUDIO_MODEL_ID, DEEPSEEK_E2E_MODEL, CODEX_E2E_TOOL_MODEL, CLAUDE_E2E_TOOL_MODEL, AGY_E2E_TOOL_MODEL, GROK_E2E_MODEL.
+ * Model overrides: LMSTUDIO_MODEL_ID, DEEPSEEK_E2E_MODEL, CODEX_E2E_TOOL_MODEL, CLAUDE_E2E_TOOL_MODEL, AGY_E2E_MODEL (the shared live AGY model, default gemini-4-hydrogen-medium), GROK_E2E_MODEL.
  * Per-step timeout: RUNTIMES_TOOL_E2E_STEP_TIMEOUT_MS (default 360000).
  *
  * Command (all five):
@@ -96,7 +97,8 @@ const RUNTIMES: readonly RuntimeCase[] = [
   {
     runtimeKind: "antigravity_cli",
     enabled: process.env.RUN_AGY_E2E === "1" && binaryReady("agy"),
-    pickModel: (models) => preferred(process.env.AGY_E2E_TOOL_MODEL, ["gemini-3.8-flash-low"], models) ?? models[0] ?? null,
+    // The shared live AGY model; a model the installed agy does not offer fails the case (`../helpers/agy-live-model.ts`).
+    pickModel: (models) => pickOfferedAgyModel(models),
     toolHint: ` AutoByteus tools such as ${TOOL} are invoked with call_mcp_tool, ServerName autobyteus_agent_tools and the tool name as ToolName. Do not use shell tools; when a tool result was saved to a file, read it with view_file.`,
   },
   {
