@@ -1,0 +1,11 @@
+point p437 ec2380485c start 01:57:12 load 63.01 59.71 51.83
+commit ec2380485c 2026-11-08 Merge node-universal-authentication-437 (every node refuses any request without a key: desktop, phones, linked nodes, Memory Sync and MCP clients each hold their own; network admission first; Nodes page setup codes and Disconnect; one-step pairing; revocation closes open sockets at once) (autobyteus-437)
+install exit 0
+build exit 0
+vitest exit 0
+✓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts (6 tests | 4 skipped) 13005ms
+✓ converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart  6330ms
+✓ resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes  6674ms
+Test Files  1 passed (1)
+Tests  2 passed | 4 skipped (6)
+end 01:58:32 load 45.60 54.58 50.55

@@ -1,0 +1,11 @@
+point p469 827f1e68dc start 01:58:37 load 43.71 54.04 50.38
+commit 827f1e68dc 2026-11-11 Merge branch 'codex/collaboration-tree-open-tasks-only-469-ac007' into personal
+install exit 0
+build exit 0
+vitest exit 1
+× converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart 4537ms
+✓ resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes  6814ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Test Files  1 failed (1)
+Tests  1 failed | 1 passed | 4 skipped (6)
+end 02:00:00 load 26.08 45.55 47.46
