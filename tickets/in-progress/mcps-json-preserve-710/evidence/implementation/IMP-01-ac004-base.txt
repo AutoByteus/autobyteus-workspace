@@ -1,0 +1,53 @@
+IMP-01 AC-004 base run: dist built at bed76e31a3 (base c91d5ce471 + docs); data dir /tmp/imp710/base; 16:24:37 load { 89.03 59.41 35.92 }
+{
+  "create delta": {
+    "checks": {
+      "myNotes kept, byte for byte": false,
+      "alpha kept, byte for byte": false,
+      "beta kept, byte for byte (compact)": false,
+      "gamma kept, byte for byte (1.0)": false,
+      "delta stored": true
+    },
+    "crlfKept": false,
+    "servers": [
+      "alpha",
+      "beta",
+      "gamma",
+      "delta"
+    ]
+  },
+  "update alpha": {
+    "checks": {
+      "myNotes kept, byte for byte": false,
+      "beta kept, byte for byte (compact)": false,
+      "gamma kept, byte for byte (1.0)": false,
+      "alpha's unknown field kept": false,
+      "alpha updated": true
+    },
+    "crlfKept": false,
+    "servers": [
+      "alpha",
+      "beta",
+      "gamma",
+      "delta"
+    ]
+  },
+  "delete beta": {
+    "checks": {
+      "myNotes kept, byte for byte": false,
+      "gamma kept, byte for byte (1.0)": false,
+      "beta gone": true
+    },
+    "crlfKept": false,
+    "servers": [
+      "alpha",
+      "gamma",
+      "delta"
+    ]
+  }
+}
+--- full bytes per step (JSON-escaped) ---
+create delta {"before":"{\r\n    \"myNotes\": {\"owner\": \"test\", \"ratio\": 1.0},\r\n    \"mcpServers\": {\r\n        \"alpha\": {\r\n            \"command\": \"node\",\r\n            \"args\": [\"alpha.js\"],\r\n            \"x-note\": \"keep me\"\r\n        },\r\n        \"beta\": {\"command\": \"node\", \"args\": [\"beta.js\"], \"x-note\": \"beta note\"},\r\n        \"gamma\": {\r\n            \"url\": \"http://127.0.0.1:9/mcp\",\r\n            \"x-weight\": 1.0\r\n        }\r\n    }\r\n}\r\n","after":"{\n  \"mcpServers\": {\n    \"alpha\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"alpha.js\"\n      ],\n      \"x-note\": \"keep me\"\n    },\n    \"beta\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"beta.js\"\n      ],\n      \"x-note\": \"beta note\"\n    },\n    \"gamma\": {\n      \"url\": \"http://127.0.0.1:9/mcp\",\n      \"x-weight\": 1\n    },\n    \"delta\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"delta.js\"\n      ]\n    }\n  }\n}\n"}
+update alpha {"before":"{\n  \"mcpServers\": {\n    \"alpha\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"alpha.js\"\n      ],\n      \"x-note\": \"keep me\"\n    },\n    \"beta\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"beta.js\"\n      ],\n      \"x-note\": \"beta note\"\n    },\n    \"gamma\": {\n      \"url\": \"http://127.0.0.1:9/mcp\",\n      \"x-weight\": 1\n    },\n    \"delta\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"delta.js\"\n      ]\n    }\n  }\n}\n","after":"{\n  \"mcpServers\": {\n    \"alpha\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"alpha.js\",\n        \"--verbose\"\n      ]\n    },\n    \"beta\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"beta.js\"\n      ],\n      \"x-note\": \"beta note\"\n    },\n    \"gamma\": {\n      \"url\": \"http://127.0.0.1:9/mcp\",\n      \"x-weight\": 1\n    },\n    \"delta\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"delta.js\"\n      ]\n    }\n  }\n}\n"}
+delete beta {"before":"{\n  \"mcpServers\": {\n    \"alpha\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"alpha.js\",\n        \"--verbose\"\n      ]\n    },\n    \"beta\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"beta.js\"\n      ],\n      \"x-note\": \"beta note\"\n    },\n    \"gamma\": {\n      \"url\": \"http://127.0.0.1:9/mcp\",\n      \"x-weight\": 1\n    },\n    \"delta\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"delta.js\"\n      ]\n    }\n  }\n}\n","after":"{\n  \"mcpServers\": {\n    \"alpha\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"alpha.js\",\n        \"--verbose\"\n      ]\n    },\n    \"gamma\": {\n      \"url\": \"http://127.0.0.1:9/mcp\",\n      \"x-weight\": 1\n    },\n    \"delta\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"delta.js\"\n      ]\n    }\n  }\n}\n"}
+exit 0

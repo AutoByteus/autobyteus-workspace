@@ -1,0 +1,53 @@
+IMP-04 AC-004 fixed run: dist built at aaf76b73d1 (IMP-03); data dir /tmp/imp710/fixed; 16:29:32 load { 77.74 61.23 43.45 }
+{
+  "create delta": {
+    "checks": {
+      "myNotes kept, byte for byte": true,
+      "alpha kept, byte for byte": true,
+      "beta kept, byte for byte (compact)": true,
+      "gamma kept, byte for byte (1.0)": true,
+      "delta stored": true
+    },
+    "crlfKept": true,
+    "servers": [
+      "alpha",
+      "beta",
+      "gamma",
+      "delta"
+    ]
+  },
+  "update alpha": {
+    "checks": {
+      "myNotes kept, byte for byte": true,
+      "beta kept, byte for byte (compact)": true,
+      "gamma kept, byte for byte (1.0)": true,
+      "alpha's unknown field kept": true,
+      "alpha updated": true
+    },
+    "crlfKept": true,
+    "servers": [
+      "alpha",
+      "beta",
+      "gamma",
+      "delta"
+    ]
+  },
+  "delete beta": {
+    "checks": {
+      "myNotes kept, byte for byte": true,
+      "gamma kept, byte for byte (1.0)": true,
+      "beta gone": true
+    },
+    "crlfKept": true,
+    "servers": [
+      "alpha",
+      "gamma",
+      "delta"
+    ]
+  }
+}
+--- full bytes per step (JSON-escaped) ---
+create delta {"before":"{\r\n    \"myNotes\": {\"owner\": \"test\", \"ratio\": 1.0},\r\n    \"mcpServers\": {\r\n        \"alpha\": {\r\n            \"command\": \"node\",\r\n            \"args\": [\"alpha.js\"],\r\n            \"x-note\": \"keep me\"\r\n        },\r\n        \"beta\": {\"command\": \"node\", \"args\": [\"beta.js\"], \"x-note\": \"beta note\"},\r\n        \"gamma\": {\r\n            \"url\": \"http://127.0.0.1:9/mcp\",\r\n            \"x-weight\": 1.0\r\n        }\r\n    }\r\n}\r\n","after":"{\r\n    \"myNotes\": {\"owner\": \"test\", \"ratio\": 1.0},\r\n    \"mcpServers\": {\r\n        \"alpha\": {\r\n            \"command\": \"node\",\r\n            \"args\": [\"alpha.js\"],\r\n            \"x-note\": \"keep me\"\r\n        },\r\n        \"beta\": {\"command\": \"node\", \"args\": [\"beta.js\"], \"x-note\": \"beta note\"},\r\n        \"gamma\": {\r\n            \"url\": \"http://127.0.0.1:9/mcp\",\r\n            \"x-weight\": 1.0\r\n        },\r\n        \"delta\": {\r\n            \"command\": \"node\",\r\n            \"args\": [\r\n                \"delta.js\"\r\n            ]\r\n        }\r\n    }\r\n}\r\n"}
+update alpha {"before":"{\r\n    \"myNotes\": {\"owner\": \"test\", \"ratio\": 1.0},\r\n    \"mcpServers\": {\r\n        \"alpha\": {\r\n            \"command\": \"node\",\r\n            \"args\": [\"alpha.js\"],\r\n            \"x-note\": \"keep me\"\r\n        },\r\n        \"beta\": {\"command\": \"node\", \"args\": [\"beta.js\"], \"x-note\": \"beta note\"},\r\n        \"gamma\": {\r\n            \"url\": \"http://127.0.0.1:9/mcp\",\r\n            \"x-weight\": 1.0\r\n        },\r\n        \"delta\": {\r\n            \"command\": \"node\",\r\n            \"args\": [\r\n                \"delta.js\"\r\n            ]\r\n        }\r\n    }\r\n}\r\n","after":"{\r\n    \"myNotes\": {\"owner\": \"test\", \"ratio\": 1.0},\r\n    \"mcpServers\": {\r\n        \"alpha\": {\r\n            \"command\": \"node\",\r\n            \"args\": [\r\n                \"alpha.js\",\r\n                \"--verbose\"\r\n            ],\r\n            \"x-note\": \"keep me\"\r\n        },\r\n        \"beta\": {\"command\": \"node\", \"args\": [\"beta.js\"], \"x-note\": \"beta note\"},\r\n        \"gamma\": {\r\n            \"url\": \"http://127.0.0.1:9/mcp\",\r\n            \"x-weight\": 1.0\r\n        },\r\n        \"delta\": {\r\n            \"command\": \"node\",\r\n            \"args\": [\r\n                \"delta.js\"\r\n            ]\r\n        }\r\n    }\r\n}\r\n"}
+delete beta {"before":"{\r\n    \"myNotes\": {\"owner\": \"test\", \"ratio\": 1.0},\r\n    \"mcpServers\": {\r\n        \"alpha\": {\r\n            \"command\": \"node\",\r\n            \"args\": [\r\n                \"alpha.js\",\r\n                \"--verbose\"\r\n            ],\r\n            \"x-note\": \"keep me\"\r\n        },\r\n        \"beta\": {\"command\": \"node\", \"args\": [\"beta.js\"], \"x-note\": \"beta note\"},\r\n        \"gamma\": {\r\n            \"url\": \"http://127.0.0.1:9/mcp\",\r\n            \"x-weight\": 1.0\r\n        },\r\n        \"delta\": {\r\n            \"command\": \"node\",\r\n            \"args\": [\r\n                \"delta.js\"\r\n            ]\r\n        }\r\n    }\r\n}\r\n","after":"{\r\n    \"myNotes\": {\"owner\": \"test\", \"ratio\": 1.0},\r\n    \"mcpServers\": {\r\n        \"alpha\": {\r\n            \"command\": \"node\",\r\n            \"args\": [\r\n                \"alpha.js\",\r\n                \"--verbose\"\r\n            ],\r\n            \"x-note\": \"keep me\"\r\n        },\r\n        \"gamma\": {\r\n            \"url\": \"http://127.0.0.1:9/mcp\",\r\n            \"x-weight\": 1.0\r\n        },\r\n        \"delta\": {\r\n            \"command\": \"node\",\r\n            \"args\": [\r\n                \"delta.js\"\r\n            ]\r\n        }\r\n    }\r\n}\r\n"}
+exit 0

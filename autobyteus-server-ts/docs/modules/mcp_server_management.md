@@ -46,6 +46,24 @@ access.
 - `src/mcp-server-management/domain/mcp-server-draft.ts`: the server draft every
   save and preview starts from.
 
+## What the app changes in `mcps.json`
+
+Adding, editing or removing a server (in Settings or by import), and moving its
+secrets to the vault, change **only that server's entry** in `mcps.json`
+(`providers/file-provider.ts`, autobyteus-710):
+
+- Every other byte stays as it was: the user's other top-level keys, the other
+  servers' entries as written, the file's indentation, line endings and final
+  newline. A new entry is added after the last one in the file's own layout
+  (`providers/mcps-json-text.ts` edits the text; nothing re-encodes the file).
+- An edit sets the fields the app knows (`command`, `args`, `env`, `cwd`, `url`,
+  `token`, `headers`, `enabled`, `tool_name_prefix`) or removes them, and keeps
+  the entry's other fields. An explicit `transport_type`/`transportType` is set
+  to the new transport. A save that changes nothing writes nothing.
+- A file that is not JSON, or has the server or `mcpServers` twice, is not
+  changed: the save fails with the reason. A missing file is created as before.
+- An import stores the fields the app knows for each new server, as before.
+
 ## Remote (Streamable HTTP) Server Credentials
 
 A streamable HTTP server entry in `<appDataDir>/mcps.json` may carry two
