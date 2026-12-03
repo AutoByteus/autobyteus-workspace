@@ -2,339 +2,272 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/tickets/in-progress/autobyteus-22-small-follow-ups/requirements-doc.md`
-- Upstream Investigation Notes: `…/investigation-notes.md`
-- Upstream Solution Revision Record: `…/solution-revision-record.md`
-- Reviewed Design Spec: `…/design-spec.md` (docs commit `d7511d8b44`)
-- Supplemental Task Artifacts Reviewed: `…/evidence/` (SD-B1..B4, SD-C1, SD-E1..E4), `…/follow-ups.md` (FU-001, FU-002), `…/handoff-SR-001.md`
-- Relevant Solution Revision IDs: `SR-001`
+- Upstream Requirements Doc: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/tickets/in-progress/autobyteus-22-small-follow-ups/requirements-doc.md` (SR-002)
+- Upstream Investigation Notes: `…/investigation-notes.md` (adds E-A3, E-B8..E-B11)
+- Upstream Solution Revision Record: `…/solution-revision-record.md` (SR-002 entry)
+- Reviewed Design Spec: `…/design-spec.md` (SR-002, commit `4d3bc3d9b9`)
+- Supplemental Task Artifacts Reviewed: `…/evidence/` (SD-B1..B5, SD-C1, SD-E1..E4; SD-B5 is new), `…/follow-ups.md` (FU-001..FU-003), `…/handoff-SR-002.md`
+- Relevant Solution Revision IDs: `SR-001`, `SR-002`
 - Architecture Review Revision Record: `…/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: `1`
-- Trigger: Solution Designer handoff SR-001 (`Medium` / `High`), items A, B, C, D.1, D.2, E. D.3 is out of this round (DEC-005 pending); its design rows were read as context only.
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: `1`
-- Current-State Evidence Basis: worktree `fix/autobyteus-22-small-follow-ups` at `d7511d8b44` (base `origin/personal` `4a8c53c0f4`). Files opened are cited in the findings: `server-settings-service.ts`, `provider-relay-settings.ts`, `codex-thread.ts`, `codex-thread-notification-handler.ts`, `codex-turn-event-converter.ts`, `codex-agent-runtime-strategy.ts`, `claude-session-output-events.ts`, `claude-session-content-block-processor.ts`, `acp-session-launcher.ts`, `acp-error-message.ts`, `agy-stream-process.ts`, `agy-agent-run-backend-factory.ts`, `antigravity-cli-capability.ts`, `agent-run-command-coordinator.ts`, `configured-agent-execution-handle.ts`, web `localUserSubmission.ts`, `phoneConnectionWays.ts`, `phoneAccessStore.ts`, `NodeAccessNotice.vue`, `privateNetworkNodes.ts`, `isolatedBaselineEnv.json`, `launchEnvironment.mjs`, `serverRuntimeEnv.ts`, the watcher test, vitest `waitFor` (installed chunk `test.DNmyFkvJ.js`), launcher `commands.sh` L184–189.
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: `2`
+- Trigger: SR-002, the Solution Designer's revision after ARCH-REV-001 (Fail, AR-001..AR-007).
+- Prior Review Round Reviewed: `1` (ARCH-REV-001)
+- Latest Authoritative Round: `2`
+- Current-State Evidence Basis: worktree `fix/autobyteus-22-small-follow-ups` at `4d3bc3d9b9` (base `origin/personal` `4a8c53c0f4`).
+  - Round 1's code reads still hold; the source code has not changed since `d7511d8b44`.
+  - This round also opened `codex-thread-lifecycle-event-converter.ts` L50–100, `codex-thread-release-scope.ts`, `codex-thread-startup-gate.ts`, `codex-app-server-client.ts` L223–241 (request timeout), `configured-agent-execution-support.ts` L37–42, `configured-agent-execution-handle.ts` L175–190 and L345–365, `claude-session.ts` L490–505, `claude-turn-tracker.ts` L11–16 and L99, `claude-session-event-converter.ts` L96–102, and `claude-session-content-block-processor.ts`. Evidence: SD-B5 (probe and log).
 
 ## Routing Classification Review
 
-- Task size: `Medium`
-- Architectural risk: `High`
-- Classification rationale reviewed: five independent deltas inside existing owners (~20 source files, no new subsystem, no persistence or wire-shape change) → `Medium`. Risk is `High` even without D.3: A changes which setting names count as secrets, and B changes turn lifecycle (Codex interrupt, Antigravity early stop) in four runtime backends.
-- Independent Architecture Review required by the classification: `Yes`
+- Task size: `Medium`. Architectural risk: `High`. Both unchanged and still justified: A changes which setting names count as secrets, and B changes how four runtime backends handle turns and run starts.
+- Independent Architecture Review required by the classification: `Yes`.
 - Classification evidence or correction required: none.
 
 ## Upstream Behavior And Production-Path Basis Confirmation
 
-- Overall Basis Status: `Confirmed` for the approved intent. The design's target path for BEH-B3/B4 needs correction (AR-003); that is a design finding, not a basis contradiction.
-- Approved requirements / intended behavior understood: Yes. REQ-A1/A2, REQ-B1..B4, REQ-C1/C2, REQ-D1/D2, REQ-E1/E2 are approved within the direction. REQ-D3 is pending DEC-005.
-- Relevant existing behavior and evidence confirmed: Yes. Each item's current behavior matches the cited code. Two exceptions are noted under the statements below: the relay settings have no save-time value checks, and Grok and Antigravity failures arrive by the activation path, not as run ERROR events.
-- Scope guardrail confirmed: Yes. In-scope UC-A1..UC-E1 (UC-D3 deferred); Out of Scope (sign-in flows, launcher behaviour, phone-way bridge exclusion, other fixed waits); Preserved Behavior Boundary (AC-A2, AC-B4, AC-D2b, AC-E2, the privacy invariant); Review Authority.
-- Approved change, preserved behavior, and outside scope understood: Yes.
-- Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or preserved-behavior ID: `Yes` (AR-001 → AC-A1/BEH-A1; AR-002 → AC-B1/REQ-B3; AR-003 → AC-B5/REQ-B4, AC-B3/AC-B4; AR-007 → REQ-C1/AC-C1).
-- Remaining material ambiguity: none in the approved basis.
-- Statements about existing code the design relies on, checked at their cited lines:
-  - A, `server-settings-service.ts` L104–108, L345–352, L402–404: correct. BEH-A1's "with their value checks" and AC-A1's alternate outcome assume that relay settings are checked at save time. **They are not.** All five relay/sandbox settings are registered without `valueValidation` (L310–319). `updateSetting` only applies `metadata.valueValidation` (L438–460). The relay values are checked only when read, at startup (`provider-relay-settings.ts` L53–77, which throws `PROVIDER_RELAY_SETTINGS_INVALID`; the doc comment says "it stops startup"). → AR-001.
-  - B Codex, the handler at L100–120, `codex-agent-runtime-strategy.ts` L52–62 and `interrupt` at `codex-thread.ts` ~L262–275: correct. The design does not use two facts: `markTurnFailed` (L413–421) clears `activeTurnId`, and `interrupt` throws when `activeTurnId !== turnId`. It also omits that `turn/completed` with status `failed` produces its own ERROR in `codex-turn-event-converter.ts` L72–81. → AR-002.
-  - B Claude, `claude-session-output-events.ts` L54–100: correct. The design says the synthetic assistant text is shown "if it is shown today". `claude-session-content-block-processor.ts` L26–34 projects every assistant text block, and nothing in `backends/claude` filters `is_api_error_message`/`<synthetic>`, so it is shown today. → AR-005.
-  - B Grok, `acp-session-launcher.ts` L147–181 and `acp-error-message.ts` L22–26: correct.
-  - B Antigravity, `agy-stream-process.ts`: correct. The design says S-B4 ends "→ backend factory → run ERROR → chat". That is not the path. The preparation rejects, `agent-run-command-coordinator.ts` L116–119 records `ACTIVATION_FAILED` with `toMessage(error)`, and the web shows a `LOCAL_SUBMISSION_ERROR` segment whose `details` is `error.toString()` (`localUserSubmission.ts` L243–255). Team members go through `configured-agent-execution-handle.ts` L187/L358 (code + message). Grok's `AgentCreationError` takes the same path. → AR-003.
-  - C, test L150–163 and L355–390: correct. The catch-up block fakes `setTimeout`/`clearTimeout` (L373–375). → AR-007.
-  - D.1, `NodeAccessNotice.vue` L11 and `needsText` (en L76): correct. D.2, `phoneConnectionWays.ts` L67–75 and `phoneAccessStore.ts` L121–138: correct. The launcher publishes this computer's Tailscale IP, else its LAN address, else `127.0.0.1` (`commands.sh` L184–189), so a node added from a code is at one of the addresses REQ-D2 names.
-  - E, `launchEnvironment.mjs` L26–45 and `isolatedBaselineEnv.json`: correct. `serverRuntimeEnv.ts` L20–32 reads the same list, as the design's derived-consumer row says.
+- Overall Basis Status: `Confirmed`.
+- Approved requirements / intended behavior understood: Yes. SR-002 refines BEH-A1, BEH-B4, REQ-B4 and AC-B5 and adds DEC-008. The Solution Designer approved these within the direction and the user was informed. DEC-008 (a) is the in-scope option that ARCH-REV-001 AR-003 offered. It adds no new product behavior beyond diagnostic text placement, so no separate user approval is needed for review.
+- Relevant existing behavior and evidence confirmed: Yes.
+  - E-A3 matches `server-settings-service.ts` L314–321 and `provider-relay-settings.ts` L53–77.
+  - E-B8: SD-B5 shows signed-out agy started with the server's argv. It refuses at +0 s before `init`, with no URL. The 60 s prompt was `-p` only.
+  - E-B9 matches `describeActivationFailure` (L37–42) and the two handle paths.
+  - E-B10 matches the handler, the turn converter L72–81, `markTurnFailed`/`interrupt`, and lifecycle converter L82–96.
+  - E-B11 matches the content-block processor.
+- Scope guardrail confirmed: Yes. D.3 stays out of this round (DEC-005). FU-003 records the pre-existing PEER/RELAYS checks outside this ticket.
+- Every prospective blocking `Design Impact` finding is traceable: N/A (no open blocking finding).
+- Statements about existing code the design relies on, checked at their cited lines: all correct. Two details:
+  - The lifecycle converter treats a turn-scoped terminal ERROR as the turn's end (L58–80): it closes the turn's compactions and reasoning blocks.
+  - `markTurnFailed` clears `activeTurnId`. The release scope (`release()`) therefore completes without waiting for the dropped `turn/completed`, and `interrupt` is bounded by the client request timeout.
 
-| Behavior ID | Kind | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Target Outcome / Path / Spine Coherence | Status | Required Action |
+| Behavior ID | Kind | Design Alignment | Trigger / Current-State Evidence | Target Outcome / Path / Spine Coherence | Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| BEH-A1 | User | Pass | Pass | Fail (value check has no owner) | Needs Correction | AR-001 |
-| BEH-B1 | User | Pass | Pass | Fail (interrupt order; second ERROR producer) | Needs Correction | AR-002 |
-| BEH-B2 | User | Pass | Pass | Pass (synthetic text left conditional) | Confirmed | AR-005 (Low) |
-| BEH-B3 | User | Pass | Pass | Fail (activation path carries message only) | Needs Correction | AR-003 |
-| BEH-B4 | User | Pass | Pass (agy argv not reproduced; AR-004) | Fail (S-B4 ends in "run ERROR"; details undeliverable) | Needs Correction | AR-003, AR-004 |
-| BEH-C1 | Operational | Pass | Pass | Fail (prescribed wait moves the fake clock) | Needs Correction | AR-007 |
+| BEH-A1 | User | Pass | Pass | Pass (S-A: registered normalizers owned by the relay module) | Confirmed | — |
+| BEH-B1 | User | Pass | Pass | Pass (S-B1 in call order; three producers dropped) | Confirmed | — |
+| BEH-B2 | User | Pass | Pass | Pass (no-credential predicate; details passed through) | Confirmed | — |
+| BEH-B3 | User | Pass | Pass | Pass (start-failure path walked in 3 forms) | Confirmed | — |
+| BEH-B4 | User | Pass | Pass (SD-B5) | Pass (factory maps the refusal; no process change) | Confirmed | — |
+| BEH-C1 | Operational | Pass | Pass | Pass (`setImmediate` + `Date.now()` bound under the fake clock) | Confirmed | — |
 | BEH-C2 | Operational | Pass | Pass | Pass | Confirmed | — |
-| BEH-D1 | User | Pass | Pass | Pass | Confirmed | — |
-| BEH-D2 | User | Pass | Pass | Pass | Confirmed | — |
-| BEH-D3 | User | N/A this round (DEC-005) | — | — | Not reviewed | SR-002 |
-| BEH-E1 | Operational | Pass | Pass (U-002 reproduced, SD-E4) | Pass | Confirmed | — |
+| BEH-D1 | User | Pass | Pass | Pass | Confirmed (carried from ARCH-REV-001) | — |
+| BEH-D2 | User | Pass | Pass | Pass | Confirmed (carried from ARCH-REV-001) | — |
+| BEH-D3 | User | N/A this round (DEC-005) | — | — | Not reviewed | a later SR |
+| BEH-E1 | Operational | Pass | Pass | Pass | Confirmed (carried from ARCH-REV-001) | — |
 
 ## Supplemental Artifact Coherence Verdict
 
-| Artifact | Purpose And Scope Are Clear? | Linked To Relevant Core Artifacts? | Internally Complete? | Consistent With Related Core Artifacts? | Status And Approval Applicability Are Clear? | Required Action |
+| Artifact | Purpose And Scope Clear? | Linked? | Internally Complete? | Consistent? | Status / Approval Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `evidence/SD-B1..B4` | Pass | Pass | Pass | Pass (SD-B4's agy run used `-p`, not the server's argv; AR-004) | Pass (SD-B3 marked superseded) | — |
-| `evidence/SD-C1` | Pass | Pass | Pass | Pass | Pass | — |
-| `evidence/SD-E*` | Pass | Pass | Pass | Pass | Pass | — |
-| `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | — |
+| `evidence/SD-B1..B4` | Pass | Pass | Pass | Pass | Pass | — |
+| `evidence/SD-B5-*` (new) | Pass | Pass (E-B8, BEH-B4, S-B4) | Pass (stdout and stderr separate, server argv) | Pass | Pass | — |
+| `evidence/SD-C1`, `SD-E*` | Pass | Pass | Pass | Pass | Pass | — |
+| `follow-ups.md` (FU-001..003) | Pass | Pass | Pass | Pass | Pass | — |
 
 ## Task Design Health Assessment Verdict
 
 | Assessment Area | Result | Evidence | Required Action |
 | --- | --- | --- | --- |
-| Assessment is present for the current task posture | Pass | design-spec "Task Design Health Assessment" | — |
-| Root-cause classification is explicit and evidence-backed | Pass | A Missing Invariant; B Duplicated Policy; C/D/E local defects | — |
-| Refactor needed now / no refactor needed / deferred decision is explicit | Pass | moving the rule out of the 539-line file; `codex-thread.ts` net ≤ 0 | — |
-| Refactor decision is supported by the concrete design sections or residual-risk rationale | Pass | file mapping table | — |
+| Assessment present | Pass | design-spec | — |
+| Root-cause classification evidence-backed | Pass | A Missing Invariant (now including the save-time owner); B Duplicated Policy | — |
+| Refactor decision explicit | Pass | the rule moves out of `server-settings-service.ts`; the timed startup wait moves to `codex-thread-startup-gate.ts` so `codex-thread.ts` shrinks | — |
+| Refactor reflected in concrete sections | Pass | file mapping, Interface Boundary Mapping (`awaitCodexThreadStartupReady`) | — |
 
 ## Data Contract Verdict
 
-| Record / Message | Each Field Has A Meaning, A Writer And A Reader? | Identities, Relationships And Lifecycle Are Explicit? | Each In-Scope Flow Walked Through It, With An Example Per Case? | Checked Against Existing Data And Real Dependencies It Relies On? | The Layers Above Follow It Without Mappings, Recomputed Facts Or Second Copies? | Verdict |
+| Record / Message | Field Meaning / Writer / Reader? | Identities / Lifecycle? | Flows Walked With Examples? | Checked Against Real Dependencies? | Layers Follow Without Mappings? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| Run `ERROR` event, new `code` value `RUNTIME_NOT_SIGNED_IN` (Codex, Claude) | Pass | Pass | Pass (Codex example; Claude walk) | Pass (SD-B1, SD-B2; web `exactKeys` unchanged) | Pass | Pass |
-| Activation failure (Grok `AgentCreationError`, Antigravity startup rejection) → command failure → `LOCAL_SUBMISSION_ERROR` / team `AGENT_RUN_ACTIVATION_FAILED` | Fail (the contract claims `details` that this shape has no field for) | Pass | Fail (not walked; S-B4 shows a run ERROR instead) | Pass | Fail | **Fail — AR-003** |
-| Server setting names (A) | N/A (names only, no shape change) | — | — | — | — | Pass |
+| Run `ERROR` (Codex, Claude) with `code: RUNTIME_NOT_SIGNED_IN` and `details` | Pass (writers `CodexSignInFailure`, `buildClaudeTurnTerminalErrorEvent`; reader `ErrorSegment`; `details` is already an `exactKeys` member) | Pass | Pass | Pass (SD-B1, SD-B2) | Pass (a one-line `details` pass-through in each converter) | Pass |
+| Start failure (Grok, Antigravity): message only, DEC-008 | Pass (`RuntimeNotSignedInStartError` has no `code`, so `describeActivationFailure` returns the message unchanged, L41) | Pass | Pass (standalone, team member, delegated; two examples) | Pass (SD-B4, SD-B5) | Pass | Pass |
+| Setting names / relay values (A) | Pass (normalizers' outputs are stored as today) | N/A | Pass (S-A; AC-A1 cases `codex`, `yes`) | Pass (E-A3) | Pass | Pass |
 
 ## Spine Inventory Verdict
 
-| Spine ID | Scope | Spine Is Readable? | Narrative Is Clear? | Facade Vs Governing Owner Is Clear? | Main Domain Subject Naming Is Clear? | One Owner Per Node, In Call Order? | Off-Spine Concerns Stay Off Main Line? | Verdict |
+| Spine ID | Scope | Readable? | Narrative Clear? | Facade Vs Owner? | Naming? | One Owner Per Node, In Call Order? | Off-Spine Off Main Line? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-A | save a setting | Pass | Fail (the "value check" node has no owner) | N/A | Pass | Fail | Pass | Fail (AR-001) |
-| S-B1 | Codex 401 | Pass | Fail | Pass | Pass | **Fail**: the order "emit, mark failed, interrupt" cannot run (`interrupt` needs the active turn), and `turn/completed` failed → `CODEX_TURN_FAILED` is not on the spine | Pass | **Fail (AR-002)** |
-| S-B2 | Claude result | Pass | Pass | N/A | Pass | Pass | Pass | Pass (AR-005 Low) |
-| S-B3 | Grok activation | Pass | Pass up to `AgentCreationError`; stops before the user sees it | N/A | Pass | Pass | Pass | Fail (AR-003) |
-| S-B4 | agy start | Pass | Fail (ends in "run ERROR", not the activation-failure path) | N/A | Pass | Fail | Pass | Fail (AR-003) |
-| S-D2 | Phone Setup kind | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
-| S-E | isolated launch env | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
-| C (test, no spine) | — | N/A | — | — | — | — | — | N/A |
+| S-A | save a setting | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
+| S-B1 | Codex 401 | Pass | Pass | Pass (`CodexThread` owns the state holder; `CodexSignInFailure` drives) | Pass | Pass: `reported(T)` is recorded synchronously before `await interrupt(T)`, so a `turn/completed` that arrives during the interrupt is dropped and `markTurnFailed(T)` still finds T active. A turn that ends before the reading → `passed`. An interrupt failure is logged and the sequence continues. | Pass | Pass |
+| S-B2 | Claude no-credential | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
+| S-B3 | Grok start | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
+| S-B4 | agy start | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
+| S-D2, S-E | — | Pass | Pass | N/A | Pass | Pass | Pass | Pass (carried from ARCH-REV-001) |
 
 ## Boundary Encapsulation Verdict
 
-| Boundary / Owner | Authoritative Public Entry Point Is Clear? | Internal Owned Mechanisms Stay Internal? | Caller Bypass Risk Is Controlled? | Verdict | Notes |
+| Boundary / Owner | Entry Point Clear? | Internals Internal? | Bypass Controlled? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `server-setting-secret-names.ts` | Pass | Pass | Pass | Pass | |
-| Relay setting values (allowed runtime kinds) | Fail | — | Fail | Fail | AR-001: the save-time check needs the relay owner's own rule and text (`provider-relay-settings.ts`), not a second list in the settings service |
-| `CodexThread` / `CodexSignInFailure` | Pass | Pass | Pass | Pass | sequence order: AR-002 |
-| `readCodexAccountSignIn` | Pass | Pass | Pass | Pass | strategy and backend share one interpretation |
+| `server-setting-secret-names.ts` | Pass | Pass | Pass | Pass | exemptions are imported constants |
+| `provider-relay-settings.ts` (save-time and startup checks) | Pass | Pass | Pass | Pass | one shared `unknownLoginTokenRuntimeMessage` |
+| `CodexThread` / `CodexSignInFailure` | Pass | Pass | Pass | Pass | the emitter closure is given at construction; `emitLocalDerivedEvent` stays private |
 | `runtime-not-signed-in-error.ts` | Pass | Pass | Pass | Pass | |
-| `phoneConnectionWays` | Pass | Pass | Pass | Pass | |
+| `antigravity-cli-capability.ts` matcher | Pass | Pass | Pass | Pass | one matcher for `agy models` and the start refusal |
 
 ## Dependency Direction / Forbidden Shortcut Verdict
 
-| Owner / Boundary | Allowed Dependencies Are Clear? | Forbidden Shortcuts Are Explicit? | Direction Is Coherent With Ownership? | Verdict | Notes |
+| Owner / Boundary | Allowed Clear? | Forbidden Explicit? | Coherent? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| backends → `agent-execution/domain` error owner | Pass | Pass | Pass | Pass | |
-| `backends/codex` → `runtime-management/codex` | Pass | Pass | Pass | Pass | already an existing direction |
-| `services/server-setting-secret-names.ts` | Pass | Pass | Pass | Pass | |
+| backends → domain error owner (domain → `errors.ts` only) | Pass | Pass | Pass | Pass | |
+| `services/server-setting-secret-names.ts` → `credential-proxy/provider-relays/provider-relay-settings.ts` | Pass | Pass | Pass | Pass | an existing direction |
+| `CodexSignInFailure` ↔ `CodexThread` | Pass | Pass | Pass | Pass | The back reference is the same shape the notification handler already uses. The sequence has one driver, and the thread supplies only mechanisms (`interrupt`, `markTurnFailed`) and a notification emitter. |
 
-Owners receive their collaborators from the composition root; no new lookup or silent fallback: `Pass`. The Codex `unknown` reading keeps today's error. That is an explicit rule (REQ-B2), not behavior decided by absence.
+Collaborators come from construction, with no new lookup and no silent fallback: `Pass`.
 
 ## Interface Boundary Verdict
 
-| Interface / API / Query / Command / Method | Subject Is Clear? | Responsibility Is Singular? | Identity Shape Is Explicit? | Generic Boundary Risk | Verdict |
+| Interface | Subject Clear? | Singular? | Identity Explicit? | Generic Risk | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `isSensitiveSettingName(key)` | Pass | Pass | Pass | Low | Pass |
-| `runtimeNotSignedInError(runtime, runtimeText)` | Pass | Pass | Pass | Low | Pass |
-| `readCodexAccountSignIn(client)` | Pass | Pass | Pass | Low | Pass |
-| `isCodexUnauthorizedError(params)` | Pass | Pass | Pass | Low | Pass |
-| Grok session profile `isSignInRequired(error)` | Pass | Pass | Pass | Low | Pass (follows the `isMissingSession` precedent) |
+| `normalizeLoginTokenRuntimesForPersistence`, `normalizeLoginTokensForPersistence` | Pass | Pass | Pass | Low | Pass |
+| `isSensitiveSettingName`, `ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY` | Pass | Pass | Pass | Low | Pass |
+| `runtimeNotSignedInText`, `RuntimeNotSignedInStartError` | Pass | Pass | Pass | Low | Pass |
+| `CodexSignInFailure` (`observeUnauthorized`, `isReported`, `isChecking`) | Pass | Pass | Pass (turn ID) | Low | Pass |
+| `readCodexAccountSignIn`, `isCodexUnauthorizedError` | Pass | Pass | Pass | Low | Pass |
+| `isClaudeNoCredential`, `buildClaudeTurnTerminalErrorEvent(turnId, failure)` | Pass | Pass | Pass | Low | Pass |
+| `isSignInRequired?`, `isAgySignInRefusal` | Pass | Pass | Pass | Low | Pass |
+| `awaitCodexThreadStartupReady(gate, runId)` | Pass | Pass | Pass | Low | Pass (moves code into the gate's own module; not a wrapper) |
 | `recognizeNodeKind({…, thisComputerAddresses})` | Pass | Pass | Pass | Low | Pass |
 
-Empty indirection check: `Pass`. No forwarding port or wrapper. `CodexSignInFailure` owns per-turn state and a sequence.
+Empty indirection check: `Pass`.
 
 ## Existing Capability / Subsystem Reuse Verdict
 
-| Need / Concern | Existing Capability Area Was Checked? | Reuse / Extension Decision Is Sound? | New Support Piece Is Justified? | Verdict | Notes |
+| Need | Checked? | Sound? | New Piece Justified? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Not-signed-in classification | Pass | Pass | Pass | Pass | next to `agent-run-error-kind.ts` |
-| Codex sign-in reading | Pass | Pass | Pass | Pass | extracted from the strategy |
-| agy sign-in text | Pass | Pass | N/A | Pass | one matcher in `antigravity-cli-capability.ts` |
-| Relay value check | Fail | Fail | — | Fail | AR-001 |
+| relay value check | Pass | Pass (`normalizeForPersistence` mechanism; precedent `model-routing-settings.ts` L79–82) | N/A | Pass | |
+| start-failure display | Pass | Pass (existing path, unchanged) | N/A | Pass | |
+| everything else | Pass | Pass | Pass | Pass | carried from ARCH-REV-001 |
 
 ## Subsystem / Capability-Area Allocation Verdict
 
-| Subsystem / Capability Area | Ownership Allocation Is Clear? | Reuse / Extend / Create-New Decision Is Sound? | Supports The Right Spine Owners? | Verdict | Notes |
+| Area | Allocation Clear? | Decision Sound? | Supports Spine Owners? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| server settings | Pass | Pass | Pass | Pass | |
-| agent-execution backends (4 runtimes) | Pass | Pass | Pass | Pass | each runtime traced (E-B1..B4) |
-| web Phone Setup / node notices | Pass | Pass | Pass | Pass | |
-| isolated launch | Pass | Pass | Pass | Pass | both readers named |
+| settings / relay settings | Pass | Pass | Pass | Pass | |
+| agent-execution backends | Pass | Pass | Pass | Pass | each runtime and each start-failure form traced |
+| web, isolated launch | Pass | Pass | Pass | Pass | carried |
 
 ## Reusable Owned Structures Verdict
 
-| Repeated Structure / Logic | Extraction Need Was Evaluated? | Shared File Choice Is Sound? | Ownership Of Shared Structure Is Clear? | Verdict | Notes |
+| Structure / Logic | Evaluated? | Shared File Sound? | Ownership Clear? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| not-signed-in text | Pass | Pass | Pass | Pass | |
-| `account/read` interpretation | Pass | Pass | Pass | Pass | |
-| non-secret setting names | Pass | Pass | Fail (literal copies) | Pass with AR-006 (Low) | |
+| not-signed-in text; `account/read` interpretation; agy matcher; relay runtime rule and message; Claude no-credential predicate; exemption constants | Pass | Pass | Pass | Pass | AR-006 resolved |
 
 ## Shared Structure Tightness Verdict
 
-| Shared Structure / Type / Schema | One Clear Meaning Per Field? | Redundant Attributes Removed? | Overlapping Representation Risk Is Controlled? | Shared Core Vs Specialized Variant / Composition Decision Is Sound? | Verdict | Notes |
+| Structure | One Meaning Per Field? | Redundancy Removed? | Overlap Controlled? | Core Vs Variant? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `runtimeNotSignedInError` result `{code, message, details}` | Pass | Pass | Pass | N/A | Pass | |
+| `ClaudeTurnFailure` + optional `details` | Pass | Pass | Pass | N/A | Pass | readers listed (session, compaction tracker: code only) |
+| `runtimeNotSignedIn` text / start error | Pass | Pass | Pass | N/A | Pass | |
 
-Derived consumers of a changed structure listed with a decision for each: `Pass` (`isolatedBaselineEnv.json` → both readers).
-
-One vocabulary: `Pass`. "signed in" matches `SignInReading`; the runtime names match the Agent Runtimes page (Codex, Claude, Antigravity, Grok).
+Derived consumers listed with a decision for each: `Pass`. One vocabulary: `Pass`.
 
 ## File Responsibility Mapping Verdict
 
-| File | Responsibility Is Singular And Clear? | Responsibility Matches The Intended Owner/Boundary? | Re-Tightened After Extraction? | Verdict | Notes |
+| File | Singular? | Matches Owner? | Re-Tightened? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `server-setting-secret-names.ts` (new) | Pass | Pass | Pass | Pass | |
 | `codex-sign-in-failure.ts` (new) | Pass | Pass | N/A | Pass | |
-| `codex-thread.ts` (561, net ≤ 0) | Pass | Pass | N/A | Pass | |
-| `server-settings-service.ts` (539, shrinks) | Pass | Pass | N/A | Pass | |
-| watcher test (634) | Pass | Pass | N/A | Pass | the test file is not grown materially by condition waits |
+| `codex-thread.ts` (561) | Pass | Pass | N/A | Pass | net shrink: the timed wait moves to the gate module |
+| `codex-thread-startup-gate.ts` | Pass | Pass | N/A | Pass | the wait times the gate's own promise |
+| `claude-session.ts` (525) | Pass | Pass | N/A | Pass | same line count |
+| `claude-session-event-converter.ts` (490 → 491) | Pass | Pass | N/A | Pass | stays under 500 |
+| `server-settings-service.ts` (539) | Pass | Pass | N/A | Pass | net shrink |
+| others | Pass | Pass | N/A | Pass | |
 
 ## Subsystem / Folder / File Placement Verdict
 
-| Path / Item | Target Placement Is Clear? | Folder Matches Owning Boundary? | Mixed-Layer Or Over-Split Risk | Verdict | Notes |
+| Path | Placement Clear? | Folder Matches? | Risk | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| all new files in existing folders | Pass | Pass | Low | Pass | |
+| all files in existing folders | Pass | Pass | Low | Pass | |
 
 ## Removal / Decommission Completeness Verdict
 
-| Item / Area | Redundant / Obsolete Piece To Remove Is Named? | Replacement Owner / Structure Is Clear? | Removal / Decommission Scope Is Explicit? | Verdict | Notes |
+| Item | Named? | Replacement Clear? | Scope Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| inline sensitive-name rule | Pass | Pass | Pass | Pass | |
-| counted-turn waits in watcher test | Pass | Fail (see AR-007) | Pass | Pass (replacement mechanism is AR-007) | |
-| Claude no-login mapping | Pass | Pass | Pass | Pass | `CLAUDE_RUNTIME_AUTHENTICATION_FAILED` keeps other auth failures |
+| inline sensitive rule and constant | Pass | Pass | Pass | Pass | |
+| timed wait body in `codex-thread.ts` | Pass | Pass | Pass | Pass | |
+| counted waits in the watcher test (50/20/200 turns) | Pass | Pass (`until` with `setImmediate` and a `Date.now()` bound) | Pass | Pass | |
+| no-login codes (`CLAUDE_RUNTIME_AUTHENTICATION_FAILED`, `AGY_STARTUP_REFUSED: authentication…`, `Grok Build: Authentication required…`) | Pass | Pass | Pass | Pass | other failures keep their codes |
+| SR-001's planned `AgyStreamProcess` change | Pass | N/A (dropped, SD-B5) | Pass | Pass | |
 
 ## Legacy / Backward-Compatibility Verdict
 
-| Area | Compatibility Wrapper / Dual-Path / Legacy Retention Exists? | Clean-Cut Removal Is Explicit? | Verdict | Notes |
+| Area | Legacy Retention? | Clean-Cut Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- |
 | all items | No | Pass | Pass | |
 
 ## Persisted-Data Transition Verdict (When Applicable)
 
-| Area / Stored Subject | Approved Decision | Evidence Is Sufficient? | Choice Is Proportionate? | Migration Safety Is Complete If Required? | Verdict | Notes |
+| Area | Decision | Evidence? | Proportionate? | Migration Safety? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| node `.env` settings (A) | Not Affected | Pass | Pass | N/A | Pass | same writer; names only |
+| node `.env` settings (A) | Not Affected | Pass | Pass | N/A | Pass | The save-time checks apply to new writes only. The startup reader is unchanged; `relayLoginTokensEnabled` still reads `true` case-insensitively. |
 
 ## Change / Refactor Safety Verdict
 
-| Area | Sequence Is Realistic? | Temporary Seams Are Explicit? | Cleanup / Removal Is Explicit? | Verdict |
+| Area | Sequence Realistic? | Seams Explicit? | Cleanup Explicit? | Verdict |
 | --- | --- | --- | --- | --- |
 | commits 1–6 (one per item; D.3 later) | Pass | Pass | Pass | Pass |
 
 ## Example Adequacy Verdict
 
-| Topic / Area | Example Was Needed? | Example Is Present And Clear? | Bad / Avoided Shape Is Explained When Helpful? | Verdict | Notes |
+| Topic | Needed? | Present? | Bad Shape? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| B wire example | Yes | Pass | Pass | Pass | |
-| B activation-failure example (Grok/agy) | Yes | Fail | N/A | Fail | AR-003 |
-| D.1 text | Yes | Pass | N/A | Pass | |
-| E doc outline | Yes | Pass | N/A | Pass | |
-| C wait shape in the fake-timer block | Yes | Fail | N/A | Fail | AR-007 |
+| run ERROR example | Yes | Pass | Pass | Pass | |
+| start-failure examples (Grok, Antigravity) | Yes | Pass | Pass ("RUNTIME_NOT_SIGNED_IN: …" prefix avoided) | Pass | |
+| S-B1 producer table | Yes | Pass | N/A | Pass | |
+| C wait shape in the fake-timer block | Yes | Pass | Pass (`vi.waitFor` excluded and why) | Pass | |
+| D.1 text, E doc outline | Yes | Pass | N/A | Pass | carried |
 
 ## Material Premise Validation (Only When Needed)
 
 ### P-001 — Codex ends the turn itself as `failed` after the interrupt was requested
 
-- Related approved requirement or established contract: AC-B1 ("exactly one error for the turn").
-- Relevant behavior ID(s): BEH-B1
-- Initiating basis kind: `System`
-- Independent product-supported initiating trigger: a user message to a Codex agent on a node without a Codex login (SCN-B1). The 401 retry sequence runs on its own (E-B1).
-- Support evidence: SD-B1 shows the turn ending `turn/completed status: "failed"` after the retries. The design's own Risks section names "Interrupting a Codex turn while its last retry is in flight".
-- Forward path: `error` 401 → `account/read` → interrupt requested. Codex answers `turn/completed` with `failed` or `interrupted` → `codex-turn-event-converter.ts` L72–81 emits `CODEX_TURN_FAILED` for `failed`.
-- Lifecycle preconditions and material consequence: a second error segment for the turn, if Codex reports `failed`.
-- Reachability: `Unclear` (no reproduction of the interrupt during the retry window).
-- Review consequence / proportionate response: no new machinery is required. The design already claims to drop "the turn's own failure/interrupt ERROR", so AR-002 asks only that it name the producer that would emit it and the owner that drops it. The blocking part of AR-002 is the interrupt order, which does not depend on this premise.
+- Status this round: no longer material. Under S-B1, both `turn/completed` outcomes (`failed` → `CODEX_TURN_FAILED`, `interrupted` → TURN_INTERRUPTED) are dropped for a reported turn by the handler. The handler sees `reported(T)` because it is recorded before the interrupt is sent. Whichever answer Codex gives, the user sees one error. Reachability stays `Unclear`, and the design no longer depends on it.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
-| Item | Why It Matters | Required Action | Status |
-| --- | --- | --- | --- |
-| BEH-A1 "with their value checks" assumes save-time checks that do not exist | AC-A1 alternate outcome | AR-001 | Open |
+None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-### AR-001 — A: the save-time value check for the relay login-token settings has no owner (`High`, category 4)
-
-- Type: `Design Impact`. Scope status: `Within Approved Scope`. Changes approved behavior: No.
-- Protects: AC-A1's alternate outcome ("An unknown runtime in the list is refused with the relay setting's own message") and BEH-A1 ("with their value checks").
-- Problem: S-A shows "→ value check → config", but no file in the mapping owns that check. Today the relay settings are registered without `valueValidation` (`server-settings-service.ts` L310–319), so `updateSetting` stores any value (L438–460). The only check runs when the value is read, in `parseRelayedNodeSettings` (`provider-relay-settings.ts` L53–77), which throws at startup. Once A opens these names, an owner can save `…_LOGIN_TOKEN_RUNTIMES=codex` from Settings, see "updated successfully", and the node then fails to start at its next restart with `PROVIDER_RELAY_SETTINGS_INVALID`.
-- Required update: name the owner and the sequence. `ServerSettingsService.updateSetting` runs the setting's registered `valueValidation`. For `…_LOGIN_TOKEN_RUNTIMES`, that validation calls a per-value check exported by `provider-relay-settings.ts`, which already owns `LOGIN_TOKEN_RUNTIME_KINDS` and the message `…names '<x>'; allowed: …`. `parseRelayedNodeSettings` uses the same check, so the list and its text keep one owner. Also say what `…_LOGIN_TOKENS` accepts (for example `true`/`false`, or any value as today), and add the case to the test file mapped for A.
-- Why proportionate: one registration and one exported function. It stops a saved typo from becoming a startup failure, which is the outcome AC-A1 asks for.
-- Recipient: Solution Designer.
-
-### AR-002 — B Codex: the not-signed-in sequence cannot run in the written order, and one ERROR producer of the turn is not on the spine (`High`, category 3)
-
-- Type: `Design Impact`. Scope: `Within Approved Scope`. Changes approved behavior: No.
-- Protects: AC-B1 (exactly one error; no further "Reconnecting…"; the user can send again) and REQ-B3.
-- Problem:
-  1. **Order.** The narrative says "emit one terminal ERROR, mark the turn failed, `interrupt(turnId)`". `CodexThread.markTurnFailed` (L413–421) sets `activeTurnId = null`. `CodexThread.interrupt` (~L262–275) throws when `activeTurnId !== turnId`. In this order the interrupt never reaches Codex. Codex keeps retrying for about 19 s with its later errors dropped, while the run already shows ERROR and has no active turn. The user's next message then starts a turn on a thread whose old turn is still running.
-  2. **Second producer.** The design drops "later errors of that turn" in the notification handler. A failed turn's ERROR also comes from `codex-turn-event-converter.ts` L72–81 (`turn/completed` status `failed` → `CODEX_TURN_FAILED`). The handler passes `turn/completed` on (L54–59; it is not stale once `activeTurnId` is null), and it cannot drop that message without also dropping the turn's end. See P-001.
-- Required update: write S-B1 in call order with one driver, `CodexSignInFailure` called by `CodexThread`. On `signedOut`, while the turn is still active: request `interrupt(turnId)`, then emit the one `RUNTIME_NOT_SIGNED_IN` ERROR and mark the turn failed. State what happens when the turn already ended or the interrupt request fails (the error is still emitted once and nothing more is done). List the turn's ERROR producers: the `error` notification, `thread/status/changed` error/failed (`CODEX_THREAD_STATUS_FAILED`), and `turn/completed` failed (`CODEX_TURN_FAILED`, converter). For each, name who drops it for a reported turn, for example the converter consulting the thread's reported turn. Also say how the asynchronous emission reaches the thread's listeners, since `emitLocalDerivedEvent` is private and `codex-thread.ts` must not grow.
-- Why proportionate: no new mechanism. This fixes the order and names a path that already exists.
-- Recipient: Solution Designer.
-
-### AR-003 — B Grok/Antigravity: these runtimes reach the user as activation failures, whose shape has a message but no code or details (`High`, category 2)
-
-- Type: `Design Impact`. Scope: `Within Approved Scope`. Changes approved behavior: No, if the design delivers AC-B5. Narrowing AC-B5 for activation failures instead would be a `Requirement Gap` for the user.
-- Protects: AC-B5/REQ-B4 (runtime's own text in the error's details), AC-B3/AC-B4 (one error with the same meaning), AC-B6.
-- Problem: the Data Contract covers only the run `ERROR` event. It says "Codex/Claude/Grok details are their error texts" and gives Antigravity's details text. S-B4 ends "→ backend factory → run ERROR → chat". In the code, both runtimes fail inside backend preparation:
-  - A standalone run's command fails with `ACTIVATION_FAILED` and `toMessage(error)` (`agent-run-command-coordinator.ts` L116–119). The web shows a `LOCAL_SUBMISSION_ERROR` segment with `message` and `details = error.toString()` (`localUserSubmission.ts` L243–255), so the details repeat the message.
-  - A team member or delegated agent fails as `AGENT_RUN_ACTIVATION_FAILED`/`COLLABORATION_AGENT_ACTIVATION_FAILED` with the message as its cause (`configured-agent-execution-handle.ts` L187, L358).
-
-  Nothing in that path carries the runtime's text separately, so the design as written cannot meet AC-B5 for Grok and Antigravity, and S-B3/S-B4 stop before the user.
-- Required update: walk the activation-failure path in the Data Contract for the standalone, team-member and delegated forms, with one example. Decide how the runtime's text reaches the user within the existing message-only shape, for example by appending it to the shared text: `"… for that node. (Grok Build: Authentication required: no auth method id provided)"`. For Antigravity, give the text without the URL (for example "Authentication required."). Alternatively, ask the user to narrow AC-B5 for activation-time failures. Correct S-B4's tail to the real path.
-- Why proportionate: it changes text composition only and adds no new wire field.
-- Recipient: Solution Designer.
-
-### AR-004 — B Antigravity: the sign-in prompt is evidenced only for `agy -p`, not for the server's argv (`Low`, category 1)
-
-- Evidence: SD-B4 ran `agy -p … --output-format stream-json` with stdout and stderr merged. The server spawns `--new-project|--conversation, --agent, --add-dir, --model, --input-format stream-json, --output-format stream-json, --dangerously-skip-permissions` (`agy-stream-process.ts` L58–66). BEH-B4's 60 s wait ending in the same "authentication failed or timed out" text makes it likely that the prompt also appears in that mode.
-- Required update: in the Guidance for Implementation, require one reproduction with the server's argv in a disposable container (stdout and stderr recorded separately) before the matcher is relied on.
-
-### AR-005 — B Claude: the synthetic "/login" assistant text is shown today; the design leaves it conditional (`Low`, category 10)
-
-- Evidence: `claude-session-content-block-processor.ts` L26–34 projects every assistant text block. Nothing in `backends/claude` checks `is_api_error_message` or `<synthetic>`.
-- Required update: state that it is dropped and where (the text projector or the content-block processor), so AC-B2's "one error" holds.
-
-### AR-006 — A: the exemption set should use the existing name constants, not literals (`Low`, category 6)
-
-- Evidence: the mapping lists the three names in the new file. The relay names are constants in `provider-relay-settings.ts` L8–10, and the design keeps `ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY` in the settings service.
-- Required update: import those constants (or move the context-tokens key into the new file and import it back), so that renaming a setting cannot silently re-hide it.
-
-### AR-007 — C: the prescribed `vi.waitFor` moves the fake clock that the failing catch-up cases control (`Medium`, category 10)
-
-- Type: `Design Impact`. Scope: `Within Approved Scope`.
-- Protects: REQ-C1/AC-C1 (pass reliably, and still fail when the watcher is wrong; the mutation check).
-- Problem: the catch-up block fakes `setTimeout`/`clearTimeout` (test L373–375). Vitest's `waitFor` calls `vi.advanceTimersByTime(interval)` on every check when fake timers are on (installed vitest, `test.DNmyFkvJ.js` ~L3380). A positive wait there therefore fires the catch-up timers (`PACKAGE_CATCH_UP_DELAY_MS`) that the test means to step by hand, so a case like "re-arms quietly once" can pass or fail for the wrong reason. The file's own `waitFor` helper (L152–158) polls with `setTimeout`, which is faked there, so it hangs in that block.
-- Required update: name the wait that works under the block's fake clock. For example, poll the asserted condition with `setImmediate` (not faked) under a `Date.now()` bound (`Date` is not faked); that is a condition wait, not a counted number of turns. Keep `vi.waitFor` only outside fake-timer blocks.
-- Why proportionate: the guidance changes, not the code shape.
+None open. All seven ARCH-REV-001 findings are resolved; see the prior-finding table in ARCH-REV-002.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Behavior Basis And Product Reality | 9 | AR-004 (Low) |
-| 2 | Data Contract And Persisted-Data Transition | 7 | AR-003 (High) |
-| 3 | Data-Flow Spine Inventory and Clarity | 7 | AR-002 (High) |
-| 4 | Ownership Clarity and Boundary Encapsulation | 7 | AR-001 (High) |
+| 1 | Behavior Basis And Product Reality | 10 | — (AR-004 resolved) |
+| 2 | Data Contract And Persisted-Data Transition | 10 | — (AR-003 resolved) |
+| 3 | Data-Flow Spine Inventory and Clarity | 10 | — (AR-002 resolved) |
+| 4 | Ownership Clarity and Boundary Encapsulation | 10 | — (AR-001 resolved) |
 | 5 | API / Interface / Query / Command Clarity | 10 | — |
-| 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 9 | AR-006 (Low) |
+| 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — (AR-006 resolved) |
 | 7 | Separation of Concerns and File Placement | 10 | — |
 | 8 | No Backward-Compatibility / No Legacy Retention | 10 | — |
 | 9 | Cleanup Completeness | 10 | — |
-| 10 | Design Actionability | 8 | AR-007 (Medium), AR-005 (Low) |
+| 10 | Design Actionability | 10 | — (AR-005, AR-007 resolved) |
 
-- Overall: `8.7/10`. Below the bar: categories 2, 3, 4 (High) and 10 (Medium).
+- Overall: `10/10`.
 
 ## Classification
 
-`Design Impact`. The design spec needs revision. All four blocking findings stay within the approved requirements. The alternative noted in AR-003 (narrowing AC-B5) would be a `Requirement Gap` only if the Solution Designer chooses it.
+N/A (Pass).
 
 ## Recommended Recipient
 
-Solution Designer.
+Implementation engineer (primary). Informational notice to the Solution Designer.
 
 ## Residual Risks
 
-- E: `CHROME_DEVEL_SANDBOX` also reaches the embedded server's children in isolated instances. That is harmless for Chromium-based tools that launch with their own sandbox flags. This is contributor-only, not a finding.
-- Antigravity: `agy-stream-process.ts` builds the `close` error from `stderrTail`, which will hold the OAuth URL. The rejection must come first and nothing may log that error. The design's "never logged or forwarded" covers this; the implementation tests should assert it.
-- Codex: suppressing 401 retry notices while `account/read` runs also hides them for a signed-in node with a transient 401. Only the final error shows, which REQ-B2 permits.
-- D.3 is unreviewed (SR-002).
+- E: `CHROME_DEVEL_SANDBOX` also reaches the embedded server's children in isolated instances. This is harmless and contributor-only.
+- Codex `codexErrorInfo` shape and agy wording may change on upgrades. These are covered by recorded-payload tests. An unrecognised agy wording keeps today's `AGY_STARTUP_REFUSED`.
+- The agy matcher treats "authentication failed or timed out" as not signed in. SD-B5 shows this is agy's own signed-out answer with the server argv, so it meets REQ-B2.
+- A signed-in Codex with a transient 401 hides its retry notices while `account/read` runs (about 100 ms). Accepted in Key Tradeoffs; REQ-B2 permits it.
+- D.3 is unreviewed and waits for DEC-005. The merge hold and the Mac conditions CON-001..005 still apply.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Material-Premise Gate: `Pass` (P-001 `Unclear` does not drive any new machinery)
-- Score: overall `8.7/10`; below 9: category 2 (AR-003), 3 (AR-002), 4 (AR-001), 10 (AR-007).
-- Notes: items D.1, D.2 and E pass as designed. A, B and C need the corrections above. The Low findings AR-004, AR-005 and AR-006 should be fixed in the same revision.
+- Review Decision: `Pass`
+- Material-Premise Gate: `Pass`
+- Score: overall `10/10`; no category below 9.
+- Notes: ready for implementation of A, B, C, D.1, D.2 and E. Not D.3.

@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / SR-001 handoff (items A, B, C, D.1, D.2, E) | SR-001 | N/A | Fail (Design Impact) | 8.7; 7 (categories 2, 3, 4) | AR-001..AR-007 |
+| ARCH-REV-002 | Round 2 / SR-002 revision | SR-001, SR-002 | Fail | Pass | 10; 10 | AR-001..AR-007 resolved |
 
 ## Revision Entries
 
@@ -27,3 +28,31 @@ None.
 - Score change and the resolved or new findings behind it: baseline 8.7/10.
 - Recommended recipient: Solution Designer.
 - Remaining risks or uncertainty: P-001 (whether Codex reports `failed` or `interrupted` after an interrupt during retries) is `Unclear`; D.3 is unreviewed (SR-002).
+
+### ARCH-REV-002 — Round 2: SR-002 resolves AR-001..AR-007
+
+- Canonical design review report: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/tickets/in-progress/autobyteus-22-small-follow-ups/design-review-report.md`
+- Review round and trigger: round 2, the Solution Designer's SR-002 revision (`handoff-SR-002.md`, commit `4d3bc3d9b9`).
+- Triggering role, report path, and finding IDs: Solution Designer; ARCH-REV-001 report; AR-001..AR-007.
+- Relevant solution revision IDs: `SR-001`, `SR-002`
+- Prior authoritative decision: `Fail` (Design Impact)
+- Current authoritative decision: `Pass`
+- What changed in the review result: every finding is resolved in the current design spec, requirements and investigation notes, and verified against the code at the cited lines and against the new evidence SD-B5. No new findings.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open (High) | Resolved | SR-002; design S-A, Interface Boundary Mapping; BEH-A1, AC-A1; E-A3; FU-003 | Two normalizers owned by `provider-relay-settings.ts` are registered as the settings' `valueValidation`. One shared unknown-runtime message serves both these checks and `parseRelayedNodeSettings`. `updateSetting` runs `normalizeForPersistence` (L438–460). |
+| AR-002 | Open (High) | Resolved | SR-002; design S-B1 and its producer table; E-B10 | `reported(T)` is recorded before `await interrupt(T)` while T is still active; then the error is emitted, then `markTurnFailed`. The handler drops the three producers for a reported turn. Dropping `turn/completed` is safe: the turn-scoped terminal ERROR ends the turn in the lifecycle converter (L58–80); `release()` needs only `activeTurnId` to be null; interrupt is bounded by the request timeout. The emitter is a closure given at construction. |
+| AR-003 | Open (High) | Resolved | SR-002; DEC-008; REQ-B4, AC-B5; Data Contract §2; E-B9 | The message ends with "(<Runtime> said: …)". `RuntimeNotSignedInStartError` has no `code`, so `describeActivationFailure` returns the message unchanged (`configured-agent-execution-support.ts` L41). Walked for the standalone, team-member and delegated forms, with examples. |
+| AR-004 | Open (Low) | Resolved | SR-002; SD-B5; E-B8; BEH-B4 | With the server argv, agy refuses at once before `init`, with no URL and no wait. `AgyStreamProcess` is no longer changed. |
+| AR-005 | Open (Low) | Resolved | SR-002; S-B2; E-B11 | `isClaudeNoCredential` skips the synthetic text and classifies the result; the builder carries `details`. |
+| AR-006 | Open (Low) | Resolved | SR-002; Ownership Map; Dependency Rules | The exemption set uses imported constants; the context-tokens key moves into the new file. |
+| AR-007 | Open (Medium) | Resolved | SR-002; Guidance (C) | A block-local `until` polls with `setImmediate` under a `Date.now()` bound; `vi.waitFor` is excluded from the fake-timer block; `advance` becomes only the fake-clock advance. |
+
+- New or remaining finding IDs: none.
+- Material classification changes: none (`Medium`/`High`).
+- Score change and the resolved or new findings behind it: 8.7 → 10. Category 2 (AR-003), 3 (AR-002), 4 (AR-001) 7 → 10; category 10 (AR-007, AR-005) 8 → 10; category 1 (AR-004) and 6 (AR-006) 9 → 10.
+- Recommended recipient: implementation engineer; informational notice to the Solution Designer.
+- Remaining risks or uncertainty: P-001 is no longer material (both outcomes are dropped). D.3 is unreviewed and waits for DEC-005.
