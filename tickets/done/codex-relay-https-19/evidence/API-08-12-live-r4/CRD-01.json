@@ -1,0 +1,140 @@
+{
+  "relayNodeId": "srv_vtkt_9SF",
+  "containerNodeId": "srv_kvOwddq0",
+  "pairing": {
+    "relaySeesContainerAt": "http://127.0.0.1:34199",
+    "containerSeesRelayAt": "http://host.docker.internal:37065"
+  },
+  "relayC2": [
+    "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS=true"
+  ],
+  "statesBefore": {
+    "codex_app_server": "SIGNED_OUT",
+    "claude_agent_sdk": "SIGNED_IN",
+    "antigravity_cli": "SIGNED_OUT",
+    "grok_build": "SIGNED_OUT",
+    "deepseek_harness": "NOT_INSTALLED"
+  },
+  "c1After": [
+    "AUTOBYTEUS_PROVIDER_RELAYS=gemini",
+    "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES=claude_agent_sdk,codex_app_server"
+  ],
+  "c1PeerSet": "1",
+  "statesAfter": {
+    "codex_app_server": "SIGNED_IN",
+    "claude_agent_sdk": "SIGNED_IN",
+    "antigravity_cli": "SIGNED_OUT",
+    "grok_build": "SIGNED_OUT",
+    "deepseek_harness": "NOT_INSTALLED"
+  },
+  "codexModels": [
+    "gpt-5.6-luna",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.1-terra",
+  "turn1": {
+    "ok": true,
+    "ms": 3510,
+    "text": "RELAY19-DOCKER-OK",
+    "errors": [],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "SYSTEM_INSTRUCTIONS_SUPPLIED",
+      "TURN_STARTED",
+      "SEGMENT_START",
+      "SEGMENT_CONTENT",
+      "SEGMENT_END",
+      "TOKEN_USAGE_UPDATED",
+      "TURN_COMPLETED"
+    ],
+    "relayLines": [
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200",
+      "openai/loginToken GET /backend-api/codex/models -> 200",
+      "openai/loginToken GET /backend-api/wham/accounts/check -> 200",
+      "openai/loginToken GET /backend-api/wham/settings/user -> 200",
+      "openai/loginToken GET /backend-api/wham/accounts/check -> 200",
+      "openai/loginToken POST /backend-api/codex/responses -> 200",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200"
+    ]
+  },
+  "turn1PromptTokens": [
+    6040
+  ],
+  "activity": {
+    "count": 10,
+    "distinct": [
+      "openai/loginToken GET /backend-api/codex/models -> 200",
+      "openai/loginToken GET /backend-api/wham/accounts/check -> 200",
+      "openai/loginToken GET /backend-api/wham/settings/user -> 200",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200",
+      "openai/loginToken POST /backend-api/codex/responses -> 200"
+    ]
+  },
+  "authFiles": [
+    {
+      "file": "/home/autobyteus/data/codex-relay-home/auth.json",
+      "tokenHits": [],
+      "accountHits": []
+    }
+  ],
+  "placeholder": {
+    "auth_mode": "chatgpt",
+    "OPENAI_API_KEY": null,
+    "account_id": "autobyteus-relay",
+    "refresh_token": "autobyteus-relay",
+    "last_refresh": "2099-01-01T00:00:00Z",
+    "keys": [
+      "access_token",
+      "account_id",
+      "id_token",
+      "refresh_token"
+    ],
+    "accessTokenIsLogin": false
+  },
+  "modes": [
+    "700 /home/autobyteus/data/codex-relay-home",
+    "600 /home/autobyteus/data/codex-relay-home/auth.json"
+  ],
+  "keyVariables": "",
+  "appServers": [
+    "CODEX_HOME=/home/autobyteus/data/codex-relay-home :: /usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex app-server -c model_auto_compact_token_limit=20000 -c agents.enabled=false -c chatgpt_base_url=\"http://127.0.0.1:40367/relay/openai/backend-api/\" -c model_providers.autobyteus_relay={name=\"AutoByteus relay\",base_url=\"http://127.0.0.1:40367/relay/openai/backend-api/codex\",wire_api=\"responses\",requires_openai_auth=true,supports_websockets=false,capabilities={remote_compaction=\"v2\"}} -c model_provider=autobyteus_relay -c features.apps=false -c features.plugins=false"
+  ],
+  "addedKeyOrCertificateFiles": [],
+  "scans": {
+    "files": {
+      "hits": [],
+      "bytes": 155306974
+    },
+    "processes": {
+      "hits": [],
+      "bytes": 79715
+    },
+    "containerLogs": {
+      "hits": [],
+      "bytes": 152345
+    }
+  },
+  "relaySide": {
+    "relayNodeLogHits": [],
+    "activityHits": [],
+    "activityKeys": [
+      "at",
+      "durationMs",
+      "method",
+      "path",
+      "peerNodeId",
+      "relayCredentialKind",
+      "relayId",
+      "status"
+    ]
+  },
+  "accountIdInContainerFiles": []
+}

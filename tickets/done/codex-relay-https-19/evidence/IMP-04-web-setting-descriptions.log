@@ -1,0 +1,10 @@
+# IMP-04 web setting descriptions parity
+# Command: pnpm -C autobyteus-web exec vitest run tests/integration/server-setting-descriptions-catalog.integration.test.ts --no-watch
+# Commit: ccc09d2282 (working tree clean for source)
+# Environment: Linux x86_64, Node v22.23.2, pnpm 10.28.2
+# Date: 2026-12-02T09:16Z
+
+ ✓ tests/integration/server-setting-descriptions-catalog.integration.test.ts > server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text 3ms
+ ✓ tests/integration/server-setting-descriptions-catalog.integration.test.ts > server setting descriptions: the server and the web catalogs > the Chinese catalog names the same settings, each with its own text 3ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)

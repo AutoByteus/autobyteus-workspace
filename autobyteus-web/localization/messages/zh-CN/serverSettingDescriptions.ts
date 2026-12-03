@@ -36,8 +36,8 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.DEFAULT_VIDEO_GENERATION_MODEL": "之后的媒体工具调用使用的默认视频生成模型标识。",
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_PEER": "为此节点中继模型调用并附加凭据的已配对节点的节点 ID；为空：不中继。重启后生效。",
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAYS": "在被中继的节点上：中继节点拥有 API 密钥的中继（以逗号分隔：anthropic、openai、xai、deepseek、gemini、kimi、glm、qwen、mistral、minimax）。重启后生效。",
-  "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES": "在被中继的节点上：使用中继节点登录令牌运行的运行时（claude_agent_sdk、grok_build）。重启后生效。",
-  "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS": "在中继节点上：为 true 时，被中继的调用使用此节点的登录令牌（Claude、Grok）而不是 API 密钥。默认关闭。",
+  "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES": "在被中继的节点上：使用中继节点登录令牌运行的运行时（claude_agent_sdk、codex_app_server、grok_build）。重启后生效。",
+  "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS": "在中继节点上：为 true 时，被中继的调用使用此节点的登录令牌（Claude、Codex、Grok）而不是 API 密钥。默认关闭。",
   "settings.server.description.AUTOBYTEUS_SANDBOX_IMAGE": "沙箱启动所用的服务器镜像；默认：此节点自身的版本（autobyteus/autobyteus-server:<version>）。",
   // autobyteus-661：Manage Nodes → 此节点的两个可见性开关（措辞同 nodes.privateNetwork.findable.label、nodes.localNetwork.label）。
   "settings.server.description.PRIVATE_NETWORK_VISIBLE": "在我的私有网络中可见：私有网络中的其他 AutoByteus 节点可以看到此节点的名称并请求配对。默认关闭。",

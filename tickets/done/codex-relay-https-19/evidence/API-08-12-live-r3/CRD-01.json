@@ -1,0 +1,84 @@
+{
+  "relayNodeId": "srv_BM-5CC4i",
+  "containerNodeId": "srv_bnn9cBxG",
+  "pairing": {
+    "relaySeesContainerAt": "http://127.0.0.1:42525",
+    "containerSeesRelayAt": "http://host.docker.internal:45923"
+  },
+  "relayC2": [
+    "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS=true"
+  ],
+  "statesBefore": {
+    "codex_app_server": "SIGNED_OUT",
+    "claude_agent_sdk": "SIGNED_IN",
+    "antigravity_cli": "SIGNED_OUT",
+    "grok_build": "SIGNED_OUT",
+    "deepseek_harness": "NOT_INSTALLED"
+  },
+  "c1After": [
+    "AUTOBYTEUS_PROVIDER_RELAYS=gemini",
+    "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES=claude_agent_sdk,codex_app_server"
+  ],
+  "c1PeerSet": "1",
+  "statesAfter": {
+    "codex_app_server": "SIGNED_IN",
+    "claude_agent_sdk": "SIGNED_IN",
+    "antigravity_cli": "SIGNED_OUT",
+    "grok_build": "SIGNED_OUT",
+    "deepseek_harness": "NOT_INSTALLED"
+  },
+  "codexModels": [
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.1-terra",
+  "turn1": {
+    "ok": true,
+    "ms": 3510,
+    "text": "RELAY19-DOCKER-OK",
+    "errors": [],
+    "frameTypes": [
+      "AGENT_STATUS",
+      "AGENT_INPUT_STATE",
+      "AGENT_COMMAND_ACK",
+      "SYSTEM_INSTRUCTIONS_SUPPLIED",
+      "TURN_STARTED",
+      "SEGMENT_START",
+      "SEGMENT_CONTENT",
+      "SEGMENT_END",
+      "TOKEN_USAGE_UPDATED",
+      "TURN_COMPLETED"
+    ],
+    "relayLines": [
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200",
+      "openai/loginToken GET /backend-api/codex/models -> 200",
+      "openai/loginToken GET /backend-api/wham/accounts/check -> 200",
+      "openai/loginToken GET /backend-api/wham/settings/user -> 200",
+      "openai/loginToken GET /backend-api/wham/accounts/check -> 200",
+      "openai/loginToken POST /backend-api/codex/responses -> 200",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200"
+    ]
+  },
+  "turn1PromptTokens": [
+    6042
+  ],
+  "activity": {
+    "count": 10,
+    "distinct": [
+      "openai/loginToken GET /backend-api/codex/models -> 200",
+      "openai/loginToken GET /backend-api/wham/accounts/check -> 200",
+      "openai/loginToken GET /backend-api/wham/settings/user -> 200",
+      "openai/loginToken POST /backend-api/codex/analytics-events/events -> 200",
+      "openai/loginToken POST /backend-api/codex/responses -> 200"
+    ]
+  },
+  "authFiles": []
+}

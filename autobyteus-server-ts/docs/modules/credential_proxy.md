@@ -55,7 +55,7 @@ outside the runtime, so the runtime never holds it. See
     peer forwarder, the Messages stream reader, `ProviderRelayAccess` with its
     per-run observers, the process relay slot);
   - `provider-relay-peer/`: the relay node's side of relayed calls (the handler,
-    the activity log, the Grok login reader, the relay offer a new
+    the activity log, the Codex and Grok login reader, the relay offer a new
     sandbox gets);
   - `credential-proxy-forwarder.ts`: the caller-path checks and one forwarded call;
   - `credential-proxy-routes.ts`, `credential-proxy-local-server.ts`: the
@@ -252,7 +252,7 @@ and the CLIs' own account paths are allowed.
 | Relay | Upstream | API key attached | Login token attached |
 | --- | --- | --- | --- |
 | `anthropic` | `api.anthropic.com` (`/v1/messages`, `/v1/messages/count_tokens`, `/v1/models`) | `x-api-key` (`provider.anthropic.api-key`) | `Authorization: Bearer` (`provider.anthropic.login-token`, C9); Claude Code's own `anthropic-beta` passes |
-| `openai` | `api.openai.com` (`/v1/responses…`, `/v1/chat/completions`, `/v1/models`) | `Authorization: Bearer` (`provider.openai.api-key`) | none (DEC-115) |
+| `openai` | `api.openai.com` (`/v1/responses…`, `/v1/chat/completions`, `/v1/models`) | `Authorization: Bearer` (`provider.openai.api-key`) | the relay node's own Codex ChatGPT login: `Authorization: Bearer` and `chatgpt-account-id`, to `chatgpt.com` (`GET`/`POST /backend-api/codex/…`, `GET /backend-api/wham/…`; never `ps/…`) |
 | `xai` | `api.x.ai` (`/v1/chat/completions`, `/v1/responses`, `/v1/messages`, models, `/v1/api-key`) | `Authorization: Bearer` (`provider.grok.api-key`) | the relay node's own Grok login, Bearer |
 | `deepseek` | `api.deepseek.com` (`POST /anthropic/v1/messages` for DeepSeek Harness, `POST /chat/completions` for native DeepSeek) | `x-api-key` (`provider.deepseek.api-key`) | none |
 | `gemini` | `generativelanguage.googleapis.com` (`generateContent`, `streamGenerateContent`, `countTokens`, models) | `x-goog-api-key` (AI Studio key) | none |
@@ -271,7 +271,7 @@ runtime goes through its relay and the relay node attaches the credential:
 | --- | --- |
 | `AUTOBYTEUS_PROVIDER_RELAY_PEER` | The relay node's node ID (a paired peer). Empty: not relayed. |
 | `AUTOBYTEUS_PROVIDER_RELAYS` | The relays the relay node has API keys for. |
-| `AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES` | The runtimes (`claude_agent_sdk`, `grok_build`) that run on the relay node's login token. Codex always uses the API key: in ChatGPT mode it sends its model calls only to an HTTPS workspace backend, which a loopback relay is not (DEC-115). |
+| `AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES` | The runtimes (`claude_agent_sdk`, `codex_app_server`, `grok_build`) that run on the relay node's login token. |
 
 A runtime listed in the third setting uses `loginToken` on its relay, otherwise
 `apiKey` when its relay is listed, otherwise it is signed out with the reason
@@ -292,7 +292,7 @@ control queries, Grok discovery) the **node pass**. The launch shapes:
 | --- | --- |
 | Native (AutoByteus) | the autobyteus-ts client's endpoint is the relay (FU-003); the pass is its key |
 | Claude Agent SDK | `ANTHROPIC_BASE_URL`; `ANTHROPIC_API_KEY` (apiKey) or `CLAUDE_CODE_OAUTH_TOKEN` (loginToken); none of the node's own Claude credentials |
-| Codex | a custom provider on the relay with the node pass as its bearer (always the API key, DEC-115) |
+| Codex | a custom provider `autobyteus_relay` on the relay. apiKey: `base_url=<relay>/v1`, the node pass as `experimental_bearer_token`, the node's default Codex home. loginToken: Codex's ChatGPT login on the same plain-HTTP loopback relay (`base_url=<relay>/backend-api/codex`, `chatgpt_base_url=<relay>/backend-api/`, `requires_openai_auth`, no WebSocket, `remote_compaction = "v2"`, apps and plugins off), with `CODEX_HOME=<app-data-dir>/codex-relay-home`, whose placeholder `auth.json` holds the node pass and fixed placeholders (no credential), rewritten at each launch. Neither has the node's own OpenAI keys |
 | Grok Build | `GROK_XAI_API_BASE_URL`; `XAI_API_KEY` (apiKey) or `GROK_AUTH_PROVIDER_ACCESS_TOKEN` (loginToken) |
 | DeepSeek Harness | `DEEPSEEK_BASE_URL=<relay>/anthropic`, `DEEPSEEK_API_KEY=<pass>` (every node) |
 
@@ -321,7 +321,7 @@ peer by its signature (NA-9); its handler (`ProviderRelayPeerHandler`) then, in
 order: refuses an unknown relay, kind, path or method (`PATH_NOT_ALLOWED`); a
 `loginToken` call while its `AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS` is off
 (`RELAY_LOGIN_TOKENS_OFF`); a missing credential (`RELAY_KEY_NOT_SET`,
-`RELAY_LOGIN_TOKEN_NOT_SET`) or an expired Grok login
+`RELAY_LOGIN_TOKEN_NOT_SET`) or an expired Codex or Grok login
 (`RELAY_LOGIN_EXPIRED`); then forwards with exactly the declared kind's
 credential (no swap) and writes one activity line. Every reply it sends is marked
 `x-autobyteus-relay-reply: forwarded | refused`; the relayed side passes a marked
@@ -343,7 +343,20 @@ setup-token`, stored once with `pnpm secrets:import` (`CLAUDE_CODE_OAUTH_TOKEN=�
 in the source file → `provider.anthropic.login-token`), never in the plain-text
 settings. Grok's is the relay node's own login (`~/.grok/auth.json`), read for
 each call and never renewed by AutoByteus; an expired one is refused so its owner
-signs in again. Codex has no login-token mode through a relay (DEC-115).
+signs in again. Codex's is the relay node's own ChatGPT login (`$CODEX_HOME/auth.json`,
+else `~/.codex/auth.json`): its access token and account, read for each call and
+never written or renewed by AutoByteus; refused when missing (or without its
+account) or expired (the access token's `exp`), with a text telling the owner to
+sign in to, or use, Codex on the relay node. The relay node's own Codex keeps the
+login fresh when its owner uses it; one left unused for about ten days expires.
+The relay node's account is attached over the relayed Codex's placeholder and
+kept out of the reply's headers. The relayed node holds no Codex credential and
+needs no account setting: Codex runs there as a custom provider, which uses the
+ChatGPT login without the built-in OpenAI provider's HTTPS workspace check, so
+the relay stays plain HTTP on loopback (autobyteus-19). A relayed node that
+switches Codex between the API key and the login token uses a different Codex
+home, so a Codex thread started in one mode does not resume in the other.
+Codex's ChatGPT apps and plugins are not available on a relayed node.
 
 **Provider relay activity (C5).** On the relay node,
 `<app-data-dir>/provider-relays/activity.jsonl`: one line per relayed call,
@@ -508,6 +521,15 @@ definition: where a token may go is decided by the app.
   the proxy for an agent with its skill, from a GitHub source and a local folder.
 - `tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts`:
   gated real runs per runtime, with the skill added and removed.
+- `tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts`: gated
+  (`RUN_CODEX_RELAY_DOCKER_E2E=1` and `CODEX_RELAY_DOCKER_E2E_IMAGE`; Linux with
+  Docker and a signed-in Codex). A built relay node is paired with a relayed node
+  in a container. The checks: Codex on the relay node's ChatGPT login (turns, a
+  shell tool call, remote compaction); the refusals for a missing login and for
+  the login-token setting off; Claude and Gemini routing; no login value in the
+  container; and the login file left unchanged. The file header gives the image
+  build and the command. It spends the login's ChatGPT quota. Rerun it for a new
+  Codex version in the server image.
 - Web: `components/integrations/__tests__/IntegrationsPage.spec.ts` and the
   rendered probe `pnpm -C autobyteus-web test:e2e:integrations-page`.
 

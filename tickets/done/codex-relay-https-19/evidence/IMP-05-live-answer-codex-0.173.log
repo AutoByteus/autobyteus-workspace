@@ -1,0 +1,313 @@
+# IMP-05 live check: real Codex app-server through the product's provider relays (autobyteus-19)
+# Command: RUN_IE19_LIVE=1 TEST_IE19_MODE=answer TEST_IE19_CODEX_BIN=~/.local/bin/codex (0.173.0)
+#   pnpm -C autobyteus-server-ts exec vitest run tests/integration/credential-proxy/zz-ie19-live.integration.test.ts --no-watch
+# Commit: source identical to ccc09d2282 (runs made on the working tree before the commit; no source change after).
+# Environment: Linux x86_64 (the relay node machine), Node 22.23.2, vitest 4.1.12; relay node = in-process ProviderRelayPeerHandler with the real
+# RelayLoginTokenReader reading ~/.codex/auth.json (read only) and the real https://chatgpt.com; relayed node = real createCredentialProxyHost
+# (C1: codex_app_server listed for the login token), real PeerRelayClient signing, real node access gate; Codex app-server launched with the
+# product's resolveCodexAppServerLaunch. Driver: IMP-05-live-driver.integration.test.ts.txt (copied into tests/integration/credential-proxy/ for
+# the run, then removed; not committed as a suite). Date: 2026-12-02. Value-free: no token, account ID or pass below (checked against the login file).
+
+{
+  "mode": "answer",
+  "control_appsAndPluginsLeftOn": false,
+  "codexVersion": "codex-cli 0.173.0",
+  "steps": [
+    {
+      "at": "0.2s",
+      "name": "initialize",
+      "ok": true
+    },
+    {
+      "at": "2.5s",
+      "name": "account/read",
+      "ok": false,
+      "accountType": null,
+      "error": "selected workspace missing from routing discovery"
+    },
+    {
+      "at": "2.5s",
+      "name": "model/list",
+      "ok": true,
+      "count": 10
+    },
+    {
+      "at": "3.4s",
+      "name": "account/rateLimits/read",
+      "ok": true,
+      "resultKeys": [
+        "ordinaryUsageAllowed",
+        "rateLimits",
+        "rateLimitsByLimitId",
+        "rateLimitResetCredits",
+        "accountId",
+        "rateLimitUpsell"
+      ]
+    },
+    {
+      "at": "3.4s",
+      "name": "thread/start",
+      "ok": true,
+      "model": "gpt-6.2-sol"
+    },
+    {
+      "at": "5.7s",
+      "name": "turn-1",
+      "status": "completed",
+      "turnError": null,
+      "errorNotifications": [],
+      "agentText": [
+        "RELAY19-OK"
+      ],
+      "commands": [],
+      "itemTypes": [
+        "userMessage",
+        "agentMessage"
+      ]
+    },
+    {
+      "at": "9.2s",
+      "name": "turn-2-shell",
+      "status": "completed",
+      "turnError": null,
+      "errorNotifications": [],
+      "agentText": [
+        "I\u2019ll run the command.",
+        "relay19-shell"
+      ],
+      "commands": [
+        {
+          "command": "/bin/bash -lc 'echo relay19-shell'",
+          "exitCode": 0,
+          "output": "relay19-shell"
+        }
+      ],
+      "itemTypes": [
+        "userMessage",
+        "agentMessage",
+        "commandExecution",
+        "agentMessage"
+      ]
+    },
+    {
+      "at": "11.9s",
+      "name": "compact",
+      "requestError": null,
+      "firstEnd": "turn/completed",
+      "sawThreadCompacted": false,
+      "itemTypes": [
+        "contextCompaction"
+      ],
+      "turnStatus": "completed",
+      "errorNotifications": []
+    },
+    {
+      "at": "14.1s",
+      "name": "turn-3-after-compaction",
+      "status": "completed",
+      "turnError": null,
+      "errorNotifications": [],
+      "agentText": [
+        "relay19-shell"
+      ],
+      "commands": [],
+      "itemTypes": [
+        "userMessage",
+        "agentMessage"
+      ]
+    }
+  ],
+  "launchArgs": [
+    "app-server",
+    "-c",
+    "agents.enabled=false",
+    "-c",
+    "chatgpt_base_url=\"http://127.0.0.1:40255/relay/openai/backend-api/\"",
+    "-c",
+    "model_providers.autobyteus_relay={name=\"AutoByteus relay\",base_url=\"http://127.0.0.1:40255/relay/openai/backend-api/codex\",wire_api=\"responses\",requires_openai_auth=true,supports_websockets=false,capabilities={remote_compaction=\"v2\"}}",
+    "-c",
+    "model_provider=autobyteus_relay",
+    "-c",
+    "features.apps=false",
+    "-c",
+    "features.plugins=false"
+  ],
+  "relayBaseUrlIsLoopbackHttp": true,
+  "placeholderHasRealToken": false,
+  "relayedEnvHasOpenAiKeys": [],
+  "codexHomeIsRelayHome": true,
+  "relayedAppDataFiles": [
+    "codex-relay-home",
+    "codex-relay-home/auth.json"
+  ],
+  "relayNodeActivity": [
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/codex/models",
+      "status": 200,
+      "durationMs": 345
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/wham/accounts/check",
+      "status": 200,
+      "durationMs": 749
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/wham/accounts/check",
+      "status": 200,
+      "durationMs": 694
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/wham/accounts/check",
+      "status": 200,
+      "durationMs": 701
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/wham/usage",
+      "status": 200,
+      "durationMs": 284
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/wham/rate-limit-reset-credits",
+      "status": 200,
+      "durationMs": 825
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "GET",
+      "path": "/backend-api/wham/settings/user",
+      "status": 200,
+      "durationMs": 225
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/analytics-events/events",
+      "status": 200,
+      "durationMs": 292
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/responses",
+      "status": 200,
+      "durationMs": 1106
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/analytics-events/events",
+      "status": 200,
+      "durationMs": 206
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/responses",
+      "status": 200,
+      "durationMs": 585
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/responses",
+      "status": 200,
+      "durationMs": 777
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/analytics-events/events",
+      "status": 200,
+      "durationMs": 153
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/analytics-events/events",
+      "status": 200,
+      "durationMs": 128
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/responses",
+      "status": 200,
+      "durationMs": 703
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/analytics-events/events",
+      "status": 200,
+      "durationMs": 135
+    },
+    {
+      "relayId": "openai",
+      "relayCredentialKind": "loginToken",
+      "method": "POST",
+      "path": "/backend-api/codex/responses",
+      "status": 200,
+      "durationMs": 1031
+    }
+  ],
+  "relayedNodeLocalCalls": [
+    {
+      "message": "GET /backend-api/wham/accounts/check allowed",
+      "count": 3
+    },
+    {
+      "message": "GET /backend-api/codex/models allowed",
+      "count": 1
+    },
+    {
+      "message": "GET /backend-api/wham/rate-limit-reset-credits allowed",
+      "count": 1
+    },
+    {
+      "message": "GET /backend-api/wham/usage allowed",
+      "count": 1
+    },
+    {
+      "message": "POST /backend-api/codex/analytics-events/events allowed",
+      "count": 5
+    },
+    {
+      "message": "GET /backend-api/wham/settings/user allowed",
+      "count": 1
+    },
+    {
+      "message": "POST /backend-api/codex/responses allowed",
+      "count": 5
+    }
+  ],
+  "relayNodeLoginUnchanged": true,
+  "durationS": 14.128
+}

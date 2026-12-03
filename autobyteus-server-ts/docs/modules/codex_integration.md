@@ -24,6 +24,9 @@ claim child-process environment isolation for Codex, Claude, terminal, or
 Electron. Operator-supplied ambient state inherited by Codex is runtime
 continuity, not containment evidence, and Codex does not become a credential
 source for other providers. `STRONG_AGENT_ISOLATION` remains deferred.
+On a relayed node Codex instead runs through the `openai` provider relay, on the
+relay node's API key or its Codex ChatGPT login, with none of the node's own
+OpenAI credentials ([Credential Proxy § Provider Relays](./credential_proxy.md#provider-relays)).
 
 ## Native Runtime Architecture
 

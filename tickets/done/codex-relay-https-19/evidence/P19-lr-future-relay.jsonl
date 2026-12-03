@@ -1,0 +1,15 @@
+{"at":"2026-12-02T08:19:54.639Z","note":"listening http://127.0.0.1:47619/relay/openai","wsMode":"refuse404"}
+{"at":"2026-12-02T08:19:55.924Z","method":"GET","path":"/backend-api/ps/plugins/installed","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":14622,"ms":192}
+{"at":"2026-12-02T08:19:56.074Z","method":"GET","path":"/backend-api/ps/plugins/installed","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":13418,"ms":341}
+{"at":"2026-12-02T08:19:56.120Z","method":"GET","path":"/backend-api/codex/models","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":182223,"ms":389}
+{"at":"2026-12-02T08:19:56.150Z","method":"GET","path":"/backend-api/codex/models","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":183127,"ms":416}
+{"at":"2026-12-02T08:19:56.296Z","method":"POST","path":"/backend-api/ps/mcp","status":200,"callerHadAuth":false,"contentType":"application/json","bytes":196,"ms":94}
+{"at":"2026-12-02T08:19:56.341Z","method":"POST","path":"/backend-api/codex/analytics-events/events","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":76,"ms":148}
+{"at":"2026-12-02T08:19:56.344Z","method":"GET","path":"/backend-api/ps/plugins/suggested/codex","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":605,"ms":166}
+{"at":"2026-12-02T08:19:56.400Z","method":"POST","path":"/backend-api/ps/mcp","status":204,"callerHadAuth":false,"bytes":0,"ms":102}
+{"at":"2026-12-02T08:19:56.480Z","method":"GET","path":"/backend-api/wham/accounts/check","status":200,"callerHadAuth":true,"contentType":"application/json","accounts":[{"isLoginAccount":true,"workspace_backend_origin":"NO_CONSTRAINT","account_routing_override":"NO_CONSTRAINT"}],"ms":758}
+{"at":"2026-12-02T08:19:56.771Z","method":"POST","path":"/backend-api/ps/mcp","status":200,"callerHadAuth":false,"contentType":"application/json","bytes":112443,"ms":369}
+{"at":"2026-12-02T08:19:57.225Z","method":"GET","path":"/backend-api/wham/accounts/check","status":200,"callerHadAuth":true,"contentType":"application/json","accounts":[{"isLoginAccount":true,"workspace_backend_origin":"NO_CONSTRAINT","account_routing_override":"NO_CONSTRAINT"}],"ms":704}
+{"at":"2026-12-02T08:19:57.234Z","method":"GET","path":"/backend-api/wham/settings/user","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":323,"ms":279}
+{"at":"2026-12-02T08:19:59.905Z","method":"POST","path":"/backend-api/codex/responses","status":200,"callerHadAuth":true,"bytes":99155,"ms":2589}
+{"at":"2026-12-02T08:20:00.072Z","method":"POST","path":"/backend-api/codex/analytics-events/events","status":200,"callerHadAuth":true,"contentType":"application/json","bytes":76,"ms":159}

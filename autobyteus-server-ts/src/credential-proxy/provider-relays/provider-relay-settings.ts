@@ -14,11 +14,11 @@ export type RelayCredentialKind = "apiKey" | "loginToken";
 export const RELAY_CREDENTIAL_KINDS: readonly RelayCredentialKind[] = Object.freeze(["apiKey", "loginToken"]);
 
 /**
- * The runtimes that can run on a relay node's login token. Not Codex (DEC-115, IMP-12): in ChatGPT mode it sends its
- * model calls only to an HTTPS workspace backend, which a loopback relay is not; Codex runs on the API key.
+ * The runtimes that can run on a relay node's login token. Codex runs as a custom provider on its ChatGPT login,
+ * through the same loopback relay (autobyteus-19, P19).
  */
-export type LoginTokenRuntimeKind = "claude_agent_sdk" | "grok_build";
-export const LOGIN_TOKEN_RUNTIME_KINDS: readonly LoginTokenRuntimeKind[] = Object.freeze(["claude_agent_sdk", "grok_build"]);
+export type LoginTokenRuntimeKind = "claude_agent_sdk" | "codex_app_server" | "grok_build";
+export const LOGIN_TOKEN_RUNTIME_KINDS: readonly LoginTokenRuntimeKind[] = Object.freeze(["claude_agent_sdk", "codex_app_server", "grok_build"]);
 export const isLoginTokenRuntimeKind = (runtimeKind: string): runtimeKind is LoginTokenRuntimeKind =>
   (LOGIN_TOKEN_RUNTIME_KINDS as readonly string[]).includes(runtimeKind);
 
