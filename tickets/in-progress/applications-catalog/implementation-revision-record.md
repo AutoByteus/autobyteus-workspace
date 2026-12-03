@@ -9,6 +9,7 @@ Task autobyteus-46 (applications listing). The current code and `implementation-
 | IR-001 | Solution Designer, `design-spec.md` at SR-004, architecture review ARCH-REV-002 Pass (steps S1–S7) | N/A | `Initial Baseline` | `SR-004`, `ARCH-REV-001`, `ARCH-REV-002`; `CRR-*` / `API-REV-*` / `DR-*`: `N/A` | S1–S7 built from the SR-004 design (commits `f3e6d9fc7b`…`8f5eef3dc8` (S1 `f3e6d9fc7b`, S2 `f2c4fa39ba`, S3 `2cb2ef7273`, S4 `cbbcd7656d`, S5 `4427a214e6`, built-server e2e `bf6279d066`, browser probe `6ac440c1a4`, S6 `f581107fa6`, S7 `8f5eef3dc8`)); never handed to code review: ARCH-REV-003 withdrew the pass before the handoff |
 | IR-002 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-003 (withdrawal) and ARCH-REV-004 (Pass) on `design-spec.md` SR-005 | AR-006, AR-007, AR-008, AR-009 (Medium/Low, single owners); AR-010 (Low, wording only) | `Design Impact` (answered by the Solution Designer's SR-005; this entry is the implementation of it) | `SR-005`, `ARCH-REV-003`, `ARCH-REV-004`; `CRR-*` / `API-REV-*` / `DR-*`: `N/A` | One owner per decision; checks rerun for the reached code; handed to code review |
 | IR-003 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail), round 1 | CR-001, CR-002 (Low, Local Fix); CR-003 (Requirement Gap, decided by SR-006: no code change); OA-001 (open, waits for the key) | `Local Fix` | `SR-006`, `CRR-001`; `ARCH-REV-*` / `API-REV-*` / `DR-*`: `N/A` | The file install's owner refusal is decided from the gate's HTTP status; the packages composition takes the listing source and fetch as required inputs; handed to the targeted delta review |
+| IR-004 | Code Reviewer, `code-review-report.md`, CRR-002 (Blocked on OA-001), round 2; Solution Designer messages of 2026-12-03 | OA-001 | `Local Fix` | `CRR-002`; `SR-*` (the Solution Designer's OA-001 notes, no revision of intent); `ARCH-REV-*` / `API-REV-*` / `DR-*`: `N/A` | The listing's public key is built in with its test; the founder setup runs in the team's environment; the Secret Gate passes; handed to the delta review of that change |
 
 ## Revision Entries
 
@@ -86,3 +87,27 @@ Task autobyteus-46 (applications listing). The current code and `implementation-
 - Local validation and result: IMP-19…IMP-30 in `implementation-handoff.md`: both typechecks at their baselines, the focused web specs (50) and the server unit set (203) pass, four mutation checks are caught (MUT-10…MUT-13), the built-server application E2E files and the browser probe pass, and the whole web, E2E and integration suites were rerun. The whole web suite has one failure, `projectRunsStore.spec.ts`, which fails the same way on the base commit's web tree (FU-007, sent to the Solution Designer); the whole E2E suite has the four files that fail on the base (FU-005).
 - Next recipient or routing: Code Reviewer, Targeted Delta Review of CR-001 and CR-002 (OA-001 and CR-003's outcome ride along; no code change for CR-003).
 - Remaining limitations or risks: OA-001 (the built-in key is still empty; the key and its valid-Ed25519 test follow on the Solution Designer's message). Process note: my first mutation run of this round restored the web sources from git before the fix was committed and removed it; I re-applied the fix, committed it, and ran the mutations on the committed code (IMP-26 says so).
+
+### IR-004 — OA-001: the applications repository exists and its listing key is built in
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md` / `code-review-revision-record.md`, CRR-002 (Blocked on OA-001 only); the Solution Designer's messages of 2026-12-03 (adapt the founder setup so it runs it itself; then the public key and the Secret Gate finding).
+- Triggering finding IDs: OA-001
+- Classification: `Local Fix`
+- Prior authoritative result: IR-003 (code `6114ffe9ae`, `94ca435779`), reviewed; the built-in key was `""`.
+- Current authoritative result: `APPLICATIONS_LISTING_PUBLIC_KEY_PEM` is the key of `AutoByteus/autobyteus-applications` (fingerprint SHA256:691c15d1…bd36).
+- Related solution revision IDs: `SR-006` (unchanged); the 2026-12-03 notes in `solution-revision-record.md`
+- Related architecture-review revision IDs: `N/A`
+- Related code-review revision IDs: `CRR-002`
+- Related API/E2E revision IDs: `N/A`
+- Related delivery revision IDs: `N/A`
+- Why this implementation revision is recorded: the last open item of the source review; the key exists since the Solution Designer's setup run.
+- Approved behavior or requirement IDs affected: BEH-006; REQ-002, REQ-013; AC-012 (a node now verifies the real listing with a built-in key once it is released).
+- Implementation delta:
+  - `application-listing-source.ts`: the PEM constant and its provenance comment; `application-listing-entry.test.ts`: one case (Ed25519, the recorded fingerprint, not the Extensions' key).
+  - Ticket folder, `founder-setup-applications-repository.sh` (`3b6e586f66`, run by the Solution Designer): the workspace repository is found from the ticket folder; `--local-repo`; the https origin accepted next to SSH, still only `AutoByteus/autobyteus-applications` (a token in the address is not printed); the key folder is checked against the derived paths; an existing local folder is used only if empty or this repository; the new repository takes the workspace repository's commit identity where git has no global one. The last two are beyond the request: without the identity the script could not commit here, and `--local-repo` could otherwise publish an unrelated folder. Key creation, secret by stdin, the GitHub check and what is printed are unchanged. `probes/founder-setup-stub-validation.sh` rewritten for the Mac, team-environment and superproject layouts.
+  - `.gitleaks.toml`: the made-up token the probe's first version held (and IMP-31's redacted quote of it), limited to those two files in commits `3b6e586f66` and `fcbe8db4ef`; the public key's fingerprint, that exact value, generic rule only. The probe now builds that URL at run time.
+- Changed files or areas: `autobyteus-server-ts/src/application-packages/listing/application-listing-source.ts`, `autobyteus-server-ts/tests/unit/application-packages/application-listing-entry.test.ts`, `.gitleaks.toml`, the ticket's script and probe. Commits `3b6e586f66`, `1c296cbb7b`, `0d5a69ced4`.
+- Local validation and result: IMP-31…IMP-39 in `implementation-handoff.md`: server typecheck at its baseline, build, 204 unit tests, the focused built-server E2E (only the two base failures), the published repository matches the built constant, the Secret Gate passes.
+- Next recipient or routing: Code Reviewer, delta review of this change (CRR-002).
+- Remaining limitations or risks: no node has verified a real signed listing (no release until OA-002); `origin/personal` is 173 commits ahead and not merged (six files changed on both sides).
+
