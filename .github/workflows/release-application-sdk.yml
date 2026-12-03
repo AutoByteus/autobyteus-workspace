@@ -20,6 +20,7 @@ on:
       - "autobyteus-application-backend-sdk/**"
       - "autobyteus-application-devkit/**"
       - "scripts/application-sdk/**"
+      - "scripts/tests/test_application_sdk_release_workflow.py"
       - ".github/workflows/release-application-sdk.yml"
       - "pnpm-lock.yaml"
   workflow_dispatch:
@@ -53,6 +54,22 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+
+      # The publish step, run as the publish job runs it but with the real npm and a stand-in registry
+      # (TESTING.md rule 14): a change to the step that npm reads differently fails here, before a tag.
+      # Run twice: with the runner's npm, and with the npm the publish job installs (the same spec: the
+      # spec floats, so a new minor that reads the step differently must fail here, not in a tag run).
+      - name: Test the publish step with the real npm
+        run: |
+          set -euo pipefail
+          echo "runner's npm: $(npm --version)"
+          python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+          mkdir -p "${RUNNER_TEMP}/publish-job-npm"
+          npm install --prefix "${RUNNER_TEMP}/publish-job-npm" --no-audit --no-fund npm@^11.5.1
+          export PATH="${RUNNER_TEMP}/publish-job-npm/node_modules/.bin:${PATH}"
+          test "$(command -v npm)" = "${RUNNER_TEMP}/publish-job-npm/node_modules/.bin/npm"
+          echo "the publish job's npm: $(npm --version)"
+          python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -89,6 +106,9 @@ jobs:
       - name: Pack, inspect and install the packed packages from an empty folder
         run: pnpm application-sdk:verify-packed --keep "${RUNNER_TEMP}/application-sdk-tarballs"
 
+      # npm reads a path with a slash and no leading `./` or `/` (`tarballs/x.tgz`) as a GitHub
+      # `user/repo` and clones it over ssh. The publish job passes npm the same absolute path
+      # form, in the same folder, so this dry run reads the argument the way the publish step does.
       - name: Dry-run npm publish for each tarball
         run: |
           set -euo pipefail
@@ -128,23 +148,26 @@ jobs:
           npm install --global npm@^11.5.1
           npm --version
 
+      # The folder `verify` made them in: the publish step reads the same absolute paths its dry run did.
       - name: Download the verified tarballs
         uses: actions/download-artifact@v4
         with:
           name: application-sdk-tarballs
-          path: tarballs
+          path: ${{ runner.temp }}/application-sdk-tarballs
 
       - name: Publish the four packages in dependency order
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
+          # An absolute path: npm would read `tarballs/x.tgz` as a GitHub `user/repo` (see the dry run).
+          directory="${RUNNER_TEMP}/application-sdk-tarballs"
           for base in \
             autobyteus-application-sdk-contracts \
             autobyteus-application-frontend-sdk \
             autobyteus-application-backend-sdk \
             autobyteus-application-devkit; do
-            tarball="$(ls tarballs/${base}-*.tgz)"
+            tarball="$(ls "${directory}/${base}"-*.tgz)"
             manifest="$(tar -xzOf "${tarball}" package/package.json)"
             name="$(node -p 'JSON.parse(process.argv[1]).name' "${manifest}")"
             version="$(node -p 'JSON.parse(process.argv[1]).version' "${manifest}")"

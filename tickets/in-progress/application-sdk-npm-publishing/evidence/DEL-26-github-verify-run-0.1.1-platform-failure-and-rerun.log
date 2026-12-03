@@ -1,0 +1,17 @@
+# Delivery check DEL-26: the branch verify run of 0.1.1, a platform failure in the artifact upload, and its rerun (autobyteus-45, DR-004)
+# Commands: gh run watch 47119017911 --exit-status; gh run view 47119017911 --log-failed; gh run rerun 47119017911 --failed; gh run view 47119017911 --json …; gh run view 47119017911 --log (scanned)
+# Commit: 846c2ad7a0 (ticket branch: the 0.1.1 version step); Date: 2026-12-03 13:46-13:55 UTC
+# ----
+== attempt 1: Verify the four packages -> failure at 'Keep the verified tarballs' (every earlier step success: 72/72 devkit, the real-npm check twice, verify-packed, the dry run of all four)
+2026-12-03T13:48:15.7225164Z With the provided path, there will be 4 files uploaded
+2026-12-03T13:48:16.7425477Z Uploaded bytes 150581
+2026-12-03T13:48:16.8364472Z Finished uploading artifact content to blob storage!
+2026-12-03T13:48:16.8365685Z Finalizing artifact upload
+2026-12-03T13:50:16.1512239Z ##[error]Failed to FinalizeArtifact: Unable to make request: ECONNRESET
+== classification: Platform. The upload of the content finished; GitHub's artifact service reset the connection when the artifact was finalized (ECONNRESET). The same commit passes on a rerun (RELEASE.md Recovery: rerun only the failed jobs; no credential is read by this job).
+== attempt 2 (gh run rerun --failed):
+{"conclusion":"success","headSha":"846c2ad7a0","jobs":[{"conclusion":"success","name":"Verify the four packages"},{"conclusion":"skipped","name":"Publish to npm"}],"status":"completed"}
+Finalizing artifact upload
+Artifact application-sdk-tarballs.zip successfully finalized. Artifact ID 15731765328
+Artifact application-sdk-tarballs has been successfully uploaded! Final size is 150583 bytes. Artifact ID is 15731765328
+== lines naming NPM_TOKEN, NODE_AUTH_TOKEN or _authToken in the 2137-line log of attempt 2: 0

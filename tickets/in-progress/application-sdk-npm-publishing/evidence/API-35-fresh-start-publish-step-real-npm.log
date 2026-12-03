@@ -1,0 +1,98 @@
+
+=== STEP: checkout (git clone --no-local, full history and tags like fetch-depth: 0) (11:32:00; load 3.03)
+HEAD a339d871b107aad0ca36544e8b5e8eed351389d6; untracked build output: 0; node v22.23.5; pnpm 10.28.2; verify-job npm 10.9.9
+
+=== STEP: Install dependencies: pnpm install --frozen-lockfile (11:33:39; load 4.28)
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 4.4s using pnpm v10.28.2
+exit 0
+
+=== STEP: Build the four packages (11:33:44; load 4.50)
+four packages built
+
+=== STEP: Check the versions and the tag: pnpm application-sdk:verify --tag application-sdk-v0.1.0 (11:33:48; load 4.46)
+> autobyteus-workspace@ application-sdk:verify /root/.autobyteus-e2e/ab45-api5/r35/clone
+> node scripts/application-sdk/application-sdk-release.mjs verify --tag application-sdk-v0.1.0
+
+Application SDK versions are consistent.
+exit 0
+
+=== STEP: Pack, inspect and install the packed packages from an empty folder (the job's keep folder; the corepack legs skipped: they do not change the tarballs) (11:33:49; load 4.46)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
+exit 0
+total 152
+-rw-r--r-- 1 root root 11186 Dec  3 11:33 autobyteus-application-backend-sdk-0.1.0.tgz
+-rw-r--r-- 1 root root 63724 Dec  3 11:33 autobyteus-application-devkit-0.1.0.tgz
+-rw-r--r-- 1 root root 36480 Dec  3 11:33 autobyteus-application-frontend-sdk-0.1.0.tgz
+-rw-r--r-- 1 root root 38395 Dec  3 11:33 autobyteus-application-sdk-contracts-0.1.0.tgz
+
+--- the verify job's dry-run step (verbatim):
+set -euo pipefail
+for tarball in "${RUNNER_TEMP}"/application-sdk-tarballs/*.tgz; do
+  npm publish "${tarball}" --access public --dry-run
+done
+
+--- the publish step (verbatim):
+set -euo pipefail
+for base in \
+  autobyteus-application-sdk-contracts \
+  autobyteus-application-frontend-sdk \
+  autobyteus-application-backend-sdk \
+  autobyteus-application-devkit; do
+  tarball="$(ls tarballs/${base}-*.tgz)"
+  manifest="$(tar -xzOf "${tarball}" package/package.json)"
+  name="$(node -p 'JSON.parse(process.argv[1]).name' "${manifest}")"
+  version="$(node -p 'JSON.parse(process.argv[1]).version' "${manifest}")"
+  # A rerun after a partial publish skips what is already on npm.
+  if npm view "${name}@${version}" version >/dev/null 2>&1; then
+    echo "${name}@${version} is already published; skipping."
+    continue
+  fi
+  npm publish "${tarball}" --access public --provenance
+done
+
+=== STEP: the verify job's dry-run step, real npm 11.21.3, dry-run (the step that passed on the runner) (11:33:58; load 4.54)
+npm warn Unknown user config "always-auth". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm notice Publishing to http://127.0.0.1:18935/ with tag latest and public access (dry-run)
++ @autobyteus/application-backend-sdk@0.1.0
+npm warn Unknown user config "always-auth". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm notice Publishing to http://127.0.0.1:18935/ with tag latest and public access (dry-run)
++ @autobyteus/application-devkit@0.1.0
+npm warn Unknown user config "always-auth". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm notice Publishing to http://127.0.0.1:18935/ with tag latest and public access (dry-run)
++ @autobyteus/application-frontend-sdk@0.1.0
+npm warn Unknown user config "always-auth". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm notice Publishing to http://127.0.0.1:18935/ with tag latest and public access (dry-run)
++ @autobyteus/application-sdk-contracts@0.1.0
+exit 0
+
+=== STEP: the publish step, real npm 11.21.3, exactly as the job runs it (bash -e, ./tarballs, token in the environment) (11:34:00; load 4.54)
+npm warn Unknown user config "always-auth". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm error code 128
+npm error An unknown git error occurred
+npm error command git --no-replace-objects ls-remote ssh://git@github.com/tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz.git
+npm error git@github.com: Permission denied (publickey).
+npm error fatal: Could not read from remote repository.
+npm error
+npm error Please make sure you have the correct access rights
+npm error and the repository exists.
+npm error A complete log of this run can be found in: /root/.autobyteus-e2e/ab45-api5/r35/home/.npm/_logs/2026-12-03T11_34_00_355Z-debug-0.log
+exit 128
+--- requests the stand-in registry saw
+{"method":"GET","url":"/@autobyteus%2fapplication-backend-sdk","name":"@autobyteus/application-backend-sdk","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-backend-sdk","name":"@autobyteus/application-backend-sdk","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-devkit","name":"@autobyteus/application-devkit","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-devkit","name":"@autobyteus/application-devkit","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-frontend-sdk","name":"@autobyteus/application-frontend-sdk","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-frontend-sdk","name":"@autobyteus/application-frontend-sdk","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-sdk-contracts","name":"@autobyteus/application-sdk-contracts","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-sdk-contracts","name":"@autobyteus/application-sdk-contracts","authorization":"Bearer <token>","bytes":0}
+{"method":"GET","url":"/@autobyteus%2fapplication-sdk-contracts","name":"@autobyteus/application-sdk-contracts","authorization":"Bearer <token>","bytes":0}
+
+JOB STEPS DONE

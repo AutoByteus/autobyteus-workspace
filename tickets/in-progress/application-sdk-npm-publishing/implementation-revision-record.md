@@ -9,6 +9,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-003 (Pass) | N/A | `Initial Baseline` | `SR-005`, `ARCH-REV-003` | Implemented; implementation-scoped checks pass (IMP-01..IMP-12); handed to code review; CRR-001 Fail |
 | IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail); design delta SR-006 / ARCH-REV-004 | CR-001, CR-002, CR-003, CR-004 | `Local Fix` (CR-001, CR-002, CR-004) and the implementation of `Design Impact` CR-003 as designed in SR-006 | `SR-006`, `ARCH-REV-004`, `CRR-001` | Implemented; checks reached by the fixes rerun (IMP-13..IMP-25), the rest stand; back to code review (delta) |
 | IR-003 | Code Reviewer, `code-review-report.md`, CRR-003 (failure-origin review of API-REV-001) | CR-005, CR-006 | `Local Fix` (both, implementation-owned) | `CRR-003`, `API-REV-001` (API-10/AC-001, API-20/AC-010), `CRR-002` | Implemented; checks reached by the fixes rerun (IMP-26..IMP-31), the rest stand; to code review (targeted source review), then API/E2E reruns API-10, API-10b, API-20 |
+| IR-004 | Code Reviewer, `code-review-report.md`, CRR-008 (failure-origin review of API-REV-005, the first real publish, DR-003) | CR-008 | `Local Fix` (implementation-owned) | `CRR-008`, `API-REV-005`, `DR-003`, `CRR-007` | Implemented; the checks the workflow change reached rerun (IMP-32..IMP-35), the rest stand; to code review (targeted source review of the workflow delta), then API/E2E reruns API-36 and API-37 and reads the branch's `verify` run |
 
 ## Revision Entries
 
@@ -87,3 +88,27 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: IMP-26..IMP-31 pass: devkit 72/72; packed packages install with npm and with pnpm 10.28.2, 11.29.0 and 12.25.1 and the starter has `.gitignore` and the build approval (IMP-27); mutation checks (each made its check fail; the IR-002 script passes the starter without the approval, which is the gap) (IMP-28); architecture boundary test 20/20 (IMP-29); licensing, hygiene, release and workflow tests, Secret Gate (IMP-30); the starter's workspace file on the three pnpm lines (IMP-31). IMP-02..IMP-04, IMP-14, IMP-17..IMP-21, IMP-23..IMP-25 stand from IR-001/IR-002 (the handoff's Checks Run says why).
 - Next recipient or routing: code review (targeted source review of the delta), then API/E2E reruns API-10, API-10b and API-20 and adds its durable check (`FU-004` stays a follow-up as API/E2E recorded)
 - Remaining limitations or risks: the `latest` pnpm line moves, so a future pnpm release can fail the `verify` job; corepack and registry access are needed for the pnpm 11 and latest runs; nothing run on GitHub yet; DEC-006; RSK-002; `FU-003` open; nothing yet run against the registry (AC-011)
+
+### IR-004 — The publish step hands npm an absolute tarball path (the first real publish failed)
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md`, CRR-008 (failure-origin review of the API/E2E result API-REV-005, which took over the release failure Delivery handed over in DR-003: tag run `47093203881`, job `publish`, step "Publish the four packages in dependency order", exit 128)
+- Triggering finding IDs: `CR-008`
+- Classification: `Local Fix` (implementation defect; the code reviewer's own CRR-001 review also missed it, as CRR-008 records)
+- Prior authoritative result: IR-003, code `469f029b11`; code review Pass (CRR-004); the workflow's publish step is unchanged since IR-001
+- Current authoritative result: the implementation at code commit `c88d328edc9a6548b2786f6674a307db74cc3dad` on branch `codex/application-sdk-npm-publishing`, described in `implementation-handoff.md`
+- Related solution revision IDs: `SR-005`, `SR-006` (unchanged)
+- Related architecture-review revision IDs: `ARCH-REV-003`, `ARCH-REV-004` (unchanged)
+- Related code-review revision IDs: `CRR-008` (triggering), `CRR-007`
+- Related API/E2E revision IDs: `API-REV-005`
+- Related delivery revision IDs: `DR-003`
+- Why this baseline or implementation revision is recorded: `npm publish tarballs/<file>.tgz` reads a path with a slash and no leading `./` or `/` as GitHub `user/repo` shorthand and ran `git ls-remote ssh://git@github.com/tarballs/…`, which failed with `Permission denied (publickey)`; nothing was published. The `verify` job's dry run did not see it because it passed an absolute `${RUNNER_TEMP}` path, and my IR-001 workflow test used a fake `npm` that expected the relative path
+- Approved behavior or requirement IDs affected: BEH-009, BEH-010; REQ-009 (publishing); AC-009, AC-011
+- Implementation delta:
+  - `.github/workflows/release-application-sdk.yml`, job `publish`: `download-artifact` path `${{ runner.temp }}/application-sdk-tarballs` (was `tarballs`); the publish step builds `directory="${RUNNER_TEMP}/application-sdk-tarballs"` and `tarball="$(ls "${directory}/${base}"-*.tgz)"`, so `npm publish` gets an absolute path. Order, `set -euo pipefail`, the `npm view` skip, `--access public --provenance`, the credential scope: unchanged.
+  - `verify` job: the dry-run step is unchanged (it already passed an absolute path in the same folder); a comment says the two jobs hand npm the same form, and why.
+  - Not adopted, with reasons in the handoff: `--provenance` in the dry run; `npm whoami` before the publish loop.
+  - No test was edited: the durable check `scripts/tests/test_application_sdk_release_workflow.py` is API/E2E's (`70ba0ec139`) and unchanged.
+- Changed files or areas: `.github/workflows/release-application-sdk.yml`. `git show --stat c88d328edc`.
+- Local validation and result: IMP-32..IMP-35 pass: the durable check, 10 tests, `OK` with npm 10.9.9 and with npm 11.21.3; three mutations (the defect restored, the artifact folder and the step disagreeing, the relative path made again) each fail it 3/10 on both npm versions; the dry-run step and the publish step, extracted verbatim, hand the real npm absolute paths in the same folder (`step exit 0`, no `git` or `ssh` call); licensing, hygiene, the YAML parse and the Secret Gate. Every earlier row stands from its commit; IMP-32 replaces the workflow half of IMP-03.
+- Next recipient or routing: code review (targeted source review of the workflow delta; then the replaced test file and the `verify` job's wiring step), then API/E2E reruns API-36 and API-37 and reads the branch's `verify` run; Delivery handles the version and the tag
+- Remaining limitations or risks: GitHub's OIDC token, Sigstore's signing and npmjs.org accepting the token and the scope are shown only by the next real publish (TESTING.md rule 14); `verify` and `publish` use different npm versions (10.9.9 and 11.5.1 or later), both pass the check; `application-sdk-v0.1.0` is tagged with nothing published (Delivery decides the version and tag); DEC-006, RSK-002, `FU-003` as before

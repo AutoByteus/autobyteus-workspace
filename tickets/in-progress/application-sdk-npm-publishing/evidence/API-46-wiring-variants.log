@@ -1,0 +1,69 @@
+# API-46: the wiring step and the structure assertions under variants of the workflow (autobyteus-45, round 7)
+# Commands: python3 scripts/api46-wiring-variants.py <clean export of 4699529d37> <scratch dir> (see API-46-wiring-variants.script.py)
+# Date: 2026-12-03 13:08-13:09 UTC (the first run of this script, about 13:00 on 10f5cff79f, found two gaps in the script itself: S1 and S2 were stopped by the new structure test, and S3 printed nothing because unittest prints inline; both fixed)
+# ----
+00 as committed
+    expected PASS; got PASS (as expected): Ran 11 tests in 4.116s; OK; 4.2s
+A1 the wiring installs a different spec (npm@^11.6.0) than the publish job (npm@^11.5.1)
+    expected FAIL; got FAIL (as expected): Ran 11 tests in 3.983s; FAILED (failures=1); 4.0s
+      failing: test_the_check_also_runs_with_the_npm_the_publish_job_installs
+A2 the publish job's spec changes (npm@^12.0.0), the wiring's stays
+    expected FAIL; got FAIL (as expected): Ran 11 tests in 4.031s; FAILED (failures=1); 4.1s
+      failing: test_the_check_also_runs_with_the_npm_the_publish_job_installs
+A3 the second run removed
+    expected FAIL; got FAIL (as expected): Ran 11 tests in 3.980s; FAILED (failures=1); 4.0s
+      failing: test_the_check_also_runs_with_the_npm_the_publish_job_installs
+A4 the PATH export removed
+    expected FAIL; got FAIL (as expected): Ran 11 tests in 4.179s; FAILED (failures=1); 4.2s
+      failing: test_the_check_also_runs_with_the_npm_the_publish_job_installs
+A5 the install removed
+    expected FAIL; got FAIL (as expected): Ran 11 tests in 4.240s; FAILED (failures=1); 4.3s
+      failing: test_the_check_also_runs_with_the_npm_the_publish_job_installs
+A6 the second run placed before the PATH export
+    expected FAIL; got FAIL (as expected): Ran 11 tests in 4.179s; FAILED (failures=1); 4.2s
+      failing: test_the_check_also_runs_with_the_npm_the_publish_job_installs
+A7 the guard removed
+    expected FAIL; got FAIL (as expected): Ran 11 tests in 3.996s; FAILED (failures=1); 4.1s
+      failing: test_the_check_also_runs_with_the_npm_the_publish_job_installs
+A8 the round-6 form: one run, no install
+    expected FAIL; got FAIL (as expected): Ran 11 tests in 4.093s; FAILED (failures=1); 4.1s
+      failing: test_the_check_also_runs_with_the_npm_the_publish_job_installs
+C1 the check's file removed from push.paths
+    expected FAIL; got FAIL (as expected): Ran 11 tests in 4.069s; FAILED (failures=1); 4.1s
+      failing: test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags
+C2 push.paths lists the folder instead of the file (scripts/tests-x/**)
+    expected FAIL; got FAIL (as expected): Ran 11 tests in 4.113s; FAILED (failures=1); 4.2s
+      failing: test_triggers_are_the_sdk_tag_prefix_and_never_the_app_release_tags
+
+S0 the wiring step as committed (the real network: its own npm install)
+    expected exit 0; got exit 0 (as expected); 12.3s
+      versions printed: ["runner's npm: 10.9.9", "the publish job's npm: 11.21.3"]
+      check runs: ['Ran 11 tests in 4.051s', 'Ran 11 tests in 4.688s'] ; OK lines: 2
+       check summary line: OK
+       check summary line: OK
+S1 the PATH export removed, the structure test neutralised in the scratch copy: the step's own guard must stop it before the second run
+    expected exit non-zero; got exit 1 (as expected); 7.2s
+      versions printed: ["runner's npm: 10.9.9"]
+      check runs: ['Ran 11 tests in 4.044s'] ; OK lines: 1
+       check summary line: OK
+S2 an npm spec no registry resolves (npm@^99.0.0), the structure test neutralised in the scratch copy: the install must stop the step
+    expected exit non-zero; got exit 1 (as expected); 6.2s
+      versions printed: ["runner's npm: 10.9.9"]
+      check runs: ['Ran 11 tests in 4.003s'] ; OK lines: 1
+       check summary line: OK
+       npm error code ETARGET
+       npm error notarget No matching version found for npm@^99.0.0.
+S3 as S0, the check instrumented in the scratch copy to print the npm each run of the cases uses
+    expected exit 0; got exit 0 (as expected); 13.8s
+      versions printed: ["runner's npm: 10.9.9", "the publish job's npm: 11.21.3"]
+      check runs: ['Ran 11 tests in 4.260s', 'Ran 11 tests in 6.029s'] ; OK lines: 2
+       npm under test: /usr/bin/npm 10.9.9
+       npm under test: /usr/bin/npm 10.9.9
+       npm under test: /usr/bin/npm 10.9.9
+       npm under test: <scratch>/S3/runner-temp/publish-job-npm/node_modules/.bin/npm 11.21.3
+       npm under test: <scratch>/S3/runner-temp/publish-job-npm/node_modules/.bin/npm 11.21.3
+       npm under test: <scratch>/S3/runner-temp/publish-job-npm/node_modules/.bin/npm 11.21.3
+       check summary line: OK
+       check summary line: OK
+
+SUMMARY: all as expected
