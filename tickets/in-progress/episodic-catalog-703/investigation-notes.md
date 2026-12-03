@@ -17,7 +17,9 @@
 - **To prove:** the bisect, green just before `dc9df13941` and red at it. The clock, trace and stamping commits of 2026-11-23/24 and the 646/677 work are the other suspects.
 - **EC-05's** single extra `ec-host-*/catalog.md` write in a whole run may be the same cause, or an ordering effect. Check both.
 
-## Wording items (one docs commit with this merge; wording only; check each against the merged text)
+## Wording items
+
+**SR-002 (PM, 2026-12-03):** items 1, 2, 3, 4 and 6 change TESTING.md, a project rule file, and need the founder's own yes. The PM withdrew his approval in the founder's name. They are HELD and are not part of this merge. Only item 5 (a code comment, not a rule) goes with 703.
 
 1. TESTING.md "Fresh-start build": `scripts/tests/**` is not a fresh-start build input on its own (697's delivery).
 2. TESTING.md Rule 11 also names the Windows smoke `scripts/tests/windows/` (697).

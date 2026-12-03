@@ -18,9 +18,9 @@
    - Update the contract doc's line on Orgs if it still says otherwise.
    - EC-05: same cause, or name its own, and fix it.
 4. **527:** state whether the maintenance feature reads catalogs in a way this changes (it lists one more of the agent's runs).
-5. **Wording commit:** the six items, one commit, `docs(testing): …` (TESTING.md items) plus the `project-tasks.ts` comment, each checked against the current text.
+5. **Comment commit (SR-002):** only the `project-tasks.ts` `TaskRoot.topRun` comment, checked against the current text. **No TESTING.md edit**: the five wordings are held for the founder and are not in this branch.
 
 ## Change Scope
 
-- **Changed:** `tests/e2e/memory/episodic-catalog.e2e.test.ts` (and the contract doc, if needed); `TESTING.md` (the five decided wordings); `autobyteus-server-ts/src/projects/…/project-tasks.ts` (a comment).
-- **Not changed:** other rules; product code, unless a defect is found.
+- **Changed:** `tests/e2e/memory/episodic-catalog.e2e.test.ts` (and the contract doc, if needed); `autobyteus-server-ts/src/projects/…/project-tasks.ts` (a comment).
+- **Not changed:** `TESTING.md` and every other project rule file (SR-002); product code, unless a defect is found.
