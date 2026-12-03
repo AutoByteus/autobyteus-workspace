@@ -8,7 +8,8 @@ export type ClaudeInputDispatch =
   | Readonly<{ kind: "start_turn" }>
   | Readonly<{ kind: "append_to_active_turn"; turnId: string }>;
 
-export type ClaudeTurnFailure = Readonly<{ code: string; message: string }>;
+/** `details`: the runtime's own text, when the message is the product's (a not-signed-in failure). */
+export type ClaudeTurnFailure = Readonly<{ code: string; message: string; details?: string }>;
 
 export type ClaudeTurnSettlement =
   | Readonly<{ kind: "completed" }>

@@ -69,5 +69,43 @@ export const CLAUDE_NOT_LOGGED_IN_FRAMES: readonly ClaudeFrame[] = [
   },
 ];
 
+/**
+ * Claude Code 2.1.335 with no credential (autobyteus-22, evidence SD-B2-claude-not-signed-in.log): both frames carry
+ * `api_error: "no_credential"`. Usage and statistics dropped.
+ */
+export const CLAUDE_NO_CREDENTIAL_FRAMES: readonly ClaudeFrame[] = [
+  {
+    "type": "assistant",
+    "message": {
+      "id": "1b77fb41-ae43-4d28-88c0-1437256e1e20",
+      "model": "<synthetic>",
+      "role": "assistant",
+      "type": "message",
+      "stop_reason": "stop_sequence",
+      "stop_sequence": "",
+      "content": [{ "type": "text", "text": "Not logged in · Please run /login" }],
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fcbaff9d-4067-40fb-a283-627893266335",
+    "uuid": "009e09c8-ea58-43e6-b261-da5f349ef029",
+    "error": "authentication_failed",
+    "is_api_error_message": true,
+    "api_error": "no_credential",
+  },
+  {
+    "type": "result",
+    "subtype": "success",
+    "is_error": true,
+    "terminal_reason": "api_error",
+    "stop_reason": "stop_sequence",
+    "api_error_status": null,
+    "api_error": "no_credential",
+    "num_turns": 1,
+    "result": "Not logged in · Please run /login",
+    "session_id": "fcbaff9d-4067-40fb-a283-627893266335",
+    "uuid": "95d3a7d5-b356-4d6a-82d3-2584673b48a3",
+  },
+];
+
 export const claudeResultFrame = (frames: readonly ClaudeFrame[]): ClaudeFrame =>
   frames.find((frame) => frame.type === "result")!;

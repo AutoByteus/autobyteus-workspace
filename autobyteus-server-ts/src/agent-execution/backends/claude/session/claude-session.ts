@@ -497,7 +497,7 @@ export class ClaudeSession {
       this.currentStatus = "ERROR";
       this.emitRuntimeEvent(buildClaudeTurnTerminalErrorEvent(
         turnId,
-        `${settlement.failure.code}: ${settlement.failure.message}`,
+        settlement.failure,
       ));
       return;
     }

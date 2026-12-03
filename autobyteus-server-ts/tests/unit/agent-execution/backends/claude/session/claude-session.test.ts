@@ -35,6 +35,7 @@ import {
 } from "../../../../../fixtures/claude-compaction/claude-compaction-frames.js";
 import {
   CLAUDE_NORMAL_REPLY_MENTIONING_LOGIN_FRAMES,
+  CLAUDE_NO_CREDENTIAL_FRAMES,
   CLAUDE_NOT_LOGGED_IN_FRAMES,
   claudeResultFrame,
 } from "../../../../../fixtures/claude-result-frames/claude-auth-marker-result-frames.js";
@@ -394,7 +395,7 @@ describe("ClaudeSession streaming lifecycle", () => {
     expect(methods()).not.toContain(ClaudeSessionEventName.TURN_COMPLETED);
     expect(methods()).not.toContain(ClaudeSessionEventName.ITEM_OUTPUT_TEXT_DELTA);
     const errorEvent = events.find((event) => event.method === ClaudeSessionEventName.ERROR);
-    expect(String(errorEvent?.params?.message)).toContain("CLAUDE_RUNTIME_AUTHENTICATION_FAILED: Not logged in · Please run /login");
+    expect(errorEvent?.params).toMatchObject({ code: "RUNTIME_NOT_SIGNED_IN", details: "Not logged in · Please run /login" });
     expect(session.hasCompletedTurn).toBe(false);
     expect(session.getStatusSnapshotSource().currentStatus).toBe("ERROR");
     expect(session.processState).toBe("OPEN");
@@ -421,21 +422,30 @@ describe("ClaudeSession streaming lifecycle", () => {
       .map((event) => String(event.params?.delta ?? "")).join("")).toBe(reply);
   });
 
-  it("reports the real not-logged-in SDK frames as an authentication failure (AC-002)", async () => {
+  it.each([
+    ["Claude Code 2.1.335 (SD-B2)", CLAUDE_NO_CREDENTIAL_FRAMES],
+    ["SDK 0.3.280", CLAUDE_NOT_LOGGED_IN_FRAMES],
+  ])("reports the real not-logged-in frames of %s as one RUNTIME_NOT_SIGNED_IN error and shows no reply text (autobyteus-22 AC-B2)", async (_label, frames) => {
     const { session, sdkClient, start, events, methods } = createSession();
 
     await start("hello unauthenticated claude");
     emitCliTurn(
       sdkClient.current,
-      withClaudeSessionId(CLAUDE_NOT_LOGGED_IN_FRAMES, RESERVED_SESSION_ID),
+      withClaudeSessionId(frames, RESERVED_SESSION_ID),
       sdkClient.current.sent[0]!.uuid,
     );
     await flushClaudeSession();
 
     expect(methods()).not.toContain(ClaudeSessionEventName.TURN_COMPLETED);
-    const errorEvent = events.find((event) => event.method === ClaudeSessionEventName.ERROR);
-    expect(errorEvent?.params).toMatchObject({ error_scope: "turn", error_effect: "terminal" });
-    expect(String(errorEvent?.params?.message)).toContain("CLAUDE_RUNTIME_AUTHENTICATION_FAILED: Not logged in · Please run /login");
+    expect(methods()).not.toContain(ClaudeSessionEventName.ITEM_OUTPUT_TEXT_DELTA);
+    const errorEvents = events.filter((event) => event.method === ClaudeSessionEventName.ERROR);
+    expect(errorEvents).toHaveLength(1);
+    expect(errorEvents[0]?.params).toMatchObject({
+      code: "RUNTIME_NOT_SIGNED_IN",
+      message: "Claude isn't signed in on the node this agent runs on. Sign in to Claude in Settings → Agent Runtimes for that node.",
+      details: "Not logged in · Please run /login",
+      error_scope: "turn", error_effect: "terminal",
+    });
     expect(session.hasCompletedTurn).toBe(false);
     expect(session.getStatusSnapshotSource().currentStatus).toBe("ERROR");
   });

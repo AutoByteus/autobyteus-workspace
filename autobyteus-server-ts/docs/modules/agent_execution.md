@@ -859,8 +859,32 @@ It is not a new diagnostic/log feed or recovery policy.
   `authentication_failed` completes the turn normally. The authentication
   markers only choose `CLAUDE_RUNTIME_AUTHENTICATION_FAILED` over
   `CLAUDE_RUNTIME_RESULT_ERROR` for a result that is already an error, such as
-  the SDK's not-logged-in result (`is_error: true`,
-  `result: "Not logged in · Please run /login"`).
+  an invalid API key (`Invalid API key · Please run /login`).
+- A runtime that is not signed in on the node the agent runs on reports one
+  shared text, the same for every client: "`<Runtime>` isn't signed in on the
+  node this agent runs on. Sign in to `<Runtime>` in Settings → Agent Runtimes
+  for that node." (`runtime-not-signed-in-error.ts`). No sign-in URL is shown.
+  - Codex: a turn's first 401 retry notice (`willRetry`, `codexErrorInfo`
+    `unauthorized` or any variant with `httpStatusCode: 401`) makes
+    `CodexSignInFailure` ask Codex (`account/read`) on the thread's own
+    app-server. Only an explicit signed-out reading for a turn still active
+    interrupts the turn and emits one terminal turn `ERROR` with code
+    `RUNTIME_NOT_SIGNED_IN` and Codex's own 401 text as `details`; Codex's
+    retry notices, its own error and its turn end for that turn are not shown.
+    While the reading runs, the turn's 401 retry notices are held back; any
+    other reading (signed in, not required, failed read, turn ended) leaves
+    Codex's own errors as they were.
+  - Claude: an error result or API-error message with `api_error:
+    "no_credential"` or the text "Not logged in" ends the turn with one
+    `RUNTIME_NOT_SIGNED_IN` `ERROR`, Claude's redacted text as `details`; the
+    API-error message is not shown as agent text.
+  - Grok (`session/new` or `session/load` refused with `-32000`
+    `Authentication required…`) and Antigravity (`agy models` refused with the
+    sign-in diagnostic before start, or a start refused with an
+    authentication reason) fail the start with `RuntimeNotSignedInStartError`.
+    It has no `code`, so the start failure shows its message unchanged: the
+    shared text, followed by "(`<Runtime>` said: …)" when the runtime gave its
+    own reason (Antigravity's from its result error only, never stderr).
 - Native AutoByteus, Codex and ACP/Grok keep their existing informative error
   paths. There is no recognized-cause allowlist or quota-specific translation,
   invented reset time/code, whole-response dump or arbitrary ordinary-message

@@ -1006,6 +1006,17 @@ describe("ClaudeSessionEventConverter", () => {
     expect(resolveAgentRunTurnStartOrigin(started!)).toBe(origin);
   });
 
+  it("passes a not-signed-in error's details through to the run ERROR (autobyteus-22 AC-B5)", () => {
+    const converter = new ClaudeSessionEventConverter("run-claude-converter");
+    const [error] = converter.convert({
+      method: ClaudeSessionEventName.ERROR,
+      params: { code: "RUNTIME_NOT_SIGNED_IN", message: "Claude isn't signed in …", details: "Not logged in · Please run /login",
+        error_scope: "turn", error_effect: "terminal", turn_id: "turn-claude-4" },
+    });
+    expect(error?.payload).toEqual({ code: "RUNTIME_NOT_SIGNED_IN", message: "Claude isn't signed in …",
+      details: "Not logged in · Please run /login", error_scope: "turn", error_effect: "terminal", turn_id: "turn-claude-4" });
+  });
+
   it("emits classified terminal error without a backend status companion", () => {
     const converter = new ClaudeSessionEventConverter("run-claude-converter");
     const converted = converter.convert({

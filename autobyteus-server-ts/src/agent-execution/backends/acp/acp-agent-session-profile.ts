@@ -2,6 +2,7 @@ import type { McpServer, SessionConfigOption } from "@agentclientprotocol/sdk";
 import type { AgentToolMcpDescriptor } from "../../../agent-tools/mcp/agent-tool-mcp-session.js";
 import type { ProviderCallObservation } from "../../../credential-proxy/provider-relays/provider-call-observation.js";
 import type { AgentSegmentType } from "../../domain/agent-segment.js";
+import type { RuntimeNotSignedInStartError } from "../../domain/runtime-not-signed-in-error.js";
 
 export type AcpToolCallStatus = "pending" | "in_progress" | "completed" | "failed";
 
@@ -112,4 +113,9 @@ export interface AcpAgentSessionProfile {
    * exist (a lost runtime session, autobyteus-599), by its exact JSON-RPC shape. Any other failure is false.
    */
   isMissingSession(error: unknown, sessionId: string): boolean;
+  /**
+   * The agent's own answer, while the run starts, that it is not signed in, as the start error the user reads
+   * (autobyteus-22 S-B3); `null` for any other failure. Agents that sign in with an API key have none.
+   */
+  notSignedInStartError?(error: unknown): RuntimeNotSignedInStartError | null;
 }

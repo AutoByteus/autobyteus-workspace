@@ -10,6 +10,8 @@ import { AgentRunContext } from "../../../../../src/agent-execution/domain/agent
 import { AgentRunEventType, type AgentRunEvent } from "../../../../../src/agent-execution/domain/agent-run-event.js";
 import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-enum.js";
 import { AgentCreationError, SavedRuntimeSessionMissingError } from "../../../../../src/agent-execution/errors.js";
+import { RuntimeNotSignedInStartError } from "../../../../../src/agent-execution/domain/runtime-not-signed-in-error.js";
+import { describeActivationFailure } from "../../../../../src/agent-collaboration/execution/backends/configured-agent-execution-support.js";
 import type { AcpAgentLaunchProfile } from "../../../../../src/runtime-management/acp/acp-agent-launch-profile.js";
 import { AcpAgentRunBackendFactory } from "../../../../../src/agent-execution/backends/acp/backend/acp-agent-run-backend-factory.js";
 import type { AcpAgentRunBackend } from "../../../../../src/agent-execution/backends/acp/backend/acp-agent-run-backend.js";
@@ -184,15 +186,28 @@ describe("AcpAgentRunBackendFactory", () => {
     expect((error as Error).message).toContain("MCP server 'autobyteus_agent_tools' unavailable");
   });
 
-  it("surfaces the agent's session/new error text as an AgentCreationError (CR-004, AC-012)", async () => {
+  const answeringNew = (error: Record<string, unknown>) => {
     const rows = readFixture("handshake");
     const newIndex = rows.findIndex((row) => row.dir === "out" && row.msg.method === "session/new");
-    const unauthenticated: FixtureRow[] = [...rows.slice(0, newIndex + 1), { dir: "in", msg: { jsonrpc: "2.0", id: rows[newIndex]!.msg.id,
-      error: { code: -32000, message: "Authentication required", data: "no auth method id provided" } } }];
-    const { factory } = createFactory(writeCustomFixture(unauthenticated));
+    return writeCustomFixture([...rows.slice(0, newIndex + 1), { dir: "in", msg: { jsonrpc: "2.0", id: rows[newIndex]!.msg.id, error } }]);
+  };
+
+  it("surfaces the agent's session/new error text as an AgentCreationError (CR-004, AC-012)", async () => {
+    const { factory } = createFactory(answeringNew({ code: -32603, message: "Internal error", data: "model list unavailable" }));
     const error = await factory.beginPreparation({ kind: "new", config: config(), runId: "run-1" }).prepare().catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(AgentCreationError);
-    expect((error as Error).message).toBe("Fake Agent: Authentication required: no auth method id provided");
+    expect((error as Error).message).toBe("Fake Agent: Internal error: model list unavailable");
+  });
+
+  // autobyteus-22 S-B3 (SD-B4, grok 1.0.97 signed out): the shared text, closed by Grok's own, as every start-failure form shows it.
+  it("fails a signed-out Grok start with the shared not-signed-in text ending with Grok's own text (AC-B3, AC-B5)", async () => {
+    const { factory } = createFactory(answeringNew({ code: -32000, message: "Authentication required", data: "no auth method id provided" }));
+    const error = await factory.beginPreparation({ kind: "new", config: config(), runId: "run-1" }).prepare().catch((caught: unknown) => caught);
+    const message = "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)";
+    expect(error).toBeInstanceOf(RuntimeNotSignedInStartError);
+    expect(error).toBeInstanceOf(AgentCreationError);
+    expect((error as Error).message).toBe(message);
+    expect(describeActivationFailure(error)).toEqual({ code: null, message, description: message });
   });
 
   it("reports a missing HTTP MCP capability explicitly instead of failing obscurely (AC-016)", async () => {
@@ -266,10 +281,11 @@ describe("AcpAgentRunBackendFactory", () => {
       expect(error).toMatchObject({ runtimeKind: RuntimeKind.GROK_BUILD, platformAgentRunId: fixtureSessionId("load") });
     });
 
-    it("keeps an auth error what it was: no lost session", async () => {
+    it("keeps an auth error an auth error: no lost session, the shared not-signed-in text (autobyteus-22)", async () => {
       const error = await restore(answeringLoad({ code: -32000, message: "Authentication required" })).catch((cause: unknown) => cause);
       expect(error).not.toBeInstanceOf(SavedRuntimeSessionMissingError);
-      expect(error).toEqual(new AgentCreationError("Fake Agent: Authentication required"));
+      expect(error).toBeInstanceOf(RuntimeNotSignedInStartError);
+      expect((error as Error).message).toBe("Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required.)");
     });
   });
 
