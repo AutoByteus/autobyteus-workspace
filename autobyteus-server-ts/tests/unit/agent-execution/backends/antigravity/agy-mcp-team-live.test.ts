@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { beforeAll, expect, it } from "vitest";
+import { beforeAll, expect, it, onTestFinished } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { AgentRunConfig } from "../../../../../src/agent-execution/domain/agent-run-config.js";
 import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-enum.js";
@@ -14,6 +14,7 @@ import { MemberCollaborationContext, MemberExecutionContext } from "../../../../
 import { createAgentOrgRootExecutionIdentity, createCollaborationMemberExecutionIdentity } from "../../../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import { OFF_DISCOVERY } from "../../../../helpers/explicit-host-collaborators.js";
 import { AGY_LIVE_MODEL, requireOfferedAgyModel } from "../../../../e2e/helpers/agy-live-model.js";
+import { SendMessageToDispatcher } from "../../../../../src/agent-communication/services/send-message-to-dispatcher.js";
 
 // Model: the shared live AGY model (`tests/e2e/helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium),
 // given to the run directly (no fallback is possible); with AGY_LIVE=1 the file fails before any run when the installed agy
@@ -39,6 +40,11 @@ const runScopedMcpMessage = async (kind: "team" | "org") => {
         submitTaskResult: async () => { throw new Error("unused"); },
         reviewTaskResult: async () => { throw new Error("unused"); } } });
     })();
+  // The composition root creates the process send_message_to dispatcher (SR-047 step 8); this test builds its Agent Tools host
+  // by hand, so it creates one with no Task relations: a recipient address is delivered through the member's own context
+  // (`deliver` above), as in the product (autobyteus-717).
+  onTestFinished(SendMessageToDispatcher.setProcessInstance(new SendMessageToDispatcher({ globalRouter: {} as never,
+    tree: { collaborationTreeOf: () => ({ resolve: async () => null }) } as never })));
   const host = createAgentToolsMcpHost({ peerDiscovery: OFF_DISCOVERY, loggingConfig: {
     pinoLogLevel: "silent", httpAccessLogMode: "off", includeNoisyHttpAccessRoutes: false, scopedLogLevelOverrides: [],
   } });
