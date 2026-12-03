@@ -142,3 +142,7 @@
 - Basis: CRR-020 (the fourth base refresh: merge `2ee980e082` of `origin/personal` `c91d5ce471`, the contract dist `93c0f97868`, IMP-29). The merge carries autobyteus-695's turn origin into C-3's row step: a turn the runtime starts on its own (origin `provider`) gets no input row; a message's own turn shows its row right after its start; a message joined to an open turn shows it at its forward, in that turn.
 - Rerun plan (CRR-020): the live suites the merge reaches, `claude-self-turn-input` (real Claude, test vault), `agy-background-task-live` and `agy-native-image-app-chat` (host `agy` login); IMP-29 covers the rest.
 - Coverage changes (durable): `claude-self-turn-input`'s Team cases (STI-02 idle/loaded, STI-03 team) read the lead's own stream (C-6) and send on the Team stream; the wake turn must be origin `provider` in every case; every case now asserts where the input rows land (one per message, in order, no other; own turn right after its start; a joined message inside the open turn before its reply) and records each row's place.
+
+# Part B — API/E2E round 12 (API-REV-013)
+
+- Basis: CRR-024 (merge `b730f7fbdf` of `origin/personal` `464bda0e9b`, IMP-31). Coverage change (durable): `claude-self-started-turn-lifecycle` initializes the in-process vault, so it runs test-owned (throwaway HOME, api-key mode, the test vault) as TESTING.md asks. FU-007: the AGY org probe's mounted-skill precondition is stale (on the base too).

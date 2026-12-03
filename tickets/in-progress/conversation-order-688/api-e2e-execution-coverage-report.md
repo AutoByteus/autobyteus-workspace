@@ -598,3 +598,43 @@ Round 10's live suites (`claude-self-turn-input` 9/9, `agy-background-task-live`
 - Result: `Pass`. Next: `/code_reviewer`.
 - For the ticket branch: my test commits `3dc639b42f`, `d843199116` (CRR-021 reviewed them as `7ae1e5b8aa`, `ba177da1cc`) and the report commits are on `codex/conversation-order-688-api-e2e` only, not yet on the ticket branch.
 - No test change this round. No background task left running.
+
+---
+
+# Part B — API/E2E round 12 (API-REV-013)
+
+## Round
+
+- Trigger: CRR-024 Pass (round 17, review `07998a1f7f`): the seventh base refresh, merge `b730f7fbdf` (`origin/personal` `464bda0e9b`, merge base `bade199959`; 725 Round B and runtime-switch-delegated-restore), implementation's documents `c6065e8c64` (IMP-31). The `origin/personal` merge freeze started at this merge.
+- Tree: my worktree, branch reset to `c6065e8c64`, my commits re-applied with no conflicts (rounds 7–11 reports, FU-006, the two `claude-self-turn-input` test commits, now `8e89710af2` and `a1a9aa68db`; none had reached the ticket branch). Frozen install, server build (the merge changed server source). Every run under `env -i`, one at a time, the load in each log's first line.
+- Base merged since the prior round: Yes. Plan (reusing-test-results, after a merge): run where the two sides meet in live code; reuse IMP-31 for the rest.
+
+## Reach
+
+Each live-gated file the merge changed, by what each side changed since the merge base (`git diff --numstat`):
+
+| File | Base | Part B | Decision |
+| --- | --- | --- | --- |
+| `claude-self-started-turn-lifecycle` | content read through `agentStreamFramesOf` (725 B1) | none | **Run**: the base's test meets Part B's rewritten self-started-turn path (695 in the row step); never run on Part B |
+| `agy-process-restart-focus-continuation-probe`, `agy-actual-solution-designer-skill-org-probe` (the resolved conflicts) | the shared model picker, the server migrates its own database, the data folder made first (725 B3b) | `memberHistory` (DEC-014) | **Run to the model preflight** (the merge's reach: 725's lines inside Part B's file, on Part B's built server); Part B's `memberHistory` stays under DEC-017 (not run), as before; 725 proved the same preflight on the base |
+| `agent-runtime-graphql`, `codex-single-agent-history-title`, `live-skill-definition-changes`, `skill-update-notice-live` | content read through `agentStreamFramesOf` (725 B1) | history reads (DEC-014) | Reuse: the merged lines are a reader, Part B's own helper (unchanged by the merge), proven on Part B's frames by this round's Claude run and round 10's; the suites stay under DEC-017 |
+| `runtime-switch-native-built-server` | RS-10 (the delegated packet as saved conversation) | its reads | IMP-31: 10/10, RS-10 included |
+| the other base-only live suites and probes (`agy-runtime-stop-recovery-live`, the Team roundtrips, `agy-large-org-launch-health-probe`, …) | the model import or the reader | none | Base-only test changes, validated by 725; Part B's source they reach is unchanged by the merge |
+
+The base's product change (a delegated run's work packet counts as saved conversation) meets Part B in the recorder; IMP-31 traced every writer and RS-10 proves it end to end; the recorder is runtime-independent (DEC-017's reasoning), so no live run adds to it.
+
+## Cases (round 12; evidence `evidence/API-B12/`)
+
+| Case ID | Run | Start load | Result |
+| --- | --- | --- | --- |
+| APIB-R12-01 | `claude-self-started-turn-lifecycle` (real Claude: a throwaway `HOME` and `CLAUDE_CONFIG_DIR`, removed after, api-key mode, the test vault), after the test change `0b95f30d00` | 24 | **Pass 4/4** (path-claude and sdk-bundled-claude, idle and loaded): the self-started turn's text shown and recorded, status running, no lifecycle notice |
+| APIB-R12-02 | `agy-process-restart-focus-continuation-probe`, `RUN_AGY_E2E=1 AGY_E2E_MODEL=gemini-3.8-flash-low` (retired) | 21 | **As intended**: Part B's built server started and migrated its own database, the catalog was read from the host `agy`, and the preflight stopped before any AGY turn ("… is not offered by the installed agy (offered: gemini-4-…)") |
+| APIB-R12-03 | `agy-actual-solution-designer-skill-org-probe`, the same | 21 | **Not reached**: it stops at its own precondition before its server starts (the mounted skill's `design-examples.md` link is gone from the agents package; now under `references/`). The same on the base: **FU-007** (urgent, sent to the Solution Designer) |
+
+APIB-R12-01's test change (`0b95f30d00`): the suite runs an in-process server but never initialized its vault, so it could run only on the user's signed-in `claude` and real `HOME`. It now initializes the live server vault (TESTING.md: an in-process live suite calls `initializeLiveServerVault()`); the log shows "Secret vault: test vault … (read-only)". The signed-in way is unchanged. No assertion changed.
+
+## Latest Authoritative Result (round 12)
+
+- Result: `Pass` (with FU-007, not this ticket's). Next: `/code_reviewer` (the test change `0b95f30d00`).
+- For the ticket branch: my test commits `8e89710af2`, `a1a9aa68db` (CRR-021) and `0b95f30d00`, and the report commits, are on `codex/conversation-order-688-api-e2e` only.
+- My throwaway Claude home removed by its exact name; no background task left running; nothing pushed.

@@ -1,0 +1,16 @@
+21:46  up 2 days,  4:11, 10 users, load averages: 20.96 28.37 34.52
+2026-12-03T20:46:53Z
+0b95f30d00
+AGY_E2E_MODEL=gemini-3.8-flash-low (retired: the preflight must stop before any AGY turn)
+{
+  "result": "Fail",
+  "cases": {},
+  "failures": [
+    {
+      "message": "ENOENT: no such file or directory, lstat '/Users/normy/autobyteus_org/autobyteus-agents/agent-teams/software-engineering-team/agents/solution-designer/skills/solution-designer/design-examples.md'",
+      "stack": "Error: ENOENT: no such file or directory, lstat '/Users/normy/autobyteus_org/autobyteus-agents/agent-teams/software-engineering-team/agents/solution-designer/skills/solution-designer/design-examples.md'\n    at async Object.lstat (node:internal/fs/promises:1028:18)\n    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/tests/e2e/agy-actual-solution-designer-skill-org-probe.mjs:51:125"
+    }
+  ]
+}
+exit 1
+2026-12-03T20:46:53Z

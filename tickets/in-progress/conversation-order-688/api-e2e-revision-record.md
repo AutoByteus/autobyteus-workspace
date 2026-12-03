@@ -133,3 +133,7 @@ None.
 ### API-REV-012 — Part B round 11: the last base refresh; Pass by reach
 
 - Trigger: CRR-022 (merge `41dc2ade92`, IMP-30). The merge changed no Part B source; the base's changes are off the paths API/E2E ran; IMP-30 reran the both-side suites and RSM-01…07 with 725's probe, which supersedes mine (not re-applied). Server typecheck with my re-applied test commits: PASS. Round 10's live results stand.
+
+### API-REV-013 — Part B round 12: the seventh base refresh; Pass
+
+- Trigger: CRR-024 (merge `b730f7fbdf`, IMP-31). Ran where the sides meet: `claude-self-started-turn-lifecycle` 4/4 on the test vault (after `0b95f30d00`, the suite's vault initialization); the resolved AGY process-restart probe to its model preflight (as intended). The org probe stops at its stale mounted-skill precondition, on the base too: FU-007 (urgent, sent). The four both-side live suites: reuse (reader-only merge lines; DEC-017).

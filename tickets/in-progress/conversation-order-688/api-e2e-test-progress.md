@@ -116,3 +116,11 @@
 | --- | --- | --- | --- | --- |
 | 1 | — | Setup | Done | reset; my commits re-applied but the superseded RSM change; frozen install |
 | 2 | APIB-R11 | Completed | Pass | reach: no Part B source changed; typecheck PASS; IMP-30 reused |
+
+## Part B round 12 (API-REV-013), my worktree on `c6065e8c64` (merge `b730f7fbdf`)
+
+| Order | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1 | — | Setup | Done | reset; my commits re-applied; frozen install; server build |
+| 2 | APIB-R12-01 | Completed | Pass | Claude self-started lifecycle 4/4, test vault (`0b95f30d00`) |
+| 3 | APIB-R12-02, 03 | Completed | As intended / FU-007 | AGY probes to the preflight |
