@@ -747,11 +747,11 @@ the user's running app/data. Follow `TESTING.md` isolation and exact cleanup.
   `CODEX_E2E_MODEL`, default `gpt-6.1-terra` at medium) and `RUN_DEEPSEEK_E2E=1`
   (the AutoByteus runtime over DeepSeek from the test vault); every case needs the
   Claude CLI and the test vault (the delegator runs in `api-key` mode with a
-  throwaway `CLAUDE_CONFIG_DIR`). The headers give the commands. Run live by
-  autobyteus-702 on 2026-12-03: Claude (haiku), Codex (`gpt-6.1-terra`) and
-  AutoByteus (`deepseek-v4-flash`). LM Studio is not run: a run would load a local
-  model into the user's LM Studio, which needs the owner's OK to load it
-  just-in-time and unload it after.
+  throwaway `CLAUDE_CONFIG_DIR`). The headers give the commands. The runtimes
+  covered are Claude (`haiku`), Codex (`gpt-6.1-terra`) and AutoByteus
+  (`deepseek-v4-flash`). LM Studio is not covered: a run would load a local model
+  into the user's LM Studio, which needs the owner's OK to load it just-in-time and
+  unload it after.
 - `tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts` is the
   gated live proof of [App-server generations per folder](#app-server-generations-per-folder),
   with real Codex on the built server. It kills the app-server under two runs in
