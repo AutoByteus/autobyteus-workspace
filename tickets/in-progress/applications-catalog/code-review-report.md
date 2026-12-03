@@ -41,7 +41,7 @@ Task autobyteus-46 (applications listing). Branch `autobyteus-46-applications-ca
 ### CR-005 — `generated/graphql.ts` not regenerated after the fragment change (Low, Local Fix, implementation)
 
 - Evidence: `evidence/CRR-005-review/arch-web-generated-graphql-current.log` (exit 1, "out of date"); `generated-graphql-diff.txt` (only lines 5862–5878 and 7087–7101, all `packageId`).
-- Required action: `pnpm -C autobyteus-web codegen:local`, then commit `autobyteus-web/generated/graphql.ts`. Rerun `web-generated-graphql-current.test.ts` (and the web typecheck, since the generated types change) as evidence. Local check for this class of problem: when a change edits a `.ts` GraphQL document under `autobyteus-web/graphql/`, run `codegen:check`. TESTING.md already names `codegen:check`; the handoff's check list should have included it.
+- Required action: `pnpm -C autobyteus-web codegen:local`, then commit `autobyteus-web/generated/graphql.ts`. Rerun `web-generated-graphql-current.test.ts` (and the web typecheck, since the generated types change) as evidence. Local check for this class of problem (project-documents.md, "When a later stage catches a problem"): TESTING.md's "GraphQL operations" row names only the demo's operation coverage and the demo build. It should also name `pnpm -C autobyteus-web codegen:check`, or the server's `tests/architecture/web-generated-graphql-current.test.ts`. TESTING.md belongs to the API/E2E engineer, so that rule is theirs to add in this ticket, and I pass it on with my next Pass.
 
 ## Round 4 — API/E2E Failure-Origin Review (F-1)
 
