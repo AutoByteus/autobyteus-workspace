@@ -101,3 +101,4 @@
 - Handoff: `handoff-SR-004.md` to `/architecture_reviewer`.
 - Lesson: trace every caller of a failing capability (here `getRuntimeAvailability`), not only the run's own start path.
 - Review outcome (2026-12-03): ARCH-REV-004 Pass, 9.8/10. Low findings AR-008 (Model Router request frame added to the Data Contract §3 walk; kept as it is) and AR-009 (dependency rule corrected) are fixed in `design-spec.md`. The reviewer handed the package to `/implementation_engineer`.
+- PTM, 2026-12-03: autobyteus-688 Part B (667 files) landed on origin/personal (03d32aac3d, record 76049d5fe1). Recorded as CON-006: before the merge plan, refresh onto the then-current origin/personal head and re-run the checks the refresh affects. The merge hold stands. This is for delivery; implementation continues on the current base meanwhile.
