@@ -117,22 +117,40 @@ Stands, with the commit it passed on: `DEL-07` (unit folders 272/272) and `DEL-0
 
 ## Repository Finalization
 
-- Finalization target: remote `origin`, branch `personal`; bootstrap context source: RELEASE.md "Finalization Target".
-- Ticket branch: `codex/episodic-catalog-703` (local head `c64885427e`, remote `3113204da8`); the delivery branch `delivery/episodic-catalog-703` holds both, plus the merge, plus delivery's commit. The result of each step (commit, push, merge, push, the user's checkout) is in the Finalization Record appended after the push.
+- Bootstrap context source: RELEASE.md "Finalization Target" (remote `origin`, branch `personal`, ticket branches `codex/<ticket-name>`, `--no-ff`).
+- Ticket branch: `codex/episodic-catalog-703` (before delivery: local head `c64885427e`, API/E2E's report commit, never pushed; remote head `3113204da8`).
+- Ticket branch commit result: `Completed`. Delivery's commits on the delivery branch `delivery/episodic-catalog-703` (cut at `c64885427e`): merge `2b03967ce7`, `0f7c709f16` (docs, archive), merge `3324f0c626` (second base move), `1a5e36cf7b` (records).
+- Ticket branch push result: `Completed`: `1a5e36cf7b` pushed to `codex/episodic-catalog-703` as a fast-forward (`3113204da8..1a5e36cf7b`; the remote head was an ancestor). It carries API/E2E's `c64885427e`, which had only existed locally.
+- Finalization target remote / branch: `origin` / `personal`.
+- Target advanced after verification / acceptance: `Yes`, twice during delivery: `d3205f3ec9` to `d05a365fff` after the first commit (merged and rerun, "Second base move"); no move after that (`d05a365fff` was `origin/personal` at the last fetch before the push).
+- Delivery-owned edits protected before re-integration: `Completed` (committed before the second merge).
+- Re-integration before final merge result: `Completed` (`3324f0c626`).
+- Target branch update result: `Completed`: `git checkout -b finalize/episodic-catalog-703 origin/personal` (`d05a365fff`).
+- Merge into target result: `Completed`: `git merge --no-ff delivery/episodic-catalog-703` as `8abeaaa4ec`. The merged tree equals the delivery branch's tree (`HEAD^{tree}` compared). The net diff of `origin/personal` to the merge is the ten product files and the ticket folder `tickets/done/episodic-catalog-703/`, and nothing else.
+- Gates before the push: `scripts/check_secrets.sh origin/personal..HEAD` on the delivery tip (14 commits) and on the merged state (15 commits): `PASS (no secrets found)`, exit 0 each; `check_repository_artifact_hygiene.py` exit 0 each time.
+- Push target branch result: `Completed`: `git push origin HEAD:personal` (`d05a365fff..8abeaaa4ec`), after a `git fetch` showed `origin/personal` unchanged.
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): `Updated to 8abeaaa4ec` (it was on `personal` at `218a3f119c`, no commits the remote lacked, six uncommitted tracked files of the user's untouched, none among the 252 files the update changed; `git merge --ff-only origin/personal`).
+- Repository finalization status: `Completed`
+- Blocker (if applicable): none.
 
 ## Release / Publication / Deployment
 
 - Applicable: `No`
 - Method: N/A
-- Pipelines triggered and their results: none expected: no workflow's push filter matches this range (`evidence/delivery/DEL-10-sets-and-searches.txt`, read from each workflow's `on:` block). `gh run list` after the push is recorded in the Finalization Record.
+- Pipelines triggered and their results (`evidence/delivery/DEL-14-workflow-runs.txt`):
+  - The push to `personal` (`8abeaaa4ec`) started no workflow: no changed file matches a push filter (`DEL-10`), and no run with that head SHA is listed.
+  - The push of the ticket branch started one: `Application SDK Release` run `47125562452` (`1a5e36cf7b`, 14:20:35Z to 14:23:40Z). It starts on a push to any branch that changes `autobyteus-application-*/**` or the workflow's other paths, and the second base move brought the SDK `0.1.1` package files into the pushed range. Result: `Verify the four packages` success, `Publish to npm` skipped (tag-only). No failed job, so no triage.
 - Release/publication/deployment result: `Not required`
 - Release notes handoff result: `Not required` for a release now; `release-notes.md` is written for the next stable release (RELEASE.md reads `tickets/done/<ticket>/release-notes.md`).
 - Blocker (if applicable): none.
 
 ## Post-Finalization Cleanup
 
-- Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703` (teammates'); my delivery worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703-delivery`.
-- Results: in the Finalization Record appended after the push.
+- Done after this record is pushed (a worktree cannot record its own removal); the terminal message states the results, taken from `git worktree list` and `git branch`:
+  - ticket worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703` (the teammates'; checked clean before removal: `git status --short --ignored` shows only build output; every local commit is on `personal`), then `git worktree prune`;
+  - my delivery worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/episodic-catalog-703-delivery`;
+  - local branches `codex/episodic-catalog-703`, `delivery/episodic-catalog-703`, `finalize/episodic-catalog-703`; the remote branch `origin/codex/episodic-catalog-703` stays;
+  - my scratch folder `/tmp/del703` (by that exact name). API/E2E's `/tmp/api703` is theirs and is left to them.
 
 ## Release Notes Summary
 
@@ -158,9 +176,9 @@ Stands, with the commit it passed on: `DEL-07` (unit folders 272/272) and `DEL-0
 ## Final Status
 
 - Verification complete (from the evidence): `Yes`.
-- Repository finalization complete: `No` at this commit; see the Finalization Record appended after the push.
-- Applicable release/deployment/rollout complete or not required: `Yes` (not required).
-- Applicable safe cleanup complete or not required: `No` at this commit.
+- Repository finalization complete: `Yes` (`personal` at `8abeaaa4ec` plus this record's commit).
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required; no release requested).
+- Applicable safe cleanup complete or not required: `Yes`, done right after this record's push (see "Post-Finalization Cleanup").
 - Unresolved blocker: `None`.
-- Successful terminal package eligible for return: `No` until the Finalization Record says `Completed`.
-- Terminal package sent to the Solution Designer: `No`.
+- Successful terminal package eligible for return: `Yes`.
+- Terminal package sent to the Solution Designer: sent after this commit; the message carries the commit and the cleanup results.
