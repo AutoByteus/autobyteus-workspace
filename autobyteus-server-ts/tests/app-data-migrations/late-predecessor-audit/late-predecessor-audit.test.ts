@@ -93,16 +93,24 @@ const snapshot = async (memory: string): Promise<Record<string, string>> => {
  * One start sequence of the real registry on a fresh data root holding `write`'s input. Only `active` migrations run;
  * every other one is recorded as done. `late` fails its first attempt and runs at the next start.
  */
-const run = async (write: (world: World) => Promise<void>, active: ReadonlySet<string>, late: string | null) => {
+/**
+ * A fresh data root, removed after the test, with the app's config pointed at it. The registry reads the config when it
+ * lists its migrations, so every use starts here: a config left on a removed root would create its folders again.
+ */
+const freshDataRoot = async (): Promise<World> => {
   const appData = await fs.mkdtemp(path.join(os.tmpdir(), "late-predecessor-audit-"));
   roots.push(appData);
-  const world: World = { appData, memory: path.join(appData, "memory") };
   await fs.writeFile(path.join(appData, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
-  vi.spyOn(console, "info").mockImplementation(() => undefined);
-  vi.spyOn(console, "warn").mockImplementation(() => undefined);
   const { appConfigProvider } = await import("../../../src/config/app-config-provider.js");
   appConfigProvider.resetForTests();
   appConfigProvider.initialize({ appDataDir: appData }).initialize();
+  return { appData, memory: path.join(appData, "memory") };
+};
+
+const run = async (write: (world: World) => Promise<void>, active: ReadonlySet<string>, late: string | null) => {
+  vi.spyOn(console, "info").mockImplementation(() => undefined);
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const world = await freshDataRoot();
   await write(world);
   ledger.current = new Ledger();
   const { AppDataMigrationRegistry } = await import("../../../src/app-data-migrations/app-data-migration-registry.js");
@@ -121,7 +129,7 @@ const run = async (write: (world: World) => Promise<void>, active: ReadonlySet<s
         return definition.execute();
       },
     }));
-  const runner = new AppDataMigrationRunner(new AppDataMigrationRegistry(wrapped), ledger.current, { logsDir: path.join(appData, "logs") });
+  const runner = new AppDataMigrationRunner(new AppDataMigrationRegistry(wrapped), ledger.current, { logsDir: path.join(world.appData, "logs") });
   await runner.runPending();
   if (late) await runner.runPending();
   const records = Object.fromEntries((await ledger.current.listRecords()).filter((record) => active.has(record.migrationId))
@@ -319,6 +327,7 @@ const FAMILIES: Readonly<Record<string, (id: string) => boolean>> = {
 const PLACERS = ["20261017_task_agent_own_run_v1", "20261111_delegated_runs_own_runs_v1", "20261122_agent_org_units_own_runs_v1"];
 
 const registered = async () => {
+  await freshDataRoot();
   const { AppDataMigrationRegistry } = await import("../../../src/app-data-migrations/app-data-migration-registry.js");
   return new AppDataMigrationRegistry().listDefinitions();
 };
