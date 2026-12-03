@@ -35,7 +35,7 @@ and AgentOrg roots.
   run identity and surface status projection without restoring the runtime.
   Team follow-up sends remain owned by the team restore/resolve boundary.
 - Project standalone visible status through `AgentRunStatusProjectionService`, with precedence `COMMAND_OVERLAY` first, active runtime second, prepared/historical metadata fallback third.
-- Normalize local application-owned replay traces into the canonical run-history replay bundle:
+- Read a run's stored history from its local memory traces, normalized into historical replay events and sent as history frames (History Read below):
   - agent: `agent-run-view-projection-service.ts`
   - team member: `team-member-run-view-projection-service.ts`
 - Group agent and team history by workspace:
@@ -1113,8 +1113,8 @@ history.
 
 The `agent-memory` subsystem no longer owns the canonical replay DTO. It supplies
 raw traces and memory-inspector views only; run-history is the only subsystem
-that may normalize those raw traces into the historical replay bundle used by
-reopen/hydration.
+that may normalize those raw traces into the historical replay events that the history read
+sends as history frames (reopen, the agent stream snapshot and earlier pages).
 
 Local replay is the display authority for normal run-history UI. The Claude
 runtime-native replay provider may still be useful for diagnostics and provider
