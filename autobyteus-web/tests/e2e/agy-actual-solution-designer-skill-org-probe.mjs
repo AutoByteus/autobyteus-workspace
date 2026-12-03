@@ -48,7 +48,8 @@ let tmp,backend,frontend,browser,page;
 try{
   assert(existsSync(chrome),`Chrome missing: ${chrome}`);assert(existsSync(path.join(serverDir,'dist/app.js')),'Build current backend first');
   assert(existsSync(path.join(skillRoot,'SKILL.md')),'Actual mounted Solution Designer skill missing');
-  const links={};for(const name of ['design-examples.md','design-principles.md']){const p=path.join(skillRoot,name);assert((await fs.lstat(p)).isSymbolicLink(),`${name} source is not a link`);const real=await fs.realpath(p);assert(real.startsWith(`${teamRoot}${path.sep}`),`${name} escapes owning Team`);links[name]={target:real,sha256:sha(await fs.readFile(p))}}
+  // The two principle documents live in the skill's references/ folder, as links into the Team's shared/ (725 D3, REQ-C6).
+  const links={};for(const name of ['references/design-examples.md','references/design-principles.md']){const p=path.join(skillRoot,name);assert((await fs.lstat(p)).isSymbolicLink(),`${name} source is not a link`);const real=await fs.realpath(p);assert(real.startsWith(`${teamRoot}${path.sep}`),`${name} escapes owning Team`);links[name]={target:real,sha256:sha(await fs.readFile(p))}}
   await fs.mkdir(outDir,{recursive:true});tmp=await fs.mkdtemp(path.join(os.tmpdir(),'agy-r9-solution-org-'));const dataRoot=path.join(tmp,'server-data'),workspace=path.join(tmp,'workspace');await fs.mkdir(workspace,{recursive:true});
   const bp=await port(),fp=await port(),base=`http://127.0.0.1:${bp}`,front=`http://127.0.0.1:${fp}`;
   evidence.environment={...evidence.environment,dataRoot,workspace,backendUrl:base,frontendUrl:front,sourceLinks:links};
@@ -61,7 +62,7 @@ try{
   await wait('backend health',async()=>{assert(backend.exitCode===null&&backend.signalCode===null,'Backend exited');try{return(await fetch(`${base}/rest/health`,{signal:AbortSignal.timeout(2000)})).ok}catch{return false}},90000);
   const pkg=(await gql(base,'query{agentPackages{packageId path teamLocalAgentCount agentTeamCount}}')).agentPackages.find(x=>x.path===packageRoot);assert(pkg,'Mounted package unavailable');evidence.environment.package={packageId:pkg.packageId,teamLocalAgentCount:pkg.teamLocalAgentCount,agentTeamCount:pkg.agentTeamCount};
   const defs=(await gql(base,'query{agentTeamDefinitions{id name ownerPackageId nodes{memberName ref}}}')).agentTeamDefinitions;
-  const picked=['Software Engineering Team','Product Design & Prototyping Team','STORM Team'].map(name=>{const t=defs.find(x=>x.name===name);assert(t,`Imported Team unavailable: ${name}`);return t});
+  const picked=['Software Engineering Team','Product Team','STORM Team'].map(name=>{const t=defs.find(x=>x.name===name);assert(t,`Imported Team unavailable: ${name}`);return t});
   assert(picked.map(x=>x.nodes.length).join(',')==='6,2,6',`Expected 14 actual members, got ${picked.map(x=>x.nodes.length)}`);
   const member=picked[0].nodes.find(x=>x.memberName==='solution_designer');assert(member,'Actual Solution Designer member missing');
   const model=pickOfferedAgyModel(agyModelsOfCatalog(await gql(base,AGY_MODEL_CATALOG_QUERY,{...AGY_MODEL_CATALOG_VARIABLES})));evidence.environment.model=model;

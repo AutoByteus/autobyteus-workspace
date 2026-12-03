@@ -17,3 +17,7 @@ Report when C-1 is ready for the window (what is built, what each run needs, the
 ## Route
 
 - 2026-12-03: Round C phase C-1 → `/implementation_engineer` (design draft; review after RC-12).
+
+## Addition: D3 (the PM, 2026-12-03)
+
+- `agy-actual-solution-designer-skill-org-probe.mjs`: its precondition looks for the two principle links in the skill folder; they are now in `references/` (still links into `shared/`). Check them there; keep every other assertion (verify the expected Team member counts against today's package). Live run with the shared AGY model at load ≤ 40 AFTER the freeze, not in RC-12's quiet window. Requirements REQ-C6; source evidence `evidence/D3-source-evidence.json`.

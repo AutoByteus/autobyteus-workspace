@@ -68,6 +68,21 @@ The diagnostics build waits for the 688 Part B merge freeze to end (the SD, 2026
 - R3 uses the host's Claude login. It needs no vault key.
 - No AGY live run is in this window. The two-server file uses the scripted AGY CLI, with no provider inference.
 
+### D3 (REQ-C6, SR-003): the AGY Solution Designer Org probe
+
+- `autobyteus-web/tests/e2e/agy-actual-solution-designer-skill-org-probe.mjs`:
+  - The precondition checks the two principle links in `references/`. Today's package passes it: both are links that
+    resolve inside the Team, to `shared/`.
+  - The Team lookup now uses "Product Team", the package's rename (`autobyteus-agents` `a3f0699`). Counts are still
+    6, 2, 6.
+  - `node --check` passes.
+- **Open, asked of the SD:** the capsule assertions (L80, L98) expect a copied snapshot, but AGY has linked skill folders
+  since `e5edfafdfd`. They fail right after the precondition. See `evidence/proposals/D3-capsule-assertions.md`, option
+  (a) or (b).
+- The live run comes after the freeze, at load ≤ 40, with the shared AGY model, outside RC-12's window. It uses the host
+  AGY login and adds to the agy history. About 5-8 minutes: a backend, a Nuxt dev server, one AGY turn, a restart, and a
+  second turn.
+
 ### Not done, and why
 
 - The diagnostics build, typecheck and integration prepare: held by the 688 merge freeze ("no builds").
