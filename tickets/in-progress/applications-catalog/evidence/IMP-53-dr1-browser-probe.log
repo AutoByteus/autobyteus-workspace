@@ -1,0 +1,70 @@
+Check: IMP-53 Settings → Applications on a real built node: the committed browser probe after DR-001 (no DATABASE_URL, DB_TYPE, log or memory settings; no pre-migrate)
+Command: env -i PATH=/tmp/sm-bin:$PATH HOME=<tmp> TMPDIR=<tmp> node autobyteus-web/tests/e2e/application-listing-probe.mjs --output-dir=/tmp/listing-probe-dr1 (headless /usr/bin/chromium)
+Commit: 65664eb1c3 (probe change 65664eb1c3; server dist built from it, IMP-49)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, headless Chromium through playwright-core, probe-owned node and Nuxt dev server on loopback
+Date: 2026-12-03
+Note: the committed probe, without the click step of IMP-43's patch (API/E2E's). The node migrates its own database at start under autobyteus-623.
+------------------------------------------------------------------------
+Pass: /tmp/listing-probe-dr1/result.json
+
+real	0m54.402s
+user	0m42.424s
+sys	0m10.406s
+------------------------------------------------------------------------
+== result.json of the run (copied below)
+result "Pass"
+browserErrors ["console: Failed to load resource: the server responded with a status of 409 (Conflict)", "console: Failed to load resource: the server responded with a status of 400 (Bad Request)", "console: Failed to load resource: the server responded with a status of 413 (Payload Too Large)"]
+{
+ "BRW-04a": {
+  "result": "Pass",
+  "detail": "the off note link opens Server Settings \u2192 Basics"
+ },
+ "BRW-01a": {
+  "result": "Pass",
+  "detail": "the installed card offers Open; its buttons are: [\"Open\",\"Remove\"]"
+ },
+ "BRW-01a-enabled": {
+  "result": "Pass",
+  "detail": "the installed card's Open is enabled once the application is installed"
+ },
+ "BRW-01a-click": {
+  "result": "Pass",
+  "detail": "the card's Open goes to /applications/bundle-app__6170706c69636174696f6e2d6c697374696e673a61636d652f636f6e66696775726174696f6e2d70726f6265__636f6e66696775726174696f6e2d70726f6265 and its setup page opens"
+ },
+ "BRW-05a": {
+  "result": "Pass",
+  "detail": "after a full reload of the window, the installed card's Open is enabled"
+ },
+ "BRW-01b": {
+  "result": "Pass",
+  "detail": "the installed application is in Applications and its setup page opens"
+ },
+ "BRW-05c": {
+  "result": "Pass",
+  "detail": "a listing without the installed application still shows its card (from the node's record) with an enabled Open and Remove"
+ },
+ "BRW-05b": {
+  "result": "Pass",
+  "detail": "while the list cannot be reached, the installed card (from the node's own record) still has an enabled Open"
+ },
+ "BRW-02": {
+  "result": "Pass",
+  "detail": "a file over 100 MiB shows: \"The package file is larger than 100 MiB.\""
+ },
+ "BRW-03": {
+  "result": "Pass",
+  "detail": "phone credential: owner note shown=true, install controls=0"
+ },
+ "BRW-04b": {
+  "result": "Pass",
+  "detail": "zh-CN section text: \u5e94\u7528\u7a0b\u5e8f \u5b89\u88c5\u5e94\u7528\u7a0b\u5e8f \u5e94\u7528\u7a0b\u5e8f\u4e3a\u8282\u70b9\u589e\u6dfb\u73b0\u6210\u7684\u5de5\u5177\u3002AutoByteus \u53ea\u63d0\u4f9b\u5b83\u7b7e\u540d\u7684\u5217\u8868\u4e2d\u7684\u5e94\u7528\u7a0b\u5e8f\uff0c\u5e76\u5728\u5b89\u88c5\u524d\u9010\u4e00\u68c0\u67e5\u3002 Configuration Probe 1.1.0 \u672a\u5b89\u88c5 \u53d1\u5e03\u8005\uff1aAcme Labs Takes a text and a secret, and answers with them. \u5b89\u88c5 \u81ea\u884c\u5b89\u88c5 \u7528\u4e8e\u4e0d\u5728\u5217\u8868\u4e2d\u7684\u5e94\u7528\u7a0b\u5e8f\uff1a\u4f60\u6b63\u5728\u5f00\u53d1\u7684\uff0c\u6216\u522b\u4eba\u53d1\u7ed9\u4f60\u7684\u3002 \u4ece\u6587\u4ef6\u5939"
+ },
+ "BRW-04c": {
+  "result": "Pass",
+  "detail": "no raw message key or placeholder in the zh-CN section"
+ },
+ "BRW-console": {
+  "result": "Pass",
+  "detail": "browser errors: none"
+ }
+}
