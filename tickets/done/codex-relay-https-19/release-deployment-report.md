@@ -158,4 +158,20 @@ The results are in "Finalization Results" below, written by the record commit af
 
 ## Finalization Results
 
-Filled in by the record commit after the push.
+- Third base check before the merge: `origin/personal` had moved to `a339d871b1`. It added 4 commits, which change only autobyteus-45's `tickets/` documents. They reach nothing this change or its evidence covers, so nothing reran.
+- Secret Gate on the ticket range: `scripts/check_secrets.sh origin/personal..feature/codex-relay-https-19`: 17 commits, `PASS`, exit 0.
+- Ticket branch commit and push: `74226ab21b` pushed to `origin/feature/codex-relay-https-19`.
+- Hygiene and licensing before the commit:
+  - `check_repository_artifact_hygiene.py` exit 0 (the longest path is 200 characters and belongs to another ticket);
+  - `check_licensing.py`: "Licensing is consistent."
+- Target branch update and merge: `finalize/codex-relay-https-19` from `origin/personal` @ `a339d871b1`, `git merge --no-ff feature/codex-relay-https-19` → `2f44d2c224`, no conflict.
+- Secret Gate on the merged state: `scripts/check_secrets.sh`: 18 commits, `PASS`, exit 0.
+- Push of the target branch: fetched again, `origin/personal` was still `a339d871b1`. `git push origin HEAD:personal`: `a339d871b1..2f44d2c224`.
+- User's checkout `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-workspace`: on `personal`, with no local commits. Updated from `8aae2b78e5` to `2f44d2c224` (`git merge --ff-only --no-overwrite-ignore origin/personal`). Its uncommitted and untracked files were left untouched. The fast-forward after this record commit is in the Solution Designer receipt.
+- Repository finalization status: `Completed`
+- Release/publication/deployment: `Not required` (no release)
+- Post-finalization cleanup, after this record commit:
+  - remove the worktree `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/codex-relay-https-19` and prune;
+  - delete the local branches `feature/codex-relay-https-19` and `finalize/codex-relay-https-19`;
+  - remote ticket branch: `Not required`. It is kept as the pushed record.
+  - The results are in the receipt.
