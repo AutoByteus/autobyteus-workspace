@@ -3,10 +3,9 @@
  * turn, is answered, with no error and no failed input.
  *
  * A Claude run starts a background command and ends its turn. When the command finishes, the CLI starts a turn on its
- * own: on the agent stream its TURN_STARTED carries `origin: "provider"` (autobyteus-695; a message's turn carries "input");
- * the team stream's TURN_STARTED has no origin, so there it is the first turn start after the first turn ended, with
- * nothing sent in between. The case sends
- * one message the moment that turn starts (while it runs) and another the moment it completes. Haiku sometimes answers
+ * own: on the agent stream (a Team member's own stream too, autobyteus-688 C-6) its TURN_STARTED carries
+ * `origin: "provider"` (autobyteus-695; a message's turn carries "input"). The case sends one message the moment that
+ * turn starts (while it runs) and another the moment it completes. Haiku sometimes answers
  * the first request without calling Bash; the case then asks once more before it counts the setup as failed. Before the fix, a turn the
  * runtime started on its own could be taken as a message's turn and the message failed with
  * AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION.
@@ -14,7 +13,8 @@
  * Cases (haiku, a few cents each), on a real in-process studio server through GraphQL and the WebSocket routes:
  *   STI-01  a standalone agent run, per installed CLI, "idle" and "loaded" (every event batch of the run takes
  *           LOADED_BATCH_DELAY_MS longer, as under load, which widens the window between the CLI and AgentRun)
- *   STI-02  a Team member (the Team's coordinator) on the team stream, "idle" and "loaded", with the CLI on PATH
+ *   STI-02  a Team member (the Team's coordinator) on its own stream (messages sent on the team stream), "idle" and
+ *           "loaded", with the CLI on PATH
  *   STI-03  the founder's shape: a Monitor's events keep waking the agent (a short turn of its own every few seconds)
  *           while six messages are sent, each the moment the run is idle. Each message is claimed as a new turn; the
  *           claim's preface lookup takes CLAIM_DELAY_MS longer, as a busy node's would, so a turn Claude starts on its own
@@ -80,6 +80,15 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
     await until(() => frames.some((frame) => frame.type === "CONNECTED"), `${route} CONNECTED`, frames, 30_000);
     return frames;
   };
+  /**
+   * A Team member's frames come on its own stream (autobyteus-688 C-6: the team stream carries only its members' status,
+   * token usage and errors); its messages are sent on the team stream, as the app sends them.
+   */
+  const openMember = async (teamRunId: string, memberRunId: string) => {
+    const team = await open(`/ws/agent-team/${teamRunId}`);
+    const frames = await open(`/ws/agent/${memberRunId}?root_kind=agent_team&root_run_id=${teamRunId}`);
+    return { frames, send: (content: string) => sendE2eSendMessageCommand(team.socket!, { agent_run_id: memberRunId, content }) };
+  };
   const loadPipeline = (delayMs: number) => {
     if (delayMs <= 0) return;
     const pipeline = getDefaultAgentRunEventPipeline();
@@ -98,49 +107,47 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
 
   /**
    * The scenario on one agent's frames: a background command, the wake turn Claude starts on its own, a message the
-   * moment that turn starts, another the moment it completes. `mine` tells whether a frame's payload (or a content batch
-   * item) is this agent's (a team stream carries every member's); `send` sends a message to it.
+   * moment that turn starts, another the moment it completes, on one agent's own stream; `send` sends a message to it.
    */
-  const scenario = async (name: string, frames: Frame[], mine: (payload: Json) => boolean, send: (content: string) => void) => {
+  const scenario = async (name: string, frames: Frame[], send: (content: string) => void) => {
     const tag = `STI_${randomUUID().slice(0, 8)}`;
-    const own = () => frames.filter((frame) => mine(frame.payload));
-    // Text arrives as SEGMENT_CONTENT or, coalesced, as SEGMENT_CONTENT_BATCH items (each with its own agent_run_id on a team stream).
+    // Text arrives as SEGMENT_CONTENT or, coalesced, as SEGMENT_CONTENT_BATCH items.
     const textSince = (at: number) => frames.filter((frame) => frame.at >= at && (frame.type === "SEGMENT_CONTENT" || frame.type === "SEGMENT_CONTENT_BATCH"))
       .flatMap((frame) => frame.type === "SEGMENT_CONTENT_BATCH" && Array.isArray(frame.payload.items) ? frame.payload.items as Json[] : [frame.payload])
-      .filter((item) => mine(item) && item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
+      .filter((item) => item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
     const startedAt = Date.now();
     send([
       `Use the Bash tool with run_in_background set to true to run exactly: sleep 8; echo ${tag}_READY`,
       "Do not wait for it. Reply only STARTED and end your turn.",
       "When you are later told that it finished, reply only WOKE.",
     ].join("\n"));
-    let firstEnd = await until(() => own().find((frame) => frame.type === "TURN_COMPLETED"), "the first turn's end", frames);
-    const runningTask = () => own().find((frame) => frame.type === "BACKGROUND_TASK_UPDATED" && frame.payload.status === "running");
+    let firstEnd = await until(() => frames.find((frame) => frame.type === "TURN_COMPLETED"), "the first turn's end", frames);
+    const runningTask = () => frames.find((frame) => frame.type === "BACKGROUND_TASK_UPDATED" && frame.payload.status === "running");
     if (!runningTask()) {
       // Haiku answered without calling Bash: ask once more (a setup retry, not part of what the case proves).
       const retryAt = Date.now();
       send(`You did not call the Bash tool. Call it now with run_in_background set to true for exactly: sleep 8; echo ${tag}_READY. Then reply only STARTED.`);
-      firstEnd = await until(() => own().find((frame) => frame.type === "TURN_COMPLETED" && frame.at >= retryAt), "the retried first turn's end", frames);
+      firstEnd = await until(() => frames.find((frame) => frame.type === "TURN_COMPLETED" && frame.at >= retryAt), "the retried first turn's end", frames);
     }
     expect(runningTask(), `setup: Claude started the background command (${tag})`).toBeDefined();
-    // The CLI starts a turn on its own when the command finishes: origin "provider" where the stream carries it.
-    const notice = await until(() => own().find((frame) => frame.type === "TURN_STARTED" && frame.at >= firstEnd.at
-      && frame.payload.turn_id !== firstEnd.payload.turn_id && (frame.payload.origin === undefined || frame.payload.origin === "provider")),
+    // The CLI starts a turn on its own when the command finishes: origin "provider".
+    const notice = await until(() => frames.find((frame) => frame.type === "TURN_STARTED" && frame.at >= firstEnd.at
+      && frame.payload.turn_id !== firstEnd.payload.turn_id && frame.payload.origin === "provider"),
       "the turn Claude started on its own", frames);
     const selfTurnId = String(notice.payload.turn_id ?? "");
     const duringSentAt = Date.now();
     send(`Reply with exactly ${tag}_DURING and nothing else.`);
-    const selfTurnEnd = await until(() => own().find((frame) => frame.type === "TURN_COMPLETED" && frame.at >= notice.at
+    const selfTurnEnd = await until(() => frames.find((frame) => frame.type === "TURN_COMPLETED" && frame.at >= notice.at
       && (selfTurnId === "" || frame.payload.turn_id === selfTurnId)), "the end of the turn Claude started", frames);
     const afterSentAt = Date.now();
     send(`Reply with exactly ${tag}_AFTER and nothing else.`);
     await until(() => textSince(duringSentAt).includes(`${tag}_DURING`) && textSince(afterSentAt).includes(`${tag}_AFTER`),
       "both replies", frames);
-    await until(() => own().filter((frame) => frame.type === "AGENT_STATUS").at(-1)?.payload.status === "idle", "idle at the end", frames, 60_000);
+    await until(() => frames.filter((frame) => frame.type === "AGENT_STATUS").at(-1)?.payload.status === "idle", "idle at the end", frames, 60_000);
     await wait(1_500);
-    const errors = own().filter((frame) => frame.type === "ERROR");
-    const failed = own().filter((frame) => FAILED_INPUT.test(JSON.stringify(frame.payload)));
-    const turns = own().filter((frame) => /^TURN_|^SYSTEM_TASK_NOTIFICATION$|^AGENT_COMMAND_ACK$/u.test(frame.type))
+    const errors = frames.filter((frame) => frame.type === "ERROR");
+    const failed = frames.filter((frame) => FAILED_INPUT.test(JSON.stringify(frame.payload)));
+    const turns = frames.filter((frame) => /^TURN_|^SYSTEM_TASK_NOTIFICATION$|^AGENT_COMMAND_ACK$/u.test(frame.type))
       .map((frame) => ({ type: frame.type, turnId: frame.payload.turn_id ?? null, origin: frame.payload.origin ?? null, ms: frame.at - startedAt,
         note: frame.type === "SYSTEM_TASK_NOTIFICATION" ? String(frame.payload.content ?? "").slice(0, 80)
           : frame.type === "AGENT_COMMAND_ACK" ? JSON.stringify(frame.payload).slice(0, 200) : undefined }));
@@ -148,12 +155,10 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
       turns, errors: errors.map((frame) => frame.payload), failed: failed.map((frame) => ({ type: frame.type, payload: frame.payload })),
       repliesAfterDuring: textSince(duringSentAt).slice(0, 600) });
 
-    // Where the stream carries the origin (the agent stream): the wake turn is the runtime's own, the others the messages'.
-    const origins = own().filter((frame) => frame.type === "TURN_STARTED").map((frame) => frame.payload.origin);
-    if (origins.some((origin) => origin !== undefined)) {
-      expect(origins.filter((origin) => origin === "provider").length, JSON.stringify(origins)).toBe(1);
-      expect(notice.payload.origin).toBe("provider");
-    }
+    // The wake turn is the runtime's own, the others the messages'.
+    const origins = frames.filter((frame) => frame.type === "TURN_STARTED").map((frame) => frame.payload.origin);
+    expect(origins.filter((origin) => origin === "provider").length, JSON.stringify(origins)).toBe(1);
+    expect(notice.payload.origin).toBe("provider");
     expect(errors.map((frame) => frame.payload), "no error card").toEqual([]);
     expect(failed.map((frame) => frame.type), "no failed input").toEqual([]);
     expect(textSince(duringSentAt)).toContain(`${tag}_DURING`);
@@ -169,13 +174,12 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
     });
   };
   /** STI-03's scenario: a Monitor's events wake the agent again and again while messages are sent the moment it is idle. */
-  const monitorScenario = async (name: string, frames: Frame[], mine: (payload: Json) => boolean, send: (content: string) => void) => {
+  const monitorScenario = async (name: string, frames: Frame[], send: (content: string) => void) => {
     const tag = `STI3_${randomUUID().slice(0, 8)}`;
-    const own = () => frames.filter((frame) => mine(frame.payload));
     const textSince = (at: number) => frames.filter((frame) => frame.at >= at && (frame.type === "SEGMENT_CONTENT" || frame.type === "SEGMENT_CONTENT_BATCH"))
       .flatMap((frame) => frame.type === "SEGMENT_CONTENT_BATCH" && Array.isArray(frame.payload.items) ? frame.payload.items as Json[] : [frame.payload])
-      .filter((item) => mine(item) && item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
-    const idle = () => own().filter((frame) => frame.type === "AGENT_STATUS").at(-1)?.payload.status === "idle";
+      .filter((item) => item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
+    const idle = () => frames.filter((frame) => frame.type === "AGENT_STATUS").at(-1)?.payload.status === "idle";
     const startedAt = Date.now();
     send([
       "Use the Monitor tool (not Bash) to watch the output of this exact command:",
@@ -183,8 +187,8 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
       "Give it the description \"ticks\". After it has started, reply only STARTED and end your turn.",
       "Each time you are notified of a new output line, reply only TICK.",
     ].join("\n"));
-    await until(() => own().some((frame) => frame.type === "TURN_COMPLETED"), "the first turn's end", frames);
-    expect(own().some((frame) => frame.type === "BACKGROUND_TASK_UPDATED" && frame.payload.status === "running"),
+    await until(() => frames.some((frame) => frame.type === "TURN_COMPLETED"), "the first turn's end", frames);
+    expect(frames.some((frame) => frame.type === "BACKGROUND_TASK_UPDATED" && frame.payload.status === "running"),
       `setup: Claude started the monitor (${tag})`).toBe(true);
     const sent: Array<{ n: number; at: number; selfTurnsStartedWhileWaiting: number }> = [];
     for (let n = 1; n <= MESSAGES; n += 1) {
@@ -192,13 +196,13 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
       const at = Date.now();
       send(`Reply with exactly ${tag}_M${n} and nothing else.`);
       await until(() => textSince(at).includes(`${tag}_M${n}`), `the reply to message ${n}`, frames, 90_000);
-      sent.push({ n, at: at - startedAt, selfTurnsStartedWhileWaiting: own().filter((frame) => frame.type === "TURN_STARTED" && frame.at >= at
+      sent.push({ n, at: at - startedAt, selfTurnsStartedWhileWaiting: frames.filter((frame) => frame.type === "TURN_STARTED" && frame.at >= at
         && frame.at <= at + CLAIM_DELAY_MS && frame.payload.origin !== "input").length });
     }
     await wait(1_500);
-    const errors = own().filter((frame) => frame.type === "ERROR");
-    const failed = own().filter((frame) => FAILED_INPUT.test(JSON.stringify(frame.payload)));
-    const turns = own().filter((frame) => frame.type === "TURN_STARTED" || frame.type === "TURN_COMPLETED")
+    const errors = frames.filter((frame) => frame.type === "ERROR");
+    const failed = frames.filter((frame) => FAILED_INPUT.test(JSON.stringify(frame.payload)));
+    const turns = frames.filter((frame) => frame.type === "TURN_STARTED" || frame.type === "TURN_COMPLETED")
       .map((frame) => `${frame.type === "TURN_STARTED" ? "start" : "end"}:${String(frame.payload.origin ?? "-")}@${frame.at - startedAt}`);
     await record(name, { tag, claimDelayMs: CLAIM_DELAY_MS, sent, turns, errors: errors.map((frame) => frame.payload),
       failed: failed.map((frame) => ({ type: frame.type, payload: frame.payload })) });
@@ -216,7 +220,7 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
     expect(created.success, created.message).toBe(true);
     const frames = await open(`/ws/agent/${created.runId}`);
     try {
-      await monitorScenario(`STI-03-${label}`, frames, () => true, (content) => sendE2eSendMessageCommand(frames.socket!, { content }));
+      await monitorScenario(`STI-03-${label}`, frames, (content) => sendE2eSendMessageCommand(frames.socket!, { content }));
     } finally {
       await harness.gql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: created.runId }).catch(() => undefined);
     }
@@ -239,10 +243,9 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
     const tree = (await harness.gql<{ getTeamRunResumeConfig: { executionTree: Json } }>(
       "query($id: String!) { getTeamRunResumeConfig(teamRunId: $id) { executionTree } }", { id: created.teamRunId })).getTeamRunResumeConfig.executionTree;
     const leadRunId = String((((tree.root_team as Json).members as Json[]).find((member) => member.address === "/lead") ?? {}).agent_run_id);
-    const frames = await open(`/ws/agent-team/${created.teamRunId}`);
+    const { frames, send } = await openMember(created.teamRunId, leadRunId);
     try {
-      await monitorScenario("STI-03-team", frames, (payload) => payload.agent_run_id === leadRunId || payload.agentRunId === leadRunId,
-        (content) => sendE2eSendMessageCommand(frames.socket!, { agent_run_id: leadRunId, content }));
+      await monitorScenario("STI-03-team", frames, send);
     } finally {
       await harness.gql("mutation($id: String!) { terminateAgentTeamRun(teamRunId: $id) { success } }", { id: created.teamRunId }).catch(() => undefined);
     }
@@ -258,7 +261,7 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
     expect(created.success, created.message).toBe(true);
     const frames = await open(`/ws/agent/${created.runId}`);
     try {
-      await scenario(`STI-01-${label}`, frames, () => true, (content) => sendE2eSendMessageCommand(frames.socket!, { content }));
+      await scenario(`STI-01-${label}`, frames, (content) => sendE2eSendMessageCommand(frames.socket!, { content }));
     } finally {
       await harness.gql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: created.runId }).catch(() => undefined);
     }
@@ -281,10 +284,9 @@ describe.skipIf(!ENABLED)("Claude: a message during or right after a turn Claude
     const tree = (await harness.gql<{ getTeamRunResumeConfig: { executionTree: Json } }>(
       "query($id: String!) { getTeamRunResumeConfig(teamRunId: $id) { executionTree } }", { id: created.teamRunId })).getTeamRunResumeConfig.executionTree;
     const leadRunId = String((((tree.root_team as Json).members as Json[]).find((member) => member.address === "/lead") ?? {}).agent_run_id);
-    const frames = await open(`/ws/agent-team/${created.teamRunId}`);
+    const { frames, send } = await openMember(created.teamRunId, leadRunId);
     try {
-      await scenario(`STI-02-team-${label}`, frames, (payload) => payload.agent_run_id === leadRunId || payload.agentRunId === leadRunId,
-        (content) => sendE2eSendMessageCommand(frames.socket!, { agent_run_id: leadRunId, content }));
+      await scenario(`STI-02-team-${label}`, frames, send);
     } finally {
       await harness.gql("mutation($id: String!) { terminateAgentTeamRun(teamRunId: $id) { success } }", { id: created.teamRunId }).catch(() => undefined);
     }
