@@ -7,6 +7,7 @@ The latest docs sync report, handoff summary, and release/publication/deployment
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | Code reviewer handoff "autobyteus-46 ready for delivery" (CRR-006 Pass, API-REV-002 Pass, CRR-007 Pass) | N/A | `Blocked` (Local Fix for implementation: the base's new test-runtime API breaks the ticket's E2E harness) | this record; evidence `DEL-*`; docs draft (see below) |
+| DR-002 | Code reviewer handoff "ready for delivery to resume" (CRR-008 Pass, API-REV-003 Pass at 95%, CRR-009 Pass) | `Blocked` (DR-001) | in progress at this entry; the final state is in `release-deployment-report.md` | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, evidence `DEL-21…28` |
 
 ## Revision Entries
 
@@ -83,3 +84,19 @@ Committed in the docs draft commit that follows this record: `DESIGN.md` and `GL
 - Why this baseline or delivery revision was recorded: the first delivery round ended at a failed post-integration check that is a Local Fix owned by implementation.
 - Next recipient/action: `/implementation_engineer`: adapt the files above to the base's test-runtime API (no source change), run the E2E files on a rebuilt `dist/`, then the usual route for a test-code-only change; API/E2E reruns REL-01, DSK-01, DSK-02 and MUT-01 for the merged state; delivery resumes.
 - Remaining blockers, rollback concerns, or untested scope: as above. Untested here and in all earlier rounds: macOS, Windows, x64, Docker, the native file dialog; two host-limited steps of the fresh-start release job; the real signed listing until OA-002.
+
+### DR-002 — Resumed after the harness fix: second base refresh, docs sync, verification
+
+- Delivery round and trigger: round 2. The Code Reviewer's handoff: the DR-001 fix `65664eb1c3` (IR-007) passed a targeted source review (CRR-008), API/E2E round 3 (API-REV-003, 95.4%, commit `8e0ad67c1d`: MUT-01, REL-01 14/14, DSK-01 and DSK-02 in a fresh Electron build of `376a181b35`, FSB-01, GATE-01 with the Secret Gate over 269 commits) and the test-code review CRR-009. Ticket head at the handoff `d5c2f1c27a`; task size `Large`, architectural risk `High`, route `Reviewed` (unchanged).
+- Triggering upstream report, verification, or evidence: `api-e2e-execution-coverage-report.md` (round 3), `api-e2e-test-review-report.md` (CRR-009), `code-review-revision-record.md` (CRR-008).
+- Prior authoritative result: `Blocked` (DR-001).
+- Integration: `git fetch origin personal` found `c91d5ce471`, 18 commits after the first merge (`d05a365fff`): autobyteus-703 (episodic catalog and agent memory: three server source files, five tests, two docs, a doc comment in `api/graphql/types/project-tasks.ts`) and the autobyteus-45 0.1.1 documents (`RELEASE.md`, `docs/custom-application-development.md`). Merge commit `33fbb3b016`, no conflicts (the two documents auto-merged; read afterwards).
+- Rerun plan for the newly integrated commits only (sets: incoming 12 non-ticket files; both = `RELEASE.md`, `docs/custom-application-development.md`; no setup, helper, lockfile, contract, GraphQL operation or web file): cheap gates `pnpm -C autobyteus-server-ts typecheck` (0 production, 965 in 296 = baseline), `pnpm -C autobyteus-web typecheck` (0; 85 in 35 = baseline), `pnpm -C autobyteus-web codegen:check` (current), the server build, and the cases that run the merged server: `application-listing.e2e` 9/9, `application-listing-lifecycle.e2e` 10/10, `extension-signed-catalog.e2e` 7/7. The incoming `episodic-catalog.e2e` is gated (7 skipped): no proof, not counted. Logs `evidence/DEL-21…28`, script `DEL-21-rerun-plan2-script.sh`. Everything else stands.
+- Docs sync report: `docs-sync-report.md` (`Updated`).
+- Handoff summary: `handoff-summary.md`.
+- Release/publication/deployment report: `release-deployment-report.md`.
+- Verification (evidence judgement): `Sufficient`, no user check, no accepted unverified risk. I opened the critical evidence: lifecycle 10/10, journey 9/9, extension catalog 7/7 (`IMP-50…52`, `DEL-25…27`); MUT-01 r3 (each mutation caught: M1 and M2 fail API-46-10, M3 fails API-46-13, each `restored:`); `API-DSK-r3-desktop/result.json` (21 checks `Pass`, no soft failure, run as UID 20391); `API-REL-01-r3-release-emulation/run.log` (14 `PASS`); `DEL-19-browser-probe/result.json` (LST-01…08c and BRW-01a/-enabled/-click, BRW-05a/b/c `Pass`); `API-FSB-01-r3-fresh-start-build.log` (`Lockfile is up to date`, typecheck at baseline, `Verified signed desktop release 1.5.15-beta.8 arm64`, `Packaged server startup validation passed`, `exit=0`); the Secret Gate (gitleaks 8.30.1). The one criterion left to its own gate is the real signed listing: the post-release check after OA-002. Table in the report.
+- Gates before the final commit: licensing consistent (`python3 scripts/check_licensing.py`, 9266 files); Secret Gate and artifact hygiene run on the final tree (results in the report).
+- Terminal return to the Solution Designer: `Not yet eligible` at this entry (finalization and OA-002 follow).
+- Next recipient/action: finalization (archive, commit, push, merge into `personal`), OA-002, the post-release check, the user's checkout, cleanup, then the terminal message.
+- Remaining blockers, rollback concerns, or untested scope: macOS, Windows, x64, Docker, the native file dialog, two host-limited steps of the release job; the real signed listing until OA-002.
