@@ -10,6 +10,7 @@ import { AgyAgentRunBackendFactory } from "../../../../../src/agent-execution/ba
 import { AgyAgentRunContext } from "../../../../../src/agent-execution/backends/antigravity/backend/agy-agent-run-context.js";
 import type { AgyAgentRunBackend } from "../../../../../src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.js";
 import { AgentRunEventType } from "../../../../../src/agent-execution/domain/agent-run-event.js";
+import { SavedRuntimeSessionMissingError } from "../../../../../src/agent-execution/errors.js";
 import { startAgentToolsMcpTestHost } from "../../../../helpers/agent-tools-mcp-test-host.js";
 import { AGY_LIVE_MODEL, requireOfferedAgyModel } from "../../../../e2e/helpers/agy-live-model.js";
 
@@ -94,9 +95,17 @@ it.skipIf(process.env.AGY_LIVE !== "1")("restores the exact AGY conversation, im
     await expect(factory.beginPreparation({ kind: "restore", context: context }).prepare()).rejects.toThrow("AGY_WORKSPACE_CHANGED");
     releaseLocalSessions();
     selectedWorkspace = workspace;
-    // Red on agy >= 1.5.22 until autobyteus-718: agy answers "conversation … not found" before init, reported as AGY_STREAM_BEFORE_INIT.
-    await expect(factory.beginPreparation({ kind: "restore", context: new AgentRunContext({ runId: "restore-run", config,
-      runtimeContext: new AgyAgentRunContext("00000000-0000-4000-8000-000000000000") }) }).prepare()).rejects.toThrow(/AGY_CONVERSATION_ID_CONFLICT|AGY_STARTUP_TIMEOUT/);
+    // A conversation the CLI does not have (it answers a never-used ID exactly as a lost one) is a lost runtime session for that
+    // ID, which the 599 renewal takes over (autobyteus-718).
+    const unknown = "00000000-0000-4000-8000-000000000000";
+    const lostControl = factory.beginPreparation({ kind: "restore", context: new AgentRunContext({ runId: "restore-run", config,
+      runtimeContext: new AgyAgentRunContext(unknown) }) });
+    const lostError = await lostControl.prepare().catch((cause: unknown) => cause);
+    await lostControl.release();
+    releaseLocalSessions();
+    evidence.unknownConversation = { error: String(lostError), cause: String((lostError as Error).cause) };
+    expect(lostError).toBeInstanceOf(SavedRuntimeSessionMissingError);
+    expect(lostError).toMatchObject({ runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, platformAgentRunId: unknown });
     evidence.result = "Pass";
   } catch (error) {
     evidence.result = "Fail";
