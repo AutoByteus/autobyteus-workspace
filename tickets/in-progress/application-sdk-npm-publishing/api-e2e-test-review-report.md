@@ -1,8 +1,36 @@
 # API/E2E Test Review Report — application-sdk-npm-publishing (autobyteus-45)
 
-Latest result: test-code review round 3 (`CRR-010`), after API/E2E round 6 (API-REV-006). Earlier rounds:
-- round 1 (`CRR-005`, Not Applicable): `33a8e1e647`;
-- round 2 (`CRR-007`, Pass): `65269309ca`.
+Latest result: test-code review round 4 (`CRR-011`), after API/E2E round 7 (API-REV-007), which fixes CR-009 and CR-010 from round 3 (`CRR-010`, Fail, at commit `81e5cf2f25`). The round-3 evidence on the check itself (structure, harness, isolation, mutation strength, the three questions API/E2E asked) carries forward. This round covers the delta `81e5cf2f25..906d12139d`.
+
+## Round 4 Delta (CRR-011)
+
+- Commits: `10f5cff79f`, `4699529d37`, `6d5b3f0642` (test and wiring), `906d12139d` (documents and evidence). Outside `tickets/` they change only the workflow (+14/-1: the wiring step and `push.paths`), `TESTING.md`, and the test file (+27). The `publish` job, the packages, `scripts/application-sdk/` and the lockfile are unchanged.
+- **CR-009 Resolved.** The wiring step (`set -euo pipefail`):
+  - runs the check with the runner's npm;
+  - installs the publish job's spec, `npm install --prefix "${RUNNER_TEMP}/publish-job-npm" … npm@^11.5.1`;
+  - puts its `.bin` first on `PATH` and guards that `command -v npm` resolves there;
+  - prints both versions and runs the check again.
+
+  The new structure test `test_the_check_also_runs_with_the_npm_the_publish_job_installs` asserts:
+  - the wiring's npm spec equals the publish job's `npm install --global` spec (a single match);
+  - the check runs twice;
+  - install, PATH export and second run come in that order;
+  - the guard is present, with a message for each missing part.
+
+  Evidence:
+  - API-45: the step verbatim under `env -i` with the real network gives 10.9.9 `Ran 11 tests OK`, then 11.21.3 `Ran 11 tests OK`, exit 0.
+  - API-46: each of A1–A8 fails exactly that test.
+  - API-46 S1/S2: the step's own guard and the install stop a broken step.
+  - API-46 S3: the second run's cases really use the npm 11 binary.
+  - API-47: run 47112787874 shows both runs on the runner.
+- **CR-010 Resolved.** `scripts/tests/test_application_sdk_release_workflow.py` is in `push.paths` and in the triggers test's expected list. API-46 C1/C2 fail the triggers test. API-48: a push that changed only the test file (`6d5b3f0642`) started run 47113805939 (`success`, both runs), while the two documents-only pushes started none.
+- Review notes, no action needed:
+  - Spec equality does not pin the resolved version. A new 11.x published between a tag run's `verify` and `publish` jobs (minutes apart) would be met only by `publish`. That is a negligible window, and the docstring and comment record the floating-spec intent.
+  - npm 11 runs on the job's Node 22 (npm 11 needs Node ≥ 22.9 or ^20.17), as on the runner.
+  - The `verify` job already needed the network (pnpm via corepack), so the install adds no new requirement.
+- Result: **Pass**. Recipient: `/delivery_engineer`.
+
+## Round 3 Record (CRR-010)
 
 ## Review Meta
 
@@ -73,7 +101,7 @@ Both are in this ticket: the wiring is code this ticket added, and it is the loc
 
 - Follow-ups this review added: None.
 
-## Latest Authoritative Result
+## Round 3 Result (superseded by round 4)
 
 - Result: `Fail`
 - Changed durable test paths reviewed: `scripts/tests/test_application_sdk_release_workflow.py`; the `verify` job's wiring step
@@ -84,3 +112,16 @@ Both are in this ticket: the wiring is code this ticket added, and it is the loc
   - The findings concern only *where* CI runs it (CR-010) and *with which npm* (CR-009).
   - After the fix: API/E2E reruns the check under both npms and reads a branch `verify` run. Then comes this review again, and then Delivery cuts 0.1.1.
   - The product (`c88d328edc`) needs no change.
+
+## Latest Authoritative Result
+
+- Result: `Pass` (round 4, CRR-011)
+- Changed durable test paths reviewed:
+  - `scripts/tests/test_application_sdk_release_workflow.py`;
+  - the `verify` job's wiring step and `push.paths` in `.github/workflows/release-application-sdk.yml`.
+- Unresolved finding IDs: none (CR-009 and CR-010 resolved)
+- Recommended Recipient: `/delivery_engineer`
+- Notes:
+  - The package is ready for Delivery to resume DR-003 and cut 0.1.1.
+  - Shown only by the real publish: GitHub's OIDC token, Sigstore signing, and npmjs.org accepting the token for `@autobyteus` (scope permission, organization policy).
+  - Still open: AC-011 (after the publish), DEC-006, API-23, FU-003..FU-008.

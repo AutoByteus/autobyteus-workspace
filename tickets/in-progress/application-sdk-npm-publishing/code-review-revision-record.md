@@ -16,6 +16,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-008 | `code-review-report.md` | API/E2E Failure-Origin Review, round 8 (API-REV-005: the first real publish, DR-003) | Pass (CRR-007) | Fail (origin confirmed: implementation defect, owner implementation) | CR-008 |
 | CRR-009 | `code-review-report.md` | Implementation Review, round 9, targeted delta (IR-004, code `c88d328edc`) | Fail (origin confirmed) | Pass | CR-008 (resolved) |
 | CRR-010 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 3 (API-REV-006) | Pass (CRR-009) | Fail | CR-009, CR-010 |
+| CRR-011 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 4 (API-REV-007) | Fail (CRR-010) | Pass | CR-009, CR-010 (resolved) |
 
 ## Revision Entries
 
@@ -316,3 +317,39 @@ None.
 - Material score or classification changes: N/A
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: OIDC, Sigstore and npmjs.org acceptance of the token are shown only by a real publish; DEC-006; API-23; FU-003..FU-008.
+
+### CRR-011 — Test-code review of the CR-009/CR-010 wiring fixes: Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (round 3, CRR-010, is at commit `81e5cf2f25`)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 4
+- Review scope: `N/A` (proportional test review)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-007: API-45..API-48), CR-009, CR-010
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-007`
+- Relevant delivery revision IDs: `DR-003` (resumes after this result)
+- Prior authoritative result: Fail (CRR-010)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - CR-009 is resolved. The `verify` job's wiring step runs the check with the runner's npm (10.9.9). It then installs the publish job's `npm@^11.5.1` under `${RUNNER_TEMP}`, puts it first on `PATH` with a guard, and runs the check again (11.21.3). A structure test keeps the two specs equal and the parts in order.
+  - CR-010 is resolved. The check's own file is in `push.paths` and in the triggers test.
+  - Evidence:
+    - API-45: the step verbatim.
+    - API-46: A1–A8 and C1–C2 each fail; S1–S3.
+    - API-47: run 47112787874 shows both runs.
+    - API-48: a test-only push started run 47113805939.
+  - The product and the `publish` job are unchanged.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-009 | Open (Local Fix, API/E2E) | Resolved | API-REV-007 | Wiring step in `10f5cff79f`; structure test (`4699529d37`); API-45, API-46 A1–A8/S1–S3, API-47 |
+| CR-010 | Open (Local Fix, API/E2E) | Resolved | API-REV-007 | `push.paths` entry and expected list (`10f5cff79f`); API-46 C1/C2; API-48 run 47113805939 |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: OIDC, Sigstore and npmjs.org acceptance of the token are shown only by the real publish; AC-011; DEC-006; API-23; FU-003..FU-008.
