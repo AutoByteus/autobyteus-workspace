@@ -38,7 +38,7 @@ const api = {
   upsertNodeRegistry: vi.fn(async (change: NodeRegistryChange) => {
     if (change.type !== 'set-auto-update') throw new Error('unexpected')
     registryVersion += 1
-    return snapshot(registryVersion, change.enabled ? entry({ autoUpdate: true }) : entry())
+    return { snapshot: snapshot(registryVersion, change.enabled ? entry({ autoUpdate: true }) : entry()) }
   }),
 }
 

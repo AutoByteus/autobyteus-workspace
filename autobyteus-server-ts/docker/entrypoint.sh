@@ -20,7 +20,6 @@ if [[ ! -f "${ENV_FILE}" ]]; then
   cat > "${ENV_FILE}" <<ENVEOF
 APP_ENV=${APP_ENV:-production}
 AUTOBYTEUS_SERVER_HOST=${AUTOBYTEUS_SERVER_HOST}
-DB_TYPE=${DB_TYPE:-sqlite}
 LOG_LEVEL=${LOG_LEVEL:-INFO}
 ENVEOF
 fi

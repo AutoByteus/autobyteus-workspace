@@ -1,0 +1,8 @@
+Factual claims checked (2026-12-02):
+- root test:e2e = pnpm --filter autobyteus-server-ts test --run tests/e2e
+- root test:conversation-order exists
+- autobyteus-server-ts/vitest.config: pool forks, fileParallelism: false (one file at a time)
+- vitest 4.1.12 run mode: maxThreadsCount = min(12, cpus - 1) (cli-api chunk line 2404-2405): one worker per core minus one
+- hw.ncpu = 10 (twice the core count = 20)
+- autobyteus-web/tests/e2e/__tests__/mobile-shell-case-ids.spec.ts exists
+- No reference elsewhere to removed text (validation ledger, step 5, one-heavy-run anchor); run-history-read-budget-probe.mjs:28's 'One heavy run at a time (TESTING.md)' still holds under Machine load

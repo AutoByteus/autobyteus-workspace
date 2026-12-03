@@ -1,0 +1,29 @@
+# merge rerun plan inputs (reusing-test-results.md, After a merge or rebase of the base); 2026-12-02T21:42:52Z
+merge-base 81e5c8139f; ticket head before the merge a145951ea9; incoming base origin/personal 83229dc3d2; merged commit bf78823d10
+
+## own files (merge-base to ticket head, outside tickets/):        4
+autobyteus-server-ts/tests/e2e/helpers/delegated-copy-live-gate.ts
+autobyteus-server-ts/tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts
+autobyteus-server-ts/typecheck-baseline.json
+
+## incoming files (merge-base to origin/personal):      308; outside tickets/: 67
+
+## files in both lists, and conflicts resolved by hand
+(none above = no file in both)
+conflicts:        0
+
+## product source changed by the ticket (merge-base to ticket head):        0
+
+## incoming files inside the gates' test-side and server import closure (computed from the three gate files' relative imports):
+autobyteus-server-ts/src/agent-collaboration/delegation/listed-top-run.ts
+autobyteus-server-ts/src/compositions/collaboration-composition.ts
+autobyteus-server-ts/src/projects/services/project-task-service.ts
+autobyteus-server-ts/src/projects/services/project-task-views.ts
+autobyteus-server-ts/src/projects/services/task-root-view-builder.ts
+autobyteus-server-ts/tests/helpers/explicit-host-collaborators.ts  (imported by tests/e2e/helpers/claude-live-agent-harness.ts)
+what they change: only the Project Task root view's top-run resolver (listedTopRunOf: an Org unit run is listed in its Org; the test helper's resolver became async to match). The gates read the delegated run tree (run-tree-delegated.ts), the copy's own stream, /ws/run-status and idle shutdown; none calls the Project Task view.
+
+## lockfile: pnpm-lock.yaml changed in the autobyteus-application-devkit importer only (semver, @types/semver added; one workspace link removed); no autobyteus-server-ts dependency version changed
+
+## incoming tests that import the ticket's files: none (git grep for delegated-copy-live-gate and the two gates matches only the ticket's own files)

@@ -18,7 +18,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 import { runProjectVoiceCases } from './projects-voice-cases.mjs';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
@@ -106,24 +106,18 @@ const scrubbedEnv = () => Object.fromEntries(Object.entries(process.env).filter(
 // ---------------------------------------------------------------- backend nodes
 const createNode = async (ownedRoot, name) => {
   const dataRoot = path.join(ownedRoot, name);
-  const databasePath = path.join(dataRoot, 'db', `${name}.db`);
-  await fs.mkdir(path.dirname(databasePath), { recursive: true });
   for (const folder of ['logs', 'memory', 'temp_workspace', 'home']) await fs.mkdir(path.join(dataRoot, folder), { recursive: true });
   const port = await choosePort();
   const url = `http://127.0.0.1:${port}`;
-  const databaseUrl = pathToFileURL(databasePath).href;
   const env = {
-    ...scrubbedEnv(), HOME: path.join(dataRoot, 'home'), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS: '', AUTOBYTEUS_SKILLS_PATHS: '', APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: databaseUrl,
-    AUTOBYTEUS_SERVER_HOST: url, AUTOBYTEUS_LOG_DIR: path.join(dataRoot, 'logs'),
-    AUTOBYTEUS_MEMORY_DIR: path.join(dataRoot, 'memory'),
+    ...scrubbedEnv(), HOME: path.join(dataRoot, 'home'), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS: '', AUTOBYTEUS_SKILLS_PATHS: '', APP_ENV: 'development',
+    AUTOBYTEUS_SERVER_HOST: url,
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     OUTSIDE_NETWORK_LOG: path.join(outputDir, `${name}-outside-network.log`),
   };
   await fs.writeFile(path.join(dataRoot, '.env'), [
-    'APP_ENV=development', 'DB_TYPE=sqlite', `DATABASE_URL=${databaseUrl}`, `AUTOBYTEUS_SERVER_HOST=${url}`,
+    'APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${url}`,
   ].join('\n') + '\n');
-  await run('corepack', ['pnpm', '-C', serverDir, 'exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'],
-    root, env, path.join(outputDir, `${name}-migrate.log`));
   return { name, dataRoot, port, url, env, process: null };
 };
 const startNode = async node => {

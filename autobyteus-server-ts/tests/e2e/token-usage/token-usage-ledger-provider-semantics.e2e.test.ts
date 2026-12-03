@@ -118,8 +118,6 @@ describe('token usage ledger GraphQL provider semantics', () => {
       [
         'AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000',
         'APP_ENV=test',
-        'DB_TYPE=sqlite',
-        `DATABASE_URL=${process.env.DATABASE_URL ?? ''}`,
       ].join('\n') + '\n',
       'utf8',
     );

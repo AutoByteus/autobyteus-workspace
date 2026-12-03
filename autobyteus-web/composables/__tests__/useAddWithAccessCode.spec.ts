@@ -31,7 +31,7 @@ describe('useAddWithAccessCode', () => {
     nodeStore = useNodeStore()
     access = useNodeAccessStore()
     vi.spyOn(nodeStore, 'addRemoteNode').mockImplementation(async (input) => ({ id: 'remote-9', name: input.name, baseUrl: input.baseUrl, nodeId: input.nodeId, nodeType: 'remote', createdAt: 'x', updatedAt: 'x' }) as never)
-    vi.spyOn(nodeStore, 'removeRemoteNode').mockResolvedValue()
+    vi.spyOn(nodeStore, 'removeRemoteNode').mockResolvedValue(null)
     access.connect = vi.fn(async () => ({ ok: true, states: { 'remote-9': 'connected' } })) as never
     vi.spyOn(useNodeListStore(), 'askAgain').mockImplementation(() => undefined)
   })

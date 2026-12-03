@@ -1,0 +1,80 @@
+{
+  "delegatorRunId": "delegator_e2b4e009_3d6576983b3446d7970886deef8ffae6",
+  "teamRunId": "delegated_team_e2b4e009_65ebf0d222ae448ca0daf36c2459cdeb",
+  "coordinator": "delegated_team_e2b4e009_lead_47243fb8233f47119d43c518ab6b8d44",
+  "members": [
+    "delegated_team_e2b4e009_lead_47243fb8233f47119d43c518ab6b8d44",
+    "delegated_team_e2b4e009_mate_999f0f734a8f43ed9b528a6a6b37b065"
+  ],
+  "memberLaunches": [
+    "claude_agent_sdk",
+    "claude_agent_sdk"
+  ],
+  "grandchildRunId": "grandchild_944d9b36_745dfa70e5664f58b91c961345101541",
+  "grandchildLaunch": "claude_agent_sdk",
+  "first": {
+    "quietToOfflineMs": 60572,
+    "members": [
+      {
+        "member": "delegated_team_e2b4e009_lead_47243fb8233f47119d43c518ab6b8d44",
+        "latest": {
+          "agentRunId": "delegated_team_e2b4e009_lead_47243fb8233f47119d43c518ab6b8d44",
+          "status": "offline",
+          "receivedAt": 1796249853273
+        }
+      },
+      {
+        "member": "delegated_team_e2b4e009_mate_999f0f734a8f43ed9b528a6a6b37b065",
+        "latest": {
+          "agentRunId": "delegated_team_e2b4e009_mate_999f0f734a8f43ed9b528a6a6b37b065",
+          "status": "offline",
+          "receivedAt": 1796249787606
+        }
+      }
+    ],
+    "statuses": [
+      "idle@729",
+      "offline@61301"
+    ]
+  },
+  "wokeAfterMs": 4342,
+  "recalledContent": "RECALLED RECALL_TEAM_944d9b36",
+  "second": {
+    "quietToOfflineMs": 60600,
+    "members": [
+      {
+        "member": "delegated_team_e2b4e009_lead_47243fb8233f47119d43c518ab6b8d44",
+        "latest": {
+          "agentRunId": "delegated_team_e2b4e009_lead_47243fb8233f47119d43c518ab6b8d44",
+          "status": "offline",
+          "receivedAt": 1796249923843
+        }
+      },
+      {
+        "member": "delegated_team_e2b4e009_mate_999f0f734a8f43ed9b528a6a6b37b065",
+        "latest": {
+          "agentRunId": "delegated_team_e2b4e009_mate_999f0f734a8f43ed9b528a6a6b37b065",
+          "status": "offline",
+          "receivedAt": 1796249787606
+        }
+      }
+    ],
+    "statuses": [
+      "idle@595",
+      "offline@61195"
+    ]
+  },
+  "relayedAfterMs": 5938,
+  "coordinatorWoke": [
+    "initializing@3097",
+    "running@4469"
+  ],
+  "grandchildStatuses": [
+    "running@190",
+    "idle@441",
+    "offline@61127",
+    "initializing@138601",
+    "running@138605",
+    "idle@142258"
+  ]
+}

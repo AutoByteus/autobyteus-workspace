@@ -1,0 +1,10 @@
+API-01-701-claude-gate exit=0 start-load 34.90 ::       Tests  1 passed (1)
+API-02-file1-claude exit=0 start-load 36.51 ::       Tests  2 passed | 4 skipped (6)
+API-03-file2-claude REFUSED: 1-minute load 61.04 > 40 at 01:44:43
+API-04a-file1-autobyteus REFUSED: 1-minute load 61.04 > 40 at 01:44:43
+API-04b-file2-uc002-autobyteus REFUSED: 1-minute load 61.04 > 40 at 01:44:43
+seq done 01:44:43
+API-03-file2-claude exit=0 start-load 27.07 ::       Tests  2 passed | 2 skipped (4)
+API-04a-file1-autobyteus exit=0 start-load 33.86 ::       Tests  2 passed | 4 skipped (6)
+API-04b-file2-uc002-autobyteus exit=0 start-load 13.89 ::       Tests  1 passed | 3 skipped (4)
+seq2 done 02:22:53

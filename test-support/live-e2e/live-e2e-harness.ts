@@ -74,8 +74,7 @@ import {
 import {
   executeGraphql,
   persistentTestRuntimeRoot,
-  readTrackedTestEnvironment,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   testRuntimeRoot,
 } from './test-runtime-bootstrap.mjs';
 
@@ -473,10 +472,8 @@ const serverUrlFromEnvironment = (): string => {
 const databaseTargetFromEnvironment = (): Readonly<{
   databasePath: string;
 }> => {
-  const value = process.env.AUTOBYTEUS_TEST_DATABASE_URL?.trim();
-  return value
-    ? resolveTestDatabaseLocation(value)
-    : readTrackedTestEnvironment().database;
+  // The run server's database is its runtime root's own (autobyteus-623).
+  return testRuntimeDatabase(runtimeRootFromEnvironment());
 };
 
 export const withoutAmbientTestDatabaseUrls = async <T>(

@@ -266,7 +266,7 @@ describe("AgentRun input admission", () => {
     const lifecycleB: string[] = [];
 
     await harness.run.postUserMessage(new AgentInputUserMessage("A"));
-    await harness.getSourceListener()?.([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-A" })]);
+    await harness.getSourceListener()?.([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-A", origin: "input" })]);
     await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledTimes(1));
     harness.setSnapshot({ availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId: "turn-A" } });
     await harness.run.postUserMessage(new AgentInputUserMessage("B"), {
@@ -294,7 +294,7 @@ describe("AgentRun input admission", () => {
     const lifecycleB: string[] = [];
 
     await harness.run.postUserMessage(new AgentInputUserMessage("A"));
-    await harness.getSourceListener()?.([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-A" })]);
+    await harness.getSourceListener()?.([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-A", origin: "input" })]);
     await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledTimes(1));
     harness.setSnapshot({ availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId: "turn-A" } });
     await harness.run.postUserMessage(new AgentInputUserMessage("B"), {
@@ -324,7 +324,7 @@ describe("AgentRun input admission", () => {
     const lifecycleB: Array<{ kind: string; turnId?: string | null }> = [];
 
     await harness.run.postUserMessage(new AgentInputUserMessage("A"));
-    await harness.getSourceListener()?.([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-A" })]);
+    await harness.getSourceListener()?.([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-A", origin: "input" })]);
     await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledTimes(1));
     harness.setSnapshot({ availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId: "turn-A" } });
     await harness.run.postUserMessage(new AgentInputUserMessage("B"), {
@@ -341,7 +341,7 @@ describe("AgentRun input admission", () => {
       kind: "start_turn",
       message: expect.objectContaining({ content: "B" }),
     }));
-    await harness.getSourceListener()?.([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-B" })]);
+    await harness.getSourceListener()?.([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-B", origin: "input" })]);
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(lifecycleB.map((fact) => fact.kind)).not.toContain("completed");
 
@@ -439,7 +439,7 @@ describe("AgentRun input admission", () => {
     const dispatch = vi.fn().mockImplementation(async () => {
       harness.setSnapshot({ availability: "active", phase: "idle", currentTurn: { kind: "NONE" } });
       await harness.getSourceListener()?.([
-        event("agent-run-sync", AgentRunEventType.TURN_STARTED, { turn_id: "turn-sync" }),
+        event("agent-run-sync", AgentRunEventType.TURN_STARTED, { turn_id: "turn-sync", origin: "input" }),
         event("agent-run-sync", AgentRunEventType.TURN_COMPLETED, { turn_id: "turn-sync" }),
       ]);
       return { forwarded: true, turnId: "turn-sync" };
@@ -499,7 +499,7 @@ describe("AgentRun input admission", () => {
         currentTurn: { kind: "IDENTIFIED", turnId: "turn-observed" },
       });
       await harness.getSourceListener()?.([
-        event("agent-run-protocol", AgentRunEventType.TURN_STARTED, { turn_id: "turn-observed" }),
+        event("agent-run-protocol", AgentRunEventType.TURN_STARTED, { turn_id: "turn-observed", origin: "input" }),
       ]);
       return {
         forwarded: false,
@@ -708,7 +708,7 @@ describe("AgentRun input admission", () => {
     }));
     harness.setSnapshot({ availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId: "turn-reserved" } });
     await harness.getSourceListener()?.([
-      event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-reserved" }),
+      event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-reserved", origin: "input" }),
     ]);
     harness.setSnapshot({ availability: "active", phase: "idle", currentTurn: { kind: "NONE" } });
     await harness.getSourceListener()?.([
@@ -795,7 +795,7 @@ describe("AgentRun input admission", () => {
     }));
     harness.setSnapshot({ availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId: "turn-1" } });
     await harness.getSourceListener()?.([
-      event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-1" }),
+      event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-1", origin: "input" }),
     ]);
     harness.setSnapshot({ availability: "active", phase: "idle", currentTurn: { kind: "NONE" } });
     await harness.getSourceListener()?.([
@@ -808,7 +808,7 @@ describe("AgentRun input admission", () => {
     }));
     harness.setSnapshot({ availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId: "turn-2" } });
     await harness.getSourceListener()?.([
-      event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-2" }),
+      event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-2", origin: "input" }),
     ]);
     harness.setSnapshot({ availability: "active", phase: "idle", currentTurn: { kind: "NONE" } });
     await harness.getSourceListener()?.([
@@ -897,7 +897,7 @@ describe("AgentRun input admission", () => {
       currentTurn: { kind: "IDENTIFIED", turnId: "turn-fenced" },
     });
     await harness.getSourceListener()?.([
-      event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-fenced" }),
+      event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-fenced", origin: "input" }),
     ]);
     await vi.waitFor(() => expect(harness.backend.interrupt).toHaveBeenCalledWith("turn-fenced"));
     dispatch.resolve({ forwarded: true, turnId: "turn-fenced" });
@@ -1083,7 +1083,7 @@ describe("AgentRun input admission", () => {
     harness.run.subscribeToEvents((item) => observed.push(item));
     const source = harness.getSourceListener();
     const started = source?.([
-      event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-1" }),
+      event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-1", origin: "input" }),
     ]);
     const completed = source?.([
       event(harness.run.runId, AgentRunEventType.TURN_COMPLETED, { turn_id: "turn-1" }),
@@ -1212,7 +1212,7 @@ describe("AgentRun termination delegation keeps coalescing (agent-run-terminatio
       const harness = createHarness();
       const runId = harness.run.runId;
       await harness.getSourceListener()?.([
-        event(runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-t" }),
+        event(runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-t", origin: "input" }),
         ...[1, 2, 3].map(() => event(runId, AgentRunEventType.SEGMENT_CONTENT, { id: "never-started", turn_id: "turn-t", delta: "x" })),
       ]);
       const summaries = () => warn.mock.calls.filter(([tag]) => tag === "[AgentSegmentLifecycleRejectedSummary]").map(([, detail]) => detail);

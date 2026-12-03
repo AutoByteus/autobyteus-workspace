@@ -246,7 +246,7 @@ suite("Copies keep their folders across a real process restart (built server, sc
 
   const startServer = async (label: string) => {
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? "", HOME: path.join(root, "home"), TMPDIR: process.env.TMPDIR ?? os.tmpdir(),
-      USER: process.env.USER ?? "tester", DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, ANTIGRAVITY_CLI_COMMAND: cli,
+      USER: process.env.USER ?? "tester", ANTIGRAVITY_CLI_COMMAND: cli,
       AGY_FAKE_CASE: "linked_skills", AGY_FAKE_ARGV_LOG: argvLog, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
     const child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });

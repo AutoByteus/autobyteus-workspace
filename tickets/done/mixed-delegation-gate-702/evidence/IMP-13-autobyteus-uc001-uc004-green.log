@@ -1,0 +1,1182 @@
+# IMP-13-autobyteus-uc001-uc004-green
+# Command: env -i <allowlist> RUN_DEEPSEEK_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/mixed-task-delegation.e2e.test.ts --no-watch
+# Tree: working tree (file 1 as committed later)
+# Environment: macOS (Darwin 25.5.0), node 22.21.1; env -i allowlist PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT (+ CODEX_HOME=<throwaway folder linking ~/.codex/auth.json> for Codex); delegator and Claude copies in api-key mode on the test vault, throwaway CLAUDE_CONFIG_DIR
+# Date: 2026-12-02
+# Note: Green: UC-001 autobyteus, UC-004 autobyteus (DeepSeek from the test vault)
+# uptime before:  0:39  up 1 day,  7:03, 10 users, load averages: 28.87 29.12 33.09
+# uptime after:  0:41  up 1 day,  7:06, 10 users, load averages: 30.54 25.55 30.66
+# ---- vitest output (ANSI stripped) ----
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:53966) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/.env
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+[2026-12-02T23:39:21.970Z] [INFO] [secret-management.vault] Secret vault: test vault /Users/normy/.autobyteus-test/vault (read-only)
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+[2026-12-02T23:39:22.031Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Node access: local control socket not opened. The node's local control socket path is 108 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Private network: caller socket not opened. The private network's caller socket path is 105 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Creating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Sandbox Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent Definition created successfully with ID: delegated-worker-6affddde
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent Definition created successfully with ID: delegator-6affddde
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-C6QbjT
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-C6QbjT.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Created and registered workspace ID: agent_ws_864e498f1eba4a2af01c327cd4c1010920df230c849b508022a3182a9f7929e2
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-C6QbjT
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-C6QbjT.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Reusing registered workspace ID: agent_ws_864e498f1eba4a2af01c327cd4c1010920df230c849b508022a3182a9f7929e2
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegator_6affddde_68c631feab68449f90a0ce7c6f008839/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent websocket attached for run delegator_6affddde_68c631feab68449f90a0ce7c6f008839
+Created agent session d07012fa-d152-44db-92be-c8cb5777cc08 for run delegator_6affddde_68c631feab68449f90a0ce7c6f008839
+Agent WebSocket connected: session=d07012fa-d152-44db-92be-c8cb5777cc08, run=delegator_6affddde_68c631feab68449f90a0ce7c6f008839
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegator_6affddde_68c631feab68449f90a0ce7c6f008839/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-C6QbjT
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-C6QbjT.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Reusing registered workspace ID: agent_ws_864e498f1eba4a2af01c327cd4c1010920df230c849b508022a3182a9f7929e2
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-C6QbjT
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-C6QbjT.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Reusing registered workspace ID: agent_ws_864e498f1eba4a2af01c327cd4c1010920df230c849b508022a3182a9f7929e2
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/media
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentRuntimeState initialized for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': LLM instance 'DeepSeekLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' with config: 'delegated-worker-6affddde'.
+AgentWorker initialized for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'.
+Registered AgentContext for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Context registered.
+Agent facade initialized for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' created and stored successfully.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' requesting runtime to start.
+AgentRuntime for 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Starting worker.
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Starting...
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' asyncRun(): Starting.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Runtime init completed (event store initialized).
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Runtime init completed (status deriver initialized).
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Runtime init completed (AgentEventInbox initialized).
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' to become idle (timeout: 30s)...
+AgentEventStream (ID: 4afd8c5d-e825-4017-880a-17196ff61ed7) initialized for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Subscribed to notifier.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Bootstrapper starting direct lifecycle execution.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Executing McpServerPrewarmingStep.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Executing SystemPromptProcessingStep.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': No configured skills. Skipping skill catalog.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Final processed system prompt configured and captured. Trace ID: rt_1796254766847_d8e72aa6-486d-4438-91cd-9025a02e38d4. Final length: 5870.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' has become idle.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentEventStream (ID: 4afd8c5d-e825-4017-880a-17196ff61ed7) for 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentEventStream (ID: 7b891b63-517a-4142-b98f-187b2bfaec5d) initialized for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Subscribed to notifier.
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent run 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': UserInputContextBuildingProcessor completed. Final content length: 718
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent websocket attached for run delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83
+Created agent session 39d8ce5a-ff10-4c0a-ae5c-31ec00e5bba1 for run delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83
+Agent WebSocket connected: session=39d8ce5a-ff10-4c0a-ae5c-31ec00e5bba1, run=delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent run 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': UserInputContextBuildingProcessor completed. Final content length: 50
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent run 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': UserInputContextBuildingProcessor completed. Final content length: 53
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent Definition created successfully with ID: unrelated-sender-77e94f69
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-i2PwxJ
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-i2PwxJ.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Created and registered workspace ID: agent_ws_3afd125d50256d410e4988e305824a487a1350efd3825f9a6b086494608cb20a
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-i2PwxJ
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-i2PwxJ.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Reusing registered workspace ID: agent_ws_3afd125d50256d410e4988e305824a487a1350efd3825f9a6b086494608cb20a
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/unrelated_sender_77e94f69_1d6d10410a16428790300c6d42d79dd4/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent websocket attached for run unrelated_sender_77e94f69_1d6d10410a16428790300c6d42d79dd4
+Created agent session 574747af-192d-43b9-b563-9a4e91010cca for run unrelated_sender_77e94f69_1d6d10410a16428790300c6d42d79dd4
+Agent WebSocket connected: session=574747af-192d-43b9-b563-9a4e91010cca, run=unrelated_sender_77e94f69_1d6d10410a16428790300c6d42d79dd4
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/unrelated_sender_77e94f69_1d6d10410a16428790300c6d42d79dd4/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent run 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Removing agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Attempting graceful shutdown.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' requesting runtime to stop (timeout: 10s).
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Stop requested.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: f65cae26-841b-42a9-9429-6d6c838459f6, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' asyncRun() loop has finished.
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Running shutdown sequence on worker loop.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Shutdown resource cleanup completed successfully.
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Shutdown sequence completed.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Unregistered AgentContext for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'.
+AgentRuntime for 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Context unregistered.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentRuntime for 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' stop() method completed.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentEventStream (ID: 7b891b63-517a-4142-b98f-187b2bfaec5d) for 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentEventStream (ID: 7b891b63-517a-4142-b98f-187b2bfaec5d) for 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-C6QbjT
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-C6QbjT.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Reusing registered workspace ID: agent_ws_864e498f1eba4a2af01c327cd4c1010920df230c849b508022a3182a9f7929e2
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/media
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentRuntimeState initialized for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': LLM instance 'DeepSeekLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' with config: 'delegated-worker-6affddde'.
+AgentWorker initialized for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'.
+Registered AgentContext for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Context registered.
+Agent facade initialized for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' restored and stored successfully.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' requesting runtime to start.
+AgentRuntime for 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Starting worker.
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Starting...
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' asyncRun(): Starting.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Runtime init completed (event store initialized).
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Runtime init completed (status deriver initialized).
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Runtime init completed (AgentEventInbox initialized).
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' to become idle (timeout: 30s)...
+AgentEventStream (ID: bce39a8f-17a5-413a-8071-246868ffa769) initialized for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Subscribed to notifier.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Bootstrapper starting direct lifecycle execution.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Executing McpServerPrewarmingStep.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Executing SystemPromptProcessingStep.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': No configured skills. Skipping skill catalog.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Final processed system prompt configured and captured. Trace ID: rt_1796254766847_d8e72aa6-486d-4438-91cd-9025a02e38d4. Final length: 5870.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' has become idle.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentEventStream (ID: bce39a8f-17a5-413a-8071-246868ffa769) for 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentEventStream (ID: 6fb760a5-ed6a-4060-bace-270fecad6f08) initialized for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Subscribed to notifier.
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent run 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': UserInputContextBuildingProcessor completed. Final content length: 455
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent run 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': UserInputContextBuildingProcessor completed. Final content length: 53
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+[uc-001-autobyteus-delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83] {"runtime":"autobyteus","model":"deepseek-v4-flash","delegatorRunId":"delegator_6affddde_68c631feab68449f90a0ce7c6f008839","copyRunId":"delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83","copyRuntimeKind":"autobyteus","quietToOfflineMs":60044,"statusesAfterReply":["idle@759","initializing@759","idle@759","offline@60803"],"unrelatedOutcome":{"type":"TOOL_EXECUTION_FAILED","payload":"{\"invocation_id\":\"toolu_015pyfwuEY2pNqBDQXcmaQ2z\",\"tool_name\":\"send_message_to\",\"turn_id\":\"unrelated_sender_77e94f69_1d6d10410a16428790300c6d42d79dd4:turn:a5e403ae-9aa3-4ff1-8176-d0c5b592e7f1\",\"arguments\":{\"target_agent_run_id\":\"delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83\",\"content\":\"Unrelated probe 77e94f69\"},\"error\":\"{\\\"accepted\\\":false,\\\"code\\\":\\\"TARGET_AGENT_RUN_NOT_ACTIVE\\\",\\\"message\\\":\\\"No running agent has the run id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83', so the message was not sent. A stopped agent is not woken. Use an exact run id you were given: "},"wokenByUnrelated":[],"delegatorSend":"{\"invocation_id\":\"toolu_01NGtfdPoiLYCQnGDV82CZum\",\"tool_name\":\"send_message_to\",\"turn_id\":\"delegator_6affddde_68c631feab68449f90a0ce7c6f008839:turn:a76e7ac6-07ab-4cc8-800b-6cb74530c4f9\",\"arguments\":{\"target_agent_run_id\":\"delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83\",\"content\":\"Follow-up from your delegator: call send_message_to exactly once with target_agent_run_id \\\"delegator_6affd","wokeAfterMs":2130,"recalledContent":"RECALLED RECALL_AUTOBYTEUS_77e94f69"}
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Closed agent session 574747af-192d-43b9-b563-9a4e91010cca
+Agent WebSocket disconnected: 574747af-192d-43b9-b563-9a4e91010cca
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation
+Agent Definition with ID unrelated-sender-77e94f69 deleted successfully.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent Definition created successfully with ID: delegated-worker-b60bc60e
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent Definition created successfully with ID: delegator-b60bc60e
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-9zu5Gy
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-9zu5Gy.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Created and registered workspace ID: agent_ws_63f90912725a5b7090cd2108afad2dea21c4b3e0cb4ffcc883146fdb487fde51
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-9zu5Gy
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-9zu5Gy.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Reusing registered workspace ID: agent_ws_63f90912725a5b7090cd2108afad2dea21c4b3e0cb4ffcc883146fdb487fde51
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegator_b60bc60e_63186a02ac014858bd3d6fb0eb191809/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent run 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent websocket attached for run delegator_b60bc60e_63186a02ac014858bd3d6fb0eb191809
+Created agent session e1ec8606-041f-42e0-b9dc-64f5efe229be for run delegator_b60bc60e_63186a02ac014858bd3d6fb0eb191809
+Agent WebSocket connected: session=e1ec8606-041f-42e0-b9dc-64f5efe229be, run=delegator_b60bc60e_63186a02ac014858bd3d6fb0eb191809
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegator_b60bc60e_63186a02ac014858bd3d6fb0eb191809/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-9zu5Gy
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-9zu5Gy.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Reusing registered workspace ID: agent_ws_63f90912725a5b7090cd2108afad2dea21c4b3e0cb4ffcc883146fdb487fde51
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-9zu5Gy
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-9zu5Gy.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Reusing registered workspace ID: agent_ws_63f90912725a5b7090cd2108afad2dea21c4b3e0cb4ffcc883146fdb487fde51
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/media
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentRuntimeState initialized for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': LLM instance 'DeepSeekLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' with config: 'delegated-worker-b60bc60e'.
+AgentWorker initialized for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'.
+Registered AgentContext for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Total registered contexts: 2
+AgentRuntime initialized for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Context registered.
+Agent facade initialized for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' created and stored successfully.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' requesting runtime to start.
+AgentRuntime for 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Starting worker.
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Starting...
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' asyncRun(): Starting.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Runtime init completed (event store initialized).
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Runtime init completed (status deriver initialized).
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Runtime init completed (AgentEventInbox initialized).
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' to become idle (timeout: 30s)...
+AgentEventStream (ID: 66a2b1fa-7346-4040-9e0d-7ab84aa20de6) initialized for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Subscribed to notifier.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Bootstrapper starting direct lifecycle execution.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Executing McpServerPrewarmingStep.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Executing SystemPromptProcessingStep.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': No configured skills. Skipping skill catalog.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Final processed system prompt configured and captured. Trace ID: rt_1796254844430_d9c52510-4fdf-4344-9d90-aa94e2a848e0. Final length: 5870.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' has become idle.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentEventStream (ID: 66a2b1fa-7346-4040-9e0d-7ab84aa20de6) for 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentEventStream (ID: 367e0d26-4fd9-45a6-83db-4e6aba92eb67) initialized for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Subscribed to notifier.
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent websocket attached for run delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Created agent session b7aa529f-0abf-48a8-843a-236941528925 for run delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a
+Agent WebSocket connected: session=b7aa529f-0abf-48a8-843a-236941528925, run=delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent run 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': UserInputContextBuildingProcessor completed. Final content length: 725
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent run 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': UserInputContextBuildingProcessor completed. Final content length: 50
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent run 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': UserInputContextBuildingProcessor completed. Final content length: 53
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent run 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Removing agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'. Attempting graceful shutdown.
+Agent 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' requesting runtime to stop (timeout: 10s).
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Stop requested.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: 936781ed-784c-48ce-928a-5ad62ef805fa, AgentID: delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' asyncRun() loop has finished.
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Running shutdown sequence on worker loop.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Shutdown resource cleanup completed successfully.
+AgentWorker 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Shutdown sequence completed.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Unregistered AgentContext for agent_id 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83'.
+AgentRuntime for 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': Context unregistered.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentRuntime for 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83' stop() method completed.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentEventStream (ID: 6fb760a5-ed6a-4060-bace-270fecad6f08) for 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentEventStream (ID: 6fb760a5-ed6a-4060-bace-270fecad6f08) for 'delegated_worker_6affddde_12a30c177c89426086ab7052d2980c83': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Removing agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Attempting graceful shutdown.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' requesting runtime to stop (timeout: 10s).
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Stop requested.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: a7443690-bf6d-4b1e-af02-f9c2a4769b78, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' asyncRun() loop has finished.
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Running shutdown sequence on worker loop.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Shutdown resource cleanup completed successfully.
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Shutdown sequence completed.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Unregistered AgentContext for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'.
+AgentRuntime for 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Context unregistered.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentRuntime for 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' stop() method completed.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentEventStream (ID: 367e0d26-4fd9-45a6-83db-4e6aba92eb67) for 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentEventStream (ID: 367e0d26-4fd9-45a6-83db-4e6aba92eb67) for 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-9zu5Gy
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-9zu5Gy.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Reusing registered workspace ID: agent_ws_63f90912725a5b7090cd2108afad2dea21c4b3e0cb4ffcc883146fdb487fde51
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegator_b60bc60e_63186a02ac014858bd3d6fb0eb191809/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegator_b60bc60e_63186a02ac014858bd3d6fb0eb191809/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-9zu5Gy
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/workspace-9zu5Gy.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Reusing registered workspace ID: agent_ws_63f90912725a5b7090cd2108afad2dea21c4b3e0cb4ffcc883146fdb487fde51
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/media
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentRuntimeState initialized for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': LLM instance 'DeepSeekLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' with config: 'delegated-worker-b60bc60e'.
+AgentWorker initialized for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'.
+Registered AgentContext for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Context registered.
+Agent facade initialized for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' restored and stored successfully.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' requesting runtime to start.
+AgentRuntime for 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Starting worker.
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Starting...
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' asyncRun(): Starting.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Runtime init completed (event store initialized).
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Runtime init completed (status deriver initialized).
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Runtime init completed (AgentEventInbox initialized).
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' to become idle (timeout: 30s)...
+AgentEventStream (ID: 9058269d-540d-4060-b75b-722d6d6a3f2b) initialized for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Subscribed to notifier.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Bootstrapper starting direct lifecycle execution.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Executing McpServerPrewarmingStep.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Executing SystemPromptProcessingStep.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': No configured skills. Skipping skill catalog.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Final processed system prompt configured and captured. Trace ID: rt_1796254844430_d9c52510-4fdf-4344-9d90-aa94e2a848e0. Final length: 5870.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' has become idle.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentEventStream (ID: 9058269d-540d-4060-b75b-722d6d6a3f2b) for 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentEventStream (ID: a01c3d95-0904-42bd-a94b-61077c0405d4) initialized for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Subscribed to notifier.
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-live-zLq2ub/memory/agents/delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent run 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': UserInputContextBuildingProcessor completed. Final content length: 455
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+Agent run 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': UserInputContextBuildingProcessor completed. Final content length: 53
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop > UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy
+[uc-004-autobyteus-delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a] {"runtime":"autobyteus","delegatorRunId":"delegator_b60bc60e_63186a02ac014858bd3d6fb0eb191809","copyRunId":"delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a","copyRuntimeKind":"autobyteus","stopSucceeded":true,"idleToStopMs":21,"changedByStop":[],"stopToOfflineMs":59995,"quietToOfflineMs":60016,"statusesAfterReply":["idle@1029","initializing@1029","idle@1029","offline@61045"],"wokeAfterMs":5600,"recalledContent":"RECALLED RECALL_STOP_AUTOBYTEUS_5adfba93"}
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Closed agent session 39d8ce5a-ff10-4c0a-ae5c-31ec00e5bba1
+Agent WebSocket disconnected: 39d8ce5a-ff10-4c0a-ae5c-31ec00e5bba1
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Closed agent session d07012fa-d152-44db-92be-c8cb5777cc08
+Agent WebSocket disconnected: d07012fa-d152-44db-92be-c8cb5777cc08
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Agent run 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Agent Definition with ID delegator-6affddde deleted successfully.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Agent Definition with ID delegated-worker-6affddde deleted successfully.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Closed agent session b7aa529f-0abf-48a8-843a-236941528925
+Agent WebSocket disconnected: b7aa529f-0abf-48a8-843a-236941528925
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Removing agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'. Attempting graceful shutdown.
+Agent 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' requesting runtime to stop (timeout: 10s).
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Stop requested.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+TOOL_LIST_UPDATE_APPLY_FAILED:delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a: Error: Agent run 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' is not active.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentExternalEventNotifier (NotifierID: c8bd1793-75a5-46aa-8e76-373506326aaa, AgentID: delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' asyncRun() loop has finished.
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Running shutdown sequence on worker loop.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Shutdown resource cleanup completed successfully.
+AgentWorker 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Shutdown sequence completed.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Unregistered AgentContext for agent_id 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a'.
+AgentRuntime for 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': Context unregistered.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentRuntime for 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a' stop() method completed.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentEventStream (ID: a01c3d95-0904-42bd-a94b-61077c0405d4) for 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+AgentEventStream (ID: a01c3d95-0904-42bd-a94b-61077c0405d4) for 'delegated_worker_b60bc60e_a1e3c1026e5c4073a3f71ab03cfee60a': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Closed agent session e1ec8606-041f-42e0-b9dc-64f5efe229be
+Agent WebSocket disconnected: e1ec8606-041f-42e0-b9dc-64f5efe229be
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Agent Definition with ID delegator-b60bc60e deleted successfully.
+
+stdout | tests/e2e/runtime/mixed-task-delegation.e2e.test.ts > Live delegated-copy lifecycle per runtime: reply, idle shutdown, refused unrelated wake, wake by the delegator, delegator stop
+Agent Definition with ID delegated-worker-b60bc60e deleted successfully.
+
+ ✓ tests/e2e/runtime/mixed-task-delegation.e2e.test.ts (6 tests | 4 skipped) 153196ms
+     ✓ UC-001 autobyteus: reply, idle shutdown after the grace period, unrelated message refused, wake by the delegator with the conversation  77675ms
+     ✓ UC-004 autobyteus: stopping the delegator stops nothing it delegated to; the restored delegator wakes the idle-shut-down copy  73882ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 4 skipped (6)
+   Start at  00:39:10
+   Duration  164.64s (transform 7.82s, setup 141ms, import 10.80s, tests 153.20s, environment 0ms)
+

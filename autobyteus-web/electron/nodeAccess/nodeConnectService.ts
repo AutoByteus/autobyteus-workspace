@@ -1,5 +1,5 @@
 import * as os from 'os'
-import type { NodeEntry } from '../nodeRegistryTypes'
+import type { NodeCredentialRevocation, NodeEntry } from '../nodeRegistryTypes'
 import type { NodeAccessActionResult, NodeAccessStates, NodeUnreachableReason } from '../../shared/nodeAccessTypes'
 import type { NodeCredentialAttacher } from './nodeCredentialAttacher'
 import type { NodeCredentialStore } from './nodeCredentialStore'
@@ -190,13 +190,20 @@ export class NodeConnectService {
     return revoked ?? { ok: true, states: this.states() }
   }
 
-  /** A node entry was removed from the list: its credential is revoked on the node and forgotten (REQ-011). */
-  async nodeRemoved(entryId: string, baseUrl: string): Promise<void> {
+  /**
+   * A node entry was removed from the list: its credential is revoked on the node and forgotten here either way
+   * (REQ-011). Answers how the revocation went, for the window that removed it (autobyteus-685 E3-1).
+   */
+  async nodeRemoved(entryId: string, baseUrl: string): Promise<NodeCredentialRevocation> {
     const stored = this.dependencies.store.get(entryId)
-    if (!stored) return
-    await this.revoke(baseUrl, stored)
+    if (!stored) return { outcome: 'noCredential' }
+    const failed = await this.revoke(baseUrl, stored)
     this.dependencies.store.delete(entryId)
     this.refresh()
+    if (!failed || failed.ok) return { outcome: 'revoked' }
+    return failed.code === 'NODE_UNREACHABLE'
+      ? { outcome: 'unreachable', message: failed.message, ...(failed.reason ? { reason: failed.reason } : {}) }
+      : { outcome: 'refused', code: failed.code, message: failed.message }
   }
 
   private async revoke(baseUrl: string, stored: Readonly<{ credentialId: string; credential: string }>): Promise<NodeAccessActionResult | null> {

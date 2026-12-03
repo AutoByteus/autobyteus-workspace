@@ -1,0 +1,3 @@
+Packaged desktop (8754accb99, isolated instance iso-57557-d58d): GET /rest/node-update on its embedded server, from the app's window
+{"status":200,"body":{"inPlaceUpdate":"unavailable","version":"1.5.15-beta.7"}}
+autobyteus-web/package.json version: 1.5.15-beta.7

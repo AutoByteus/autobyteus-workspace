@@ -104,6 +104,47 @@ describe("AgyStreamProcess turn liveness", () => {
   });
 });
 
+// autobyteus-718 (REQ-003, AC-002): agy 1.5.22 answers an unknown `--conversation` with a `result` before `init`, then exits 1
+// (the probe's exact lines, evidence/IMP-agy-unknown-conversation-probe-706.txt).
+describe("AgyStreamProcess startup refusals", () => {
+  beforeEach(() => { children.length = 0; groups.table.mockReset().mockReturnValue([]); groups.signal.mockReset(); vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+  const unknown = "00000000-0000-4000-8000-000000000000";
+
+  it("fails the start with the CLI's status and reason when a result comes before init; the exit after it does not replace it", async () => {
+    const process = new AgyStreamProcess();
+    const closes: Error[] = [];
+    process.onClose((error) => closes.push(error));
+    const started = process.start({ ...startInput, conversationId: unknown });
+    const child = children.at(-1) as FakeChild;
+    child.stderr.emit("data", `error: conversation "${unknown}" not found\n`);
+    child.emitLine({ event: "result", result: { conversation_id: unknown, status: "ERROR", response: "",
+      error: `conversation "${unknown}" not found`, duration_seconds: 0.0000785, num_turns: 0,
+      usage: { input_tokens: 0, output_tokens: 0, thinking_tokens: 0, cache_read_tokens: 0, total_tokens: 0 }, finished_reason: "error" } });
+    child.emit("close", 1, null);
+    const error = await started.catch((cause: unknown) => cause);
+    expect(error).toMatchObject({ name: "AgyStartupRefusedError", status: "ERROR", reason: `conversation "${unknown}" not found`,
+      message: `AGY_STARTUP_REFUSED: conversation "${unknown}" not found` });
+    expect(closes[0]).toBe(error);
+  });
+
+  it("states the status when the CLI gives no reason", async () => {
+    const process = new AgyStreamProcess();
+    const started = process.start(startInput);
+    (children.at(-1) as FakeChild).emitLine({ event: "result", result: { status: "ERROR" } });
+    await expect(started).rejects.toThrow("AGY_STARTUP_REFUSED: Antigravity CLI ended with ERROR before it started.");
+  });
+
+  it("keeps AGY_STREAM_BEFORE_INIT for any other event before init", async () => {
+    const process = new AgyStreamProcess();
+    const started = process.start(startInput);
+    (children.at(-1) as FakeChild).emitLine({ event: "step_update", step_update: { conversation_id: conversationId, step_index: 0 } });
+    const error = await started.catch((cause: unknown) => cause);
+    expect(error).toMatchObject({ message: "AGY_STREAM_BEFORE_INIT" });
+    expect((error as Error).name).toBe("Error");
+  });
+});
+
 describe("AgyStreamProcess stop cleans up AGY background process groups", () => {
   beforeEach(() => { children.length = 0; groups.table.mockReset().mockReturnValue([]); groups.signal.mockReset(); vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });

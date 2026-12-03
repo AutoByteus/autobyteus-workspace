@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resolveAgentRunTurnStartOrigin } from "../../../../../../src/agent-execution/domain/agent-run-event-turn-id.js";
 import { AgentRunEventType } from "../../../../../../src/agent-execution/domain/agent-run-event.js";
 import { ClaudeSessionEventConverter } from "../../../../../../src/agent-execution/backends/claude/events/claude-session-event-converter.js";
 import { ClaudeSessionEventName } from "../../../../../../src/agent-execution/backends/claude/events/claude-session-event-name.js";
@@ -985,15 +986,24 @@ describe("ClaudeSessionEventConverter", () => {
       method: ClaudeSessionEventName.TURN_STARTED,
       params: {
         turnId: "turn-claude-2",
+        origin: "input",
       },
     });
 
     expect(started).toHaveLength(1);
     expect(started[0]).toMatchObject({
       eventType: AgentRunEventType.TURN_STARTED,
-      payload: { turnId: "turn-claude-2" },
+      payload: { turnId: "turn-claude-2", origin: "input" },
       statusHint: "ACTIVE",
     });
+  });
+
+  // autobyteus-695: TURN_STARTED says who started the turn: the tracker's origin, input or Claude on its own.
+  it.each(["input", "provider"] as const)("carries the tracker's turn origin %s on TURN_STARTED", (origin) => {
+    const converter = new ClaudeSessionEventConverter("run-claude-converter");
+    const [started] = converter.convert({ method: ClaudeSessionEventName.TURN_STARTED, params: { turnId: "turn-1", sessionId: "s", origin } });
+    expect(started!.payload).toEqual({ turnId: "turn-1", origin });
+    expect(resolveAgentRunTurnStartOrigin(started!)).toBe(origin);
   });
 
   it("emits classified terminal error without a backend status companion", () => {

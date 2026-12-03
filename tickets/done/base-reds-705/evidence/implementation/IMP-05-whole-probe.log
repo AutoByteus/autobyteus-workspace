@@ -1,0 +1,38 @@
+# IMP-05 the whole delegated-launch-defaults probe on this round's tree (autobyteus-705 REQ-001, AC-001), 2026-12-02,
+# macOS Darwin 25.5, headless Chrome: env -i PATH HOME=<fresh temp> TMPDIR USER LANG PLAYWRIGHT_* \
+#   node autobyteus-web/tests/e2e/delegated-launch-defaults-probe.mjs --output-dir <dir>
+start 20:23:47 5e389e641f  M autobyteus-server-ts/src/config/environment-assignment-lines.ts  load 54.39 50.51 56.19
+exit 0 end 20:50:16 load 39.33 60.56 68.01
+DLP-001 Pass
+DLP-002 Pass
+DLP-003 Pass
+DLP-004 Pass
+DLP-005 Pass
+DLP-006 Pass
+DLP-008 Pass
+DLP-009 Pass
+DLP-010 Pass
+DLP-007 Pass
+DCP-001 Pass
+DCP-002 Pass
+DCP-003 Pass
+DCP-004 Pass
+DCP-005 Pass
+DCR-001 Pass
+DCR-002 Pass
+DCR-003 Pass
+SIR-001 Pass
+SIR-002 Pass
+TLU-001 Pass
+LRL-001 Pass
+LRL-002 Pass
+LRL-003 Pass
+LRL-004 Pass
+LRL-005 Pass
+AFS-001 Pass
+AFS-002 Pass
+AFS-003 Pass
+G5-001 Pass
+G5-002 Pass
+G5-003 Pass
+Summary: {"pass": 32, "fail": 0}

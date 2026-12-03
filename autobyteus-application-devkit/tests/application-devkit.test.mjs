@@ -35,6 +35,34 @@ test('create materializes the canonical source/dist project layout', async () =>
   assert.equal(await fileExists(path.join(target, 'backend')), false);
 });
 
+test('create writes the starter .gitignore (kept as `gitignore` in the template: npm and pnpm never pack a .gitignore)', async () => {
+  const target = path.join(await createTempDirectory('create-gitignore'), 'sample-app');
+  await materializeApplicationTemplate({
+    targetDirectory: target,
+    applicationId: 'sample-app',
+    applicationName: 'Sample App',
+  });
+
+  assert.deepEqual(
+    (await fs.readFile(path.join(target, '.gitignore'), 'utf8')).split('\n').filter(Boolean),
+    ['node_modules/', 'dist/', '.autobyteus/'],
+  );
+  assert.equal(await fileExists(path.join(target, 'gitignore')), false);
+});
+
+test('create writes the starter pnpm-workspace.yaml that approves esbuild\'s build script (pnpm 11 and later fail the install without it)', async () => {
+  const target = path.join(await createTempDirectory('create-pnpm-workspace'), 'sample-app');
+  await materializeApplicationTemplate({
+    targetDirectory: target,
+    applicationId: 'sample-app',
+    applicationName: 'Sample App',
+  });
+
+  const workspaceFile = await fs.readFile(path.join(target, 'pnpm-workspace.yaml'), 'utf8');
+  assert.match(workspaceFile, /^allowBuilds:\n {2}esbuild: true$/m);
+  assert.match(workspaceFile, /^packages:\n {2}- "\."$/m);
+});
+
 test('pack emits a valid importable package under dist/importable-package', async () => {
   const target = path.join(await createTempDirectory('pack'), 'sample-app');
   await materializeApplicationTemplate({
@@ -94,7 +122,7 @@ test('pack validates the real Brief Studio Team package through every current de
   );
 });
 
-test('standalone pack requires complete Team-scope defaults in addition to Agent leaves', async () => {
+test('pack builds a Team slot package without the engine\'s standalone Team-scope default check (validate runs it)', async () => {
   const target = path.join(await createTempDirectory('team-scope-defaults'), 'sample-app');
   await materializeApplicationTemplate({
     targetDirectory: target,
@@ -165,10 +193,12 @@ test('standalone pack requires complete Team-scope defaults in addition to Agent
   };
   await fs.writeFile(teamConfigPath, `${JSON.stringify(teamConfig, null, 2)}\n`, 'utf8');
 
-  await assert.rejects(
-    () => packApplicationProject({ projectRoot: target }),
-    /slot 'team' has unknown package runtime 'null'/,
-  );
+  // The engine's standalone check (Team-scope defaults must be complete) runs in `validate`
+  // inside an AutoByteus installation; `pack` needs no installation and does not run it. The
+  // engine's rejection itself is proven in the server's
+  // tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts.
+  const incompleteDefaults = await packApplicationProject({ projectRoot: target });
+  assert.equal(incompleteDefaults.validation.valid, true);
 
   await fs.writeFile(teamConfigPath, `${JSON.stringify({
     ...teamConfig,

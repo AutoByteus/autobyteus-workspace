@@ -272,8 +272,7 @@ describe('nodeStore', () => {
   });
 
   it('one-nodes-tab SR-006: adds a remote node through electron upsert with its node ID, without opening its window', async () => {
-    const upsertNodeRegistry = vi.fn().mockImplementation(async (change) => {
-      return {
+    const upsertNodeRegistry = vi.fn().mockImplementation(async (change) => ({ snapshot: {
         version: 2,
         nodes: [
           {
@@ -286,8 +285,7 @@ describe('nodeStore', () => {
           },
           change.node,
         ],
-      } satisfies NodeRegistrySnapshot;
-    });
+      } satisfies NodeRegistrySnapshot }));
     const openNodeWindow = vi.fn().mockResolvedValue({ windowId: 101, created: true });
 
     setElectronApiMock({
@@ -331,7 +329,7 @@ describe('nodeStore', () => {
           createdAt: '2026-02-08T00:00:00.000Z', updatedAt: '2026-02-08T00:00:00.000Z', ...(nodeId ? { nodeId } : {}) },
       ],
     });
-    const upsertNodeRegistry = vi.fn().mockImplementation(async (change) => snapshot(change.nodeId, 2));
+    const upsertNodeRegistry = vi.fn().mockImplementation(async (change) => ({ snapshot: snapshot(change.nodeId, 2) }));
     setElectronApiMock({
       getNodeRegistrySnapshot: vi.fn().mockResolvedValue(snapshot()),
       onNodeRegistryUpdated: vi.fn().mockReturnValue(vi.fn()),

@@ -1,0 +1,47 @@
+# API-19 (AC-009; REQ-009, QR-001): the GitHub `verify` run of the ticket branch
+# Command / steps: Secret Gate (scripts/check_secrets.sh origin/personal..HEAD -> "secret gate: PASS (no secrets found)", 14 commits); git push origin codex/application-sdk-npm-publishing; gh run view 46950721229 --repo AutoByteus/autobyteus-workspace --json ...; gh api repos/AutoByteus/autobyteus-workspace/actions/runs/46950721229/artifacts; gh run view 46950721229 --log (scanned for credentials)
+# Commit: 86cbaea733d1572a0d69bf1ebd400164dfdf38e9 (code commit 9214f64a94 + ticket documents and evidence)
+# Environment: GitHub Actions ubuntu-latest runner, pnpm 10.28.2 (runner log: "pnpm 10.28.2 (12.25.1 is available)"), run pushed from the worktree
+# Date: 2026-12-02
+== run summary (status, conclusion, event, branch, jobs, steps)
+{'status': 'completed', 'conclusion': 'success', 'headSha': '86cbaea733d1572a0d69bf1ebd400164dfdf38e9', 'event': 'push', 'headBranch': 'codex/application-sdk-npm-publishing', 'url': 'https://github.com/AutoByteus/autobyteus-workspace/actions/runs/46950721229'}
+Verify the four packages -> success
+    success   Set up job
+    success   Run actions/checkout@v4
+    success   Setup pnpm
+    success   Setup Node
+    success   Install dependencies
+    success   Build the four packages
+    success   Test the four packages
+    success   Check the versions and, for a tag, the tag and the minimum AutoByteus version
+    success   Pack, inspect and install the packed packages from an empty folder
+    success   Dry-run npm publish for each tarball
+    success   Keep the verified tarballs
+    success   Post Setup Node
+    success   Post Setup pnpm
+    success   Post Run actions/checkout@v4
+    success   Complete job
+Publish to npm -> skipped
+== artifacts
+{"expired":false,"name":"application-sdk-tarballs","size_in_bytes":149732}
+== credential scan of the full run log (2145 lines): lines naming NODE_AUTH_TOKEN, NPM_TOKEN, an npm token or an _authToken value: 0
+== the four dry runs (name, version, files)
+npm notice name: @autobyteus/application-backend-sdk
+npm notice version: 0.1.0
+npm notice total files: 15
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
+npm notice name: @autobyteus/application-devkit
+npm notice version: 0.1.0
+npm notice total files: 164
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
+npm notice name: @autobyteus/application-frontend-sdk
+npm notice version: 0.1.0
+npm notice total files: 75
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
+npm notice name: @autobyteus/application-sdk-contracts
+npm notice version: 0.1.0
+npm notice total files: 63
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
+== pnpm used on the runner
+  version: 10.28.2
++ pnpm 10.28.2 (12.25.1 is available)

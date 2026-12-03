@@ -1,0 +1,45 @@
+# IMP-I4-02 the released-build gate, spec-tested (autobyteus-697 I-4, AC-002, FU-623-03), 2026-12-02, macOS Darwin 25.5, Node 22
+# The gate's resolution moved into tests/e2e/helpers/released-build-gate.ts (builtFileSetting); the upgrade E2E uses it for
+# MESSAGE_SENDER_UPGRADE_BASE_APP and dist/app.js. Spec: tests/unit/e2e-helpers/released-build-gate.test.ts.
+#   cd autobyteus-server-ts && env -i PATH HOME=<temp> TMPDIR USER NO_COLOR=1 node_modules/.bin/vitest run --no-watch <file>
+# tree 9a77fba5bc + this round's changes.
+#
+# Why the released-build run is not here (the design allows it: "if that build is too costly under the load rule, record
+# why and spec the gate"): a released build that predates 677's migration is v1.5.15-beta.4 (4a9115cda3, 2026-11-28;
+# beta.5…beta.7 already contain 2364d6ca8f). Building it (install, prepare:source, build) and running the two-node upgrade
+# are heavy runs, and from 17:08 to 18:03 the 1-minute load stayed between 18 and 76 from other tickets' whole E2E runs
+# and a VM (never below 20 when a heavy run was due). Its command for API/E2E, as 677 ran it:
+#   git worktree add --detach <dir> v1.5.15-beta.4 && cd <dir> && pnpm install --frozen-lockfile &&
+#   cd autobyteus-server-ts && pnpm prepare:source && pnpm build
+#   then in this checkout (built): env -i PATH HOME=<temp> TMPDIR USER MESSAGE_SENDER_UPGRADE_BASE_APP=<dir>/autobyteus-server-ts/dist/app.js \
+#     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts --no-watch
+## red: the spec against the head's logic (realpathSync(setting?.trim() || ""), a never-committed edit of the helper)
+     × is closed when the setting is unset, empty or blank, never the current folder 4ms
+     ✓ is closed when the setting names nothing 1ms
+     ✓ answers the real path of a file the setting names, trimmed 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/e2e-helpers/released-build-gate.test.ts > released-build gate > is closed when the setting is unset, empty or blank, never the current folder
+AssertionError: expected '<the current folder>…' to be '' // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+## green: the helper as committed
+ ✓ tests/unit/e2e-helpers/released-build-gate.test.ts (3 tests) 4ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+## the upgrade E2E's own gate with the helper (dist/app.js built, so THIS_APP is set)
+## UNSET
+ ↓ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests | 2 skipped)
+ Test Files  1 skipped (1)
+      Tests  2 skipped (2)
+## <empty>
+ ↓ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests | 2 skipped)
+ Test Files  1 skipped (1)
+      Tests  2 skipped (2)
+## /nonexistent/dist/app.js
+ ↓ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests | 2 skipped)
+ Test Files  1 skipped (1)
+      Tests  2 skipped (2)
+## narrow typecheck: tsc -p <tsconfig extending tsconfig.tests.json, files: the helper, its spec, the upgrade E2E>
+exit 0, 0 errors

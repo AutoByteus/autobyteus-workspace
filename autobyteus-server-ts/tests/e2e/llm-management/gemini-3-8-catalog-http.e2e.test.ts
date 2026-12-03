@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
@@ -13,21 +13,20 @@ type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 describe('Gemini 3.8 built-server catalog HTTP E2E', () => {
   let server: RunningTestServer;
   let runtimeRoot: string;
-  let database: ReturnType<typeof resolveTestDatabaseLocation>;
+  let database: ReturnType<typeof testRuntimeDatabase>;
 
   beforeAll(async () => {
     const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     runtimeRoot = path.join(testRuntimeRoot, `gemini-3-8-catalog-http-${suffix}`);
-    database = resolveTestDatabaseLocation(`file:./db/gemini-3-8-catalog-http-${suffix}.db`);
+    database = testRuntimeDatabase(runtimeRoot);
     server = await startBuiltTestServer({
       runtimeRoot,
-      databaseUrlOverride: database.databaseUrl,
     });
   });
 
   afterAll(async () => {
     if (server?.child.exitCode === null) await server.stop();
-    if (runtimeRoot && database) await removeOwnedTestRuntime(runtimeRoot, database);
+    if (runtimeRoot && database) await removeOwnedTestRuntime(runtimeRoot);
   });
 
   it('projects one exact current Flash row and schema through the built HTTP GraphQL boundary', async () => {

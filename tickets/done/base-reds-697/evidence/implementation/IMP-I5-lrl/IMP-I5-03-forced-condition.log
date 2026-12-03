@@ -1,0 +1,22 @@
+# IMP-I5-03 LRL-001 with 623's failing condition forced (autobyteus-697 I-5, FU-623-05), 2026-12-02, macOS Darwin 25.5, headless Chrome
+# A never-committed variant (/tmp/697-lrl-proof.py) adds, after LRL-001 stops its Team and before the cold open, another
+# Team run (LRLX, two agents) that is left active, as earlier cases of the whole run leave theirs. Then:
+#   red   = that variant with the head's count (every Team's requests: `ownTeam = (entries) => entries`)
+#   green = that variant with this round's count (its own Team's requests only)
+# env -i PATH HOME=<fresh temp> TMPDIR USER LANG PLAYWRIGHT_BROWSERS_PATH PLAYWRIGHT_CHROME_EXECUTABLE_PATH \
+#   node autobyteus-web/tests/e2e/delegated-launch-defaults-probe.mjs --output-dir <dir> --cases LRL-001
+# tree 9a77fba5bc + this round's changes; afterwards the file is byte-identical to the committed fix (cmp).
+# Load rule: a narrow check (one case, what the change touches), run while the 1-minute load was above 20.
+## red: start 17:52:15 load 44.91 45.53 45.69 ; exit 1 end 17:53:53 load 56.54 49.46 47.19 ; 
+LRL-001 Fail — open: one projection and one file-change request, for one member
+extra Team run lrlx_team_9433_916c473767674be6a66acc51aa77af8b active before the open: True
+counted at open: {"GetTeamMemberRunProjection:lrlx_lead_9433_4efcdf318412400f8924de28d98f79a5": 2, "GetTeamMemberFileChanges:lrlx_lead_9433_4efcdf318412400f8924de28d98f79a5": 2, "GetTeamMemberRunProjection:lrl_lead_9433_8adcbc8583f94b26a1dc8628014b8313": 1, "GetTeamMemberFileChanges:lrl_lead_9433_8adcbc8583f94b26a1dc8628014b8313": 1, "CollaborationParticipantMessages:lrl_lead_9433_8adcbc8583f94b26a1dc8628014b8313": 1}
+## green: start 17:54:00 load 54.74 49.20 47.11 ; exit 0 end 17:55:51 load 76.03 58.69 51.08 ; 
+LRL-001 Pass
+extra Team run lrlx_team_a88b_b1f3248da223470ba7ba14404b776d0b active before the open: True
+openOps (own Team): {"GetTeamMemberRunProjection:lrl_lead_a88b_94a3067ee6e148d688ef66261d6e6158": 1, "GetTeamMemberFileChanges:lrl_lead_a88b_94a3067ee6e148d688ef66261d6e6158": 1, "CollaborationParticipantMessages:lrl_lead_a88b_94a3067ee6e148d688ef66261d6e6158": 1}
+othersAtOpen: {"GetTeamMemberRunProjection:lrlx_lead_a88b_b6d4566dae2f4d1992d3ff80cd063902": 2, "GetTeamMemberFileChanges:lrlx_lead_a88b_b6d4566dae2f4d1992d3ff80cd063902": 2}
+otherOps: {"GetTeamMemberRunProjection:lrl_designer_a88b_a87555a851ea4ea186f162e6cad2d551": 1, "GetTeamMemberFileChanges:lrl_designer_a88b_a87555a851ea4ea186f162e6cad2d551": 1}
+backOps: {}
+623's whole-run red had the same shape: 2 projection and 2 file-change requests for each active Team's coordinator
+(upgrade_lead, relay_lead, slot_manager, manager), 1 each for LRL-001's lead.

@@ -17,7 +17,7 @@ import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 
@@ -71,14 +71,11 @@ try {
   owned = await fs.mkdtemp(path.join(os.tmpdir(), 'github-connection-web-'));
   const data = path.join(owned, 'data'); await fs.mkdir(path.join(data, 'db'), { recursive: true });
   const port = await freePort(), webPort = await freePort(); const backendUrl = `http://127.0.0.1:${port}`;
-  const database = pathToFileURL(path.join(data, 'db', 'test.db')).href;
   await fs.mkdir(path.join(owned, 'home'));
-  const backendEnv = { HOME: path.join(owned, 'home'), APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: database, AUTOBYTEUS_SERVER_HOST: backendUrl,
-    AUTOBYTEUS_ALLOWED_ORIGINS: `http://127.0.0.1:${webPort}`, AUTOBYTEUS_MEMORY_DIR: path.join(data, 'memory'), AUTOBYTEUS_LOG_DIR: path.join(data, 'logs'),
+  const backendEnv = { HOME: path.join(owned, 'home'), APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl,
+    AUTOBYTEUS_ALLOWED_ORIGINS: `http://127.0.0.1:${webPort}`,
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(data, 'workspaces') };
-  await fs.writeFile(path.join(data, '.env'), `APP_ENV=development\nDB_TYPE=sqlite\nDATABASE_URL=${database}\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`);
-  const migrate = start('pnpm', ['exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], server, backendEnv, 'migrate');
-  await new Promise((resolve, reject) => { migrate.once('error', reject); migrate.once('close', code => code === 0 ? resolve() : reject(new Error('migration failed'))); });
+  await fs.writeFile(path.join(data, '.env'), `APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`);
 
   // The private repository: one shared agent in GitHub's archive layout.
   const revision = 'c'.repeat(40);

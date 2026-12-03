@@ -11,15 +11,18 @@ aliases, database paths, encryption keys, or ciphertext records directly.
 This is one local, application-owned vault. It is not a second Store database,
 a selectable backend, an enterprise Vault/KMS adapter, or a distributed SQLite
 service. The one exception is for tests: `AUTOBYTEUS_TEST_VAULT` selects a
-standing test vault the way `DATABASE_URL` selects a test database (see
-[Test Vault](#test-vault)); unset, every server uses the vault in its own
+standing test vault; a test's own database is the one in its own data folder
+(see [Test Vault](#test-vault)); unset, every server uses the vault in its own
 database.
 
 ## One Database And One Derived Key
 
-A running application uses `DATABASE_URL` as its only physical database
-selector. `AppConfig` validates a SQLite file URL and canonicalizes a relative
-value exactly once against `AppConfig.getAppRootDir()`. Migrations, Prisma
+A running application's data folder (`--data-dir`, else the app root) is its only
+physical database selector (autobyteus-623): the database is
+`<data folder>/db/<name>.db`, `<name>` by `APP_ENV` (`development`, `test`,
+otherwise `production`). No `DATABASE_URL` is read as an input, inherited or in
+the data folder's `.env`. `AppConfig` derives that SQLite file URL once and
+canonicalizes it against `AppConfig.getAppRootDir()`. Migrations, Prisma
 clients, vault bootstrap, tests, and runtime diagnostics use that canonical
 identity.
 
@@ -46,9 +49,8 @@ The 32-byte root key remains outside SQLite at the deterministic sibling path:
 ```
 
 There is no `SECRET_STORE_DATABASE_URL`, `SECRET_STORE_KEY_PATH`, Store JSON,
-backend kind, access mode or Store target name. Different environments may
-still choose different physical application databases through their own
-`DATABASE_URL`, and tests may select the read-only test vault through
+backend kind, access mode or Store target name. Different environments choose different physical application databases through
+their own data folders, and tests may select the read-only test vault through
 `AUTOBYTEUS_TEST_VAULT`.
 
 On POSIX systems, newly created vault directories and the key file are limited
@@ -59,7 +61,7 @@ key are an inseparable backup, restore, move, and deletion pair.
 
 Startup follows one ordered lifecycle:
 
-1. obtain and canonicalize `DATABASE_URL`;
+1. derive the database location from the data folder and canonicalize it;
 2. run ordinary application migrations;
 3. initialize `repository_prisma` for that exact URL without enabling WAL;
 4. choose the vault source once (`selectSecretVaultSource`): the application

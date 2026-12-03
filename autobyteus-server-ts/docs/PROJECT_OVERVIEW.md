@@ -56,6 +56,15 @@ Important behavior:
 
 - Custom app data dir must be set before `initialize()`.
 - `AUTOBYTEUS_SERVER_HOST` is required for absolute URL generation.
+- The data folder's `.env` is written through one shared helper
+  (`src/config/environment-assignment-lines.ts`), used by `AppConfig`'s set and delete, its
+  cleanup of retired location settings and the speech-model migration. A write changes only the
+  lines of the key it sets or removes: every other line (other keys, comments, blank lines,
+  `export` prefixes, quoting) and every line ending stays as written, and a key the user
+  already wrote is replaced in place. A key the file lacks is appended in the file's own
+  convention (a file that ends with a line ending gets the new line with one; a file that does
+  not gets an ending before the line and none after it), so deleting that setting gives the
+  original bytes back, including the ending its append added (autobyteus-705).
 
 ## Startup Philosophy
 

@@ -1,0 +1,19 @@
+== after my setup slip (no test:integration:prepare before the whole run): the six files that failed at setup, rerun after it, on 5f7b4203a9
+start 22:52:12 { 32.19 40.01 39.35 }
+end 22:52:40 exit 0
+start 22:52:40 { 28.90 38.65 38.88 }
+end 23:07:17 exit 1
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (61 tests) 820926ms
+     ✓ RC-02 AC-101: before the nodes pair, delegate_task naming the other node is refused (not a peer) and nothing is sent  559ms
+     ✓ RC-03 AC-101/102/111, 245 AC-207, 661 NAS-19/NAS-48: the nodes pair in one click (a grant) and each holds the other's public key; bad URLs record nothing; the gateway admits in order; there is no publish API  10175ms
+     ✓ RC-04 245 AC-202/203/204/207: beta refuses each target it can't start, with the reason, before anything starts; nothing is left on alpha  2303ms
+     ✓ RC-05 AC-104/105: a standalone delegator delegates to Publisher on beta and the two runs message each other both ways (view open)  3333ms
+     ✓ RC-06 AC-104/105/107, 492 DS-006, 587 RF-14: a Team coordinator delegates; messages both ways with the Team view open; a later local message appears; the other member is told to name the node, then reaches the remote run unlinked while it runs  2558ms
+     ✓ RC-07 AC-104/105: an Org member delegates; messages both ways with the Org view open; a later local message appears  1898ms
+     ✓ RC-08 AC-107, 492 REQ-010, 587 RF-14: without node, an unlinked sender on alpha is told the node to pass, one on beta gets the not-running refusal; forged linked messages are refused; the target receives nothing  2012ms
+     ✓ RC-09 AC-108, 587 AC-004 / SR-011: a saved Task to an existing remote run without node, a file outside the workspace, a link leading out of it and a folder are refused before anything is sent  1907ms
+     ✓ RC-10 AC-109, 591 REQ-001: a task agent on a Project Task delegates remotely; the remote run is a run of that Task; after DONE beta stops it and its messages are not delivered  5914ms
+     ✓ RC-11 AC-109, 591 AC-001/AC-006/REQ-004: after the delegator sets its Task DONE, beta stops the remote run within 30 s, records it and drops it from its list; alpha keeps it, offline, under the delegator and on the Task; messages to it are refused; a later message on beta wakes it  4800ms
+     ✓ RC-54 591 AC-007/AC-006/REQ-006: a saved Task given to the stopped remote run wakes it (open first, listed again); its DONE stops it again and its Task page shows it offline; a reopen alone changes nothing on beta; another sender's message is refused, delegate_task with the same Task gets the local refusal; the assigner's message continues it: open, listed, woken with the message  4762ms
+     ✓ RC-47 492 AC-001/002/003/005/007/008, REQ-012, DEC-014: on one node an agent lists the running roots a person started; any agent messages any running agent by run ID and is answered; a stopped root and an unstarted member are refused and not woken; unrelated messages stay out of run views live and after a reload, a Task-related one does not  13589ms
+     ✓ RC-48 492 AC-004/AC-006/AC-007, rows 8/11, QR-003: an agent on alpha lists beta's running roots with node, finds beta's Project Task Manager by name and Project, messages it with node and gets its answer; beta's stopped root, unstarted member and team run ID are refused; unsigned and wrongly signed requests to both new routes are refused at the gate  9893ms

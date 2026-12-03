@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import Fastify, { type FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
-import { registerNodeUpdateRoutes } from "../../../src/node-update/node-update-routes.js";
+import { embeddedServerVersionFromEnvironment, registerNodeUpdateRoutes } from "../../../src/node-update/node-update-routes.js";
 import { StarterClient, starterClientFromEnvironment } from "../../../src/node-update/starter-client.js";
 
 type FakeAnswer = { statusCode: number; body: unknown };
@@ -37,9 +37,9 @@ async function fakeStarter(answer: (requestPath: string) => FakeAnswer): Promise
   return { socketPath, paths, bodies };
 }
 
-async function appWith(starter: StarterClient | null): Promise<FastifyInstance> {
+async function appWith(starter: StarterClient | null, embeddedVersion: string | null = null): Promise<FastifyInstance> {
   const app = Fastify();
-  await app.register(async (rest) => registerNodeUpdateRoutes(rest, starter), { prefix: "/rest" });
+  await app.register(async (rest) => registerNodeUpdateRoutes(rest, starter, embeddedVersion), { prefix: "/rest" });
   cleanups.push(() => app.close());
   return app;
 }
@@ -90,6 +90,28 @@ describe("GET /rest/node-update (C1)", () => {
     const app = await appWith(null);
     const response = await app.inject({ method: "GET", url: "/rest/node-update?target=1.5.12" });
     expect(response.json()).toEqual({ inPlaceUpdate: "unavailable", version: null });
+  });
+
+  // autobyteus-685 E3-2: a desktop app's embedded server answers the version it was started with (the same field).
+  it("an embedded server answers its version, still unavailable for an in-place update", async () => {
+    const app = await appWith(null, "1.5.15-beta.7");
+    const response = await app.inject({ method: "GET", url: "/rest/node-update?target=1.5.16" });
+    expect(response.json()).toEqual({ inPlaceUpdate: "unavailable", version: "1.5.15-beta.7" });
+    const update = await app.inject({ method: "POST", url: "/rest/node-update", payload: { version: "1.5.16" } });
+    expect(update.statusCode).toBe(409);
+    expect(update.json().refused).toBe("IN_PLACE_UPDATE_UNAVAILABLE");
+  });
+
+  it("under a starter, the starter's version is answered, not the embedded one", async () => {
+    const starter = await fakeStarter(() => ({ statusCode: 200, body: { version: "1.5.11-beta.4", state: "running", update: idleUpdate } }));
+    const app = await appWith(new StarterClient(starter.socketPath), "9.9.9");
+    expect((await app.inject({ method: "GET", url: "/rest/node-update" })).json()).toMatchObject({ inPlaceUpdate: "available", version: "1.5.11-beta.4" });
+  });
+
+  it("reads the embedded version from AUTOBYTEUS_RELEASE_VERSION, which the desktop app sets; absent or blank is null", () => {
+    expect(embeddedServerVersionFromEnvironment({ AUTOBYTEUS_RELEASE_VERSION: " 1.5.15-beta.7 " })).toBe("1.5.15-beta.7");
+    expect(embeddedServerVersionFromEnvironment({ AUTOBYTEUS_RELEASE_VERSION: "  " })).toBeNull();
+    expect(embeddedServerVersionFromEnvironment({})).toBeNull();
   });
 
   it("is an error with a message when the starter socket does not answer", async () => {

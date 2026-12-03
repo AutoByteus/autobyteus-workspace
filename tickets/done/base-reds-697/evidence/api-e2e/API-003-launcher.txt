@@ -1,0 +1,18 @@
+at 6e53f9df7b
+start 18:10:15 { 22.87 40.31 47.17 }
+end 18:11:03 exit 0
+----------------------------------------------------------------------
+Ran 42 tests in 47.555s
+
+OK (skipped=2)
+== mutation: container-config.sh gains -e DB_TYPE=sqlite after AUTOBYTEUS_SERVER_HOST (restored after)
+start 18:11:03 { 22.71 37.67 45.80 }
+end 18:11:52 exit 1
+test_allow_local_network_is_kept_when_upgrade_all_recreates_the_node (scripts.tests.test_public_docker_launcher_shared_workspace.PublicDockerLauncherSharedWorkspaceTest) ... FAIL
+test_new_container_adds_bind_mounts_without_removing_named_volumes (scripts.tests.test_public_docker_launcher_shared_workspace.PublicDockerLauncherSharedWorkspaceTest) ... FAIL
+test_upgrade_recreates_a_v8_node_once_with_its_backend_port_and_volumes (scripts.tests.test_public_docker_launcher_shared_workspace.PublicDockerLauncherSharedWorkspaceTest) ... FAIL
+AssertionError: Lists differ: [] != ['DB_TYPE=sqlite']
+AssertionError: Lists differ: [] != ['DB_TYPE=sqlite']
+AssertionError: Lists differ: [] != ['DB_TYPE=sqlite']
+Ran 42 tests in 48.092s
+FAILED (failures=3, skipped=2)

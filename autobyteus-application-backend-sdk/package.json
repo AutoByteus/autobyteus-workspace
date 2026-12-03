@@ -22,6 +22,18 @@
     "vitest": "^4.1.12"
   },
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AutoByteus/autobyteus-workspace.git",
+    "directory": "autobyteus-application-backend-sdk"
+  },
+  "homepage": "https://github.com/AutoByteus/autobyteus-workspace/tree/personal/autobyteus-application-backend-sdk#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "exports": {
     ".": {
       "import": "./dist/index.js",

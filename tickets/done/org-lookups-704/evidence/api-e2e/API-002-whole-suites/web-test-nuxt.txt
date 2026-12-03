@@ -1,0 +1,6 @@
+at b30d982f43: test:nuxt (--maxWorkers=2)
+start 00:22:44 { 18.89 33.06 39.11 }
+end 00:39:05 exit 0
+ Test Files  848 passed | 1 skipped (849)
+      Tests  6618 passed | 3 skipped (6621)
+   Duration  976.50s (transform 28.54s, setup 1405.09s, collect 135.18s, tests 91.59s, environment 118.99s, prepare 77.66s)

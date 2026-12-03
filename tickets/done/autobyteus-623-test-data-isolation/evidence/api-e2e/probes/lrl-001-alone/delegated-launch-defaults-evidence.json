@@ -1,0 +1,121 @@
+{
+  "startedAt": "2026-12-02T09:22:52.427Z",
+  "cases": {
+    "LRL-001": {
+      "title": "AC-003, QR-005 (Team): opening a stopped six-member Team run loads only the focused member; another member loads when opened; the Team tab asks once for the focused participant",
+      "result": "Pass",
+      "ms": 45616,
+      "details": {
+        "names": {
+          "team": "LRL Team 91b3"
+        },
+        "teamDefinitionId": "lrl-team-91b3",
+        "teamRunId": "lrl_team_91b3_e3dd741476df4beb90c3e4a7fa1780fb",
+        "members": {
+          "lead": "lrl_lead_91b3_02b5e0f84d284714b95609ba545551f9",
+          "designer": "lrl_designer_91b3_22550234c9b749eeb1930b0eb8c146e0",
+          "builder": "lrl_builder_91b3_300eeae179d34ed7a7edf11705746215",
+          "reviewer": "lrl_reviewer_91b3_ebe75898eaa04c0c8742fccf931b9ac7",
+          "tester": "lrl_tester_91b3_9962a92a49444cf99df8b5606af24249",
+          "writer": "lrl_writer_91b3_f977be0e872d44a189d2a32f6d1a29dc"
+        },
+        "openMs": 10023,
+        "openOps": {
+          "GetTeamMemberRunProjection:lrl_lead_91b3_02b5e0f84d284714b95609ba545551f9": 1,
+          "GetTeamMemberFileChanges:lrl_lead_91b3_02b5e0f84d284714b95609ba545551f9": 1,
+          "CollaborationParticipantMessages:lrl_lead_91b3_02b5e0f84d284714b95609ba545551f9": 1
+        },
+        "loadedAtOpen": [
+          "lrl_lead_91b3_02b5e0f84d284714b95609ba545551f9"
+        ],
+        "focused": "lrl_lead_91b3_02b5e0f84d284714b95609ba545551f9",
+        "memberRowsShown": 6,
+        "opened": "lrl_designer_91b3_22550234c9b749eeb1930b0eb8c146e0",
+        "otherOps": {
+          "GetTeamMemberRunProjection:lrl_designer_91b3_22550234c9b749eeb1930b0eb8c146e0": 1,
+          "GetTeamMemberFileChanges:lrl_designer_91b3_22550234c9b749eeb1930b0eb8c146e0": 1
+        },
+        "backOps": {},
+        "tabOps": {},
+        "participantRequestsTotal": {
+          "CollaborationParticipantMessages:lrl_lead_91b3_02b5e0f84d284714b95609ba545551f9": 1,
+          "CollaborationParticipantMessages:lrl_designer_91b3_22550234c9b749eeb1930b0eb8c146e0": 1
+        },
+        "storedForFocused": 5
+      }
+    }
+  },
+  "processes": [
+    {
+      "label": "backend",
+      "pid": 76416
+    },
+    {
+      "label": "frontend",
+      "pid": 76470
+    }
+  ],
+  "cleanup": [
+    {
+      "pid": 76470,
+      "stop": "SIGTERM"
+    },
+    {
+      "pid": 76416,
+      "stop": "SIGTERM"
+    },
+    {
+      "removed": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-5B7FJP"
+    }
+  ],
+  "observations": [],
+  "ownedRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-5B7FJP",
+  "backendUrl": "http://127.0.0.1:51700",
+  "frontUrl": "http://127.0.0.1:51701",
+  "definitions": {
+    "ids": {
+      "manager": "manager-2603",
+      "lead": "lead-a6b4",
+      "worker": "worker-f518",
+      "plain": "plain-ba0c",
+      "engineer": "engineer-5c72",
+      "reviewer": "reviewer-7f30",
+      "writer": "writer-7fe8",
+      "offline": "offline-37b1",
+      "unoffered": "unoffered-9968",
+      "badsettings": "badsettings-3562",
+      "incomplete": "incomplete-850f",
+      "build": "build-team-955a",
+      "pair": "pair-team-b8ef",
+      "squad": "squad-team-d21b",
+      "home": "home-team-abf6",
+      "launchOrg": "launchorg-org-f916",
+      "hostOrg": "hostorg-org-b28b"
+    },
+    "names": {
+      "manager": "Manager 2603",
+      "lead": "Lead a6b4",
+      "worker": "Worker f518",
+      "plain": "Plain ba0c",
+      "engineer": "Engineer 5c72",
+      "reviewer": "Reviewer 7f30",
+      "writer": "Writer 7fe8",
+      "offline": "Offline 37b1",
+      "unoffered": "Unoffered 9968",
+      "badsettings": "Badsettings 3562",
+      "incomplete": "Incomplete 850f",
+      "build": "Build Team 955a",
+      "pair": "Pair Team b8ef",
+      "squad": "Squad Team d21b",
+      "home": "Home Team abf6",
+      "launchOrg": "LaunchOrg Org f916",
+      "hostOrg": "HostOrg Org b28b"
+    }
+  },
+  "browserErrors": [],
+  "summary": {
+    "pass": 1,
+    "fail": 0
+  },
+  "completedAt": "2026-12-02T09:24:19.919Z"
+}

@@ -1,0 +1,171 @@
+# API-10 / API-10b / API-10c round 2 (AC-001, AC-002, CR-005, CR-006): the shipped starter, no extra file, registry publication time 2026-11-01 (older than pnpm 11's release age)
+# Command / steps: scripts/api10-r2.sh aged (kept as API-10-r2-starter.script.sh); registry started with scripts/start-registry.sh aged (kept as API-10-r2-start-registry.script.sh) serving the four tarballs of API-01 round 2
+# Commit: accb11f6c396d413d155f0841d03488063ccb610 (code commit 469f029b11); devkit and SDK packages are the tarballs packed by the fresh-clone job of API-01 round 2
+# Environment: Linux aarch64 root container; Node v22.23.5, npm 10.9.9, pnpm 10.28.2 / 11.29.0 / 12.25.1 through corepack; throwaway HOME whose only file is .npmrc (@autobyteus:registry=http://127.0.0.1:18874); no AutoByteus installation discoverable
+# Date: 2026-12-02
+HOME=/root/.autobyteus-e2e/ab45-api/final/home (.npmrc: @autobyteus:registry=http://127.0.0.1:18874); registry mode: aged; AUTOBYTEUS_INSTALLATION='' (unset); node v22.23.5; npm 10.9.9
+registry time field for the devkit: 2026-11-01T00:00:00.000Z
+
+================ npm ================
+$ npx --yes --package @autobyteus/application-devkit autobyteus-app create smoke-app --id smoke-app --name 'Smoke App'
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/npm/smoke-app
+Application id: smoke-app
+exit 0
+--- npm: starter files (ls -A): application.json autobyteus-app.config.mjs .gitignore package.json pnpm-workspace.yaml README.md src 
+--- npm: .gitignore: node_modules/|dist/|.autobyteus/|; stray 'gitignore' file: no
+--- npm: pnpm-workspace.yaml as created:
+      # pnpm 11 and later fail `pnpm install` when a dependency runs a build script nobody approved.
+      # esbuild (a dependency of the devkit) runs one to put its native binary in place, so it is
+      # approved here. pnpm 10 reads the same key; npm ignores this file.
+      packages:
+        - "."
+      allowBuilds:
+        esbuild: true
+$ npm install
+
+added 11 packages in 2s
+exit 0
+$ npm run build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/npm/smoke-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/npm/smoke-app/dist/importable-package/applications/smoke-app
+exit 0
+all four at 0.1.0, Apache-2.0, no workspace: or autobyteus-server-ts dependency
+    exit 0
+$ npx autobyteus-app validate --package-root dist/importable-package --target package
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/npm/smoke-app/dist/importable-package
+exit 0
+
+================ pnpm 10.28.2 ================  (20:17:27)
+$ pnpm dlx --package @autobyteus/application-devkit autobyteus-app create smoke-app --id smoke-app --name 'Smoke App'   (pnpm 10.28.2)
+╰──────────────────────────────────────────────────────────────────────────────╯
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/pnpm-10.28.2/smoke-app
+Application id: smoke-app
+exit 0
+--- pnpm-10.28.2: starter files (ls -A): application.json autobyteus-app.config.mjs .gitignore package.json pnpm-workspace.yaml README.md src 
+--- pnpm-10.28.2: .gitignore: node_modules/|dist/|.autobyteus/|; stray 'gitignore' file: no
+--- pnpm-10.28.2: pnpm-workspace.yaml as created:
+      # pnpm 11 and later fail `pnpm install` when a dependency runs a build script nobody approved.
+      # esbuild (a dependency of the devkit) runs one to put its native binary in place, so it is
+      # approved here. pnpm 10 reads the same key; npm ignores this file.
+      packages:
+        - "."
+      allowBuilds:
+        esbuild: true
+$ pnpm install
+   ╭───────────────────────────────────────────────╮
+   │                                               │
+   │     Update available! 10.28.2 → 12.25.1.      │
+   │     Changelog: https://pnpm.io/v/12.25.1      │
+   │   To update, run: corepack use pnpm@12.25.1   │
+   │                                               │
+   ╰───────────────────────────────────────────────╯
+.../esbuild@0.27.7/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.27.7/node_modules/esbuild postinstall: Done
+dependencies:
+exit 0
+--- pnpm-10.28.2: pnpm-workspace.yaml after the install:
+      # pnpm 11 and later fail `pnpm install` when a dependency runs a build script nobody approved.
+      # esbuild (a dependency of the devkit) runs one to put its native binary in place, so it is
+      # approved here. pnpm 10 reads the same key; npm ignores this file.
+      packages:
+        - "."
+      allowBuilds:
+        esbuild: true
+--- pnpm-10.28.2: esbuild's install script ran (native binary in place at esbuild/bin/esbuild, >1 MB): YES
+--- pnpm-10.28.2: packages found: application-backend-sdk application-devkit application-frontend-sdk 
+$ pnpm build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/pnpm-10.28.2/smoke-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/pnpm-10.28.2/smoke-app/dist/importable-package/applications/smoke-app
+exit 0
+all four at 0.1.0, Apache-2.0, no workspace: or autobyteus-server-ts dependency
+    exit 0
+$ pnpm exec autobyteus-app validate --package-root dist/importable-package --target package
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/pnpm-10.28.2/smoke-app/dist/importable-package
+exit 0
+
+================ pnpm 11.29.0 ================  (20:17:32)
+$ pnpm dlx --package @autobyteus/application-devkit autobyteus-app create smoke-app --id smoke-app --name 'Smoke App'   (pnpm 11.29.0)
+Progress: resolved 33, reused 0, downloaded 8, added 8, done
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/pnpm-11.29.0/smoke-app
+Application id: smoke-app
+exit 0
+--- pnpm-11.29.0: starter files (ls -A): application.json autobyteus-app.config.mjs .gitignore package.json pnpm-workspace.yaml README.md src 
+--- pnpm-11.29.0: .gitignore: node_modules/|dist/|.autobyteus/|; stray 'gitignore' file: no
+--- pnpm-11.29.0: pnpm-workspace.yaml as created:
+      # pnpm 11 and later fail `pnpm install` when a dependency runs a build script nobody approved.
+      # esbuild (a dependency of the devkit) runs one to put its native binary in place, so it is
+      # approved here. pnpm 10 reads the same key; npm ignores this file.
+      packages:
+        - "."
+      allowBuilds:
+        esbuild: true
+$ pnpm install
+.../esbuild@0.27.7/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.27.7/node_modules/esbuild postinstall: Done
+dependencies:
+devDependencies:
+Done in 2.1s using pnpm v11.29.0
+exit 0
+--- pnpm-11.29.0: pnpm-workspace.yaml after the install:
+      # pnpm 11 and later fail `pnpm install` when a dependency runs a build script nobody approved.
+      # esbuild (a dependency of the devkit) runs one to put its native binary in place, so it is
+      # approved here. pnpm 10 reads the same key; npm ignores this file.
+      packages:
+        - "."
+      allowBuilds:
+        esbuild: true
+--- pnpm-11.29.0: esbuild's install script ran (native binary in place at esbuild/bin/esbuild, >1 MB): YES
+--- pnpm-11.29.0: packages found: application-backend-sdk application-devkit application-frontend-sdk 
+$ pnpm build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/pnpm-11.29.0/smoke-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/pnpm-11.29.0/smoke-app/dist/importable-package/applications/smoke-app
+exit 0
+all four at 0.1.0, Apache-2.0, no workspace: or autobyteus-server-ts dependency
+    exit 0
+$ pnpm exec autobyteus-app validate --package-root dist/importable-package --target package
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/pnpm-11.29.0/smoke-app/dist/importable-package
+exit 0
+
+================ pnpm 12.25.1 ================  (20:17:38)
+$ pnpm dlx --package @autobyteus/application-devkit autobyteus-app create smoke-app --id smoke-app --name 'Smoke App'   (pnpm 12.25.1)
+
+Run "pnpm approve" to review the packages awaiting approval.
+Done in 339ms using pnpm v12.25.1
+exit 0
+--- pnpm-12.25.1: starter files (ls -A): application.json autobyteus-app.config.mjs .gitignore package.json pnpm-workspace.yaml README.md src 
+--- pnpm-12.25.1: .gitignore: node_modules/|dist/|.autobyteus/|; stray 'gitignore' file: no
+--- pnpm-12.25.1: pnpm-workspace.yaml as created:
+      # pnpm 11 and later fail `pnpm install` when a dependency runs a build script nobody approved.
+      # esbuild (a dependency of the devkit) runs one to put its native binary in place, so it is
+      # approved here. pnpm 10 reads the same key; npm ignores this file.
+      packages:
+        - "."
+      allowBuilds:
+        esbuild: true
+$ pnpm install
+✓ 1 dependency build came from the side-effects cache: esbuild@0.27.7
+· 1 dependency has a newer version: typescript (see "pnpm outdated")
+Done in 101ms using pnpm v12.25.1
+exit 0
+--- pnpm-12.25.1: pnpm-workspace.yaml after the install:
+      # pnpm 11 and later fail `pnpm install` when a dependency runs a build script nobody approved.
+      # esbuild (a dependency of the devkit) runs one to put its native binary in place, so it is
+      # approved here. pnpm 10 reads the same key; npm ignores this file.
+      packages:
+        - "."
+      allowBuilds:
+        esbuild: true
+--- pnpm-12.25.1: esbuild's install script ran (native binary in place at esbuild/bin/esbuild, >1 MB): YES
+--- pnpm-12.25.1: packages found: application-backend-sdk application-devkit application-frontend-sdk 
+$ pnpm build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/pnpm-12.25.1/smoke-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/pnpm-12.25.1/smoke-app/dist/importable-package/applications/smoke-app
+exit 0
+all four at 0.1.0, Apache-2.0, no workspace: or autobyteus-server-ts dependency
+    exit 0
+$ pnpm exec autobyteus-app validate --package-root dist/importable-package --target package
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/api10-r2-aged/pnpm-12.25.1/smoke-app/dist/importable-package
+exit 0
+
+leftover processes: 0
+script exit 0

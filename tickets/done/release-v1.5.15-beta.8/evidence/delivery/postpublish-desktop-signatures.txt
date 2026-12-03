@@ -1,0 +1,7 @@
+Production signing not yet proven for this key; no tag created. Check the protected tagged release, signer code and both published signatures. Verify official GitHub access and desktop signing configuration before retrying.
+v1.5.14-beta.6 all five pinned files equal the pins
+v1.5.14 differs from pin: .github/workflows/release-desktop.yml
+v1.5.15-beta.7 differs from pin: .github/workflows/release-desktop.yml
+v1.5.15-beta.8 differs from pin: .github/workflows/release-desktop.yml
+AutoByteus_personal_linux-x64-1.5.15-beta.8.AppImage.release.json: signature verifies with the configured desktop public key (version 1.5.15-beta.8, arch x64); altered copy refused
+AutoByteus_personal_linux-arm64-1.5.15-beta.8.AppImage.release.json: signature verifies with the configured desktop public key (version 1.5.15-beta.8, arch arm64); altered copy refused

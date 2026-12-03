@@ -1,0 +1,6 @@
+API-01-unit exit=0 start-load 33.38 ::       Tests  56 passed (56)
+API-02-scripted-LS exit=0 start-load 33.99 ::       Tests  5 passed (5)
+API-03-restore-live exit=0 start-load 37.79 ::       Tests  1 passed (1)
+API-04-LC-04 REFUSED: load 41.38 > 40 at 07:39:17
+seq done 07:39:17
+API-04-LC-04 exit=0 start-load 37.46 ::       Tests  1 passed | 3 skipped (4)

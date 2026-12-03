@@ -5,20 +5,20 @@ import {
   createSanitizedTestEnvironment,
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 
 type Json = Record<string, any>;
 type Server = Awaited<ReturnType<typeof startBuiltTestServer>>;
-const targets: Array<{ runtimeRoot: string; database: ReturnType<typeof resolveTestDatabaseLocation> }> = [];
+const targets: Array<{ runtimeRoot: string; database: ReturnType<typeof testRuntimeDatabase> }> = [];
 const servers = new Set<Server>();
 afterEach(async () => {
   try { for (const server of servers) await server.stop(); }
   finally {
     servers.clear();
-    for (const target of targets.splice(0)) await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    for (const target of targets.splice(0)) await removeOwnedTestRuntime(target.runtimeRoot);
   }
 });
 
@@ -43,7 +43,7 @@ describe("stopped Org workspace real GraphQL lifecycle", () => {
     const suffix = `stopped-org-workspace-${process.pid}-${Date.now()}`;
     const target = {
       runtimeRoot: path.join(testRuntimeRoot, suffix),
-      database: resolveTestDatabaseLocation(`file:./db/${suffix}.db`),
+      database: testRuntimeDatabase(path.join(testRuntimeRoot, suffix)),
     };
     targets.push(target);
     const isolatedHome = path.join(target.runtimeRoot, "isolated-home");
@@ -53,7 +53,7 @@ describe("stopped Org workspace real GraphQL lifecycle", () => {
     await fs.writeFile(path.join(b!, "destination.txt"), "B already exists\n");
     const start = async () => {
       const server = await startBuiltTestServer({
-        runtimeRoot: target.runtimeRoot, databaseUrlOverride: target.database.databaseUrl,
+        runtimeRoot: target.runtimeRoot,
         environment: createSanitizedTestEnvironment({ HOME: isolatedHome }),
       });
       servers.add(server);

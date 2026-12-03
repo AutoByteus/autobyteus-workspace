@@ -1,0 +1,39 @@
+# IMP-02 the three cases on the base (autobyteus-705 REQ-001, AC-001), 2026-12-02, macOS Darwin 25.5, headless Chrome
+# server built at the base (f63dbee98d's server code; this round's fix stashed); script /tmp/705-case.sh:
+# env -i PATH HOME=<fresh temp> TMPDIR USER LANG PLAYWRIGHT_BROWSERS_PATH PLAYWRIGHT_CHROME_EXECUTABLE_PATH \
+#   node autobyteus-web/tests/e2e/delegated-launch-defaults-probe.mjs --output-dir <dir> --cases <cases>
+# (the worktree's HEAD moved with the designer's document commits only; the summary line names it)
+## SIR-002 alone
+start 18:38:43 f9109573e6  load 44.11 45.94 44.58
+exit 1 end 18:40:04 load 91.35 60.23 50.13
+SIR-002 Fail — .env is back to its exact pre-feature bytes | details {"before": "APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:55570\nENABLE_APPLICATIONS=false", "after": "APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:55570\nENABLE_APPLICATIONS=false\n"}
+## DLP-006 alone
+start 18:40:07 5e389e641f  load 91.35 60.23 50.13
+exit 1 end 18:42:08 load 121.44 76.91 57.74
+DLP-006 Fail — Agent run: /squad_team_1c1c source not recorded | details {"rows": []}
+## G5-001 alone
+start 18:43:20 5e389e641f  load 59.25 68.15 56.07
+exit 0 end 18:44:59 load 80.28 73.16 59.36
+G5-001 Pass
+## DLP-006 then G5-001
+start 18:46:08 5e389e641f  load 70.15 71.37 59.69
+exit 1 end 18:48:46 load 61.40 70.21 61.31
+DLP-006 Fail — Agent run: /squad_team_2795 source not recorded | details {"rows": []}
+G5-001 Fail — Timed out waiting for team run row | details null
+## DLP-006: the restarted backend leaves the stripped copies out (base-dlp006, backend-restarted.log)
+RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE {
+  root: 'agent_team:pair_team_8be2_58498c06cc1945b08fc30ed0a70c3403',
+  reason: 'ROOT_RUN_PACKAGE_CURRENT_VALIDATION_FAILED: rootTeam.members[0] is missing required field(s): launchConfiguration.',
+RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE {
+  root: 'agent_team:squad_team_1c1c_15191d0dcac4421b8090ec69c668e8b0',
+  reason: 'ROOT_RUN_PACKAGE_CURRENT_VALIDATION_FAILED: rootTeam.members[0] is missing required field(s): launchConfiguration.',
+RUN_FOLDER_DISCOVERY_RECORD_UNREADABLE {
+  root: 'agent_team:squad_team_1c1c_7e9e457ffea94f958922469e89f696cd',
+  reason: 'ROOT_RUN_PACKAGE_CURRENT_VALIDATION_FAILED: rootTeam.members[0] is missing required field(s): launchConfiguration.',
+The run 'squad_team_1c1c_7e9e457ffea94f958922469e89f696cd' was left out of the tree of agent run 'manager_9f24_2bbfc486c2ea4052bad10c847ef4eb29': rootTeam.members[0] is missing required field(s): launchConfiguration.
+The run 'pair_team_8be2_58498c06cc1945b08fc30ed0a70c3403' was left out of the tree of agent run 'manager_9f24_2bbfc486c2ea4052bad10c847ef4eb29': rootTeam.members[0] is missing required field(s): launchConfiguration.
+The run 'squad_team_1c1c_7e9e457ffea94f958922469e89f696cd' was left out of the tree of agent run 'manager_9f24_2bbfc486c2ea4052bad10c847ef4eb29': rootTeam.members[0] is missing required field(s): launchConfiguration.
+The run 'pair_team_8be2_58498c06cc1945b08fc30ed0a70c3403' was left out of the tree of agent run 'manager_9f24_2bbfc486c2ea4052bad10c847ef4eb29': rootTeam.members[0] is missing required field(s): launchConfiguration.
+The run 'squad_team_1c1c_15191d0dcac4421b8090ec69c668e8b0' was left out of the tree of agent_team run 'home_team_b1d8_dbb09ffeade741b3882370a5e7ed1806': rootTeam.members[0] is missing required field(s): launchConfiguration.
+## G5-001 after DLP-006: screenshot IMP-02-G5-001-failure-after-DLP-006.png: Home Team listed twice, under Temp Workspace
+## (expanded, the UI's run) and under "workspace" (collapsed, G5-001's GraphQL-created run); openTeamRun expanded only `.first()`

@@ -1,0 +1,24 @@
+# Check: IMP-15
+# Command: node scripts/application-sdk/verify-packed-packages.mjs --keep /tmp/ab45-tarballs4 && ls -l /tmp/ab45-tarballs4
+# Commit: f14b24d1da (code commit f14b24d1da3dc671fd9094a5a97dae4b6c76a80b)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-02T17:16:39Z
+# ----
+[verify-packed] packing the four packages at 0.1.0
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm: installing the devkit into an empty folder
+[verify-packed] pnpm: create a starter with the installed devkit
+[verify-packed] pnpm: installing the starter
+[verify-packed] pnpm: pack (no AutoByteus installation)
+[verify-packed] pnpm: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
+total 152
+-rw-r--r-- 1 root root 11186 Dec  2 17:16 autobyteus-application-backend-sdk-0.1.0.tgz
+-rw-r--r-- 1 root root 62881 Dec  2 17:16 autobyteus-application-devkit-0.1.0.tgz
+-rw-r--r-- 1 root root 36480 Dec  2 17:16 autobyteus-application-frontend-sdk-0.1.0.tgz
+-rw-r--r-- 1 root root 38395 Dec  2 17:16 autobyteus-application-sdk-contracts-0.1.0.tgz
+# exit=0

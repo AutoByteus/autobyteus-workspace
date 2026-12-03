@@ -22,7 +22,7 @@ import type { Client } from "@modelcontextprotocol/client";
 import {
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -85,7 +85,7 @@ const callThroughGateway = async (serverUrl: string, toolNames: string[]) => {
 describe("Remote MCP server credentials through the built server", () => {
   const suffix = `${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, `mcp-http-auth-${suffix}`);
-  const database = resolveTestDatabaseLocation(`file:./db/mcp-http-auth-${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const outputs: string[] = [];
   let port = 0;
   let server: RunningTestServer | null = null;
@@ -100,7 +100,7 @@ describe("Remote MCP server credentials through the built server", () => {
   const allTools = ["hdr", "tok", "imp", "open"].map(toolName);
 
   const start = async () => {
-    server = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl, port });
+    server = await startBuiltTestServer({ runtimeRoot, port });
     return server;
   };
   const stop = async () => {
@@ -122,7 +122,7 @@ describe("Remote MCP server credentials through the built server", () => {
   afterAll(async () => {
     if (server && server.child.exitCode === null) server.child.kill("SIGKILL");
     for (const each of [hdr, tok, imp, open]) await each?.close();
-    await removeOwnedTestRuntime(runtimeRoot, database);
+    await removeOwnedTestRuntime(runtimeRoot);
   }, 60_000);
 
   it("sends the header or token on preview, save, import and tool calls, and rejects token plus Authorization", async () => {

@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -136,7 +136,7 @@ child.on("exit", (code, signal) => { if (signal) process.kill(process.pid, signa
 const liveServer = (label: string, extraEnvironment: (root: string) => Promise<Record<string, string>>) => {
   const suffix = `codex-lost-process-${label}-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const folder = path.join(runtimeRoot, "shared-workspace");
   let server: Awaited<ReturnType<typeof startBuiltTestServer>> | null = null;
   const sockets: WebSocket[] = [];
@@ -207,7 +207,7 @@ const liveServer = (label: string, extraEnvironment: (root: string) => Promise<R
       await fs.mkdir(path.join(runtimeRoot, "bin"), { recursive: true });
       await fs.mkdir(folder, { recursive: true });
       await fs.symlink(CODEX_AUTH, path.join(codexHome, "auth.json"));
-      server = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl,
+      server = await startBuiltTestServer({ runtimeRoot,
         environment: { CODEX_HOME: codexHome, ...(await extraEnvironment(runtimeRoot)) } });
     },
     tearDown: async () => {
@@ -218,7 +218,7 @@ const liveServer = (label: string, extraEnvironment: (root: string) => Promise<R
         server = null;
         // Anything this suite's server started that outlived it (none expected) is ended here, never anything else.
         for (const proc of [...owned, ...(existsSync(folder) ? busyCommands(realpathSync(folder)) : [])]) { try { process.kill(proc.pid, "SIGKILL"); } catch { /* gone */ } }
-        await removeOwnedTestRuntime(runtimeRoot, database);
+        await removeOwnedTestRuntime(runtimeRoot);
       }
     },
   };

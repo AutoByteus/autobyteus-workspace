@@ -20,7 +20,7 @@ export class ProjectTaskViews {
   ) {}
 
   async projectTask(projectId: string, task: ProjectTask): Promise<ProjectTaskView> {
-    return { ...task, projectId, contextFiles: await this.contextFiles(projectId, task.taskId, task.contextFiles ?? []), root: this.root(task.taskId) };
+    return { ...task, projectId, contextFiles: await this.contextFiles(projectId, task.taskId, task.contextFiles ?? []), root: await this.root(task.taskId) };
   }
   /** Saved context files of a Project Task with their locators and, when readable, their local paths. */
   contextFiles(projectId: string, taskId: string, files: readonly ProjectTaskContextFile[]): Promise<ProjectTaskContextFileView[]> {
@@ -29,11 +29,11 @@ export class ProjectTaskViews {
       return { ...f, locator: projectTaskFileLocator(projectId, taskId, f.storedFilename), ...(localPath ? { localPath } : {}) };
     }));
   }
-  taskWithoutProject(task: AdHocTask): TaskWithoutProjectView {
+  async taskWithoutProject(task: AdHocTask): Promise<TaskWithoutProjectView> {
     return { taskId: task.taskId, description: task.description, status: task.status, referenceFiles: [...task.referenceFiles],
-      createdAt: task.createdAt, updatedAt: task.updatedAt, root: this.root(task.taskId) };
+      createdAt: task.createdAt, updatedAt: task.updatedAt, root: await this.root(task.taskId) };
   }
-  private root(taskId: string): TaskRootView | null {
+  private async root(taskId: string): Promise<TaskRootView | null> {
     const root = this.resources.latestAssignment(taskId);
     return root ? buildTaskRootView(root, this.workerStatus, this.topRun, this.displayName) : null;
   }

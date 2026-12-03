@@ -1,0 +1,50 @@
+[
+ {
+  "variant": "lf-no-final-newline",
+  "beforeBytes": 133,
+  "beforeEndsWithNewline": false,
+  "set": "Server setting 'API705_ROUNDTRIP_SETTING' has been updated successfully.",
+  "setLineAdded": true,
+  "afterSetTail": "\"LOG_MODE=off\\nAPI705_ROUNDTRIP_SETTING=v1\"",
+  "deleted": "Server setting 'API705_ROUNDTRIP_SETTING' has been deleted successfully.",
+  "afterBytes": 133,
+  "byteIdentical": true,
+  "otherLinesIdentical": true
+ },
+ {
+  "variant": "lf-final-newline",
+  "beforeBytes": 134,
+  "beforeEndsWithNewline": true,
+  "set": "Server setting 'API705_ROUNDTRIP_SETTING' has been updated successfully.",
+  "setLineAdded": true,
+  "afterSetTail": "\"OG_MODE=off\\nAPI705_ROUNDTRIP_SETTING=v1\\n\"",
+  "deleted": "Server setting 'API705_ROUNDTRIP_SETTING' has been deleted successfully.",
+  "afterBytes": 134,
+  "byteIdentical": true,
+  "otherLinesIdentical": true
+ },
+ {
+  "variant": "crlf-no-final-newline",
+  "beforeBytes": 139,
+  "beforeEndsWithNewline": false,
+  "set": "Server setting 'API705_ROUNDTRIP_SETTING' has been updated successfully.",
+  "setLineAdded": true,
+  "afterSetTail": "\"OG_MODE=off\\r\\nAPI705_ROUNDTRIP_SETTING=v1\"",
+  "deleted": "Server setting 'API705_ROUNDTRIP_SETTING' has been deleted successfully.",
+  "afterBytes": 139,
+  "byteIdentical": true,
+  "otherLinesIdentical": true
+ },
+ {
+  "variant": "crlf-final-newline",
+  "beforeBytes": 141,
+  "beforeEndsWithNewline": true,
+  "set": "Server setting 'API705_ROUNDTRIP_SETTING' has been updated successfully.",
+  "setLineAdded": true,
+  "afterSetTail": "\"_MODE=off\\r\\nAPI705_ROUNDTRIP_SETTING=v1\\r\\n\"",
+  "deleted": "Server setting 'API705_ROUNDTRIP_SETTING' has been deleted successfully.",
+  "afterBytes": 141,
+  "byteIdentical": true,
+  "otherLinesIdentical": true
+ }
+]

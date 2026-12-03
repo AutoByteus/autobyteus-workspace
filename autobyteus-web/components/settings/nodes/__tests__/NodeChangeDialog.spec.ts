@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { reactive } from 'vue'
 import type { NodeChangePlan } from '~/services/nodeCollaboration/nodeChangePlan'
@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({ dialog: null as any }))
 vi.mock('~/stores/nodeChangeDialogStore', () => ({ useNodeChangeDialogStore: () => h.dialog }))
 
 import NodeChangeDialog from '../NodeChangeDialog.vue'
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 
 /** one-nodes-tab UIS-004 (VIS-003, VIS-004, VIS-008, VIS-009, VIS-014, VIS-018, VIS-021): the one confirmation. */
 
@@ -116,5 +117,41 @@ describe('NodeChangeDialog', () => {
     ] }))
     expect(text(failed, 'node-change-partial')).toBe('Removed here. 8003 could not be reached, so this node is still registered there.')
     expect(failed.find('[data-testid="node-change-retry"]').exists()).toBe(false)
+  })
+
+  // autobyteus-685 E3-1: a failed removal is worded by its kind; the revocation of this app's access is its own step.
+  describe('removal outcomes (autobyteus-685 E3-1)', () => {
+    afterEach(async () => { await localizationRuntime.setPreference('en') })
+    const failedRemove = (removeThere: NodeChangePlan['steps'][number], revoke: NodeChangePlan['steps'][number] = { id: 'revokeAccess', status: 'done' }) =>
+      mountWith(plan({ kind: 'remove', phase: 'failed', steps: [{ id: 'removeHere', status: 'done' }, removeThere, { id: 'removeFromList', status: 'done' }, revoke] }))
+
+    it('a refusal there says "refused" with the node\'s reason, never "could not be reached"', () => {
+      const wrapper = failedRemove({ id: 'removeThere', status: 'failed', error: { code: 'NODE_ROUTE_NOT_PERMITTED', message: 'Peers only.' } })
+      expect(text(wrapper, 'node-change-partial')).toBe('Removed here. 8003 refused to remove this node (Peers only.), so this node is still registered there.')
+      expect(text(wrapper, 'node-change-error-removeThere')).toBe('8003 refused the change: Peers only.')
+      expect(wrapper.text()).not.toContain('could not be reached')
+    })
+
+    it('no answer there keeps "could not be reached" and the cause', () => {
+      const wrapper = failedRemove({ id: 'removeThere', status: 'failed', error: { code: 'PEER_UNREACHABLE', message: 'x', reason: 'timeout' } })
+      expect(text(wrapper, 'node-change-partial')).toBe('Removed here. 8003 could not be reached, so this node is still registered there.')
+      expect(text(wrapper, 'node-change-error-removeThere')).not.toContain('refused')
+    })
+
+    it('the revocation is a step with its outcome: done, or failed with the node\'s words', () => {
+      const done = failedRemove({ id: 'removeThere', status: 'failed', error: { code: 'PEER_UNREACHABLE', message: 'x', reason: 'timeout' } })
+      expect(text(done, 'node-change-step-revokeAccess')).toContain("Revoke this app's access on 8003")
+      expect(text(done, 'node-change-step-revokeAccess')).not.toContain('refused')
+      const failed = failedRemove({ id: 'removeThere', status: 'done' }, { id: 'revokeAccess', status: 'failed', error: { code: 'HTTP_500', message: 'The node answered HTTP 500.' } })
+      expect(text(failed, 'node-change-error-revokeAccess')).toBe('8003 refused the change: The node answered HTTP 500.')
+      expect(text(failed, 'node-change-partial')).toBe('Not everything could be done. What was done stays done.')
+    })
+
+    it('zh-CN: the refusal summary and the revocation step', async () => {
+      await localizationRuntime.setPreference('zh-CN')
+      const wrapper = failedRemove({ id: 'removeThere', status: 'failed', error: { code: 'NODE_ROUTE_NOT_PERMITTED', message: 'Peers only.' } })
+      expect(text(wrapper, 'node-change-partial')).toBe('已在本节点移除。8003 拒绝移除本节点（Peers only.），因此本节点仍注册在对方。')
+      expect(text(wrapper, 'node-change-step-revokeAccess')).toContain('撤销本应用在 8003 上的访问权限')
+    })
   })
 })

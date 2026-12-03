@@ -1,0 +1,83 @@
+== on the fix e17fe407b7, the two files alone
+start 16:00:21 { 24.38 29.74 31.08 }
+end 16:04:50 exit 1
+     ✓ EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent  23222ms
+     ✓ EC-02: a turn updates its entry within 60 s; a new run's first turn adds an entry; a burst of turns gives at most two rewrites  65411ms
+     ✓ EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s  72750ms
+     ✓ EC-04: a hand-edited catalog is rewritten at the agent's next change; an unwritable episodic/ is logged and the run goes on; writable again, it heals  33446ms
+     ✓ EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date  25738ms
+     × EC-06: a start with no episodic/ rebuilds every catalog as it was, with a run without a journal and an older manifest; damaged team and org trees, damaged run metadata and a non-JSON manifest are left out with a warning naming each; nothing outside episodic/ changes 6730ms
+     ✓ EC-07: a restart with no change writes no file under episodic/  26749ms
+Error: alpha exited: AgentFactory (Singleton) initialized.
+AssertionError: expected [ …(7) ] to deeply equal [ …(6) ]
+      Tests  1 failed | 6 passed | 2 skipped (9)
+
+== on the base b624aea78f (my own checkout, built), the two files alone
+start 16:08:02 { 40.36 23.00 25.50 }
+end 16:12:29 exit 0
+     ✓ EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract's lines; no conversation text; index.md lists every agent  23297ms
+     ✓ EC-02: a turn updates its entry within 60 s; a new run's first turn adds an entry; a burst of turns gives at most two rewrites  65527ms
+     ✓ EC-03: archive changes no catalog file; a refused delete changes nothing; deletes of an agent, team and org run remove their entries within 60 s  72614ms
+     ✓ EC-04: a hand-edited catalog is rewritten at the agent's next change; an unwritable episodic/ is logged and the run goes on; writable again, it heals  33574ms
+     ✓ EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date  26255ms
+     × EC-06: a start with no episodic/ rebuilds every catalog as it was, with a run without a journal and an older manifest; damaged team and org trees, damaged run metadata and a non-JSON manifest are left out with a warning naming each; nothing outside episodic/ changes 6852ms
+     ✓ EC-07: a restart with no change writes no file under episodic/  26860ms
+Error: alpha exited: AgentFactory (Singleton) initialized.
+AssertionError: expected [ …(7) ] to deeply equal [ …(6) ]
+      Tests  1 failed | 6 passed | 2 skipped (9)
+
+== EC-06's diff on the base
+ FAIL  tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-06: a start with no episodic/ rebuilds every catalog as it was, with a run without a journal and an older manifest; damaged team and org trees, damaged run metadata and a non-JSON manifest are left out with a warning naming each; nothing outside episodic/ changes
+AssertionError: expected [ …(7) ] to deeply equal [ …(6) ]
+
+- Expected
++ Received
+
+@@ -19,10 +19,14 @@
+    "## 2026-12-02 15:08 → 2026-12-02 15:08 UTC · ec_writer_1398d8_b603a938f91342d4a1a7fbc8e86fea4e
+  - About: EC P1 launch checklist 1398d8
+  - Workspace: `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/episodic-catalog-e2e-6klTIe/workspace`
+  - Journal: `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/episodic-catalog-e2e-6klTIe/memory/agents/ec_writer_1398d8_b603a938f91342d4a1a7fbc8e86fea4e/work_journal`
+    - work_journal_active.md · 2026-12-02 15:08 – 2026-12-02 15:08 · 2 KB",
++   "## 2026-12-02 15:09 → 2026-12-02 15:09 UTC · ec_writer_1398d8_4451bcb5ad7145cb914f70d360a911e5
++ - Workspace: `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/episodic-catalog-e2e-6klTIe/workspace`
++ - Journal: `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/episodic-catalog-e2e-6klTIe/memory/agents/ec_writer_1398d8_4451bcb5ad7145cb914f70d360a911e5/work_journal`
++   - work_journal_active.md · 2026-12-02 15:09 – 2026-12-02 15:09 · 3 KB",
+    "## 2026-12-02 15:11 → 2026-12-02 15:11 UTC · ec_writer_1398d8_a64c79801d5f48ac924bbbbb333b918c
+  - Workspace: `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/episodic-catalog-e2e-6klTIe/workspace`
+  - Journal: `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/episodic-catalog-e2e-6klTIe/memory/agents/ec_writer_1398d8_a64c79801d5f48ac924bbbbb333b918c/work_journal`
+    - work_journal_active.md · 2026-12-02 15:11 – 2026-12-02 15:11 · 8 KB",
+  ]
+
+ ❯ tests/e2e/memory/episodic-catalog.e2e.test.ts:663:45
+    661|     // other entry as it was.
+    662|     const leftOut = new Set([runs.T3mate, runs.O3writer, runs.A, runs.…
+    663|     expect(nowD.entries.map((e) => e.text)).toEqual(wasD.entries.filte…
+       |                                             ^
+    664|     expect(nowD.byRun.get(runs.copy1)!.lines.filter((l) => l.startsWit…
+    665|     const nowH = parseCatalog(after[fileOf(ids.H)]!.text);
+
+== EC-05 in the whole run on the fix
+ FAIL  tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date
+AssertionError: only the changed catalogs and index.md are written: expected [ 'ec-host-ec887f/catalog.md', …(4) ] to deeply equal [ 'ec-solo-ec887f/catalog.md', …(3) ]
+
+- Expected
++ Received
+
+  [
++   "ec-host-ec887f/catalog.md",
+    "ec-solo-ec887f/catalog.md",
+    "ec-writer-ec887f/catalog.md",
+    "index.md",
+    "team-local-agent%3Aec_local_team_ec887f%3Alead/catalog.md",
+  ]
+
+ ❯ tests/e2e/memory/episodic-catalog.e2e.test.ts:589:75
+    587|     const written = diffKeys(Object.fromEntries(Object.entries(before)…
+    588|     const expectWritten = ["index.md", ...[ids.D, ids.E, ids.L].map((i…
+
+== message-sender-upgrade's gate: node -e "require('fs').realpathSync('')" returns the cwd, so BASE_APP (realOrEmpty of an unset variable) is truthy and the gated test runs
+const realOrEmpty = (file: string) => { try { return realpathSync(file); } catch { return ""; } };
+const BASE_APP = realOrEmpty(process.env.MESSAGE_SENDER_UPGRADE_BASE_APP?.trim() || "");
+const THIS_APP = realOrEmpty(path.resolve("dist/app.js"));
+const ENABLED = Boolean(BASE_APP) && Boolean(THIS_APP);

@@ -14,8 +14,8 @@ image_ref_for_node_or_default() {
 node_known_for_apply() {
   local node_name="$1"
   [[ -f "$(state_path_for "$node_name")" ]] && return 0
-  [[ -n "$(container_for_node "$node_name")" ]] && return 0
-  if container_exists "$node_name" && managed_container "$node_name"; then
+  [[ -n "$(owned_container_for_node "$node_name")" ]] && return 0
+  if container_exists "$node_name" && managed_container "$node_name" && container_owned "$node_name"; then
     return 0
   fi
   return 1
@@ -76,7 +76,7 @@ apply_workspace() {
 resolve_target_name() {
   local explicit_name="$1"
   if [[ -n "$explicit_name" ]]; then normalize_node_name "$explicit_name"; return; fi
-  printf '%s\n' "$DEFAULT_NODE_NAME"
+  default_node_name
 }
 
 strict_destroy_node_name() {
@@ -306,6 +306,7 @@ main() {
   fi
 
   ensure_state_dir
+  init_state_identity
   assert_docker
   if [[ "$cmd" == "destroy" && "$stop_all" != "1" ]]; then
     node_name="$destroy_node_name"
@@ -338,7 +339,7 @@ main() {
     reset)
       [[ "${#extra[@]}" -eq 0 ]] || fail "Unknown reset option(s): ${extra[*]}"
       [[ "$stop_all" != "1" ]] || fail "reset already applies to all managed nodes and does not accept --all."
-      [[ -z "$name_arg" ]] || fail "reset always recreates ${DEFAULT_NODE_NAME}; do not pass --name."
+      [[ -z "$name_arg" ]] || fail "reset always recreates $(default_node_name); do not pass --name."
       reset_nodes "$image_ref"
       ;;
     workspace)

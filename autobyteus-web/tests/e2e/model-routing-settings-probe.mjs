@@ -144,25 +144,24 @@ const createFakes = async (ownedRoot, signedIn) => {
 
 const createNode = async (ownedRoot, fakes, { name, grokInstalled }) => {
   const dataRoot = path.join(ownedRoot, 'node');
-  const databasePath = path.join(dataRoot, 'db', 'node.db');
-  await fs.mkdir(path.dirname(databasePath), { recursive: true });
   for (const folder of ['logs', 'memory', 'temp_workspace', 'home', 'workspace']) await fs.mkdir(path.join(dataRoot, folder), { recursive: true });
   const port = await choosePort();
   const url = `http://127.0.0.1:${port}`;
-  const databaseUrl = pathToFileURL(databasePath).href;
   const env = {
     ...scrubbedEnv(), BROWSER: '', DISPLAY: '', WAYLAND_DISPLAY: '', HOME: path.join(dataRoot, 'home'), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS: '', AUTOBYTEUS_SKILLS_PATHS: '',
-    APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: databaseUrl, AUTOBYTEUS_SERVER_HOST: url, AUTOBYTEUS_LOG_DIR: path.join(dataRoot, 'logs'),
-    AUTOBYTEUS_MEMORY_DIR: path.join(dataRoot, 'memory'), AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
+    APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: url,
+    AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     CODEX_APP_SERVER_COMMAND: path.join(fakes.binDir, 'codex'), CLAUDE_CODE_EXECUTABLE_PATH: path.join(fakes.binDir, 'claude'),
     ANTIGRAVITY_CLI_COMMAND: path.join(fakes.binDir, 'agy'), GROK_BUILD_COMMAND: grokInstalled ? path.join(fakes.binDir, 'grok') : path.join(ownedRoot, 'not-installed', 'grok'),
+    // DeepSeek Harness (autobyteus-387) is not installed for the node: its command is pinned, so a `dsh` on this computer's
+    // PATH (one installed here on 2026-11-19) never adds a row the cases do not set up (autobyteus-697 I-3).
+    DEEPSEEK_HARNESS_COMMAND: path.join(ownedRoot, 'not-installed', 'dsh'),
     FAKE_RUNTIME_STATE_DIR: fakes.stateDir, CLAUDE_CONFIG_DIR: path.join(fakes.stateDir, 'claude-config'), FAKE_PROVIDER_USAGE_FILE: fakes.providerFile,
     // Ollama never answers; LM Studio only while the probe switches it on.
     // LM Studio is answered by the provider stub only while the probe lists its URL (refused otherwise).
     OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: LMSTUDIO_HOST,
   };
-  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', 'DB_TYPE=sqlite', `DATABASE_URL=${databaseUrl}`, `AUTOBYTEUS_SERVER_HOST=${url}`].join('\n') + '\n');
-  await run('corepack', ['pnpm', '-C', serverDir, 'exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], root, env, path.join(outputDir, `${name}-migrate.log`));
+  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${url}`].join('\n') + '\n');
   return { name, dataRoot, port, url, env, process: null };
 };
 const startNode = async node => {

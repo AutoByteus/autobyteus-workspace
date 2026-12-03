@@ -23,12 +23,14 @@
  * - claude_agent_sdk: the host `claude` login. TPS_LIVE_CLAUDE_MODEL (default haiku, then sonnet).
  * - codex_app_server: CODEX_HOME=<throwaway home> with a symlinked auth.json.
  *   TPS_LIVE_CODEX_MODEL (default gpt-5.4-mini).
- * - antigravity_cli: the host `agy` login. TPS_LIVE_AGY_MODEL (default gemini-3.8-flash-low) and
- *   TPS_LIVE_AGY_THINKING_MODEL (default gemini-3.8-flash-high).
+ * - antigravity_cli: the host `agy` login. Both AGY cases use the shared live AGY model (`../helpers/agy-live-model.ts`:
+ *   AGY_E2E_MODEL, default gemini-4-hydrogen-medium, a model that thinks at medium effort); a case fails when the installed
+ *   agy does not offer it.
  * - grok_build: the host `grok` login. TPS_LIVE_GROK_MODEL (default grok-4.7, low reasoning effort).
- * - autobyteus + DeepSeek (API-L09): a DeepSeek key in the target database's vault. Import it with
- *   `pnpm secrets:import -- --source <key file> --database-url file:<abs>/autobyteus-server-ts/db/test.db`, start
- *   the built test server on that database (test-support/live-e2e/test-runtime-bootstrap.mjs) and pass its URL
+ * - autobyteus + DeepSeek (API-L09): a DeepSeek key in the target database's vault. The built test server opens its
+ *   runtime root's own database, `<runtimeRoot>/db/test.db` (`testRuntimeDatabase`, autobyteus-623). Import the key
+ *   there with `pnpm secrets:import -- --source <key file> --database-url file:<runtimeRoot>/db/test.db`, start the
+ *   built test server on that runtime root (test-support/live-e2e/test-runtime-bootstrap.mjs) and pass its URL
  *   as AUTOBYTEUS_TEST_SERVER_URL; in that mode the suite uses the external server instead of an in-process one
  *   (select the case with -t API-L09). TPS_LIVE_DEEPSEEK_MODEL (default deepseek-v4-flash).
  * Optional raw-wire evidence: point CODEX_APP_SERVER_COMMAND or ANTIGRAVITY_CLI_COMMAND at a
@@ -51,6 +53,7 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { getCodexAppServerClientManager } from "../../../src/runtime-management/codex/client/codex-app-server-client-manager.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
 type RuntimeKind = "autobyteus" | "claude_agent_sdk" | "codex_app_server" | "antigravity_cli" | "grok_build";
 type Frame = { t: number; type: string; payload: Record<string, unknown> };
@@ -382,14 +385,14 @@ suite("per-call TPS on real runtimes (live)", () => {
     (frame.payload.reasoning_output_tokens as number | null) ? "end_to_end" : null;
 
   runtimeIt("antigravity_cli")("API-L05 AGY long answer: a reading per DONE step; generation when thinking is 0", async () => {
-    const model = process.env.TPS_LIVE_AGY_MODEL || "gemini-3.8-flash-low";
+    const model = await requireOfferedAgyModel(graphql);
     await singleCallCase({ runtimeKind: "antigravity_cli", model, caseId: "API-L05-agy-long", expectMethod: agyMethod,
       durationAllowanceMs: 1000,
       prompt: "Write about 500 words of plain text, in five paragraphs, about how rivers shape valleys. Do not use any tools." });
   }, TURN_TIMEOUT_MS + 60_000);
 
   runtimeIt("antigravity_cli")("API-L06 AGY thinking model: thinking > 0 gives end-to-end speed from AGY's step duration", async () => {
-    const model = process.env.TPS_LIVE_AGY_THINKING_MODEL || "gemini-3.8-flash-high";
+    const model = await requireOfferedAgyModel(graphql);
     const { turn } = await singleCallCase({ runtimeKind: "antigravity_cli", model, caseId: "API-L06-agy-thinking",
       expectMethod: agyMethod, durationAllowanceMs: 1000,
       prompt: "A farmer has 17 sheep; all but 9 run away, then he buys twice as many as remain. How many now? "

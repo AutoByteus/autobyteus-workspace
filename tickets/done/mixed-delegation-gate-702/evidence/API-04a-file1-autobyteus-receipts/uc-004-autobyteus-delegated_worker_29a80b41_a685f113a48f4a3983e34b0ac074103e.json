@@ -1,0 +1,19 @@
+{
+  "runtime": "autobyteus",
+  "delegatorRunId": "delegator_29a80b41_d86de777237845c7be249dd50a41e484",
+  "copyRunId": "delegated_worker_29a80b41_a685f113a48f4a3983e34b0ac074103e",
+  "copyRuntimeKind": "autobyteus",
+  "stopSucceeded": true,
+  "idleToStopMs": 195,
+  "changedByStop": [],
+  "stopToOfflineMs": 59821,
+  "quietToOfflineMs": 60016,
+  "statusesAfterReply": [
+    "idle@852",
+    "initializing@852",
+    "idle@852",
+    "offline@60868"
+  ],
+  "wokeAfterMs": 4431,
+  "recalledContent": "RECALLED RECALL_STOP_AUTOBYTEUS_7845de66"
+}

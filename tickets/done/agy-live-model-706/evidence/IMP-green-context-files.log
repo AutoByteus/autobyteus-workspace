@@ -1,0 +1,368 @@
+# IMP-green-context-files
+# Command: env -i PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_AGY_CONTEXT_FILES_E2E=1 AGY_CONTEXT_FILES_EVIDENCE_DIR=/tmp/t706/ev-IMP-green-context-files2 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agy-context-files-live.e2e.test.ts --no-watch 
+# Tree: ca6f2adb64 + working tree (see the handoff's Checks Run)
+# Environment: macOS (Darwin 25.5.0), node 22.21.1, agy 1.5.22; AGY on the host login with the real HOME (adds to the user's agy history)
+# Date: 2026-12-03
+# Note: Live sample (DEC-003) after the FU-002 fix: real agy on the host login with the shared model; adds conversations to the user's agy history
+# uptime before:  3:19  up 1 day,  9:43, 10 users, load averages: 39.65 39.54 35.76
+# uptime after:  3:20  up 1 day,  9:44, 10 users, load averages: 56.65 43.97 37.58
+# exit: 0
+# ---- vitest output (ANSI stripped) ----
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/agy-live-model-706/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/agy-live-model-706/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:80800) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-live-model-706/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-live-model-706/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-live-model-706/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-live-model-706/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+[2026-12-03T02:19:56.410Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Node access: local control socket not opened. The node's local control socket path is 117 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Private network: caller socket not opened. The private network's caller socket path is 114 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Successfully registered tool definition: 'delegate_task'
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Registered required tool unit: Task Delegation Tools
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Agent Definition created successfully with ID: agy-context-files-live-c5826d12-968f-45d5-8405-70e5ee9f55b1
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-001: an uploaded image sent with the user's minimal text "her" is opened and described
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-001: an uploaded image sent with the user's minimal text "her" is opened and described
+Created and registered workspace ID: agent_ws_4c1683b5ec716b4a588776effb939f868a4d1be350b99cf39f5c19dc9db1abfd
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-001: an uploaded image sent with the user's minimal text "her" is opened and described
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-001: an uploaded image sent with the user's minimal text "her" is opened and described
+Reusing registered workspace ID: agent_ws_4c1683b5ec716b4a588776effb939f868a4d1be350b99cf39f5c19dc9db1abfd
+
+stderr | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-001: an uploaded image sent with the user's minimal text "her" is opened and described
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/memory/agents/agy_context_files_live_c5826d12_968f_45d5_8405_7_b4aee3a17ff64a71b51231f83da47d5a/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-001: an uploaded image sent with the user's minimal text "her" is opened and described
+Agent websocket attached for run agy_context_files_live_c5826d12_968f_45d5_8405_7_b4aee3a17ff64a71b51231f83da47d5a
+Created agent session 2e959803-3e86-44e1-a9ec-fb3bed064c24 for run agy_context_files_live_c5826d12_968f_45d5_8405_7_b4aee3a17ff64a71b51231f83da47d5a
+Agent WebSocket connected: session=2e959803-3e86-44e1-a9ec-fb3bed064c24, run=agy_context_files_live_c5826d12_968f_45d5_8405_7_b4aee3a17ff64a71b51231f83da47d5a
+
+stderr | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-001: an uploaded image sent with the user's minimal text "her" is opened and described
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/memory/agents/agy_context_files_live_c5826d12_968f_45d5_8405_7_b4aee3a17ff64a71b51231f83da47d5a/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-001: an uploaded image sent with the user's minimal text "her" is opened and described
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-002: a pasted absolute image path outside the workspace is opened and its colour named
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-002: a pasted absolute image path outside the workspace is opened and its colour named
+Reusing registered workspace ID: agent_ws_4c1683b5ec716b4a588776effb939f868a4d1be350b99cf39f5c19dc9db1abfd
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-002: a pasted absolute image path outside the workspace is opened and its colour named
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-002: a pasted absolute image path outside the workspace is opened and its colour named
+Reusing registered workspace ID: agent_ws_4c1683b5ec716b4a588776effb939f868a4d1be350b99cf39f5c19dc9db1abfd
+
+stderr | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-002: a pasted absolute image path outside the workspace is opened and its colour named
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/memory/agents/agy_context_files_live_c5826d12_968f_45d5_8405_7_8bce405ab8fa459daa1319e26d08dbef/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-002: a pasted absolute image path outside the workspace is opened and its colour named
+Agent websocket attached for run agy_context_files_live_c5826d12_968f_45d5_8405_7_8bce405ab8fa459daa1319e26d08dbef
+Created agent session d69b0cd0-6ac1-468f-87d2-dac3c4c5ecc6 for run agy_context_files_live_c5826d12_968f_45d5_8405_7_8bce405ab8fa459daa1319e26d08dbef
+Agent WebSocket connected: session=d69b0cd0-6ac1-468f-87d2-dac3c4c5ecc6, run=agy_context_files_live_c5826d12_968f_45d5_8405_7_8bce405ab8fa459daa1319e26d08dbef
+
+stderr | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-002: a pasted absolute image path outside the workspace is opened and its colour named
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/memory/agents/agy_context_files_live_c5826d12_968f_45d5_8405_7_8bce405ab8fa459daa1319e26d08dbef/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+Agent Team Definition created successfully with ID: agy-context-files-live-team-1b1d95a8-a4bb-4c6c-bac2-a028a7f103ae
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+Reusing registered workspace ID: agent_ws_4c1683b5ec716b4a588776effb939f868a4d1be350b99cf39f5c19dc9db1abfd
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+Created agent session d304a5fe-f4bf-40bb-8fad-555272ab1837 for run agy_context_files_live_team_1b1d95a8_a4bb_4c6c_b_419e2a1e222646a5bffd645273253fe2
+Agent team websocket attached for team run agy_context_files_live_team_1b1d95a8_a4bb_4c6c_b_419e2a1e222646a5bffd645273253fe2
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+Agent Team WebSocket connected: session=d304a5fe-f4bf-40bb-8fad-555272ab1837, run=agy_context_files_live_team_1b1d95a8_a4bb_4c6c_b_419e2a1e222646a5bffd645273253fe2
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/workspace.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+Reusing registered workspace ID: agent_ws_4c1683b5ec716b4a588776effb939f868a4d1be350b99cf39f5c19dc9db1abfd
+
+stderr | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-5ubwUC/memory/agent_teams/agy_context_files_live_team_1b1d95a8_a4bb_4c6c_b_419e2a1e222646a5bffd645273253fe2/agy_context_files_live_c5826d12_968f_45d5_8405_7_a4943f89038d4039a5f8acd51e0a969e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Closed agent session d69b0cd0-6ac1-468f-87d2-dac3c4c5ecc6
+Agent WebSocket disconnected: d69b0cd0-6ac1-468f-87d2-dac3c4c5ecc6
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Closed agent session 2e959803-3e86-44e1-a9ec-fb3bed064c24
+Agent WebSocket disconnected: 2e959803-3e86-44e1-a9ec-fb3bed064c24
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Closed agent session d304a5fe-f4bf-40bb-8fad-555272ab1837
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Agent Team Definition with ID agy-context-files-live-team-1b1d95a8-a4bb-4c6c-bac2-a028a7f103ae deleted successfully.
+
+stdout | tests/e2e/runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server
+Agent Definition with ID agy-context-files-live-c5826d12-968f-45d5-8405-70e5ee9f55b1 deleted successfully.
+
+ ✓ tests/e2e/runtime/agy-context-files-live.e2e.test.ts (3 tests) 32131ms
+     ✓ LIVE-CF-001: an uploaded image sent with the user's minimal text "her" is opened and described  8800ms
+     ✓ LIVE-CF-002: a pasted absolute image path outside the workspace is opened and its colour named  6644ms
+     ✓ LIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note  13712ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  03:19:44
+   Duration  43.68s (transform 7.72s, setup 228ms, import 10.77s, tests 32.13s, environment 0ms)
+

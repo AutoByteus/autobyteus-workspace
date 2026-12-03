@@ -2,21 +2,28 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildIsolatedLaunchEnvironment } from '../launchEnvironment.mjs'
 
-test('isolated launch environment preserves caller values, drops ELECTRON_RUN_AS_NODE and forces isolation values', () => {
+test('isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623)', () => {
   const sourceEnv = {
     PATH: '/bin',
     HOME: '/home/tester',
+    LC_ALL: 'en_US.UTF-8',
+    DISPLAY: ':0',
+    XAUTHORITY: '/run/user/1000/.mutter-Xwaylandauth.ABC',
+    CODEX_HOME: '/caller/codex-home',
+    CLAUDE_CONFIG_DIR: '/caller/claude-config',
+    AUTOBYTEUS_TEST_VAULT: '/caller/test-vault',
     NODE_OPTIONS: '--require caller-hook',
     ELECTRON_RUN_AS_NODE: 'caller-value',
+    DATABASE_URL: 'file:/home/tester/.autobyteus/server-data/db/production.db',
+    AUTOBYTEUS_DATA_DIR: '/home/tester/.autobyteus/server-data',
+    ENABLE_X: 'true',
     OPENAI_API_KEY: 'non-secret-openai-sentinel',
-    GOOGLE_API_KEY: 'non-secret-provider-sentinel',
-    SERPER_API_KEY: 'non-secret-search-sentinel',
-    CODEX_HOME: '/caller/codex-home',
     NPM_CONFIG_USERCONFIG: '/caller/npmrc',
     AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE: 'production',
     AUTOBYTEUS_ELECTRON_SERVER_PORT: '32000',
     AUTOBYTEUS_ELECTRON_DATA_ROOT: '/caller/root',
   }
+  const sourceBefore = { ...sourceEnv }
   const extraEnv = {
     PATH: '/fixture/bin',
     AUTOBYTEUS_E2E_FIXTURE_ID: 'fixture-1',
@@ -29,33 +36,21 @@ test('isolated launch environment preserves caller values, drops ELECTRON_RUN_AS
     extraEnv,
   })
 
-  assert.equal(env.PATH, '/fixture/bin')
-  assert.equal(env.HOME, '/home/tester')
-  assert.equal(env.NODE_OPTIONS, '--require caller-hook')
-  assert.equal(Object.hasOwn(env, 'ELECTRON_RUN_AS_NODE'), false)
-  assert.equal(env.OPENAI_API_KEY, 'non-secret-openai-sentinel')
-  assert.equal(env.GOOGLE_API_KEY, 'non-secret-provider-sentinel')
-  assert.equal(env.SERPER_API_KEY, 'non-secret-search-sentinel')
-  assert.equal(env.CODEX_HOME, '/caller/codex-home')
-  assert.equal(env.NPM_CONFIG_USERCONFIG, '/caller/npmrc')
-  assert.equal(env.AUTOBYTEUS_E2E_FIXTURE_ID, 'fixture-1')
-  assert.equal(env.AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE, 'e2e')
-  assert.equal(env.AUTOBYTEUS_ELECTRON_SERVER_PORT, '31001')
-  assert.equal(env.AUTOBYTEUS_ELECTRON_DATA_ROOT, '/tmp/autobyteus-e2e-test')
-  assert.deepEqual(sourceEnv, {
-    PATH: '/bin',
+  assert.deepEqual({ ...env }, {
+    PATH: '/fixture/bin',
     HOME: '/home/tester',
-    NODE_OPTIONS: '--require caller-hook',
-    ELECTRON_RUN_AS_NODE: 'caller-value',
-    OPENAI_API_KEY: 'non-secret-openai-sentinel',
-    GOOGLE_API_KEY: 'non-secret-provider-sentinel',
-    SERPER_API_KEY: 'non-secret-search-sentinel',
+    LC_ALL: 'en_US.UTF-8',
+    DISPLAY: ':0',
+    XAUTHORITY: '/run/user/1000/.mutter-Xwaylandauth.ABC',
     CODEX_HOME: '/caller/codex-home',
-    NPM_CONFIG_USERCONFIG: '/caller/npmrc',
-    AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE: 'production',
-    AUTOBYTEUS_ELECTRON_SERVER_PORT: '32000',
-    AUTOBYTEUS_ELECTRON_DATA_ROOT: '/caller/root',
+    CLAUDE_CONFIG_DIR: '/caller/claude-config',
+    AUTOBYTEUS_TEST_VAULT: '/caller/test-vault',
+    AUTOBYTEUS_E2E_FIXTURE_ID: 'fixture-1',
+    AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE: 'e2e',
+    AUTOBYTEUS_ELECTRON_SERVER_PORT: '31001',
+    AUTOBYTEUS_ELECTRON_DATA_ROOT: '/tmp/autobyteus-e2e-test',
   })
+  assert.deepEqual(sourceEnv, sourceBefore)
   assert.equal(Object.isFrozen(env), true)
 })
 

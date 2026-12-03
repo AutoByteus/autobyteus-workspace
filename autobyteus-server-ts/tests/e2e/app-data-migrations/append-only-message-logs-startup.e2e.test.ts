@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -69,8 +70,7 @@ const until = async (check: () => Promise<boolean> | boolean, label: string, tim
 const studio = async (root: string) => {
   await fs.access(path.resolve("dist/app.js"));
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`,
-    ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills" });
+  Object.assign(env, { HOME: path.join(root, "home"),     ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills" });
   const child = spawn(process.execPath, [path.resolve("dist/app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"], { env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
   children.push(child);
   const index = logs.push("") - 1;
@@ -147,7 +147,7 @@ const faithfulRoot = async () => {
   await fs.mkdir(path.join(root, "home")); await fs.mkdir(path.join(root, "workspace", "refs"), { recursive: true });
   await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
   await faithfulUpgradeLedger({
-    databaseFile: path.join(root, "db", "production.db"),
+    databaseFile: serverDatabasePath(root, "test"),
     firstStart: async () => {
       const fresh = await studio(root);
       const ids = ((await fresh.gql("{getAppDataMigrations{migrationId status}}")).getAppDataMigrations as Json[]).map((m) => String(m.migrationId));
@@ -485,7 +485,7 @@ describe("append-only message logs: the built server converts a faithful release
       await put(path.join(dir, `${baseName}.json`), envelope);
     }
     expect(Object.keys(await messageLogFiles(memory)).filter((file) => file.endsWith(".jsonl")), "only released JSON logs remain").toEqual([]);
-    const db = new DatabaseSync(path.join(root, "db", "production.db"));
+    const db = new DatabaseSync(serverDatabasePath(root, "test"));
     // Registered after this conversion, so an install before it never ran them either: the Org units conversion and its follow-ups.
     for (const id of [OURS, AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id)]) {
       db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);

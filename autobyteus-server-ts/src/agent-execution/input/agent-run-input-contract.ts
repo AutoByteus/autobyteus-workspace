@@ -22,10 +22,13 @@ export type AgentRunBackendInputDispatchResult = Readonly<{
   turnId: string | null;
   platformAgentRunId?: string | null;
   /**
-   * Only with `forwarded: false` on an `append_to_active_turn` dispatch, and only when the
-   * backend guarantees nothing reached the provider (the turn it targeted is no longer
-   * active). AgentRun requeues the input instead of failing it; it then starts the next
-   * turn (or appends into a different later turn), never the same turn again.
+   * Only with `forwarded: false`, and only when the backend guarantees nothing reached the
+   * provider. AgentRun requeues the input at its FIFO place instead of failing it:
+   * - on an `append_to_active_turn` dispatch (the turn it targeted is no longer active), it then
+   *   starts the next turn (or appends into a different later turn), never the same turn again;
+   * - on a `start_turn` dispatch (autobyteus-695: the runtime runs a turn it started on its own and
+   *   cannot take a message into it), it starts a turn once that one has ended: AgentRun's lifecycle,
+   *   reconciled from the backend's snapshot before every claim, holds it while that turn runs.
    */
   undeliveredRetryAsStart?: true;
   /** Native recovery dispatch failures distinguish proof from uncertainty. */

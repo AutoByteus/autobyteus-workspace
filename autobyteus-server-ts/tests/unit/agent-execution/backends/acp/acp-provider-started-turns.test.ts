@@ -91,7 +91,8 @@ describe("AcpAgentSession provider-started turns (Grok Build, autobyteus-517)", 
     expect(turnId).toMatch(/^[0-9a-f-]{36}$/);
     const startBatch = harness.batches.find((batch) => batch[0]?.eventType === AgentRunEventType.TURN_STARTED && batch[0].payload.turn_id === turnId)!;
     expect(startBatch).toEqual([
-      expect.objectContaining({ eventType: AgentRunEventType.TURN_STARTED, statusHint: "ACTIVE", payload: { turn_id: turnId } }),
+      // autobyteus-695: the turn Grok started on its own says so.
+      expect.objectContaining({ eventType: AgentRunEventType.TURN_STARTED, statusHint: "ACTIVE", payload: { turn_id: turnId, origin: "provider" } }),
       expect.objectContaining({ eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, payload: {
         turn_id: turnId, sender_id: GROK_PROVIDER_TURN_NOTICE_SENDER_ID, content: NOTICE, message_id: expect.any(String) } }),
     ]);

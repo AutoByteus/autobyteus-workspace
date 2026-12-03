@@ -1,0 +1,30 @@
+PASS  docker resolves to the fake (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/scripts/tests/windows/docker.ps1)
+Tailscale CLI on this runner: none
+PASS  new-container exits 0
+PASS  new-container prints the access code
+PASS  the code carries 127.0.0.1:<backend port>
+PASS  the "this computer only" note
+PASS  new-container with 1 existing node(s) creates autobyteus-server-s4b28882798-1
+PASS  new-container with 2 existing node(s) creates autobyteus-server-s4b28882798-2
+PASS  three nodes, three different backend ports (51260, 51261, 51262)
+PASS  access-code prints a new code
+PASS  access-code prints its validity
+PASS  the line before the code says where to paste it
+PASS  setup-code points to access-code
+PASS  an older node is asked to update it
+PASS  no wait for an older node (1 s)
+SKIP  step 4 (Get-NetIPConfiguration) runs on Windows only
+PASS  temporary state: 'upgrade --all' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'destroy --all' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'stop --all' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'reset --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'destroy --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'workspace apply --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'access-code --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'new-container --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+PASS  new-container in a temporary state creates autobyteus-server-s4b28882798-0 and its volumes
+PASS  the new container carries the state label
+PASS  upgrade keeps the existing node's name and volumes and gives it this state's label
+PASS  destroy removes that node
+
+All launcher access-code checks passed.

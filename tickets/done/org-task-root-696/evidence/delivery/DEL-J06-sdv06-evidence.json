@@ -1,0 +1,53 @@
+{
+  "startedAt": "2026-12-02T15:21:30.658Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "SDV-06": {
+      "result": "Pass",
+      "description": "CR-461-076 / SR-080: a worker opens from its Task's card for every delegator kind × worker kind",
+      "details": {
+        "agent": {
+          "workspace: agent worker": "opened",
+          "workspace: team worker": "opened",
+          "projects: agent worker": "opened",
+          "projects: team worker": "opened"
+        },
+        "team": {
+          "workspace: agent worker": "opened",
+          "workspace: team worker": "opened",
+          "projects: agent worker": "opened",
+          "projects: team worker": "opened"
+        },
+        "org": {
+          "workspace: agent worker": "opened",
+          "workspace: team worker": "opened",
+          "projects: agent worker": "opened",
+          "projects: team worker": "opened"
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 29647,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 28958,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:63693",
+    "frontendUrl": "http://127.0.0.1:63694",
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-G2X8ya"
+  },
+  "browserVersion": "158.0.8127.89",
+  "result": "Pass",
+  "finishedAt": "2026-12-02T15:22:20.025Z"
+}
