@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-003` (DEC-005, DEC-006)
+- Current solution revision ID: `SR-005` (DEC-005..DEC-008)
 - Package identifier: `agy-live-model-706`
 - Request / ticket: Project Task `autobyteus-706` (urgent FU-002 of autobyteus-701)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -65,6 +65,8 @@ None.
 | REQ-005 | The product question is answered with evidence: what a user sees when a saved agent/Team member or a delegated copy uses a model the CLI no longer offers (standalone start, a stopped run's resume, a delegated copy) | BEH-003 | Must | Task 4 |
 | REQ-007 | `agy-context-files-live.e2e.test.ts` (a DEC-003 sample) reads what AGY and the server send today: a file counts as opened from `view_file` under either name the CLI shows (`view_file`/`AbsolutePath` or its alias `read_file`/`Path`, `agy-native-tool-policy.ts:3-5`, autobyteus-588), and LIVE-CF-003 sends on `/ws/agent-team` only after `CONNECTED` (autobyteus-461). Its assertions are otherwise unchanged | — | Must | DEC-005 |
 | REQ-008 | `agy-background-task-live.e2e.test.ts` (a DEC-003 sample) unpacks its frames as the web does (`agentStreamFramesOf`: a `SEGMENT_CONTENT_BATCH` is its items, autobyteus-461 SR-087); assertions unchanged. Rule for the rest of the round (DEC-006): a stale test-side read of current product behavior in a DEC-003 sample suite (batch unpacking, `CONNECTED`, the CLI's tool aliases, and the like) is fixed here, assertions unchanged, base red and green recorded; one in a non-sample suite is a follow-up | — | Must | DEC-006 |
+| REQ-009 | autobyteus-716 (from FU-005), done in this branch as its own commit naming autobyteus-716 (the PM's plan): `tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts` releases the run's Agent Tools session between `initial.terminate()` and the restore, as the run manager does (`agent-run-manager.ts:173-176`, `deactivateForRun`); every assertion kept; green with `AGY_LIVE=1` on the shared model | — | Must | DEC-007 |
+| REQ-010 | autobyteus-717 (from FU-006), done in this branch as its own commit naming autobyteus-717: `tests/unit/agent-execution/backends/antigravity/agy-image-input-live.test.ts` counts the image as opened from `view_file` under either name (`view_file`/`AbsolutePath` or `read_file`/`Path`); every assertion kept; green with `AGY_LIVE=1`. Standing rule (the PM, DEC-008): any further opt-in live AGY test found broken by the same drift (retired model, tool alias, session release) is a row under autobyteus-717 in `follow-ups.md`, fixed in this branch (in 717's commit or a further commit naming 717) when the file is one 706 touches, otherwise only listed; one list goes with the 706 result, no message per test. Product, data or security findings still go at once | — | Must | DEC-008 |
 | REQ-006 | TESTING.md: `env -i` allowlist; AGY on the host login with the real `HOME` (no token file; adds to the user's `agy` history, stated); test vault for any provider key; one live run at a time at a 1-minute load ≤ 40 (701 DEC-005), `uptime` before/after; no wait loops; no Docker | — | Must | Task constraints |
 
 ## Acceptance Criteria
@@ -80,6 +82,8 @@ None.
 | AC-007 | REQ-006 | Review | Isolation and load rules kept | Evidence headers |
 | AC-009 | REQ-007 | Sample run | `agy-context-files-live` LIVE-CF-001..003 green on the shared model; its base red (IMP-base-context-files) recorded | Live run |
 | AC-010 | REQ-008 | Sample run | `agy-background-task-live` SCN-001, SCN-002 and Stop green on the shared model; its red (IMP-sample-background-task-red) recorded | Live run |
+| AC-011 | REQ-009 | `AGY_LIVE=1` run | `agy-restore-live` green on the shared model; its red recorded (`IMP-unit-live-green-restore.log`); a separate commit whose message names autobyteus-716 | Live run; `git log` |
+| AC-012 | REQ-010 | `AGY_LIVE=1` run | `agy-image-input-live` green on the shared model; its red recorded; a commit naming autobyteus-717; further drift rows listed under 717 | Live run; `git log`; follow-ups |
 | AC-008 | all | Typecheck | Server typecheck at its baseline | Command |
 
 ## Decisions
@@ -91,6 +95,8 @@ None.
 | DEC-003 | Sample | — | `agy-background-task-live` (688's live proof, standalone), `agy-delegated-background-task` (a delegated copy: exercises the launch check), `agy-context-files-live` (a Team), plus the refused-model red run (no inference) | Solution Designer | Decided |
 | DEC-005 | `agy-context-files-live` fails on the base on any offered model (implementation FU-002: two stale reads) | Follow-up (its own Task) / this ticket / another sample | **This ticket.** The suite is a DEC-003 sample (AC-005 cannot pass without it), this ticket already edits the file, the fix is two test-side reads of current behavior (the CLI's `read_file` alias, the `CONNECTED` rule), and the ticket's purpose is live AGY suites that really run. A separate Task would reopen the same file for two lines. Not a product defect: the agent does open and describe the file | Solution Designer (within the direction; user informed) | Decided |
 | DEC-006 | `agy-background-task-live` SCN-001 reads an empty reply (implementation FU-004): its collector never unpacks `SEGMENT_CONTENT_BATCH` | As DEC-005 | **This ticket**, for the same reasons as DEC-005 (a sample suite, a file the ticket edits, a test-side read; not a product defect: the turn answered with no error). To avoid a decision per finding, the same rule covers any further stale test-side read in a sample suite this round; non-sample suites get follow-ups | Solution Designer (within the direction; user informed) | Decided |
+| DEC-007 | Where FU-005 (autobyteus-716) is fixed | The PM's plan, 2026-12-03: the same file 706 moves | In this branch, as its own commit naming autobyteus-716; the PM closes 716 when 706 merges. Not a product defect | PM (Task owner of 716) / Solution Designer | Decided |
+| DEC-008 | FU-006 and further drift findings | The PM, 2026-12-03 | FU-006 = autobyteus-717, fixed in this branch as its own commit; further same-drift findings are rows under 717 (fixed here if in a file 706 touches, else listed), sent as one list with the result | PM | Decided |
 | DEC-004 | Step 4 | Task comment rates it medium | Not silent (passive notes); no product defect; evidence: unit tests (`collaborator-launch-resolver*.test.ts`, `launch-source-dto-projection.test.ts`, `run-model-selection-refusal.test.ts`), 701 IMP-03's live record, and one scripted run (fixture not offering the copy's model) capturing the delegator's `launch_notes`, the tree's fallback record and the copy's conversation; a standalone start and a stopped run's resume with an unoffered model, captured the same way | Solution Designer | Decided |
 
 ## Traceability

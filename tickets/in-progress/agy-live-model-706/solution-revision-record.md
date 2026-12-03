@@ -26,3 +26,16 @@
 - Trigger: `/implementation_engineer`, 2026-12-03 (`evidence/IMP-sample-background-task-red`).
 - Decision DEC-006: placed in this ticket; standing rule for the round so further stale test-side reads in sample suites do not need a decision each; non-sample suites → follow-ups. FU-004 not sent.
 - Intended product behavior changed: No. Approval: Solution Designer within the direction; user informed. Classification unchanged.
+
+| SR-004 | Requirements | PM: autobyteus-716 (FU-005) to be done inside the 706 branch | Approved SR-003 | Approved SR-004 | REQ-009, AC-011, DEC-007 | `agy-restore-live` harness fix as its own commit naming autobyteus-716 |
+
+### SR-004
+
+- Trigger: `/project_task_manager`, 2026-12-03 (FU-005 filed as autobyteus-716; fix inside 706).
+- Intended product behavior changed: No. Classification unchanged (Medium / Low). The terminal report says autobyteus-716 is done by that commit; the PM closes 716 when 706 merges.
+
+| SR-005 | Requirements | PM: FU-006 = autobyteus-717, inside 706; drift rows under 717 | Approved SR-004 | Approved SR-005 | REQ-010, AC-012, DEC-008 | `agy-image-input-live` fix as a commit naming 717; one list of further drift rows with the result |
+
+### SR-005
+
+- Trigger: `/project_task_manager`, 2026-12-03. Intended product behavior changed: No. Classification unchanged (Medium / Low). The terminal report names the 716 and 717 commits; the PM closes both when 706 merges.

@@ -4,7 +4,7 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/agy-live-model-706`, 
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: direct route (Medium/Low), no architecture review; `get_handoff_rules` → `/api_e2e_engineer`
+- Upstream review applicability and handoff-rule result: direct route (Medium/Low), no architecture review. IR-001 → API/E2E; IR-002 (CRR-001 CR-001 Local Fix, with autobyteus-716 and -717 placed in this branch) ends on a possible product finding (agy's "conversation not found" reported as `AGY_STREAM_BEFORE_INIT`), which the standing rule sends to the Solution Designer at once and which stops the round: `get_handoff_rules` → `/solution_designer`
 - Requirements doc: `tickets/in-progress/agy-live-model-706/requirements-doc.md` (SR-002: DEC-005, REQ-007, AC-009 place FU-002 in this ticket; SR-003: DEC-006, REQ-008, AC-010 place FU-004 in this ticket)
 - Investigation notes: `tickets/in-progress/agy-live-model-706/investigation-notes.md`
 - Solution revision record: `tickets/in-progress/agy-live-model-706/solution-revision-record.md` (SR-001, SR-002, SR-003)
@@ -42,17 +42,31 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/agy-live-model-706`, 
 
 - Implementation cycle: `Initial`
 - Implementation revision record: `tickets/in-progress/agy-live-model-706/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: `SR-001`, `SR-002`, `SR-003`
 - Related architecture-review revision IDs: `N/A`
-- Related code-review revision IDs: `N/A`
-- Related API/E2E revision IDs: `N/A`
+- Related code-review revision IDs: `CRR-001`
+- Related API/E2E revision IDs: `API-REV-001`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Triggering finding IDs: `CR-001` (IR-002); FU-005 = autobyteus-716, FU-006 = autobyteus-717
+
+### IR-002 — CRR-001 CR-001 (four `AGY_LIVE=1` unit tests), autobyteus-716 and autobyteus-717; ended by a possible product finding
+
+- **CR-001 (commit `d6cfc028fa`):** `agy-production-live`, `agy-restore-live`, `agy-mcp-team-live` and `agy-image-input-live` (`tests/unit/agent-execution/backends/antigravity/`, live with `AGY_LIVE=1`) now take `AGY_LIVE_MODEL` and run `requireOfferedAgyModel()` in `beforeAll`. Without a server, that reads the product's `agy models`, which works from the unit folder (IMP-unit-live-red). `agy-image-input-live`'s second override (`AGY_LIVE_MODEL` from the environment) is gone. Their runs get the model directly, so there is no fallback launch to check. My IR-001 sweep for live paths covered only `tests/e2e`; it now covers all of `tests`, and the classification lists the four as live.
+- **autobyteus-716 (FU-005; commits `541993d75e` and `f3300473c8`):** `agy-restore-live` releases the run's Agent Tools session, as the run manager does (`agent-run-manager.ts:173-176`). It does so after each stop and after the failed restore it expects; every assertion is unchanged.
+  - With that, the test passes on Hydrogen through: the first turn (`ORIGINAL-AGY-4481`), the exact restore with the same provider ID and the revised definition ignored, the unchanged capsule, and the `AGY_WORKSPACE_CHANGED` refusal.
+  - It still fails at its **last** step, the restore of an unknown conversation ID (below). **716 is therefore not green.**
+- **autobyteus-717 (FU-006; commit `c2e01a1a5b`):** `agy-image-input-live` counts the image as opened from `view_file` under either name (`view_file` or the CLI's `read_file`); every assertion is unchanged. The red is recorded (IMP-unit-live-image-input-red: four `read_file` steps, a right answer). **Its green was not run**, because the round stopped.
+- **The possible product finding:**
+  - The test expects restoring an unknown AGY conversation ID to fail with `AGY_CONVERSATION_ID_CONFLICT` or `AGY_STARTUP_TIMEOUT`, the earlier CLIs' outcomes.
+  - agy 1.5.22 answers at once with `{"event":"result","result":{"status":"ERROR","error":"conversation \"00000000-…\" not found"}}` (exit 1) before any `init` (IMP-agy-unknown-conversation-probe; no inference).
+  - `AgyStreamProcess` rejects any event before `init` as `AGY_STREAM_BEFORE_INIT` (`agy-stream-process.ts:188`), so the CLI's reason is dropped.
+  - The restore is still refused: nothing starts, and no other conversation is used. But a person whose AGY conversation is gone (for example after clearing agy's history) gets a generic code instead of "conversation not found".
+  - Whether the product should map this result (and the test then expect it), or the test should simply also accept `AGY_STREAM_BEFORE_INIT`, is the Solution Designer's call. I did not change the expected error.
 
 ## Suites Naming An AGY Model, Classified (REQ-002, AC-002)
 
-| Suite (`autobyteus-server-ts/tests/e2e/…`) | Class | Change | Gate / run |
+| Suite (`autobyteus-server-ts/tests/e2e/…` unless named) | Class | Change | Gate / run |
 | --- | --- | --- | --- |
 | `runtime/agy-background-task-live` | live | constant; preflight in setup; each run's launch | `RUN_AGY_BACKGROUND_E2E`; sample (IMP-green-background-task); red run (IMP-red-retired) |
 | `runtime/agy-background-task-updates-live` | live | constant; preflight; each run's launch | `RUN_AGY_BACKGROUND_E2E` |
@@ -74,10 +88,14 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/agy-live-model-706`, 
 | `runtime/token-meter-tps-live` | live (AGY cases) | `TPS_LIVE_AGY_MODEL`/`TPS_LIVE_AGY_THINKING_MODEL` removed → preflight in each AGY case | `RUN_TOKEN_TPS_LIVE_E2E` |
 | `credential-proxy/github-credential-proxy-runtime-shells` | both | live `agy-live` cell: fragment-or-first → `pickOfferedAgyModel`; the scripted cell keeps the fixture model | `RUN_AGY_E2E` / `RUN_AGY_FAILURE_E2E` |
 | `helpers/delegated-copy-live-gate (701)` | helper of live gates | an AGY copy is checked with `expectAgyLaunch` against the worker's model | — |
+| `tests/unit/agent-execution/backends/antigravity/agy-production-live.test.ts` (IR-002, CRR-001 CR-001) | live (`AGY_LIVE=1`: the real agy, no server) | two hard-coded `gemini-3.8-flash-low` → `AGY_LIVE_MODEL`; preflight `requireOfferedAgyModel()` in `beforeAll` (the product's `agy models` reader); the model goes to the run directly, so no fallback launch exists to check | `AGY_LIVE=1` |
+| `tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts` (IR-002, CRR-001 CR-001) | live (`AGY_LIVE=1`: the real agy, no server) | hard-coded model → `AGY_LIVE_MODEL` (an unoffered explicit model is refused by the backend factory, `AGY_MODEL_UNAVAILABLE`, not a fallback); preflight `requireOfferedAgyModel()` in `beforeAll` (the product's `agy models` reader); the model goes to the run directly, so no fallback launch exists to check | `AGY_LIVE=1`; red IMP-unit-live-red, green IMP-unit-live-green |
+| `tests/unit/agent-execution/backends/antigravity/agy-mcp-team-live.test.ts` (IR-002, CRR-001 CR-001) | live (`AGY_LIVE=1`: the real agy, no server) | hard-coded model → `AGY_LIVE_MODEL`; preflight `requireOfferedAgyModel()` in `beforeAll` (the product's `agy models` reader); the model goes to the run directly, so no fallback launch exists to check | `AGY_LIVE=1` |
+| `tests/unit/agent-execution/backends/antigravity/agy-image-input-live.test.ts` (IR-002, CRR-001 CR-001) | live (`AGY_LIVE=1`: the real agy, no server) | `process.env["AGY_LIVE_MODEL"] ?? "gemini-3.8-flash-low"` (a second override) → `AGY_LIVE_MODEL`; preflight `requireOfferedAgyModel()` in `beforeAll` (the product's `agy models` reader); the model goes to the run directly, so no fallback launch exists to check | `AGY_LIVE=1` |
 
 **Left unchanged** (AC-002: `git grep -n "gemini-3.8-flash" -- autobyteus-server-ts/tests` → `evidence/IMP-ac002-grep.txt`; every remaining hit is one of these):
 - **Scripted** (`ANTIGRAVITY_CLI_COMMAND` set to a fixture CLI, from the environment under `RUN_AGY_FAILURE_E2E` or set by the suite; the fixture offers its own `gemini-3.8-flash-low`): every `projects/*` suite (including `project-change-feed`, `project-task-context-files-delegation`, `ad-hoc-task-delegation`, `task-closure-root-visibility`, `task-existing-copy-assignment`, `task-reactivation-root-visibility`: confirmed), `runtime/agy-native-image-step-output` (confirmed), every `*-transport`, `*-scripted-agy`, `*-built-server` AGY suite, `runtime-switch-live` and `runtime-switch-members-live` (their AGY step is the fixture), `search-memory-default-tool-live`, `mcp-*`, `background-task-status-count`, `agent-definitions/*`, `agent-org-runs/*`, `agent-team-*/*`, `app-data-migrations/*`, `model-routing/*`, `personal-settings/*`, `private-network/*`, `remote-collaboration/*`, `restart-resume/*`, `run-events/*`, `sandboxes/sandbox-live`, `agent-collaboration/message-sender-built-server`, `token-meter-tps-transport` (`agy-tps-cli.mjs`), `available-agent-runtimes-graphql` (fake CLI), and the shared helpers `built-studio-roots.ts`, `agy-runtime-error-fixture.ts`, `collaboration-root-harness.ts` (all their users are `RUN_AGY_FAILURE_E2E` suites; confirmed).
-- **Historical data:** `token-usage/agy-token-usage-upgrade-continuation` (a stored run's model), unit tests and `tests/fixtures/agy-compaction/*`.
+- **Historical data / not live:** `token-usage/agy-token-usage-upgrade-continuation` (a stored run's model), `tests/fixtures/agy-compaction/*`, and the unit tests that only pass a model id as a string to a converter or a pure function, never running `agy`: `agy-call-throughput`, `agy-compaction-checkpoint`, `agy-stream-event-converter`, `agy-turn-lifecycle`, `agy-stream-process`, `agy-native-tool-result-lifecycle`, `agy-native-argument-lifecycle`, and the other unit hits in `IMP-ac002-grep.txt` (config, pricing, usage-limit, runtime-switch and run-tree data). My first classification (IR-001) filed the four `AGY_LIVE=1` unit tests above under "unit tests" here: my live sweep covered only `tests/e2e` (CRR-001 CR-001); the sweep is now over all of `tests`.
 - **Gemini API** (not `agy`; FU-001): `autobyteus-compaction-cache-reuse-live`, `autobyteus-native-output-limit-live`, `autobyteus-native-output-limit-recovery-live`, `llm-management/gemini-3-8-catalog-http`, `llm-management/model-metadata-provenance-graphql`, `media/gemini-speech-voice-tool`, `token-usage/gemini-native-pricing-graphql`, `server-settings/server-settings-graphql` (the speech model setting).
 - **Outside `autobyteus-server-ts/tests`:** three `autobyteus-web/tests/e2e/agy-*-probe.mjs` scripts run the real `agy` with `AGY_E2E_TOOL_MODEL` and a first-offered fallback: FU-003 (not urgent).
 
@@ -187,11 +205,18 @@ Every run used the guarded runner (`env -i` allowlist; start refused above a 1-m
 | IMP-uv | new scripted `agy-unoffered-model-user-view`, `RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<fixture>` | code commit | fixture CLI, no inference | product refusal paths | AC-006 | Pass | `evidence/IMP-uv*` | `Tests  2 passed (2)`; UV-2 status `error` text "can't start: its saved model 'uv-retiring-model' is not offered by Antigravity CLI now…" |
 | IMP-uv-first, IMP-uv-diag-run1 | the same file, earlier versions | working tree | fixture CLI | — | AC-006 | Fail (test read; diagnosed) | `evidence/IMP-uv-first.log`, `IMP-uv-diag-run1.log` | UV-2 waited for `RUN_MODEL_NOT_OFFERED`; `seen:` shows `AGENT_STATUS error` + `AGENT_COMMAND_ACK accepted:false ACTIVATION_FAILED`. IMP-uv-first started at a load of 52.96 |
 | IMP-dlc-copy-notes | scripted `delegated-launch-config-defaults`, `RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<fixture>` | code commit | fixture CLI, no inference | product fallback notes (unchanged suite) | AC-006 | Pass | `evidence/IMP-dlc-copy-notes*` | `Tests  3 passed (3)`; receipt `launch_notes` "… is no longer offered by Antigravity CLI, so it runs on …" |
+| IMP-unit-live-red | `agy-restore-live` with `AGY_LIVE=1 AGY_E2E_MODEL=gemini-3.8-flash-high` (IR-002) | `d6cfc028fa` | real agy (only `agy models` read) | the four tests' preflight | CR-001, AC-003 | Fail (expected red) | `evidence/IMP-unit-live-red.log` | `The live AGY model 'gemini-3.8-flash-high' is not offered by the installed agy (offered: …)`; `Test Files  1 failed` |
+| IMP-unit-live-green-restore | `agy-restore-live`, `AGY_LIVE=1`, before 716 | `d6cfc028fa` | real agy, Hydrogen | test harness | CR-001; 716 red | Fail (harness) | `evidence/IMP-unit-live-green-restore.log` | first turn right; restore `Agent Tools MCP run session '…' is already active` |
+| IMP-unit-live-image-input-red | `agy-image-input-live`, `AGY_LIVE=1`, before 717 | `d6cfc028fa` | real agy, Hydrogen | test check | CR-001; 717 red | Fail (stale read) | `evidence/IMP-unit-live-image-input-red*` | `expected '[]' to contain …`; four `read_file` steps; result SUCCESS with `red`, `note-marker-4721` |
+| IMP-716-restore-unknown-conversation | `agy-restore-live`, `AGY_LIVE=1`, after both 716 commits | `f3300473c8` | real agy, Hydrogen | test + product restore | 716 | Fail (last step: possible product finding) | `evidence/IMP-716-restore-unknown-conversation.log` | `expected [Function] to throw error matching /AGY_CONVERSATION_ID_CONFLICT|AGY_STAR…/ but got 'AGY_STREAM_BEFORE_INIT'` (every earlier step passed). An earlier run of the same ID, after the first 716 commit only, failed at `AGY_WORKSPACE_CHANGED` with "already active"; its log was overwritten by this rerun (same ID), as `f3300473c8`'s message records |
+| IMP-agy-unknown-conversation-probe | the real `agy` with the restore's argv and an unknown `--conversation` | — | agy 1.5.22, no inference | the CLI | — | Observation | `evidence/IMP-agy-unknown-conversation-probe.txt` | stdout `{"event":"result","result":{…"status":"ERROR",…"error":"conversation \"00000000-…\" not found"`, exit 1, before any `init` |
+| IMP-ac002-grep (IR-002) | `git grep -n "gemini-3.8-flash" -- autobyteus-server-ts/tests` | after `d6cfc028fa` | — | test tree | AC-002 | Pass (every hit classified) | `evidence/IMP-ac002-grep.txt` | 161 hits; the antigravity unit hits are only `agy-call-throughput`, `agy-compaction-checkpoint`, `agy-stream-event-converter`, `agy-stream-process`, `agy-turn-lifecycle` (model id as a string) |
+
 
 **DEC-001 confirmed:** `gemini-4-hydrogen-medium` made every exact tool call the samples asked for (701 gate: daemon via `run_command`, `ALIVE` reply; background task: daemon, continued work, Stop; context files: opened attachments). The Neon fallback was not needed.
 
 - Base merged this round: `No`
-- Not run, and why: Live suites outside the DEC-003 sample were not run (typecheck only, Non-Goals): `agy-background-task-updates-live`, `agy-compaction-rotation-live`, `agy-native-image-*`, `agy-runtime-stop-recovery-live`, `agy-team-inter-agent-roundtrip`, `agy-switch-back-live`, `agy-native-tool-result-content-live`, `agy-capsule-tool-registry` (CR-04), the AGY rows of `agent-initiated-collaborators`, `available-agent-runtimes-live-agents`, `agent-semantic-memory-live`, `work-journal-live-runtimes`, `long-command-time-limits-live`, `token-meter-tps-live`, `github-credential-proxy-runtime-shells`. Any of them may carry the same kind of stale read the samples did (FU-002, FU-004); none was found by reading beyond those.
+- Not run, and why: IR-002, stopped by the product finding: the `AGY_LIVE=1` greens of `agy-production-live`, `agy-mcp-team-live` and `agy-image-input-live` (717's green). IR-001: Live suites outside the DEC-003 sample were not run (typecheck only, Non-Goals): `agy-background-task-updates-live`, `agy-compaction-rotation-live`, `agy-native-image-*`, `agy-runtime-stop-recovery-live`, `agy-team-inter-agent-roundtrip`, `agy-switch-back-live`, `agy-native-tool-result-content-live`, `agy-capsule-tool-registry` (CR-04), the AGY rows of `agent-initiated-collaborators`, `available-agent-runtimes-live-agents`, `agent-semantic-memory-live`, `work-journal-live-runtimes`, `long-command-time-limits-live`, `token-meter-tps-live`, `github-credential-proxy-runtime-shells`. Any of them may carry the same kind of stale read the samples did (FU-002, FU-004); none was found by reading beyond those.
 
 ## Frontend Rendered-Result Check (When Applicable)
 

@@ -1,5 +1,5 @@
-# IMP-ac002-grep: git grep -n "gemini-3.8-flash" -- autobyteus-server-ts/tests (AC-002), on the code commit's tree
-# Every hit is scripted, historical data or Gemini API: see the handoff's classification. Live paths: none.
+# IMP-ac002-grep (IR-002): git grep -n "gemini-3.8-flash" -- autobyteus-server-ts/tests, on the tree after CR-001
+# Every hit is scripted, historical data, a converter-only unit test or Gemini API: see the handoff's classification. Live paths: none.
 # ----
 autobyteus-server-ts/tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts:55:const AGY_MODEL = "gemini-3.8-flash-low";
 autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts:642:  const runConfig = () => ({ workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low",
@@ -125,11 +125,6 @@ autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-call-th
 autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-compaction-checkpoint.test.ts:31:  const converter = new AgyStreamEventConverter("run-agy", conversationOf(messages), "gemini-3.8-flash-low",
 autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-compaction-checkpoint.test.ts:156:    const converter = new AgyStreamEventConverter("run-agy", "conversation", "gemini-3.8-flash-low",
 autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-compaction-checkpoint.test.ts:164:    const converter = new AgyStreamEventConverter("run-agy", "conversation", "gemini-3.8-flash-low",
-autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-image-input-live.test.ts:67:      workspacePath: capsule.manifest.workspacePath, model: process.env["AGY_LIVE_MODEL"] ?? "gemini-3.8-flash-low", co
-autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-mcp-team-live.test.ts:46:  const config = new AgentRunConfig({ agentDefinitionId: "agy-member-definition", llmModelIdentifier: "gemini-3.8-flash-lo
-autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-production-live.test.ts:27:    workspacePath: capsule.manifest.workspacePath, model: "gemini-3.8-flash-low", conversationId: null });
-autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-production-live.test.ts:77:      workspacePath: capsule.manifest.workspacePath, model: "gemini-3.8-flash-low", conversationId: null });
-autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts:45:  const config = new AgentRunConfig({ agentDefinitionId: "restore-agent", llmModelIdentifier: "gemini-3.8-flash-low",
 autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stream-event-converter.test.ts:21:  const converter = new AgyStreamEventConverter("run-a", init.conversation_id, "gemini-3.8-flash-low");
 autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stream-event-converter.test.ts:39:      const converter = new AgyStreamEventConverter("run", "conversation", "gemini-3.8-flash-low");
 autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stream-event-converter.test.ts:181:    const converter = new AgyStreamEventConverter("run", "conversation", "gemini-3.8-flash-high");
@@ -150,6 +145,13 @@ autobyteus-server-ts/tests/unit/config/app-config.test.ts:605:        `AUTOBYTEU
 autobyteus-server-ts/tests/unit/config/app-config.test.ts:613:  it.each([undefined, "", "gemini-3.8-flash-lite-tts", "gpt-4o-mini-tts", "unknown-model"])(
 autobyteus-server-ts/tests/unit/config/app-config.test.ts:632:      expect(config.getConfigData()[key]).toBe("gemini-3.8-flash-tts");
 autobyteus-server-ts/tests/unit/config/app-config.test.ts:633:      expect(await fsPromises.readFile(file, "utf-8")).toContain(`${key}=gemini-3.8-flash-tts`);
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:20:    expect(() => pickOfferedAgyModel(OFFERED, "gemini-3.8-flash-high")).toThrow(
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:21:      "The live AGY model 'gemini-3.8-flash-high' is not offered by the installed agy (offered: gemini-4-neon-medium, "
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:41:      { layer: "agent_default", runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini-3.8-flash-high", reason: "model_unavailable",
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:42:        detail: "'gemini-3.8-flash-high' is no longer offered by Antigravity CLI." }] } };
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:43:    expect(() => expectAgyLaunch(launch, "the copy of delegated-worker", "gemini-3.8-flash-high")).toThrow(
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:44:      "the copy of delegated-worker runs on claude_agent_sdk haiku, not antigravity_cli gemini-3.8-flash-high: agent_default "
+autobyteus-server-ts/tests/unit/e2e-helpers/agy-live-model.test.ts:45:      + "antigravity_cli gemini-3.8-flash-high was not used (model_unavailable: 'gemini-3.8-flash-high' is no longer offered by "
 autobyteus-server-ts/tests/unit/services/server-settings-service.test.ts:216:      DEFAULT_SPEECH_GENERATION_MODEL: "gemini-3.8-flash-tts",
 autobyteus-server-ts/tests/unit/services/server-settings-service.test.ts:235:      value: "gemini-3.8-flash-tts",
 autobyteus-server-ts/tests/unit/token-usage/pricing/token-price-config-provider.test.ts:219:      model_identifier: 'gemini-3.8-flash',

@@ -7,8 +7,26 @@ The current code and `implementation-handoff.md` are the authority. This record 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, `handoff-architecture-design-complete.md` SR-001 (direct route), with SR-002 (FU-002) and SR-003 (FU-004) placed during the round | N/A | `Initial Baseline` | SR-001, SR-002, SR-003; ARCH-REV N/A; CRR N/A; API-REV N/A; DR N/A | The code commit named in the handoff message. One shared live AGY model and checks; every live path moved; the red run fails at the preflight; the three samples are green on `gemini-4-hydrogen-medium`; the step-4 answer is recorded with evidence |
+| IR-002 | Code reviewer, `code-review-report.md` CRR-001 (failure-origin review of API-REV-001, API-04); with autobyteus-716 (SR-004, DEC-007) and autobyteus-717 (SR-005, DEC-008) placed in this branch | CR-001; FU-005, FU-006 | `Local Fix` | CRR-001; API-REV-001; SR-004, SR-005 | Commits `d6cfc028fa` (CR-001), `541993d75e` + `f3300473c8` (716), `c2e01a1a5b` (717). Stopped by a possible product finding (agy's "conversation not found" reported as `AGY_STREAM_BEFORE_INIT`) → `/solution_designer` |
 
 ## Revision Entries
+
+### IR-002 — the four `AGY_LIVE=1` unit tests (CR-001), autobyteus-716 and autobyteus-717
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md` CRR-001 (from API-REV-001's API-04); then the Solution Designer's SR-004 (716) and SR-005 (717). Implementation round 2.
+- Classification: `Local Fix` (test code).
+- Current authoritative result: commits `d6cfc028fa`, `541993d75e`, `f3300473c8`, `c2e01a1a5b`, and `implementation-handoff.md` (section "IR-002").
+- Approved behavior or requirement IDs affected: REQ-001, REQ-002, REQ-003 (CR-001); REQ-009/AC-011 (716); REQ-010/AC-012 (717).
+- Implementation delta:
+  - the four tests on `AGY_LIVE_MODEL` with the preflight;
+  - `agy-restore-live` releases the run's Agent Tools session after each stop and after the failed restore it expects (716);
+  - `agy-image-input-live` accepts the `read_file` alias (717);
+  - the handoff's classification lists the four as live and names the converter-only unit tests.
+- Local validation and result: the handoff's Checks Run rows IMP-unit-live-red, IMP-unit-live-green-restore, IMP-unit-live-image-input-red, IMP-716-restore-unknown-conversation, IMP-agy-unknown-conversation-probe and IMP-ac002-grep (IR-002); the typecheck is at its 965 baseline after each commit.
+- Open:
+  - 716 passes every step but the last: restoring an unknown conversation fails with `AGY_STREAM_BEFORE_INIT` where the test expects `AGY_CONVERSATION_ID_CONFLICT|AGY_STARTUP_TIMEOUT`, because agy 1.5.22 answers "conversation … not found" before `init`. This is a possible product finding, reported to the Solution Designer; it stops the round.
+  - 717's green and the `agy-production-live`/`agy-mcp-team-live` greens were not run.
+- Next recipient or routing: `get_handoff_rules` → `/solution_designer` (product finding / Unclear).
 
 ### IR-001 — one live AGY model, its checks, the live suites moved, and what a person sees
 
