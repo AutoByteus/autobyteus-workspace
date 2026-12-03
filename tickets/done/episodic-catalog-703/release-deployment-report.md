@@ -22,7 +22,7 @@
 ## Initial Delivery Integration Refresh
 
 - Bootstrap base reference: `251999bb7f` (merge base).
-- Latest tracked remote base reference checked: `d3205f3ec9` (fetched at the start of delivery; fetched again before the push, see "Repository Finalization").
+- Latest tracked remote base reference checked: `d3205f3ec9` at the start of delivery, then `d05a365fff` after the first commit (a second base move, below); fetched again before each push, see "Repository Finalization".
 - Base advanced since bootstrap or previous refresh: `Yes`, by 98 commits (498 files changed in all; 103 outside `tickets/`).
 - New base commits integrated into the ticket branch: `Yes` (into the delivery branch; the ticket worktree and its branch are not written to).
 - Local checkpoint commit result: `Not needed` (the delivery branch was cut at the ticket's tip `c64885427e`, which holds API/E2E's report).
@@ -41,7 +41,7 @@
   | 1 cheap gates | 1 | server typecheck | `pnpm -C autobyteus-server-ts typecheck` (`DEL-02`) | `production errors: 0; test-file errors: 965 in 296 files (baseline 965 in 296 files)`, `PASS` |
   | 1 cheap gates | 1 | web typecheck | `pnpm -C autobyteus-web typecheck` (`DEL-03`) | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`, `PASS` |
   | 1 cheap gates | 1 | web guards | `guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` (`DEL-04` to `DEL-06`) | all three exit 0 (two print `Passed.`) |
-  | 1 cheap gates | 1 | `codegen:check`, `check:contract-dist` | not run | no GraphQL operation or `generated/` file changed on either side (the ticket's `topRun` change is a code comment before `@Field`, not a schema description); no contract package changed |
+  | 1 cheap gates | 1 | `codegen:check`, `check:contract-dist` | not run at this move | no GraphQL operation or `generated/` file changed on either side (the ticket's `topRun` change is a code comment before `@Field`, not a schema description); no contract package changed (`check:contract-dist` ran at the second move) |
   | 2 files both sides changed | 2 | none | — | no file in both sets |
   | 3 ticket's own tests that exercise an incoming file | 3 | the ticket's unit folders (all spec files are cheap) | `pnpm exec vitest run tests/unit/agent-episodic-catalog tests/unit/agent-memory tests/unit/memory-search --maxWorkers=2` (`DEL-07`) | `34 passed (34)` files, `272 passed (272)` tests, the same count implementation recorded at `d4bf21186d` (IMP-09) |
   | 3 | 3 | the ticket's gated E2E: it starts the built server and runs the scripted AGY CLI (`tests/fixtures/agy-failure-cli.mjs`), and the base changed the AGY backend, the input admission code (`agent-execution/input/`), the server's settings service and the fixture itself | `pnpm -C autobyteus-server-ts build` (`DEL-08`), then the gated file under `env -i` (`DEL-09`) | `Test Files 1 passed (1)`, `Tests 7 passed (7)`, EC-01 to EC-07 each `✓`, `exit 0` (`DEL-09`). It started at load 86 and took 256 s, as API/E2E's run did (`API-003`: 256 s at load 32) |
@@ -50,9 +50,28 @@
   | 6 lists both sides add to | — | phone probe case IDs, `released-migration-order.json`, registry order tests | the incoming list | none changed by either side |
 
   What stands with the commit it passed on: the whole server E2E run (`API-002`, `1 failed | 221 passed | 99 skipped (321)` files at `3113204da8`), the whole unit suite (1,151 files, 9,581 tests) and `test:integration` (96 files, 551 tests) (`API-005`), the AC-006 red-first run (`API-004`), the bisect (IMP-02a/b), EC-05's repeats (IMP-07/08). No incoming commit touches the code those exercise, except what the plan above reran. Fresh-start build: not needed (none of the ticket's nine files is a build input).
-- Post-integration verification result: `Passed`
+- Post-integration verification result: `Passed` (both base moves)
+
+### Second base move: `d3205f3ec9` to `d05a365fff`
+
+After delivery's first commit `0f7c709f16` (gates run on it), `origin/personal` moved by 20 commits (autobyteus-45: the application SDK 0.1.1, its publish-step fix and check, TESTING.md rule 14). Merged into the delivery branch as `3324f0c626` (parents `0f7c709f16` and `d05a365fff`), no conflicts. The tree validated before it: `0f7c709f16` (code identical to `2b03967ce7` apart from `agent_memory.md`).
+
+| Set | Files |
+| --- | --- |
+| own (outside `tickets/`) | the nine files above and `agent_memory.md` (delivery's sentence) |
+| incoming (`d3205f3ec9` to `d05a365fff`, outside `tickets/`) | 9: `.github/workflows/release-application-sdk.yml`, `TESTING.md` (rule 14), the `package.json` of the four SDK packages and of the devkit's basic template (version `0.1.0` to `0.1.1`), `docs/custom-application-development.md`, `scripts/tests/test_application_sdk_release_workflow.py` |
+| both | none |
+
+| Step | What | Evidence | Result |
+| --- | --- | --- | --- |
+| 1 cheap gates | `pnpm check:contract-dist` (a contract package's `package.json` changed) | `DEL-11` | `PASS: the tracked dist/ of 3 contract packages matches their source` |
+| 1 | server typecheck | `DEL-12` | `production errors: 0; test-file errors: 965 in 296 files (baseline 965 in 296 files)`, `PASS` |
+| 1 | web typecheck | `DEL-13` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`, `PASS` |
+| 2, 3, 4, 5, 6 | files in both sets; own tests that exercise an incoming file; incoming tests that exercise a ticket file; layer-changing files; lists both sides extend | none | no file in both sets. The incoming files are version numbers of the SDK packages, one workflow, one script test of that workflow, two documents. No server source, test helper, setup, lockfile, config, schema or list changed, and nothing the catalog's unit folders or E2E drives reads them. The E2E's built server (`DEL-08`, built at `2b03967ce7`) differs from a rebuild only in those version strings, so it is not rebuilt and the E2E is not rerun |
+
+Stands, with the commit it passed on: `DEL-07` (unit folders 272/272) and `DEL-09` (E2E 7/7) at `2b03967ce7`; everything in the first plan's "stands" list. Pipelines: this base move touches the SDK packages' paths, so a push of the ticket branch can start `release-application-sdk.yml`'s `verify` job (a `branches: **` push trigger with those paths); see the Finalization Record.
 - Delivery edits started only after integrated state was current: `Yes` (the merge came first; the docs, the notes and this report were written after it).
-- Handoff state current with latest tracked remote base: `Yes` at `d3205f3ec9` (re-checked before the push).
+- Handoff state current with latest tracked remote base: `Yes` at `d05a365fff` (merge `3324f0c626`); re-checked before the push.
 - Blocker (if applicable): none.
 
 ## Verification

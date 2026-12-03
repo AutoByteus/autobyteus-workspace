@@ -21,7 +21,7 @@
 ## Verification Summary
 
 - Verified from evidence by delivery (no user check needed): AC-001 to AC-006 `Proven` (table in `release-deployment-report.md`).
-- Integrated state (`2b03967ce7`, base `d3205f3ec9`): the merge's rerun plan ran; see `release-deployment-report.md` and `evidence/delivery/README.md`.
+- Integrated state: `2b03967ce7` (base `d3205f3ec9`, 98 commits) and `3324f0c626` (base `d05a365fff`, 20 more commits). The merge's rerun plan ran: both typechecks at baseline (twice), the web guards, `check:contract-dist`, the ticket's unit folders (272/272) and the gated episodic-catalog E2E on a rebuilt server (7/7, at load 86). See `release-deployment-report.md` and `evidence/delivery/README.md`.
 - Not tested: the Memory page itself for an Org unit after a journal refresh (no test drives it; API/E2E's user-surface score 92 %); the web, Windows or desktop shell (nothing changed there).
 
 ## Residual Risks

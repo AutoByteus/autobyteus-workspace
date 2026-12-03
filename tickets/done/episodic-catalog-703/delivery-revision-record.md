@@ -19,7 +19,7 @@ The latest docs sync report, handoff summary and release/deployment report remai
 - Docs sync report: `docs-sync-report.md` (`Pass`: `agent_episodic_catalog.md` kept from implementation, `agent_memory.md` one sentence by delivery).
 - Handoff summary: `handoff-summary.md`.
 - Release/publication/deployment report: `release-deployment-report.md`. Release decision: `No release` (none requested; the guide's default).
-- Integration and post-integration verification: `origin/personal` `d3205f3ec9` (98 commits since the merge base) merged into the delivery branch `delivery/episodic-catalog-703` as `2b03967ce7`, no conflicts, no file in both sets. Rerun plan and results in the report.
+- Integration and post-integration verification: `origin/personal` `d3205f3ec9` (98 commits since the merge base) merged into the delivery branch `delivery/episodic-catalog-703` as `2b03967ce7`, no conflicts, no file in both sets; a second move to `d05a365fff` (20 commits, autobyteus-45) merged as `3324f0c626`, no overlap, cheap gates rerun. Rerun plan and results in the report.
 - Verification (evidence judgement or user check) and finalization state: verified from the evidence, no user check needed. Finalization: see the report.
 - Terminal return to the Solution Designer: see the report ("Final Status").
 - Terminal return message/reference: see the report.

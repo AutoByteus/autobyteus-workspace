@@ -5,8 +5,8 @@
 - Ticket: `episodic-catalog-703` (Project Task `autobyteus-703`, requested by `/project_task_manager`).
 - Trigger: API/E2E `API-REV-001` (`Pass`, 95 %), direct route, `task_size: Medium`, `architectural_risk: Low`. Code review: `Not Applicable` (direct route).
 - Bootstrap base reference: `251999bb7f` (the ticket's merge base).
-- Integrated base reference used for docs sync: `origin/personal` `d3205f3ec9`, merged into the delivery branch as `2b03967ce7` (98 base commits).
-- Post-integration verification reference: `evidence/delivery/DEL-01` to `DEL-09` (see `release-deployment-report.md`, "Rerun plan").
+- Integrated base reference used for docs sync: `origin/personal` `d3205f3ec9`, merged into the delivery branch as `2b03967ce7` (98 base commits); then `d05a365fff` as `3324f0c626` (20 commits, autobyteus-45; none touches a doc this ticket changed or reviewed except `TESTING.md`, which the ticket does not change).
+- Post-integration verification reference: `evidence/delivery/DEL-01` to `DEL-13` (see `release-deployment-report.md`, the rerun plan and "Second base move").
 
 ## Why Docs Were Updated
 
