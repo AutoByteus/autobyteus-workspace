@@ -12,7 +12,11 @@
 //   6. Remove asks first (secrets removed, data kept) and the card returns to Install;
 //   7. a listing that cannot be reached, and one signed with another key, show their banners, no Install, and the
 //      installed application with its Remove;
-//   8. Install it yourself: a folder (Reload, Remove) and a file after a warning, with a replace confirmation.
+//   8. Install it yourself: a folder (Reload, Remove) and a file after a warning, with a replace confirmation;
+//   9. (API/E2E, `check(...)`: recorded and reported together, they do not stop the journey) an installed application opens
+//      from its card and from Applications (BRW-01); a file over 100 MiB shows the node's reason (BRW-02); a window that
+//      holds a phone's credential shows the owner note, not the controls (BRW-03); the section in zh-CN has no raw keys
+//      and the off link lands in Basics (BRW-04).
 //
 // Prerequisites: `pnpm -C autobyteus-server-ts build` (this worktree); `openssl` and a Chromium. Values are dummy only.
 // Run: `pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=<new folder>` (a fresh output folder).
@@ -54,9 +58,14 @@ const BASE_FIELDS = [{ key: 'greeting', label: 'Greeting', kind: 'text', default
 const V11_FIELDS = [...BASE_FIELDS, { key: 'closing', label: 'Closing line', kind: 'text', default: 'bye' }];
 const evidence = {
   startedAt: new Date().toISOString(), result: 'Fail', platform: `${process.platform}-${process.arch}`, node: process.version,
-  browserExecutable: executablePath || 'playwright-default', cases: {}, browserErrors: [], cleanup: {}, error: null,
+  browserExecutable: executablePath || 'playwright-default', cases: {}, checks: {}, softFailures: [], browserErrors: [], cleanup: {}, error: null,
 };
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
+/** A check that is recorded and reported with the others instead of stopping the journey. */
+const check = (id, condition, detail) => {
+  evidence.checks[id] = { result: condition ? 'Pass' : 'Fail', detail };
+  if (!condition) evidence.softFailures.push(`${id}: ${detail}`);
+};
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const waitFor = async (description, fn) => {
   const deadline = Date.now() + timeoutMs;
@@ -213,6 +222,7 @@ try {
   await page.click(test('applications-off-link'));
   await page.waitForSelector(test('applications-feature-toggle'), { timeout: timeoutMs }).catch(() => undefined);
   const basics = await page.getByText('Basics').first().isVisible().catch(() => false);
+  check('BRW-04a', basics, 'the off note link opens Server Settings → Basics');
   evidence.cases['LST-01'] = { result: 'Pass', offText, opensBasics: basics };
   await shot('LST-01b-server-settings.png');
 
@@ -235,6 +245,23 @@ try {
   assert(applicationId, 'the installed application appears in Applications');
   await shot('LST-03-installed.png');
   evidence.cases['LST-02'] = { result: 'Pass', applicationId };
+
+  // BRW-01: the installed application can be opened (requirements: card actions "Install / Update / Remove / Open";
+  // SCN-001 "installed → Open/setup"); it is in Applications and its setup page opens.
+  const openControl = card.getByRole('button', { name: /^Open\b/ }).or(card.getByRole('link', { name: /^Open\b/ }));
+  const cardActions = (await card.getByRole('button').allInnerTexts()).map(item => item.trim()).filter(Boolean);
+  check('BRW-01a', await openControl.count() > 0, `the installed card offers Open; its buttons are: ${JSON.stringify(cardActions)}`);
+  const appsPage = await context.newPage();
+  await appsPage.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+  const appTile = appsPage.locator('h3', { hasText: 'Configuration Probe' });
+  await appTile.waitFor({ timeout: timeoutMs });
+  await appsPage.screenshot({ path: path.join(outputDir, 'BRW-01-applications-page.png') });
+  await appTile.click();
+  await appsPage.waitForURL(`**/applications/${encodeURIComponent(applicationId)}`, { timeout: timeoutMs });
+  await appsPage.waitForSelector(test('application-configuration-section'), { timeout: timeoutMs });
+  await appsPage.screenshot({ path: path.join(outputDir, 'BRW-01-setup-page.png') });
+  check('BRW-01b', true, 'the installed application is in Applications and its setup page opens');
+  await appsPage.close();
 
   // the application keeps what the owner saved across an update
   const save = async changes => (await fetch(`${backendUrl}/rest/applications/${encodeURIComponent(applicationId)}/configuration`, {
@@ -387,10 +414,57 @@ try {
   evidence.cases['LST-08c'] = { result: 'Pass', error: await text(test('application-self-error')) };
   await shot('LST-16-file-refused.png');
 
-  // the only console errors are the two refusals the probe provokes (a file that needs a replace confirmation, a broken file)
-  const unexpected = evidence.browserErrors.filter(item => !/^console: Failed to load resource: the server responded with a status of (409|400)/.test(item));
-  assert(unexpected.length === 0, `browser errors: ${unexpected.join(' | ')}`);
-  evidence.result = 'Pass';
+  // BRW-02: a file over 100 MiB: the section shows the node's reason (upload limit), not a generic network failure
+  const huge = path.join(ownedRoot, 'huge.tar.gz');
+  // Not zero bytes: the browser reports an upload body to the driver as a JSON string, and a zero byte takes six characters there
+  await fs.writeFile(huge, Buffer.alloc(100 * 1024 * 1024 + 1, 65));
+  await choose(huge);
+  await page.waitForSelector(test('application-file-warning'), { timeout: timeoutMs });
+  await page.click(test('application-file-install'));
+  await page.waitForSelector(test('application-self-error'), { timeout: timeoutMs });
+  const hugeError = await text(test('application-self-error'));
+  await shot('BRW-02-file-too-large.png');
+  check('BRW-02', /100\s*MiB|too large|limit|size/i.test(hugeError), `a file over 100 MiB shows: ${JSON.stringify(hugeError)}`);
+  await fs.rm(huge, { force: true });
+
+  // BRW-03: a window that holds a phone's credential (a paired phone) gets the owner note and no controls
+  const rest = async (method, route, body) => {
+    const response = await fetch(`${backendUrl}/rest${route}`, { method, headers: ownerHeaders(body ? { 'content-type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  };
+  assert((await rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true })).status === 200, 'phone access on');
+  const pairing = await rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'tailscale', serverBaseUrl: 'https://desktop.tailnet.ts.net/mobile', serverName: 'Probe Node' });
+  const exchange = await rest('POST', '/remote-access/pairing-exchanges', { pairingCode: pairing.body.payload.pairingCode, serverBaseUrl: String(pairing.body.mobileUrl).split('?', 1)[0], deviceName: 'Probe Phone' });
+  assert(exchange.status === 201 || exchange.status === 200, `pairing exchange: ${exchange.status}`);
+  const phoneContext = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
+  await phoneContext.setExtraHTTPHeaders({ authorization: `Bearer ${exchange.body.credential}` });
+  await phoneContext.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
+  const phonePage = await phoneContext.newPage();
+  await phonePage.goto(`${frontendUrl}/settings?section=applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+  await phonePage.waitForSelector(test('applications-manager'), { timeout: timeoutMs });
+  const noteShown = await phonePage.locator(test('applications-owner-note')).waitFor({ timeout: 30000 }).then(() => true, () => false);
+  const phoneControls = await phonePage.locator('[data-testid^="application-install-"], [data-testid^="application-update-"], [data-testid^="application-remove-"], [data-testid="application-folder-install"], [data-testid="application-file-choose"]').count();
+  await phonePage.screenshot({ path: path.join(outputDir, 'BRW-03-phone-window.png') });
+  check('BRW-03', noteShown && phoneControls === 0, `phone credential: owner note shown=${noteShown}, install controls=${phoneControls}`);
+  await phoneContext.close();
+
+  // BRW-04: zh-CN: the section reads in Chinese, with no raw message keys
+  const zhContext = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'zh-CN', timezoneId: 'UTC' });
+  await attachToBrowserContext(zhContext);
+  await zhContext.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'); });
+  const zhPage = await zhContext.newPage();
+  await zhPage.goto(`${frontendUrl}/settings?section=applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+  await zhPage.waitForSelector(test(`application-card-${LISTING_ID}`), { timeout: timeoutMs });
+  const zhText = (await zhPage.locator(test('applications-manager')).innerText()).replace(/\s+/g, ' ');
+  await zhPage.screenshot({ path: path.join(outputDir, 'BRW-04-zh-cn.png') });
+  check('BRW-04b', /安装应用程序/.test(zhText) && /未安装/.test(zhText) && /安装/.test(await zhPage.locator(test(`application-install-${LISTING_ID}`)).innerText()), `zh-CN section text: ${zhText.slice(0, 200)}`);
+  check('BRW-04c', !/applicationsSettings\.|undefined|\{\{/.test(zhText), 'no raw message key or placeholder in the zh-CN section');
+  await zhContext.close();
+
+  // the only console errors are the refusals the probe provokes (a file that needs a replace confirmation, a broken file, a file over the limit)
+  const unexpected = evidence.browserErrors.filter(item => !/^console: Failed to load resource: the server responded with a status of (409|400|413)/.test(item));
+  check('BRW-console', unexpected.length === 0, `browser errors: ${unexpected.join(' | ') || 'none'}`);
+  evidence.result = evidence.softFailures.length ? 'Fail' : 'Pass';
   await context.close();
 } catch (error) {
   evidence.error = error?.stack || String(error);

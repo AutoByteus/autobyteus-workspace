@@ -17,9 +17,10 @@
  *   an entry that `requires` an unknown contract is refused as needing a newer AutoByteus;
  * - Install from a file: the same package file installs; the same application's file is refused until `replace=true`;
  *   a replace keeps the configuration; a file holding two applications and a file with a link are refused, nothing
- *   installed; Remove clears the vault entry;
- * The owner gate of the upload route and of the listing's GraphQL (a phone credential is refused, AC-008) is proved with the
- * real gate in `tests/unit/api/rest/application-package-files-route.test.ts` and the resolver tests.
+ *   installed; Remove clears the vault entry.
+ * The owner gate on a real node (a paired phone's credential, AC-008), data survival across Update and Remove, a node
+ * restart, a busy application, first-install refusals, folder installs, a node without internet and the upload limit
+ * are `application-listing-lifecycle.e2e.test.ts`; the harness both files use is `helpers/listing-harness.ts`.
  *
  * Boundary: the built server (`dist/app.js`, a child process) on a test-owned runtime root and its own database vault; no
  * model, no account, no real key, no internet (the "publisher" is loopback). Values are dummy only.
@@ -29,177 +30,30 @@
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/application-listing.e2e.test.ts --no-watch
  */
-import { createHash, generateKeyPairSync, randomBytes, sign, type KeyObject } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { generateKeyPairSync, randomBytes } from "node:crypto";
 import fs from "node:fs";
-import https from "node:https";
-import os from "node:os";
 import path from "node:path";
-import type { AddressInfo } from "node:net";
-import { DatabaseSync } from "node:sqlite";
 import { create } from "tar";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildConfigurationProbePackage } from "../../fixtures/application-configuration/build-package.mjs";
 import {
-  createSanitizedTestEnvironment,
-  removeOwnedTestRuntime,
-  reserveLoopbackPort,
-  resolveTestDatabaseLocation,
-  startBuiltTestServer,
-  testRuntimeRoot,
-} from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
-import {
-  buildConfigurationProbePackage,
-  CONFIGURATION_PROBE_APPLICATION_ID,
-} from "../../fixtures/application-configuration/build-package.mjs";
+  APP_ID,
+  BASE_FIELDS,
+  disposeHarness,
+  LISTING_ID,
+  packFixture,
+  Publisher,
+  Studio,
+  tempFolder,
+  V11_FIELDS,
+  type Json,
+} from "./helpers/listing-harness.js";
 
-type Json = Record<string, any>;
-type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
-
-const APP_ID = CONFIGURATION_PROBE_APPLICATION_ID;
-const LISTING_ID = `acme/${APP_ID}`;
 const SECRET = `dummy-listing-${randomBytes(8).toString("hex")}-unique`;
-const BASE_FIELDS = [
-  { key: "greeting", label: "Greeting", kind: "text", default: "hello" },
-  { key: "apiKey", label: "API key", kind: "secret" },
-];
-const V11_FIELDS = [...BASE_FIELDS, { key: "closing", label: "Closing line", kind: "text", default: "bye" }];
 
-const tempFolders: string[] = [];
-const tempFolder = (label: string): string => {
-  const folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `app-listing-${label}-`)));
-  tempFolders.push(folder);
-  return folder;
-};
-const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
-
-/** A released package file of the fixture application: `applications/<id>/…` as one `.tar.gz`. */
-const packFixture = async (fields: unknown[], applicationId = APP_ID): Promise<Buffer> => {
-  const root = path.join(tempFolder("pkg"), "package");
-  buildConfigurationProbePackage({ destination: root, applicationId, fields });
-  const archive = path.join(tempFolder("archive"), "package.tar.gz");
-  await create({ gzip: true, file: archive, cwd: root, portable: true }, ["applications"]);
-  return fs.readFileSync(archive);
-};
-
-/** The publisher: HTTPS on loopback (self-signed), serving the signed listing and the package files it names. */
-class Publisher {
-  readonly files = new Map<string, Buffer>();
-  readonly keys = generateKeyPairSync("ed25519");
-  unreachable = false;
-  readonly certFile: string;
-  private server!: https.Server;
-  port = 0;
-
-  constructor() {
-    const folder = tempFolder("tls");
-    this.certFile = path.join(folder, "cert.pem");
-    execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-days", "2",
-      "-keyout", path.join(folder, "key.pem"), "-out", this.certFile, "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1,DNS:localhost"],
-      { stdio: "ignore" });
-  }
-
-  async start(): Promise<void> {
-    const folder = path.dirname(this.certFile);
-    this.server = https.createServer({ key: fs.readFileSync(path.join(folder, "key.pem")), cert: fs.readFileSync(this.certFile) }, (request, response) => {
-      const body = this.unreachable ? undefined : this.files.get(request.url ?? "");
-      if (!body) { response.writeHead(this.unreachable ? 503 : 404).end(); return; }
-      response.writeHead(200, { "content-length": body.length }).end(body);
-    });
-    await new Promise<void>((resolve) => this.server.listen(0, "127.0.0.1", () => resolve()));
-    this.port = (this.server.address() as AddressInfo).port;
-  }
-
-  async stop(): Promise<void> { await new Promise<void>((resolve) => this.server?.close(() => resolve())); }
-
-  get url(): string { return `https://127.0.0.1:${this.port}`; }
-  get listingUrl(): string { return `${this.url}/applications-listing.json`; }
-  get publicKeyPem(): string { return this.keys.publicKey.export({ type: "spki", format: "pem" }).toString(); }
-
-  /** Publishes the package file and returns the listing entry that names it. */
-  publish(bytes: Buffer, version: string, extra: Json = {}): Json {
-    const name = `${APP_ID}-${version}.tar.gz`;
-    this.files.set(`/${name}`, bytes);
-    return {
-      id: LISTING_ID, name: "Configuration Probe", description: "Takes a text and a secret.", publisher: "Acme", version,
-      icon: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-      requires: {}, packageUrl: `${this.url}/${name}`, sha256: sha256(bytes), ...extra,
-    };
-  }
-
-  publishListing(entries: Json[], signWith: KeyObject = this.keys.privateKey): void {
-    const bytes = Buffer.from(JSON.stringify({ applications: entries }));
-    this.files.set("/applications-listing.json", bytes);
-    this.files.set("/applications-listing.json.sig", Buffer.from(sign(null, bytes, signWith).toString("base64")));
-  }
-}
-
-const owned: Array<{ runtimeRoot: string; database: ReturnType<typeof resolveTestDatabaseLocation> }> = [];
-const servers = new Set<RunningServer>();
-
-class Studio {
-  constructor(readonly server: RunningServer, readonly runtime: (typeof owned)[number]) {}
-
-  async graphql(query: string, variables: Record<string, unknown> = {}): Promise<{ data?: Json; errors?: Array<{ message: string; extensions?: Json }> }> {
-    const response = await fetch(`${this.server.serverUrl}/graphql`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
-    return await response.json() as { data?: Json; errors?: Array<{ message: string; extensions?: Json }> };
-  }
-
-  async rest(method: string, route: string, body?: unknown): Promise<{ status: number; body: any }> {
-    const response = await fetch(`${this.server.serverUrl}/rest${route}`, {
-      method, headers: body === undefined ? {} : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    const text = await response.text();
-    return { status: response.status, body: text ? JSON.parse(text) : null };
-  }
-
-  async uploadFile(bytes: Buffer, fileName: string, replace = false): Promise<{ status: number; body: any }> {
-    const response = await fetch(`${this.server.serverUrl}/rest/application-package-files?fileName=${encodeURIComponent(fileName)}&replace=${replace}`, {
-      method: "POST", headers: { "content-type": "application/octet-stream" }, body: new Uint8Array(bytes),
-    });
-    return { status: response.status, body: await response.json() as any };
-  }
-
-  async view(refresh = true): Promise<Json> {
-    const result = await this.graphql("query($refresh: Boolean!) { applicationListing(refresh: $refresh) { status items { listingId name version publisher needsNewerAutoByteus installedPackageId installedVersion updateAvailable busy } } }", { refresh });
-    if (result.errors?.length) throw new Error(result.errors.map((entry) => entry.message).join(" | "));
-    return result.data!.applicationListing;
-  }
-
-  itemOf(view: Json): Json | undefined { return (view.items as Json[]).find((item) => item.listingId === LISTING_ID); }
-  install() { return this.graphql("mutation($id: String!) { installListedApplication(listingId: $id) { status items { listingId installedVersion } } }", { id: LISTING_ID }); }
-  update() { return this.graphql("mutation($id: String!) { updateListedApplication(listingId: $id) { status items { listingId installedVersion updateAvailable } } }", { id: LISTING_ID }); }
-  removePackage(packageId: string) { return this.graphql("mutation($id: String!) { removeApplicationPackage(packageId: $id) { packageId } }", { id: packageId }); }
-  packages(): Promise<Json[]> { return this.graphql("{ applicationPackages { packageId sourceKind fileName displayName } }").then((result) => result.data!.applicationPackages); }
-
-  async applicationId(localId = APP_ID): Promise<string | undefined> {
-    const apps = await this.graphql("{ listApplications { id localApplicationId } }");
-    return (apps.data?.listApplications as Json[] | undefined)?.find((app) => app.localApplicationId === localId)?.id;
-  }
-
-  configuration(applicationId: string) { return this.rest("GET", `/applications/${encodeURIComponent(applicationId)}/configuration`); }
-  save(applicationId: string, changes: unknown[]) { return this.rest("PUT", `/applications/${encodeURIComponent(applicationId)}/configuration`, { changes }); }
-
-  vaultEntryIds(): string[] {
-    const database = new DatabaseSync(this.runtime.database.databasePath, { readOnly: true });
-    try {
-      return (database.prepare("SELECT secret_id FROM secret_entries WHERE secret_id LIKE 'app-config.%' ORDER BY secret_id").all() as Array<{ secret_id: string }>).map((row) => row.secret_id);
-    } finally { database.close(); }
-  }
-
-  get packagesFolder(): string { return path.join(this.runtime.runtimeRoot, "application-packages"); }
-  async stop(): Promise<void> { await this.server.stop(); servers.delete(this.server); }
-}
-
-afterAll(async () => {
-  for (const server of servers) if (server.child.exitCode === null) server.child.kill("SIGKILL");
-  for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot, target.database);
-  for (const folder of tempFolders) fs.rmSync(folder, { recursive: true, force: true });
-}, 60_000);
+afterAll(disposeHarness, 60_000);
 
 describe("application listing and file install through the built Studio server", () => {
-  const suffix = `${process.pid}-${Date.now()}-${randomBytes(3).toString("hex")}`;
-  const runtime = { runtimeRoot: path.join(testRuntimeRoot, `app-listing-${suffix}`), database: resolveTestDatabaseLocation(`file:./db/app-listing-${suffix}.db`) };
-  owned.push(runtime);
   const publisher = new Publisher();
   let studio: Studio;
   let v10: Buffer;
@@ -211,18 +65,7 @@ describe("application listing and file install through the built Studio server",
     v10 = await packFixture(BASE_FIELDS);
     v11 = await packFixture(V11_FIELDS);
     publisher.publishListing([publisher.publish(v10, "1.0.0")]);
-    const port = await reserveLoopbackPort();
-    const server = await startBuiltTestServer({
-      runtimeRoot: runtime.runtimeRoot, databaseUrlOverride: runtime.database.databaseUrl, port, timeoutMs: 240_000,
-      environment: createSanitizedTestEnvironment({
-        HOME: tempFolder("home"), OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9",
-        AUTOBYTEUS_APPLICATIONS_LISTING_URL: publisher.listingUrl,
-        AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY: publisher.publicKeyPem,
-        NODE_EXTRA_CA_CERTS: publisher.certFile,
-      }),
-    });
-    servers.add(server);
-    studio = new Studio(server, runtime);
+    studio = await Studio.start({ label: "journey", publisher });
   }, 300_000);
 
   afterAll(async () => {
