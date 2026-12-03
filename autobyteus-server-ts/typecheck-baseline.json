@@ -45,7 +45,6 @@
   "tests/e2e/runtime/codex-team-inter-agent-roundtrip.e2e.test.ts": 1,
   "tests/e2e/runtime/configured-skill-on-demand-loading.e2e.test.ts": 2,
   "tests/e2e/runtime/grok-build-compaction-live.e2e.test.ts": 2,
-  "tests/e2e/runtime/mixed-task-delegation.e2e.test.ts": 2,
   "tests/e2e/runtime/mixed-team-runtime-graphql.e2e.test.ts": 3,
   "tests/e2e/runtime/skill-update-notice-live.e2e.test.ts": 6,
   "tests/e2e/skills/github-skill-runtime-harness.ts": 2,

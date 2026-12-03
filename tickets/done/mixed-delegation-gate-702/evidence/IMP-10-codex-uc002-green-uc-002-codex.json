@@ -1,0 +1,12 @@
+{
+  "runtime": "codex",
+  "delegatorRunId": "delegator_0edf3b03_9273e06f7b9f4d00959dfa93d00c41f7",
+  "copyRunId": "delegated_worker_0edf3b03_f99feda9ce3e43c8824526f96260f8b9",
+  "copyRuntimeKind": "codex_app_server",
+  "copyLaunchAutoExecuteTools": false,
+  "approvalTool": "send_message_to",
+  "approvalArguments": "{\"target_agent_run_id\":\"delegator_0edf3b03_9273e06f7b9f4d00959dfa93d00c41f7\",\"content\":\"APPROVED_DONE_088aa03b\"}",
+  "heldMs": 75030,
+  "statusesWhileWaiting": [],
+  "replyAfterApprovalMs": 57
+}

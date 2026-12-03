@@ -1,0 +1,418 @@
+# IMP-17-m-c-first-diag
+# Command: env -i <allowlist> RUN_CLAUDE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts --no-watch -t "UC-002 claude"
+# Tree: c85c60874a + first M-C with temporary M702DIAG logging (IMP-17-M-C-first-diag.diff), reverted
+# Environment: macOS (Darwin 25.5.0), node 22.21.1; env -i allowlist PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT (+ CODEX_HOME=<throwaway folder linking ~/.codex/auth.json> for Codex); delegator and Claude copies in api-key mode on the test vault, throwaway CLAUDE_CONFIG_DIR
+# Date: 2026-12-02
+# Note: Diagnosis: after TOOL_APPROVAL_REQUESTED the canonical 'AGENT_STATUS running' before TOKEN_USAGE_UPDATED cancels the timer the mutation armed; no 'M702DIAG quiescent' line: the idle check never ran. The rule's owner is the watch's cancel on running (a waiting turn reports running) plus the active-turn guard
+# uptime before:  1:07  up 1 day,  7:31, 10 users, load averages: 15.53 21.69 30.65
+# uptime after:  1:09  up 1 day,  7:33, 10 users, load averages: 22.68 21.40 29.49
+# ---- vitest output (ANSI stripped) ----
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:64051) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/.env
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[2026-12-03T00:07:46.080Z] [INFO] [secret-management.vault] Secret vault: test vault /Users/normy/.autobyteus-test/vault (read-only)
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/mixed-delegation-gate-702/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+[2026-12-03T00:07:46.138Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Node access: local control socket not opened. The node's local control socket path is 122 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Private network: caller socket not opened. The private network's caller socket path is 119 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Creating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Registered required tool unit: Sandbox Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Agent Definition created successfully with ID: delegated-worker-4c2f10db
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Agent Definition created successfully with ID: delegator-4c2f10db
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/workspace-dOrDkQ
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/workspace-dOrDkQ.
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Created and registered workspace ID: agent_ws_530a18291c2419a96a1ebbf5e187b451fb790b3ac113bcf63df1c9b448567c25
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/workspace-dOrDkQ
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/workspace-dOrDkQ.
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Reusing registered workspace ID: agent_ws_530a18291c2419a96a1ebbf5e187b451fb790b3ac113bcf63df1c9b448567c25
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/memory/agents/delegator_4c2f10db_b6fdbd007f444e5e9b09682d34080b0b/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Agent websocket attached for run delegator_4c2f10db_b6fdbd007f444e5e9b09682d34080b0b
+Created agent session 139a5cf8-8410-4531-aada-7a02fe9d65c6 for run delegator_4c2f10db_b6fdbd007f444e5e9b09682d34080b0b
+Agent WebSocket connected: session=139a5cf8-8410-4531-aada-7a02fe9d65c6, run=delegator_4c2f10db_b6fdbd007f444e5e9b09682d34080b0b
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/memory/agents/delegator_4c2f10db_b6fdbd007f444e5e9b09682d34080b0b/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/workspace-dOrDkQ
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/workspace-dOrDkQ.
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Reusing registered workspace ID: agent_ws_530a18291c2419a96a1ebbf5e187b451fb790b3ac113bcf63df1c9b448567c25
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/workspace-dOrDkQ
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/workspace-dOrDkQ.
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Reusing registered workspace ID: agent_ws_530a18291c2419a96a1ebbf5e187b451fb790b3ac113bcf63df1c9b448567c25
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/memory/agents/delegated_worker_4c2f10db_97e5065ce0a14ef5b51253b7ed255a16/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_INPUT_STATE 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS initializing
+M702DIAG watch  AGENT_INPUT_STATE 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  TURN_STARTED 
+M702DIAG watch  AGENT_INPUT_STATE 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  SYSTEM_INSTRUCTIONS_SUPPLIED 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_INPUT_STATE 
+M702DIAG watch  AGENT_STATUS running
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  SYSTEM_TASK_NOTIFICATION 
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Agent websocket attached for run delegated_worker_4c2f10db_97e5065ce0a14ef5b51253b7ed255a16
+Created agent session e469cfc5-86fc-4407-aaca-58fbd8a293ef for run delegated_worker_4c2f10db_97e5065ce0a14ef5b51253b7ed255a16
+Agent WebSocket connected: session=e469cfc5-86fc-4407-aaca-58fbd8a293ef, run=delegated_worker_4c2f10db_97e5065ce0a14ef5b51253b7ed255a16
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/memory/agents/delegated_worker_4c2f10db_97e5065ce0a14ef5b51253b7ed255a16/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  SEGMENT_START 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  TOOL_EXECUTION_STARTED 
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  FILE_CHANGE 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  TOOL_APPROVAL_REQUESTED 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  TOKEN_USAGE_UPDATED 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  TOOL_APPROVED 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  SEGMENT_END 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  TOOL_EXECUTION_SUCCEEDED 
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  FILE_CHANGE 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  SEGMENT_START 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  TOOL_EXECUTION_STARTED 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  TOOL_APPROVED 
+
+stderr | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+M702DIAG watch  AGENT_STATUS running
+M702DIAG watch  TOKEN_USAGE_UPDATED 
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes > UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes
+[uc-002-claude-delegated_worker_4c2f10db_97e5065ce0a14ef5b51253b7ed255a16] {"runtime":"claude","delegatorRunId":"delegator_4c2f10db_b6fdbd007f444e5e9b09682d34080b0b","copyRunId":"delegated_worker_4c2f10db_97e5065ce0a14ef5b51253b7ed255a16","copyRuntimeKind":"claude_agent_sdk","copyLaunchAutoExecuteTools":false,"approvalTool":"Write","approvalArguments":"{\"file_path\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mixed-delegation-approval-team-live-RMRYiZ/workspace-dOrDkQ/approval-c5a7208d.txt\",\"content\":\"GATE_c5a7208d\"}","heldMs":75153,"statusesWhileWaiting":[],"replyAfterApprovalMs":2002}
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Closed agent session e469cfc5-86fc-4407-aaca-58fbd8a293ef
+Agent WebSocket disconnected: e469cfc5-86fc-4407-aaca-58fbd8a293ef
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Closed agent session 139a5cf8-8410-4531-aada-7a02fe9d65c6
+Agent WebSocket disconnected: 139a5cf8-8410-4531-aada-7a02fe9d65c6
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Agent Definition with ID delegator-4c2f10db deleted successfully.
+
+stdout | tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts > Live delegated copies: a copy waiting for approval is not shut down; a Team copy idles out as a whole and wakes
+Agent Definition with ID delegated-worker-4c2f10db deleted successfully.
+
+ ✓ tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts (4 tests | 3 skipped) 85476ms
+     ✓ UC-002 claude: a copy whose tool call waits for approval past the grace period is not shut down, then completes  83798ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  01:07:32
+   Duration  99.09s (transform 9.53s, setup 155ms, import 12.85s, tests 85.48s, environment 0ms)
+

@@ -729,18 +729,29 @@ the user's running app/data. Follow `TESTING.md` isolation and exact cleanup.
 - Durable long-turn attribution probes live under `tests/integration/runtime-execution/codex-app-server/thread/`.
 - `codex-raw-vs-backend-cadence.probe.test.ts` compares native raw `item/agentMessage/delta` cadence with backend `SEGMENT_CONTENT` cadence in the same run.
 - `codex-long-turn-cadence.probe.test.ts` records backend long-turn event cadence over time.
-- `tests/e2e/runtime/mixed-task-delegation.e2e.test.ts` is the gated live
-  delegated-child resource-lifecycle proof across AutoByteus (LMStudio), Codex,
-  and Claude: `delegate_task` spawn, run-ID conversation, idle shutdown after
-  the grace period, and wake-on-message with restored context. It skips without
-  its live flags. Enable runtimes with `RUN_LMSTUDIO_E2E=1`, `RUN_CODEX_E2E=1`,
-  and/or `RUN_CLAUDE_E2E=1` (model pins: `LMSTUDIO_MODEL_ID` /
-  `LMSTUDIO_TARGET_TEXT_MODEL`, `CODEX_E2E_TOOL_MODEL`, `CLAUDE_E2E_TOOL_MODEL`)
-  and shorten the grace period with
-  `AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS=60000`. Run it from a
-  sanitized environment that does not inherit a real `DATABASE_URL` or
-  `AUTOBYTEUS_MEMORY_DIR`. Example:
-  `RUN_LMSTUDIO_E2E=1 RUN_CODEX_E2E=1 RUN_CLAUDE_E2E=1 AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS=60000 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/mixed-task-delegation.e2e.test.ts --no-file-parallelism`.
+- `tests/e2e/runtime/mixed-task-delegation.e2e.test.ts` and
+  `mixed-task-delegation-approval-and-team.e2e.test.ts` are the gated live proof
+  of a delegated copy's lifecycle under the Collaboration Model (CM-5, CM-7,
+  CM-13; since autobyteus-702). A standalone Claude delegator delegates to a
+  catalog agent whose default launch is the runtime under test; the copy is read
+  on its own stream and `/ws/run-status`. Per runtime: the copy replies, is
+  idle-shut-down one grace period (60 s) after it is quiet, an unrelated run's
+  message by its run ID is refused (`TARGET_AGENT_RUN_NOT_ACTIVE`) and wakes
+  nothing, and the delegator's message wakes it with its conversation; stopping
+  the delegator stops nothing it delegated to, and the restored delegator wakes
+  the copy; a copy waiting for tool approval past the grace period is not shut
+  down. On Claude also: a delegated Team copy idles out as a whole, wakes through
+  its coordinator, and a grandchild wakes its idle-shut-down coordinator. Each
+  runtime has its own gate: `RUN_CLAUDE_E2E=1`, `RUN_CODEX_E2E=1` (with
+  `CODEX_HOME` a throwaway folder that links the login's `auth.json`; model
+  `CODEX_E2E_MODEL`, default `gpt-6.1-terra` at medium) and `RUN_DEEPSEEK_E2E=1`
+  (the AutoByteus runtime over DeepSeek from the test vault); every case needs the
+  Claude CLI and the test vault (the delegator runs in `api-key` mode with a
+  throwaway `CLAUDE_CONFIG_DIR`). The headers give the commands. The runtimes
+  covered are Claude (`haiku`), Codex (`gpt-6.1-terra`) and AutoByteus
+  (`deepseek-v4-flash`). LM Studio is not covered: a run would load a local model
+  into the user's LM Studio, which needs the owner's OK to load it just-in-time and
+  unload it after.
 - `tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts` is the
   gated live proof of [App-server generations per folder](#app-server-generations-per-folder),
   with real Codex on the built server. It kills the app-server under two runs in

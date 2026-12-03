@@ -1,0 +1,25 @@
+# merge rerun plan inputs (reusing-test-results.md, After a merge or rebase of the base); 2026-12-03T01:29:32Z
+merge-base f50a80e57e; ticket head before the merge 40c8ae6bef (code c85c60874a); incoming base origin/personal b8dc529f70; merged commit 7b405d5227
+
+## own files outside tickets/ (merge-base to ticket head):        6
+autobyteus-server-ts/docs/modules/codex_integration.md
+autobyteus-server-ts/tests/e2e/helpers/delegated-copy-live-gate.ts
+autobyteus-server-ts/tests/e2e/helpers/mixed-delegation-live.ts
+autobyteus-server-ts/tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/mixed-task-delegation.e2e.test.ts
+autobyteus-server-ts/typecheck-baseline.json
+
+## incoming files (merge-base to origin/personal):      223; outside tickets/: 45
+
+## files in both lists: none; conflicts resolved by hand:        0
+
+## product source changed by the ticket:        0
+
+## incoming files inside the ticket's files' import closure (the two mixed suites, their helper, and 701's two gates and the shared helper; 2186 files):
+autobyteus-server-ts/src/config/app-config.ts  (the server's database path now comes from serverDatabasePath(dataDir, APP_ENV); getDbDir() is path.join(dataDir, 'db') on both sides, so the path is unchanged: <dataDir>/db/<development|test|production>.db)
+autobyteus-server-ts/src/config/environment-assignment-lines.ts  (.env assignment text editing; no suite edits an environment file)
+autobyteus-server-ts/src/projects/domain/models.ts  (comment only)
+
+## incoming shared test setup: tests/setup/prisma-test-config.ts getTestDatabasePath() now calls serverDatabasePath(getTestDataDir(), 'test'): the same file as before; the live suites run under env -i with their own data roots and do not import it
+## lockfile and package.json: no incoming change; contract packages: none; GraphQL/generated: none
+## incoming tests that import the ticket's helpers or gates: none

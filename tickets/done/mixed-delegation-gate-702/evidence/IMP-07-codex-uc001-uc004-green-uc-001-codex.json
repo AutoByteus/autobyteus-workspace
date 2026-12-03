@@ -1,0 +1,20 @@
+{
+  "runtime": "codex",
+  "model": "gpt-6.1-terra",
+  "delegatorRunId": "delegator_8bab5b13_8d8032adf48f483390a8cdd1567d50d8",
+  "copyRunId": "delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f",
+  "copyRuntimeKind": "codex_app_server",
+  "quietToOfflineMs": 60051,
+  "statusesAfterReply": [
+    "idle@1298",
+    "offline@61349"
+  ],
+  "unrelatedOutcome": {
+    "type": "TOOL_EXECUTION_FAILED",
+    "payload": "{\"invocation_id\":\"toolu_01DCBWzW4DMBzrPDZkYqMrvn\",\"tool_name\":\"send_message_to\",\"turn_id\":\"unrelated_sender_bbca2f9f_c6e8ebe1f7f74f87bf0dbb33b9da5ef0:turn:0defee0e-1022-4c33-bddc-16807f6b0ad0\",\"arguments\":{\"target_agent_run_id\":\"delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f\",\"content\":\"Unrelated probe bbca2f9f\"},\"error\":\"{\\\"accepted\\\":false,\\\"code\\\":\\\"TARGET_AGENT_RUN_NOT_ACTIVE\\\",\\\"message\\\":\\\"No running agent has the run id 'delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f', so the message was not sent. A stopped agent is not woken. Use an exact run id you were given: "
+  },
+  "wokenByUnrelated": [],
+  "delegatorSend": "{\"invocation_id\":\"toolu_016kf7A9NQiS1Vh7ex5ncsJL\",\"tool_name\":\"send_message_to\",\"turn_id\":\"delegator_8bab5b13_8d8032adf48f483390a8cdd1567d50d8:turn:bb58699a-078d-42af-8db6-9111492d2b60\",\"arguments\":{\"target_agent_run_id\":\"delegated_worker_8bab5b13_4362f3d10a174beca10f922b33c4034f\",\"content\":\"Follow-up from your delegator: call send_message_to exactly once with target_agent_run_id \\\"delegator_8bab5",
+  "wokeAfterMs": 8669,
+  "recalledContent": "RECALLED RECALL_CODEX_bbca2f9f"
+}
