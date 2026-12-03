@@ -1,7 +1,7 @@
 # Implementation Handoff: autobyteus-19 — Codex on a relay node's ChatGPT login
 
 Ticket folder: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/codex-relay-https-19/tickets/in-progress/codex-relay-https-19/`
-Branch `feature/codex-relay-https-19`. Implementation commit `ccc09d2282` (on SR-004 `44170f7e25`); evidence and these documents in the commit after it.
+Branch `feature/codex-relay-https-19`. Implementation commit `ccc09d2282` (on SR-004 `44170f7e25`); evidence and these documents in the commit after it. IR-002 (DR-001 Local Fix) is the commit after delivery's `b998eabb22`, on the merge `bc23191b1a` of origin/personal @ `8e1609ec00`. Nothing is pushed.
 
 ## Upstream Artifact Package
 
@@ -13,17 +13,19 @@ Branch `feature/codex-relay-https-19`. Implementation commit `ccc09d2282` (on SR
 - Supplemental task artifacts: [evidence/P19-probe-summary.md](evidence/P19-probe-summary.md), `evidence/P19-*`, `probes/`
 - Design review report: [design-review-report.md](design-review-report.md)
 - Architecture review revision record: [architecture-review-revision-record.md](architecture-review-revision-record.md)
-- Triggering rework report: N/A (initial)
+- Triggering rework report: [release-deployment-report.md](release-deployment-report.md), DR-001 `Blocked`, Local Fix ([delivery-revision-record.md](delivery-revision-record.md))
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Local Fix` (DR-001)
 - Implementation revision record: [implementation-revision-record.md](implementation-revision-record.md)
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002` (on IR-001)
 - Related solution revision IDs: SR-002, SR-003, SR-004
 - Related architecture-review revision IDs: ARCH-REV-001
-- Related code-review / API/E2E / delivery revision IDs: CRR-001 `Pass` on IR-001 (`ccc09d2282`), no findings ([code-review-report.md](code-review-report.md)); routed by the reviewer to `/api_e2e_engineer`. API/E2E, delivery: N/A
-- Triggering finding IDs: N/A (non-blocking N-1..N-5 handled below)
+- Related code-review / API/E2E / delivery revision IDs: CRR-001 `Pass` on IR-001 (`ccc09d2282`), no findings ([code-review-report.md](code-review-report.md)); routed by the reviewer to `/api_e2e_engineer`. API/E2E: round 1 `Pass` (API-REV-001). Delivery: DR-001 `Blocked` (Local Fix)
+- Triggering finding IDs: DR-001 (the base refresh broke the gated Docker suite's test-runtime calls: TS2353 at line 200, TS2554 at line 373). IR-001's non-blocking N-1..N-5 handled below
+
+IR-002 (DR-001): `tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts` follows autobyteus-623's test-runtime API. The `DATABASE_URL` constant and the `databaseUrlOverride` option are gone (the relay node's database is now `<RUNTIME_ROOT>/db/test.db`), and cleanup calls `removeOwnedTestRuntime(relay.runtimeRoot)`. The header now says the database is inside the relay node's data root. The suite has no other dependence on the retired location settings. It never sets `DB_TYPE` or `AUTOBYTEUS_LOG_DIR`, and reads no DB or log path. It reads the relay output through `relay.output()` and its activity under `RUNTIME_ROOT/provider-relays/`. Its C2 line in `RUNTIME_ROOT/.env` survives restarts, because `materializeTestRuntime` keeps lines that are neither fixed nor retired. `RUNTIME_ROOT` is under `tests/.tmp`, so the new account-data-folder check accepts it. No product source changed.
 
 Codex is a login-token runtime again. On a relayed node listing `codex_app_server` in C1, the Codex app-server launches as the custom provider `autobyteus_relay` on the ChatGPT login (`requires_openai_auth=true`, `supports_websockets=false`, `wire_api="responses"`, `capabilities={remote_compaction="v2"}`), `base_url=<relay>/backend-api/codex`, `chatgpt_base_url=<relay>/backend-api/`, `features.apps=false`, `features.plugins=false`, against the existing plain-HTTP loopback relay, with `CODEX_HOME=<app-data-dir>/codex-relay-home` holding a placeholder `auth.json`. The relay node attaches its own Codex login (access token as Bearer, account as `chatgpt-account-id`) on the `openai` login-token route to `https://chatgpt.com`, or refuses. The sandbox offer lists Codex when available. No TLS, certificate, listener, route or persisted state was added.
 
@@ -33,8 +35,8 @@ Codex is a login-token runtime again. On a relayed node listing `codex_app_serve
 - Architecture risk: `High`
 - Design classification section: design-spec § Task Size And Architectural Risk
 - Classification confirmed or changed: `Confirmed`
-- Evidence and rationale: 10 source files changed in the two named areas (+133/−32 in `src`), all inside existing owners; the credential-lending contract and C1 values change as designed. Escalation triggers checked: Codex behaved as in P19 on both versions (IMP-05..07); no new listener, certificate, route or persisted state; API-key, Claude and Grok paths unchanged (their tests pass, IMP-02/03/08)
-- Selected route: `Code Review` (`/code_reviewer`)
+- Evidence and rationale: IR-002 changes one gated test file (3 lines, no product source), so the classification stands. IR-001: 10 source files changed in the two named areas (+133/−32 in `src`), all inside existing owners; the credential-lending contract and C1 values change as designed. Escalation triggers checked: Codex behaved as in P19 on both versions (IMP-05..07); no new listener, certificate, route or persisted state; API-key, Claude and Grok paths unchanged (their tests pass, IMP-02/03/08)
+- Selected route: `Code Review` (`/code_reviewer`), for the test-code fix; then API/E2E's gated suite rerun
 - Lightweight implementation self-review for the direct route: `Not Applicable`
 - New design impact or escalation trigger: `None`
 
@@ -128,6 +130,15 @@ Codex is a login-token runtime again. On a relayed node listing `codex_app_serve
 | IMP-06 | same driver, modes `c2-off` (0.173) and `login-missing` (0.173, 0.172) | source = ccc09d2282 | same | refusal path with every call refused | AC-003, N-1 | Pass | `evidence/IMP-06-live-refused-c2-off-codex-0.173.log`, `evidence/IMP-06-live-refused-login-missing-codex-0.173.log`, `evidence/IMP-06-live-refused-login-missing-codex-0.172.log` | `turnError`: `unexpected status 403 Forbidden: The relay node is not signed in to Codex: sign in to Codex on the relay node., url: …/codex/responses`; `thread/start` ok; no 200 in activity |
 | IMP-07 | same driver, `answer` with `TEST_IE19_KEEP_APPS=1` (control) | source = ccc09d2282 | same | effect of `features.apps/plugins=false` | N-3, D-4 | Pass (control shows the difference) | `evidence/IMP-07-live-control-apps-plugins-on-codex-0.173.log` | `GET /backend-api/ps/plugins/installed PATH_NOT_ALLOWED` ×3, `GET /backend-api/ps/plugins/suggested/codex PATH_NOT_ALLOWED` ×6 |
 | IMP-08 | `pnpm -C autobyteus-server-ts test:unit` | ccc09d2282 | same | whole server unit suite | REQ-006 | Pass | `evidence/IMP-08-server-unit-full.log` | `Test Files  1143 passed \| 5 skipped (1148)`, `Tests  9536 passed \| 10 skipped (9546)` |
+| IMP-09 | `pnpm -C autobyteus-server-ts typecheck` | IR-002 on `b998eabb22` (merge `bc23191b1a`) | Linux, Node 22.23.2 | all server `src` and tests on the merged base, incl. the fixed Docker suite | DR-001 | Pass | `evidence/IMP-09-server-typecheck-dr001.log` | `production errors: 0; test-file errors: 965 in 296 files (baseline 965 in 296 files)`, `[typecheck] PASS`; no `codex-login-token-relay-docker` line (DEL-01 had 967 in 297) |
+| IMP-10 | `pnpm -C autobyteus-server-ts exec vitest run tests/architecture` (API-13) | same | same | architecture rules that read the suite | DR-001 | Pass | `evidence/IMP-10-architecture-tests-dr001.log` | `Test Files  14 passed (14)`, `Tests  73 passed (73)` |
+
+- Base merged this round (rerun plan; delivery's plan in [release-deployment-report.md](release-deployment-report.md)):
+  - Merged commit `bc23191b1a` (origin/personal @ `8e1609ec00`). Validated before it: `7b65045185` (code `ccc09d2282`; `3f31c4c3be` adds only `tickets/**`).
+  - Where the sides meet: the incoming test-runtime bootstrap (`test-support/live-e2e/test-runtime-bootstrap.{mjs,d.mts}`) and `app-config.ts` (retired `DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_LOG_DIR`), which this ticket's gated Docker suite calls. This fix touches only that suite.
+  - Rerun here: the server typecheck (IMP-09) and API-13 (IMP-10).
+  - Still to run: the gated suite CRD-01..06 on the merged state, by API/E2E after the test-code review.
+  - What stands: IMP-01..08 for the product code, which the fix did not touch. Delivery's merged-state results also stand: web typecheck, contract dist, own unit and integration, and the incoming e2e checks (DEL-02..07).
 
 - Not run, and why:
   - Step 5's DEC-006 pair with a test Docker node from a locally built image of the branch: AC-001's container side (no Codex credential in the container), AC-005 live (Claude login token and Gemini on the same pair), AC-002 inside the container. Building and running that pair is API/E2E environment bring-up, which my role leaves to `api_e2e_engineer`; the architecture reviewer's message asked for steps 1–5, so this is a recorded conflict with my skill's boundary. IMP-05..07 already ran the same product relay path with real Codex (both versions) and the real login in one process; the driver can be reused.

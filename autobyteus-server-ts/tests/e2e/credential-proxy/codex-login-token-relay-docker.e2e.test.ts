@@ -2,7 +2,7 @@
  * Codex on the relay node's ChatGPT login, on a relayed Docker node (autobyteus-19, DEC-006 a): a test-owned pair on
  * this computer. Value-free: no token, account ID, pass, credential or setup code is printed or stored.
  *
- * - Relay node: this worktree's BUILT server (`dist/app.js`), its own data root, database and throwaway HOME. Its
+ * - Relay node: this worktree's BUILT server (`dist/app.js`), its own data root (database inside it) and throwaway HOME. Its
  *   `CODEX_HOME` is a throwaway folder whose `auth.json` is a symlink to this computer's Codex login
  *   (`~/.codex/auth.json`, TESTING.md "Test-only runtime CLI settings"): read only, per relayed call. The relay node's
  *   PATH holds no `codex`, so it never runs Codex itself (Codex would renew, and so rewrite, the login). Its owner turns
@@ -96,7 +96,6 @@ const READY = GATE && Boolean(IMAGE) && process.platform === "linux" && fs.exist
 const CONTAINER = `api19-codex-relay-${randomBytes(4).toString("hex")}`;
 const SUFFIX = randomUUID().slice(0, 8);
 const RUNTIME_ROOT = path.join(testRuntimeRoot, `codex-relay-docker-${SUFFIX}`);
-const DATABASE_URL = `file:./db/codex-relay-docker-${SUFFIX}.db`;
 const DATA = "/home/autobyteus/data";
 const WORKSPACE = "/app/autobyteus-server-ts/workspace";
 const RELAY_HOME = `${DATA}/codex-relay-home`;
@@ -197,7 +196,7 @@ const setRelayC2 = (on: boolean) => {
 };
 let relayEnvironment: Record<string, string> = {};
 const startRelay = async (port?: number) => {
-  relay = await startBuiltTestServer({ runtimeRoot: RUNTIME_ROOT, databaseUrlOverride: DATABASE_URL, testVaultSetting: VAULT ?? undefined,
+  relay = await startBuiltTestServer({ runtimeRoot: RUNTIME_ROOT, testVaultSetting: VAULT ?? undefined,
     environment: relayEnvironment, port });
   relayUrl = `http://127.0.0.1:${relay.port}`;
 };
@@ -370,7 +369,7 @@ afterAll(async () => {
   if (forwarder) await new Promise<void>((resolve) => forwarder!.close(() => resolve()));
   if (relay) {
     await relay.stop().catch(() => undefined);
-    await removeOwnedTestRuntime(relay.runtimeRoot, relay.database).catch(() => undefined);
+    await removeOwnedTestRuntime(relay.runtimeRoot).catch(() => undefined);
   }
   if (temp) fs.rmSync(temp, { recursive: true, force: true });
   for (const needle of [...tokenNeedles, ...accountNeedles]) needle.bytes.fill(0);
