@@ -1,9 +1,13 @@
 #!/bin/bash
-# autobyteus-46: sets up the AutoByteus applications repository and its listing signing key, on the founder's Mac.
-# Adapted from the extensions repository setup of autobyteus-657. To be run by the local Computer Use Operator on the
-# founder's word, with no questions:
+# autobyteus-46: sets up the AutoByteus applications repository and its listing signing key.
+# Adapted from the extensions repository setup of autobyteus-657. Run on the founder's word, with no questions, by whoever
+# he gave it to, on his Mac or in the team's environment:
 #
-#   bash <path of this ticket folder>/founder-setup-applications-repository.sh --visibility public
+#   bash <path of this ticket folder>/founder-setup-applications-repository.sh --visibility public [--local-repo <dir>]
+#
+# The workspace repository is found from this ticket folder (its superproject, else the main checkout of the worktree it
+# is in); its origin gives the push address, SSH or https, and only AutoByteus/autobyteus-applications is accepted. The
+# local applications repository is created beside the workspace repository, or at --local-repo <dir>.
 #
 # RULES FOR WHOEVER RUNS IT (an agent included):
 #   - Do not open, read, copy, print, upload or move the private key file. Do not run `cat`, `less`, `open`, `pbcopy`,
@@ -12,9 +16,9 @@
 #
 # What it does:
 #   1. creates the GitHub repository AutoByteus/autobyteus-applications (public: see below);
-#   2. creates the Ed25519 key pair on this Mac; the private key goes into a private folder in the home folder
-#      (folder 700, file 600, outside every repository) and stays there only until the founder backs it up in his
-#      password manager and deletes it; the public key goes into the repository as listing-public-key.pem;
+#   2. creates the Ed25519 key pair on the machine that runs it; the private key goes into a private folder in the home
+#      folder (folder 700, file 600, outside every repository) and stays there only until the founder backs it up in
+#      his password manager and deletes it; the public key goes into the repository as listing-public-key.pem;
 #   3. checks locally that the pair signs and verifies, and that the repository's own tests pass;
 #   4. stores the private key as the repository secret APPLICATIONS_LISTING_SIGNING_KEY (from the file, by stdin);
 #   5. creates the local repository from `applications-repository/` of this ticket folder (README, the empty
@@ -28,8 +32,6 @@ set -euo pipefail
 umask 077
 
 REPO="AutoByteus/autobyteus-applications"
-LOCAL="/Users/normy/autobyteus_org/autobyteus-applications"
-SUPERREPO="/Users/normy/autobyteus_org/autobyteus-workspace-superrepo"
 SECRET_NAME="APPLICATIONS_LISTING_SIGNING_KEY"
 KEYDIR="$HOME/autobyteus-applications-listing-key"
 PRIVATE="$KEYDIR/listing-signing-key.pem"
@@ -38,11 +40,20 @@ CONTENT="$TICKET_DIR/applications-repository"
 
 ok() { printf 'OK: %s\n' "$1"; }
 fail() { printf 'STOPPED: %s\n(No secret was shown. Fix the cause and run the script again.)\n' "$1" >&2; exit 1; }
+# The physical path of a folder that need not exist yet, so that two spellings of one place compare equal.
+physical() {
+  local path="$1" rest="" base
+  while [ ! -d "$path" ]; do rest="/$(basename "$path")$rest"; path="$(dirname "$path")"; done
+  base="$(cd "$path" && pwd -P)"
+  printf '%s%s' "${base%/}" "$rest"
+}
 
 VISIBILITY=""
+LOCAL=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --visibility) VISIBILITY="${2:-}"; shift 2 ;;
+    --local-repo) [ -n "${2:-}" ] || fail "--local-repo needs a folder"; LOCAL="$2"; shift 2 ;;
     *) fail "unknown argument $1" ;;
   esac
 done
@@ -58,11 +69,35 @@ command -v git >/dev/null || fail "git is not installed"
 gh auth status >/dev/null 2>&1 || fail "gh is not signed in"
 ok "gh signed in as $(gh api user --jq .login)"
 [ -d "$CONTENT/.github/workflows" ] && [ -f "$CONTENT/applications-listing.json" ] && [ -f "$CONTENT/scripts/sign-listing.mjs" ] || fail "missing the repository content in $CONTENT"
-[ -d "$SUPERREPO/.git" ] || [ -f "$SUPERREPO/.git" ] || fail "the workspace repository $SUPERREPO is missing"
-ORIGIN_SUPER="$(git -C "$SUPERREPO" config --get remote.origin.url)"
+SUPERREPO="$(git -C "$TICKET_DIR" rev-parse --show-superproject-working-tree 2>/dev/null || true)"
+[ -n "$SUPERREPO" ] || SUPERREPO="$(git -C "$TICKET_DIR" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p' || true)"
+[ -n "$SUPERREPO" ] && [ -e "$SUPERREPO/.git" ] || fail "the workspace repository is missing: $TICKET_DIR is not in a checkout of it"
+SUPERREPO="$(physical "$SUPERREPO")"
+TICKET_TREE="$(physical "$(git -C "$TICKET_DIR" rev-parse --show-toplevel)")"
+LOCAL="$(physical "${LOCAL:-$(dirname "$SUPERREPO")/autobyteus-applications}")"
+ORIGIN_SUPER="$(git -C "$SUPERREPO" config --get remote.origin.url || true)"
 PUSH_URL="${ORIGIN_SUPER%/*}/autobyteus-applications.git"
-case "$PUSH_URL" in git@*:AutoByteus/autobyteus-applications.git) ;; *) fail "could not derive the push address from $ORIGIN_SUPER" ;; esac
-case "$KEYDIR" in "$LOCAL"*|"$SUPERREPO"*|/Users/normy/autobyteus_org/*) fail "the key folder must be outside every repository" ;; esac
+case "$PUSH_URL" in
+  git@*:AutoByteus/autobyteus-applications.git | https://github.com/AutoByteus/autobyteus-applications.git) ;;
+  # (an https address can carry a token: it is taken out of what is printed)
+  *) fail "could not derive the push address from '$(printf '%s' "$ORIGIN_SUPER" | sed -E 's#//[^/@]*@#//#')'" ;;
+esac
+# Outside every repository: the new one, the workspace repository, this checkout, and the folder that holds the repositories.
+for tree in "$LOCAL" "$SUPERREPO" "$TICKET_TREE" "$(dirname "$SUPERREPO")"; do
+  case "$(physical "$KEYDIR")/" in "$tree"/*) fail "the key folder must be outside every repository ($KEYDIR is inside $tree)" ;; esac
+done
+# What is in the local repository gets published: an existing folder is used only if it is empty or is this repository.
+if [ -e "$LOCAL/.git" ]; then
+  LOCAL_ORIGIN="$(git -C "$LOCAL" config --get remote.origin.url || true)"
+  [ -z "$LOCAL_ORIGIN" ] || [ "$LOCAL_ORIGIN" = "$PUSH_URL" ] || fail "$LOCAL is another repository (its origin is not $PUSH_URL)"
+elif [ -e "$LOCAL" ] && { [ ! -d "$LOCAL" ] || [ -n "$(ls -A "$LOCAL")" ]; }; then
+  fail "$LOCAL exists and is neither an empty folder nor a git repository"
+fi
+# The commit identity, as the workspace repository has it (its own configuration or the global one).
+GIT_NAME="$(git -C "$SUPERREPO" config --get user.name || true)"
+GIT_EMAIL="$(git -C "$SUPERREPO" config --get user.email || true)"
+[ -n "$GIT_NAME" ] && [ -n "$GIT_EMAIL" ] || fail "git has no commit identity (user.name and user.email) for $SUPERREPO"
+ok "workspace repository $SUPERREPO; local applications repository $LOCAL; push address $PUSH_URL"
 
 # 1. The GitHub repository
 if gh repo view "$REPO" >/dev/null 2>&1; then
@@ -81,6 +116,9 @@ if [ ! -d "$LOCAL/.git" ]; then
 fi
 cd "$LOCAL"
 [ "$(git symbolic-ref --short HEAD)" = "main" ] || fail "the local repository is not on main"
+# Where the identity is only in the workspace repository's own configuration, the new repository needs it too.
+git config --get user.name >/dev/null || git config user.name "$GIT_NAME"
+git config --get user.email >/dev/null || git config user.email "$GIT_EMAIL"
 if ! git rev-parse --verify -q HEAD >/dev/null; then
   cp -R "$CONTENT/." "$LOCAL/"
   ok "repository content copied from $CONTENT"
