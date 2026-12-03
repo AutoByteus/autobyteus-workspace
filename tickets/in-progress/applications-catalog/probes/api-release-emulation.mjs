@@ -52,7 +52,7 @@ const exec = (command, args, options) => new Promise((resolve) => {
 });
 
 const bootstrap = await import(pathToFileURL(path.join(worktree, 'test-support/live-e2e/test-runtime-bootstrap.mjs')).href);
-const { startBuiltTestServer, createSanitizedTestEnvironment, reserveLoopbackPort, resolveTestDatabaseLocation, removeOwnedTestRuntime, testRuntimeRoot } = bootstrap;
+const { startBuiltTestServer, createSanitizedTestEnvironment, reserveLoopbackPort, removeOwnedTestRuntime, testRuntimeRoot } = bootstrap;
 
 // --- keys and certificate (throwaway) ---------------------------------------------------------------------------------
 const keys = path.join(out, 'keys');
@@ -175,10 +175,9 @@ const owned = [];
 const servers = [];
 const startNode = async (label, environment) => {
   const runtimeRoot = path.join(testRuntimeRoot, `rel-${label}-${process.pid}-${Date.now()}`);
-  const database = resolveTestDatabaseLocation(`file:./db/rel-${label}-${process.pid}.db`);
-  owned.push({ runtimeRoot, database });
+  owned.push({ runtimeRoot });
   const server = await startBuiltTestServer({
-    runtimeRoot, databaseUrlOverride: database.databaseUrl, port: await reserveLoopbackPort(), timeoutMs: 240_000,
+    runtimeRoot, port: await reserveLoopbackPort(), timeoutMs: 240_000,
     environment: createSanitizedTestEnvironment({ HOME: fs.mkdtempSync(path.join(out, `home-${label}-`)), OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: 'http://127.0.0.1:9', ...environment }),
   });
   servers.push(server);
@@ -243,7 +242,7 @@ try {
   record('REL-01-run', false, `stopped: ${error?.stack || error}`);
 } finally {
   for (const server of servers) await server.stop().catch(() => undefined);
-  for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot, target.database).catch(() => undefined);
+  for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot).catch(() => undefined);
   await new Promise((resolve) => publisher.close(resolve));
   fs.rmSync(keys, { recursive: true, force: true });
   fs.writeFileSync(path.join(out, 'result.json'), `${JSON.stringify({ finishedAt: new Date().toISOString(), result: results.every((item) => item.result === 'Pass') ? 'Pass' : 'Fail', results }, null, 2)}\n`);

@@ -21,8 +21,8 @@ import {
   createSanitizedTestEnvironment,
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
   startBuiltTestServer,
+  testRuntimeDatabase,
   testRuntimeRoot,
 } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import {
@@ -217,7 +217,7 @@ export class Publisher {
   }
 }
 
-const owned: Array<{ runtimeRoot: string; database: ReturnType<typeof resolveTestDatabaseLocation> }> = [];
+const owned: Array<{ runtimeRoot: string; database: ReturnType<typeof testRuntimeDatabase> }> = [];
 const servers = new Set<RunningServer>();
 
 export type StudioOptions = { label: string; publisher: Publisher; extraEnvironment?: Record<string, string> };
@@ -233,7 +233,8 @@ export class Studio {
 
   static async start(options: StudioOptions): Promise<Studio> {
     const suffix = `${options.label}-${process.pid}-${Date.now()}`;
-    const runtime = { runtimeRoot: path.join(testRuntimeRoot, `app-listing-${suffix}`), database: resolveTestDatabaseLocation(`file:./db/app-listing-${suffix}.db`) };
+    const runtimeRoot = path.join(testRuntimeRoot, `app-listing-${suffix}`);
+    const runtime = { runtimeRoot, database: testRuntimeDatabase(runtimeRoot) };
     owned.push(runtime);
     const homeFolder = tempFolder("home");
     const studio = new Studio(await Studio.spawn(runtime, options, homeFolder, await reserveLoopbackPort()), runtime, options, homeFolder);
@@ -242,7 +243,7 @@ export class Studio {
 
   private static async spawn(runtime: (typeof owned)[number], options: StudioOptions, homeFolder: string, port: number): Promise<RunningServer> {
     const server = await startBuiltTestServer({
-      runtimeRoot: runtime.runtimeRoot, databaseUrlOverride: runtime.database.databaseUrl, port, timeoutMs: 240_000,
+      runtimeRoot: runtime.runtimeRoot, port, timeoutMs: 240_000,
       environment: createSanitizedTestEnvironment({
         HOME: homeFolder, OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9",
         AUTOBYTEUS_APPLICATIONS_LISTING_URL: options.publisher.listingUrl,
@@ -358,6 +359,6 @@ const expectOk = (status: number, what: string): void => {
 /** Stops every node the suite started that is still running, and removes the runtime roots and temporary folders it owns. */
 export const disposeHarness = async (): Promise<void> => {
   for (const server of servers) if (server.child.exitCode === null) server.child.kill("SIGKILL");
-  for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+  for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot);
   for (const folder of tempFolders) fs.rmSync(folder, { recursive: true, force: true });
 };

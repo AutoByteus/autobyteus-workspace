@@ -89,11 +89,6 @@ const start = (command, args, cwd, env, logPath) => {
   child.once('close', () => log.end());
   return child;
 };
-const run = (command, args, cwd, env, logPath) => new Promise((resolve, reject) => {
-  const child = start(command, args, cwd, env, logPath);
-  child.once('error', reject);
-  child.once('close', (code, signal) => code === 0 ? resolve() : reject(new Error(`${command} ${args.join(' ')} exited ${code}/${signal}; see ${logPath}`)));
-});
 const stop = async child => {
   if (!child) return 'not-started';
   const signal = name => { try { process.kill(-child.pid, name); } catch { child.kill(name); } };
@@ -119,12 +114,9 @@ try {
   assert(executablePath, 'No Chromium found: pass --browser-executable');
   ownedRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'autobyteus-app-listing-probe-'));
   const dataRoot = path.join(ownedRoot, 'server-data');
-  const databasePath = path.join(dataRoot, 'db', 'app-listing-probe.db');
-  await fs.mkdir(path.dirname(databasePath), { recursive: true });
   const [backendPort, frontendPort] = await Promise.all([choosePort(), choosePort()]);
   const backendUrl = `http://127.0.0.1:${backendPort}`;
   const frontendUrl = `http://127.0.0.1:${frontendPort}`;
-  const databaseUrl = pathToFileURL(databasePath).href;
   evidence.isolation = { tempRoot: ownedRoot, backendPort, frontendPort };
 
   // The publisher: HTTPS on loopback with a self-signed certificate; a listing signed with the probe's own key.
@@ -157,9 +149,9 @@ try {
   publishListing([publishPackage(v10.bytes, '1.0.0')]);
 
   const backendEnv = {
-    ...process.env, APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: databaseUrl,
-    AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_LOG_DIR: path.join(dataRoot, 'logs'),
-    AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, AUTOBYTEUS_MEMORY_DIR: path.join(dataRoot, 'memory'),
+    ...process.env, APP_ENV: 'development',
+    AUTOBYTEUS_SERVER_HOST: backendUrl,
+    AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     AUTOBYTEUS_APPLICATIONS_LISTING_URL: `${publisherUrl}/applications-listing.json`,
     AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY: keys.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
@@ -167,10 +159,8 @@ try {
   };
   delete backendEnv.AUTOBYTEUS_TEST_VAULT;
   for (const folder of ['logs', 'memory', 'temp_workspace']) await fs.mkdir(path.join(dataRoot, folder), { recursive: true });
-  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', 'DB_TYPE=sqlite', `DATABASE_URL=${databaseUrl}`, `AUTOBYTEUS_SERVER_HOST=${backendUrl}`].join('\n') + '\n');
+  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${backendUrl}`].join('\n') + '\n');
 
-  await run('corepack', ['pnpm', '-C', serverDir, 'exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'],
-    root, backendEnv, path.join(outputDir, 'database-migrate.log'));
   backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot],
     serverDir, withNodeCredential(backendEnv), path.join(outputDir, 'backend.log'));
   await waitFor('backend health', async () => {

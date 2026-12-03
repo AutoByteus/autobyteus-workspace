@@ -31,7 +31,7 @@ const { buildConfigurationProbePackage, CONFIGURATION_PROBE_APPLICATION_ID: APP_
   pathToFileURL(path.join(serverDir, 'tests/fixtures/application-configuration/build-package.mjs')).href);
 const { create } = createRequire(path.join(serverDir, 'package.json'))('tar');
 const bootstrap = await import(pathToFileURL(path.join(worktree, 'test-support/live-e2e/test-runtime-bootstrap.mjs')).href);
-const { startBuiltTestServer, createSanitizedTestEnvironment, reserveLoopbackPort, resolveTestDatabaseLocation, removeOwnedTestRuntime, testRuntimeRoot, executeGraphql } = bootstrap;
+const { startBuiltTestServer, createSanitizedTestEnvironment, reserveLoopbackPort, removeOwnedTestRuntime, testRuntimeRoot, executeGraphql } = bootstrap;
 
 const FIELDS = [{ key: 'greeting', label: 'Greeting', kind: 'text', default: 'hello' }, { key: 'apiKey', label: 'API key', kind: 'secret' }];
 const ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
@@ -66,10 +66,9 @@ files.set('/applications-listing.json.sig', Buffer.from(sign(null, listing, keys
 // the node
 const suffix = `api46-second-${process.pid}-${Date.now()}`;
 const runtimeRoot = path.join(testRuntimeRoot, suffix);
-const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
 const homeFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'api46-second-home-'));
 const server = await startBuiltTestServer({
-  runtimeRoot, databaseUrlOverride: database.databaseUrl, port: await reserveLoopbackPort(), timeoutMs: 240_000,
+  runtimeRoot, port: await reserveLoopbackPort(), timeoutMs: 240_000,
   environment: createSanitizedTestEnvironment({
     HOME: homeFolder, OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: 'http://127.0.0.1:9',
     AUTOBYTEUS_APPLICATIONS_LISTING_URL: `${publisherUrl}/applications-listing.json`,
@@ -92,7 +91,7 @@ const stop = async () => {
   fs.rmSync(infoFile, { force: true });
   try { await server.stop(); } catch (error) { console.log(`node stop: ${error?.message ?? error}`); }
   await new Promise(resolve => { publisher.closeAllConnections?.(); publisher.close(resolve); });
-  await removeOwnedTestRuntime(runtimeRoot, database).catch(() => undefined);
+  await removeOwnedTestRuntime(runtimeRoot).catch(() => undefined);
   fs.rmSync(homeFolder, { recursive: true, force: true });
   fs.rmSync(workDir, { recursive: true, force: true });
   console.log('second node stopped and removed');
