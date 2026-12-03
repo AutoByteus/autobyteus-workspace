@@ -188,11 +188,11 @@ Each case names the environment it ran in.
 | built nodes, publishers and runtime roots of the vitest suites | Yes | `disposeHarness` in `afterAll` | removed; no process left |
 | browser probe node, Nuxt dev server, Chromium, temp root | Yes | the probe's own cleanup; an earlier crashed run's orphans (pids 64243, 64244, 64379, 64380, 64095, temp root `/tmp/autobyteus-app-listing-probe-2IN5vW`) were killed and removed by me | removed |
 | `dist/` mutations of MUT-01 | Yes | restored from backup, compared byte-identical | restored |
-| REL-01 run folders `/tmp/api46-rel/` | Yes | the evidence is copied; the folder stays in `/tmp` | to be removed after the handoff |
-| fresh clone `/root/.autobyteus-e2e/a46/fresh` (1.3 GB+) | Yes | evidence copied; folder kept until the next round needs a build | to be removed after the handoff or kept for DSK-02 |
-| Electron instance, `Xvnc :187`, `/tmp/a46-own` (app copy, data roots, outputs) | Yes | stopped through the launcher; the wrapper stopped Xvnc; no process left (checked with `ps`) | the folder is removed after the handoff |
+| REL-01 run folders `/tmp/api46-rel/` | Yes | evidence copied, folder deleted | removed |
+| fresh clone `/root/.autobyteus-e2e/a46/fresh` (1.3 GB+) | Yes | evidence copied, folder deleted (a next round builds again from its own commit) | removed |
+| Electron instance, `Xvnc :187`, `/tmp/a46-own` (app copy, data roots, outputs) | Yes | stopped through the launcher; the wrapper stopped Xvnc; no process left (checked with `ps`) | the folder is deleted | removed |
 | the user's running AutoByteus (pid 12774, port 8000, display `:99`) | No | never touched | unchanged |
-| the self-test publisher of KEY-01 | Yes | stopped by pid | stopped |
+| the self-test publisher of KEY-01, the scratch folder `/tmp/api46-ext` and `/tmp/api46-*` logs | Yes | stopped by pid; folders deleted | removed |
 
 ## Preliminary Classification (On `Fail`)
 
