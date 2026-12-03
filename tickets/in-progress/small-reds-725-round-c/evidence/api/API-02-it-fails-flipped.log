@@ -1,0 +1,15 @@
+# API-02 the four it.fails cases flipped to it (temporary copies *.api-flip.test.ts, deleted after), 2026-12-03 23:47:11
+     × rule 1: quiet after quiet does not restart the grace period (the canonical idle before every backend event) 4ms
+     × rule 3: a fire that finds the copy not quiet arms one more grace period, and a later fire shuts it down 1ms
+     × rule 1: a member's quiet after its own quiet does not restart the grace period 4ms
+     × rule 3: a fire that finds the Team not quiet arms one more grace period, and a later fire shuts it down 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 1600 ] to deeply equal [ 1000 ]
+ ❯ tests/unit/agent-team-execution/delegated-team-idle-shutdown-rules.api-flip.test.ts:102:31
+AssertionError: expected [] to deeply equal [ 2000 ]
+ ❯ tests/unit/agent-team-execution/delegated-team-idle-shutdown-rules.api-flip.test.ts:133:31
+AssertionError: expected [ 1600 ] to deeply equal [ 1000 ]
+ ❯ tests/unit/standalone-agent-run-root/delegated-run-idle-shutdown-rules.api-flip.test.ts:120:31
+AssertionError: expected [] to deeply equal [ 2000 ]
+ ❯ tests/unit/standalone-agent-run-root/delegated-run-idle-shutdown-rules.api-flip.test.ts:141:31
+      Tests  4 failed | 12 passed (16)
