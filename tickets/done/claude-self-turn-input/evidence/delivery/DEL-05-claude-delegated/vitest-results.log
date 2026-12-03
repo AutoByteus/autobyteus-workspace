@@ -1,0 +1,7 @@
+start 2026-12-03T08:36:10Z load1=32.33
+[2026-12-03T08:36:25.744Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts (1 test) 162463ms
+     ✓ AC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet  161555ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
