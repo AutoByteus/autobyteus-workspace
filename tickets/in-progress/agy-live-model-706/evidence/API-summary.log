@@ -1,0 +1,4 @@
+API-01-unit exit=0 start-load 11.20 ::       Tests  7 passed (7)
+API-02-uv-scripted exit=0 start-load 12.14 ::       Tests  2 passed (2)
+API-03-red-retired exit=1 start-load 13.69 ::       Tests  3 skipped (3)
+API-04-unit-live-retired exit=1 start-load 16.07 ::       Tests  1 failed (1)
