@@ -237,3 +237,142 @@ Round A above is delivered and unchanged. This section is Round B's, and it is n
 - Successful terminal package eligible for return: `No`
 - Terminal package sent to the Solution Designer: `No` (a `Blocked` result with the classification is sent instead)
 - Terminal message/reference: `send_message_to` `/solution_designer`, `Blocked` (`DR-002`)
+
+---
+
+# Round B — delivery `DR-003`: **Delivered**
+
+The Round B section above (`DR-002`) is the first attempt, blocked at the base integration with a `Design Impact`. The Solution Designer redesigned it (SR-007, SR-008; `ARCH-REV-005` Fail → `ARCH-REV-006` Pass), implementation re-built it (IR-007, FU-014; `CRR-012` Pass) and API/E2E re-validated it (`API-REV-006` Pass, 94 %). This section is the delivery of that package. It supersedes the Round B "Blocked" status; the blocker is resolved.
+
+## Release / Publication / Deployment Scope (Round B, DR-003)
+
+- Round B of `application-configuration-follow-ups` (Project Task `autobyteus-39`): REQ-008…REQ-010, AC-009…AC-013. REQ-011 is closed by decision (`FU-006`). `task_size: Medium`, `architectural_risk: High`, route `Reviewed`.
+- Scope of this delivery: latest-base integration, docs sync, verification from the evidence, ticket archive, finalization onto `origin/personal`, the user's checkout, cleanup. **No release.**
+
+## Project Release Guide (Round B, DR-003)
+
+- `RELEASE.md` at the repository root, read from the ticket worktree at `origin/personal` @ `8340b9069a`; the ticket did not change it. Deviations from the guide: `None`. Choices the guide does not make, stated: the ticket is archived and its worktree and local branches are removed (Round B is the last round); delivery's records reach `personal` in two commits (the ticket branch carries them up to the merge, a record commit on the `finalize/` branch carries the finalization facts), as in Round A. Proposed guide fixes: `None`.
+
+## Handoff Summary (Round B, DR-003)
+
+- Handoff summary: `tickets/done/application-configuration-follow-ups/handoff-summary.md` (`Updated`: a ticket-level status and a Round B section). Delivery revision record: `delivery-revision-record.md`, `DR-003`.
+
+## Initial Delivery Integration Refresh (Round B, DR-003)
+
+- Bootstrap base reference: `origin/personal` @ `fb5ee68322` (the Round A finalization).
+- Latest tracked remote base reference checked: `origin/personal` @ `8340b9069a`; fetched again before the ticket-branch push, the merge and the push to `personal`: @@BASEUNCHANGED@@.
+- Base advanced since bootstrap or previous refresh: `Yes`. Implementation merged `76049d5fe1` (`f3dc779d18`, resolving `DR-002`'s conflicts per SR-007's merge items); the base then moved ten commits (autobyteus-725 Round C, test-only).
+- New base commits integrated into the ticket branch: `Yes`, merge `f69d920efd` of `8340b9069a`: clean, no conflict. No file of the ten commits is a file the ticket changed (checked: the two sets do not intersect).
+- Local checkpoint commit result: `Completed`: `4079e9e2f8`, the architecture reviewer's finished `ARCH-REV-005` (Fail, Design Impact) and `ARCH-REV-006` (Pass, 10.0) documents, which had been left uncommitted in the worktree, committed verbatim before merging (as `dd7efaaa5f` did for `ARCH-REV-004`).
+- Integration method: `Merge`. Integration result: `Completed`.
+- **Rerun plan for the integrated base commits** ([reusing-test-results.md](../references/reusing-test-results.md#after-a-merge-or-rebase-of-the-base)). Merged commit `f69d920efd`; validated before: `6a7f979178` (`API-REV-006`; every later commit up to the merge is a ticket document: `git diff --name-only 6a7f979178 4079e9e2f8 -- . ':!tickets'` is empty). The base's ten commits changed nine files: `tests/architecture/application-framework-boundaries.test.ts`, five runtime E2E files (`agy-` and `claude-delegated-background-task`, `mixed-task-delegation`, `mixed-task-delegation-approval-and-team`, `skill-update-notice-live`), two unit files (`delegated-team-idle-shutdown-rules`, `delegated-run-idle-shutdown-rules`) and one web probe (`agy-actual-solution-designer-skill-org-probe.mjs`).
+
+  | Group | Held | Result |
+  | --- | --- | --- |
+  | 1. Whole-tree checks | `pnpm install --frozen-lockfile`; `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck`; `pnpm -C autobyteus-application-devkit build`; `pnpm -C autobyteus-web codegen:check` | install exit 0; server typecheck PASS (0 production errors; 925 test-file errors in 291 files = baseline); web typecheck PASS (0; 85 in 35 = baseline); devkit build exit 0; `generated/graphql.ts is current` |
+  | 2. Tests of files resolved by hand | none: the merge was clean | not applicable. (Implementation's merge `f3dc779d18` resolved the `DR-002` files by hand; `API-REV-006` reran their tests, and that result stands: the ticket's side did not change since `6a7f979178`.) |
+  | 3. This ticket's tests whose code, fixtures or data the base changed | none: the ten commits changed no file the ticket changed and no harness or fixture | nothing to rerun |
+  | 4. Incoming tests that exercise code this ticket changed | `application-framework-boundaries.test.ts` reads the whole of the server's `src`, which the ticket changed | run inside `pnpm exec vitest run tests/architecture --testTimeout=60000 --no-watch`: **15 files, 75 tests pass**, including it. It was red on the base (`FU-013`); autobyteus-725's `c3407672f4` ("D5: the architecture guard approves the run follower's run-service reach") fixed it on the base, and the merged state is green. The other eight incoming files test agent-team, standalone-run and runtime code the ticket does not change: they stand and were not run |
+  | What stands | everything `API-REV-006` ran at `6a7f979178` for code the base's ten commits did not touch: the devkit plain gate 99 of 99, `test:engine-config` 32 of 32, the scenario script 18 of 18, the older engine 6 of 6, the packaged installation 15 of 15, the load probe, the update-kind case with its negative control, the server unit and integration suites, the E2E subset, the header probe and the page-isolation probe | not rerun |
+
+- Post-integration executable checks rerun: `Yes` (groups 1 and 4). Post-integration verification result: `Passed`.
+- Delivery edits started only after integrated state was current: `Yes` (the merge `f69d920efd` first; then docs sync).
+- Handoff state current with latest tracked remote base: `Yes` (`8340b9069a`).
+- Blocker: `None`.
+
+## Verification (Round B, DR-003)
+
+- Evidence judged: `Sufficient`.
+- Evidence relied on: `api-e2e-execution-coverage-report.md` (`API-REV-006`, final confidence 94 %, seven categories 91–95 %, none below 90 %; the Acceptance-Criteria Proof; the cases `API-B02-devkit`, `API-B10`, `API-B20`, `API-B21`, `API-B22`, `API-B23`, `API-B11`, `API-B13`, `API-B14`, `API-B02`, `API-B04`, `API-B05`), `code-review-report.md` (`CRR-012` Pass), `api-e2e-test-review-report.md` (`CRR-011` Pass; `CRR-013` Not Applicable), `design-review-report.md` (`ARCH-REV-006` Pass), and the integrated-state rerun plan above. The evidence files named below were opened by delivery.
+
+| Acceptance-Criteria ID | Cases And Files Checked | What You Saw | Judgement |
+| --- | --- | --- | --- |
+| AC-009 (critical) | `B-rerun4-02` (devkit plain gate), `B-rerun4-10` (`test:engine-config`), `B-rerun4-20` (scenario script, built server folder), `B-rerun4-21` (an older base engine), `B-rerun4-22` (a packaged installation), `B-rerun4-11` (load probe) | plain gate `# tests 99, # pass 99, # fail 0`; engine-config `# tests 32, # pass 32, # fail 0` (the real export, the built CLI against a running and a stopped host, `--dev`, a read-only test vault, the 24 pseudo-terminal cases, the lock-wait file); scenarios 18 of 18: stdout holds only the command's lines, the announcement and vault lines on stderr, a refusal exits 1 with stdout empty, the secret is in no argv or environment of the devkit or the runner while the run waits behind a lock, in no output, in no plaintext file, an unknown action is refused with the fixed line before any write and the result holds only the frozen members, one database per `APP_ENV`, a bad `--autobyteus` path refuses; the older engine: exit 1, stdout empty, `This AutoByteus cannot configure standalone applications. Update AutoByteus.`, the prompt never shown on a terminal, nothing stored, `validate` unchanged (6 of 6); the Linux AppImage built by the release build command, extracted, run on its own Node: list, set by kind, the hidden prompt (shown, never echoed), piped secret behind a lock, clear, the wait honoured at 5.15 s and the busy line at the bound, no secret in any file (15 of 15); load probe: 3 runs, 252 commands, 0 busy, 0 other | Proven |
+| AC-010 (critical) | `B-rerun4-23` (negative control), `B-rerun4-06` (`API-29`, `API-31`, `API-46-11`, receipt) | the transition-secrets integration test 8 of 8; with the removal after the commit switched off the reload, update and remove cases fail (3 failed, 5 passed): the cases do prove the removal, the `update` kind included; the E2E deletes an application folder and a package folder and the secrets go, and the receipt shows no secret in any output or file | Proven |
+| AC-011, AC-012 (critical) | the same cases | an invalid application keeps its entry through a package reload and a single-application reload and reads `Set` again when fixed; a removal whose staging throws, a reload whose readiness fails after the commit, and a single-application reload quarantined after a deleted application remove no secret | Proven |
+| AC-013 (critical) | `B-rerun4-13` (header probe, three application shapes in English and Chinese, setup page and Configure panel, loading moment), screenshots `…header-en-both-setup-page.png`, `…header-zh-CN-settings-setup-page.png` | `"result": "Pass"`; settings-only: pill "App setup", heading "Before you start", description "Enter the settings this application needs. Saving never starts a run.", card pill and gate "Check the settings before opening the app"; both: "App setup" with the resources-and-settings gate text; slots-only unchanged ("Launch setup", "Confirm launch setup…"); loading: "App setup" and the neutral title; the Chinese texts equally; the screenshots show the same on the real page | Proven |
+| AC-014 | `follow-ups.md` `FU-006` | the three extensions (a) test-this-key hook (Medium), (b) required runtime capabilities (Large), (c) OAuth connect (Large), each with its size and its reason; a search of the server, SDK and web sources finds no `validateConfiguration`, required-capability or OAuth-connect code, so nothing of them is built | Proven |
+| Round A AC-001…AC-008 | `B-rerun4-14` (page-isolation probe), `B-rerun4-06` (`application-page-isolation` 8 of 8) | the probe `Pass`, the E2E 8 of 8 on the merged tree; Round A's Electron cases stand: no file of the frame, token or credential path changed | Proven (reused and rerun) |
+
+- More evidence requested (from whom, what, result): `None`.
+- User check needed: `No`. Final confidence 94 % is below the team's 95 % default; delivery accepts it as bounded by what this machine can reach: the packaged proof is Linux aarch64 only and the terminals are pseudo-terminals. The macOS and Windows installation layouts are covered by the base's resolver tests (`autobyteus-installation.test.mjs`: the `.app`, the Windows install folder, the AppImage, the standard locations per system), which `config` uses through the same `resolveAutoByteusInstallation`. No `DEC-*` accepts an unverified risk.
+- User check reference, when needed: not applicable.
+- Re-verification after later re-integration: `Not needed` (@@BASEUNCHANGED@@).
+
+## Release Decision (Round B, DR-003)
+
+- Decision: `No release`. Decided by the release guide's default (`RELEASE.md`, Release Decision); no document of the ticket and no message asks for one. A release is available: `release-notes.md` now holds Round A's and Round B's notes (a "What you need to do" section for authors of custom applications and users of `autobyteus-app config`).
+
+## Docs Sync Result (Round B, DR-003)
+
+- Docs sync artifact: `docs-sync-report.md` (the Round B section). Docs sync result: `Updated`. Docs updated by delivery: `autobyteus-web/docs/applications.md` (setup wording follows what the application declares); the ticket's own docs audited and left (`DESIGN.md` rule 9, the server `applications.md`, the devkit README, the author guide, `TESTING.md`, `docs/design-cases.md`, `GLOSSARY.md`).
+
+## Ticket State Transition (Round B, DR-003)
+
+- Ticket moved to `tickets/done/application-configuration-follow-ups`: `Yes`. Round A is delivered, Round B is delivered, REQ-011 is closed by decision: nothing remains open.
+- Archived ticket path: `tickets/done/application-configuration-follow-ups/`.
+
+## Version / Tag / Release Commit (Round B, DR-003)
+
+- None: no release, no version bump, no tag.
+
+## Repository Finalization (Round B, DR-003)
+
+- Bootstrap context source: `handoff.md` and `RELEASE.md` ("Finalization Target").
+- Ticket branch: `codex/application-configuration-follow-ups`.
+- Ticket branch commit result: @@TICKETCOMMIT@@
+- Ticket branch push result: @@TICKETPUSH@@
+- Finalization target remote: `origin`. Finalization target branch: `personal`.
+- Target advanced after verification / acceptance: @@BASEUNCHANGED@@
+- Delivery-owned edits protected before re-integration: `Not needed`. Re-integration before final merge result: `Not needed`.
+- Target branch update result: @@FINALIZEBRANCH@@
+- Merge into target result: @@MERGERESULT@@
+- Push target branch result: @@MERGEPUSH@@
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): @@USERCHECKOUT@@
+- Repository finalization status: @@FINALSTATUS@@
+- Blocker (if applicable): `None`
+
+## Release / Publication / Deployment (Round B, DR-003)
+
+- Applicable: `No`. Pipelines triggered: none (no tag; a push to `personal` triggers no release workflow). Release/publication/deployment result: `Not required`. Release notes handoff result: `Not required` (no release).
+
+## Post-Finalization Cleanup (Round B, DR-003)
+
+- Dedicated ticket worktree path: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups`
+- Worktree cleanup result: @@WORKTREE@@
+- Local ticket branch cleanup result: @@BRANCHES@@
+- Remote branch cleanup result: `Not required` (the remote ticket branch is kept, as the repository's practice is)
+- Delivery's own probe worktree of `DR-002` (`/tmp/ac39-base-wt`): removed and pruned in that round.
+- Temporary files of this delivery: `/tmp/ac39-merge` and `/tmp/ac39-b2-*.txt` (logs and scripts); nothing of the user's was touched.
+
+## Escalation / Reroute (Round B, DR-003)
+
+Not used: final handoff is eligible. The `DR-002` escalation is resolved by SR-007/SR-008.
+
+## Release Notes Summary (Round B, DR-003)
+
+- Release notes artifact created before verification / acceptance: `release-notes.md` (Round B's items added: the `config` command, the setup wording, the bounded wait, the secrets of gone applications; the user action for `config` needing an AutoByteus of this release).
+- Release notes status: `Updated`.
+
+## Environment Or Persisted-Data Transition Notes (Round B, DR-003)
+
+- Approved persisted-data decision: `Not Affected` for stored shapes (the secrets of gone applications are removed from the vault and their reference rows deleted by the transition; values stay). Delivery action required: `None`. A data dir written by an earlier build opens as before; `config` and the host share a database only under the same `APP_ENV` (documented).
+
+## Verification Checks (Round B, DR-003)
+
+- The rerun plan above; the Secret Gate (gitleaks 8.30.1): @@GATE@@; `check_repository_artifact_hygiene.py`: @@HYGIENE@@; `check_licensing.py`: @@LICENSING@@.
+
+## Rollback Criteria (Round B, DR-003)
+
+- Revert the Round B finalization merge (`git revert -m 1 @@MERGE@@`) and finalize the revert as any change. Effect: `autobyteus-app config` and the frozen `configureStandaloneApplication` export go away (the engine entry returns to two exports), gone applications keep their secrets again, the setup page says "launch setup" for every application again, application storage opens without the 5 s wait. No data step: nothing stored changes shape. Rollback criteria: a standalone host that cannot open its data dir after the change, or a `config` run that prints or stores a secret outside the vault.
+
+## Final Status (Round B, DR-003)
+
+- Verification complete (from the evidence, or the user's check where needed): `Yes`
+- Repository finalization complete: @@FINALCOMPLETE@@
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup complete or not required: @@CLEANUPCOMPLETE@@
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes` (after this record's push, the user's checkout and the cleanup)
+- Terminal package sent to the Solution Designer: `Yes` (sent after this record's push)
+- Terminal message/reference: `send_message_to` `/solution_designer`, `Delivery Completed` (`DR-003`)

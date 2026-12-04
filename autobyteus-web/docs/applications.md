@@ -172,6 +172,21 @@ that section; an application with neither keeps the "no host-managed launch setu
   update, a required secret that is not set or cannot be read). Slot readiness gates as before.
 - `applicationRestClient.ts` holds the authorized JSON request helper that the panel and the composable share.
 
+#### Setup wording follows what the application declares (autobyteus-39)
+
+The page must not say "launch setup" for an application that only has settings. `utils/application/applicationSetupHeader.ts`
+decides one **setup kind** from what the application declares and is the only owner of the wording: `slots` (execution-resource
+slots only, and an application with neither, which keeps today's texts), `settings` (settings only), `both`, and `loading` (until
+the slots and the settings have both loaded). `ApplicationLaunchSetupPanel.vue` builds its header (pill, heading, description) from
+the kind, on the setup page and in the in-app Configure panel, and reports the kind to `ApplicationShell.vue`
+(`setup-kind-change`), which takes **the application card's pill and the entry gate's title and description** from it on the setup
+page. A slots-only application reads exactly as before everywhere. While loading, the pills read "App setup" and the gate title is
+the neutral "both" title, so the page never claims "launch setup" before it knows what the application declares (a slots-only
+application then changes to its own, unchanged texts once loaded). The texts are in
+the `applications` message catalogs for English and Chinese (`localization/messages/en|zh-CN/applications.ts`, keys
+`…ApplicationLaunchSetupPanel.titleAppSetup`, `heading*`, `description*` and `…ApplicationShell.preEntryGateTitle*`,
+`preEntryGateDescription*`); `test:e2e:application-setup-header` renders all three kinds in both languages.
+
 The launch-configuration editors do not expose a skill-access selector; runtime
 skill exposure remains the configured skills on the selected agent definition,
 or each selected team member's definition. The frontend draft helpers in
