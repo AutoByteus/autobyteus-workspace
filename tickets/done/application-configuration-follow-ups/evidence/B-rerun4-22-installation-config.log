@@ -1,0 +1,157 @@
+# B-rerun4-22 — API-B21/B22 (installation part): `autobyteus-app config` against a PACKAGED AutoByteus (Linux AppImage extracted)
+# Installation: the Linux desktop built from commit 6a7f979178 by the release build command (`pnpm build:electron:linux`, build-only trust) -> AutoByteus_personal_linux-arm64-1.5.15-beta.8.AppImage -> `--appimage-extract` -> squashfs-root (given with --autobyteus); the runner is its own `autobyteus` executable with ELECTRON_RUN_AS_NODE=1 (its own Node)
+# Devkit: commit 6a7f979178 built; Linux aarch64 container, root, Node v22.23.5 for the devkit; own data dir, APP_ENV=test; python3 pty for the hidden prompt; synthetic secrets (plain-word markers)
+# Run 2026-12-04T00:43Z with the committed script. History: a first run (2026-12-04T00:22Z) failed one check on a column-width regex of my own script (`number {6}` for `number {7}`: the command's output was right), fixed; a second run passed 15/15 with key-shaped synthetic secrets; the repository's secret gate flagged those, so they were renamed to plain words and the build, extraction and script were run again (this log)
+# Expected: list/set (text, number, multiChoice, boolean)/set-secret (prompt and piped)/clear work; stdout only the command's lines; "Using AutoByteus <version> at <folder>" on stderr; the secret in no output, argv, environ (both processes scanned while the run waits behind a lock), file; the 5 s wait on the installation's own Node: a lock released after 1.5 s -> saves, a lock held past the bound -> the fixed busy line after ~5 s, nothing changed
+# Result: Pass (15/15)
+
+PASS I1.list: exit 0, stdout only the command lines, the installation announced on stderr with its version — {"code":0,"stdout":"greeting   text         = hello (default)\ndraftTone  choice       = friendly (default)\nplatforms  multiChoice  = reddit (default)\nmaxLeads   number       = 10 (default)\nverbose    boolean      = false (default)\napiKey     secret       Not set\nReady\n","announce":"Using AutoByteus 1.5.15-beta.8 at /root/.autobyteus-e2e/a39/r4/appimage-extract/squashfs-root"}
+PASS I2.set typed by kind: text, number, multiChoice, boolean each exit 0 and print their one line — [{"code":0,"stdout":"greeting   text         = installed hello\n"},{"code":0,"stdout":"maxLeads   number       = 25\n"},{"code":0,"stdout":"platforms  multiChoice  = reddit, hackernews\n"},{"code":0,"stdout":"verbose    boolean      = true\n"}]
+PASS I2.a refused value: exit 1, stdout empty, one line per field on stderr, nothing changed — {"code":1,"line":"maxLeads: Maximum leads must be a number."}
+PASS I2.list shows the saved values — greeting   text         = installed hello
+PASS I3.set-secret by the hidden prompt: exit 0, the prompt shown, the secret never echoed, "apiKey secret Set" — {"status":0,"timedOut":false,"echoed":false,"tail":"[2026-12-04T00:42:59.406Z] [INFO] [secret-management.vault] Secret vault: application database\r|apiKey     secret       Set\r|"}
+PASS I3.list: the secret field is Set and its value is never shown — apiKey     secret       Set
+PASS I4.set-secret piped behind a lock released after ~1.5 s: waited, exit 0, saved; stdout the one line — {"code":0,"stdout":"apiKey     secret       Set\n","lastStderr":"[2026-12-04T00:43:02.150Z] [INFO] [secret-management.vault] Secret vault: application database"}
+PASS I5.the secret is in no argv and no environment of the devkit or of the installation runner (both processes scanned while the run waited) — {"processes":["/usr/bin/node /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-appl","/root/.autobyteus-e2e/a39/r4/appimage-extract/squashfs-root/autobyteus /home/autobyteus/workspace/.codex/workt"]}
+PASS I5.the secret is in no output of that run
+PASS I5.list after the piped secret: Set, never the value
+PASS I6.clear: a field goes back to its default, a secret to Not set — {"cleared":"greeting   text         = hello (default)\n","clearedSecret":"apiKey     secret       Not set\n"}
+PASS I7.a lock held past the bound: exit 1, stdout empty, the fixed busy line — {"code":1,"stdout":"","lastStderr":"The standalone data dir is busy; run the command again."}
+PASS I7.it waited about the bound first (the installation runs on its own Node, which honours the busy timeout) — {"waitedMsFromDataDirOpen":5153,"commandMs":6508,"boundMs":5000}
+PASS I8.nothing changed by the refused run (greeting is still the default) — greeting   text         = hello (default)
+PASS I8.the secrets are in no file under the test root in plain text — {"files":[]}
+
+{
+  "startedAt": "2026-12-04T00:43:15.858Z",
+  "node": "v22.23.5",
+  "older": null,
+  "installation": "/root/.autobyteus-e2e/a39/r4/appimage-extract/squashfs-root",
+  "result": "Pass",
+  "failed": [],
+  "results": [
+    {
+      "id": "I1.list: exit 0, stdout only the command lines, the installation announced on stderr with its version",
+      "passed": true,
+      "detail": {
+        "code": 0,
+        "stdout": "greeting   text         = hello (default)\ndraftTone  choice       = friendly (default)\nplatforms  multiChoice  = reddit (default)\nmaxLeads   number       = 10 (default)\nverbose    boolean      = false (default)\napiKey     secret       Not set\nReady\n",
+        "announce": "Using AutoByteus 1.5.15-beta.8 at /root/.autobyteus-e2e/a39/r4/appimage-extract/squashfs-root"
+      }
+    },
+    {
+      "id": "I2.set typed by kind: text, number, multiChoice, boolean each exit 0 and print their one line",
+      "passed": true,
+      "detail": [
+        {
+          "code": 0,
+          "stdout": "greeting   text         = installed hello\n"
+        },
+        {
+          "code": 0,
+          "stdout": "maxLeads   number       = 25\n"
+        },
+        {
+          "code": 0,
+          "stdout": "platforms  multiChoice  = reddit, hackernews\n"
+        },
+        {
+          "code": 0,
+          "stdout": "verbose    boolean      = true\n"
+        }
+      ]
+    },
+    {
+      "id": "I2.a refused value: exit 1, stdout empty, one line per field on stderr, nothing changed",
+      "passed": true,
+      "detail": {
+        "code": 1,
+        "line": "maxLeads: Maximum leads must be a number."
+      }
+    },
+    {
+      "id": "I2.list shows the saved values",
+      "passed": true,
+      "detail": "greeting   text         = installed hello\ndraftTone  choice       = friendly (default)\nplatforms  multiChoice  = reddit, hackernews\nmaxLeads   number       = 25\nverbose    boolean      = true\napiKey     secret       Not set\nReady\n"
+    },
+    {
+      "id": "I3.set-secret by the hidden prompt: exit 0, the prompt shown, the secret never echoed, \"apiKey secret Set\"",
+      "passed": true,
+      "detail": {
+        "status": 0,
+        "timedOut": false,
+        "echoed": false,
+        "tail": "[2026-12-04T00:42:59.406Z] [INFO] [secret-management.vault] Secret vault: application database\r|apiKey     secret       Set\r|"
+      }
+    },
+    {
+      "id": "I3.list: the secret field is Set and its value is never shown",
+      "passed": true,
+      "detail": "apiKey     secret       Set"
+    },
+    {
+      "id": "I4.set-secret piped behind a lock released after ~1.5 s: waited, exit 0, saved; stdout the one line",
+      "passed": true,
+      "detail": {
+        "code": 0,
+        "stdout": "apiKey     secret       Set\n",
+        "lastStderr": "[2026-12-04T00:43:02.150Z] [INFO] [secret-management.vault] Secret vault: application database"
+      }
+    },
+    {
+      "id": "I5.the secret is in no argv and no environment of the devkit or of the installation runner (both processes scanned while the run waited)",
+      "passed": true,
+      "detail": {
+        "processes": [
+          "/usr/bin/node /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-appl",
+          "/root/.autobyteus-e2e/a39/r4/appimage-extract/squashfs-root/autobyteus /home/autobyteus/workspace/.codex/workt"
+        ]
+      }
+    },
+    {
+      "id": "I5.the secret is in no output of that run",
+      "passed": true
+    },
+    {
+      "id": "I5.list after the piped secret: Set, never the value",
+      "passed": true
+    },
+    {
+      "id": "I6.clear: a field goes back to its default, a secret to Not set",
+      "passed": true,
+      "detail": {
+        "cleared": "greeting   text         = hello (default)\n",
+        "clearedSecret": "apiKey     secret       Not set\n"
+      }
+    },
+    {
+      "id": "I7.a lock held past the bound: exit 1, stdout empty, the fixed busy line",
+      "passed": true,
+      "detail": {
+        "code": 1,
+        "stdout": "",
+        "lastStderr": "The standalone data dir is busy; run the command again."
+      }
+    },
+    {
+      "id": "I7.it waited about the bound first (the installation runs on its own Node, which honours the busy timeout)",
+      "passed": true,
+      "detail": {
+        "waitedMsFromDataDirOpen": 5153,
+        "commandMs": 6508,
+        "boundMs": 5000
+      }
+    },
+    {
+      "id": "I8.nothing changed by the refused run (greeting is still the default)",
+      "passed": true,
+      "detail": "greeting   text         = hello (default)"
+    },
+    {
+      "id": "I8.the secrets are in no file under the test root in plain text",
+      "passed": true,
+      "detail": {
+        "files": []
+      }
+    }
+  ]
+}

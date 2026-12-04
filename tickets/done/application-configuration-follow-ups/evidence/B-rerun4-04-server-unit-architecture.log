@@ -1,0 +1,508 @@
+# case API-B02 (rerun 4): cd autobyteus-server-ts && vitest run tests/architecture tests/unit/application-storage tests/unit/application-orchestration tests/unit/application-engine tests/unit/application-platform tests/unit/application-backend tests/unit/standalone-application-host --testTimeout=60000 --no-watch
+# commit 6a7f979178 (merge f3dc779d18 on origin/personal 76049d5fe1); env -i, temp HOME; Linux aarch64 container, Node v22.23.5, root; 2026-12-03T23:58Z
+# EXPECTED: all pass except 'guards the exact SR-011 host definition and public/general run authority' (base failure FU-013, same on origin/personal 76049d5fe1: see B-rerun4-30-failures-on-base.log)
+# RESULT: 77 files pass, 1 fails (that case); 434 tests pass, 1 fails
+
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ❯ tests/architecture/application-framework-boundaries.test.ts (20 tests | 1 failed) 8677ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  1788ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  2663ms
+     ✓ extracts every governed import form without reading comments or arbitrary strings 4ms
+     ✓ enforces every named AFB-001 private runtime category while retaining exact inputs 8ms
+     ✓ enforces each GraphQL and Studio presentation direction in AFB-002 6ms
+     ✓ enforces every AFB-003 outward owner direction with only the named catalog-transition seam 7ms
+     ✓ fails closed for malformed Vue and unresolved governed source 4ms
+     ✓ resolves Vue external-script imports from that script while keeping SFC-owned diagnostics 2ms
+     ✓ governs Vue external-script targets under AFB-002 and AFB-005 3ms
+     ✓ resolves package imports only from the owning manifest 4ms
+     ✓ uses each AFB-005 importer's own manifest and project root 4ms
+     ✓ resolves named aliases and namespace members for every direct AFB-004 callee 6ms
+     ✓ accepts only the two named assembly roots as general-process selection exemptions 3ms
+     ✓ accepts complete construction shapes and rejects every omission, null, undefined, and opaque spread 122ms
+     ✓ enforces the exact scope, orchestration, and platform assembly call shapes 43ms
+     ✓ guards the exact ApplicationExecutionScope containment and consumer shapes 52ms
+     ✓ rejects synthetic live-aggregate escape and direct consumer access 1ms
+     × guards the exact SR-011 host definition and public/general run authority 2052ms
+     ✓ guards SR-003 completion-only correlation and the two lifecycle control callsites  346ms
+     ✓ guards the revised root-neutral Agent and flat-Team execution boundary  1556ms
+ ✓ tests/unit/application-backend/socratic-live-tutor-renderer.test.ts (4 tests) 121ms
+ ✓ tests/unit/application-backend/socratic-runtime-lifecycle.test.ts (12 tests) 1371ms
+ ✓ tests/architecture/agent-provider-composition-boundaries.test.ts (13 tests) 14793ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  1525ms
+     ✓ keeps the application kernel private to its builder and owning scope  393ms
+     ✓ keeps configured Agent and flat-Team construction inside their owned factories  726ms
+     ✓ keeps AgentTeamRunManager creation explicit and process access lookup-only  342ms
+     ✓ binds exactly two production flat-Team factories to complete lifecycle roots  340ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  3978ms
+     ✓ selects one host validator and propagates it to the two exact lifecycle roots  3405ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  3295ms
+     ✓ creates one frozen context path value per host and shares it across both roots  342ms
+     ✓ rejects retired root-bound execution construction symbols  434ms
+(node:60697) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60706) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/application-storage/open-application-database.test.ts (4 tests) 11361ms
+     ✓ waits out a lock another process holds for 1 s, then writes  1044ms
+     ✓ gives up at the bound on a lock that is never released, with SQLITE_BUSY  5125ms
+     ✓ a read-only open waits too  5187ms
+ ✓ tests/architecture/server-package-contents.test.ts (5 tests) 9621ms
+stdout | tests/architecture/web-generated-graphql-current.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:60814) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/architecture/web-generated-graphql-current.test.ts (1 test) 6755ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  6728ms
+ ✓ tests/architecture/tracked-imports.test.ts (2 tests) 2494ms
+     ✓ finds no tracked code importing an untracked file in this repository  2422ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts (3 tests) 2317ms
+     ✓ allows no import between production code and migration code, nor between migration folders  1266ms
+     ✓ reaches every frozen file from a migration folder  1047ms
+ ✓ tests/architecture/runtime-labels-source-check.test.ts (1 test) 1674ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  1673ms
+ ✓ tests/architecture/node-access-boundaries.test.ts (4 tests) 1256ms
+     ✓ leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions  407ms
+     ✓ names every scenario of the contract's table (NAS-01…) in at least one test  821ms
+(node:61056) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/application-backend/app-owned-launch-request-correlation.test.ts (14 tests) 554ms
+ ✓ tests/architecture/person-profile-boundaries.test.ts (2 tests) 458ms
+     ✓ is imported only by its GraphQL resolver  455ms
+(node:61078) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts (6 tests) 450ms
+ ✓ tests/architecture/application-database-opens.test.ts (2 tests) 372ms
+     ✓ every other bare open in the server is an explicitly excluded one  365ms
+(node:61099) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/application-orchestration/application-run-binding-store.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/application-orchestration/application-run-binding-store.test.ts (3 tests) 268ms
+ ✓ tests/architecture/e2e-node-credential-paths.test.ts (4 tests) 184ms
+stdout | tests/unit/application-platform/application-scope-session-renewal.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:61151) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/application-platform/application-scope-session-renewal.test.ts > an application-scope run whose saved Claude session is lost > continues in a fresh session whose first input begins with the hand-over notice (AC-008)
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-scope-session-renewal.test.ts > an application-scope run whose saved Claude session is lost > a run that already took an input in this scope still gets the notice after its later renewal (the lifecycle observers)
+AgentRunManager initialized.
+
+ ✓ tests/unit/application-platform/application-scope-session-renewal.test.ts (2 tests) 210ms
+(node:61172) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/application-backend/brief-agent-tool.test.ts (4 tests) 220ms
+stdout | tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:61193) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts > the standalone application host: a lost Claude session > a delegated copy (the host's standalone lifecycle) and a member (a real Team root on the host supervisor's run manager) renew; each first input begins with the hand-over notice
+AgentRunManager initialized.
+
+ ✓ tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts (1 test) 175ms
+ ✓ tests/architecture/projects-boundaries.test.ts (4 tests) 155ms
+ ✓ tests/architecture/user-file-replies.test.ts (3 tests) 138ms
+(node:61235) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/application-platform/application-platform-runtime-isolation.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/application-platform/application-platform-runtime-isolation.test.ts > application platform runtime isolation > builds isolated services without starting an agent or team run
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+stdout | tests/unit/application-platform/application-platform-runtime-isolation.test.ts > application platform runtime isolation > builds isolated services without starting an agent or team run
+AgentRunManager initialized.
+
+stderr | tests/unit/application-platform/application-platform-runtime-isolation.test.ts > application platform runtime isolation > builds isolated services without starting an agent or team run
+Built-in agent 'autobyteus-daily-assistant' was synced but did not resolve as a normal agent definition.
+
+stderr | tests/unit/application-platform/application-platform-runtime-isolation.test.ts > application platform runtime isolation > builds isolated services without starting an agent or team run
+Built-in agent 'autobyteus-model-router' was synced but did not resolve as a normal agent definition.
+
+stdout | tests/unit/application-platform/application-platform-runtime-isolation.test.ts > application platform runtime isolation > builds isolated services without starting an agent or team run
+AgentRunManager initialized.
+
+stderr | tests/unit/application-platform/application-platform-runtime-isolation.test.ts > application platform runtime isolation > builds isolated services without starting an agent or team run
+Built-in agent 'autobyteus-daily-assistant' was synced but did not resolve as a normal agent definition.
+
+stderr | tests/unit/application-platform/application-platform-runtime-isolation.test.ts > application platform runtime isolation > builds isolated services without starting an agent or team run
+Built-in agent 'autobyteus-model-router' was synced but did not resolve as a normal agent definition.
+
+stdout | tests/unit/application-platform/application-platform-runtime-isolation.test.ts > application platform runtime isolation > aborts a completed scope when later platform assembly fails without closing process owners
+AgentRunManager initialized.
+
+ ✓ tests/unit/application-platform/application-platform-runtime-isolation.test.ts (2 tests) 117ms
+(node:61279) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/application-storage/application-storage-lifecycle-service.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/application-storage/application-storage-lifecycle-service.test.ts (5 tests) 147ms
+(node:61298) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/application-backend/brief-artifact-startup-catchup.test.ts (1 test) 66ms
+(node:61310) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts > ApplicationOrchestrationRecoveryService > rebuilds global lookups and reattaches nonterminal bindings during recovery
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+App data directory: /tmp/autobyteus-aor-recovery-00KuIO
+
+stdout | tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts > ApplicationOrchestrationRecoveryService > returns NO_PERSISTED_STATE without preparing a new platform database during startup recovery
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+App data directory: /tmp/autobyteus-aor-recovery-Zqi4RY
+
+stdout | tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts > ApplicationOrchestrationRecoveryService > marks bindings orphaned and removes lookups when reattachment is unavailable
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+App data directory: /tmp/autobyteus-aor-recovery-mKJlep
+
+ ✓ tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts (3 tests) 119ms
+(node:61332) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/application-orchestration/application-launch-override-store.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/application-orchestration/application-launch-override-store.test.ts (4 tests) 87ms
+ ✓ tests/architecture/agent-tool-result-boundaries.test.ts (5 tests) 79ms
+(node:61352) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/application-platform/application-platform-lifecycle.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/application-platform/application-platform-lifecycle.test.ts > ApplicationPlatformLifecycle > materializes a fresh selected application runtime cwd before definition/provider readiness
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/application-platform/application-platform-lifecycle.test.ts (6 tests) 67ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts (18 tests) 67ms
+ ✓ tests/unit/application-engine/application-engine-client.test.ts (6 tests) 61ms
+ ✓ tests/unit/application-orchestration/application-reentry-service.test.ts (3 tests) 59ms
+ ✓ tests/unit/application-orchestration/application-orchestration-host-service.test.ts (8 tests) 63ms
+ ✓ tests/unit/application-orchestration/services/application-published-artifact-delivery-service.test.ts (2 tests) 59ms
+ ✓ tests/unit/application-orchestration/application-execution-event-dispatch-service.test.ts (2 tests) 58ms
+ ✓ tests/unit/application-orchestration/application-published-artifact-relay-service.test.ts (2 tests) 56ms
+ ✓ tests/unit/application-engine/application-backend-definition-loader.test.ts (7 tests) 43ms
+stdout | tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:61447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+AgentRunManager initialized.
+
+stderr | tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+  source: 'agent org runs',
+  error: 'this.readiness.awaitReady is not a function'
+}
+
+stderr | tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+  source: 'team runs',
+  error: 'this.readiness.awaitReady is not a function'
+}
+
+stderr | tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+  source: 'agent runs',
+  error: 'this.readiness.awaitReady is not a function'
+}
+
+stderr | tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+EPISODIC_CATALOG_PASS_FAILED { error: 'this.readiness.listDiagnostics is not a function' }
+
+stderr | tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+PROJECT_CHANGE_BUILD_FAILED {
+  subject: 'task:no_project:ad_hoc_task_ba0275b0-f9bd-4e7e-a8d9-c768daf0ec4d',
+  error: "Cannot read properties of undefined (reading 'getAppDataDir')"
+}
+
+stderr | tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+PROJECT_CHANGE_BUILD_FAILED {
+  subject: 'task:no_project:ad_hoc_task_ba0275b0-f9bd-4e7e-a8d9-c768daf0ec4d',
+  error: "Cannot read properties of undefined (reading 'getAppDataDir')"
+}
+
+stderr | tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+The agents of agent run 'child-run' are left out: its own file was not found.
+
+stderr | tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+The agents of agent run 'sender-run' are left out: its own file was not found.
+
+stderr | tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+PROJECT_CHANGE_BUILD_FAILED {
+  subject: 'task:no_project:ad_hoc_task_ba0275b0-f9bd-4e7e-a8d9-c768daf0ec4d',
+  error: "Cannot read properties of undefined (reading 'getAppDataDir')"
+}
+
+stderr | tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+PROJECT_CHANGE_BUILD_FAILED {
+  subject: 'task:no_project:ad_hoc_task_ba0275b0-f9bd-4e7e-a8d9-c768daf0ec4d',
+  error: "Cannot read properties of undefined (reading 'getAppDataDir')"
+}
+
+ ✓ tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts (1 test) 40ms
+ ✓ tests/unit/application-engine/application-worker-output-redactor.test.ts (10 tests) 35ms
+stdout | tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:61481) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts (18 tests) 27ms
+(node:61521) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/application-storage/application-platform-state-store.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/application-storage/application-platform-state-store.test.ts > ApplicationPlatformStateStore > lists known application ids from existing platform state and reports presence without preparing new state
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+App data directory: /tmp/autobyteus-platform-state-vUX95z
+
+stdout | tests/unit/application-storage/application-platform-state-store.test.ts > ApplicationPlatformStateStore > lists the real long canonical application id instead of the hashed storage key
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+App data directory: /tmp/autobyteus-platform-state-Y1mDaA
+
+ ✓ tests/unit/application-storage/application-platform-state-store.test.ts (2 tests) 271ms
+stdout | tests/unit/application-platform/application-execution-scope-kernel-builder.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:61693) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/application-platform/application-execution-scope-kernel-builder.test.ts > buildApplicationExecutionScopeKernel construction transaction > unwinds the exact owned authority at K6
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-execution-scope-kernel-builder.test.ts > buildApplicationExecutionScopeKernel construction transaction > unwinds the exact owned authority at K7
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-execution-scope-kernel-builder.test.ts > buildApplicationExecutionScopeKernel construction transaction > transfers one complete frozen K8 kernel with fixed idempotent construction abort
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-execution-scope-kernel-builder.test.ts > buildApplicationExecutionScopeKernel construction transaction > gives the studio's provider relays to the scope's backends and its pass revocation to both run managers (AR-008)
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-execution-scope-kernel-builder.test.ts > buildApplicationExecutionScopeKernel construction transaction > gives the scope's standalone lifecycle the switch memory, so a lost runtime session renews (autobyteus-599, N-4)
+AgentRunManager initialized.
+
+ ✓ tests/unit/application-platform/application-execution-scope-kernel-builder.test.ts (12 tests) 27ms
+stdout | tests/unit/application-platform/application-execution-scope.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:61791) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/application-platform/application-execution-scope.test.ts > ApplicationExecutionScope > owns one complete graph-local kernel and freezes every outward capability
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-execution-scope.test.ts > ApplicationExecutionScope > projects direct configured Team Agents, excludes task nodes, and deep-freezes
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-execution-scope.test.ts > ApplicationExecutionScope > projects Agent launch identity without leaking the service result
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-execution-scope.test.ts > ApplicationExecutionScope > authorizes configured and dynamic application Team producers through the live root topology
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-execution-scope.test.ts > ApplicationExecutionScope > maps restore-aware Agent and Team input without changing target or errors
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-execution-scope.test.ts > ApplicationExecutionScope > quiesces issue admission and closes run graph before authority exactly once
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-execution-scope.test.ts > ApplicationExecutionScope > continues authority close after shutdown failure and aggregates both failures
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-execution-scope.test.ts > ApplicationExecutionScope > counts its live Agents per runtime, Team members included (Settings → Agent Runtimes, SR-011)
+AgentRunManager initialized.
+
+stdout | tests/unit/application-platform/application-execution-scope.test.ts > ApplicationExecutionScope > delegates construction abort exactly once after kernel transfer
+AgentRunManager initialized.
+
+ ✓ tests/unit/application-platform/application-execution-scope.test.ts (9 tests) 32ms
+ ✓ tests/architecture/application-agent-addressing-boundaries.test.ts (6 tests) 23ms
+ ✓ tests/unit/application-backend/brief-studio-renderer-semantic-artifacts.test.ts (1 test) 17ms
+ ✓ tests/unit/application-platform/application-launch-configuration-service.test.ts (7 tests) 16ms
+ ✓ tests/unit/application-backend-api-gateway/application-backend-websocket-session-service.test.ts (4 tests) 14ms
+ ✓ tests/unit/application-platform/application-launch-team-scope-projection.test.ts (2 tests) 13ms
+stdout | tests/unit/application-platform/application-launch-host-capability-validator.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:61887) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/application-platform/application-launch-host-capability-validator.test.ts (14 tests) 11ms
+ ✓ tests/unit/application-orchestration/application-run-binding-launch-service.test.ts (12 tests) 10ms
+stdout | tests/unit/application-orchestration/application-team-input-root-dispatch.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:61935) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/application-orchestration/application-team-input-root-dispatch.test.ts (4 tests) 11ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts (17 tests) 10ms
+ ✓ tests/unit/application-backend-api-gateway/application-backend-api-gateway-service.test.ts (6 tests) 12ms
+ ✓ tests/unit/application-engine/application-handler-context-factory.test.ts (5 tests) 9ms
+ ✓ tests/unit/application-platform/application-provider-credential-readiness-adapter.test.ts (14 tests) 9ms
+ ✓ tests/unit/application-backend/socratic-live-tutor-session.test.ts (8 tests) 9ms
+ ✓ tests/unit/application-platform/application-current-model-selection-policy.test.ts (13 tests) 10ms
+ ✓ tests/unit/application-backend/brief-studio-agent-prompt-contract.test.ts (4 tests) 8ms
+ ✓ tests/unit/application-platform/application-portable-launch-config-policy.test.ts (19 tests) 8ms
+ ✓ tests/unit/application-engine/application-engine-control-request.test.ts (4 tests) 8ms
+ ✓ tests/unit/application-engine/application-engine-controller.test.ts (4 tests) 7ms
+ ✓ tests/unit/application-engine/application-worker-host-bridge-client.test.ts (7 tests) 7ms
+ ✓ tests/unit/application-engine/application-websocket-session-registry.test.ts (4 tests) 7ms
+ ✓ tests/unit/application-orchestration/application-agent-target-authorization-service.test.ts (3 tests) 6ms
+ ✓ tests/unit/application-engine/application-agent-stream-observer-activation-barrier.test.ts (1 test) 5ms
+ ✓ tests/unit/application-backend/socratic-lesson-target-projection.test.ts (3 tests) 5ms
+ ✓ tests/unit/application-orchestration/application-run-binding-terminal-transition-service.test.ts (2 tests) 5ms
+ ✓ tests/unit/application-engine/application-engine-context-capability-handler.test.ts (3 tests) 4ms
+ ✓ tests/unit/application-platform/application-execution-shutdown-coordinator.test.ts (2 tests) 4ms
+ ✓ tests/unit/application-orchestration/application-availability-service.test.ts (4 tests) 4ms
+ ✓ tests/unit/application-backend/app-published-artifact-semantic-path-resolvers.test.ts (5 tests) 4ms
+ ✓ tests/unit/application-platform/application-definition-runtime-readiness.test.ts (1 test) 4ms
+ ✓ tests/unit/application-backend/app-owned-graphql-executors.test.ts (2 tests) 3ms
+ ✓ tests/unit/application-storage/application-storage-paths.test.ts (2 tests) 3ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-plan.test.ts (6 tests) 3ms
+ ✓ tests/unit/application-orchestration/application-execution-resource-resolver.test.ts (1 test) 3ms
+ ✓ tests/unit/application-engine/application-worker-secret.test.ts (3 tests) 3ms
+ ✓ tests/unit/application-backend/socratic-lesson-target-address.test.ts (2 tests) 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority
+AssertionError: expected [ …(5) ] to deeply equal [ …(4) ]
+
+- Expected
++ Received
+
+  [
+    "autobyteus-server-ts/src/agent-execution/services/agent-run-command-coordinator.ts:getAgentRunService",
+    "autobyteus-server-ts/src/compositions/model-routing-composition.ts:getAgentRunService",
+    "autobyteus-server-ts/src/server-runtime.ts:getAgentRunService",
++   "autobyteus-server-ts/src/services/agent-streaming/agent-run-follower.ts:getAgentRunService",
+    "autobyteus-server-ts/src/services/agent-streaming/agent-stream-handler.ts:getAgentRunService",
+  ]
+
+ ❯ tests/architecture/application-framework-boundaries.test.ts:3045:38
+    3043|       return imported;
+    3044|     }).sort();
+    3045|     expect(ambientRunServiceImports).toEqual([
+       |                                      ^
+    3046|       "autobyteus-server-ts/src/agent-execution/services/agent-run-com…
+    3047|       // Composition root of Model Routing (autobyteus-32): binds the …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 77 passed (78)
+      Tests  1 failed | 434 passed (435)
+   Start at  23:58:06
+   Duration  124.86s (transform 11.05s, setup 3.78s, import 41.74s, tests 65.48s, environment 1.86s)
+

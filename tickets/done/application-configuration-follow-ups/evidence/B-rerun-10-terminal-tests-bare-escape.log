@@ -1,0 +1,288 @@
+# cd autobyteus-application-devkit && node --test tests/application-config-terminal.test.mjs (a real pseudo-terminal: python3 pty.fork(), the built CLI, the built host running on the same data dir)
+# commit: ef69ad8737 (product code 171048d178) + my test changes in the working tree; Linux aarch64 container, Node v22.23.5, root; 2026-12-03T21:30:06Z; case API-B10 (finding F-3)
+# 28 cases: the 23 of B-rerun-10-terminal-tests.log and 5 new ones for a bare Escape key (alone in a write, the next key a second later). EXPECTED on the product code under test: the 23 pass, the 5 new ones fail (finding F-3: the editor drops the character after a lone Escape); actual below
+
+TAP version 13
+# AgentFactory (Singleton) initialized.
+# (node:24493) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+ok 1 - a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+  ---
+  duration_ms: 9533.474755
+  type: 'test'
+  ...
+# Subtest: Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+ok 2 - Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+  ---
+  duration_ms: 3727.421502
+  type: 'test'
+  ...
+# Subtest: Enter with nothing typed is refused ("a secret value is required") and changes nothing
+ok 3 - Enter with nothing typed is refused ("a secret value is required") and changes nothing
+  ---
+  duration_ms: 3764.411502
+  type: 'test'
+  ...
+# Subtest: list at a terminal prints only the command's lines (the field lines and the readiness line)
+ok 4 - list at a terminal prints only the command's lines (the field lines and the readiness line)
+  ---
+  duration_ms: 4010.806377
+  type: 'test'
+  ...
+# Subtest: the left arrow at the hidden prompt does not put control characters into the secret
+ok 5 - the left arrow at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 4270.101668
+  type: 'test'
+  ...
+# Subtest: the Delete key at the hidden prompt does not put control characters into the secret
+ok 6 - the Delete key at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 4296.210419
+  type: 'test'
+  ...
+# Subtest: Ctrl-D at the hidden prompt does not put control characters into the secret
+ok 7 - Ctrl-D at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 5122.436336
+  type: 'test'
+  ...
+# Subtest: Ctrl-U at the hidden prompt does not put control characters into the secret
+ok 8 - Ctrl-U at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 4170.341836
+  type: 'test'
+  ...
+# Subtest: the left arrow at the hidden prompt: the saved secret is exactly "abc"
+ok 9 - the left arrow at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 4259.098502
+  type: 'test'
+  ...
+# Subtest: the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+ok 10 - the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+  ---
+  duration_ms: 4364.413585
+  type: 'test'
+  ...
+# Subtest: Home and End at the hidden prompt: the saved secret is exactly "abcd"
+ok 11 - Home and End at the hidden prompt: the saved secret is exactly "abcd"
+  ---
+  duration_ms: 4220.565002
+  type: 'test'
+  ...
+# Subtest: F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+ok 12 - F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 4307.819335
+  type: 'test'
+  ...
+# Subtest: Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+ok 13 - Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 4204.097877
+  type: 'test'
+  ...
+# Subtest: the Tab key at the hidden prompt: the saved secret is exactly "abc"
+ok 14 - the Tab key at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 4362.668794
+  type: 'test'
+  ...
+# Subtest: Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+ok 15 - Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+  ---
+  duration_ms: 4182.849418
+  type: 'test'
+  ...
+# Subtest: Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+ok 16 - Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 4100.630335
+  type: 'test'
+  ...
+# Subtest: Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+ok 17 - Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+  ---
+  duration_ms: 4203.270627
+  type: 'test'
+  ...
+# Subtest: bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+ok 18 - bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+  ---
+  duration_ms: 4805.15746
+  type: 'test'
+  ...
+# Subtest: Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+ok 19 - Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+  ---
+  duration_ms: 4250.714127
+  type: 'test'
+  ...
+# Subtest: Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+ok 20 - Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+  ---
+  duration_ms: 4684.706086
+  type: 'test'
+  ...
+# Subtest: an escape sequence split across two writes (a slow link) is still dropped as a whole
+ok 21 - an escape sequence split across two writes (a slow link) is still dropped as a whole
+  ---
+  duration_ms: 4765.035044
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before the first character does not change the secret: it is saved as "abc"
+not ok 22 - a bare Escape key before the first character does not change the secret: it is saved as "abc"
+  ---
+  duration_ms: 5622.417628
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:314:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Bearer bc'
+    - 'Bearer abc'
+              ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Bearer abc'
+  actual: 'Bearer bc'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:317:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a bare Escape key before more text does not change the secret: it is saved as "abcde"
+not ok 23 - a bare Escape key before more text does not change the secret: it is saved as "abcde"
+  ---
+  duration_ms: 5368.152753
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:314:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Bearer abce'
+    - 'Bearer abcde'
+                 ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Bearer abcde'
+  actual: 'Bearer abce'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:317:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+not ok 24 - a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+  ---
+  duration_ms: 5275.509293
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:314:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Bearer abd'
+    - 'Bearer abOcd'
+                ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Bearer abOcd'
+  actual: 'Bearer abd'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:317:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+not ok 25 - a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+  ---
+  duration_ms: 5249.749503
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:314:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Bearer ab'
+    - 'Bearer ab[x'
+                ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Bearer ab[x'
+  actual: 'Bearer ab'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:317:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+not ok 26 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+  ---
+  duration_ms: 14778.922132
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:314:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    AgentFactory (Singleton) initialized.
+    (node:30397) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    Secret for apiKey: 
+    Cancelled; nothing changed.
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:316:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+ok 27 - a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+  ---
+  duration_ms: 8748.190004
+  type: 'test'
+  ...
+# Subtest: Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+ok 28 - Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+  ---
+  duration_ms: 3717.364127
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 23
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 149946.107694
+TERMINAL_ESC_DONE rc=1

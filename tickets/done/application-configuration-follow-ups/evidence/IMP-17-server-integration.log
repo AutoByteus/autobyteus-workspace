@@ -1,0 +1,30 @@
+# IMP-17
+# command: env -i PATH HOME=<temp> TMPDIR pnpm -C autobyteus-server-ts exec vitest run tests/integration/application-configuration tests/integration/application-backend
+# commit: c675225437
+# environment: Linux aarch64 container, Node v22.23.5, root; server dist of this tree
+# date: 2026-12-02T08:08:08Z
+
+ Test Files  17 passed (17)
+      Tests  55 passed (55)
+exit 0
+
+## Round B cases (same commit, verbose reporter: vitest run tests/integration/application-configuration --reporter=verbose)
+ ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts > catalog transitions remove the secrets of gone applications only (real vault and platform.sqlite) > AC-010 a package reload where A was deleted removes A's entry and secret row, keeps A's value row, and leaves B alone
+ ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts > catalog transitions remove the secrets of gone applications only (real vault and platform.sqlite) > AC-010 a single-application reload of a deleted A removes A's secrets only
+ ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts > catalog transitions remove the secrets of gone applications only (real vault and platform.sqlite) > AC-011 while A is invalid its entry is kept, through a package reload and a single-application reload; fixed, its secret is Set again
+ ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts > catalog transitions remove the secrets of gone applications only (real vault and platform.sqlite) > AC-012 removing a package whose A is invalid in the live catalog removes A's and B's secrets
+ ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts > catalog transitions remove the secrets of gone applications only (real vault and platform.sqlite) > AC-012 a removal whose staging throws before the commit is rolled back and removes no secret
+ ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts > catalog transitions remove the secrets of gone applications only (real vault and platform.sqlite) > AC-012 a reload whose readiness fails after the commit is rolled back by the restoring commit and removes no secret
+ ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts > catalog transitions remove the secrets of gone applications only (real vault and platform.sqlite) > AC-012 a single-application reload of a deleted A whose readiness fails is quarantined and removes no secret
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts > ApplicationConfigurationService (real vault and platform.sqlite) > W2 first visit: defaults apply, required fields block, an optional secret Not set does not
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts > ApplicationConfigurationService (real vault and platform.sqlite) > an unknown application is not found
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts > ApplicationConfigurationService (real vault and platform.sqlite) > W3 save: refusals write nothing; a valid save is READY and keeps the secret out of platform.sqlite and the app database
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts > ApplicationConfigurationService (real vault and platform.sqlite) > W4 backend: read gives values and secret state; resolve gives the exact value; refusals are typed and value-free
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts > ApplicationConfigurationService (real vault and platform.sqlite) > W5 rotate removes the old entry; clear makes the secret Not set; a failed save leaves no new entry
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts > ApplicationConfigurationService (real vault and platform.sqlite) > W6 package update: a removed option makes the saved value invalid; a dropped secret field is NOT_DECLARED
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts > ApplicationConfigurationService (real vault and platform.sqlite) > a required secret blocks while Not set or when the vault cannot be read
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts > ApplicationConfigurationService (real vault and platform.sqlite) > W7 removal of an application that has left the catalog: entries and secret rows gone, value rows kept, re-import reads Not set
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts > ApplicationConfigurationService (real vault and platform.sqlite) > removing an application without platform state is a no-op
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts > ApplicationConfigurationService (real vault and platform.sqlite) > W8 removal while the vault is closed: the removal completes and the entry stays unreferenced; no value is logged
+ Test Files  2 passed (2)
+      Tests  17 passed (17)

@@ -10,14 +10,10 @@
     >
       <div class="min-w-0 space-y-2">
         <div class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-          <span>{{ $t('applications.components.applications.ApplicationLaunchSetupPanel.title') }}</span>
+          <span data-testid="application-launch-setup-title">{{ $t(header.titleKey) }}</span>
         </div>
-        <h2 class="text-xl font-semibold text-slate-900">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.heading') }}
-        </h2>
-        <p class="max-w-3xl text-sm leading-6 text-slate-600">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.description') }}
-        </p>
+        <h2 v-if="header.headingKey" data-testid="application-launch-setup-heading" class="text-xl font-semibold text-slate-900">{{ $t(header.headingKey) }}</h2>
+        <p v-if="header.descriptionKey" data-testid="application-launch-setup-description" class="max-w-3xl text-sm leading-6 text-slate-600">{{ $t(header.descriptionKey) }}</p>
       </div>
 
       <button
@@ -208,6 +204,7 @@ import ApplicationExecutionResourceSlotEditor from '~/components/applications/se
 import { useLocalization } from '~/composables/useLocalization'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useApplicationConfiguration } from '~/composables/useApplicationConfiguration'
+import { buildApplicationSetupHeader, type ApplicationSetupKind } from '~/utils/application/applicationSetupHeader'
 import { useApplicationLaunchSelectionPreviews } from '~/composables/useApplicationLaunchSelectionPreviews'
 import { useApplicationLaunchSetupPresentation } from '~/composables/useApplicationLaunchSetupPresentation'
 import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
@@ -231,6 +228,7 @@ const props = withDefaults(defineProps<{
 })
 const emit = defineEmits<{
   (e: 'setup-state-change', value: ApplicationLaunchSetupGateState): void
+  (e: 'setup-kind-change', value: ApplicationSetupKind): void
 }>()
 
 const { t: $t } = useLocalization()
@@ -259,6 +257,7 @@ const restBaseUrl = computed(() => windowNodeContextStore.getBoundEndpoints().re
 
 const fetchJson = <T>(path: string, init?: RequestInit): Promise<T> => fetchApplicationJson<T>(restBaseUrl.value, path, init)
 const configuration = useApplicationConfiguration({ applicationId: computed(() => props.applicationId.trim()), restBaseUrl })
+const header = computed(() => buildApplicationSetupHeader({ loaded: !loading.value && !loadError.value && !configuration.loading && !configuration.loadError, slotCount: configurationViews.value.length, hasSettings: configuration.hasFields }))
 
 const {
   stateBySlot: selectionPreviewBySlot,
@@ -511,13 +510,9 @@ const formatUpdatedAtForView = (updatedAt: string | null): string => (
   formatUpdatedAt(updatedAt, $t)
 )
 
-watch(
-  () => props.applicationId,
-  () => {
-    void loadSetup()
-  },
-  { immediate: true },
-)
+watch(() => props.applicationId, () => { void loadSetup() }, { immediate: true })
+// The setup kind is decided here only; the shell takes its card pill and entry gate texts from it (DEC-009).
+watch(() => header.value.kind, (kind) => emit('setup-kind-change', kind), { immediate: true })
 
 watch(
   gateState,

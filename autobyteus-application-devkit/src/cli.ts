@@ -13,8 +13,10 @@ Commands:
                                                Build/watch in a real application host
   start [--project-root <path>] [--autobyteus <path>] [options]
                                                Run an existing build standalone
+  config <list|set|set-secret|clear> [--autobyteus <path>] [options]
+                                               Configure a standalone app (start data dir, or --dev)
 
-validate (standalone check), dev (standalone) and start run the engine of an AutoByteus
+validate (standalone check), dev (standalone), start and config run the engine of an AutoByteus
 installation. The devkit finds it from --autobyteus <path>, then the AUTOBYTEUS_INSTALLATION
 environment variable, then the standard desktop install location. <path> is an installed
 AutoByteus app, an extracted Linux AppImage folder (squashfs-root), or a built
@@ -47,6 +49,10 @@ export const runCli = async (argv: string[] = process.argv.slice(2)): Promise<vo
     case 'start':
       const { runStartCommand } = await import('./commands/start.js');
       await runStartCommand(args);
+      return;
+    case 'config':
+      const { runConfigCommand } = await import('./commands/config.js');
+      await runConfigCommand(args);
       return;
     default:
       throw new Error(`Unknown command '${command}'.\n\n${HELP}`);

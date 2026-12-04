@@ -6,6 +6,7 @@ import {
 } from '../engine/autobyteus-engine-controller.js';
 import { resolveAutoByteusInstallation } from '../engine/autobyteus-installation.js';
 import { resolveApplicationDevelopmentProjectState } from './application-development-project-state.js';
+import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
 import { packApplicationProjectAtomically } from './atomic-application-pack.js';
 import { watchApplicationProject } from './application-project-watch.js';
 import {
@@ -23,8 +24,6 @@ export const runStandaloneDevelopmentSession = async (input: {
   openBrowser: boolean;
 }): Promise<void> => {
   const projectRoot = path.resolve(input.projectRoot);
-  const packageRoot = path.join(projectRoot, '.autobyteus', 'dev', 'package');
-  const appDataDir = path.join(projectRoot, '.autobyteus', 'dev', 'data');
   const installation = await resolveAutoByteusInstallation({ explicitPath: input.autobyteusPath });
   let hostHandle: EngineHost | null = null;
   let browserSession: DevelopmentBrowserSession | null = null;
@@ -42,6 +41,7 @@ export const runStandaloneDevelopmentSession = async (input: {
     return closePromise;
   };
   const buildAndStart = async (reloadBrowser: boolean): Promise<void> => {
+    // The config and the manifest are read once per rebuild: the port, `standalone.enabled` and the id come from it.
     const state = await resolveApplicationDevelopmentProjectState(projectRoot);
     if (!state.config.config.standalone.enabled) {
       throw new Error(
@@ -52,11 +52,12 @@ export const runStandaloneDevelopmentSession = async (input: {
       await hostHandle.stop();
       hostHandle = null;
     }
-    await packApplicationProjectAtomically({ projectRoot, packageRoot });
+    const target = resolveStandaloneApplicationTarget({ projectRoot, state, mode: 'dev' });
+    await packApplicationProjectAtomically({ projectRoot, packageRoot: target.packageRoot });
     const host = await startEngineHost(installation, {
-      packageRoot,
-      localApplicationId: state.manifest.id,
-      appDataDir,
+      packageRoot: target.packageRoot,
+      localApplicationId: target.localApplicationId,
+      appDataDir: target.appDataDir,
       host: input.host,
       port: input.portOverride ?? state.config.config.dev.port,
       publicBaseUrl: input.publicBaseUrl,

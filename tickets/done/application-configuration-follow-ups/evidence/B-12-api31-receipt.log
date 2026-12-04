@@ -1,0 +1,11 @@
+# value-free receipt of the rerun (API-31a: status of a single-application reload of a deleted application; API-31b: a reload of a deleted package root)
+# commit: 1bb7f5ec3b (product code c68b3b2a75) + the new test files in the working tree; 2026-12-02T09:45:11Z; case API-B12
+
+{
+ "API-31a": {
+  "singleReloadOfADeletedApplicationStatus": 200
+ },
+ "API-31b": {
+  "reloadOfADeletedPackageRoot": "reloaded"
+ }
+}

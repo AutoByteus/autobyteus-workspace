@@ -1,0 +1,194 @@
+# pnpm -C autobyteus-application-devkit test (builds, then node --test application-devkit + application-config-command; the run started before the terminal test file was added to the script)
+# commit: 1bb7f5ec3b (product code c68b3b2a75) + the new test files in the working tree; Linux aarch64 container, Node v22.23.5, root; 2026-12-02T09:45:11Z; case API-B02
+
+> @autobyteus/application-devkit@0.1.0 test /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit
+> pnpm build && node --test tests/application-devkit.test.mjs tests/application-config-command.test.mjs
+> @autobyteus/application-devkit@0.1.0 build /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+TAP version 13
+# AgentFactory (Singleton) initialized.
+# (node:23473) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+ok 1 - config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+  ---
+  duration_ms: 87927.238083
+  type: 'test'
+  ...
+# Subtest: config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+ok 2 - config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+  ---
+  duration_ms: 18079.014925
+  type: 'test'
+  ...
+# Subtest: config --dev works on the dev session data dir and leaves the start data dir alone
+ok 3 - config --dev works on the dev session data dir and leaves the start data dir alone
+  ---
+  duration_ms: 16873.119008
+  type: 'test'
+  ...
+# Subtest: config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+ok 4 - config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+  ---
+  duration_ms: 9022.958254
+  type: 'test'
+  ...
+# AgentFactory (Singleton) initialized.
+# (node:23474) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: create materializes the canonical source/dist project layout
+ok 5 - create materializes the canonical source/dist project layout
+  ---
+  duration_ms: 90.947458
+  type: 'test'
+  ...
+# Subtest: pack emits a valid importable package under dist/importable-package
+ok 6 - pack emits a valid importable package under dist/importable-package
+  ---
+  duration_ms: 353.927459
+  type: 'test'
+  ...
+# Subtest: pack validates the real Brief Studio Team package through every current definition root
+ok 7 - pack validates the real Brief Studio Team package through every current definition root
+  ---
+  duration_ms: 356.546542
+  type: 'test'
+  ...
+# Subtest: standalone pack requires complete Team-scope defaults in addition to Agent leaves
+ok 8 - standalone pack requires complete Team-scope defaults in addition to Agent leaves
+  ---
+  duration_ms: 355.543958
+  type: 'test'
+  ...
+# Subtest: atomic development pack keeps generated package metadata canonical after staging rename
+ok 9 - atomic development pack keeps generated package metadata canonical after staging rename
+  ---
+  duration_ms: 143.195833
+  type: 'test'
+  ...
+# Subtest: validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+    # Subtest: stale-application-v4
+    ok 1 - stale-application-v4
+      ---
+      duration_ms: 165.807375
+      type: 'test'
+      ...
+    # Subtest: nested-application-exposures
+    ok 2 - nested-application-exposures
+      ---
+      duration_ms: 255.674459
+      type: 'test'
+      ...
+    # Subtest: secret-configuration-field-with-default
+    ok 3 - secret-configuration-field-with-default
+      ---
+      duration_ms: 164.101375
+      type: 'test'
+      ...
+    # Subtest: missing-websocket-exposure
+    ok 4 - missing-websocket-exposure
+      ---
+      duration_ms: 125.307167
+      type: 'test'
+      ...
+    1..4
+ok 10 - validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+  ---
+  duration_ms: 712.064708
+  type: 'test'
+  ...
+# Subtest: validator accepts declared configuration fields of every kind
+ok 11 - validator accepts declared configuration fields of every kind
+  ---
+  duration_ms: 119.032708
+  type: 'test'
+  ...
+# Subtest: validator reports actionable diagnostics for missing generated files
+ok 12 - validator reports actionable diagnostics for missing generated files
+  ---
+  duration_ms: 183.449501
+  type: 'test'
+  ...
+# Subtest: validator rejects an explicit v6 backend-definition compatibility fixture
+ok 13 - validator rejects an explicit v6 backend-definition compatibility fixture
+  ---
+  duration_ms: 210.081125
+  type: 'test'
+  ...
+# Subtest: pack rejects unsafe application ids before package writes
+    # Subtest: ../escaped
+    ok 1 - ../escaped
+      ---
+      duration_ms: 34.146708
+      type: 'test'
+      ...
+    # Subtest: a/b
+    ok 2 - a/b
+      ---
+      duration_ms: 39.192
+      type: 'test'
+      ...
+    1..2
+ok 14 - pack rejects unsafe application ids before package writes
+  ---
+  duration_ms: 73.738375
+  type: 'test'
+  ...
+# Subtest: pack validates generated application roots as direct applications children
+ok 15 - pack validates generated application roots as direct applications children
+  ---
+  duration_ms: 22.864333
+  type: 'test'
+  ...
+# Subtest: pack rejects agents and agent-teams source/output overlap before output cleanup
+    # Subtest: agentsDir
+    ok 1 - agentsDir
+      ---
+      duration_ms: 40.904625
+      type: 'test'
+      ...
+    # Subtest: agentTeamsDir
+    ok 2 - agentTeamsDir
+      ---
+      duration_ms: 28.278958
+      type: 'test'
+      ...
+    1..2
+ok 16 - pack rejects agents and agent-teams source/output overlap before output cleanup
+  ---
+  duration_ms: 69.611792
+  type: 'test'
+  ...
+# Subtest: validator reports unsafe local application ids in generated packages
+ok 17 - validator reports unsafe local application ids in generated packages
+  ---
+  duration_ms: 125.377709
+  type: 'test'
+  ...
+# Subtest: controlled development browser retains and explicitly reloads the active page
+ok 18 - controlled development browser retains and explicitly reloads the active page
+  ---
+  duration_ms: 735.708417
+  type: 'test'
+  ...
+# Subtest: project watcher replaces resolved input subscriptions after config changes
+ok 19 - project watcher replaces resolved input subscriptions after config changes
+  ---
+  duration_ms: 151.867542
+  type: 'test'
+  ...
+# Subtest: Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+ok 20 - Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+  ---
+  duration_ms: 7.542583
+  type: 'test'
+  ...
+1..20
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141661.808482

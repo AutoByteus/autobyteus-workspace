@@ -221,7 +221,7 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
     catalog.set(APP, LEAD_RADAR);
     expect(entryCount()).toBe(1);
     catalog.delete(APP);
-    await service.removeSecretsOfRemovedApplications([APP]);
+    await service.removeSecretsOfGoneApplications([APP]);
     expect(entryCount()).toBe(0);
     expect(platformRows(APP).map((row) => row.field_key)).not.toContain("tavilyApiKey");
     catalog.set(APP, LEAD_RADAR);
@@ -231,7 +231,7 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
   });
 
   it("removing an application without platform state is a no-op", async () => {
-    await expect(service.removeSecretsOfRemovedApplications(["pkg::never-configured"])).resolves.toBeUndefined();
+    await expect(service.removeSecretsOfGoneApplications(["pkg::never-configured"])).resolves.toBeUndefined();
   });
 
   it("W8 removal while the vault is closed: the removal completes and the entry stays unreferenced; no value is logged", async () => {
@@ -240,7 +240,7 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
       catalog.delete(APP);
-      await buildService(() => lockedVault).removeSecretsOfRemovedApplications([APP]);
+      await buildService(() => lockedVault).removeSecretsOfGoneApplications([APP]);
       expect(warn.mock.calls.flat().join(" ")).toContain("app-config.");
       expect(warn.mock.calls.flat().join(" ")).not.toContain("tvly-dummy");
     } finally {

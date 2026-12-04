@@ -3,7 +3,7 @@ import { composeRemoteFiles } from "../compositions/remote-files-composition.js"
 import { REMOTE_COLLABORATION_OFF_DISCOVERY } from "../agent-tools/agent-discovery/agent-discovery-refusal.js";
 import "reflect-metadata";
 import type { FastifyInstance } from "fastify";
-import { initializePrisma, shutdownPrisma } from "repository_prisma";
+import { initializePrisma } from "repository_prisma";
 import { configureFileToolDeniedPaths } from "autobyteus-ts/tools/file/workspace-path-utils.js";
 import { appConfigProvider } from "../config/app-config-provider.js";
 import { getLoggingConfigFromEnv } from "../config/logging-config.js";
@@ -14,14 +14,9 @@ import {
   createServerLogger,
   initializeServerAppLogger,
 } from "../logging/server-app-logger.js";
-import { runMigrations } from "../startup/migrations.js";
 import { disableEnvironmentProviderApiKeySource } from "autobyteus-ts/secrets/provider-api-key-resolver.js";
 import { getSecretVaultRuntime } from "../secret-management/secret-vault-runtime.js";
-import {
-  selectedTestVaultPaths,
-  selectSecretVaultSource,
-} from "../secret-management/secret-vault-source.js";
-import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
+import { selectedTestVaultPaths } from "../secret-management/secret-vault-source.js";
 import { getAppDataMigrationRunner } from "../app-data-migrations/app-data-migration-runner.js";
 import {
   resetDefaultAgentRunEventPipeline,
@@ -34,7 +29,11 @@ import {
   type StandaloneApplicationHostConfig,
   type StandaloneApplicationHostConfigInput,
 } from "./config/standalone-application-host-config.js";
-import { materializeStandaloneHostConfig } from "./config/standalone-host-config-materializer.js";
+import {
+  closeStandaloneDataDir,
+  loadStandaloneDataDirConfig,
+  migrateStandaloneDatabase,
+} from "./standalone-data-dir.js";
 import { validateStandaloneApplicationPackage } from "../application-platform/launch-configuration/application-standalone-package-validator.js";
 import {
   createAgentToolsMcpHost,
@@ -96,23 +95,6 @@ type StandaloneProcessResources = Readonly<{
   close: () => Promise<void>;
 }>;
 
-const closeRepositoryResources = async (input: {
-  vaultInitializationStarted: boolean;
-  prismaInitializationStarted: boolean;
-}): Promise<void> => {
-  if (input.vaultInitializationStarted) {
-    try {
-      await getSecretVaultRuntime().close();
-    } finally {
-      if (input.prismaInitializationStarted) {
-        await shutdownPrisma();
-      }
-    }
-  } else if (input.prismaInitializationStarted) {
-    await shutdownPrisma();
-  }
-};
-
 const initializeStandaloneProcessResources = async (
   config: StandaloneApplicationHostConfig,
 ): Promise<StandaloneProcessResources> => {
@@ -121,25 +103,15 @@ const initializeStandaloneProcessResources = async (
   let prismaInitializationStarted = false;
   let vaultInitializationStarted = false;
   try {
-    await materializeStandaloneHostConfig(config);
-    const appConfig = appConfigProvider.initialize({ appDataDir: config.appDataDir });
-    appConfig.initialize();
+    // The host's order (design case 39): Part 1, logging, Part 2, file-tool paths, Prisma, token usage, vault, app data.
+    const appConfig = await loadStandaloneDataDirConfig(config);
     const loggingConfig = getLoggingConfigFromEnv(process.env);
     initializeRuntimeLoggerBootstrap({
       logsDir: appConfig.getLogsDir(),
       loggingConfig,
     });
     initializeServerAppLogger(loggingConfig);
-    runMigrations({
-      appRoot: appConfig.getAppRootDir(),
-      databaseUrl: appConfig.getOperationalDatabaseUrl(),
-    });
-    const databaseLocation = appConfig.getOperationalDatabaseLocation();
-    const vaultSource = selectSecretVaultSource({
-      testVaultSetting: appConfig.get(TEST_VAULT_SETTING_NAME),
-      appDataDir: appConfig.getAppDataDir(),
-      databaseLocation,
-    });
+    const { databaseLocation, vaultSource } = migrateStandaloneDatabase(appConfig);
     configureFileToolDeniedPaths([
       databaseLocation.databasePath,
       databaseLocation.rootKeyPath,
@@ -180,7 +152,7 @@ const initializeStandaloneProcessResources = async (
       appConfig,
       loggingConfig,
       close: () => {
-        closePromise ??= closeRepositoryResources({
+        closePromise ??= closeStandaloneDataDir({
           vaultInitializationStarted,
           prismaInitializationStarted,
         });
@@ -188,7 +160,7 @@ const initializeStandaloneProcessResources = async (
       },
     };
   } catch (error) {
-    await closeRepositoryResources({
+    await closeStandaloneDataDir({
       vaultInitializationStarted,
       prismaInitializationStarted,
     });

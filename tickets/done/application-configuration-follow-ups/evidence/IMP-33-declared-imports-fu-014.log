@@ -1,0 +1,49 @@
+# IMP-33
+# command: pnpm install --frozen-lockfile; node scripts/check-declared-imports.mjs autobyteus-server-ts autobyteus-web autobyteus-ts autobyteus-application-devkit; git diff of autobyteus-web/package.json and pnpm-lock.yaml
+# commit: f9d039de28 + working tree (FU-014 taken into IR-007: @autobyteus/application-frontend-sdk declared in autobyteus-web devDependencies)
+# environment: Linux aarch64 container, Node v22.23.5, root; env -i, temp HOME
+# date: 2026-12-03T23:26:19Z
+
+## diff
+diff --git a/autobyteus-web/package.json b/autobyteus-web/package.json
+index 208b631e24..3453d778bd 100644
+--- a/autobyteus-web/package.json
++++ b/autobyteus-web/package.json
+@@ -178,6 +178,7 @@
+   "devDependencies": {
+     "7zip-bin": "5.2.0",
+     "@autobyteus/agent-presentation-contracts": "workspace:*",
++    "@autobyteus/application-frontend-sdk": "workspace:*",
+     "@autobyteus/application-sdk-contracts": "workspace:*",
+     "@autobyteus/collaboration-stream-contracts": "workspace:*",
+     "@autobyteus/team-stream-contracts": "workspace:*",
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index c74d4fcb78..17ae8f37e9 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -460,6 +460,9 @@ importers:
+       '@autobyteus/agent-presentation-contracts':
+         specifier: workspace:*
+         version: link:../autobyteus-agent-presentation-contracts
++      '@autobyteus/application-frontend-sdk':
++        specifier: workspace:*
++        version: link:../autobyteus-application-frontend-sdk
+       '@autobyteus/application-sdk-contracts':
+         specifier: workspace:*
+         version: link:../autobyteus-application-sdk-contracts
+## frozen install
+autobyteus-ts postinstall: Done
+Done in 2.4s using pnpm v10.28.2
+install exit 0
+## declared imports
+Imports are declared: autobyteus-server-ts, autobyteus-web, autobyteus-ts, autobyteus-application-devkit
+check-declared-imports exit 0
+## the unmet-peer warning of the install (crossws via h3) on the base lockfile too:
+29
+
+## the web tests that read the package's devDependencies: pnpm exec vitest run tests/integration/electron-package-boundary.integration.test.ts tests/integration/web-boundary-guard.integration.test.ts
+ ✓ tests/integration/electron-package-boundary.integration.test.ts (2 tests) 34ms
+ ✓ tests/integration/web-boundary-guard.integration.test.ts (3 tests) 76ms
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+vitest exit 0

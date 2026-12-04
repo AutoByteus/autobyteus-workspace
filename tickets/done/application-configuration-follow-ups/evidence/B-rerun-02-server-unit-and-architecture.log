@@ -1,0 +1,25 @@
+# cd autobyteus-server-ts && vitest run tests/architecture tests/unit/application-storage tests/unit/application-orchestration tests/unit/application-engine tests/unit/application-platform tests/unit/application-backend tests/unit/standalone-application-host --testTimeout=60000 --no-watch
+# commit: ef69ad8737 (product code 171048d178) + my test changes in the working tree; Linux aarch64 container, Node v22.23.5, root; 2026-12-03T21:20:22Z; case API-B02
+# 2 files fail at import with 'No such built-in module: node:' (the two Socratic jsdom files); 419 tests pass. Their result on the base commit is in B-rerun-05-failures-on-base.log (section 1)
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+Database reset successful
+The following migration(s) have been applied:
+migrations/
+8:42:03 PM [vite] (client) warning: Module "node:path" has been externalized for browser compatibility, imported by "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts/tests/setup/test-environment-isolation.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+  Plugin: vite:resolve
+8:42:03 PM [vite] (client) warning: Module "node:url" has been externalized for browser compatibility, imported by "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts/tests/setup/test-environment-isolation.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+  Plugin: vite:resolve
+ ❯ tests/unit/application-backend/socratic-runtime-lifecycle.test.ts (0 test)
+ ❯ tests/unit/application-backend/socratic-live-tutor-renderer.test.ts (0 test)
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/application-backend/socratic-live-tutor-renderer.test.ts [ tests/unit/application-backend/socratic-live-tutor-renderer.test.ts ]
+ FAIL  tests/unit/application-backend/socratic-runtime-lifecycle.test.ts [ tests/unit/application-backend/socratic-runtime-lifecycle.test.ts ]
+Error: No such built-in module: node:
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ Test Files  2 failed | 76 passed (78)
+      Tests  419 passed (419)
+   Start at  20:40:46
+   Duration  124.77s (transform 10.54s, setup 2.44s, import 41.83s, tests 66.78s, environment 1.70s)

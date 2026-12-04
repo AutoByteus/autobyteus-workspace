@@ -1,0 +1,5 @@
+# does the Node of the desktop shell honour the application database's busy timeout? (README: Node >= 22.16): ELECTRON_RUN_AS_NODE=1 <electron 42.11.16 binary> -e '<one connection holds BEGIN EXCLUSIVE; a second DatabaseSync(path, {timeout: 1500}) writes>'
+# commit: ef69ad8737; Linux aarch64 container, root; 2026-12-03T21:31:41Z; case API-B11 (Node of the shell)
+# EXPECTED: the second connection waits about the timeout, then fails with 'database is locked'
+node 24.19.0 electron 42.11.16
+second connection blocked for 1540 ms: database is locked

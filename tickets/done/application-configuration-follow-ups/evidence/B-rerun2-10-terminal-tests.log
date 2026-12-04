@@ -1,0 +1,186 @@
+# cd autobyteus-application-devkit && node --test tests/application-config-terminal.test.mjs (a real pseudo-terminal: python3 pty.fork(), the built CLI, the built host running on the same data dir)
+# commit: 012edc4ef5 (product code 421cc837a6, on 5186cf903c; IR-006 / CR-007); devkit rebuilt with 'pnpm build' (dist/commands/hidden-line-editor.js sha1 51cf242d17, identical to the implementation's build); Linux aarch64 container, Node v22.23.5, root; 2026-12-03T21:44:08Z; case API-B10 (rerun 2, F-3)
+# EXPECTED: 28 of 28 pass: the 23 that passed in API-REV-003 and the 5 bare-Escape cases (22-26) that were red
+
+TAP version 13
+# AgentFactory (Singleton) initialized.
+# (node:46935) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+ok 1 - a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+  ---
+  duration_ms: 9111.328171
+  type: 'test'
+  ...
+# Subtest: Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+ok 2 - Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+  ---
+  duration_ms: 3648.893585
+  type: 'test'
+  ...
+# Subtest: Enter with nothing typed is refused ("a secret value is required") and changes nothing
+ok 3 - Enter with nothing typed is refused ("a secret value is required") and changes nothing
+  ---
+  duration_ms: 3881.663127
+  type: 'test'
+  ...
+# Subtest: list at a terminal prints only the command's lines (the field lines and the readiness line)
+ok 4 - list at a terminal prints only the command's lines (the field lines and the readiness line)
+  ---
+  duration_ms: 3889.933418
+  type: 'test'
+  ...
+# Subtest: the left arrow at the hidden prompt does not put control characters into the secret
+ok 5 - the left arrow at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 4968.153544
+  type: 'test'
+  ...
+# Subtest: the Delete key at the hidden prompt does not put control characters into the secret
+ok 6 - the Delete key at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 4091.723794
+  type: 'test'
+  ...
+# Subtest: Ctrl-D at the hidden prompt does not put control characters into the secret
+ok 7 - Ctrl-D at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 4594.925168
+  type: 'test'
+  ...
+# Subtest: Ctrl-U at the hidden prompt does not put control characters into the secret
+ok 8 - Ctrl-U at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 4202.442836
+  type: 'test'
+  ...
+# Subtest: the left arrow at the hidden prompt: the saved secret is exactly "abc"
+ok 9 - the left arrow at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 4467.144336
+  type: 'test'
+  ...
+# Subtest: the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+ok 10 - the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+  ---
+  duration_ms: 4684.84396
+  type: 'test'
+  ...
+# Subtest: Home and End at the hidden prompt: the saved secret is exactly "abcd"
+ok 11 - Home and End at the hidden prompt: the saved secret is exactly "abcd"
+  ---
+  duration_ms: 4361.360294
+  type: 'test'
+  ...
+# Subtest: F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+ok 12 - F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 4426.177919
+  type: 'test'
+  ...
+# Subtest: Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+ok 13 - Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 4054.851835
+  type: 'test'
+  ...
+# Subtest: the Tab key at the hidden prompt: the saved secret is exactly "abc"
+ok 14 - the Tab key at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 4139.093502
+  type: 'test'
+  ...
+# Subtest: Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+ok 15 - Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+  ---
+  duration_ms: 4269.533044
+  type: 'test'
+  ...
+# Subtest: Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+ok 16 - Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 4511.83921
+  type: 'test'
+  ...
+# Subtest: Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+ok 17 - Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+  ---
+  duration_ms: 4475.453627
+  type: 'test'
+  ...
+# Subtest: bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+ok 18 - bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+  ---
+  duration_ms: 4226.252294
+  type: 'test'
+  ...
+# Subtest: Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+ok 19 - Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+  ---
+  duration_ms: 4421.138627
+  type: 'test'
+  ...
+# Subtest: Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+ok 20 - Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+  ---
+  duration_ms: 4945.900961
+  type: 'test'
+  ...
+# Subtest: an escape sequence split across two writes (a slow link) is still dropped as a whole
+ok 21 - an escape sequence split across two writes (a slow link) is still dropped as a whole
+  ---
+  duration_ms: 4804.799252
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before the first character does not change the secret: it is saved as "abc"
+ok 22 - a bare Escape key before the first character does not change the secret: it is saved as "abc"
+  ---
+  duration_ms: 5218.133252
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before more text does not change the secret: it is saved as "abcde"
+ok 23 - a bare Escape key before more text does not change the secret: it is saved as "abcde"
+  ---
+  duration_ms: 5202.148836
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+ok 24 - a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+  ---
+  duration_ms: 5201.693919
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+ok 25 - a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+  ---
+  duration_ms: 5238.056377
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+ok 26 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+  ---
+  duration_ms: 5308.319502
+  type: 'test'
+  ...
+# Subtest: a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+ok 27 - a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+  ---
+  duration_ms: 8907.456963
+  type: 'test'
+  ...
+# Subtest: Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+ok 28 - Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+  ---
+  duration_ms: 3768.552669
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 138875.611897
+TERMINAL_RERUN2_DONE rc=0

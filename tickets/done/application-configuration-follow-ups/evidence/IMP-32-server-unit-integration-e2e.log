@@ -1,0 +1,50 @@
+# IMP-32
+# command: server: vitest run tests/architecture tests/unit/standalone-application-host tests/unit/application-orchestration tests/unit/application-storage; tests/integration/application-configuration; tests/e2e/applications/application-configuration.e2e.test.ts tests/e2e/applications/standalone-application-configuration.e2e.test.ts (on the server built in IMP-31)
+# commit: f9d039de28 (IR-007 code on the merge f3dc779d18 of origin/personal 76049d5fe1)
+# environment: Linux aarch64 container, Node v22.23.5, root; env -i, temp HOME
+# date: 2026-12-03T23:17:58Z
+
+     × guards the exact SR-011 host definition and public/general run authority 1984ms
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+EPISODIC_CATALOG_PASS_FAILED { error: 'this.readiness.listDiagnostics is not a function' }
+PROJECT_CHANGE_BUILD_FAILED {
+PROJECT_CHANGE_BUILD_FAILED {
+PROJECT_CHANGE_BUILD_FAILED {
+PROJECT_CHANGE_BUILD_FAILED {
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority
+ Test Files  1 failed | 39 passed (40)
+      Tests  1 failed | 207 passed (208)
+unit exit 1
+
+## integration
+ ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts (8 tests) 554ms
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts (10 tests) 176ms
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+integration exit 0
+
+## e2e
+ ✓ tests/e2e/applications/application-configuration.e2e.test.ts (14 tests) 47982ms
+     ✓ API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002)  4825ms
+     ✓ API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001)  1570ms
+     ✓ API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field, and a removal then re-import reads Not set with the values kept (AC-004, AC-008)  339ms
+     ✓ API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007)  1032ms
+     ✓ API-26 saving a secret into a read-only vault fails value-free, and a removal that cannot reach the vault completes with a value-free warning (AC-003, AC-008)  9455ms
+     ✓ API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008)  14191ms
+     ✓ API-29 an invalid application keeps its secret, a gone one loses it on reload, and a package removal takes both (AC-010, AC-011, AC-012)  5595ms
+     ✓ API-31 a deleted application folder is gone (package reload and single-application reload), and a package folder that is gone takes the package's secrets (AC-010, MP-B01, MP-B02)  4878ms
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts (1 test) 5242ms
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+e2e exit 0
+
+## the one failure alone: pnpm exec vitest run tests/architecture/application-framework-boundaries.test.ts --testTimeout=60000 (2026-12-03T23:20:50Z)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ …(5) ] to deeply equal [ …(4) ]
++   "autobyteus-server-ts/src/services/agent-streaming/agent-run-follower.ts:getAgentRunService",
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+→ the base's failure FU-013 (DR-002-base-architecture-guard-red.log: Tests 1 failed | 19 passed (20), the same extra line); Round B touches neither the guard nor the follower.

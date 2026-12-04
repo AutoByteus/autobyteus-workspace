@@ -1,0 +1,184 @@
+# B-rerun4-20 — API-B20 `config` through the engine boundary (scenario script)
+# Commit under test: 6a7f979178 (merge f3dc779d18 on origin/personal 76049d5fe1; code f9d039de28)
+# Script: probes/API-B20-config-engine-scenarios.mjs   Engine: the built server folder (`--autobyteus <worktree>/autobyteus-server-ts`)
+# Env: linux aarch64 container, Node v22.23.5, APP_ENV=test (S5 uses the other two), clean HOME, synthetic secrets (plain-word markers)
+# Run 2026-12-04T00:33Z, the committed script: the first run (2026-12-03T23:36Z, 18/18) used key-shaped synthetic secrets, which the repository's secret gate flagged (generic-api-key); the constants were renamed to plain words and the script rerun (this log)
+# Expected: every check passes: stdout holds only the command lines; announcement on stderr; refusal exit 1 with stdout empty;
+#   secret in no argv/environ of the devkit or the runner while the run waits behind a lock, in no output, in no plaintext file;
+#   unknown change action refused before any write with the fixed line; one database per APP_ENV; a bad --autobyteus path refuses.
+# Result: Pass (18/18)
+
+## check lines
+PASS S1.list exits 0 and stdout holds only the command lines — {"code":0,"stdout":"greeting   text         = hello (default)\ndraftTone  choice       = friendly (default)\nplatforms  multiChoice  = reddit (default)\nmaxLeads   number       = 10 (default)\nverbose    boolean      = false (default)\napiKey     secret       Not set\nReady\n"}
+PASS S1.list: the engine announcement and the data dir lines are on stderr — ["AgentFactory (Singleton) initialized.","(node:95534) ExperimentalWarning: SQLite is an experimental feature and might change at any time","(Use `node --trace-warnings ...` to show where the warning was created)","Using the AutoByteus server at /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts"]
+PASS S1.refusal: exit 1, stdout empty, the field message on stderr — {"code":1,"stdout":""}
+PASS S4.set on a secret field is refused, the value is not echoed, nothing saved — {"code":1,"line":"apiKey: API key is a secret; it is set with a secret change."}
+PASS S2.setup: a first save works and prints its one line — {"code":0,"stdout":"greeting   text         = first value\n"}
+PASS S2.the devkit and the runner both existed while the run waited, and both were scanned — {"processes":["/usr/bin/node /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-de","/usr/bin/node /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-de"]}
+PASS S2.the secret is in no argument and no environment of either process — {"scanned":2}
+PASS S2.the run behind the lock waited and then saved (exit 0), stdout the one line — {"code":0,"stdout":"apiKey     secret       Set\n","lastStderr":"[2026-12-04T00:33:35.811Z] [INFO] [secret-management.vault] Secret vault: application database"}
+PASS S2.the secret is in no output of the run
+PASS S2.the secret is in no file under the test root in plain text (the vault encrypts it) — {"files":[]}
+PASS S2.list shows the secret as Set and never its value
+PASS S3.the server exports configureStandaloneApplication
+PASS S3.the call with an unknown action is refused with the fixed line — {"message":"This AutoByteus does not support the configuration change 'ROTATE'. Update AutoByteus."}
+PASS S3.nothing of that call was written (the earlier change of the same call is not applied) — {"before":"first value","after":"first value"}
+PASS S3.the result holds only the frozen members — {"members":["key","kind","required","value","valueSource","secretState","issue"]}
+PASS S5.a command with another APP_ENV runs, on its own database: the secret saved under test is Not set there — {"code":0,"apiKeyLine":"apiKey     secret       Not set"}
+PASS S5.the data dir holds one database per APP_ENV — {"databases":["development.db","production.db","test.db"]}
+PASS S6.an --autobyteus path that is no AutoByteus: exit non-zero, stdout empty, the secret in no output — {"code":1,"lastStderr":"--autobyteus '/tmp/a39-b20-VGyAqX/no-such-autobyteus' does not exist. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage with --appimage-extract and pass the squashfs-root folder)."}
+
+## result.json
+{
+  "startedAt": "2026-12-04T00:33:50.296Z",
+  "node": "v22.23.5",
+  "engine": "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts",
+  "result": "Pass",
+  "failed": [],
+  "results": [
+    {
+      "id": "S1.list exits 0 and stdout holds only the command lines",
+      "passed": true,
+      "detail": {
+        "code": 0,
+        "stdout": "greeting   text         = hello (default)\ndraftTone  choice       = friendly (default)\nplatforms  multiChoice  = reddit (default)\nmaxLeads   number       = 10 (default)\nverbose    boolean      = false (default)\napiKey     secret       Not set\nReady\n"
+      }
+    },
+    {
+      "id": "S1.list: the engine announcement and the data dir lines are on stderr",
+      "passed": true,
+      "detail": [
+        "AgentFactory (Singleton) initialized.",
+        "(node:95534) ExperimentalWarning: SQLite is an experimental feature and might change at any time",
+        "(Use `node --trace-warnings ...` to show where the warning was created)",
+        "Using the AutoByteus server at /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts"
+      ]
+    },
+    {
+      "id": "S1.refusal: exit 1, stdout empty, the field message on stderr",
+      "passed": true,
+      "detail": {
+        "code": 1,
+        "stdout": ""
+      }
+    },
+    {
+      "id": "S4.set on a secret field is refused, the value is not echoed, nothing saved",
+      "passed": true,
+      "detail": {
+        "code": 1,
+        "line": "apiKey: API key is a secret; it is set with a secret change."
+      }
+    },
+    {
+      "id": "S2.setup: a first save works and prints its one line",
+      "passed": true,
+      "detail": {
+        "code": 0,
+        "stdout": "greeting   text         = first value\n"
+      }
+    },
+    {
+      "id": "S2.the devkit and the runner both existed while the run waited, and both were scanned",
+      "passed": true,
+      "detail": {
+        "processes": [
+          "/usr/bin/node /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-de",
+          "/usr/bin/node /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-de"
+        ]
+      }
+    },
+    {
+      "id": "S2.the secret is in no argument and no environment of either process",
+      "passed": true,
+      "detail": {
+        "scanned": 2
+      }
+    },
+    {
+      "id": "S2.the run behind the lock waited and then saved (exit 0), stdout the one line",
+      "passed": true,
+      "detail": {
+        "code": 0,
+        "stdout": "apiKey     secret       Set\n",
+        "lastStderr": "[2026-12-04T00:33:35.811Z] [INFO] [secret-management.vault] Secret vault: application database"
+      }
+    },
+    {
+      "id": "S2.the secret is in no output of the run",
+      "passed": true
+    },
+    {
+      "id": "S2.the secret is in no file under the test root in plain text (the vault encrypts it)",
+      "passed": true,
+      "detail": {
+        "files": []
+      }
+    },
+    {
+      "id": "S2.list shows the secret as Set and never its value",
+      "passed": true
+    },
+    {
+      "id": "S3.the server exports configureStandaloneApplication",
+      "passed": true
+    },
+    {
+      "id": "S3.the call with an unknown action is refused with the fixed line",
+      "passed": true,
+      "detail": {
+        "message": "This AutoByteus does not support the configuration change 'ROTATE'. Update AutoByteus."
+      }
+    },
+    {
+      "id": "S3.nothing of that call was written (the earlier change of the same call is not applied)",
+      "passed": true,
+      "detail": {
+        "before": "first value",
+        "after": "first value"
+      }
+    },
+    {
+      "id": "S3.the result holds only the frozen members",
+      "passed": true,
+      "detail": {
+        "members": [
+          "key",
+          "kind",
+          "required",
+          "value",
+          "valueSource",
+          "secretState",
+          "issue"
+        ]
+      }
+    },
+    {
+      "id": "S5.a command with another APP_ENV runs, on its own database: the secret saved under test is Not set there",
+      "passed": true,
+      "detail": {
+        "code": 0,
+        "apiKeyLine": "apiKey     secret       Not set"
+      }
+    },
+    {
+      "id": "S5.the data dir holds one database per APP_ENV",
+      "passed": true,
+      "detail": {
+        "databases": [
+          "development.db",
+          "production.db",
+          "test.db"
+        ]
+      }
+    },
+    {
+      "id": "S6.an --autobyteus path that is no AutoByteus: exit non-zero, stdout empty, the secret in no output",
+      "passed": true,
+      "detail": {
+        "code": 1,
+        "lastStderr": "--autobyteus '/tmp/a39-b20-VGyAqX/no-such-autobyteus' does not exist. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage with --appimage-extract and pass the squashfs-root folder)."
+      }
+    }
+  ]
+}

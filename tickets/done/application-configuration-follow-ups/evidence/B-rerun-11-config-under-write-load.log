@@ -1,0 +1,320 @@
+# autobyteus-app config under write load, the SR-006 rerun of B-11: probes/API-B-config-load-probe.mjs, default mode (the built devkit CLI, one process per command, against a host started by startStandaloneApplicationHost whose agents run back to back on a fake streaming model)
+# commit: ef69ad8737 (product code 171048d178) + my probe changes in the working tree; Linux aarch64 container, Node v22.23.5, root; 2026-12-03T21:20:44Z; case API-B11
+# the same three samples and parameters as API-REV-002 (A: 3 runs, idle 12 / load 30 with a person's pauses / 15 back to back / 4 at once; B: 1 run, idle 1 / 40 / 1 / 4; C: 1 run, idle 4 / 40 / 8 / 4). machineLoad is the 1/5/15 minute load average of the container when the sample ended: other agents share it
+# sample A ran with the probe before the feeder statistics were added (no host.feeder); samples B and C have them (B ran with the earlier probe too: no host.feeder)
+# EXPECTED (SR-006): 0 busy answers, 0 host busy lines; actual below
+
+===== sample A =====
+{
+  "result": "Pass",
+  "mode": "commands",
+  "machineLoad": [
+    4.2,
+    4.3,
+    5.5
+  ],
+  "phases": {
+    "idle": {
+      "commands": 12,
+      "ok": 12,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3850,
+      "msMedian": 4254,
+      "msMax": 4552,
+      "failures": []
+    },
+    "loadWithPersonGaps": {
+      "commands": 30,
+      "ok": 30,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3827,
+      "msMedian": 4136,
+      "msMax": 5527,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 391,
+        "chunksStreamed": 47118
+      }
+    },
+    "loadNoGap": {
+      "commands": 15,
+      "ok": 15,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3797,
+      "msMedian": 3876,
+      "msMax": 4619,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 150,
+        "chunksStreamed": 17959
+      }
+    },
+    "loadParallel4": {
+      "commands": 4,
+      "ok": 4,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 8932,
+      "msMedian": 8995,
+      "msMax": 9008,
+      "failures": []
+    }
+  },
+  "host": {
+    "runs": 3,
+    "inputsSent": 573,
+    "chatCalls": 568,
+    "chunksStreamed": 67929,
+    "turnsAnswered": 565,
+    "healthStatus": 200,
+    "hostLogLinesBusy": 0,
+    "hostLogLinesWithSecret": 0,
+    "hostReadsLastGreeting": "parallel-0"
+  },
+  "hostSide": {
+    "journalEvents": 3,
+    "journalTurnCompleted": 0,
+    "journalDispatchErrors": 0,
+    "logFilesSearched": 77,
+    "logBusyLines": 0,
+    "sample": [],
+    "modelCalls": 568,
+    "turnsMissingFromJournal": 565
+  },
+  "vault": {
+    "appConfigEntries": 1,
+    "referencedByRows": 1,
+    "orphanEntries": 0
+  },
+  "overall": {
+    "commands": 61,
+    "ok": 61,
+    "busy": 0,
+    "other": 0,
+    "secretInOutput": 0,
+    "msMin": 3797,
+    "msMedian": 4103,
+    "msMax": 9008,
+    "failures": []
+  },
+  "error": null
+}
+
+===== sample B =====
+{
+  "result": "Pass",
+  "mode": "commands",
+  "machineLoad": [
+    4.2,
+    4.2,
+    5.2
+  ],
+  "phases": {
+    "idle": {
+      "commands": 1,
+      "ok": 1,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3800,
+      "msMedian": 3800,
+      "msMax": 3800,
+      "failures": []
+    },
+    "loadWithPersonGaps": {
+      "commands": 40,
+      "ok": 40,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3729,
+      "msMedian": 3901,
+      "msMax": 4255,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 163,
+        "chunksStreamed": 19646
+      }
+    },
+    "loadNoGap": {
+      "commands": 1,
+      "ok": 1,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3786,
+      "msMedian": 3786,
+      "msMax": 3786,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 3,
+        "chunksStreamed": 378
+      }
+    },
+    "loadParallel4": {
+      "commands": 4,
+      "ok": 4,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 8750,
+      "msMedian": 8868,
+      "msMax": 8880,
+      "failures": []
+    }
+  },
+  "host": {
+    "runs": 1,
+    "inputsSent": 176,
+    "chatCalls": 175,
+    "chunksStreamed": 20969,
+    "turnsAnswered": 174,
+    "healthStatus": 200,
+    "hostLogLinesBusy": 0,
+    "hostLogLinesWithSecret": 0,
+    "hostReadsLastGreeting": "parallel-2"
+  },
+  "hostSide": {
+    "journalEvents": 1,
+    "journalTurnCompleted": 0,
+    "journalDispatchErrors": 0,
+    "logFilesSearched": 77,
+    "logBusyLines": 0,
+    "sample": [],
+    "modelCalls": 175,
+    "turnsMissingFromJournal": 174
+  },
+  "vault": {
+    "appConfigEntries": 1,
+    "referencedByRows": 1,
+    "orphanEntries": 0
+  },
+  "overall": {
+    "commands": 46,
+    "ok": 46,
+    "busy": 0,
+    "other": 0,
+    "secretInOutput": 0,
+    "msMin": 3729,
+    "msMedian": 3901,
+    "msMax": 8880,
+    "failures": []
+  },
+  "error": null
+}
+
+===== sample C =====
+{
+  "result": "Pass",
+  "mode": "commands",
+  "machineLoad": [
+    4.3,
+    4.1,
+    4.9
+  ],
+  "phases": {
+    "idle": {
+      "commands": 4,
+      "ok": 4,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3577,
+      "msMedian": 3755,
+      "msMax": 3868,
+      "failures": []
+    },
+    "loadWithPersonGaps": {
+      "commands": 40,
+      "ok": 40,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3660,
+      "msMedian": 4291,
+      "msMax": 6091,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 174,
+        "chunksStreamed": 20944
+      }
+    },
+    "loadNoGap": {
+      "commands": 8,
+      "ok": 8,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3606,
+      "msMedian": 3835,
+      "msMax": 4214,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 26,
+        "chunksStreamed": 3087
+      }
+    },
+    "loadParallel4": {
+      "commands": 4,
+      "ok": 4,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 8071,
+      "msMedian": 8124,
+      "msMax": 8127,
+      "failures": []
+    }
+  },
+  "host": {
+    "runs": 1,
+    "inputsSent": 209,
+    "feeder": {
+      "calls": 1749,
+      "failures": 0,
+      "maxMs": 316,
+      "over500ms": 0,
+      "samples": []
+    },
+    "chatCalls": 208,
+    "chunksStreamed": 24877,
+    "turnsAnswered": 207,
+    "healthStatus": 200,
+    "hostLogLinesBusy": 0,
+    "hostLogLinesWithSecret": 0,
+    "hostReadsLastGreeting": "parallel-3"
+  },
+  "hostSide": {
+    "journalEvents": 1,
+    "journalTurnCompleted": 0,
+    "journalDispatchErrors": 0,
+    "logFilesSearched": 77,
+    "logBusyLines": 0,
+    "sample": [],
+    "modelCalls": 208
+  },
+  "vault": {
+    "appConfigEntries": 1,
+    "referencedByRows": 1,
+    "orphanEntries": 0
+  },
+  "overall": {
+    "commands": 56,
+    "ok": 56,
+    "busy": 0,
+    "other": 0,
+    "secretInOutput": 0,
+    "msMin": 3577,
+    "msMedian": 4222,
+    "msMax": 8127,
+    "failures": []
+  },
+  "error": null
+}

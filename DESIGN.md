@@ -122,7 +122,11 @@ how to apply them; they do not replace user-approved product requirements.
    runner relies on stays stable across versions: the server's main entry
    `dist/index.js` exports `validateStandaloneApplicationPackage` and
    `startStandaloneApplicationHost` with their inputs and the `{ url, close }`
-   they return, the server's place in an installation (`resources/server`),
+   they return, and `configureStandaloneApplication` with the change list it
+   takes and the result it returns, as
+   `autobyteus-server-ts/docs/modules/applications.md` writes them
+   (autobyteus-39); only those fields are frozen, and the manifest declarations
+   behind them stay part of the package format's clean cut; the server's place in an installation (`resources/server`),
    starting the installation's executable in Node mode (`ELECTRON_RUN_AS_NODE=1`),
    and the version in `resources/app.asar/package.json`. It grows only by
    optional fields; nothing is renamed or removed. When a refactor needed for the
