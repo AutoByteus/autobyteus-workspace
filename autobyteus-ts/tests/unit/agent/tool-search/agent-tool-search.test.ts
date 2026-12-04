@@ -277,6 +277,9 @@ describe('AgentToolSearch: arguments mismatch help (DS-002)', () => {
   it('gives nothing for a tool the agent does not have or cannot describe', () => {
     const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
     expect(toolSearch.argumentsMismatchHelp('submit_profile', instancesOf(PM_NAMES))).toBeNull();
+    // registered in the node's registry, but not a tool this agent has (DEC-002)
+    expect(defaultToolRegistry.getToolDefinition('create_task')).toBeDefined();
+    expect(toolSearch.argumentsMismatchHelp('create_task', instancesOf(['list_projects', 'update_task']))).toBeNull();
     expect(toolSearch.argumentsMismatchHelp('unknown_tool', { unknown_tool: instancesOf(['unknown_tool']).unknown_tool! })).toBeNull();
   });
 });
