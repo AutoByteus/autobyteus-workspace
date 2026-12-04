@@ -172,7 +172,7 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
   });
 
   it("says a signed-out DeepSeek Harness lacks its own key, not a provider's", async () => {
-    const read = vi.fn(async (): Promise<SignInReading> => ({ state: "signedOut", detail: "no DeepSeek key in the vault." }));
+    const read = vi.fn(async (_runtimeKind: RuntimeKind): Promise<SignInReading> => ({ state: "signedOut", detail: "no DeepSeek key in the vault." }));
     const adapter = new ApplicationProviderCredentialReadinessAdapter({
       llmProviderService: { getProviderCredentialSetting: vi.fn() },
       signInReader: { read },
