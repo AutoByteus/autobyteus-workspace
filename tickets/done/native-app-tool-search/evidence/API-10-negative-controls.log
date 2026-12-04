@@ -1,0 +1,83 @@
+check: API-10 negative controls (five one-line mutations of the built dist, each run against the new E2E, each restored and cmp-checked)
+commit under test: HEAD 4e70004124 (production source 2a07accdb8), dist built 2026-12-04T01:47Z; the dist files are build output (git-ignored) and were restored byte-identical after each mutation
+environment: Linux aarch64 container as root, node v22.23.5, env -i with PATH, HOME=<empty temp dir>, TMPDIR=/tmp, NO_COLOR=1, RUN_NATIVE_APP_TOOL_SEARCH_E2E=1; scripted model, no keys
+date: 2026-12-04
+command: bash probes/api-mutation-checks.sh /home/autobyteus/workspace/autobyteus-54 <this log>
+look for: '== baseline' Tests 4 passed; for each of M-A..M-E: a failing NAT line, 'M-x: CAUGHT' and 'M-x: restored identical'; '== after restore' Tests 4 passed
+meaning: M-A schema appended to every error (not only call_tool argument mismatches); M-B schema appended to a direct call's argument error too; M-C the application tool's definition dropped from its tool instance; M-D the gateway's invalid-input code no longer mapped to the typed ToolArgumentsError; M-E the search resolver falls back to the registry only (the reported bug)
+----
+== baseline (no mutation)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+=== M-A: mutated autobyteus-ts/dist/agent/loop/tool-phase.js  (if (toolInvocation.calledThrough !== CALL_TOOL_NAME || !(error instanceof ToolArgumentsError)) {  ->  if (true) {)
+     × NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs 7ms
+     ✓ NAT-2 desk: a search by a word finds the agent's own tool and not the sibling's; the fitting call runs 1ms
+     ✓ NAT-3 every request of a run carries the same tools, byte for byte, and not the application's tools (QR-001) 1ms
+     ✓ NAT-4 the host's console holds no warning about a tool without a definition 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs
+AssertionError: Error: Error executing tool 'lookup_record' (ID: call-finder-0): Error: Invalid arguments for tool 'lookup_record': data must have required property 'recordId': expected null not to be null
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+M-A: CAUGHT
+M-A: restored identical
+=== M-B: mutated autobyteus-ts/dist/agent/loop/tool-phase.js  (if (toolInvocation.calledThrough !== CALL_TOOL_NAME || !(error instanceof ToolArgumentsError)) {  ->  if (!(error instanceof ToolArgumentsError)) {)
+     × NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs 14ms
+     ✓ NAT-2 desk: a search by a word finds the agent's own tool and not the sibling's; the fitting call runs 1ms
+     ✓ NAT-3 every request of a run carries the same tools, byte for byte, and not the application's tools (QR-001) 1ms
+     ✓ NAT-4 the host's console holds no warning about a tool without a definition 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs
+AssertionError: expected 'Error: Error preparing tool \'write_f…' not to contain 'The argument schema'
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+M-B: CAUGHT
+M-B: restored identical
+=== M-C: mutated autobyteus-server-ts/dist/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.js  (this.definition = new ToolDefinition(  ->  this.definition = null; void new ToolDefinition()
+     × NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs 7ms
+     × NAT-2 desk: a search by a word finds the agent's own tool and not the sibling's; the fitting call runs 1ms
+     ✓ NAT-3 every request of a run carries the same tools, byte for byte, and not the application's tools (QR-001) 2ms
+     × NAT-4 the host's console holds no warning about a tool without a definition 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs
+AssertionError: Error: Error executing tool 'lookup_record' (ID: call-finder-0): Error: Invalid arguments for tool 'lookup_record': data must have required property 'recordId': expected null not to be null
+ FAIL  tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-2 desk: a search by a word finds the agent's own tool and not the sibling's; the fitting call runs
+AssertionError: expected 'No searchable tool matches "lookup". …' to match /^Found 1 tool\./
+ FAIL  tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-4 the host's console holds no warning about a tool without a definition
+AssertionError: expected 'AgentFactory (Singleton) initialized.…' not to contain 'has no definition'
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+M-C: CAUGHT
+M-C: restored identical
+=== M-D: mutated autobyteus-server-ts/dist/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.js  (error.code === "APPLICATION_TOOL_INVALID_INPUT"  ->  error.code === "NEVER")
+     × NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs 6ms
+     ✓ NAT-2 desk: a search by a word finds the agent's own tool and not the sibling's; the fitting call runs 1ms
+     ✓ NAT-3 every request of a run carries the same tools, byte for byte, and not the application's tools (QR-001) 1ms
+     ✓ NAT-4 the host's console holds no warning about a tool without a definition 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs
+AssertionError: expected 'Error: Error executing tool \'lookup_…' to match /^Error: Error executing tool 'lookup_…/
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+M-D: CAUGHT
+M-D: restored identical
+=== M-E: mutated autobyteus-ts/dist/agent/tool-search/agent-tool-search.js  (const definition = tools[name]?.definition ?? defaultToolRegistry.getToolDefinition(name);  ->  const definition = defaultToolRegistry.getToolDefinition(name);)
+     × NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs 6ms
+     × NAT-2 desk: a search by a word finds the agent's own tool and not the sibling's; the fitting call runs 1ms
+     ✓ NAT-3 every request of a run carries the same tools, byte for byte, and not the application's tools (QR-001) 1ms
+     × NAT-4 the host's console holds no warning about a tool without a definition 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs
+AssertionError: Error: Error executing tool 'lookup_record' (ID: call-finder-0): Error: Invalid arguments for tool 'lookup_record': data must have required property 'recordId': expected null not to be null
+ FAIL  tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-2 desk: a search by a word finds the agent's own tool and not the sibling's; the fitting call runs
+AssertionError: expected 'No searchable tool matches "lookup". …' to match /^Found 1 tool\./
+ FAIL  tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-4 the host's console holds no warning about a tool without a definition
+AssertionError: expected 'AgentFactory (Singleton) initialized.…' not to contain 'has no definition'
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+M-E: CAUGHT
+M-E: restored identical
+== after restore
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+exit=0

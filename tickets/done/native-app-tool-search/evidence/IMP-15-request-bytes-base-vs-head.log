@@ -1,0 +1,28 @@
+check: IMP-15 (request-bytes-base-vs-head)
+command: (cd . && /tmp/ab54/bytes.sh)
+commit: 83f00682e7
+environment: Linux 6.12.54-linuxkit, node v22.23.5, pnpm 10.28.2, NODE_ENV=production
+date: 2026-12-04T01:36:02Z
+-----
+HEAD tree: 83f00682e7; base tree: 1034a79d13
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+registered tools compared: 6 (first five: ['read_file', 'write_file', 'edit_file', 'run_bash', 'download_media'] )
+names                        tools=  6 bytes=     77 sha256[:12]=de6c80c8d8ea identical=True
+null-listed/OPENAI           tools=  6 bytes=  10496 sha256[:12]=bf83b764371c identical=True
+listed/OPENAI                tools=  6 bytes=   9916 sha256[:12]=c5a7f79a42ec identical=True
+null-listed/ANTHROPIC        tools=  6 bytes=  10148 sha256[:12]=417afff17d9b identical=True
+listed/ANTHROPIC             tools=  6 bytes=   9568 sha256[:12]=cb6de7a73daa identical=True
+null-listed/GEMINI           tools=  6 bytes=  10136 sha256[:12]=cbb5f06e04a9 identical=True
+listed/GEMINI                tools=  6 bytes=   9556 sha256[:12]=b6d301f7e262 identical=True
+null-listed/DEEPSEEK         tools=  6 bytes=  10496 sha256[:12]=bf83b764371c identical=True
+listed/DEEPSEEK              tools=  6 bytes=   9916 sha256[:12]=c5a7f79a42ec identical=True
+null-listed/LMSTUDIO         tools=  6 bytes=  10496 sha256[:12]=bf83b764371c identical=True
+listed/LMSTUDIO              tools=  6 bytes=   9916 sha256[:12]=c5a7f79a42ec identical=True
+null-listed/null             tools=  6 bytes=  10496 sha256[:12]=bf83b764371c identical=True
+listed/null                  tools=  6 bytes=   9916 sha256[:12]=c5a7f79a42ec identical=True
+ALL IDENTICAL
+-----
+exit=0

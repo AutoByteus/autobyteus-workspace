@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { BaseTool } from '../../../src/tools/base-tool.js';
+import { ToolArgumentsError } from '../../../src/tools/tool-arguments-error.js';
 import { ParameterSchema, ParameterDefinition, ParameterType } from '../../../src/utils/parameter-schema.js';
 
 class RecordingTool extends BaseTool {
@@ -140,6 +141,22 @@ describe('BaseTool', () => {
     await expect(tool.execute({ agentId: 'agent-1' }, { count: 'not-a-number' })).rejects.toThrow(
       "Invalid arguments for tool 'RecordingTool'"
     );
+  });
+
+  it('marks an argument mismatch with ToolArgumentsError and keeps the text a model reads (AC-003)', async () => {
+    const schema = new ParameterSchema();
+    schema.addParameter(new ParameterDefinition({
+      name: 'count',
+      type: ParameterType.INTEGER,
+      description: 'Count',
+      required: true
+    }));
+    RecordingTool.schema = schema;
+
+    const error = await new RecordingTool().execute({ agentId: 'agent-1' }, {}).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ToolArgumentsError);
+    expect(String(error)).toBe("Error: Invalid arguments for tool 'RecordingTool': Required parameter 'count' is missing.");
   });
 
   it('test_execute_allows_args_without_schema', async () => {

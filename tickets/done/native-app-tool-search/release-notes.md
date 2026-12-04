@@ -1,0 +1,4 @@
+## Fixes
+- An application's agent that runs on the AutoByteus runtime can now find the application's own tools. Before, the agent's tool search listed them by name but could not find them, so models that call tools through search (local models and API-key models, such as the ones behind Lead Radar) gave up or looped at their first application tool call. The search now describes each application tool as the application declared it (name, description and input schema).
+- When such an agent calls a tool through `call_tool` with arguments that do not fit, the answer now names what is wrong and carries that tool's argument schema, so the model can correct the call in one step instead of guessing. Calls made under a tool's own name, and every other kind of failure, read as before.
+- Nothing changes for applications that run on Codex, Claude or Antigravity, and the tools a native agent receives with each request are unchanged.

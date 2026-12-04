@@ -1,0 +1,22 @@
+check: API-05 cause probes (Rule 9: the cause of each unit-suite failure that is not this change's)
+commit under test: HEAD 4e70004124; probes only, no product code changed (the one temporary test copy of probe 3 was deleted after its run)
+environment: Linux aarch64 container as root (uid 0), node v22.23.5, env -i for the vitest run of probe 3
+date: 2026-12-04
+look for: probe 1 prints 'f' and 'hi' (a 0000 folder is listed and read) and 'wrote to a 0400 file as root' (FU-005); probe 2 prints 'same ctime: N of 200' with N far above 0 (FU-007); probe 3 prints 'Test Files  1 passed (1)' and 'Tests  21 passed | 1 skipped (22)' when the test's wait is widened (FU-006); probe 4 reads the source (FU-008)
+----
+== probe 1 (FU-005): permissions as root
+command: id -u; mkdir closed; chmod 000 closed; ls closed; cat closed/f; chmod 400 ro.env; echo more >> ro.env
+output:
+0
+f
+hi
+wrote to a 0400 file as root
+
+== probe 2 (FU-007): two rewrites back to back share one ctime (the ETag is size-mtimeMs-ctimeMs-ino, src/api/rest/user-file-reply.ts:34)
+same ctime: 185 of 200
+
+== probe 3 (FU-006): the watcher test waits 'turn < 50' setImmediate turns for the catch-up's real directory reads (agent-package-folder-watcher.test.ts, 'advance'); a temporary copy with 'turn < 5000' passed all 22 tests (21 passed, 1 skipped) on HEAD; the copy was deleted
+output of that run: Test Files  1 passed (1) / Tests  21 passed | 1 skipped (22)
+
+== probe 4 (FU-008): source read
+src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:39-41 reads event.eventSourceType and event.execution at the top level of what run.subscribeToEvents delivers (TeamRunEvent, src/agent-team-execution/domain/team-run-event.ts:29-44: eventSourceType is a top-level field); the test emits { changeSequence, event: { eventSourceType, execution, payload } } (application-agent-runtime-source.test.ts:23-33), so the listener finds no eventSourceType and drops it: captured stays []

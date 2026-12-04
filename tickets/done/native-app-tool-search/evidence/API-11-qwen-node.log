@@ -1,0 +1,409 @@
+check: API-11 (node console of the qwen run (server log kept by LIVE_RUN_SERVER_LOG))
+commit under test: production source 2a07accdb8 (unchanged to HEAD 4e70004124); node built from this worktree by 'pnpm -C autobyteus-server-ts build' at 2026-12-04T01:47Z
+environment: Linux aarch64 container as root, node v22.23.5, LM Studio host $LMSTUDIO_HOSTS (http://192.168.2.158:1234) behind probes/lm-proxy-full.mjs, application = Lead Radar release lead-radar-1.0.0.tar.gz (sha256 fa71da669f825b4dd36c889306856df72fad7c9b08e89918ef3ce285fd9c1d7d), no owner keys, no Tavily key, no test vault
+date: 2026-12-04
+look for: no "has no definition" warning (every tool of the run had its definition); no 'not found in registry' for an application tool
+----
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376
+Config file path: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/.env
+Loading environment from: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/.env
+◇ injected env (2) from tests/.tmp/lead-radar-live-42376/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:44309
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:44309
+APP ROOT DIRECTORY: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+APP DATA DIRECTORY: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376
+DB DIRECTORY: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/db
+LOGS DIRECTORY: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/logs
+DOWNLOAD DIRECTORY: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/download
+MEMORY DIRECTORY: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /home/autobyteus/workspace/autobyteus-54/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-linux-arm64-openssl-3.0.x.so.node, schema=schema-engine-linux-arm64-openssl-3.0.x)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/db/test.db"
+
+SQLite database test.db created at file:/home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/db/test.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Database migrations completed successfully.
+(node:42384) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prisma:info Starting a sqlite pool with 21 connections.
+[2026-12-04T01:50:27.921Z] [INFO] [secret-management.vault] Secret vault: application database
+20261130_message_sender_marks: 0 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+Initialized server settings service with 39 predefined settings
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 125 bytes, longer than the 103 bytes a Unix socket path may have: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 122 bytes, longer than the 103 bytes a Unix socket path may have: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/private-network/caller.sock. Use a shorter data folder path.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/temp_workspace
+Created metadata-only FileSystemWorkspace at /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/temp_workspace.
+Initialized TempWorkspace at /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+Registered required tool unit: Agent Runtime Tools
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1796349028775,"pid":42384,"hostname":"8049c0b960ef","msg":"Server listening at http://127.0.0.1:37571"}
+{"level":30,"time":1796349028810,"pid":42384,"hostname":"8049c0b960ef","msg":"Server listening at http://127.0.0.1:44309"}
+[2026-12-04T01:50:28.810Z] [INFO] [server.runtime] Server listening on 127.0.0.1:44309
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 33 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.
+Added new custom server setting: AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Refusing to create helper binaries under temporary dir "/tmp" (codex_home: AbsolutePathBuf("/tmp/lead-radar-live-codex-lSAADU"))
+[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Refusing to create helper binaries under temporary dir "/tmp" (codex_home: AbsolutePathBuf("/tmp/lead-radar-live-codex-lSAADU"))
+Discovering LM Studio models from host: http://127.0.0.1:18541
+Creating new workspace for rootPath: /tmp/lead-radar-live-ws-XeaWfb
+Created metadata-only FileSystemWorkspace at /tmp/lead-radar-live-ws-XeaWfb.
+Created and registered workspace ID: agent_ws_7636de7d5a02cbd8d3644b914b97dd75809e6b60091956511ae450af9b8bfbbb
+Creating new workspace for rootPath: /tmp/lead-radar-live-ws-XeaWfb
+Created metadata-only FileSystemWorkspace at /tmp/lead-radar-live-ws-XeaWfb.
+Reusing registered workspace ID: agent_ws_7636de7d5a02cbd8d3644b914b97dd75809e6b60091956511ae450af9b8bfbbb
+MediaStorageService initialized. Media root: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/media
+AgentRuntimeState initialized for agent_id 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': LLM instance 'LMStudioLLM' and 13 tools prepared and stored in state.
+AgentContext composed for agent_id 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a' with config: 'Lead Radar'.
+AgentWorker initialized for agent_id 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a'.
+Registered AgentContext for agent_id 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a'. Context registered.
+Agent facade initialized for agent_id 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a'.
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a' created and stored successfully.
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a' requesting runtime to start.
+AgentRuntime for 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Starting worker.
+AgentWorker 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Starting...
+AgentWorker 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a' asyncRun(): Starting.
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Runtime init completed (event store initialized).
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Runtime init completed (status deriver initialized).
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Runtime init completed (AgentEventInbox initialized).
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a' to become idle (timeout: 30s)...
+AgentEventStream (ID: f464234a-6887-4dbf-8e2a-8452585e34ed) initialized for agent_id 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a'. Subscribed to notifier.
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Bootstrapper starting direct lifecycle execution.
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Executing McpServerPrewarmingStep.
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Executing SystemPromptProcessingStep.
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': No configured skills. Skipping skill catalog.
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Final processed system prompt configured and captured. Trace ID: rt_1796349030982_807feee5-e035-4975-aa65-8c1190929bf2. Final length: 8708.
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a' initialized successfully. Entering main event scheduler loop.
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a' has become idle.
+AgentEventStream (ID: f464234a-6887-4dbf-8e2a-8452585e34ed) for 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 1cd8a1ad-7457-4947-b8cf-ac457b04d485) initialized for agent_id 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a'. Subscribed to notifier.
+Memory file missing: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/lead-radar-live-42376/memory/agents/lead_radar_63b5c422a6a14cd8a71c57cb9075794a/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': UserInputContextBuildingProcessor completed. Final content length: 388
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_failed. Kwarg keys for emit: agent_id,payload
+Agent run 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': UserInputContextBuildingProcessor completed. Final content length: 323
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+Agent run 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': UserInputContextBuildingProcessor completed. Final content length: 50
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+Agent run 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': UserInputContextBuildingProcessor completed. Final content length: 52
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+Agent run 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': UserInputContextBuildingProcessor completed. Final content length: 50
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 6 tool invocations.
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_failed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_failed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_failed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_failed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_failed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_failed. Kwarg keys for emit: agent_id,payload
+Agent run 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': UserInputContextBuildingProcessor completed. Final content length: 2045
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_failed. Kwarg keys for emit: agent_id,payload
+Agent run 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': UserInputContextBuildingProcessor completed. Final content length: 136
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_failed. Kwarg keys for emit: agent_id,payload
+Agent run 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': UserInputContextBuildingProcessor completed. Final content length: 136
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+Agent run 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': UserInputContextBuildingProcessor completed. Final content length: 59
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a' requesting runtime interrupt.
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_turn_interrupted. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a'. Attempting graceful shutdown.
+Agent 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Stop requested.
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: bd6aeccf-1a7f-4498-a569-5a53ed91ea9a, AgentID: lead_radar_63b5c422a6a14cd8a71c57cb9075794a) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a' asyncRun() loop has finished.
+AgentWorker 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Running shutdown sequence on worker loop.
+AgentWorker 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Shutdown resource cleanup completed successfully.
+AgentWorker 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a'.
+AgentRuntime for 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': Context unregistered.
+AgentRuntime for 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a' stop() method completed.
+AgentEventStream (ID: 1cd8a1ad-7457-4947-b8cf-ac457b04d485) for 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 1cd8a1ad-7457-4947-b8cf-ac457b04d485) for 'lead_radar_63b5c422a6a14cd8a71c57cb9075794a': close() called. Unsubscribing all listeners and signaling.

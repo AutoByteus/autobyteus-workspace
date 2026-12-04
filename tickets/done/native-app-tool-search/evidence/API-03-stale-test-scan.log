@@ -1,0 +1,227 @@
+check: API-03 (static scan for tests made untrue by the change)
+commit: 4e70004124 (production source 2a07accdb8, tests 59190665fe)
+environment: ripgrep over the worktree, excluding node_modules, dist, tickets
+date: 2026-12-04T01:53:59Z
+look for: every hit is either in the changed/new tests, the unchanged shared-gateway test, or a different message (resolver / ToolSchemaProvider); none asserts the old native answer
+-----
+## rg: requestToolSchemas\(
+autobyteus-ts/src/agent/loop/llm-phase.ts:149:      ? toolSearch.requestToolSchemas(toolInstances, llm.model?.provider ?? null)
+autobyteus-ts/src/agent/tool-search/agent-tool-search.ts:62:  requestToolSchemas(tools: AgentTools, provider: LLMProvider | null): Array<Record<string, unknown>> {
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:32:    expect(namesOf(toolSearch.requestToolSchemas(instancesOf(PM_NAMES), LLMProvider.DEEPSEEK))).toEqual(PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:41:    expect(namesOf(toolSearch.requestToolSchemas(instancesOf(shuffled), LLMProvider.DEEPSEEK)))
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:43:    expect(searchDescription(toolSearch.requestToolSchemas(instancesOf(shuffled), LLMProvider.DEEPSEEK))).toBe(
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:55:    const anthropic = toolSearch.requestToolSchemas(instancesOf(PM_NAMES), LLMProvider.ANTHROPIC);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:58:    const gemini = toolSearch.requestToolSchemas(instancesOf(PM_NAMES), LLMProvider.GEMINI);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:65:    expect(namesOf(toolSearch.requestToolSchemas(instancesOf(BASE_TOOL_NAMES), LLMProvider.DEEPSEEK))).toEqual(BASE_TOOL_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:70:    const before = JSON.stringify(toolSearch.requestToolSchemas(instancesOf(PM_NAMES), LLMProvider.DEEPSEEK));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:75:    expect(JSON.stringify(toolSearch.requestToolSchemas(instancesOf(added), LLMProvider.DEEPSEEK))).toBe(before);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:76:    expect(JSON.stringify(toolSearch.requestToolSchemas(instancesOf(removed), LLMProvider.DEEPSEEK))).toBe(before);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:82:    expect(namesOf(toolSearch.requestToolSchemas(instancesOf(withoutBash), LLMProvider.DEEPSEEK)))
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:218:    const request = toolSearch.requestToolSchemas(tools, LLMProvider.DEEPSEEK);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:226:    expect(namesOf(toolSearch.requestToolSchemas(tools, LLMProvider.DEEPSEEK))).toEqual(PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:240:      expect(JSON.stringify(everyToolListed.requestToolSchemas(tools, provider))).toBe(JSON.stringify(expected(provider)));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:242:      const request = listed.requestToolSchemas(tools, provider);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:244:      expect(JSON.stringify(request)).toBe(JSON.stringify(listed.requestToolSchemas(instancesOf(PM_NAMES), provider)));
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:253:    const request = new AgentToolSearch(null, Object.keys(tools)).requestToolSchema
+## rg: toolSearch\.search\(|\.search\([^)]*Object\.keys
+autobyteus-ts/src/agent/tool-search/search-tools-tool.ts:48:    return this.toolSearch.search(args?.query ?? '', context.toolInstances);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:92:    const result = toolSearch.search('update_task', instancesOf(PM_NAMES));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:113:    expect(definitionLines(toolSearch.search('create_task, update_task', instancesOf(PM_NAMES))).map((d) => d.name))
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:119:    expect(definitionLines(toolSearch.search('close a task as done', instancesOf(PM_NAMES))).map((d) => d.name))
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:121:    expect(definitionLines(toolSearch.search('projects', instancesOf(PM_NAMES))).map((d) => d.name))
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:127:    expect(toolSearch.search('send an email', instancesOf(PM_NAMES))).toBe(
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:134:    expect(toolSearch.search('read_file', instancesOf(PM_NAMES))).toMatch(/^No searchable tool matches "read_file"/);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:137:    const result = toolSearch.search('get_project_task', instancesOf([...PM_NAMES, 'get_project_task']));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:139:    const afterRemoval = toolSearch.search('update_task', instancesOf(PM_NAMES.filter((name) => name !== 'update_task')));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:147:    expect(definitionLines(toolSearch.search('report', instancesOf([...BASE_TOOL_NAMES, ...many])))).toHaveLength(5);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:169:    const result = toolSearch.search('submit_profile', tools);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:190:    expect(definitionLines(toolSearch.search('profile', tools)).map((d) => d.name)).toEqual(['submit_profile']);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:191:    expect(definitionLines(toolSearch.search('productName', tools)).map((d) => d.name)).toEqual(['submit_profile']);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:192:    expect(definitionLines(toolSearch.search('summary of a product', tools))[0]!.name).toBe('submit_profile');
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:198:    expect(toolSearch.search('send an email', tools)).toBe(
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:201:    expect(toolSearch.search('submit_profile', instancesOf(PM_NAMES))).toMatch(/^No searchable tool matches "submit_profile"/);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:209:    const [definition] = definitionLines(toolSearch.search('submit_profile', tools));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:252:      expect(toolSearch.search(query, created)).toBe(toolSearch.search(query, instancesOf(PM_NAMES)));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:266:    const searched = toolSearch.search('submit_profile', tools).split('\n')[1]!;
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:241:      const [header, ...definitions] = toolSearch.search(query, tools).split("\n");
+## rg: new AgentToolSearch\(
+autobyteus-ts/src/agent/factory/agent-factory.ts:127:    runtimeState.toolSearch = new AgentToolSearch(config.listedToolNames, Object.keys(runtimeState.toolInstances));
+autobyteus-ts/tests/integration/agent/read-file-media-native-agent-flow.test.ts:130:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/integration/agent/openai-read-file-strict-live.test.ts:122:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances));
+autobyteus-ts/tests/integration/agent/provider-native-tool-continuation-flow.test.ts:381:        runtimeState.toolSearch = new AgentToolSearch(null, Object.keys(runtimeState.toolInstances!));
+autobyteus-ts/tests/integration/agent/runtime/agent-runtime.test.ts:535:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/integration/agent/runtime/agent-runtime.test.ts:617:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/integration/agent/runtime/agent-runtime.test.ts:693:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/integration/agent/runtime/agent-runtime.test.ts:875:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/integration/agent/runtime/agent-runtime.test.ts:974:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/integration/agent/runtime/agent-runtime.test.ts:1051:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/integration/agent/runtime/agent-runtime.test.ts:1171:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances));
+autobyteus-ts/tests/integration/agent/runtime/agent-runtime.test.ts:1254:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/integration/agent/runtime/agent-runtime.test.ts:1344:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/integration/agent/runtime/agent-runtime.test.ts:1422:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/integration/agent/output-limit-recovery-flow.test.ts:117:  state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/unit/agent/loop/llm-phase-tool-protocol-recovery.test.ts:229:      state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/unit/agent/loop/llm-phase-tool-protocol-recovery.test.ts:272:      state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/unit/agent/loop/llm-phase-tool-protocol-recovery.test.ts:320:      state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/unit/agent/loop/llm-phase-tool-protocol-recovery.test.ts:401:      state.toolSearch = new AgentToolSearch(null, []);
+autobyteus-ts/tests/unit/agent/loop/llm-phase-tool-protocol-recovery.test.ts:488:      state.toolSearch = new AgentToolSearch(null, []);
+autobyteus-ts/tests/unit/agent/loop/llm-phase-tool-protocol-recovery.test.ts:547:      state.toolSearch = new AgentToolSearch(null, []);
+autobyteus-ts/tests/unit/agent/loop/llm-call-throughput.test.ts:118:      state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:20:  const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, Object.keys(toolInstances));
+autobyteus-ts/tests/unit/agent/loop/llm-phase-memory-compaction-configuration.test.ts:93:      state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/unit/agent/loop/llm-phase-memory-compaction-configuration.test.ts:193:      state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:30:    const toolSearch = new AgentToolSearch(null, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:38:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, shuffled);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:54:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:63:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, BASE_TOOL_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:69:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:80:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:91:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:112:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:118:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:126:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:133:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:146:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, [...BASE_TOOL_NAMES, ...many]);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:151:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:167:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, Object.keys(tools));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:189:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, Object.keys(tools));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:197:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, Object.keys(tools));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:207:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, Object.keys(tools));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:217:    const toolSearch = new AgentToolSearch(null, Object.keys(tools));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:225:    const toolSearch = new AgentToolSearch(null, Object.keys(tools));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:227:    const searching = new AgentToolSearch(BASE_TOOL_NAMES, Object.keys(tools));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:239:      const everyToolListed = new AgentToolSearch(null, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:241:      const listed = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:249:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:262:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, Object.keys(tools));
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:274:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:280:    const toolSearch = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
+autobyteus-ts/tests/unit/agent/context/agent-context.test.ts:94:    state.toolSearch = new AgentToolSearch(null, Object.keys(state.toolInstances!));
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:238:    const toolSearch = new AgentToolSearch(["run_bash"], [...Object.keys(tools), "r
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:253:    const request = new AgentToolSearch(null, Object.keys(tools)).requestToolSchema
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:292:      const toolSearch = new AgentToolSearch(["run_bash"], [...Object.keys(tools), 
+## rg: argumentsMismatchHelp
+autobyteus-ts/docs/tool_schema_and_configuration.md:405:  again through call_tool with arguments that match it.` (`AgentToolSearch.argumentsMismatchHelp`).
+autobyteus-ts/src/agent/loop/tool-phase.ts:251:    const help = context.toolSearch.argumentsMismatchHelp(toolInvocation.name, context.toolInstances);
+autobyteus-ts/src/agent/tool-search/agent-tool-search.ts:110:  argumentsMismatchHelp(toolName: string, tools: AgentTools): string | null {
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:48:  context.toolSearch.argumentsMismatchHelp(name, context.toolInstances)!;
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:264:    const help = toolSearch.argumentsMismatchHelp('submit_profile', tools)!;
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:275:    expect(toolSearch.argumentsMismatchHelp('create_task', instancesOf(PM_NAMES)))
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:281:    expect(toolSearch.argumentsMismatchHelp('submit_profile', instancesOf(PM_NAMES))).toBeNull();
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:284:    expect(toolSearch.argumentsMismatchHelp('create_task', instancesOf(['list_projects', 'update_task']))).toBeNull();
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:285:    expect(toolSearch.argumentsMismatchHelp('unknown_tool', { unknown_tool: instancesOf(['unknown_tool']).unknown_tool! })).toBeNull();
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:316:      expect(result.error!.split("\n")[1]).toBe(toolSearch.argumentsMismatchHelp(de
+## rg: Application tool arguments do not satisfy
+autobyteus-server-ts/src/application-agent-tools/services/application-agent-tool-payload-validator.ts:215:        "Application tool arguments do not satisfy the declared input schema.",
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:272:    expect((error.cause as Error).message).toBe("Application tool arguments do not 
+## rg: APPLICATION_TOOL_INVALID_INPUT
+autobyteus-server-ts/src/application-agent-tools/services/application-agent-tool-payload-validator.ts:214:        "APPLICATION_TOOL_INVALID_INPUT",
+autobyteus-server-ts/src/application-agent-tools/domain/application-agent-tool-errors.ts:2:  | "APPLICATION_TOOL_INVALID_INPUT"
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.ts:95:      if (error instanceof ApplicationAgentToolError && error.code === "APPLICATION_TOOL_INVALID
+autobyteus-server-ts/tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts:80:      .rejects.toMatchObject({ code: "APPLICATION_TOOL_INVALID_INPUT" });
+autobyteus-server-ts/tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts:82:      .rejects.toMatchObject({ code: "APPLICATION_TOOL_INVALID_INPUT" });
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:115:  expect((error as ToolArgumentsError).cause).toMatchObject({ code: "APPLICATION_TO
+## rg: Invalid arguments for tool
+autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts:237:    expect(missing).toMatch(/^Error executing tool 'lookup_record' \(ID: [^)]+\): Error: Invalid arguments for tool 'lo
+autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts:251:    expect(wrongType).toMatch(/Invalid arguments for tool 'lookup_record': .*recordId must be string/s);
+autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts:266:    expect(results[4]).toMatch(/^Error preparing tool 'write_file' \(ID: [^)]+\): Error: Invalid arguments for tool 'wr
+autobyteus-ts/tests/integration/tools/file/read-file.test.ts:91:    await expect(tool.execute(context, {})).rejects.toThrow(`Invalid arguments for tool '${TOOL_NAME_READ_FILE}'`);
+autobyteus-ts/tests/integration/tools/file/write-file.test.ts:70:      `Invalid arguments for tool '${TOOL_NAME_WRITE_FILE}'`
+autobyteus-ts/tests/integration/tools/file/write-file.test.ts:73:      `Invalid arguments for tool '${TOOL_NAME_WRITE_FILE}'`
+autobyteus-ts/src/tools/base-tool.ts:309:         const errorMessage = `Invalid arguments for tool '${toolName}': ${combinedErrors.join('; ')}`;
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:66:      "Error preparing tool 'create_task' (ID: inv-77): Error: Invalid arguments for tool 'create_task': " +
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:75:      throw new ToolArgumentsError("Invalid arguments for tool 'submit_profile': data must have required property 'productName'");
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:82:      "Error executing tool 'submit_profile' (ID: inv-3557): Error: Invalid arguments for tool 'submit_profile': " +
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:99:      "Error preparing tool 'write_file' (ID: inv-9): Error: Invalid arguments for tool 'write_file': Required parameter 'content' is
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:107:    expect(result.error).toMatch(/^Error preparing tool 'create_task' \(ID: inv-8\): Error: Invalid arguments for tool 'create_task'
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:135:      "Error preparing tool 'search_tools' (ID: inv-4): Error: Invalid arguments for tool 'search_tools': Required parameter 'query'
+autobyteus-ts/tests/unit/tools/base-tool.test.ts:126:      "Invalid arguments for tool 'RecordingTool'"
+autobyteus-ts/tests/unit/tools/base-tool.test.ts:142:      "Invalid arguments for tool 'RecordingTool'"
+autobyteus-ts/tests/unit/tools/base-tool.test.ts:159:    expect(String(error)).toBe("Error: Invalid arguments for tool 'RecordingTool': Required parameter 'count' is missing.");
+autobyteus-ts/tests/unit/tools/base-tool.test.ts:219:      "Invalid arguments for tool 'ExternalPreparationTool'"
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:268:    expect(error.message).toMatch(/^Invalid arguments for tool 'validate_types': /)
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:314:        /^Error executing tool 'validate_types' \(ID: inv-1\): Error: Invalid argum
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:327:      expect(result.error).toMatch(/^Error executing tool 'validate_types' \(ID: in
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.ts:98:          `Invalid arguments for tool '${this.getName()}': ${problems}`,
+## rg: not found in registry
+autobyteus-ts/src/agent/llm-response-processor/processor-registry.ts:50:      console.debug(`LLM response processor definition with name '${name}' not found in registry.`);
+autobyteus-ts/src/agent/input-processor/processor-registry.ts:52:      console.debug(`Input processor definition with name '${name}' not found in registry.`);
+autobyteus-ts/src/agent/lifecycle/processor-registry.ts:40:      console.debug?.(`Lifecycle event processor definition with name '${name}' not found in registry.`);
+autobyteus-server-ts/tests/e2e/runtime/agy-native-image-codex-skill.e2e.test.ts:83:      unknownToolNames: [...closed.join("\n").matchAll(/unknown component: tool "([^"]+)" not found in registry/g)].map((match)
+autobyteus-ts/src/tools/usage/providers/tool-schema-provider.ts:31:        console.warn(`Tool '${name}' not found in registry.`);
+autobyteus-server-ts/tests/unit/agent-execution/shared/project-tool-runtime-parity.test.ts:76:      expect(result.logger.warn).toHaveBeenCalledWith(expect.stringMatching(/'create_or_update_project'.*not found i
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.test.ts:47:    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('not found in registry'));
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.test.ts:148:    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('not found in registry'));
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.test.ts:158:    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('not found in registry'));
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts:141:        `Tool '${name}' defined in agent definition '${agentDefinition.name}' not found in registry. Skipping.`
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.ts:358:          `Input processor '${name}' defined in agent definition '${agentDef.name}' not found in registry
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.ts:373:          `LLM response processor '${name}' defined in agent definition '${agentDef.name}' not found in r
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.ts:388:          `Tool result processor '${name}' defined in agent definition '${agentDef.name}' not found in re
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.ts:403:          `Tool invocation preprocessor '${name}' defined in agent definition '${agentDef.name}' not foun
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.ts:418:          `Lifecycle processor '${name}' defined in agent definition '${agentDef.name}' not found in regi
+## rg: ToolArgumentsError
+autobyteus-server-ts/docs/modules/agent_tools.md:124:schema, the adapter turns the shared gateway's refusal into a `ToolArgumentsError`
+autobyteus-ts/docs/tool_schema_and_configuration.md:400:  fit its argument schema throws `ToolArgumentsError` (`BaseTool`'s argument check does;
+autobyteus-ts/src/agent/loop/tool-phase.ts:8:import { ToolArgumentsError } from '../../tools/tool-arguments-error.js';
+autobyteus-ts/src/agent/loop/tool-phase.ts:248:    if (toolInvocation.calledThrough !== CALL_TOOL_NAME || !(error instanceof ToolArgumentsError)) {
+autobyteus-ts/src/tools/index.ts:8:export { ToolArgumentsError } from './tool-arguments-error.js';
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:11:import { ToolArgumentsError } from '../../../../src/tools/tool-arguments-error.js';
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:75:      throw new ToolArgumentsError("Invalid arguments for tool 'submit_profile': data must have required property 'productName'");
+autobyteus-ts/src/tools/base-tool.ts:4:import { ToolArgumentsError } from './tool-arguments-error.js';
+autobyteus-ts/src/tools/base-tool.ts:311:         throw new ToolArgumentsError(errorMessage);
+autobyteus-ts/src/tools/tool-arguments-error.ts:7:export class ToolArgumentsError extends Error {}
+autobyteus-ts/tests/unit/tools/base-tool.test.ts:3:import { ToolArgumentsError } from '../../../src/tools/tool-arguments-error.js';
+autobyteus-ts/tests/unit/tools/base-tool.test.ts:146:  it('marks an argument mismatch with ToolArgumentsError and keeps the text a model reads (AC-003)', async () => {
+autobyteus-ts/tests/unit/tools/base-tool.test.ts:158:    expect(error).toBeInstanceOf(ToolArgumentsError);
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.ts:9:import { ToolArgumentsError } from "autobyteus-ts/tools/tool-arguments-error.js";
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.ts:32: * `ToolArgumentsError` that names the validation problems.
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.ts:97:        throw new ToolArgumentsError(
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:10:import { ToolArgumentsError } from "autobyteus-ts/tools/tool-arguments-error.js";
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:111:/** The native adapter's answer to the gateway's refusal: a `ToolArgumentsError` wh
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:112:const rejectedAsArgumentMismatch = async (execution: Promise<unknown>): Promise<Too
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:114:  expect(error).toBeInstanceOf(ToolArgumentsError);
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:115:  expect((error as ToolArgumentsError).cause).toMatchObject({ code: "APPLICATION_TO
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:116:  return error as ToolArgumentsError;
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:260:  it("names the validation problems in a ToolArgumentsError and keeps the gateway's
+autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:284:    expect(error).not.toBeInstanceOf(ToolArgumentsError);
+## rg: buildSchema\(
+autobyteus-ts/docs/api_tool_call_streaming_design.md:44:  -> when enabled: ToolSchemaProvider.buildSchema(toolNames, provider)
+autobyteus-ts/tests/integration/agent/handlers/mistral-tool-call-handler-live.test.ts:29:    const toolsSchema = new ToolSchemaProvider().buildSchema(['write_file'], LLMProvider.MISTRAL);
+autobyteus-ts/tests/integration/tools/usage/providers/tool-schema-provider.test.ts:40:    const output = provider.buildSchema(['ToolDefault']);
+autobyteus-ts/src/tools/usage/providers/tool-schema-provider.ts:20:  buildSchema(
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:235:    const expected = (provider: LLMProvider) => new ToolSchemaProvider().buildSchema(PM_NAMES, provider);
+autobyteus-ts/tests/unit/agent/tool-search/agent-tool-search.test.ts:236:    const expectedListed = (provider: LLMProvider) => new ToolSchemaProvider().buildSchema(BASE_TOOL_NAMES, provider);
+autobyteus-ts/tests/unit/tools/native-todo-tools-removed.test.ts:39:    const schemas = new ToolSchemaProvider(defaultToolRegistry).buildSchema([
+autobyteus-ts/tests/unit/tools/mcp/factory.test.ts:7:function buildSchema(): ParameterSchema {
+autobyteus-ts/tests/unit/tools/mcp/factory.test.ts:21:    const schema = buildSchema();
+autobyteus-ts/tests/unit/tools/mcp/factory.test.ts:38:    const schema = buildSchema();
+autobyteus-ts/tests/unit/tools/mcp/tool.test.ts:30:  function buildSchema(): ParameterSchema {
+autobyteus-ts/tests/unit/tools/mcp/tool.test.ts:43:    const schema = buildSchema();
+autobyteus-ts/tests/unit/tools/mcp/tool.test.ts:62:    const schema = buildSchema();
+autobyteus-ts/tests/unit/tools/mcp/tool.test.ts:85:    const schema = buildSchema();
+autobyteus-ts/tests/unit/tools/mcp/tool.test.ts:110:    const schema = buildSchema();
+autobyteus-ts/tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts:19:    const [schema] = new ToolSchemaProvider(defaultToolRegistry).buildSchema(['run_bash'], LLMProvider.LMSTUDIO);
+autobyteus-ts/tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts:44:    const [runSchema] = provider.buildSchema(['run_bash'], LLMProvider.LMSTUDIO);
+autobyteus-ts/tests/unit/tools/usage/providers/tool-schema-provider.test.ts:50:    const output = provider.buildSchema(['ToolA'], null);
+autobyteus-ts/tests/unit/tools/usage/providers/tool-schema-provider.test.ts:72:    const output = provider.buildSchema(['ToolB'], LLMProvider.ANTHROPIC);
+autobyteus-ts/tests/unit/tools/usage/providers/tool-schema-provider.test.ts:91:    const output = provider.buildSchema(['ToolC'], LLMProvider.GEMINI);
+autobyteus-ts/tests/unit/tools/usage/providers/tool-schema-provider.test.ts:100:    const output = provider.buildSchema(['MissingTool'], null);
+autobyteus-ts/tests/unit/tools/file/read-file.test.ts:57:    const [nativeSchema] = new ToolSchemaProvider().buildSchema(
+autobyteus-ts/tests/unit/tools/file/file-tool-schema.test.ts:24:    const nativeSchemas = new ToolSchemaProvider().buildSchema(TOOL_NAMES, LLMProvider.OPENAI);
+autobyteus-ts/tests/unit/tools/file/exact-file-tools-removed.test.ts:37:    const schemas = new ToolSchemaProvider(defaultToolRegistry).buildSchema([
+autobyteus-server-ts/src/api/graphql/schema.ts:60:  return buildSchema({
+autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts:85:    schema = await buildSchema({ resolvers: [AgentDefinitionResolver], validate: false });
+autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts:66:    schema = await buildSchema({ resolvers: [AgentTeamDefinitionResolver], validate: fa
+autobyteus-server-ts/tests/integration/agent-memory/user-attachment-history.integration.test.ts:86:      const schema = await buildSchema({ resolvers: [ReadSurface] });
+autobyteus-server-ts/tests/unit/personal-settings/personal-settings-write-forms.test.ts:251:      const schema = await buildSchema({ resolvers: [AgentOrgDefinitionResolver], validate: false });
+autobyteus-server-ts/tests/unit/collaboration-definition-admission/org-local-roundtrip.test.ts:29:  const schema = await buildSchema({ resolvers: [AgentOrgDefinitionResolver], validate: false });
+autobyteus-server-ts/tests/unit/api/graphql/agent-background-task-view.test.ts:70:    const schema = await buildSchema({ resolvers: [AgentBackgroundTaskViewResolver] });
+autobyteus-server-ts/tests/unit/api/graphql/agent-background-task-view.test.ts:87:    const schema = await buildSchema({ resolvers: [AgentBackgroundTaskViewResolver] });
+autobyteus-server-ts/tests/unit/api/graphql/types/definition-load-issues.test.ts:70:  const schema = await buildSchema({ resolvers: [AgentTeamDefinitionResolver, AgentOrgDefinitionResolver], validate: false });
+autobyteus-server-ts/tests/unit/api/graphql/types/agent-org-run-config.test.ts:66:    const schema = await buildSchema({ resolvers: [AgentOrgRunResolver], validate: false });
+autobyteus-server-ts/tests/unit/api/graphql/types/agent-org-run-config.test.ts:86:    const schema = await buildSchema({ resolvers: [AgentOrgRunResolver], validate: false });
+autobyteus-server-ts/tests/unit/api/graphql/types/app-data-migrations.test.ts:66:    const schema = await buildSchema({
+autobyteus-server-ts/tests/unit/api/graphql/types/definition-problems.test.ts:31:  const schema = await buildSchema({ resolvers: [DefinitionProblemsResolver], validate: false });
+autobyteus-server-ts/tests/unit/api/graphql/types/definition-problems.test.ts:44:  const schema = await buildSchema({ resolvers: [DefinitionProblemsResolver], validate: false });
+autobyteus-server-ts/tests/unit/api/graphql/types/definition-problems.test.ts:67:  const schema = await buildSchema({ resolvers: [DefinitionProblemsResolver], validate: false });
+autobyteus-server-ts/tests/unit/api/graphql/types/agent-team-run.test.ts:60:    const schema = await buildSchema({

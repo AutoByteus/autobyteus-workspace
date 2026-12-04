@@ -1,0 +1,63 @@
+check: API-12 (AC-005 gemma model exchange, attempt 2, readable)
+commit under test: production source 2a07accdb8 (unchanged to HEAD 4e70004124); node built from this worktree by 'pnpm -C autobyteus-server-ts build' at 2026-12-04T01:47Z
+environment: Linux aarch64 container as root, node v22.23.5, LM Studio host $LMSTUDIO_HOSTS (http://192.168.2.158:1234) behind probes/lm-proxy-full.mjs, application = Lead Radar release lead-radar-1.0.0.tar.gz (sha256 fa71da669f825b4dd36c889306856df72fad7c9b08e89918ef3ce285fd9c1d7d), no owner keys, no Tavily key, no test vault
+date: 2026-12-04
+command: python3 -I probes/api-exchange-summary.py evidence/API-12-gemma-exchange.jsonl
+look for: REQUEST 2 [tool] 'Invalid arguments for tool '"'"'submit_profile'"'"': data must have required property' followed by 'The argument schema of '"'"'submit_profile'"'"': {"name":"submit_profile"...', then REQUEST 3 [tool] 'Profile saved.' (a wrong first call recovered with the schema); the same for report_search_failure in REQUEST 8 and 9 ('The failure was reported. Stop now.')
+----
+=== REQUEST 1 at 2026-12-04T02:03:41.522Z  messages=2  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [system] 8708 characters (first request only)
+  [user] Find leads for this target: cal.com
+Settings for this search:
+- Sites to search: reddit.com, news.ycombinator.com, indiehackers.com, stackoverflow.com, x.com, twitter.com, linkedin.com, dev.to, medium.com
+- Maximum leads: 20
+- Draft tone: friendly
+- Disclosure line: put a line starting "disclosure:" in every draft, saying you work on the product.
+- Search: use your own web search tool.
+--- REPLY at 2026-12-04T02:03:57.604Z  finish=tool_calls
+  [reasoning 1380 characters]
+  [tool call] call_tool {"arguments":{"product_name":"cal.com","problem_solves":"Scheduling friction, complex calendar management, lack of customization in existing tools (like Calendly), need for open-source/self-hosted options, and difficulty coordinating across different time zones or platforms.","ideal_customer":"Freelancers, small business owners, sales teams, developers building scheduling features, and startups.","phrases":["alternative to calendly","how to schedule meetings easily","best open source scheduling tool","scheduling software for my team","problem with calendly/google calendar sync"],"summary":"An open-source scheduling infrastructure that allows anyone to create booking links and manage appointments."},"name":"submit_profile"}
+=== REQUEST 2 at 2026-12-04T02:03:57.644Z  messages=4  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] Error: Error executing tool 'submit_profile' (ID: 899493633): Error: Invalid arguments for tool 'submit_profile': data must have required property 'idealCustomer'; data must have required property 'painPhrases'; data must have required property 'problems'; data must have required property 'productName'
+The argument schema of 'submit_profile': {"name":"submit_profile","description":"Deliver the product profile of the target you read. Call this first, once the product is understood. A repeated call replaces the profile until the leads are submitted.","parameters":{"type":"object","properties":{"idealCustomer":{"description":"Parameter 'idealCustomer'.","type":"string"},"painPhrases":{"description":"Parameter 'painPhrases'.","type":"array","items":{"type":"string"}},"problems":{"description":"Parameter 'problems'.","type":"array","items":{"type":"string"}},"productName":{"description":"Parameter 'productName'.","type":"string"},"summary":{"description":"Parameter 'summary'.","type":"string"}},"required":["idealCustomer","painPhrases","problems","productName","summary"],"additionalProperties":false}}. Call it again through call_tool with arguments that match it.
+--- REPLY at 2026-12-04T02:04:03.061Z  finish=tool_calls
+  [reasoning 1 characters]
+  [tool call] call_tool {"arguments":{"idealCustomer":"Freelancers, small business owners, sales teams, developers building scheduling features, and startups.","painPhrases":["alternative to calendly","how to schedule meetings easily","best open source scheduling tool","scheduling software for my team","problem with calendly/google calendar sync"],"problems":["Scheduling friction","complex calendar management","lack of customization in existing tools (like Calendly)","need for open-source/self-hosted options","difficulty coordinating across different time zones or platforms"],"productName":"cal.com","summary":"An open-source scheduling infrastructure that allows anyone to create booking links and manage appointments."},"name":"submit_profile"}
+=== REQUEST 3 at 2026-12-04T02:04:03.089Z  messages=6  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] {"content":[{"type":"text","text":"Profile saved. Next, find the posts and call submit_leads."}]}
+--- REPLY at 2026-12-04T02:04:04.369Z  finish=tool_calls
+  [reasoning 1 characters]
+  [tool call] search_tools {"query":"search_tavily"}
+=== REQUEST 4 at 2026-12-04T02:04:04.384Z  messages=8  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] Found 1 tool. Call one with call_tool: {"name": "<tool name>", "arguments": {<its arguments>}}.
+{"name":"search_tavily","description":"Search the web through Lead Radar's Tavily search. Use only when the launch message says so. scope posts searches the search's sites for public posts from the last year; scope web searches the whole web (product pages, company news). Query at most 400 characters. Returns up to 8 results with url, title and content. Quote only text that appears in a result's content. If Tavily does not answer three times, call report_search_failure with reason other.","parameters":{"type":"object","properties":{"query":{"description":"The search query, at most 400 characters.","type":"string","pattern":"\\S"},"scope":{"description":"Parameter 'scope'.","type":"string","enum":["posts","web"]}},"required":["query","scope"],"additionalProperties":false}}
+--- REPLY at 2026-12-04T02:04:07.117Z  finish=tool_calls
+  [reasoning 1 characters]
+  [tool call] call_tool {"arguments":{"query":"alternative to calendly reddit.com OR news.ycombinator.com OR indiehackers.com OR stackoverflow.com OR x.com OR twitter.com OR linkedin.com OR dev.to OR medium.com","scope":"posts"},"name":"search_tavily"}
+=== REQUEST 5 at 2026-12-04T02:04:07.137Z  messages=10  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] {"content":[{"type":"text","text":"This search does not use Tavily; use your own web search."}],"isError":true}
+--- REPLY at 2026-12-04T02:04:16.092Z  finish=tool_calls
+  [reasoning 1415 characters]
+  [tool call] search_tools {"query":"search_web"}
+=== REQUEST 6 at 2026-12-04T02:04:16.111Z  messages=12  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] Found 1 tool. Call one with call_tool: {"name": "<tool name>", "arguments": {<its arguments>}}.
+{"name":"search_web","description":"Searches the web for a given query using the configured search provider. Returns a concise, structured summary of search results, including direct answers (if available) and top organic links.","parameters":{"type":"object","properties":{"query":{"description":"The search query string.","type":"string"},"num_results":{"description":"The number of organic search results to return.","type":"integer","default":5,"minimum":1,"maximum":10}},"required":["query"],"additionalProperties":false}}
+--- REPLY at 2026-12-04T02:04:18.384Z  finish=tool_calls
+  [reasoning 1 characters]
+  [tool call] call_tool {"arguments":{"num_results":10,"query":"site:reddit.com \"alternative to calendly\" OR \"scheduling tool\" OR \"need a way to schedule meetings\""},"name":"search_web"}
+=== REQUEST 7 at 2026-12-04T02:04:18.395Z  messages=14  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] Error: Error executing tool 'search_web' (ID: 856292427): Error: SEARCH_PROVIDER_UNSUPPORTED
+--- REPLY at 2026-12-04T02:04:25.398Z  finish=tool_calls
+  [reasoning 1038 characters]
+  [tool call] call_tool {"arguments":{"reason":"no_web_search","text":"The search_web tool is not supported in this runtime."},"name":"report_search_failure"}
+=== REQUEST 8 at 2026-12-04T02:04:25.413Z  messages=16  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] Error: Error executing tool 'report_search_failure' (ID: 342511603): Error: Invalid arguments for tool 'report_search_failure': data must have required property 'message'
+The argument schema of 'report_search_failure': {"name":"report_search_failure","description":"Report that the search cannot be done, instead of the three submit tools. Use reason no_web_search when you have no web search tool in this runtime; otherwise other, with a short message.","parameters":{"type":"object","properties":{"message":{"description":"Parameter 'message'.","type":"string"},"reason":{"description":"Parameter 'reason'.","type":"string","enum":["no_web_search","other"]}},"required":["message","reason"],"additionalProperties":false}}. Call it again through call_tool with arguments that match it.
+--- REPLY at 2026-12-04T02:04:27.780Z  finish=tool_calls
+  [reasoning 1 characters]
+  [tool call] call_tool {"arguments":{"message":"The search_web tool is not supported in this runtime.","reason":"no_web_search"},"name":"report_search_failure"}
+=== REQUEST 9 at 2026-12-04T02:04:27.806Z  messages=18  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] {"content":[{"type":"text","text":"The failure was reported. Stop now."}]}
+--- REPLY at 2026-12-04T02:04:28.929Z  finish=stop
+  [reasoning 1 characters]
+  [text] The search could not be completed because the required web search tool is not supported in this runtime.

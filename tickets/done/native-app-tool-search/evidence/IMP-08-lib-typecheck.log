@@ -1,0 +1,39 @@
+check: IMP-08 (lib-typecheck)
+command: (cd autobyteus-ts && /tmp/ab54/lib-tsc.sh)
+commit: 2a07accdb8 (code commit 2a07accdb8; worktree clean of tracked changes except the two always-modified paths)
+environment: Linux 6.12.54-linuxkit, node v22.23.5, pnpm 10.28.2, NODE_ENV=production
+date: 2026-12-04T01:27:37Z
+-----
+== production build config (tsconfig.build.json) on HEAD ==
+tsc-build exit=0
+== test+src config (tsconfig.json) on HEAD: error count ==
+204
+== same on the base (detached worktree 1034a79d13) ==
+204
+== errors only on HEAD (by file:line-free text) ==
+41c41
+< tests/integration/agent/gemini-read-file-m4a-live.test.ts: error TS6059: File '/tmp/ab54/base-wt/test-support/test-vault/test-vault.ts' is not under 'rootDir' '/tmp/ab54/base-wt/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+---
+> tests/integration/agent/gemini-read-file-m4a-live.test.ts: error TS6059: File '/home/autobyteus/workspace/autobyteus-54/test-support/test-vault/test-vault.ts' is not under 'rootDir' '/home/autobyteus/workspace/autobyteus-54/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+82,83c82,83
+< tests/setup.ts: error TS6059: File '/tmp/ab54/base-wt/test-support/test-vault/credential-environment.ts' is not under 'rootDir' '/tmp/ab54/base-wt/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+< tests/setup.ts: error TS6059: File '/tmp/ab54/base-wt/test-support/test-vault/live-provider-test.ts' is not under 'rootDir' '/tmp/ab54/base-wt/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+---
+> tests/setup.ts: error TS6059: File '/home/autobyteus/workspace/autobyteus-54/test-support/test-vault/credential-environment.ts' is not under 'rootDir' '/home/autobyteus/workspace/autobyteus-54/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+> tests/setup.ts: error TS6059: File '/home/autobyteus/workspace/autobyteus-54/test-support/test-vault/live-provider-test.ts' is not under 'rootDir' '/home/autobyteus/workspace/autobyteus-54/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+139,140c139,140
+< tests/unit/secrets/provider-api-key-resolver.test.ts: error TS6059: File '/tmp/ab54/base-wt/test-support/test-vault/synthetic-test-vault.ts' is not under 'rootDir' '/tmp/ab54/base-wt/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+< tests/unit/secrets/vault-module-graph.test.ts: error TS6059: File '/tmp/ab54/base-wt/test-support/module-graph/module-graph.ts' is not under 'rootDir' '/tmp/ab54/base-wt/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+---
+> tests/unit/secrets/provider-api-key-resolver.test.ts: error TS6059: File '/home/autobyteus/workspace/autobyteus-54/test-support/test-vault/synthetic-test-vault.ts' is not under 'rootDir' '/home/autobyteus/workspace/autobyteus-54/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+> tests/unit/secrets/vault-module-graph.test.ts: error TS6059: File '/home/autobyteus/workspace/autobyteus-54/test-support/module-graph/module-graph.ts' is not under 'rootDir' '/home/autobyteus/workspace/autobyteus-54/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+202c202
+< ../test-support/test-vault/live-provider-test.ts: error TS6059: File '/tmp/ab54/base-wt/test-support/test-vault/provider-access-classification.ts' is not under 'rootDir' '/tmp/ab54/base-wt/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+---
+> ../test-support/test-vault/live-provider-test.ts: error TS6059: File '/home/autobyteus/workspace/autobyteus-54/test-support/test-vault/provider-access-classification.ts' is not under 'rootDir' '/home/autobyteus/workspace/autobyteus-54/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+204c204
+< ../test-support/test-vault/test-vault.ts: error TS6059: File '/tmp/ab54/base-wt/test-support/test-vault/test-vault-selection.ts' is not under 'rootDir' '/tmp/ab54/base-wt/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+---
+> ../test-support/test-vault/test-vault.ts: error TS6059: File '/home/autobyteus/workspace/autobyteus-54/test-support/test-vault/test-vault-selection.ts' is not under 'rootDir' '/home/autobyteus/workspace/autobyteus-54/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+-----
+exit=1

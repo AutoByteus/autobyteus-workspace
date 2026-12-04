@@ -143,10 +143,10 @@ export class LlmPhase {
         : undefined,
     );
     const toolSearch = context.toolSearch;
-    const toolNames = Object.keys(context.toolInstances);
-    const toolCallsEnabled = toolNames.length > 0;
+    const toolInstances = context.toolInstances;
+    const toolCallsEnabled = Object.keys(toolInstances).length > 0;
     const toolSchemas = toolCallsEnabled
-      ? toolSearch.requestToolSchemas(toolNames, llm.model?.provider ?? null)
+      ? toolSearch.requestToolSchemas(toolInstances, llm.model?.provider ?? null)
       : [];
     const compaction = automaticCompaction.kind === 'enabled'
       ? LlmCallCompaction.create({

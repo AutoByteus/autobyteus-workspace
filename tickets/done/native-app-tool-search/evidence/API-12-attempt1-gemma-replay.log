@@ -1,0 +1,30 @@
+check: API-12 attempt 1 follow-up: replay of attempt 1's recorded request straight to the LM Studio host
+commit under test: not applicable (the request is replayed, no platform code runs); probe probes/api-replay-first-request.mjs
+environment: Linux aarch64 container as root, node v22.23.5, LM Studio host $LMSTUDIO_HOSTS (http://192.168.2.158:1234) behind probes/lm-proxy-full.mjs, application = Lead Radar release lead-radar-1.0.0.tar.gz (sha256 fa71da669f825b4dd36c889306856df72fad7c9b08e89918ef3ce285fd9c1d7d), no owner keys, no Tavily key, no test vault
+date: 2026-12-04
+command: env -i PATH=/usr/local/bin:/usr/bin:/bin node probes/api-replay-first-request.mjs <attempt 1 proxy log> http://192.168.2.158:1234 300
+look for: 'first delta' within seconds and finish tool_calls with search_tools {"query":"submit_profile"}: the same request is answered at once when the model is loaded, so the request itself is fine; the stall fits the host swapping models (qwen unloaded, gemma loaded) but that is an inference, not observed
+----
+replay of request at 2026-12-04T01:52:04.993Z: model=google/gemma-4-26b-a4b messages=2 tools=2 cap=300s
+0.0s http 200
+2.1s first delta
+2.1s chunks=1 reasoning=1 content=0
+17.1s chunks=309 reasoning=1224 content=0
+20.5s stream ended
+{
+ "firstDelta": "2.1s",
+ "chunks": 369,
+ "finish": "tool_calls",
+ "reasoningChars": 1481,
+ "contentChars": 0,
+ "toolCalls": [
+  {
+   "name": "search_tools",
+   "arguments": "{\"query\":\"submit_profile\"}"
+  }
+ ],
+ "contentHead": "",
+ "reasoningHead": "\nThe user wants me to find sales leads for `cal.com`.\nI need to follow the \"Work in this order\" process:\n1.  **Profile**: Define the product profile for `cal.com`.\n2.  **Search**: Find public posts from the last 12 months on the specified sites (`reddit.com`, `news.ycombinator.com`, `indiehackers.com`, `stackoverflow.com`, `x.com`, `twitter.com`, `linkedin.com`, `dev.to`, `medium.com`) where people are complaining about or asking for scheduling solutions similar to what Cal.com provides.\n3.  **Score**: Score the found leads (0-10).\n4.  **Companies** (Optional): Name companies that would buy it",
+ "reasoningTail": "ltiple time zones, fragmented booking processes, lack of control over scheduling data (open source aspect), difficulty integrating with various calendars and teams.\n- Ideal customer: Freelancers, small to medium businesses (SMBs), sales teams, recruiters, and developers looking for an embeddable/customizable scheduling solution.\n- Frustrated phrases: \"how to schedule meetings without back and forth\", \"best alternative to Calendly\", \"need a way to let people book time with me\", \"scheduling software that is open source\", \"hard to manage team calendars\".\n\nI will start by calling `submit_profile`."
+}
+exit=0

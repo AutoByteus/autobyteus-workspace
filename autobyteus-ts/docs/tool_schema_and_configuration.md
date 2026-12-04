@@ -269,9 +269,10 @@ const createUser = tool({
       tool-call gate.
     - `ToolSchemaProvider` resolves the provider-aware native schema formatter:
       Anthropic, Gemini, or the OpenAI-compatible function-tool envelope used by
-      the remaining supported provider paths. `buildSchema` formats registered
-      tools by name; `formatDefinitions` formats given definitions (the agent's
-      own `search_tools` and `call_tool`) with the same formatter choice.
+      the remaining supported provider paths. `formatDefinitions` formats given
+      definitions (the agent's tools' own, and its `search_tools` and `call_tool`);
+      `buildSchema` formats registered tools by name, for library users who ask
+      for a registered tool's schema directly. Both use the same formatter choice.
     - `LlmPhase` supplies the resulting array through the provider request's
       native `tools` field. With zero tools it sends no schema field.
 5.  **LLM**: Receives provider-native tool metadata. Tool definitions are not
@@ -366,6 +367,13 @@ names its **listed** tools; every other tool is **searchable** (see `GLOSSARY.md
 The server sets it for native runs to the base tools (`run_bash`, `read_file`,
 `edit_file`, `write_file`). `null` (the library default) lists every tool, as before.
 
+- **A tool's definition.** `AgentToolSearch` takes the definition of a tool the agent
+  has from the agent's own tool instance (`BaseTool.definition`: tools created from
+  the registry carry the registry's definition, and a per-run tool such as an
+  application tool sets its own); only an instance that carries none is described by
+  the registry's definition of the same name, and a tool with neither is left out
+  with a warning. So per-run tools that no registry holds are searched and listed
+  like any other tool, and a per-run tool shadows a registered one of the same name.
 - **The request's tools.** The agent factory creates one `AgentToolSearch` per agent,
   from the listed names and the agent's tools at creation. When the agent starts with
   at least one searchable tool, every request carries the listed tools it has (in
@@ -379,7 +387,8 @@ The server sets it for native runs to the base tools (`run_bash`, `read_file`,
   searchable tools: exact names in the query return those tools; otherwise words are
   matched against names, argument names and descriptions. At most 5 results, each
   with its full definition in the OpenAI function form (`{name, description,
-  parameters}`), appended to the conversation as the tool result.
+  parameters}`), appended to the conversation as the tool result. It takes the agent's
+  tool instances as they are when it runs (`search(query, tools)`).
 - **Call.** The model calls a found tool with `call_tool({name, arguments})`. When the
   stream ends, `LlmStreamingResponseHandler` turns a `call_tool` call whose arguments
   are exactly `{name, arguments}` into that tool's invocation, with the same id and
@@ -387,6 +396,18 @@ The server sets it for native runs to the base tools (`run_bash`, `read_file`,
   approval, external results, lifecycle events, the segment's END metadata and the
   result name the real tool. Any other `call_tool` call stays a `call_tool` invocation,
   and the `call_tool` tool answers with how to call it.
+- **A call whose arguments do not fit.** A tool that finds a call's arguments do not
+  fit its argument schema throws `ToolArgumentsError` (`BaseTool`'s argument check does;
+  so does the server's application tool for the shared gateway's refusal); its message
+  names the problems. When the call was made through `call_tool`, the model mostly has
+  not seen the tool's schema (a searchable tool's is only in a search result), so the
+  tool phase appends one line to the error result:
+  `The argument schema of '<tool>': <the definition, as search_tools returns it>. Call it
+  again through call_tool with arguments that match it.` (`AgentToolSearch.argumentsMismatchHelp`).
+  The rule is the route, not the tool's kind: any tool the agent has, listed or
+  searchable, gets the line when it is called through `call_tool` (a tool the agent does
+  not have gets none). A direct call, including a listed tool called under its own name
+  (its schema is in every request), and any other failure keep their text.
 - **Memory.** Raw traces (run history, Work Journal, memory search) record the real
   tool, with `called_through` on the `tool_call` trace. The working context sent back to
   the model keeps the call as the model made it: a `call_tool` call and a result named

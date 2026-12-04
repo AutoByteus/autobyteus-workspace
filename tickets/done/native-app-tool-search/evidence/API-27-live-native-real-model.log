@@ -1,0 +1,35 @@
+# API-27 live: a REAL model on the node's native runtime, no Tavily key, no search provider - what the model was sent and what it did
+# Command: node probes/live-native.mjs <extracted release> http://127.0.0.1:18234 <model> cal.com 600   (a built node, APP_ENV=test, own data folder; LMSTUDIO_HOSTS = a logging pass-through proxy in front of the LM Studio host of this environment; the slot is moved to the native runtime with the model, as a user does on the setup page)
+# Commit under test: application 7f07190 (the release as delivered); AutoByteus branch head 642a5a9ffc. Environment: Linux aarch64 container, Node v22.23.5. Models: qwen/qwen3.6-35b-a3b and google/gemma-4-26b-a4b on the LM Studio host (local, tool-use capable)
+# Date: 2026-12-03 18:52-19:06Z. Case ID: API-27. Prompts are synthetic; no credential passes through the proxy.
+# Look for (1) the tools the model is sent: run_bash, read_file, edit_file, write_file, search_tools, call_tool (no submit_* function); (2) the search_tools description lists submit_profile ... report_search_failure as searchable; (3) every search_tools call for them answers: No searchable tool matches "submit_profile". Searchable tools: search_web, read_url, search_memory.; (4) call_tool with a guessed argument shape answers: Application tool arguments do not satisfy the declared input schema. (no schema); (5) the end: qwen -> failed / agent_reported "Required Lead Radar tools ... are not available in this runtime"; gemma -> still running after 600 s (TIMED OUT), 50+ search_tools/call_tool steps in a loop.
+
+## qwen/qwen3.6-35b-a3b: probe output (with the proxy)
+chosen model qwen/qwen3.6-35b-a3b:lmstudio@127.0.0.1:18234
+2026-12-03T18:53:59.851Z startSearch {"status":200,"body":{"result":{"searchId":"69d2def9-d707-4126-99a9-40278b2806a9"}}}
+2026-12-03T18:54:03.882Z running stage=reading_product kind=- leads=0 companies=0 drafts=0
+2026-12-03T18:54:52.080Z failed stage=reading_product kind=agent_reported leads=0 companies=0 drafts=0
+FINAL {
+ "status": "failed",
+ "stage": "reading_product",
+ "failureKind": "agent_reported",
+ "failureMessage": "Required Lead Radar tools (submit_profile, submit_leads, submit_companies, submit_drafts) are not available in this runtime. Only search_web and search_memory are accessible, but the workflow requires the Lead Radar tools to submit the profile, leads, companies, and drafts. Cannot complete the search without these tools.",
+cleaned
+
+## qwen: first run before the proxy (same outcome)
+2026-12-03T18:52:15.903Z running stage=reading_product kind=- leads=0 companies=0 drafts=0
+2026-12-03T18:53:17.934Z failed stage=reading_product kind=agent_reported leads=0 companies=0 drafts=0
+ "status": "failed",
+ "failureMessage": "Required Lead Radar tools (submit_profile, submit_leads, submit_companies, submit_drafts, report_search_failure) are not available in this runtime. Only search_web and search_memory are available.",
+
+## gemma-4-26b-a4b: probe output
+chosen model google/gemma-4-26b-a4b:lmstudio@127.0.0.1:18234
+2026-12-03T18:55:53.975Z running stage=reading_product kind=- leads=0 companies=0 drafts=0
+2026-12-03T19:05:52.204Z TIMED OUT while still running
+cleaned
+
+## tool definitions the node sent with the first request (gemma run)
+tools in the request: ['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+{"name": "search_tools", "description": "Find tools that are not listed here and get their full definitions. Searchable tools: submit_profile, search_tavily, submit_leads, submit_companies, submit_drafts, report_search_failure, search_web, read_url, search_memory. Tools announced later are searchable too. Give a few words or exact tool names; the result lists each matching tool with its description and argument schema. Then call a found tool with call_tool.", "parameters": {"type": "object", "properties": {"query": {"description": "A few words, or exact tool names.", "type": "string"}}, "required": ["query"], "additionalProperties": false}}
+{"name": "call_tool", "description": "Call a tool that search_tools found. name: the tool's exact name; arguments: an object matching that tool's argument schema.", "parameters": {"type": "object", "properties": {"name": {"description": "The found tool's exact name.", "type": "string"}, "arguments": {"description": "The found tool's arguments, as its argument schema describes them.", "type": "object"}}, "required": ["name", "arguments"], "additionalProperties": false}}
+system prompt: 8674 characters; mentions call_tool: False; mentions search_tools: False; shows argument names of submit_profile (productName): False

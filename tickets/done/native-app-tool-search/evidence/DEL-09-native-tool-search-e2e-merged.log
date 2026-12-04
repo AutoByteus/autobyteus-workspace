@@ -1,0 +1,866 @@
+check: DEL-09 (delivery rerun plan after the base refresh)
+commit under test: merge commit 6c0036cffc (origin/personal c0f7cfe7b0 merged into the ticket branch 955b808a05); the docs edits of the delivery were made while this ran (documents only)
+environment: Linux aarch64 container as root, node v22.23.5, pnpm via corepack shim; E2E steps under env -i with an empty HOME, no keys
+date: 2026-12-04
+command: env -i ... vitest run tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts (real studio server, scripted replies, request bytes)
+look for: 'NTS-E2E-001' line with a check mark, 'Tests  1 passed (1)', 'exit=0'
+----
+### 09-nts-e2e :: env -i PATH=/tmp/sm-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/tmp/tmp.IE0LEy3o58 TMPDIR=/tmp NO_COLOR=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts --no-watch --reporter=verbose
+started: 2026-12-04T03:31:05Z
+
+ RUN  v4.1.12 /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:35505) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/native-tool-search-e2e-appdata-gMNBDf
+Updated config file path to /tmp/native-tool-search-e2e-appdata-gMNBDf/.env
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+[2026-12-04T03:31:21.252Z] [INFO] [secret-management.vault] Secret vault: test vault /tmp/native-tool-search-e2e-appdata-gMNBDf/synthetic-test-vault (read-only)
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Loading environment from: /tmp/native-tool-search-e2e-appdata-gMNBDf/.env
+◇ injected env (2) from ../../../../../tmp/native-tool-search-e2e-appdata-gMNBDf/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/native-tool-search-e2e-appdata-gMNBDf
+DB DIRECTORY: /tmp/native-tool-search-e2e-appdata-gMNBDf/db
+LOGS DIRECTORY: /tmp/native-tool-search-e2e-appdata-gMNBDf/logs
+DOWNLOAD DIRECTORY: /tmp/native-tool-search-e2e-appdata-gMNBDf/download
+MEMORY DIRECTORY: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+[2026-12-04T03:31:21.326Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentRunManager initialized.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Creating temp workspace at: /tmp/native-tool-search-e2e-appdata-gMNBDf/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/native-tool-search-e2e-appdata-gMNBDf/temp_workspace.
+Initialized TempWorkspace at /tmp/native-tool-search-e2e-appdata-gMNBDf/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Registered required tool unit: Sandbox Tools
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Agent Definition created successfully with ID: native-tool-search-391d006e
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Creating new workspace for rootPath: /tmp/native-tool-search-e2e-ws-2ONGea
+Created metadata-only FileSystemWorkspace at /tmp/native-tool-search-e2e-ws-2ONGea.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Created and registered workspace ID: agent_ws_666431c6440bc849300213f0ee2d658e2cbfca63e2c517c728195c2db7f0dd64
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Creating new workspace for rootPath: /tmp/native-tool-search-e2e-ws-2ONGea
+Created metadata-only FileSystemWorkspace at /tmp/native-tool-search-e2e-ws-2ONGea.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Reusing registered workspace ID: agent_ws_666431c6440bc849300213f0ee2d658e2cbfca63e2c517c728195c2db7f0dd64
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+MediaStorageService initialized. Media root: /tmp/native-tool-search-e2e-appdata-gMNBDf/media
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentRuntimeState initialized for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': LLM instance 'AnthropicLLM' and 8 tools prepared and stored in state.
+AgentContext composed for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' with config: 'native-tool-search-391d006e'.
+AgentWorker initialized for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'.
+Registered AgentContext for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Context registered.
+Agent facade initialized for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' created and stored successfully.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' requesting runtime to start.
+AgentRuntime for 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Starting worker.
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Starting...
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' asyncRun(): Starting.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Runtime init completed (event store initialized).
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Runtime init completed (status deriver initialized).
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Runtime init completed (AgentEventInbox initialized).
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' to become idle (timeout: 30s)...
+AgentEventStream (ID: beb383d4-f3d7-49ce-b0e0-4b7d9c4e4e42) initialized for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Subscribed to notifier.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Bootstrapper starting direct lifecycle execution.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Executing McpServerPrewarmingStep.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Executing SystemPromptProcessingStep.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': No configured skills. Skipping skill catalog.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Final processed system prompt configured and captured. Trace ID: rt_1796355081656_643cd1c2-db01-467c-893f-2edef40c69f1. Final length: 5083.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' has become idle.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentEventStream (ID: beb383d4-f3d7-49ce-b0e0-4b7d9c4e4e42) for 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentEventStream (ID: e39c33b1-04e6-48bc-acb6-822a6a84fe79) initialized for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Subscribed to notifier.
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Agent websocket attached for run native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e
+Created agent session e4ba1dbe-2156-4ea7-9c61-f0b274ee5714 for run native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e
+Agent WebSocket connected: session=e4ba1dbe-2156-4ea7-9c61-f0b274ee5714, run=native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': UserInputContextBuildingProcessor completed. Final content length: 18
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Stored pending tool invocation 'toolu_c56d46defaeb4041a1afd9ab876803e1' (search_tools).
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_approval_requested. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Retrieved pending tool invocation 'toolu_c56d46defaeb4041a1afd9ab876803e1' (search_tools).
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_approved. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': UserInputContextBuildingProcessor completed. Final content length: 50
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Stored pending tool invocation 'toolu_cdc9443b10984538b01d66930d12c91c' (list_projects).
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_approval_requested. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Retrieved pending tool invocation 'toolu_cdc9443b10984538b01d66930d12c91c' (list_projects).
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_approved. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': UserInputContextBuildingProcessor completed. Final content length: 51
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Removing agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Attempting graceful shutdown.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' requesting runtime to stop (timeout: 10s).
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Stop requested.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: e730f1db-6d83-4b2f-8159-c5de22ee226c, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' asyncRun() loop has finished.
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Running shutdown sequence on worker loop.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Shutdown resource cleanup completed successfully.
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Shutdown sequence completed.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Unregistered AgentContext for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'.
+AgentRuntime for 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Context unregistered.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentRuntime for 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' stop() method completed.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentEventStream (ID: e39c33b1-04e6-48bc-acb6-822a6a84fe79) for 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentEventStream (ID: e39c33b1-04e6-48bc-acb6-822a6a84fe79) for 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Creating new workspace for rootPath: /tmp/native-tool-search-e2e-ws-2ONGea
+Created metadata-only FileSystemWorkspace at /tmp/native-tool-search-e2e-ws-2ONGea.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Reusing registered workspace ID: agent_ws_666431c6440bc849300213f0ee2d658e2cbfca63e2c517c728195c2db7f0dd64
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+MediaStorageService initialized. Media root: /tmp/native-tool-search-e2e-appdata-gMNBDf/media
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentRuntimeState initialized for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': LLM instance 'AnthropicLLM' and 8 tools prepared and stored in state.
+AgentContext composed for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' with config: 'native-tool-search-391d006e'.
+AgentWorker initialized for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'.
+Registered AgentContext for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Context registered.
+Agent facade initialized for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' restored and stored successfully.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' requesting runtime to start.
+AgentRuntime for 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Starting worker.
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Starting...
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' asyncRun(): Starting.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Runtime init completed (event store initialized).
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Runtime init completed (status deriver initialized).
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Runtime init completed (AgentEventInbox initialized).
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' to become idle (timeout: 30s)...
+AgentEventStream (ID: 3b22a91b-cfa9-4728-a470-789d70449719) initialized for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Subscribed to notifier.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Bootstrapper starting direct lifecycle execution.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Executing McpServerPrewarmingStep.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Executing SystemPromptProcessingStep.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': No configured skills. Skipping skill catalog.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Final processed system prompt configured and captured. Trace ID: rt_1796355081656_643cd1c2-db01-467c-893f-2edef40c69f1. Final length: 5083.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' has become idle.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentEventStream (ID: 3b22a91b-cfa9-4728-a470-789d70449719) for 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentEventStream (ID: 229b9f03-8170-4fd3-937f-091bd71d940f) initialized for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Subscribed to notifier.
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': UserInputContextBuildingProcessor completed. Final content length: 24
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Stored pending tool invocation 'toolu_b0233b9551784765b1053cc7a2a7bebd' (list_projects).
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_approval_requested. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Retrieved pending tool invocation 'toolu_b0233b9551784765b1053cc7a2a7bebd' (list_projects).
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_approved. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': UserInputContextBuildingProcessor completed. Final content length: 51
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent Definition with ID native-tool-search-391d006e updated successfully.
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': UserInputContextBuildingProcessor completed. Final content length: 162
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Stored pending tool invocation 'toolu_349a886572dd4e20a77432077bb83105' (list_project_tasks).
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_approval_requested. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Retrieved pending tool invocation 'toolu_349a886572dd4e20a77432077bb83105' (list_project_tasks).
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_approved. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': UserInputContextBuildingProcessor completed. Final content length: 56
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent Definition with ID native-tool-search-391d006e updated successfully.
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': UserInputContextBuildingProcessor completed. Final content length: 120
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Stored pending tool invocation 'toolu_b51f7a4f149b4e40b8298744fe08f432' (list_projects).
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_approval_requested. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Retrieved pending tool invocation 'toolu_b51f7a4f149b4e40b8298744fe08f432' (list_projects).
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_approved. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Tool 'list_projects' not found in AgentContext.state.toolInstances for agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Available tools: run_bash,read_file,edit_file,write_file,list_project_tasks,send_message_to,delegate_task,search_memory
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_tool_execution_failed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': UserInputContextBuildingProcessor completed. Final content length: 171
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Agent run 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools
+Memory file missing: /tmp/native-tool-search-e2e-appdata-gMNBDf/memory/agents/native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515) > NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools 7197ms
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Removing agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'. Attempting graceful shutdown.
+Agent 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' requesting runtime to stop (timeout: 10s).
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Stop requested.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Closed agent session e4ba1dbe-2156-4ea7-9c61-f0b274ee5714
+Agent WebSocket disconnected: e4ba1dbe-2156-4ea7-9c61-f0b274ee5714
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentExternalEventNotifier (NotifierID: 5c01b82d-6e9a-46d6-9a64-43ca571c5173, AgentID: native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' asyncRun() loop has finished.
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Running shutdown sequence on worker loop.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Shutdown resource cleanup completed successfully.
+AgentWorker 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Shutdown sequence completed.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+Unregistered AgentContext for agent_id 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e'.
+AgentRuntime for 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': Context unregistered.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentRuntime for 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e' stop() method completed.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentEventStream (ID: 229b9f03-8170-4fd3-937f-091bd71d940f) for 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts > AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)
+AgentEventStream (ID: 229b9f03-8170-4fd3-937f-091bd71d940f) for 'native_tool_search_391d006e_9558a8b4bdcf499e9e2457652575063e': close() called. Unsubscribing all listeners and signaling.
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  03:31:06
+   Duration  82.04s (transform 10.19s, setup 185ms, import 13.52s, tests 67.69s, environment 0ms)
+
+exit=0
+finished: 2026-12-04T03:32:29Z

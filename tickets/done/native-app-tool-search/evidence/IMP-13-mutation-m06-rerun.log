@@ -1,0 +1,14 @@
+check: IMP-13 (mutation-m06-rerun)
+command: (cd . && /tmp/ab54/mutate-m06.sh)
+commit: 83f00682e7
+environment: Linux 6.12.54-linuxkit, node v22.23.5, pnpm 10.28.2, NODE_ENV=production
+date: 2026-12-04T01:35:25Z
+-----
+=== M-06 (rerun): removed the Object.hasOwn guard of argumentsMismatchHelp
+     × gives nothing for a tool the agent does not have or cannot describe 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 47 passed (48)
+--- restored; diff vs HEAD: 0 lines
+-----
+exit=0

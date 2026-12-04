@@ -1,0 +1,12 @@
+check: IMP-18 (server-native-tool-search-e2e-narrow)
+command: (cd . && /tmp/ab54/e2e.sh)
+commit: 59190665fe
+environment: Linux 6.12.54-linuxkit, node v22.23.5, pnpm 10.28.2, NODE_ENV=production
+date: 2026-12-04T01:38:02Z
+-----
+[22m[39m[2026-12-04T01:38:23.347Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+[22m[39m[2026-12-04T01:38:27.553Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+[2m Test Files [22m [1m[32m2 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (3)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[2m | [22m[33m6 skipped[39m[90m (12)[39m
+-----
+exit=0

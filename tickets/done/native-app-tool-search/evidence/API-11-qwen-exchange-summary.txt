@@ -1,0 +1,102 @@
+check: API-11 (AC-005 qwen model exchange, readable)
+commit under test: production source 2a07accdb8 (unchanged to HEAD 4e70004124); node built from this worktree by 'pnpm -C autobyteus-server-ts build' at 2026-12-04T01:47Z
+environment: Linux aarch64 container as root, node v22.23.5, LM Studio host $LMSTUDIO_HOSTS (http://192.168.2.158:1234) behind probes/lm-proxy-full.mjs, application = Lead Radar release lead-radar-1.0.0.tar.gz (sha256 fa71da669f825b4dd36c889306856df72fad7c9b08e89918ef3ce285fd9c1d7d), no owner keys, no Tavily key, no test vault
+date: 2026-12-04
+command: python3 -I probes/api-exchange-summary.py evidence/API-11-qwen-exchange.jsonl
+look for: REQUEST 3 [tool] 'Found 1 tool' + {"name":"submit_profile",..."required":[...]} (search_tools returned the application tool's schema); REQUEST 4 [tool] '{"content":[{"type":"text","text":"Profile saved. Next, find the posts and call submit_leads."}]}' (the call_tool call succeeded)
+----
+=== REQUEST 1 at 2026-12-04T01:50:31.069Z  messages=2  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [system] 8708 characters (first request only)
+  [user] Find leads for this target: cal.com
+Settings for this search:
+- Sites to search: reddit.com, news.ycombinator.com, indiehackers.com, stackoverflow.com, x.com, twitter.com, linkedin.com, dev.to, medium.com
+- Maximum leads: 20
+- Draft tone: friendly
+- Disclosure line: put a line starting "disclosure:" in every draft, saying you work on the product.
+- Search: use your own web search tool.
+--- REPLY at 2026-12-04T01:50:52.012Z  finish=tool_calls
+  [reasoning 1178 characters]
+  [text] 
+
+
+  [tool call] call_tool {"name":"submit_profile","arguments":"{\"productName\": \"cal.com\", \"productSummary\": \"Open-source, self-hostable meeting scheduling platform with API-first design, calendar integrations, and customizable booking pages as an alternative to Calendly.\", \"idealCustomer\": \"Tech teams, developers, and privacy-conscious organizations who want full control over their scheduling infrastructure and data.\", \"problemPhrases\": [\"looking for a self-hosted scheduling alternative to Calendly\", \"need an open source calendar booking tool\", \"want to self-host our meeting scheduling\", \"Calendly is getting too expensive for our team\", \"looking for open source scheduling API\"]"}
+=== REQUEST 2 at 2026-12-04T01:50:52.040Z  messages=4  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] Error: Error executing tool 'call_tool' (ID: 271442703): Error: call_tool ran no tool: "arguments" is missing or not an object. Call it with exactly {"name": "<the tool's exact name>", "arguments": {<the tool's arguments>}}; find the tool and its argument schema with search_tools.
+--- REPLY at 2026-12-04T01:50:53.978Z  finish=tool_calls
+  [reasoning 170 characters]
+  [text] 
+
+
+  [tool call] search_tools {"query":"submit_profile"}
+=== REQUEST 3 at 2026-12-04T01:50:53.995Z  messages=6  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] Found 1 tool. Call one with call_tool: {"name": "<tool name>", "arguments": {<its arguments>}}.
+{"name":"submit_profile","description":"Deliver the product profile of the target you read. Call this first, once the product is understood. A repeated call replaces the profile until the leads are submitted.","parameters":{"type":"object","properties":{"idealCustomer":{"description":"Parameter 'idealCustomer'.","type":"string"},"painPhrases":{"description":"Parameter 'painPhrases'.","type":"array","items":{"type":"string"}},"problems":{"description":"Parameter 'problems'.","type":"array","items":{"type":"string"}},"productName":{"description":"Parameter 'productName'.","type":"string"},"summary":{"description":"Parameter 'summary'.","type":"string"}},"required":["idealCustomer","painPhrases","problems","productName","summary"],"additionalProperties":false}}
+--- REPLY at 2026-12-04T01:50:58.052Z  finish=tool_calls
+  [text] 
+
+
+  [tool call] call_tool {"name":"submit_profile","arguments":{"idealCustomer":"Tech teams, developers, and privacy-conscious organizations who want full control over their scheduling infrastructure and data.","painPhrases":["looking for a self-hosted scheduling alternative to Calendly","need an open source calendar booking tool","want to self-host our meeting scheduling","Calendly is getting too expensive for our team","looking for open source scheduling API"],"problems":["Need for self-hosted meeting scheduling","Open-source calendar booking requirements","Cost concerns with Calendly","Desire for API-first scheduling solutions","Privacy and data control in scheduling"],"productName":"cal.com","summary":"Open-source, self-hostable meeting scheduling platform with API-first design, calendar integrations, and customizable booking pages as an alternative to Calendly."}}
+=== REQUEST 4 at 2026-12-04T01:50:58.099Z  messages=8  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] {"content":[{"type":"text","text":"Profile saved. Next, find the posts and call submit_leads."}]}
+--- REPLY at 2026-12-04T01:51:01.073Z  finish=tool_calls
+  [reasoning 330 characters]
+  [text] 
+
+Now let me search for relevant posts across the target sites. I'll run at least 6 searches with different phrasings.
+
+
+  [tool call] search_tools {"query":"web"}
+=== REQUEST 5 at 2026-12-04T01:51:01.090Z  messages=10  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] Found 3 tools. Call one with call_tool: {"name": "<tool name>", "arguments": {<its arguments>}}.
+{"name":"search_web","description":"Searches the web for a given query using the configured search provider. Returns a concise, structured summary of search results, including direct answers (if available) and top organic links.","parameters":{"type":"object","properties":{"query":{"description":"The search query string.","type":"string"},"num_results":{"description":"The number of organic search results to return.","type":"integer","default":5,"minimum":1,"maximum":10}},"required":["query"],"additionalProperties":false}}
+{"name":"report_search_failure","description":"Report that the search cannot be done, instead of the three submit tools. Use reason no_web_search when you have no web search tool in this runtime; otherwise other, with a short message.","parameters":{"type":"object","properties":{"message":{"description":"Parameter 'message'.","type":"string"},"reason":{"description":"Parameter 'reason'.","type":"string","enum":["no_web_search","other"]}},"required":["message","reason"],"additionalProperties":false}}
+{"name":"search_tavily","description":"Search the web through Lead Radar's Tavily search. Use only when the launch message says so. scope posts searches the search's sites for public posts from the last year; scope web searches the whole web (product pages, company news). Query at most 400 characters. Returns up to 8 results with url, title and content. Quote only text that appears in a result's content. If Tavily does not answer three times, call report_search_failure with reason other.","parameters":{"type":"object","properties":{"query":{"description":"The search query, at most 400 characters.","type":"string","pattern":"\\S"},"scope":{"description":"Parameter 'scope'.","type":"string","enum":["posts","web"]}},"required":["query","scope"],"additionalProperties":false}}
+--- REPLY at 2026-12-04T01:51:08.159Z  finish=tool_calls
+  [reasoning 99 characters]
+  [text] 
+
+
+
+
+
+
+
+  [tool call] call_tool {"name":"search_web","query":"reddit cal.com alternative calendly self-hosted open source scheduling site:reddit.com"}
+  [tool call] call_tool {"name":"search_web","query":"reddit cal.com open source scheduling booking tool site:reddit.com"}
+  [tool call] call_tool {"name":"search_web","query":"reddit self-hosted calendly alternative meeting scheduler site:reddit.com"}
+  [tool call] call_tool {"name":"search_web","query":"news.ycombinator.com cal.com scheduling open source"}
+  [tool call] call_tool {"name":"search_web","query":"reddit cal.com pricing calendly expensive team site:reddit.com"}
+  [tool call] call_tool {"name":"search_web","query":"stackoverflow cal.com open source scheduling API integration"}
+=== REQUEST 6 at 2026-12-04T01:51:08.195Z  messages=17  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] Error: Error executing tool 'call_tool' (ID: 574216223): Error: call_tool ran no tool: "arguments" is missing or not an object; it has other keys (query). Call it with exactly {"name": "<the tool's exact name>", "arguments": {<the tool's arguments>}}; find the tool and its argument schema with search_tools.
+  [tool] Error: Error executing tool 'call_tool' (ID: 591768409): Error: call_tool ran no tool: "arguments" is missing or not an object; it has other keys (query). Call it with exactly {"name": "<the tool's exact name>", "arguments": {<the tool's arguments>}}; find the tool and its argument schema with search_tools.
+  [tool] Error: Error executing tool 'call_tool' (ID: 369997087): Error: call_tool ran no tool: "arguments" is missing or not an object; it has other keys (query). Call it with exactly {"name": "<the tool's exact name>", "arguments": {<the tool's arguments>}}; find the tool and its argument schema with search_tools.
+  [tool] Error: Error executing tool 'call_tool' (ID: 161800760): Error: call_tool ran no tool: "arguments" is missing or not an object; it has other keys (query). Call it with exactly {"name": "<the tool's exact name>", "arguments": {<the tool's arguments>}}; find the tool and its argument schema with search_tools.
+  [tool] Error: Error executing tool 'call_tool' (ID: 578854864): Error: call_tool ran no tool: "arguments" is missing or not an object; it has other keys (query). Call it with exactly {"name": "<the tool's exact name>", "arguments": {<the tool's arguments>}}; find the tool and its argument schema with search_tools.
+  [tool] Error: Error executing tool 'call_tool' (ID: 631028574): Error: call_tool ran no tool: "arguments" is missing or not an object; it has other keys (query). Call it with exactly {"name": "<the tool's exact name>", "arguments": {<the tool's arguments>}}; find the tool and its argument schema with search_tools.
+--- REPLY at 2026-12-04T01:51:11.913Z  finish=tool_calls
+  [reasoning 84 characters]
+  [text] 
+
+
+  [tool call] call_tool {"name":"search_web","arguments":{"query":"reddit cal.com alternative calendly self-hosted open source scheduling site:reddit.com"}}
+=== REQUEST 7 at 2026-12-04T01:51:11.928Z  messages=19  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] Error: Error executing tool 'search_web' (ID: 692903146): Error: SEARCH_PROVIDER_UNSUPPORTED
+--- REPLY at 2026-12-04T01:51:13.988Z  finish=tool_calls
+  [reasoning 109 characters]
+  [text] 
+
+
+  [tool call] call_tool {"name":"search_web","arguments":{"num_results":10,"query":"reddit cal.com alternative calendly self-hosted open source scheduling site:reddit.com"}}
+=== REQUEST 8 at 2026-12-04T01:51:14.008Z  messages=21  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] Error: Error executing tool 'search_web' (ID: 245388821): Error: SEARCH_PROVIDER_UNSUPPORTED
+--- REPLY at 2026-12-04T01:51:17.930Z  finish=tool_calls
+  [reasoning 402 characters]
+  [text] 
+
+
+  [tool call] call_tool {"name":"report_search_failure","arguments":{"message":"Web search tool returned SEARCH_PROVIDER_UNSUPPORTED - unable to perform searches across the specified sites (reddit.com, news.ycombinator.com, indiehackers.com, stackoverflow.com, x.com, twitter.com, linkedin.com, dev.to, medium.com).","reason":"no_web_search"}}
+=== REQUEST 9 at 2026-12-04T01:51:17.960Z  messages=23  tools=['run_bash', 'read_file', 'edit_file', 'write_file', 'search_tools', 'call_tool']
+  [tool] {"content":[{"type":"text","text":"The failure was reported. Stop now."}]}
+--- REPLY at 2026-12-04T01:51:20.909Z  finish=stop
+  [reasoning 713 characters]

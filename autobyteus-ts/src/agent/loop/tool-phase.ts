@@ -5,6 +5,8 @@ import { formatToCleanString } from '../../utils/llm-output-formatter.js';
 import { buildToolLifecyclePayloadFromInvocation } from '../handlers/tool-lifecycle-payload.js';
 import { isAgentInterruptionError } from '../interruption/agent-interruption.js';
 import { SYNTHETIC_TOOL_RESULT_ERROR } from '../../memory/working-context-tool-protocol-repairer.js';
+import { ToolArgumentsError } from '../../tools/tool-arguments-error.js';
+import { CALL_TOOL_NAME } from '../tool-search/call-tool.js';
 import type { BaseTool, ToolExecutionPreparation } from '../../tools/base-tool.js';
 import type { AgentContext } from '../context/agent-context.js';
 import type { AgentTurn } from '../agent-turn.js';
@@ -220,8 +222,36 @@ export class ToolPhase {
         details: errorDetails,
         classification: { scope: 'turn', effect: 'diagnostic', turnId: activeTurnId }
       });
-      return new ToolResultEvent(toolName, null, invocationId, errorMessage, undefined, activeTurnId, false);
+      return new ToolResultEvent(
+        toolName,
+        null,
+        invocationId,
+        this.withArgumentsHelp(errorMessage, error, toolInvocation, context),
+        undefined,
+        activeTurnId,
+        false
+      );
     }
+  }
+
+  /**
+   * The model's answer to a failed call. A tool called through `call_tool` whose arguments do not
+   * fit is answered with its definition too: a model that calls this way mostly has not seen the
+   * schema (a searchable tool's is only in a search result). The rule is the route, not the tool's
+   * kind: a listed tool called through `call_tool` gets the line as well, a direct call keeps the
+   * plain message.
+   */
+  private withArgumentsHelp(
+    errorMessage: string,
+    error: unknown,
+    toolInvocation: ToolInvocation,
+    context: AgentContext
+  ): string {
+    if (toolInvocation.calledThrough !== CALL_TOOL_NAME || !(error instanceof ToolArgumentsError)) {
+      return errorMessage;
+    }
+    const help = context.toolSearch.argumentsMismatchHelp(toolInvocation.name, context.toolInstances);
+    return help ? `${errorMessage}\n${help}` : errorMessage;
   }
 
   private async prepareToolExecution(
@@ -263,7 +293,7 @@ export class ToolPhase {
         toolInvocation.name,
         null,
         toolInvocation.id,
-        errorMessage,
+        this.withArgumentsHelp(errorMessage, error, toolInvocation, context),
         toolInvocation.arguments,
         toolInvocation.turnId ?? turn.turnId,
         false
