@@ -7,7 +7,7 @@
 - Classification: `task_size: Medium`, `architectural_risk: High` (DEC-C4). Route: architecture review ARCH-REV-001 `Pass` (9.6/10) → implementation IR-001 → source review CRR-001 `Pass` (average 9.5) → API/E2E API-REV-001 `Pass` (94.2%) → test-code review CRR-002 `Not Applicable` (API/E2E changed no test code) → delivery DR-001.
 - Build approval: the founder's word on C1 was yes, by the PM in his name (DEC-C5).
 - **Release: beta soak only, not the stable unless the founder says so (DEC-C5). No release was made or asked for.** `release-notes.md` is ready for the beta.
-- Current Status: `Verified from evidence / finalized on personal; no release`. Merge and record copy are in `release-deployment-report.md`.
+- Current Status: `Verified from evidence / finalized on personal; no release`. Merge `609abf3317` (`cfd111ac9a..609abf3317`, `--no-ff`, 2026-12-04). Record copy: `autobyteus-delivery-records/small-reds-725-c1-idle-policy-20261204/`. Details in `release-deployment-report.md`.
 - Branch: `codex/small-reds-725-c1`, base `origin/personal` @ `cfd111ac9a` (beta.10's record), which had not moved. Commits: `10ac5c086b` (the change), `5b96dca716` (API/E2E), then the reviewer's documents and delivery's.
 
 ## Delivery Summary
