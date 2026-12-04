@@ -214,7 +214,18 @@ export function buildPrismaCommandEnv(
     : { ...baseEnv, DATABASE_URL: input.databaseUrl };
 }
 
-function runPrismaCommand(appRoot: string, databaseUrl: string, args: string[]): void {
+/**
+ * Where the Prisma CLI writes: `inherit` (this process's stdout and stderr), or `stderr` (both to this process's stderr),
+ * for a command whose stdout carries only its own lines.
+ */
+export type MigrationOutput = "inherit" | "stderr";
+
+function runPrismaCommand(
+  appRoot: string,
+  databaseUrl: string,
+  args: string[],
+  output: MigrationOutput = "inherit",
+): void {
   const { command, argsPrefix } = getPrismaCommand(appRoot);
   const enginePair = resolvePrismaEnginePair(appRoot, process.env);
   const prismaEnv = buildPrismaCommandEnv({ appRoot, databaseUrl });
@@ -228,7 +239,7 @@ function runPrismaCommand(appRoot: string, databaseUrl: string, args: string[]):
   }
   execFileSync(command, [...argsPrefix, ...args], {
     cwd: appRoot,
-    stdio: "inherit",
+    stdio: output === "stderr" ? ["inherit", 2, "inherit"] : "inherit",
     env: prismaEnv,
   });
 }
@@ -236,8 +247,10 @@ function runPrismaCommand(appRoot: string, databaseUrl: string, args: string[]):
 export function runMigrations(input: {
   appRoot: string;
   databaseUrl: string;
+  output?: MigrationOutput;
 }): void {
   const appRoot = input.appRoot;
+  const output = input.output ?? "inherit";
   const schemaPath = path.join(appRoot, "prisma", "schema.prisma");
 
   if (!fs.existsSync(schemaPath)) {
@@ -247,7 +260,7 @@ export function runMigrations(input: {
 
   try {
     logger.info("Running Prisma migrations...");
-    runPrismaCommand(appRoot, input.databaseUrl, ["migrate", "deploy", "--schema", schemaPath]);
+    runPrismaCommand(appRoot, input.databaseUrl, ["migrate", "deploy", "--schema", schemaPath], output);
     logger.info("Database migrations completed successfully.");
   } catch (error) {
     const message = String(error);
@@ -263,8 +276,8 @@ export function runMigrations(input: {
         BASELINE_MIGRATION,
         "--schema",
         schemaPath,
-      ]);
-      runPrismaCommand(appRoot, input.databaseUrl, ["migrate", "deploy", "--schema", schemaPath]);
+      ], output);
+      runPrismaCommand(appRoot, input.databaseUrl, ["migrate", "deploy", "--schema", schemaPath], output);
       logger.info("Baseline migration resolved; database migrations completed.");
       return;
     }

@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 const serverRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const behavior = JSON.parse(fs.readFileSync(path.join(serverRoot, 'behavior.json'), 'utf8'));
 const log = (line) => fs.appendFileSync(path.join(serverRoot, 'events.log'), line + '\\n');
+// What a real entry might print when it loads; the runner's stdout is the developer's terminal.
+if (behavior.printOnLoad) process.stdout.write(behavior.printOnLoad + '\\n');
 export const validateStandaloneApplicationPackage = async (input) => {
   log('validate ' + input.localApplicationId + ' pid=' + process.pid);
   if (behavior.validateError) throw new Error(behavior.validateError);
@@ -38,13 +40,38 @@ export const startStandaloneApplicationHost = async (input) => {
 };
 `;
 
+// configureStandaloneApplication (autobyteus-39), left out for an engine from before it
+// (behavior.noConfigure). It records the changes it received in received.json, the fake's own
+// file, so a test can prove a secret reached the engine and appeared in no output.
+const CONFIGURE_STUB = `
+const DEFAULT_RESULT = {
+  fields: [
+    { key: 'greeting', kind: 'text', required: false, value: 'hello', valueSource: 'DEFAULT', secretState: null, issue: null },
+    { key: 'apiKey', kind: 'secret', required: true, value: null, valueSource: null, secretState: 'NOT_SET', issue: null },
+  ],
+  ready: false,
+  issues: [{ fieldKey: 'apiKey', message: 'API key is not set.' }],
+};
+export const configureStandaloneApplication = async (input) => {
+  log('configure ' + input.localApplicationId + ' pid=' + process.pid + ' changes='
+    + input.changes.map((change) => change.key + ':' + change.action).join(','));
+  fs.writeFileSync(path.join(serverRoot, 'received.json'), JSON.stringify(input));
+  if (behavior.printOnConfigure) process.stdout.write(behavior.printOnConfigure + '\\n');
+  if (behavior.configureError) throw new Error(behavior.configureError);
+  return behavior.configureResult ?? DEFAULT_RESULT;
+};
+`;
+
 const writeEngine = async (serverRoot, packageName, behavior) => {
   await fs.mkdir(path.join(serverRoot, 'dist'), { recursive: true });
   await fs.writeFile(
     path.join(serverRoot, 'package.json'),
     `${JSON.stringify({ name: packageName, type: 'module' })}\n`,
   );
-  await fs.writeFile(path.join(serverRoot, 'dist', 'index.js'), ENGINE_STUB);
+  await fs.writeFile(
+    path.join(serverRoot, 'dist', 'index.js'),
+    behavior.noConfigure ? ENGINE_STUB : ENGINE_STUB + CONFIGURE_STUB,
+  );
   await fs.writeFile(path.join(serverRoot, 'behavior.json'), JSON.stringify(behavior));
   return serverRoot;
 };
@@ -89,6 +116,15 @@ await import(pathToFileURL(process.argv[2]).href);
   const serverRoot = path.join(resources, 'server');
   await writeEngine(serverRoot, 'autobyteus-server-ts', behavior);
   return { location: appRoot, executable, serverRoot, logPath: path.join(serverRoot, 'events.log') };
+};
+
+// The changes the fake configure export received, or null when it was never called.
+export const readReceivedConfigure = async (serverRoot) => {
+  try {
+    return JSON.parse(await fs.readFile(path.join(serverRoot, 'received.json'), 'utf8'));
+  } catch {
+    return null;
+  }
 };
 
 export const readEngineLog = async (logPath) => {

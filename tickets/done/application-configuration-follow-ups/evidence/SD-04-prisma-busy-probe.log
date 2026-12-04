@@ -1,0 +1,3 @@
+node v22.23.5, prisma 5.22.0, 2026-12-03T19:38:44Z; run: node probes/sd03/sd04-prisma-busy-probe.cjs $(readlink -f autobyteus-server-ts/node_modules/@prisma/client)
+{"lockHeldMs":2000,"prismaWaitedMs":2085,"result":"ok"}
+{"lockHeldMs":8000,"prismaWaitedMs":5093,"result":"error: Raw query failed. Code: `5`. Message: `database is locked`"}

@@ -1,0 +1,16 @@
+# IMP-19
+# command: pnpm guard:web-boundary; pnpm guard:localization-boundary; pnpm audit:localization-literals; NUXT_TEST=true vitest run components/applications utils/application localization
+# commit: 9cd1281f13 + Round B working tree
+# environment: Linux aarch64 container, Node v22.23.5, root
+# date: 2026-12-02T06:31:08Z
+
+[guard:web-boundary] Passed.
+guard:web-boundary exit 0
+[guard:localization-boundary] Passed.
+guard:localization-boundary exit 0
+To eliminate this warning, add "type": "module" to /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+audit:localization-literals exit 0
+ Test Files  33 passed (33)
+      Tests  115 passed (115)
+web specs exit 0

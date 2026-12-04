@@ -1,0 +1,120 @@
+# cd autobyteus-application-devkit && node --test tests/application-config-terminal.test.mjs  (the command runs as the child of a pseudo-terminal: python3 pty.fork(), real raw mode)
+# commit: 1bb7f5ec3b (product code c68b3b2a75) + the new test files in the working tree; Linux aarch64 container, Node v22.23.5, python 3.13, root; 2026-12-02T09:45:20Z; case API-B10
+# tests 1-4 pass (typing with Backspace and no echo, Ctrl-C, Enter on nothing, list at a terminal); tests 5-8 FAIL: an arrow key, the Delete key, Ctrl-D and Ctrl-U end up inside the saved secret
+
+TAP version 13
+# Subtest: a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+ok 1 - a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+  ---
+  duration_ms: 9109.323879
+  type: 'test'
+  ...
+# Subtest: Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+ok 2 - Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+  ---
+  duration_ms: 3578.882168
+  type: 'test'
+  ...
+# Subtest: Enter with nothing typed is refused ("a secret value is required") and changes nothing
+ok 3 - Enter with nothing typed is refused ("a secret value is required") and changes nothing
+  ---
+  duration_ms: 3962.92746
+  type: 'test'
+  ...
+# Subtest: list at a terminal prints only the command's lines (the field lines and the readiness line)
+ok 4 - list at a terminal prints only the command's lines (the field lines and the readiness line)
+  ---
+  duration_ms: 3868.616544
+  type: 'test'
+  ...
+# Subtest: the left arrow at the hidden prompt does not put control characters into the secret
+not ok 5 - the left arrow at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 4659.787669
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:242:3'
+  failureType: 'testCodeFailure'
+  error: 'the saved secret holds a control character (the backend could not use it: {"detail":"fetch failed"})'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:252:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: the Delete key at the hidden prompt does not put control characters into the secret
+not ok 6 - the Delete key at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 9.442375
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:242:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"detail":"fetch failed"}
+    undefined !== 200
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  operator: 'strictEqual'
+  stack: |-
+    secretAsUsed (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:184:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:243:20)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Ctrl-D at the hidden prompt does not put control characters into the secret
+not ok 7 - Ctrl-D at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 11.291166
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:242:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"detail":"fetch failed"}
+    undefined !== 200
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  operator: 'strictEqual'
+  stack: |-
+    secretAsUsed (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:184:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:243:20)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Ctrl-U at the hidden prompt does not put control characters into the secret
+not ok 8 - Ctrl-U at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 8.513625
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:242:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"detail":"fetch failed"}
+    undefined !== 200
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  operator: 'strictEqual'
+  stack: |-
+    secretAsUsed (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:184:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:243:20)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 4
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28823.83618

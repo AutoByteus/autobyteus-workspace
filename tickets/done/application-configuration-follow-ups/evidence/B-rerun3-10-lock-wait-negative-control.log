@@ -1,0 +1,106 @@
+# the same two cases with the wait REMOVED from the built server (autobyteus-server-ts/dist/application-storage/utils/open-application-database.js: 'timeout: APPLICATION_DATABASE_BUSY_TIMEOUT_MS' replaced by 'timeout: 0'), then dist restored and diffed against its backup
+# commit: 3f75f25ca9 (product code 421cc837a6) + my test changes in the working tree (TR-002); Linux aarch64 container, Node v22.23.5, root; 2026-12-03T22:10:33Z; case API-B10-wait (negative control of the changed case 2)
+# EXPECTED: both cases fail (the command refuses at once and does not wait); actual below
+
+TAP version 13
+# AgentFactory (Singleton) initialized.
+# (node:42272) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a lock released soon is waited out: the command finishes after the release and saves its value
+not ok 1 - a lock released soon is waited out: the command finishes after the release and saves its value
+  ---
+  duration_ms: 10100.037505
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-lock-wait.test.mjs:91:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    the command did not wait the lock out: AgentFactory (Singleton) initialized.
+    (node:42473) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    Platform detection: Windows=false
+    App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+    App data directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/.tmp-tests/1796335836678-42272-config-lock-wait/data
+    Config file path: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/.tmp-tests/1796335836678-42272-config-lock-wait/data/.env
+    Loading environment from: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/.tmp-tests/1796335836678-42272-config-lock-wait/data/.env
+    ◇ injected env (0) from ../data/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+    Environment variables loaded successfully
+    Server public base URL configured to: http://127.0.0.1:43124
+    === Starting logging configuration ===
+    Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts/logging_config.ini
+    ============================================================
+    SERVER PUBLIC URL: http://127.0.0.1:43124
+    APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+    APP DATA DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/.tmp-tests/1796335836678-42272-config-lock-wait/data
+    DB DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/.tmp-tests/1796335836678-42272-config-lock-wait/data/db
+    LOGS DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/.tmp-tests/1796335836678-42272-config-lock-wait/data/logs
+    DOWNLOAD DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/.tmp-tests/1796335836678-42272-config-lock-wait/data/download
+    MEMORY DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/.tmp-tests/1796335836678-42272-config-lock-wait/data/memory
+    ============================================================
+    Running Prisma migrations...
+    Using Prisma engine overrides from bundled: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-linux-arm64-openssl-3.0.x.so.node, schema=schema-engine-linux-arm64-openssl-3.0.x)
+    Prisma schema loaded from prisma/schema.prisma
+    Datasource "db": SQLite database "production.db" at "file:/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/.tmp-tests/1796335836678-42272-config-lock-wait/data/db/production.db"
+    
+    27 migrations found in prisma/migrations
+    
+    
+    No pending migrations to apply.
+    ┌─────────────────────────────────────────────────────────┐
+    │  Update available 5.22.0 -> 8.0.0-rc.39                 │
+    │                                                         │
+    │  This is a major update - please follow the guide at    │
+    │  https://pris.ly/d/major-version-upgrade                │
+    │                                                         │
+    │  Run the following to update                            │
+    │    npm i --save-dev prisma@latest                       │
+    │    npm i @prisma/client@latest                          │
+    └─────────────────────────────────────────────────────────┘
+    Database migrations completed successfully.
+    prisma:info Starting a sqlite pool with 21 connections.
+    [2026-12-03T22:10:44.745Z] [INFO] [secret-management.vault] Secret vault: application database
+    The standalone data dir is busy; run the command again.
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-lock-wait.test.mjs:105:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+not ok 2 - a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+  ---
+  duration_ms: 7828.638295
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-lock-wait.test.mjs:116:1'
+  failureType: 'testCodeFailure'
+  error: 'the command refused 30 ms after its data dir was open: it did not wait the 5000 ms bound out'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-lock-wait.test.mjs:140:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# the command refused 30 ms after its data dir was open (the bound is 5000 ms)
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21523.249969
+NEGCTRL_DONE rc=1
+# dist restored from the backup and diffed: identical

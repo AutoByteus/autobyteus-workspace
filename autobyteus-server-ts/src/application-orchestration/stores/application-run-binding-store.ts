@@ -1,5 +1,6 @@
 import type { ApplicationAgentBindingRecord } from "../domain/models.js";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
+import { openApplicationDatabase } from "../../application-storage/utils/open-application-database.js";
 import type {
   ApplicationAgentBindingListFilter,
   ApplicationExecutionResourceRef,
@@ -79,7 +80,7 @@ export class ApplicationRunBindingStore {
   async listKnownApplicationIds(): Promise<string[]> {
     const applicationIds = new Set<string>();
     for (const databasePath of this.platformStateStore.listExistingPlatformDatabasePaths()) {
-      const db = new DatabaseSync(databasePath, { readOnly: true });
+      const db = openApplicationDatabase(databasePath, { readOnly: true });
       try {
         const tables = db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all() as Array<{ name: string }>;
         if (!tables.some((table) => table.name === "__autobyteus_run_bindings")) {

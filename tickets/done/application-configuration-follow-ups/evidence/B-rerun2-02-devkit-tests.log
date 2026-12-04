@@ -1,0 +1,446 @@
+# pnpm -C autobyteus-application-devkit test (build, then node --test application-devkit, config-command, config-terminal, config-lock-wait, hidden-line-editor)
+# commit: 012edc4ef5 (product code 421cc837a6; IR-006 / CR-007); Linux aarch64 container, Node v22.23.5, root; 2026-12-03T21:49:23Z; case API-B02 / API-B10 (rerun 2)
+# EXPECTED: every test passes (the implementation's IMP-28 reports 68 of 68, 0 skipped)
+
+
+> @autobyteus/application-devkit@0.1.0 test /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit
+> pnpm build && node --test tests/application-devkit.test.mjs tests/application-config-command.test.mjs tests/application-config-terminal.test.mjs tests/application-config-lock-wait.test.mjs tests/hidden-line-editor.test.mjs
+
+
+> @autobyteus/application-devkit@0.1.0 build /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+TAP version 13
+# AgentFactory (Singleton) initialized.
+# (node:58676) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+ok 1 - config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+  ---
+  duration_ms: 129807.826351
+  type: 'test'
+  ...
+# Subtest: config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+ok 2 - config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+  ---
+  duration_ms: 27585.09072
+  type: 'test'
+  ...
+# Subtest: config --dev works on the dev session data dir and leaves the start data dir alone
+ok 3 - config --dev works on the dev session data dir and leaves the start data dir alone
+  ---
+  duration_ms: 37502.497059
+  type: 'test'
+  ...
+# Subtest: config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+ok 4 - config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+  ---
+  duration_ms: 12248.901255
+  type: 'test'
+  ...
+# AgentFactory (Singleton) initialized.
+# (node:58677) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a lock released soon is waited out: the command finishes after the release and saves its value
+ok 5 - a lock released soon is waited out: the command finishes after the release and saves its value
+  ---
+  duration_ms: 25812.537054
+  type: 'test'
+  ...
+# Subtest: a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+ok 6 - a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+  ---
+  duration_ms: 28025.820722
+  type: 'test'
+  ...
+# AgentFactory (Singleton) initialized.
+# (node:58683) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+ok 7 - a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+  ---
+  duration_ms: 17611.471592
+  type: 'test'
+  ...
+# Subtest: Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+ok 8 - Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+  ---
+  duration_ms: 7536.236253
+  type: 'test'
+  ...
+# Subtest: Enter with nothing typed is refused ("a secret value is required") and changes nothing
+ok 9 - Enter with nothing typed is refused ("a secret value is required") and changes nothing
+  ---
+  duration_ms: 7375.108628
+  type: 'test'
+  ...
+# Subtest: list at a terminal prints only the command's lines (the field lines and the readiness line)
+ok 10 - list at a terminal prints only the command's lines (the field lines and the readiness line)
+  ---
+  duration_ms: 7289.960461
+  type: 'test'
+  ...
+# Subtest: the left arrow at the hidden prompt does not put control characters into the secret
+ok 11 - the left arrow at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 6774.492754
+  type: 'test'
+  ...
+# Subtest: the Delete key at the hidden prompt does not put control characters into the secret
+ok 12 - the Delete key at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 8250.785628
+  type: 'test'
+  ...
+# Subtest: Ctrl-D at the hidden prompt does not put control characters into the secret
+ok 13 - Ctrl-D at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 7016.079295
+  type: 'test'
+  ...
+# Subtest: Ctrl-U at the hidden prompt does not put control characters into the secret
+ok 14 - Ctrl-U at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 6570.455211
+  type: 'test'
+  ...
+# Subtest: the left arrow at the hidden prompt: the saved secret is exactly "abc"
+ok 15 - the left arrow at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 5871.117961
+  type: 'test'
+  ...
+# Subtest: the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+ok 16 - the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+  ---
+  duration_ms: 6222.478378
+  type: 'test'
+  ...
+# Subtest: Home and End at the hidden prompt: the saved secret is exactly "abcd"
+ok 17 - Home and End at the hidden prompt: the saved secret is exactly "abcd"
+  ---
+  duration_ms: 6414.978919
+  type: 'test'
+  ...
+# Subtest: F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+ok 18 - F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 6246.676337
+  type: 'test'
+  ...
+# Subtest: Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+ok 19 - Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 5757.628461
+  type: 'test'
+  ...
+# Subtest: the Tab key at the hidden prompt: the saved secret is exactly "abc"
+ok 20 - the Tab key at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 6300.644045
+  type: 'test'
+  ...
+# Subtest: Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+ok 21 - Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+  ---
+  duration_ms: 4585.622044
+  type: 'test'
+  ...
+# Subtest: Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+ok 22 - Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 5709.20296
+  type: 'test'
+  ...
+# Subtest: Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+ok 23 - Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+  ---
+  duration_ms: 6012.084003
+  type: 'test'
+  ...
+# Subtest: bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+ok 24 - bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+  ---
+  duration_ms: 6860.208253
+  type: 'test'
+  ...
+# Subtest: Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+ok 25 - Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+  ---
+  duration_ms: 6372.019045
+  type: 'test'
+  ...
+# Subtest: Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+ok 26 - Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+  ---
+  duration_ms: 7573.62242
+  type: 'test'
+  ...
+# Subtest: an escape sequence split across two writes (a slow link) is still dropped as a whole
+ok 27 - an escape sequence split across two writes (a slow link) is still dropped as a whole
+  ---
+  duration_ms: 7398.161003
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before the first character does not change the secret: it is saved as "abc"
+ok 28 - a bare Escape key before the first character does not change the secret: it is saved as "abc"
+  ---
+  duration_ms: 7601.248587
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before more text does not change the secret: it is saved as "abcde"
+ok 29 - a bare Escape key before more text does not change the secret: it is saved as "abcde"
+  ---
+  duration_ms: 11194.722297
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+ok 30 - a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+  ---
+  duration_ms: 11723.03413
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+ok 31 - a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+  ---
+  duration_ms: 11100.501921
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+ok 32 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+  ---
+  duration_ms: 7829.147545
+  type: 'test'
+  ...
+# Subtest: a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+ok 33 - a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+  ---
+  duration_ms: 11685.727796
+  type: 'test'
+  ...
+# Subtest: Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+ok 34 - Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+  ---
+  duration_ms: 4190.53671
+  type: 'test'
+  ...
+# AgentFactory (Singleton) initialized.
+# (node:58689) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: create materializes the canonical source/dist project layout
+ok 35 - create materializes the canonical source/dist project layout
+  ---
+  duration_ms: 47.283125
+  type: 'test'
+  ...
+# Subtest: pack emits a valid importable package under dist/importable-package
+ok 36 - pack emits a valid importable package under dist/importable-package
+  ---
+  duration_ms: 204.551001
+  type: 'test'
+  ...
+# Subtest: pack validates the real Brief Studio Team package through every current definition root
+ok 37 - pack validates the real Brief Studio Team package through every current definition root
+  ---
+  duration_ms: 340.282167
+  type: 'test'
+  ...
+# Subtest: standalone pack requires complete Team-scope defaults in addition to Agent leaves
+ok 38 - standalone pack requires complete Team-scope defaults in addition to Agent leaves
+  ---
+  duration_ms: 357.313542
+  type: 'test'
+  ...
+# Subtest: atomic development pack keeps generated package metadata canonical after staging rename
+ok 39 - atomic development pack keeps generated package metadata canonical after staging rename
+  ---
+  duration_ms: 146.227209
+  type: 'test'
+  ...
+# Subtest: validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+    # Subtest: stale-application-v4
+    ok 1 - stale-application-v4
+      ---
+      duration_ms: 125.294792
+      type: 'test'
+      ...
+    # Subtest: nested-application-exposures
+    ok 2 - nested-application-exposures
+      ---
+      duration_ms: 126.627541
+      type: 'test'
+      ...
+    # Subtest: secret-configuration-field-with-default
+    ok 3 - secret-configuration-field-with-default
+      ---
+      duration_ms: 127.8645
+      type: 'test'
+      ...
+    # Subtest: missing-websocket-exposure
+    ok 4 - missing-websocket-exposure
+      ---
+      duration_ms: 113.339708
+      type: 'test'
+      ...
+    1..4
+ok 40 - validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+  ---
+  duration_ms: 494.33575
+  type: 'test'
+  ...
+# Subtest: validator accepts declared configuration fields of every kind
+ok 41 - validator accepts declared configuration fields of every kind
+  ---
+  duration_ms: 130.389251
+  type: 'test'
+  ...
+# Subtest: validator reports actionable diagnostics for missing generated files
+ok 42 - validator reports actionable diagnostics for missing generated files
+  ---
+  duration_ms: 121.858875
+  type: 'test'
+  ...
+# Subtest: validator rejects an explicit v6 backend-definition compatibility fixture
+ok 43 - validator rejects an explicit v6 backend-definition compatibility fixture
+  ---
+  duration_ms: 131.273042
+  type: 'test'
+  ...
+# Subtest: pack rejects unsafe application ids before package writes
+    # Subtest: ../escaped
+    ok 1 - ../escaped
+      ---
+      duration_ms: 26.109083
+      type: 'test'
+      ...
+    # Subtest: a/b
+    ok 2 - a/b
+      ---
+      duration_ms: 31.190417
+      type: 'test'
+      ...
+    1..2
+ok 44 - pack rejects unsafe application ids before package writes
+  ---
+  duration_ms: 57.650708
+  type: 'test'
+  ...
+# Subtest: pack validates generated application roots as direct applications children
+ok 45 - pack validates generated application roots as direct applications children
+  ---
+  duration_ms: 23.881584
+  type: 'test'
+  ...
+# Subtest: pack rejects agents and agent-teams source/output overlap before output cleanup
+    # Subtest: agentsDir
+    ok 1 - agentsDir
+      ---
+      duration_ms: 29.670209
+      type: 'test'
+      ...
+    # Subtest: agentTeamsDir
+    ok 2 - agentTeamsDir
+      ---
+      duration_ms: 35.902084
+      type: 'test'
+      ...
+    1..2
+ok 46 - pack rejects agents and agent-teams source/output overlap before output cleanup
+  ---
+  duration_ms: 65.898375
+  type: 'test'
+  ...
+# Subtest: validator reports unsafe local application ids in generated packages
+ok 47 - validator reports unsafe local application ids in generated packages
+  ---
+  duration_ms: 115.72575
+  type: 'test'
+  ...
+# Subtest: controlled development browser retains and explicitly reloads the active page
+ok 48 - controlled development browser retains and explicitly reloads the active page
+  ---
+  duration_ms: 991.181292
+  type: 'test'
+  ...
+# Subtest: project watcher replaces resolved input subscriptions after config changes
+ok 49 - project watcher replaces resolved input subscriptions after config changes
+  ---
+  duration_ms: 132.167042
+  type: 'test'
+  ...
+# Subtest: Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+ok 50 - Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+  ---
+  duration_ms: 9.818458
+  type: 'test'
+  ...
+# Subtest: Enter ends the line; printable text, pasted text and non-ASCII are kept as typed
+ok 51 - Enter ends the line; printable text, pasted text and non-ASCII are kept as typed
+  ---
+  duration_ms: 1.151
+  type: 'test'
+  ...
+# Subtest: Backspace removes the last character; Ctrl-U clears the line
+ok 52 - Backspace removes the last character; Ctrl-U clears the line
+  ---
+  duration_ms: 0.689583
+  type: 'test'
+  ...
+# Subtest: arrow keys, Delete, Home, function keys and bracketed-paste markers are ignored as whole sequences
+ok 53 - arrow keys, Delete, Home, function keys and bracketed-paste markers are ignored as whole sequences
+  ---
+  duration_ms: 0.246291
+  type: 'test'
+  ...
+# Subtest: a CSI or SS3 sequence split across writes is still ignored as a whole
+ok 54 - a CSI or SS3 sequence split across writes is still ignored as a whole
+  ---
+  duration_ms: 0.106
+  type: 'test'
+  ...
+# Subtest: a bare Escape before the first character has no effect
+ok 55 - a bare Escape before the first character has no effect
+  ---
+  duration_ms: 0.166541
+  type: 'test'
+  ...
+# Subtest: a bare Escape between characters has no effect on the text after it
+ok 56 - a bare Escape between characters has no effect on the text after it
+  ---
+  duration_ms: 0.078
+  type: 'test'
+  ...
+# Subtest: a bare Escape before a capital O or a [ does not start a sequence
+ok 57 - a bare Escape before a capital O or a [ does not start a sequence
+  ---
+  duration_ms: 0.161375
+  type: 'test'
+  ...
+# Subtest: a bare Escape before Enter: the line still ends at that Enter
+ok 58 - a bare Escape before Enter: the line still ends at that Enter
+  ---
+  duration_ms: 0.082125
+  type: 'test'
+  ...
+# Subtest: ESC and one character in the same write (an Alt key) is still dropped as one key
+ok 59 - ESC and one character in the same write (an Alt key) is still dropped as one key
+  ---
+  duration_ms: 0.327792
+  type: 'test'
+  ...
+# Subtest: Ctrl-C cancels; Ctrl-D cancels on an empty line and is ignored otherwise; other control characters are ignored
+ok 60 - Ctrl-C cancels; Ctrl-D cancels on an empty line and is ignored otherwise; other control characters are ignored
+  ---
+  duration_ms: 0.409333
+  type: 'test'
+  ...
+1..60
+# tests 68
+# suites 0
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 223239.280309
+DEVKIT_RERUN2_DONE rc=0

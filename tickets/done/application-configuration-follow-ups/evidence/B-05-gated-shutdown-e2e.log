@@ -1,0 +1,21 @@
+# RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 vitest run tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts --no-watch (the gated real standalone host: Round B changed how the host opens and closes its data dir)
+# commit: 1bb7f5ec3b (product code c68b3b2a75); Linux aarch64 container, Node v22.23.5, root; 2026-12-02T09:49:29Z; case API-B05 (gated)
+# RESULT: the test fails here for a container reason, not a regression: the commands ARE stopped (listeners closed, anchors gone, SIGTERM received: termObserved true), but one stopped command stays in process state Z (zombie, parent PID 1 = supervisord) until PID 1 reaps it, and the fixture counts a zombie as alive (process.kill(pid, 0) succeeds on it).
+# the three debug runs below print `ps -p <pid> -o stat=,ppid=,comm=` for the command the fixture called a survivor, taken at the moment of the assertion (a temporary copy of the fixture with one extra console.error; the fixture itself is unchanged)
+
+debug run 1: FIRST-ERROR AssertionError [ERR_ASSERTION]: command survived host.close PS ["Z        1 node"]
+debug run 2: FIRST-ERROR AssertionError [ERR_ASSERTION]: command survived host.close PS ["Z        1 node"]
+debug run 3: FIRST-ERROR AssertionError [ERR_ASSERTION]: command survived host.close PS ["Z        1 node"]
+
+## the test as run through vitest (first run)
+ FAIL  tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts > full standalone native command ownership > stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources
+Error: Command failed: /usr/bin/node /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs
+AssertionError [ERR_ASSERTION]: refuse unrelated cleanup
+AssertionError [ERR_ASSERTION]: refuse unrelated cleanup
+     27|       const output = error as Error & { stdout?: string; stderr?: stri…
+     28|       throw new Error(`${output.message}\n${output.stdout ?? ''}\n${ou…
+
+## the same fixture's receipt of the one run that passed (all four commands absent), and the surviving-command observation of a failing run
+ions":[{"pid":69686,"port":36533,"receipt":"/tmp/native-standalone-shutdown-tynbYm/workspace/listener-1-0.json","anchor":69675,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":69702,"port":34171,"receipt":"/tmp/native-standalone-shutdown-tynbYm/workspace/listener-1-1.json","anchor":69692,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false},{"pid":69734,"port":38401,"receipt":"/tmp/native-standalone-shutdown-tynbYm/workspace/listener-2-0.json","anchor":69723,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":69750,"port":32827,"receipt":"/tmp/native-standalone-shutdown-tynbYm/workspace/listener-2-1.json","anchor":69735,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false}],"sentinel":200,"data":"preserve owned data","result":"Pass","childrenAbsent":true,"rootRemoved":true}
+
+FIRST-ERROR AssertionError [ERR_ASSERTION]: command survived host.close OBS [{"pid":72121,"port":37421,"receipt":"/tmp/native-standalone-shutdown-CySZnY/workspace/listener-1-0.json","anchor":72110,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":72137,"port":46863,"receipt":"/tmp/native-standalone-shutdown-CySZnY/workspace/listener-1-1.json","anchor":72127,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false},{"pid":72186,"port":41043,"receipt":"/tmp/native-standalone-shutdown-CySZnY/workspace/listener-2-0.json","anchor":72175,"absent":false,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":72202,"port":43851,"receipt":"/tmp/native-standalone-shutdown-CySZnY/workspace/listener-2-1.json","anchor":72187,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false}] STEPS [{"step":"model","value":{"calls":3,"turn":2,"invoke":true,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-02T09:48:23.252Z"},{"step":"model","value":{"calls":4,"turn":2,"invoke":false,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"a

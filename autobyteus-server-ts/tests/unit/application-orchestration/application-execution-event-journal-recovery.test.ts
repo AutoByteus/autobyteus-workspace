@@ -371,7 +371,7 @@ describe("application execution-event journal recovery", () => {
       } as never,
       availabilityService: availabilityService as never,
       storageLifecycleService: storageLifecycle,
-      configuration: { removeSecretsOfRemovedApplications: vi.fn(async () => undefined) },
+      configuration: { removeSecretsOfGoneApplications: vi.fn(async () => undefined) },
     });
 
     await expect(service.reloadAndReenter(APPLICATION_ID)).resolves.toMatchObject({

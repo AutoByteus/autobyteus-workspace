@@ -460,6 +460,9 @@ importers:
       '@autobyteus/agent-presentation-contracts':
         specifier: workspace:*
         version: link:../autobyteus-agent-presentation-contracts
+      '@autobyteus/application-frontend-sdk':
+        specifier: workspace:*
+        version: link:../autobyteus-application-frontend-sdk
       '@autobyteus/application-sdk-contracts':
         specifier: workspace:*
         version: link:../autobyteus-application-sdk-contracts

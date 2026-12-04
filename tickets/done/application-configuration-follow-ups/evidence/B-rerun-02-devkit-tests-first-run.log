@@ -1,0 +1,404 @@
+# pnpm -C autobyteus-application-devkit test (build, then node --test application-devkit, config-command, terminal, hidden-line-editor)
+# commit: ef69ad8737 (product code 171048d178) + my test changes in the working tree; Linux aarch64 container, Node v22.23.5, root; 2026-12-03T21:20:22Z; case API-B02
+# FIRST run: 54 of 56 pass; the 2 failures are faults of my two newly added terminal cases (test #26 read the worker's over-redacted key after an earlier one-character secret, #27 ran after #26 left a CJK secret an HTTP header cannot carry). Fixed in the test file; the rerun is B-rerun-10-terminal-tests.log
+
+> @autobyteus/application-devkit@0.1.0 test /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit
+> pnpm build && node --test tests/application-devkit.test.mjs tests/application-config-command.test.mjs tests/application-config-terminal.test.mjs tests/hidden-line-editor.test.mjs
+> @autobyteus/application-devkit@0.1.0 build /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+TAP version 13
+# AgentFactory (Singleton) initialized.
+# Subtest: config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+ok 1 - config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+  ---
+  duration_ms: 124451.937641
+  type: 'test'
+  ...
+# Subtest: config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+ok 2 - config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+  ---
+  duration_ms: 27809.101512
+  type: 'test'
+  ...
+# Subtest: config --dev works on the dev session data dir and leaves the start data dir alone
+ok 3 - config --dev works on the dev session data dir and leaves the start data dir alone
+  ---
+  duration_ms: 15897.596049
+  type: 'test'
+  ...
+# Subtest: config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+ok 4 - config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+  ---
+  duration_ms: 9159.696421
+  type: 'test'
+  ...
+# AgentFactory (Singleton) initialized.
+# Subtest: a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+ok 5 - a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+  ---
+  duration_ms: 16191.096507
+  type: 'test'
+  ...
+# Subtest: Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+ok 6 - Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+  ---
+  duration_ms: 6158.042585
+  type: 'test'
+  ...
+# Subtest: Enter with nothing typed is refused ("a secret value is required") and changes nothing
+ok 7 - Enter with nothing typed is refused ("a secret value is required") and changes nothing
+  ---
+  duration_ms: 6017.275711
+  type: 'test'
+  ...
+# Subtest: list at a terminal prints only the command's lines (the field lines and the readiness line)
+ok 8 - list at a terminal prints only the command's lines (the field lines and the readiness line)
+  ---
+  duration_ms: 6618.98667
+  type: 'test'
+  ...
+# Subtest: the left arrow at the hidden prompt does not put control characters into the secret
+ok 9 - the left arrow at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 6623.587337
+  type: 'test'
+  ...
+# Subtest: the Delete key at the hidden prompt does not put control characters into the secret
+ok 10 - the Delete key at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 6686.983087
+  type: 'test'
+  ...
+# Subtest: Ctrl-D at the hidden prompt does not put control characters into the secret
+ok 11 - Ctrl-D at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 7300.81792
+  type: 'test'
+  ...
+# Subtest: Ctrl-U at the hidden prompt does not put control characters into the secret
+ok 12 - Ctrl-U at the hidden prompt does not put control characters into the secret
+  ---
+  duration_ms: 6497.497587
+  type: 'test'
+  ...
+# Subtest: the left arrow at the hidden prompt: the saved secret is exactly "abc"
+ok 13 - the left arrow at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 6063.176211
+  type: 'test'
+  ...
+# Subtest: the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+ok 14 - the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+  ---
+  duration_ms: 6048.612503
+  type: 'test'
+  ...
+# Subtest: Home and End at the hidden prompt: the saved secret is exactly "abcd"
+ok 15 - Home and End at the hidden prompt: the saved secret is exactly "abcd"
+  ---
+  duration_ms: 6265.687836
+  type: 'test'
+  ...
+# Subtest: F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+ok 16 - F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 6089.91542
+  type: 'test'
+  ...
+# Subtest: Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+ok 17 - Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 6021.122002
+  type: 'test'
+  ...
+# Subtest: the Tab key at the hidden prompt: the saved secret is exactly "abc"
+ok 18 - the Tab key at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 6126.385586
+  type: 'test'
+  ...
+# Subtest: Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+ok 19 - Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+  ---
+  duration_ms: 4658.910211
+  type: 'test'
+  ...
+# Subtest: Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+ok 20 - Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 5274.537585
+  type: 'test'
+  ...
+# Subtest: Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+ok 21 - Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+  ---
+  duration_ms: 6750.674004
+  type: 'test'
+  ...
+# Subtest: bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+ok 22 - bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+  ---
+  duration_ms: 6709.603503
+  type: 'test'
+  ...
+# Subtest: Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+ok 23 - Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+  ---
+  duration_ms: 7542.989712
+  type: 'test'
+  ...
+# Subtest: Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+ok 24 - Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+  ---
+  duration_ms: 7478.932502
+  type: 'test'
+  ...
+# Subtest: an escape sequence split across two writes (a slow link) is still dropped as a whole
+ok 25 - an escape sequence split across two writes (a slow link) is still dropped as a whole
+  ---
+  duration_ms: 5957.448295
+  type: 'test'
+  ...
+# Subtest: a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+not ok 26 - a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+  ---
+  duration_ms: 8234.616088
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:292:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   'resolve<redacted-secret>': true,
+        length: 4,
+    -   resolved: true
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    resolved: true
+    length: 4
+  actual:
+    resolve<redacted-secret>: true
+    length: 4
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:301:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+not ok 27 - Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+  ---
+  duration_ms: 20.431917
+  type: 'test'
+  location: '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:304:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"detail":"Cannot convert argument to a ByteString because the character at in<redacted-secret>ex 9 has a value of 23494 which is greater than 255."}
+    
+    undefined !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  operator: 'strictEqual'
+  stack: |-
+    secretAsUsed (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:184:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit/tests/application-config-terminal.test.mjs:305:18)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# AgentFactory (Singleton) initialized.
+# Subtest: create materializes the canonical source/dist project layout
+ok 28 - create materializes the canonical source/dist project layout
+  ---
+  duration_ms: 59.400584
+  type: 'test'
+  ...
+# Subtest: pack emits a valid importable package under dist/importable-package
+ok 29 - pack emits a valid importable package under dist/importable-package
+  ---
+  duration_ms: 227.953125
+  type: 'test'
+  ...
+# Subtest: pack validates the real Brief Studio Team package through every current definition root
+ok 30 - pack validates the real Brief Studio Team package through every current definition root
+  ---
+  duration_ms: 316.219625
+  type: 'test'
+  ...
+# Subtest: standalone pack requires complete Team-scope defaults in addition to Agent leaves
+ok 31 - standalone pack requires complete Team-scope defaults in addition to Agent leaves
+  ---
+  duration_ms: 370.479375
+  type: 'test'
+  ...
+# Subtest: atomic development pack keeps generated package metadata canonical after staging rename
+ok 32 - atomic development pack keeps generated package metadata canonical after staging rename
+  ---
+  duration_ms: 164.298083
+  type: 'test'
+  ...
+# Subtest: validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+    # Subtest: stale-application-v4
+    ok 1 - stale-application-v4
+      ---
+      duration_ms: 133.489
+      type: 'test'
+      ...
+    # Subtest: nested-application-exposures
+    ok 2 - nested-application-exposures
+      ---
+      duration_ms: 137.182167
+      type: 'test'
+      ...
+    # Subtest: secret-configuration-field-with-default
+    ok 3 - secret-configuration-field-with-default
+      ---
+      duration_ms: 127.445542
+      type: 'test'
+      ...
+    # Subtest: missing-websocket-exposure
+    ok 4 - missing-websocket-exposure
+      ---
+      duration_ms: 162.245084
+      type: 'test'
+      ...
+    1..4
+ok 33 - validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+  ---
+  duration_ms: 561.786042
+  type: 'test'
+  ...
+# Subtest: validator accepts declared configuration fields of every kind
+ok 34 - validator accepts declared configuration fields of every kind
+  ---
+  duration_ms: 216.273125
+  type: 'test'
+  ...
+# Subtest: validator reports actionable diagnostics for missing generated files
+ok 35 - validator reports actionable diagnostics for missing generated files
+  ---
+  duration_ms: 154.425333
+  type: 'test'
+  ...
+# Subtest: validator rejects an explicit v6 backend-definition compatibility fixture
+ok 36 - validator rejects an explicit v6 backend-definition compatibility fixture
+  ---
+  duration_ms: 136.261125
+  type: 'test'
+  ...
+# Subtest: pack rejects unsafe application ids before package writes
+    # Subtest: ../escaped
+    ok 1 - ../escaped
+      ---
+      duration_ms: 35.212042
+      type: 'test'
+      ...
+    # Subtest: a/b
+    ok 2 - a/b
+      ---
+      duration_ms: 43.023792
+      type: 'test'
+      ...
+    1..2
+ok 37 - pack rejects unsafe application ids before package writes
+  ---
+  duration_ms: 78.595333
+  type: 'test'
+  ...
+# Subtest: pack validates generated application roots as direct applications children
+ok 38 - pack validates generated application roots as direct applications children
+  ---
+  duration_ms: 34.950541
+  type: 'test'
+  ...
+# Subtest: pack rejects agents and agent-teams source/output overlap before output cleanup
+    # Subtest: agentsDir
+    ok 1 - agentsDir
+      ---
+      duration_ms: 29.773084
+      type: 'test'
+      ...
+    # Subtest: agentTeamsDir
+    ok 2 - agentTeamsDir
+      ---
+      duration_ms: 30.492708
+      type: 'test'
+      ...
+    1..2
+ok 39 - pack rejects agents and agent-teams source/output overlap before output cleanup
+  ---
+  duration_ms: 60.702541
+  type: 'test'
+  ...
+# Subtest: validator reports unsafe local application ids in generated packages
+ok 40 - validator reports unsafe local application ids in generated packages
+  ---
+  duration_ms: 119.134125
+  type: 'test'
+  ...
+# Subtest: controlled development browser retains and explicitly reloads the active page
+ok 41 - controlled development browser retains and explicitly reloads the active page
+  ---
+  duration_ms: 939.475125
+  type: 'test'
+  ...
+# Subtest: project watcher replaces resolved input subscriptions after config changes
+ok 42 - project watcher replaces resolved input subscriptions after config changes
+  ---
+  duration_ms: 130.341833
+  type: 'test'
+  ...
+# Subtest: Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+ok 43 - Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+  ---
+  duration_ms: 6.733625
+  type: 'test'
+  ...
+# Subtest: Enter ends the line; printable text, pasted text and non-ASCII are kept as typed
+ok 44 - Enter ends the line; printable text, pasted text and non-ASCII are kept as typed
+  ---
+  duration_ms: 3.996958
+  type: 'test'
+  ...
+# Subtest: Backspace removes the last character; Ctrl-U clears the line
+ok 45 - Backspace removes the last character; Ctrl-U clears the line
+  ---
+  duration_ms: 0.242542
+  type: 'test'
+  ...
+# Subtest: arrow keys, Delete, Home, function keys and bracketed-paste markers are ignored as whole sequences
+ok 46 - arrow keys, Delete, Home, function keys and bracketed-paste markers are ignored as whole sequences
+  ---
+  duration_ms: 0.330959
+  type: 'test'
+  ...
+# Subtest: an escape sequence split across chunks is still ignored as a whole
+ok 47 - an escape sequence split across chunks is still ignored as a whole
+  ---
+  duration_ms: 0.878792
+  type: 'test'
+  ...
+# Subtest: Ctrl-C cancels; Ctrl-D cancels on an empty line and is ignored otherwise; other control characters are ignored
+ok 48 - Ctrl-C cancels; Ctrl-D cancels on an empty line and is ignored otherwise; other control characters are ignored
+  ---
+  duration_ms: 0.518
+  type: 'test'
+  ...
+1..48
+# tests 56
+# suites 0
+# pass 54
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 185358.980668
+ ELIFECYCLE  Test failed. See above for more details.

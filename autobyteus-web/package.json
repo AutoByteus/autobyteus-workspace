@@ -67,6 +67,7 @@
     "test:e2e:application-configuration": "node tests/e2e/application-configuration-probe.mjs",
     "test:e2e:application-listing": "node tests/e2e/application-listing-probe.mjs",
     "test:e2e:application-page-isolation": "node tests/e2e/application-page-isolation-probe.mjs",
+    "test:e2e:application-setup-header": "node tests/e2e/application-setup-header-probe.mjs",
     "test:e2e:remote-runs-in-tree": "node tests/e2e/remote-runs-in-tree-probe.mjs",
     "test:e2e:standalone-messages": "node tests/e2e/standalone-messages-probe.mjs",
     "test:e2e:mobile-shell": "node tests/e2e/mobile-shell-probe.mjs",
@@ -177,6 +178,7 @@
   "devDependencies": {
     "7zip-bin": "5.2.0",
     "@autobyteus/agent-presentation-contracts": "workspace:*",
+    "@autobyteus/application-frontend-sdk": "workspace:*",
     "@autobyteus/application-sdk-contracts": "workspace:*",
     "@autobyteus/collaboration-stream-contracts": "workspace:*",
     "@autobyteus/team-stream-contracts": "workspace:*",

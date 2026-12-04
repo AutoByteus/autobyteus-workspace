@@ -1,0 +1,43 @@
+# IMP-29
+# command: after-merge group 1 (whole-tree): pnpm install --frozen-lockfile; pnpm -C autobyteus-server-ts typecheck; pnpm -C autobyteus-web typecheck; pnpm -C autobyteus-web codegen:check; node scripts/check-declared-imports.mjs; design-case and AC ID duplicates
+# commit: f9d039de28 (IR-007 code on the merge f3dc779d18 of origin/personal 76049d5fe1)
+# environment: Linux aarch64 container, Node v22.23.5, root; env -i, temp HOME
+# date: 2026-12-03T23:05:13Z
+
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 2.8s using pnpm v10.28.2
+install exit 0
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.3s
+[typecheck] server tests (tsconfig.tests.json): 925 errors, exit 2, 50.5s
+[typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+[typecheck] PASS
+server typecheck exit 0
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 70.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 5.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 2.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 57.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+web typecheck exit 0
+[SUCCESS] Generate to /tmp/codegen-local-1gK9I1/graphql.ts
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.
+codegen:check exit 0
+Usage: node scripts/check-declared-imports.mjs [--root <repoRoot>] <pkgDir> [<pkgDir> ...]
+check-declared-imports exit 2
+## design case headings (duplicates listed, none expected):
+39
+## AC IDs defined twice in the requirements doc (none expected):
+
+## rerun 2026-12-03T23:17:43Z: the call above lacked its package arguments (usage line); the project's invocation, as in DEL-01 of packaging-dependencies-build:
+# command: node scripts/check-declared-imports.mjs autobyteus-server-ts autobyteus-web autobyteus-ts autobyteus-application-devkit
+autobyteus-web/tests/e2e/application-page-isolation-probe.mjs: @autobyteus/application-frontend-sdk is imported but not declared in package.json
+
+1 undeclared or misclassified import(s). Declare the package in the importing package's package.json.
+check-declared-imports exit 1
+
+## the same check on the base: git archive 76049d5fe1 (scripts, autobyteus-web) into a temp dir; node scripts/check-declared-imports.mjs --root <dir> autobyteus-web
+autobyteus-web/tests/e2e/application-page-isolation-probe.mjs: @autobyteus/application-frontend-sdk is imported but not declared in package.json
+base exit 1
+→ identical on the base (the probe and the web package's dependencies are unchanged by this branch; git diff 76049d5fe1 HEAD adds only the script line test:e2e:application-setup-header). Not from this ticket's change; recorded as a follow-up.

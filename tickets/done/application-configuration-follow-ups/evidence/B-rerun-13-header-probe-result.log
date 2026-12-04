@@ -1,0 +1,136 @@
+# result.json of the extended header probe (headless Chromium, Nuxt dev, built node; three apps x en and zh-CN: the panel header on the setup page and in the Configure panel, the card pill, the entry gate title and description, the starting canvas, and the loading moment)
+# commit: ef69ad8737 (product code 171048d178) + my probe changes in the working tree; Linux aarch64, Node v22.23.5, Chromium /usr/bin/chromium, root; 2026-12-03T21:20:44Z; case API-B13 (DEC-009)
+
+{
+  "startedAt": "2026-12-03T21:04:53.010Z",
+  "result": "Pass",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "browserExecutable": "/usr/bin/chromium",
+  "cases": {
+    "en": {
+      "settings-setup-page": [
+        "App setup",
+        "Before you start",
+        "Enter the settings this application needs. Saving never starts a run."
+      ],
+      "settings-card-pill-and-entry-gate": {
+        "pill": "App setup",
+        "title": "Check the settings before opening the app",
+        "description": "Review or save the application settings below, then enter the application. This gate never starts a run by itself."
+      },
+      "settings-starting-canvas": "Review or save the application settings below, then enter the application. This gate never starts a run by itself.",
+      "settings-configure-panel": [
+        "App setup",
+        "Before you start",
+        "Enter the settings this application needs. Saving never starts a run."
+      ],
+      "both-setup-page": [
+        "App setup",
+        "Resources and settings",
+        "Choose the agents or teams this application runs, with any runtime, model or workspace defaults, and enter its settings. Saving never starts a run."
+      ],
+      "both-card-pill-and-entry-gate": {
+        "pill": "App setup",
+        "title": "Check the setup before opening the app",
+        "description": "Review or save the resources and settings below, then enter the application. This gate never starts a run by itself."
+      },
+      "both-starting-canvas": "Review or save the resources and settings below, then enter the application. This gate never starts a run by itself.",
+      "both-configure-panel": [
+        "App setup",
+        "Resources and settings",
+        "Choose the agents or teams this application runs, with any runtime, model or workspace defaults, and enter its settings. Saving never starts a run."
+      ],
+      "slots-setup-page": [
+        "Launch setup",
+        "Saved resource and launch defaults",
+        "Choose app-declared execution resources plus any supported runtime, model, or workspace defaults for later app-owned runs. Saving this form never starts a run."
+      ],
+      "slots-card-pill-and-entry-gate": {
+        "pill": "Launch setup",
+        "title": "Confirm launch setup before opening the app",
+        "description": "Review or save the host-managed resource and launch defaults below, then enter the application. This gate never starts a run by itself."
+      },
+      "slots-starting-canvas": "Review or save the host-managed resource and launch defaults below, then enter the application. This gate never starts a run by itself.",
+      "slots-configure-panel": [
+        "Launch setup",
+        "Saved resource and launch defaults",
+        "Choose app-declared execution resources plus any supported runtime, model, or workspace defaults for later app-owned runs. Saving this form never starts a run."
+      ],
+      "both-while-loading": [
+        "App setup",
+        null,
+        null
+      ],
+      "both-while-loading-card-pill-and-entry-gate": {
+        "pill": "App setup",
+        "title": "Check the setup before opening the app",
+        "description": "Loading host-managed launch setup before entry."
+      },
+      "pageErrors": []
+    },
+    "zh-CN": {
+      "settings-setup-page": [
+        "应用准备",
+        "开始之前",
+        "填写此应用所需的设置。保存不会启动运行。"
+      ],
+      "settings-card-pill-and-entry-gate": {
+        "pill": "应用准备",
+        "title": "进入应用前先检查设置",
+        "description": "请先查看或保存下方的应用设置，然后再进入应用程序。这个步骤本身不会启动运行。"
+      },
+      "settings-starting-canvas": "请先查看或保存下方的应用设置，然后再进入应用程序。这个步骤本身不会启动运行。",
+      "settings-configure-panel": [
+        "应用准备",
+        "开始之前",
+        "填写此应用所需的设置。保存不会启动运行。"
+      ],
+      "both-setup-page": [
+        "应用准备",
+        "资源与设置",
+        "选择此应用运行的智能体或团队，以及运行时、模型或工作区默认值，并填写其设置。保存不会启动运行。"
+      ],
+      "both-card-pill-and-entry-gate": {
+        "pill": "应用准备",
+        "title": "进入应用前先检查应用准备",
+        "description": "请先查看或保存下方的资源与设置，然后再进入应用程序。这个步骤本身不会启动运行。"
+      },
+      "both-starting-canvas": "请先查看或保存下方的资源与设置，然后再进入应用程序。这个步骤本身不会启动运行。",
+      "both-configure-panel": [
+        "应用准备",
+        "资源与设置",
+        "选择此应用运行的智能体或团队，以及运行时、模型或工作区默认值，并填写其设置。保存不会启动运行。"
+      ],
+      "slots-setup-page": [
+        "启动设置",
+        "已保存的资源与启动默认值",
+        "为应用声明的运行时资源槽选择资源，并按声明可选地保存运行时、模型或工作区默认值，供之后由应用自身启动运行时使用。保存此表单不会启动运行。"
+      ],
+      "slots-card-pill-and-entry-gate": {
+        "pill": "启动设置",
+        "title": "进入应用前先确认启动设置",
+        "description": "请先查看或保存下方由宿主管理的资源与启动默认值，然后再进入应用程序。这个步骤本身不会启动运行。"
+      },
+      "slots-starting-canvas": "请先查看或保存下方由宿主管理的资源与启动默认值，然后再进入应用程序。这个步骤本身不会启动运行。",
+      "slots-configure-panel": [
+        "启动设置",
+        "已保存的资源与启动默认值",
+        "为应用声明的运行时资源槽选择资源，并按声明可选地保存运行时、模型或工作区默认值，供之后由应用自身启动运行时使用。保存此表单不会启动运行。"
+      ],
+      "both-while-loading": [
+        "应用准备",
+        null,
+        null
+      ],
+      "both-while-loading-card-pill-and-entry-gate": {
+        "pill": "应用准备",
+        "title": "进入应用前先检查应用准备",
+        "description": "进入应用前正在加载宿主管理的启动设置。"
+      },
+      "pageErrors": []
+    }
+  },
+  "error": null,
+  "finishedAt": "2026-12-03T21:05:32.167Z"
+}

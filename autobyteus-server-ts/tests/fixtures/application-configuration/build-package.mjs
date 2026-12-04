@@ -3,8 +3,8 @@
 // The fixture (`application.json`, `configuration-probe-backend.mjs`) is the subject: this builder only dresses it as a
 // package a server can import and run: `applications/<id>/{application.json, ui/, backend/, agent-teams/}`.
 // Its backend is the fixture's own file, wrapped once to add the one query that starts an agent-team run of the
-// application (the model-facing path of the secret). Used by the built-server E2E, the standalone-host test and the
-// web probe, so each of them imports the very same package.
+// application (the model-facing path of the secret). Used by the built-server E2E, the standalone-host test, the web
+// probe and the devkit `config` command test, so each of them imports the very same package.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

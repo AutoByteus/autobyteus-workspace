@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { DatabaseSync } from "node:sqlite";
+import { openApplicationDatabase } from "../../application-storage/utils/open-application-database.js";
 
 export const applicationEngineStorageNeedsRepair = (
   appDatabasePath: string,
@@ -10,7 +10,7 @@ export const applicationEngineStorageNeedsRepair = (
       return true;
     }
 
-    const db = new DatabaseSync(appDatabasePath);
+    const db = openApplicationDatabase(appDatabasePath);
     try {
       const row = db
         .prepare(

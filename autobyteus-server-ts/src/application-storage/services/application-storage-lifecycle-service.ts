@@ -1,4 +1,5 @@
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
+import { openApplicationDatabase } from "../utils/open-application-database.js";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import {
   ApplicationBundleService,
@@ -105,7 +106,7 @@ export class ApplicationStorageLifecycleService {
     const layout = this.getStorageLayout(applicationId);
     ensureApplicationStorageDirectories(layout);
 
-    const platformDb = new DatabaseSync(layout.platformDatabasePath);
+    const platformDb = openApplicationDatabase(layout.platformDatabasePath);
     try {
       this.bootstrapPlatformTables(platformDb, applicationId);
     } finally {
@@ -125,7 +126,7 @@ export class ApplicationStorageLifecycleService {
   private async prepareStorage(applicationId: string): Promise<ApplicationStorageLayout> {
     const bundle = await this.requireApplicationBundle(applicationId);
     const layout = await this.ensurePlatformStatePrepared(applicationId);
-    const appDb = new DatabaseSync(layout.appDatabasePath);
+    const appDb = openApplicationDatabase(layout.appDatabasePath);
     try {
       // Opening the database file is enough to materialize app.sqlite before migration execution.
     } finally {
@@ -145,8 +146,8 @@ export class ApplicationStorageLifecycleService {
   }
 
   private resetAppliedMigrationLedgerWhenAppDatabaseEmpty(layout: ApplicationStorageLayout): void {
-    const appDb = new DatabaseSync(layout.appDatabasePath);
-    const platformDb = new DatabaseSync(layout.platformDatabasePath);
+    const appDb = openApplicationDatabase(layout.appDatabasePath);
+    const platformDb = openApplicationDatabase(layout.platformDatabasePath);
     try {
       if (this.getUserTableCount(appDb) > 0) {
         return;
