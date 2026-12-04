@@ -233,13 +233,15 @@ describe('AgentToolSearch: tools the agent has that are not registered (AC-001, 
     const tools = Object.fromEntries(PM_NAMES.map((name) => [name, defaultToolRegistry.createTool(name)]));
     expect(tools.update_task!.definition).toBe(defaultToolRegistry.getToolDefinition('update_task'));
     const expected = (provider: LLMProvider) => new ToolSchemaProvider().buildSchema(PM_NAMES, provider);
+    const expectedListed = (provider: LLMProvider) => new ToolSchemaProvider().buildSchema(BASE_TOOL_NAMES, provider);
 
     for (const provider of [LLMProvider.DEEPSEEK, LLMProvider.ANTHROPIC, LLMProvider.GEMINI]) {
       const everyToolListed = new AgentToolSearch(null, PM_NAMES);
       expect(JSON.stringify(everyToolListed.requestToolSchemas(tools, provider))).toBe(JSON.stringify(expected(provider)));
       const listed = new AgentToolSearch(BASE_TOOL_NAMES, PM_NAMES);
-      expect(JSON.stringify(listed.requestToolSchemas(tools, provider)))
-        .toBe(JSON.stringify(listed.requestToolSchemas(instancesOf(PM_NAMES), provider)));
+      const request = listed.requestToolSchemas(tools, provider);
+      expect(JSON.stringify(request.slice(0, BASE_TOOL_NAMES.length))).toBe(JSON.stringify(expectedListed(provider)));
+      expect(JSON.stringify(request)).toBe(JSON.stringify(listed.requestToolSchemas(instancesOf(PM_NAMES), provider)));
     }
   });
 
