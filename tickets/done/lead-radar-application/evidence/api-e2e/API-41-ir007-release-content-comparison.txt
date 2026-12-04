@@ -1,0 +1,41 @@
+# API-41: the release of 4346d7c (IR-007) against the release of 2775fb2 (the API-40 release): contents
+# Command: tar -xzf each into its own folder; diff -rq; sha256sum of every file; diff of the two files that differ
+# Commit under test: 4346d7c (new) and 2775fb2 (old). The implementer's own tarball (sha256 853bd421...195f in evidence/implementation/clean-clone-run-ir007.txt) is not on this machine; tarballs are not reproducible across builds (entry times differ), so the contents of my build are compared with the previous release's, which API-40 installed.
+# Look for: only ui/styles.css (the header fix) and README.md (a generated build path) differ; backend/dist/entry.mjs, application.json, agent files, ui/app.js and ui/index.html are byte-identical
+
+new tarball: d9b51b41407ae65a2655766ce78d585a4180845808d6cdb8ed4f8f9faa4395b3  43240 bytes
+old tarball: e974c182a516a7cf674d5377ff8cf227246835bf407be36ebf8d74940814092e  43152 bytes
+
+== diff -rq old new
+Files old/applications/lead-radar/ui/styles.css and new/applications/lead-radar/ui/styles.css differ
+Files old/README.md and new/README.md differ
+
+== per-file sha256 differences (old < > new)
+10,11c10,11
+< e4a18828f563c2c0631a9259ccae321f07d937af3b968854a6fdf6157780f08a  ./applications/lead-radar/ui/styles.css
+< 8f52e65c1e0751f856594abb9bad560a118089b6d484a00744fa025350188336  ./README.md
+---
+> 0f58380eb7df40d39cd0b1bc7490c29869ec554f2032cbe2a549ac8b6c9b621e  ./applications/lead-radar/ui/styles.css
+> 50e53165e2ec250bba8af4986f1a01464245cc0b08fcdb436ee4337f563d4b74  ./README.md
+
+== styles.css diff
+20c20,21
+< .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 24px; background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+---
+> /* The right padding keeps the pill clear of the host's floating configure button (about 48 px wide, 24 px from the edge). */
+> .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 88px 12px 24px; background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+142a144
+>   .topbar .pill { white-space: normal; line-height: 1.4; }
+
+== README.md diff
+5c5
+< - <scratch>/fresh4/repo/dist/importable-package
+---
+> - <scratch>/fresh5/repo/dist/importable-package
+
+== source diff 2775fb2..4346d7c (git diff --stat)
+ README.md                  |  2 +-
+ RELEASE.md                 |  2 +-
+ src/frontend/styles.css    |  4 +++-
+ tests/topbar-style.test.ts | 18 ++++++++++++++++++
+ 4 files changed, 23 insertions(+), 3 deletions(-)

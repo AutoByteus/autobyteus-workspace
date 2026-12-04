@@ -1,0 +1,59 @@
+# API-02 (round 2) GitHub Actions workflow `check` on d84d105 (the delivered fix) and 54c3ee1 (the API/E2E commit of round 2)
+# Command: gh run view <id> --repo AutoByteus/autobyteus-lead-radar --json databaseId,headSha,status,conclusion,jobs,createdAt,updatedAt   (ids 47268045208 and 47272389225)
+# Commit: d84d105ebc937886a50e06ad2d286069ca50f36b and 54c3ee19194659b9c47e8764a9e6a97396ef991c   Date read: 2026-12-04 ~05:25Z   Case ID: API-02
+# Look for: "conclusion": "success" for each run and for job check, every step success (the gated suites are skipped in CI; tests/busy-database.test.ts runs)
+
+{
+ "run": 47268045208,
+ "headSha": "d84d105ebc937886a50e06ad2d286069ca50f36b",
+ "status": "completed",
+ "conclusion": "success",
+ "jobs": [
+  {
+   "name": "check",
+   "conclusion": "success",
+   "steps": [
+    "Set up job: success",
+    "Run actions/checkout@v4: success",
+    "Run actions/setup-node@v4: success",
+    "Run npm ci --include=dev: success",
+    "Run npm run typecheck: success",
+    "Run npm test: success",
+    "Run npm run build: success",
+    "Run npm run validate -- --target package: success",
+    "Run npm run package:release: success",
+    "Run scripts/check_secrets.sh: success",
+    "Post Run actions/setup-node@v4: success",
+    "Post Run actions/checkout@v4: success",
+    "Complete job: success"
+   ]
+  }
+ ]
+}
+{
+ "run": 47272389225,
+ "headSha": "54c3ee19194659b9c47e8764a9e6a97396ef991c",
+ "status": "completed",
+ "conclusion": "success",
+ "jobs": [
+  {
+   "name": "check",
+   "conclusion": "success",
+   "steps": [
+    "Set up job: success",
+    "Run actions/checkout@v4: success",
+    "Run actions/setup-node@v4: success",
+    "Run npm ci --include=dev: success",
+    "Run npm run typecheck: success",
+    "Run npm test: success",
+    "Run npm run build: success",
+    "Run npm run validate -- --target package: success",
+    "Run npm run package:release: success",
+    "Run scripts/check_secrets.sh: success",
+    "Post Run actions/setup-node@v4: success",
+    "Post Run actions/checkout@v4: success",
+    "Complete job: success"
+   ]
+  }
+ ]
+}

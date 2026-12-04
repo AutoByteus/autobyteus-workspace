@@ -1,0 +1,160 @@
+# Round 2, API-01: fresh clone of AutoByteus/autobyteus-lead-radar at d84d105: the CI job steps of .github/workflows/check.yml in order
+# Command: bash scripts/api-01-fresh-clone.sh <root> d84d105ebc937886a50e06ad2d286069ca50f36b (cwd: a new empty folder; the script is in <scratch>/scripts)
+# Commit under test: AutoByteus/autobyteus-lead-radar d84d105ebc937886a50e06ad2d286069ca50f36b
+# Environment: Linux aarch64 container, Node v22.23.5, npm 10.9.9, NODE_ENV=production (so --include=dev matters), clone from GitHub origin; gitleaks 8.30.1 default rules on the history are an extra observation only
+# Date: 2026-12-04 04:42Z. Case IDs: API-01, API-02 (release content)
+# Look for: every '== EXIT 0' except the last (gitleaks); 'Tests  131 passed | 19 skipped (150)'; 'No secret-like value in 90 files.'; 'lead-radar-1.0.0.tar.gz: OK'; gitleaks 'leaks found: 3' are the synthetic constant tvly-synthetic-key-000 in three test files (as in round 1)
+
+== STEP clone
+2026-12-04T04:42:06Z
+v22.23.5
+10.9.9
+NODE_ENV=production
+HEAD d84d105ebc937886a50e06ad2d286069ca50f36b
+== STEP npm ci --include=dev
+
+added 62 packages, and audited 63 packages in 1s
+
+17 packages are looking for funding
+  run `npm fund` for details
+
+5 vulnerabilities (2 low, 1 moderate, 2 critical)
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+== EXIT 0 (npm ci --include=dev)
+== STEP npm run typecheck
+
+> @autobyteus/lead-radar@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+== EXIT 0 (npm run typecheck)
+== STEP npm test
+
+> @autobyteus/lead-radar@1.0.0 test
+> vitest run --no-watch
+
+
+ RUN  v3.2.7 <scratch>/fresh2/repo
+
+(node:74752) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74770) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74783) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74805) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74758) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74751) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74764) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74778) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74774) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/lead-radar.e2e.test.ts (15 tests | 15 skipped)
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts (4 tests | 4 skipped)
+(node:74978) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/quote-matcher.test.ts (6 tests) 3ms
+ ✓ tests/secret-gate.test.ts (7 tests) 106ms
+(node:75007) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/manifest.test.ts (4 tests) 2ms
+(node:75171) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > fails the search as run_failed and terminates the run when the stream cannot be followed
+Lead Radar could not subscribe to the run of search c1d6a5a1-97f0-4a60-9559-0ce6376ab087: Error: transport
+    at <scratch>/fresh2/repo/tests/search-lifecycle-service.test.ts:80:38
+    at file://<scratch>/fresh2/repo/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file://<scratch>/fresh2/repo/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file://<scratch>/fresh2/repo/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file://<scratch>/fresh2/repo/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file://<scratch>/fresh2/repo/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at runSuite (file://<scratch>/fresh2/repo/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file://<scratch>/fresh2/repo/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+
+ ✓ tests/read-and-decision.test.ts (6 tests) 731ms
+ ✓ tests/busy-database.test.ts (2 tests) 846ms
+   ✓ a busy database > a tool write waits for a reader in another process and succeeds  432ms
+   ✓ a busy database > a failure write waits for a reader in another process and the search ends failed  413ms
+ ✓ tests/search-settings.test.ts (15 tests) 1276ms
+ ✓ tests/tavily.test.ts (29 tests) 1622ms
+ ✓ tests/search-result-service.test.ts (20 tests) 1804ms
+ ✓ tests/result-rules.test.ts (17 tests) 1799ms
+   ✓ Result rules that depend on the search's settings and its Tavily record > an empty lead list needs searches that really ran (AC-014) > refuses an empty list with no queries, in either mode  306ms
+ ✓ tests/search-lifecycle-service.test.ts (25 tests) 1949ms
+
+ Test Files  10 passed | 2 skipped (12)
+      Tests  131 passed | 19 skipped (150)
+   Start at  04:42:11
+   Duration  2.43s (transform 988ms, setup 0ms, collect 2.22s, tests 10.14s, environment 1ms, prepare 920ms)
+
+== EXIT 0 (npm test)
+== STEP npm run build
+
+> @autobyteus/lead-radar@1.0.0 build
+> autobyteus-app pack
+
+Generated importable package at <scratch>/fresh2/repo/dist/importable-package
+Generated application root at <scratch>/fresh2/repo/dist/importable-package/applications/lead-radar
+== EXIT 0 (npm run build)
+== STEP npm run validate -- --target package
+
+> @autobyteus/lead-radar@1.0.0 validate
+> autobyteus-app validate --package-root dist/importable-package --target package
+
+Package is valid: <scratch>/fresh2/repo/dist/importable-package
+== EXIT 0 (npm run validate -- --target package)
+== STEP npm run package:release
+
+> @autobyteus/lead-radar@1.0.0 package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.0.0.tar.gz
+sha256 cb3efa554378a40eac9b0fa4326e99b0347d3bcfc6f1ed0e315497bfc1008baf
+== EXIT 0 (npm run package:release)
+== STEP scripts/check_secrets.sh
+No secret-like value in 90 files.
+== EXIT 0 (scripts/check_secrets.sh)
+== STEP (cd release && sha256sum -c lead-radar-1.0.0.tar.gz.sha256)
+lead-radar-1.0.0.tar.gz: OK
+== EXIT 0 ((cd release && sha256sum -c lead-radar-1.0.0.tar.gz.sha256))
+== STEP tar -tzf release/lead-radar-1.0.0.tar.gz
+./
+./applications/
+./applications/lead-radar/
+./applications/lead-radar/agents/
+./applications/lead-radar/agents/lead-radar/
+./applications/lead-radar/agents/lead-radar/agent-config.json
+./applications/lead-radar/agents/lead-radar/agent.md
+./applications/lead-radar/backend/
+./applications/lead-radar/backend/migrations/
+./applications/lead-radar/backend/migrations/001_create_lead_radar_tables.sql
+./applications/lead-radar/backend/dist/
+./applications/lead-radar/backend/dist/entry.mjs
+./applications/lead-radar/backend/bundle.json
+./applications/lead-radar/ui/
+./applications/lead-radar/ui/styles.css
+./applications/lead-radar/ui/index.html
+./applications/lead-radar/ui/app.js
+./applications/lead-radar/ui/icon.svg
+./applications/lead-radar/application.json
+./README.md
+== EXIT 0 (tar -tzf release/lead-radar-1.0.0.tar.gz)
+== STEP gitleaks (history)
+4:42AM INF 12 commits scanned.
+4:42AM INF scanned ~453275 bytes (453.27 KB) in 176ms
+4:42AM WRN leaks found: 3
+== EXIT 1 (gitleaks)
+FRESH_CLONE_DONE

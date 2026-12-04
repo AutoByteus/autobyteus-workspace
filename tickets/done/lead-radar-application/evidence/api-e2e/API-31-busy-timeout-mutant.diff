@@ -1,0 +1,17 @@
+# API-31 mutant (the whole change)
+# Command: diff -u app-database.ts
+# Commit under test: AutoByteus/autobyteus-lead-radar 7f07190 (release file built from it); AutoByteus server build of branch codex/lead-radar-application head 642a5a9ffc
+# Environment: scratch copy under /root/.autobyteus-e2e/a36/mutants/busy, never committed to the application
+# Date: 2026-12-03 ~17:2xZ. Case ID: API-31 mutant (the whole change)
+
+--- ../../app/src/backend/repositories/app-database.ts	2026-12-03 16:45:18.450668005 +0000
++++ src/backend/repositories/app-database.ts	2026-12-03 17:20:04.687759013 +0000
+@@ -1,7 +1,7 @@
+ import { DatabaseSync } from "node:sqlite";
+ 
+ export const withAppDatabase = <T>(appDatabasePath: string, fn: (db: DatabaseSync) => T): T => {
+-  const db = new DatabaseSync(appDatabasePath);
++  const db = new DatabaseSync(appDatabasePath, { timeout: 5000 });
+   try {
+     return fn(db);
+   } finally {

@@ -1,0 +1,28 @@
+# API-40 beta.10 addendum, run 2 (diagnostic): a fresh node has Applications off; the section says so
+# Command: cd <scratch>/app2 && npx vite-node ../beta10/addendum-beta10.ts cal.com 900   (driver: evidence/api-e2e/scripts/api-40-addendum-beta10.ts) (driver before the Applications-switch step)
+# Commit under test: app repo head 2775fb2c51a6ed6c4f607a5c02b3c2b711ed389d
+# Environment: own node on the released v1.5.15-beta.10 linux-arm64 server package (the files the Docker image copies to /opt/autobyteus/server-package), APP_ENV=test data folder under /tmp, port chosen by the OS; AutoByteus web frontend of the ticket worktree (autobyteus-web 1.5.15-beta.10, nuxt dev) in headless Chromium with the node's owner credential as the desktop sends it; local Tavily stand-in; Codex login linked read-only
+# Date: 2026-12-04. Case IDs: API-40
+# Look for: Applications section test ids: applications-off-note, applications-off-link (no application-self-install until the switch is on)
+
+09:13:41 CHECK ok   release file matches its checksum e974c182a516a7cf674d5377ff8cf227246835bf407be36ebf8d74940814092e
+09:13:44 node up http://127.0.0.1:40449 server package {"version":"1.5.15-beta.10","dir":"<scratch>/beta10/server"}
+09:13:44 CHECK ok   the beta.10 node answers GET /rest/health 200
+09:13:44 CHECK ok   Lead Radar is not installed before 
+09:13:55 web up http://127.0.0.1:41545
+09:14:09 Applications section test ids: ["applications-manager","applications-off-note","applications-off-link"] text: Back to Workspace Profile API Keys Agent Runtimes Model Routing Token Statistics Display Language Local Tools MCP Servers Applications Agent Packages Server Settings Extensions Updates APPLICATIONS Install applications Applications add ready-made tools to a node. AutoByteus offers only applications from a list it has signed, and checks each one before it is installed. Applications is off on this n
+09:14:10 shot API-40-00-applications-section.png
+09:16:10 ERR page.waitForSelector: Timeout 120000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="application-self-install"]') to be visible
+
+    at <scratch>/beta10/addendum-beta10.ts:113:14
+    at ViteNodeRunner.runModule (<scratch>/app2/node_modules/vite-node/dist/client.mjs:397:4)
+    at ViteNodeRunner.directRequest (<scratch>/app2/node_modules/vite-node/dist/client.mjs:375:3)
+    at ViteNodeRunner.cachedRequest (<scratch>/app2/node_modules/vite-node/dist/client.mjs:189:11)
+    at ViteNodeRunner.executeFile (<scratch>/app2/node_modules/vite-node/dist/client.mjs:162:10)
+    at CAC.run (<scratch>/app2/node_modules/vite-node/dist/cli.mjs:102:28) {
+  name: 'TimeoutError'
+}
+09:16:15 cleaned workdir removed
+09:16:15 RESULT 3/3 checks ok 

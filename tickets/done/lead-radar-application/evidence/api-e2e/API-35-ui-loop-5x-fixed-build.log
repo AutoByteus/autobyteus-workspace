@@ -1,0 +1,10 @@
+# API-33..36 browser journey, five runs in a row on the fixed build (to settle one flaky result)
+# Command: scripts/loop-ui.sh 5  (each iteration: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=... AUTOBYTEUS_WEB_DIR=... npx vitest run tests/e2e/lead-radar.ui.e2e.test.ts --no-watch, with the SQLite trace preload)
+# Commit under test: application 7f07190 plus the busy timeout (scratch copy); AutoByteus branch head 642a5a9ffc. Environment: as the final runs. Date: 2026-12-03 18:06-18:10Z
+# Look for: five lines 'iteration N passed'. Before the test fix, iteration 4 of a first loop failed in API-35: "expected '! The agent stopped before delivering…' to contain 'The Tavily search stopped this search'". Cause: a race in the test (it waited for the first 'Done' pill, which the history already held, and read the alert of an earlier failed search). The worker log of that run showed the Tavily-401 search had ended tavily_failed as designed. The test now waits on the searches through the application's own query.
+
+iteration 1 passed (trace entries: 9)
+iteration 2 passed (trace entries: 11)
+iteration 3 passed (trace entries: 13)
+iteration 4 passed (trace entries: 8)
+iteration 5 passed (trace entries: 11)

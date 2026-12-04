@@ -1,0 +1,7 @@
+# devkit 'autobyteus-app start --autobyteus <built autobyteus-server-ts> --data-dir <fresh> --port 18741' on app head bd9f1b7 (tool read_web_page), 2026-12-04T06:44:03Z
+## log lines: collision or setup diagnostics -> count 0
+198:{"level":30,"time":1796365863267,"pid":57150,"hostname":"8049c0b960ef","msg":"Server listening at http://127.0.0.1:18741"}
+199:Standalone application ready: http://127.0.0.1:18741
+## GET / (the app page)
+HTTP 200
+    <title>Lead Radar</title>

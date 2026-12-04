@@ -1,0 +1,16 @@
+# API-29 observation: the platform's WorkerOutputRedactor masks the exact key in the worker's output and in tool results (mutants leak-log and leak-message)
+# Command: grep the kept worker logs of the two runs (LEAD_RADAR_E2E_KEEP=1): worker.stderr.log of leak-log, worker.stdout.log of leak-message
+# Commit: as API-29-leak-mutants.diff. Date: 2026-12-03T18:2xZ. Case: API-29. Look for: <redacted-secret> where the key was; no tvly- value
+
+## leak-log: worker.stderr.log, distinct lines containing 'key resolved' with counts
+     24 tavily key resolved: <redacted-secret>
+## leak-log: count of 'tvly-' in worker.stderr.log and worker.stdout.log
+worker.stderr.log:0
+worker.stdout.log:0
+
+## leak-message: tool results as the worker sent them (protocol frames in worker.stdout.log): '(key ...)' parts with counts
+     16 (key <redacted-secret>)
+count of 'tvly-' in worker.stdout.log:
+0
+
+## the redactor's own statement of its limit (autobyteus-server-ts/src/application-engine/worker/application-worker-output-redactor.ts): 'Exact values only; transformed copies are not covered.'

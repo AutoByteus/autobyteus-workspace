@@ -1,0 +1,60 @@
+# Round 2, API-37: the devkit's standalone host runs Lead Radar with its declared defaults
+# Command: APP_ENV=test autobyteus-app start --autobyteus <ticket worktree>/autobyteus-server-ts --package-root dist/importable-package --data-dir <scratch>/api37/data --host 127.0.0.1 --port 28437 (cwd: fresh application clone at d84d105); config through node <scratch devkit build of the workspace source>/dist/cli.js config ...
+# Commit under test: AutoByteus/autobyteus-lead-radar d84d105 (dist/importable-package built from it); AutoByteus 239c1ef6a8
+# Environment: Linux aarch64 container, Node v22.23.5; the built server as the engine; APP_ENV=test own data folder and port; HOME is the machine's own, so the engine's own runtime defaults applied (the log does not name the runtime that ran the agent)
+# Date: 2026-12-04 (05:10-05:14Z). Case IDs: API-37 (AC-002 standalone host)
+# Look for: 'Standalone application ready'; getSettings with the declared defaults and 'tavilyKey":"notSet"'; config list 'tavilyApiKey    secret   Not set' then 'Ready'; 'config set platforms ""' -> 'Sites to search is required.' and 'Not ready'; startSearch with no site -> 'Choose at least one site to search in Lead Radar's settings.'; a search with the defaults ends done
+
+## Host start (the devkit, then the engine of the built server)
+$ APP_ENV=test autobyteus-app start --autobyteus <ticket worktree>/autobyteus-server-ts --package-root dist/importable-package --data-dir <scratch>/api37/data --host 127.0.0.1 --port 28437
+{"level":30,"time":1796361036749,"pid":98701,"hostname":"8049c0b960ef","msg":"Server listening at http://127.0.0.1:28437"}
+Standalone application ready: http://127.0.0.1:28437
+
+## The host's own routes (curl POST {"input":{...}} to /_autobyteus/backend/queries/<name> or /commands/<name>; outputs as received)
+
+## getSettings on a fresh standalone data dir
+{"result":{"draftTone":"friendly","disclosureName":null,"platforms":["reddit","hackernews","indiehackers","stackoverflow","x","linkedin","devto","medium"],"maxLeads":20,"tavilyKey":"notSet","searchMode":"runtime"}}
+
+## Configuration through the devkit (a scratch build of the workspace devkit source, because the worktree's built devkit dist (2026-11-30) and the application's installed devkit 0.1.1 predate the config command)
+$ autobyteus-app config list
+disclosureName  text                   (none)
+draftTone       choice, required       = friendly (default)
+platforms       multiChoice, required  =   Sites to search is required.
+maxLeads        number, required       = 20 (default)
+tavilyApiKey    secret                 Not set
+Not ready: 1 issue(s)
+exit 0
+
+$ autobyteus-app config set platforms 
+platforms       multiChoice, required  =   Sites to search is required.
+exit 0
+
+$ autobyteus-app config set maxLeads 25
+maxLeads: Maximum leads per search must be at most 20.
+exit 1
+
+$ autobyteus-app config set maxLeads 0
+maxLeads: Maximum leads per search must be at least 1.
+exit 1
+
+$ autobyteus-app config list
+disclosureName  text                   (none)
+draftTone       choice, required       = friendly (default)
+platforms       multiChoice, required  =   Sites to search is required.
+maxLeads        number, required       = 20 (default)
+tavilyApiKey    secret                 Not set
+Not ready: 1 issue(s)
+exit 0
+
+$ autobyteus-app config set maxLeads 20
+maxLeads        number, required       = 20
+exit 0
+
+## After config set platforms "" (the platform accepts an empty list for a required multiChoice, FW-013; Lead Radar refuses it at the search)
+$ getSettings -> {"result":{"draftTone":"friendly","disclosureName":null,"platforms":[],"maxLeads":20,"tavilyKey":"notSet","searchMode":"runtime"}}
+$ startSearch {"target":"cal.com"} -> HTTP 500 {"detail":"Choose at least one site to search in Lead Radar's settings."}
+
+## The first search (started with the declared defaults, no key, no slot: the engine runs the package default agent)
+$ getSearch -> {"status":"done","stage":"writing_drafts","failureKind":null,"failureMessage":null,"leads":8,"drafts":5}
+
+## Stop: Ctrl-C equivalent (SIGINT to the devkit process): the host and the engine ended; processes left running mentioning port 28437 or the data dir: 0

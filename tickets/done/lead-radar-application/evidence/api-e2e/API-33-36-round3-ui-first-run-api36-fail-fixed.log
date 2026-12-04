@@ -1,0 +1,55 @@
+# Round 3: first UI run: API-36 failed on the intended HTTP 500 refusal of API-39; fixed in the test (see the report)
+# Command: same UI command
+# Commit under test: app bd9f1b7 release + 66b3b37 tests (before the test fix)
+# Environment: ENV-9: Linux x64 container; Node 22; AutoByteus server built from 239c1ef6a8 (ticket-doc commits since do not touch it); app release built from bd9f1b7 (tests at 66b3b37); Tavily stand-in (no key assigned for testing); LM Studio host <lm-studio-host>:1234; Codex login linked read-only
+# Date: 2026-12-04 07:03 UTC. Case IDs: API-36
+# Look for: the API-36 failure and the 500 count
+
+
+ RUN  v3.2.7 <scratch>/app2
+
+(node:72381) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+API-33 setup page text without a key: Application settings Settings this application declares. Values are saved on this node. A secret is stored in the platform vault: it is shown only as set or not set and is never displayed again. Your name in the disclosure line Used in each draft's disclosure, for example "disclosure: I'm Ryan and I work on Cal.com". Leave empty to write "disclosure: I work on <product>". Draft tone Required Not selected Friendly Professional Short Sites to search Required Reddit Hacker News Indie Hackers Stack Overflow Quora X LinkedIn dev.to Medium Maximum leads per search Required Tavily API key Required No
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 4635ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 3566ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 1452ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 1887ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+API-36: 2372 responses, 0 refused by the node itself with "database is locked" (FU-005), 1 other errors
+
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 590ms
+   → expected [ Array(1) ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "500 http://127.0.0.1:46275/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466c6561642d72616461722d6532652d4134434b466825324672656c656173652d657874726163746564__6c6561642d7261646172/v6471MZwmZsOsf1QqhT2K_4L4LjtU8D482wr-EOnjLk/backend/commands/startSearch",
++ ]
+
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:406:75
+    404|     const other = responsesSeen.filter((response) => response.status >…
+    405|     console.log(`API-36: ${responsesSeen.length} responses, ${refusals…
+    406|     expect(other.map((response) => `${response.status} ${response.url}…
+       |                                                                           ^
+    407|     // Browser errors: none from the application's page. Two kinds com…
+    408|     // the node's refusals above (the browser logs each as a failed re…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  07:03:28
+   Duration  39.74s (transform 103ms, setup 0ms, collect 117ms, tests 39.49s, environment 0ms, prepare 36ms)
+
+exit 1

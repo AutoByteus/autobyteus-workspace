@@ -1,0 +1,229 @@
+[
+  {
+    "name": "submit_profile",
+    "description": "Deliver the product profile of the target you read. Call this first, once the product is understood. A repeated call replaces the profile until the leads are submitted.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "productName",
+        "summary",
+        "problems",
+        "idealCustomer",
+        "painPhrases"
+      ],
+      "properties": {
+        "productName": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "idealCustomer": {
+          "type": "string"
+        },
+        "painPhrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "search_tavily",
+    "description": "Search the web through Lead Radar's Tavily search. Use only when the launch message says so. scope posts searches the search's sites for public posts from the last year; scope web searches the whole web (product pages, company news). Query at most 400 characters. Returns up to 8 results with url, title and content. Quote only text that appears in a result's content. If Tavily does not answer three times, call report_search_failure with reason other.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "query",
+        "scope"
+      ],
+      "properties": {
+        "query": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "The search query, at most 400 characters."
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "posts",
+            "web"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "submit_leads",
+    "description": "Deliver the scored list of public posts (at most the launch message's maximum, each URL once), with queriesRun: the search queries you ran. Call this after submit_profile. A repeated call replaces the list until the drafts are submitted. An empty list is allowed only after you searched; then queriesRun names the queries.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "leads",
+        "queriesRun"
+      ],
+      "properties": {
+        "leads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "url",
+              "platform",
+              "title",
+              "quote",
+              "score",
+              "reason"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "pattern": "^https?://"
+              },
+              "platform": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "author": {
+                "type": "string"
+              },
+              "postedAt": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "queriesRun": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "submit_companies",
+    "description": "Optional, after submit_leads: deliver at most 5 companies showing a buying signal for the product (hiring, launch, funding or other), each with the source link where you found the signal. A repeated call replaces the list. When you search with search_tavily, sourceUrl must be a url from its results.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "companies"
+      ],
+      "properties": {
+        "companies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "reason",
+              "signal",
+              "sourceUrl"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "signal": {
+                "type": "string",
+                "enum": [
+                  "hiring",
+                  "launch",
+                  "funding",
+                  "other"
+                ]
+              },
+              "sourceUrl": {
+                "type": "string",
+                "pattern": "^https?://"
+              },
+              "website": {
+                "type": "string",
+                "pattern": "^https?://"
+              }
+            }
+          },
+          "description": "At most 5 companies."
+        }
+      }
+    }
+  },
+  {
+    "name": "submit_drafts",
+    "description": "Deliver reply drafts and finish the search. Call this last, after submit_leads: one draft for each of the best leads scoring 5 or more (at most 5), each leadUrl equal to a submitted lead's url. An empty list is correct when no lead scores 5 or more. Each draft must contain a disclosure line with the word 'disclosure' and, when the launch message gives your name, that name.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "drafts"
+      ],
+      "properties": {
+        "drafts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "leadUrl",
+              "text"
+            ],
+            "properties": {
+              "leadUrl": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "report_search_failure",
+    "description": "Report that the search cannot be done, instead of the three submit tools. Use reason no_web_search when you have no web search tool in this runtime; otherwise other, with a short message.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "no_web_search",
+            "other"
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "message"
+      ]
+    }
+  }
+]

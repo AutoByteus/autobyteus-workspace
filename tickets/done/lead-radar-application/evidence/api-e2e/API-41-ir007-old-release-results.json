@@ -1,0 +1,290 @@
+{
+  "release": {
+    "file": "lead-radar-1.0.0.tar.gz",
+    "sha256": "e974c182a516a7cf674d5377ff8cf227246835bf407be36ebf8d74940814092e",
+    "bytes": 43152
+  },
+  "serverPackage": {
+    "version": "1.5.15-beta.10",
+    "dir": "<scratch>/beta10/server"
+  },
+  "applicationsSectionIds": [
+    "applications-manager",
+    "applications-off-note",
+    "applications-off-link"
+  ],
+  "applicationsWereOff": true,
+  "warning": "AutoByteus has not checked this application lead-radar-1.0.0.tar.gz is not from the list of applications. An application runs on this node and can use its data. Install it only if you trust the person who sent it. Cancel Install",
+  "installMessage": {
+    "done": "Lead Radar is installed.",
+    "error": null,
+    "requests": [
+      "POST <node>/rest/application-package-files?fileName=lead-radar-1.0.0.tar.gz&replace=false",
+      "-> 200"
+    ]
+  },
+  "packages": [
+    {
+      "packageId": "application-file:lead-radar",
+      "displayName": "lead-radar",
+      "sourceKind": "FILE",
+      "sourceSummary": null,
+      "fileName": "lead-radar-1.0.0.tar.gz",
+      "applicationCount": 1,
+      "isPlatformOwned": false,
+      "isRemovable": true
+    }
+  ],
+  "installedManifests": [
+    "<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar/application.json"
+  ],
+  "installedBackends": [
+    "<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar/backend/dist/entry.mjs"
+  ],
+  "installedMatchesRelease": {
+    "releaseFiles": 10,
+    "installedFiles": 10,
+    "mismatches": [],
+    "entrySha256": "5c31718607fe8d153c9f0db6e485323052b762cc81a9ec35676a1de8f7754794"
+  },
+  "fields": [
+    "disclosureName",
+    "draftTone",
+    "platforms",
+    "maxLeads",
+    "tavilyApiKey"
+  ],
+  "tavilyFieldText": "Tavily API key Required Not set Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault. Set secret Tavily API key is not set.",
+  "keyMessages": [
+    " Set secret Tavily API key is not set.",
+    " Save settings Cancel changes Check the setup before opening the app Tavily API key is not set."
+  ],
+  "header": [
+    {
+      "label": "open-1440",
+      "viewport": "1440x1100",
+      "trigger": {
+        "x": 1368,
+        "y": 24,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 1099,
+        "y": 15,
+        "w": 317,
+        "h": 24
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 55
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 1100
+      },
+      "overlapAreaPx": 723,
+      "pillText": "Runs on your own runtime · nothing is posted"
+    },
+    {
+      "label": "open-1024",
+      "viewport": "1024x800",
+      "trigger": {
+        "x": 952,
+        "y": 24,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 683,
+        "y": 15,
+        "w": 317,
+        "h": 24
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 55
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 800
+      },
+      "overlapAreaPx": 723,
+      "pillText": "Runs on your own runtime · nothing is posted"
+    },
+    {
+      "label": "open-560",
+      "viewport": "560x900",
+      "trigger": {
+        "x": 492,
+        "y": 20,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 219,
+        "y": 15,
+        "w": 317,
+        "h": 24
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 55
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 900
+      },
+      "overlapAreaPx": 838.75,
+      "pillText": "Runs on your own runtime · nothing is posted"
+    },
+    {
+      "label": "open-390",
+      "viewport": "390x844",
+      "trigger": {
+        "x": 322,
+        "y": 20,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 24,
+        "y": 54,
+        "w": 317,
+        "h": 24
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 91
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 844
+      },
+      "overlapAreaPx": 261.625,
+      "pillText": "Runs on your own runtime · nothing is posted"
+    }
+  ],
+  "skippedSearch": true,
+  "checks": [
+    {
+      "name": "release file matches its checksum",
+      "ok": true,
+      "detail": "e974c182a516a7cf674d5377ff8cf227246835bf407be36ebf8d74940814092e"
+    },
+    {
+      "name": "the beta.10 node answers",
+      "ok": true,
+      "detail": "GET /rest/health 200"
+    },
+    {
+      "name": "Lead Radar is not installed before",
+      "ok": true
+    },
+    {
+      "name": "a fresh node has Applications off (the section says so and links to Server Settings)",
+      "ok": true,
+      "detail": "Applications is off on this node, so there is nothing to install yet. Turn it on in Server Settings."
+    },
+    {
+      "name": "the Applications switch is on",
+      "ok": true,
+      "detail": "Enabled"
+    },
+    {
+      "name": "Install it yourself offers From a folder and From a file",
+      "ok": true
+    },
+    {
+      "name": "the warning names the file and says AutoByteus has not checked it",
+      "ok": true,
+      "detail": "AutoByteus has not checked this application lead-radar-1.0.0.tar.gz is not from the list of applications. An application runs on this node and can use its data. Install it only if you trust the person who sent it. Cancel Install"
+    },
+    {
+      "name": "the install is reported as done",
+      "ok": true,
+      "detail": "Lead Radar is installed."
+    },
+    {
+      "name": "one row, installed from a file",
+      "ok": true,
+      "detail": "1 row(s): lead-radar File From lead-radar-1.0.0.tar.gz Remove"
+    },
+    {
+      "name": "the node lists Lead Radar",
+      "ok": true,
+      "detail": "{\"id\":\"bundle-app__6170706c69636174696f6e2d66696c653a6c6561642d7261646172__6c6561642d7261646172\",\"localApplicationId\":\"lead-radar\",\"name\":\"Lead Radar\"}"
+    },
+    {
+      "name": "the application files are under the node's data folder (an installed copy)",
+      "ok": true,
+      "detail": "[\"<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar/application.json\"]"
+    },
+    {
+      "name": "every file of the release's applications/ folder is in the node's installed copy with the same bytes",
+      "ok": true,
+      "detail": "10 files, entry.mjs 5c31718607fe8d153c9f0db6e485323052b762cc81a9ec35676a1de8f7754794"
+    },
+    {
+      "name": "the setup page shows the five settings in order",
+      "ok": true,
+      "detail": "[\"disclosureName\",\"draftTone\",\"platforms\",\"maxLeads\",\"tavilyApiKey\"]"
+    },
+    {
+      "name": "the Tavily key reads Not set",
+      "ok": true,
+      "detail": "Not set"
+    },
+    {
+      "name": "the Tavily key field says it is required",
+      "ok": true,
+      "detail": "Tavily API key Required Not set Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault. Set secret Tavily API key is not set."
+    },
+    {
+      "name": "Enter application is off without the key",
+      "ok": true
+    },
+    {
+      "name": "the page names the missing key",
+      "ok": true,
+      "detail": "[\" Set secret Tavily API key is not set.\",\" Save settings Cancel changes Check the setup before opening the app Tavily API key is not set.\"]"
+    },
+    {
+      "name": "one password input while the key is typed",
+      "ok": true
+    },
+    {
+      "name": "the key shows as Set",
+      "ok": true
+    },
+    {
+      "name": "Enter application opens once the key is set",
+      "ok": true
+    },
+    {
+      "name": "the page does not hold the key after saving",
+      "ok": true
+    },
+    {
+      "name": "(old release) the pill overlaps the configure button at 1440 px, so the measurement can detect the defect",
+      "ok": true,
+      "detail": "{\"trigger\":{\"x\":1368,\"y\":24,\"w\":48,\"h\":48},\"pill\":{\"x\":1099,\"y\":15,\"w\":317,\"h\":24}}"
+    }
+  ]
+}

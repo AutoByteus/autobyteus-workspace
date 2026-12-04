@@ -1,0 +1,9 @@
+# Removal Plan completion grep, app head after the SR-009 rename, 2026-12-04
+$ grep -rn "search_mode\|searchMode\|no_web_search\|runtime's own\|search_web\|read_url\|unchecked" src tests application.json README.md DESIGN.md --exclude-dir=e2e
+(no match, exit 1)
+$ same grep over tests/e2e (the gated real-node and live scripts; API/E2E rewrites them, each file got a "not updated for SR-008" header):
+tests/e2e/lead-radar.e2e.test.ts
+tests/e2e/lead-radar.ui.e2e.test.ts
+tests/e2e/support/corpus.ts
+tests/e2e/live/live-full-run.ts
+tests/e2e/live/live-run.mjs

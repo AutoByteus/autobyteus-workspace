@@ -1,0 +1,785 @@
+{
+  "release": {
+    "file": "lead-radar-1.0.0.tar.gz",
+    "sha256": "d9b51b41407ae65a2655766ce78d585a4180845808d6cdb8ed4f8f9faa4395b3",
+    "bytes": 43240
+  },
+  "serverPackage": {
+    "version": "1.5.15-beta.10",
+    "dir": "<scratch>/beta10/server"
+  },
+  "applicationsSectionIds": [
+    "applications-manager",
+    "applications-off-note",
+    "applications-off-link"
+  ],
+  "applicationsWereOff": true,
+  "warning": "AutoByteus has not checked this application lead-radar-1.0.0.tar.gz is not from the list of applications. An application runs on this node and can use its data. Install it only if you trust the person who sent it. Cancel Install",
+  "installMessage": {
+    "done": "Lead Radar is installed.",
+    "error": null,
+    "requests": [
+      "POST <node>/rest/application-package-files?fileName=lead-radar-1.0.0.tar.gz&replace=false",
+      "-> 200"
+    ]
+  },
+  "packages": [
+    {
+      "packageId": "application-file:lead-radar",
+      "displayName": "lead-radar",
+      "sourceKind": "FILE",
+      "sourceSummary": null,
+      "fileName": "lead-radar-1.0.0.tar.gz",
+      "applicationCount": 1,
+      "isPlatformOwned": false,
+      "isRemovable": true
+    }
+  ],
+  "installedManifests": [
+    "<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar/application.json"
+  ],
+  "installedBackends": [
+    "<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar/backend/dist/entry.mjs"
+  ],
+  "installedMatchesRelease": {
+    "releaseFiles": 10,
+    "installedFiles": 10,
+    "mismatches": [],
+    "entrySha256": "5c31718607fe8d153c9f0db6e485323052b762cc81a9ec35676a1de8f7754794"
+  },
+  "fields": [
+    "disclosureName",
+    "draftTone",
+    "platforms",
+    "maxLeads",
+    "tavilyApiKey"
+  ],
+  "tavilyFieldText": "Tavily API key Required Not set Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault. Set secret Tavily API key is not set.",
+  "keyMessages": [
+    " Set secret Tavily API key is not set.",
+    " Save settings Cancel changes Check the setup before opening the app Tavily API key is not set."
+  ],
+  "header": [
+    {
+      "label": "open-1440",
+      "viewport": "1440x1100",
+      "trigger": {
+        "x": 1368,
+        "y": 24,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 1035,
+        "y": 15,
+        "w": 317,
+        "h": 24
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 55
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 1100
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted"
+    },
+    {
+      "label": "open-1024",
+      "viewport": "1024x800",
+      "trigger": {
+        "x": 952,
+        "y": 24,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 619,
+        "y": 15,
+        "w": 317,
+        "h": 24
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 55
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 800
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted"
+    },
+    {
+      "label": "open-560",
+      "viewport": "560x900",
+      "trigger": {
+        "x": 492,
+        "y": 20,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 24,
+        "y": 54,
+        "w": 317,
+        "h": 22
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 89
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 900
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted"
+    },
+    {
+      "label": "open-390",
+      "viewport": "390x844",
+      "trigger": {
+        "x": 322,
+        "y": 20,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 24,
+        "y": 54,
+        "w": 278,
+        "h": 40
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 107
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 844
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted"
+    },
+    {
+      "label": "result-1440",
+      "viewport": "1440x1100",
+      "trigger": {
+        "x": 1368,
+        "y": 24,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 1035,
+        "y": 15,
+        "w": 317,
+        "h": 24
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 55
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 1100
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted"
+    },
+    {
+      "label": "result-390",
+      "viewport": "390x844",
+      "trigger": {
+        "x": 322,
+        "y": 20,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 24,
+        "y": 54,
+        "w": 278,
+        "h": 40
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 107
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 844
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted"
+    }
+  ],
+  "durationSeconds": 52,
+  "workerProcessSamples": [
+    "/usr/bin/node <scratch>/beta10/server/dist/application-engine/worker/application-worker-entry.js | cwd=<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar",
+    "/usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex app-server -c agents.enabled=false | cwd=<node workdir>/node-data/applications/bundle-app__6170706c69636174696f6e2d66696c653a6c6561642d7261646172__6c6561642d7261646172/runtime",
+    "/usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex-code-mode-host --listen grpc+stdio:// | cwd=<node workdir>/node-data/applications/bundle-app__6170706c69636174696f6e2d66696c653a6c6561642d7261646172__6c6561642d7261646172/runtime"
+  ],
+  "search": {
+    "status": "done",
+    "stage": "writing_drafts",
+    "failureKind": null,
+    "failureMessage": null,
+    "profile": {
+      "productName": "Cal.com",
+      "summary": "Open source scheduling software that lets people book time with you without back-and-forth.",
+      "problems": [
+        "Scheduling meetings without lengthy back-and-forth",
+        "Sharing a booking page so others can choose available times",
+        "Coordinating team scheduling"
+      ],
+      "idealCustomer": "Individuals and teams that need people to book meetings through a self-serve scheduling workflow.",
+      "painPhrases": [
+        "stop the back and forth to schedule meetings",
+        "let people book time with me",
+        "share my availability without emailing back and forth",
+        "coordinate team meeting availability"
+      ],
+      "website": "https://cal.com"
+    },
+    "queriesRun": [
+      "\"back and forth\" schedule meetings",
+      "\"looking for\" tool to schedule meetings availability",
+      "\"how do I\" share availability for meetings",
+      "\"book time\" with me scheduling",
+      "\"schedule meetings\" without emailing back and forth",
+      "team scheduling availability meeting booking page"
+    ],
+    "leads": 7,
+    "companies": 0,
+    "drafts": 5
+  },
+  "leads": [
+    {
+      "score": 10,
+      "kind": "complaining",
+      "quoteCheck": "verified",
+      "platform": "reddit.com",
+      "url": "https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/",
+      "quote": "Eight emails to agree on one call. There has to be a better way than sending times back an",
+      "draft": "Eight emails for one call is a lot of friction. Letting prospects choose from your real availability can make that proce"
+    },
+    {
+      "score": 10,
+      "kind": "asking",
+      "quoteCheck": "verified",
+      "platform": "news.ycombinator.com",
+      "url": "https://news.ycombinator.com/item?id=900001",
+      "quote": "Looking for an open source scheduling link we can host ourselves.",
+      "draft": "For a five-person team, per-seat pricing can add up quickly. Cal.com is open source and supports self-hosted scheduling,"
+    },
+    {
+      "score": 9,
+      "kind": "complaining",
+      "quoteCheck": "verified",
+      "platform": "reddit.com",
+      "url": "https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/",
+      "quote": "We run a small agency and every week two clients end up booked into the same slot.",
+      "draft": "Double-booking clients is a painful problem, especially for a small agency. Cal.com can check connected calendars before"
+    },
+    {
+      "score": 9,
+      "kind": "asking",
+      "quoteCheck": "verified",
+      "platform": "indiehackers.com",
+      "url": "https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls",
+      "quote": "I coach founders and book twelve calls a week by hand.",
+      "draft": "Booking twelve coaching calls by hand sounds exhausting. A booking page that handles payments and syncs with your calend"
+    },
+    {
+      "score": 8,
+      "kind": "complaining",
+      "quoteCheck": "verified",
+      "platform": "x.com",
+      "url": "https://x.com/someone/status/1700000000000000001",
+      "quote": "scheduling links that cannot see my real calendar are useless",
+      "draft": "Agreed—if a scheduling link cannot see your real calendar, it can create more work instead of less. Cal.com is designed "
+    },
+    {
+      "score": 3,
+      "kind": "article",
+      "quoteCheck": "verified",
+      "platform": "news.ycombinator.com",
+      "url": "https://news.ycombinator.com/item?id=900002",
+      "quote": "A comparison of six scheduling tools by price, calendar support and self hosting.",
+      "draft": null
+    },
+    {
+      "score": 3,
+      "kind": "article",
+      "quoteCheck": "verified",
+      "platform": "medium.com",
+      "url": "https://medium.com/@someone/how-to-set-up-a-booking-page-5a5a5a",
+      "quote": "A tutorial on setting up a booking page, with screenshots and tips on time zones.",
+      "draft": null
+    }
+  ],
+  "companies": [],
+  "tavilyCalls": [
+    {
+      "path": "/extract",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/extract",
+      "query": [
+        "https://cal.com"
+      ],
+      "depth": "basic"
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "cal.com scheduling platform official site features booking links meeting scheduling teams",
+      "depth": "basic",
+      "max": 5,
+      "domains": [
+        "cal.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "\"schedule meetings\" without emailing back and forth",
+      "depth": "advanced",
+      "max": 8,
+      "domains": [
+        "reddit.com",
+        "news.ycombinator.com",
+        "indiehackers.com",
+        "stackoverflow.com",
+        "quora.com",
+        "x.com",
+        "twitter.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "\"schedule meetings\" without emailing back and forth",
+      "depth": "advanced",
+      "max": 4,
+      "domains": [
+        "linkedin.com",
+        "dev.to",
+        "medium.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "\"looking for\" tool to schedule meetings availability",
+      "depth": "advanced",
+      "max": 8,
+      "domains": [
+        "reddit.com",
+        "news.ycombinator.com",
+        "indiehackers.com",
+        "stackoverflow.com",
+        "quora.com",
+        "x.com",
+        "twitter.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "\"looking for\" tool to schedule meetings availability",
+      "depth": "advanced",
+      "max": 4,
+      "domains": [
+        "linkedin.com",
+        "dev.to",
+        "medium.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "\"book time\" with me scheduling",
+      "depth": "advanced",
+      "max": 8,
+      "domains": [
+        "reddit.com",
+        "news.ycombinator.com",
+        "indiehackers.com",
+        "stackoverflow.com",
+        "quora.com",
+        "x.com",
+        "twitter.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "\"book time\" with me scheduling",
+      "depth": "advanced",
+      "max": 4,
+      "domains": [
+        "linkedin.com",
+        "dev.to",
+        "medium.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "\"how do I\" share availability for meetings",
+      "depth": "advanced",
+      "max": 8,
+      "domains": [
+        "reddit.com",
+        "news.ycombinator.com",
+        "indiehackers.com",
+        "stackoverflow.com",
+        "quora.com",
+        "x.com",
+        "twitter.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "\"how do I\" share availability for meetings",
+      "depth": "advanced",
+      "max": 4,
+      "domains": [
+        "linkedin.com",
+        "dev.to",
+        "medium.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "\"back and forth\" schedule meetings",
+      "depth": "advanced",
+      "max": 8,
+      "domains": [
+        "reddit.com",
+        "news.ycombinator.com",
+        "indiehackers.com",
+        "stackoverflow.com",
+        "quora.com",
+        "x.com",
+        "twitter.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "\"back and forth\" schedule meetings",
+      "depth": "advanced",
+      "max": 4,
+      "domains": [
+        "linkedin.com",
+        "dev.to",
+        "medium.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "team scheduling availability meeting booking page",
+      "depth": "advanced",
+      "max": 8,
+      "domains": [
+        "reddit.com",
+        "news.ycombinator.com",
+        "indiehackers.com",
+        "stackoverflow.com",
+        "quora.com",
+        "x.com",
+        "twitter.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "team scheduling availability meeting booking page",
+      "depth": "advanced",
+      "max": 4,
+      "domains": [
+        "linkedin.com",
+        "dev.to",
+        "medium.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "company struggling with scheduling meetings back and forth",
+      "depth": "basic",
+      "max": 8
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "company funding team scheduling workflow",
+      "depth": "basic",
+      "max": 8
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "company hiring scheduling engineer booking meetings calendar availability",
+      "depth": "basic",
+      "max": 8
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "company adopting self hosted scheduling booking infrastructure",
+      "depth": "basic",
+      "max": 8
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "company adopting self hosted scheduling booking infrastructure",
+      "depth": "basic",
+      "max": 8
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "company hiring scheduling engineer booking meetings calendar availability",
+      "depth": "basic",
+      "max": 8
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "company funding team scheduling workflow",
+      "depth": "basic",
+      "max": 8
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "company struggling with scheduling meetings back and forth",
+      "depth": "basic",
+      "max": 8
+    }
+  ],
+  "keyBodiesInBrowserTraffic": [
+    "{\"changes\":[{\"key\":\"tavilyApiKey\",\"action\":\"SET_SECRET\",\"secret\":\"<synthetic key, start only>"
+  ],
+  "browserErrors": [],
+  "nodeCredentialInOutput": false,
+  "checks": [
+    {
+      "name": "release file matches its checksum",
+      "ok": true,
+      "detail": "d9b51b41407ae65a2655766ce78d585a4180845808d6cdb8ed4f8f9faa4395b3"
+    },
+    {
+      "name": "the beta.10 node answers",
+      "ok": true,
+      "detail": "GET /rest/health 200"
+    },
+    {
+      "name": "Lead Radar is not installed before",
+      "ok": true
+    },
+    {
+      "name": "a fresh node has Applications off (the section says so and links to Server Settings)",
+      "ok": true,
+      "detail": "Applications is off on this node, so there is nothing to install yet. Turn it on in Server Settings."
+    },
+    {
+      "name": "the Applications switch is on",
+      "ok": true,
+      "detail": "Enabled"
+    },
+    {
+      "name": "Install it yourself offers From a folder and From a file",
+      "ok": true
+    },
+    {
+      "name": "the warning names the file and says AutoByteus has not checked it",
+      "ok": true,
+      "detail": "AutoByteus has not checked this application lead-radar-1.0.0.tar.gz is not from the list of applications. An application runs on this node and can use its data. Install it only if you trust the person who sent it. Cancel Install"
+    },
+    {
+      "name": "the install is reported as done",
+      "ok": true,
+      "detail": "Lead Radar is installed."
+    },
+    {
+      "name": "one row, installed from a file",
+      "ok": true,
+      "detail": "1 row(s): lead-radar File From lead-radar-1.0.0.tar.gz Remove"
+    },
+    {
+      "name": "the node lists Lead Radar",
+      "ok": true,
+      "detail": "{\"id\":\"bundle-app__6170706c69636174696f6e2d66696c653a6c6561642d7261646172__6c6561642d7261646172\",\"localApplicationId\":\"lead-radar\",\"name\":\"Lead Radar\"}"
+    },
+    {
+      "name": "the application files are under the node's data folder (an installed copy)",
+      "ok": true,
+      "detail": "[\"<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar/application.json\"]"
+    },
+    {
+      "name": "every file of the release's applications/ folder is in the node's installed copy with the same bytes",
+      "ok": true,
+      "detail": "10 files, entry.mjs 5c31718607fe8d153c9f0db6e485323052b762cc81a9ec35676a1de8f7754794"
+    },
+    {
+      "name": "the setup page shows the five settings in order",
+      "ok": true,
+      "detail": "[\"disclosureName\",\"draftTone\",\"platforms\",\"maxLeads\",\"tavilyApiKey\"]"
+    },
+    {
+      "name": "the Tavily key reads Not set",
+      "ok": true,
+      "detail": "Not set"
+    },
+    {
+      "name": "the Tavily key field says it is required",
+      "ok": true,
+      "detail": "Tavily API key Required Not set Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault. Set secret Tavily API key is not set."
+    },
+    {
+      "name": "Enter application is off without the key",
+      "ok": true
+    },
+    {
+      "name": "the page names the missing key",
+      "ok": true,
+      "detail": "[\" Set secret Tavily API key is not set.\",\" Save settings Cancel changes Check the setup before opening the app Tavily API key is not set.\"]"
+    },
+    {
+      "name": "one password input while the key is typed",
+      "ok": true
+    },
+    {
+      "name": "the key shows as Set",
+      "ok": true
+    },
+    {
+      "name": "Enter application opens once the key is set",
+      "ok": true
+    },
+    {
+      "name": "the page does not hold the key after saving",
+      "ok": true
+    },
+    {
+      "name": "header pill does not touch the configure button at 1440 px",
+      "ok": true,
+      "detail": "{\"trigger\":{\"x\":1368,\"y\":24,\"w\":48,\"h\":48},\"pill\":{\"x\":1035,\"y\":15,\"w\":317,\"h\":24}}"
+    },
+    {
+      "name": "header pill does not touch the configure button at 1024 px",
+      "ok": true,
+      "detail": "{\"trigger\":{\"x\":952,\"y\":24,\"w\":48,\"h\":48},\"pill\":{\"x\":619,\"y\":15,\"w\":317,\"h\":24}}"
+    },
+    {
+      "name": "header pill does not touch the configure button at 560 px",
+      "ok": true,
+      "detail": "{\"trigger\":{\"x\":492,\"y\":20,\"w\":48,\"h\":48},\"pill\":{\"x\":24,\"y\":54,\"w\":317,\"h\":22}}"
+    },
+    {
+      "name": "header pill does not touch the configure button at 390 px",
+      "ok": true,
+      "detail": "{\"trigger\":{\"x\":322,\"y\":20,\"w\":48,\"h\":48},\"pill\":{\"x\":24,\"y\":54,\"w\":278,\"h\":40}}"
+    },
+    {
+      "name": "with the result shown, the header pill does not touch the configure button at 1440 px",
+      "ok": true
+    },
+    {
+      "name": "with the result shown, the header pill does not touch the configure button at 390 px",
+      "ok": true
+    },
+    {
+      "name": "the search is done",
+      "ok": true,
+      "detail": "{\"status\":\"done\",\"stage\":\"writing_drafts\",\"failureKind\":null,\"failureMessage\":null,\"profile\":{\"productName\":\"Cal.com\",\"summary\":\"Open source scheduling software that lets people book time with you without back-and-forth.\",\"problems\":[\"Scheduling meetings without lengthy back-and-forth\",\"Sharing a booking page so others can choose available times\",\"Coordinating team scheduling\"],\"idealCustomer\":\"Individuals and teams that need people to book meetings through a self-serve scheduling workflow.\",\"painPhrases\":[\"stop the back and forth to schedule meetings\",\"let people book time with me\",\"share my availability without emailing back and forth\",\"coordinate team meeting availability\"],\"website\":\"https://cal.com\"},\"queriesRun\":[\"\\\"back and forth\\\" schedule meetings\",\"\\\"looking for\\\" tool to schedule meetings availability\",\"\\\"how do I\\\" share availability for meetings\",\"\\\"book time\\\" with me scheduling\",\"\\\"schedule meetings\\\" without emailing back and forth\",\"team scheduling availability meeting booking page\"],\"leads\":7,\"companies\":0,\"drafts\":5}"
+    },
+    {
+      "name": "it found leads from the stand-in's posts",
+      "ok": true
+    },
+    {
+      "name": "it has drafts",
+      "ok": true
+    },
+    {
+      "name": "the application called Tavily /search and /extract through its own worker",
+      "ok": true,
+      "detail": "22 calls"
+    },
+    {
+      "name": "every Tavily call carried the key as a bearer token",
+      "ok": true
+    },
+    {
+      "name": "every call names the real endpoint it was redirected from",
+      "ok": true,
+      "detail": "[\"https://api.tavily.com/extract\",\"https://api.tavily.com/search\"]"
+    },
+    {
+      "name": "the key is not in the node's output or its answers",
+      "ok": true
+    },
+    {
+      "name": "the key is not in anything the browser sent or received (except the one request that sets it)",
+      "ok": true,
+      "detail": "1 body(ies) hold it"
+    }
+  ]
+}

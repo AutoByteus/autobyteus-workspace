@@ -1,0 +1,43 @@
+# Round 2 live native run, no Tavily key: google/gemma-4-26b-a4b
+# Command: AUTOBYTEUS_WORKTREE=<ticket worktree> node tests/e2e/live/live-run.mjs <extracted release> http://127.0.0.1:18235 google/gemma-4-26b-a4b cal.com 900
+# Commit under test: AutoByteus/autobyteus-lead-radar d84d105 release; AutoByteus 239c1ef6a8
+# Environment: Linux aarch64 container, Node v22.23.5; built autobyteus-server-ts (ticket branch head 239c1ef6a8, P-1 included), native runtime, real model on the LM Studio host (<lm-studio-host>:1234) through the logging proxy lm-proxy.mjs; own port and data folder, APP_ENV=test; no Tavily key, no search provider
+# Date: 2026-12-04 (04:52-04:54Z). Case IDs: API-27 (AC-008 a)
+# Look for: 'FINAL' status failed, failureKind no_web_search, a profile saved by the model, failureMessage naming SEARCH_PROVIDER_UNSUPPORTED
+
+2026-12-04T04:52:06.322Z server up http://127.0.0.1:39057
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Ftmp%2Fr2pkg","applicationCount":1}]}}
+catalog models ["deepseek-ocr:lmstudio@127.0.0.1:18235","google/gemma-4-26b-a4b:lmstudio@127.0.0.1:18235","qwen/qwen3.6-35b-a3b:lmstudio@127.0.0.1:18235","text-embedding-nomic-embed-text-v1.5:lmstudio@127.0.0.1:18235"]
+chosen model google/gemma-4-26b-a4b:lmstudio@127.0.0.1:18235
+put slot 200 {"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532467232706b67__6c6561642d7261646172","slots":[{"slot":{"slotKey":"leadFinder","name":"Lead Finder","description":"Agent
+configuration state {"fields":[{"field":{"key":"disclosureName","label":"Your name in the disclosure line","description":"Used in each draft's disclosure, for example \"disclosure: I'm Ryan and I work on Cal.com\". Leave empty to write \"disclosure: I work on <product>\".","required":false,"kind":"text","maxLength":120},"state":{"kind":"VALUE","source":"NONE","value":null,"issue":null}},{"field":{"key":"draftTone","label":"Draft tone","required":true,"kind":"choice","default":"friendly","options":[{"value":"friendly","label":"Friendly"},{"value":"professional","label":"Professional"},{"value":"short","label":"Short"}]},"state":{"kind":"VALUE","source":"DEFAULT","value":"friendly","issue":null}},{"field":{"key":
+2026-12-04T04:52:08.171Z startSearch {"status":200,"body":{"result":{"searchId":"9bb24d42-8253-4827-87cd-bda8cef0ee95"}}}
+2026-12-04T04:52:12.189Z running stage=reading_product kind=- leads=0 companies=0 drafts=0
+2026-12-04T04:52:52.406Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0
+2026-12-04T04:53:48.551Z failed stage=finding_posts kind=no_web_search leads=0 companies=0 drafts=0
+FINAL {
+ "status": "failed",
+ "stage": "finding_posts",
+ "failureKind": "no_web_search",
+ "failureMessage": "The web search tool returned an error (SEARCH_PROVIDER_UNSUPPORTED), so I cannot proceed with the search.",
+ "profile": {
+  "productName": "cal.com",
+  "summary": "An open-source scheduling infrastructure that allows individuals and teams to manage appointments and bookings.",
+  "problems": [
+   "Scheduling friction",
+   "time zone confusion",
+   "manual coordination",
+   "lack of control over booking data"
+  ],
+  "idealCustomer": "Freelancers, small business owners, sales teams, recruitment professionals, and developers.",
+  "painPhrases": [
+   "how to automate my meeting booking",
+   "best alternative to Calendly",
+   "tired of manual scheduling",
+   "need a way to let people book meetings easily",
+   "syncing calendars is a nightmare"
+  ]
+ },
+ "leads": 0
+}
+cleaned

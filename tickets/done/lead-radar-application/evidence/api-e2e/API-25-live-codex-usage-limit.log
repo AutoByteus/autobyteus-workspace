@@ -1,0 +1,17 @@
+# API-25 live Codex run of the package default (codex_app_server, gpt-5.6-luna): the provider's usage limit is reached; how Lead Radar presents it
+# Command: node probes/live-native.mjs <extracted release> http://127.0.0.1:9 codex-default cal.com 900   (a built node, APP_ENV=test, own data folder; the slot is left at the package default; CODEX_HOME = a throwaway folder holding a link to the Codex login; no Tavily key, so Codex's own web search)
+# Commit under test: application 7f07190 (the release as delivered); AutoByteus branch head 642a5a9ffc. Environment: Linux aarch64 container, Node v22.23.5
+# Date: 2026-12-03T19:07Z. Case ID: API-25 (result: Next Round; AC-004/AC-005 are not proven by this run)
+# Look for: 'failed stage=reading_product kind=run_failed' and the message "You’ve hit your usage limit. ... try again at 8:25 PM." - the provider's own words reach the page as the failure message; the search is failed, nothing is left running
+
+2026-12-03T19:07:10.172Z server up http://127.0.0.1:37667
+chosen model (the package default: Codex)
+2026-12-03T19:07:14.555Z startSearch {"status":200,"body":{"result":{"searchId":"d0d9c7ba-99b2-4358-a8f7-f3e09e005296"}}}
+2026-12-03T19:07:18.639Z running stage=reading_product kind=- leads=0 companies=0 drafts=0
+2026-12-03T19:07:22.649Z failed stage=reading_product kind=run_failed leads=0 companies=0 drafts=0
+FINAL {
+ "status": "failed",
+ "stage": "reading_product",
+ "failureKind": "run_failed",
+ "failureMessage": "You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 8:25 PM.",
+cleaned

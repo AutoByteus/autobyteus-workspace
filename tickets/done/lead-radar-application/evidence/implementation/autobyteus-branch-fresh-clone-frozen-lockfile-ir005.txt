@@ -1,0 +1,9 @@
+commit 1e70dac1ffbfe22308091a88290525f4e8c3408d
+brief-studio
+socratic-math-teacher
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 3.5s using pnpm v10.28.2

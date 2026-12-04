@@ -1,0 +1,13 @@
+# clean clone at 4346d7c 2026-12-04T09:29:59Z
+Run `npm audit` for details.
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+ Test Files  11 passed | 2 skipped (13)
+      Tests  183 passed | 20 skipped (203)
+Generated application root at /tmp/lr-clean-ir007/dist/importable-package/applications/lead-radar
+Package is valid: /tmp/lr-clean-ir007/dist/importable-package
+
+lead-radar-1.0.0.tar.gz
+sha256 853bd4217f3a3f413c61d94a240fa2320f2a2109d2d2e4beb2c024150270195f
+lead-radar-1.0.0.tar.gz: OK
+No secret-like value in 93 files.

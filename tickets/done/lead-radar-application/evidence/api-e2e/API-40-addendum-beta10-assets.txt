@@ -1,0 +1,21 @@
+# API-40: the v1.5.15-beta.10 assets used (downloaded 2026-12-04 from the published pre-release; linux-arm64; never beta.9)
+# Command: sha256sum <scratch>/beta10/dl/*; cat <scratch>/beta10/server/server-package.json (head)
+# Look for: version 1.5.15-beta.10, arch arm64; the server package is what the Docker image copies to /opt/autobyteus/server-package
+
+5baf851c550919bf51d794596f88693e6e743455a3d3c40fe2e5162746491511  AutoByteus_personal_linux-arm64-1.5.15-beta.10.AppImage
+16bb7aa013efc6feb73d3538aded0fc9f77f919768368c510b810dc1ca127cf9  AutoByteus_personal_linux-arm64-1.5.15-beta.10.AppImage.release.json
+d624d44666a82db8206cd52d1fa5268b73e601f0e5e20c00b7f83b2c9e9a4a36  AutoByteus_personal_linux-arm64-1.5.15-beta.10.AppImage.release.json.sig
+2bce991a3818c593f4bd5b6de7c8b2e9d60208c82c4a8f4004439a59190ef3b0  autobyteus-server-1.5.15-beta.10-linux-arm64.json
+a146940bcf2d3cce6e704ea914de86643b305068a41472d44dfcce82f820b474  autobyteus-server-1.5.15-beta.10-linux-arm64.json.sig
+1e68fdc6269b0c48915131f7dddea1593dc6915d465fb293e66bff67b4237a89  autobyteus-server-1.5.15-beta.10-linux-arm64.tar.gz
+
+{
+  "version": "1.5.15-beta.10",
+  "arch": "arm64",
+  "nodeModuleVersion": "127",
+  "systemLevel": 2,
+  "dataMigrations": [
+    "app-data/agent-org-flat-team-families-v1",
+    "app-data/agent-org-history-first-message-summary-v1",
+
+mobile web served by this package at /mobile (observed): 'Connect this phone' pairing page; with a session it opens the phone UI; /mobile/settings/ -> 'Unsupported on phone. Desktop settings are managed from the desktop app.' so Install it yourself could not be driven there.

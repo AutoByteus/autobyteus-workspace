@@ -1,0 +1,48 @@
+# clean clone at 5af8891 2026-12-04T06:10:31Z
+a different dependency.
+
+Run `npm audit` for details.
+## typecheck
+
+> @autobyteus/lead-radar@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+## test
+ ✓ tests/read-and-decision.test.ts (6 tests) 774ms
+ ✓ tests/busy-database.test.ts (2 tests) 846ms
+   ✓ a busy database > a tool write waits for a reader in another process and succeeds  437ms
+   ✓ a busy database > a failure write waits for a reader in another process and the search ends failed  408ms
+ ✓ tests/search-settings.test.ts (19 tests) 1381ms
+ ✓ tests/search-lifecycle-service.test.ts (25 tests) 1909ms
+ ✓ tests/tavily.test.ts (51 tests) 2615ms
+ ✓ tests/result-rules.test.ts (31 tests) 2692ms
+ ✓ tests/search-result-service.test.ts (20 tests) 3158ms
+
+ Test Files  10 passed | 2 skipped (12)
+      Tests  180 passed | 19 skipped (199)
+   Start at  06:10:35
+   Duration  3.65s (transform 911ms, setup 0ms, collect 2.11s, tests 13.48s, environment 1ms, prepare 884ms)
+
+## build
+> @autobyteus/lead-radar@1.0.0 build
+> autobyteus-app pack
+
+Generated importable package at /tmp/lr-clean-ir006/dist/importable-package
+Generated application root at /tmp/lr-clean-ir006/dist/importable-package/applications/lead-radar
+## validate
+
+> @autobyteus/lead-radar@1.0.0 validate
+> autobyteus-app validate --package-root dist/importable-package --target package
+
+Package is valid: /tmp/lr-clean-ir006/dist/importable-package
+## package:release
+
+> @autobyteus/lead-radar@1.0.0 package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.0.0.tar.gz
+sha256 920e8b32126df5280155eb105a6ee9a95b6788e1928208d834e5a72c5d249cac
+lead-radar-1.0.0.tar.gz: OK
+920e8b32126df5280155eb105a6ee9a95b6788e1928208d834e5a72c5d249cac  lead-radar-1.0.0.tar.gz
+## secret gate
+No secret-like value in 92 files.

@@ -1,0 +1,60 @@
+# API-40 beta.10 addendum, run 4 (the record): Install from a file, setup page, entry blocked, key, one Codex search
+# Command: cd <scratch>/app2 && npx vite-node ../beta10/addendum-beta10.ts cal.com 900   (driver: evidence/api-e2e/scripts/api-40-addendum-beta10.ts)
+# Commit under test: app repo head 2775fb2c51a6ed6c4f607a5c02b3c2b711ed389d (release file built from it, sha256 e974c182...)
+# Environment: own node on the released v1.5.15-beta.10 linux-arm64 server package (the files the Docker image copies to /opt/autobyteus/server-package), APP_ENV=test data folder under /tmp, port chosen by the OS; AutoByteus web frontend of the ticket worktree (autobyteus-web 1.5.15-beta.10, nuxt dev) in headless Chromium with the node's owner credential as the desktop sends it; local Tavily stand-in; Codex login linked read-only
+# Date: 2026-12-04. Case IDs: API-40 (AC-015 a/b-part, AC-002, AC-003, AC-013, DEC-021 stand-in part)
+# Look for: every CHECK line ok; RESULT 29/29; the search lines (running -> done, 7 leads, 5 drafts); tavilyCalls count
+
+09:18:59 CHECK ok   release file matches its checksum e974c182a516a7cf674d5377ff8cf227246835bf407be36ebf8d74940814092e
+09:19:02 node up http://127.0.0.1:42281 server package {"version":"1.5.15-beta.10","dir":"<scratch>/beta10/server"}
+09:19:02 CHECK ok   the beta.10 node answers GET /rest/health 200
+09:19:02 CHECK ok   Lead Radar is not installed before 
+09:19:14 web up http://127.0.0.1:33747
+09:19:28 Applications section test ids: ["applications-manager","applications-off-note","applications-off-link"] text: Back to Workspace Profile API Keys Agent Runtimes Model Routing Token Statistics Display Language Local Tools MCP Servers Applications Agent Packages Server Settings Extensions Updates APPLICATIONS Install applications Applications add ready-made tools to a node. AutoByteus offers only applications from a list it has signed, and checks each one before it is installed. Applications is off on this n
+09:19:28 shot API-40-00-applications-section.png
+09:19:28 CHECK ok   a fresh node has Applications off (the section says so and links to Server Settings) Applications is off on this node, so there is nothing to install yet. Turn it on in Server Settings.
+09:19:29 shot API-40-00b-server-settings-applications-off.png
+09:19:29 CHECK ok   the Applications switch is on Enabled
+09:19:29 shot API-40-00c-server-settings-applications-on.png
+09:19:31 shot API-40-01-install-it-yourself.png
+09:19:31 CHECK ok   Install it yourself offers From a folder and From a file 
+09:19:31 CHECK ok   the warning names the file and says AutoByteus has not checked it AutoByteus has not checked this application lead-radar-1.0.0.tar.gz is not from the list of applications. An application runs on this node and can use its data. Install it only if you trust the person who sent it. Cancel Install
+09:19:31 shot API-40-02-warning.png
+09:19:33 CHECK ok   the install is reported as done Lead Radar is installed.
+09:19:33 shot API-40-03-installed.png
+09:19:33 CHECK ok   one row, installed from a file 1 row(s): lead-radar File From lead-radar-1.0.0.tar.gz Remove
+09:19:33 CHECK ok   the node lists Lead Radar {"id":"bundle-app__6170706c69636174696f6e2d66696c653a6c6561642d7261646172__6c6561642d7261646172","localApplicationId":"lead-radar","name":"Lead Radar"}
+09:19:33 CHECK ok   the application files are under the node's data folder (an installed copy) ["<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar/application.json"]
+09:19:33 CHECK ok   every file of the release's applications/ folder is in the node's installed copy with the same bytes 10 files, entry.mjs 5c31718607fe8d153c9f0db6e485323052b762cc81a9ec35676a1de8f7754794
+09:19:36 shot API-40-04-setup-page.png
+09:19:36 CHECK ok   the setup page shows the five settings in order ["disclosureName","draftTone","platforms","maxLeads","tavilyApiKey"]
+09:19:36 CHECK ok   the Tavily key reads Not set Not set
+09:19:36 CHECK ok   the Tavily key field says it is required Tavily API key Required Not set Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault. Set secret Tavily API key is not set.
+09:19:36 CHECK ok   Enter application is off without the key 
+09:19:36 CHECK ok   the page names the missing key [" Set secret Tavily API key is not set."," Save settings Cancel changes Check the setup before opening the app Tavily API key is not set."]
+09:19:36 shot API-40-05-enter-blocked.png
+09:19:36 CHECK ok   one password input while the key is typed 
+09:19:36 CHECK ok   the key shows as Set 
+09:19:36 CHECK ok   Enter application opens once the key is set 
+09:19:36 CHECK ok   the page does not hold the key after saving 
+09:19:36 shot API-40-06-key-set.png
+09:19:37 shot API-40-07-application-open.png
+09:19:37 search started for cal.com
+09:19:41 running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=0
+09:19:49 running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=2
+09:19:53 running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=2
+09:19:57 running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=12
+09:20:13 running stage=writing_drafts kind=- leads=7 companies=0 drafts=0 tavilyCalls=12
+09:20:17 running stage=writing_drafts kind=- leads=7 companies=0 drafts=0 tavilyCalls=14
+09:20:25 done stage=writing_drafts kind=- leads=7 companies=0 drafts=5 tavilyCalls=14
+09:20:28 shot API-40-08-search-result.png
+09:20:28 CHECK ok   the search is done {"status":"done","stage":"writing_drafts","failureKind":null,"failureMessage":null,"profile":{"productName":"Cal.com","summary":"Open source scheduling software that lets people book time with you without back-and-forth.","problems":["Back-and-forth email to find a meeting time","Manual scheduling coordination","Difficulty giving others a simple way to book time","Need for customizable scheduling infrastructure"],"idealCustomer":"Individuals, teams, and organizations that need open source scheduling infrastructure for letting others book time.","painPhrases":["stop the back and forth when scheduling","how do I let people book time with me","manual meeting scheduling is taking too much time","looking for an open source scheduling tool","need a simple booking page for meetings"],"website":"https://cal.com"},"queriesRun":["\"stop the back and forth\" scheduling meetings","\"how do I let people book time\"","\"manual meeting scheduling\" taking too much time","\"open source scheduling tool\"","\"simple booking page\" meetings"],"leads":7,"companies":0,"drafts":5}
+09:20:28 CHECK ok   it found leads from the stand-in's posts 
+09:20:28 CHECK ok   it has drafts 
+09:20:28 CHECK ok   the application called Tavily /search and /extract through its own worker 14 calls
+09:20:28 CHECK ok   every Tavily call carried the key as a bearer token 
+09:20:28 CHECK ok   every call names the real endpoint it was redirected from ["https://api.tavily.com/extract","https://api.tavily.com/search"]
+09:20:28 CHECK ok   the key is not in the node's output or its answers 
+09:20:28 CHECK ok   the key is not in anything the browser sent or received (except the one request that sets it) 1 body(ies) hold it
+09:20:33 cleaned workdir removed
+09:20:33 RESULT 29/29 checks ok 

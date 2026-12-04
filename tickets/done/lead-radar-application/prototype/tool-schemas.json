@@ -1,0 +1,13 @@
+{
+  "submit_profile": {"type":"object","required":["productName","summary","problems","idealCustomer","painPhrases"],"properties":{
+    "productName":{"type":"string"},"summary":{"type":"string"},
+    "problems":{"type":"array","items":{"type":"string"}},
+    "idealCustomer":{"type":"string"},
+    "painPhrases":{"type":"array","items":{"type":"string"}}}},
+  "submit_leads": {"type":"object","required":["leads"],"properties":{"leads":{"type":"array","items":{"type":"object","required":["url","platform","title","quote","score","reason"],"properties":{
+    "url":{"type":"string","pattern":"^https?://"},"platform":{"type":"string"},"title":{"type":"string"},
+    "author":{"type":"string"},"postedAt":{"type":"string"},
+    "quote":{"type":"string"},"score":{"type":"integer","minimum":0,"maximum":10},"reason":{"type":"string"}}}}}},
+  "submit_drafts": {"type":"object","required":["drafts"],"properties":{"drafts":{"type":"array","items":{"type":"object","required":["leadUrl","text"],"properties":{
+    "leadUrl":{"type":"string"},"text":{"type":"string"}}}}}}
+}

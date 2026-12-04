@@ -1,0 +1,53 @@
+# Round 2 live FULL native run: google/gemma-4-26b-a4b, synthetic key, Tavily stand-in
+# Command: AUTOBYTEUS_SERVER_DIR=<ticket worktree>/autobyteus-server-ts LEAD_RADAR_RELEASE_FILE=<release> npx vite-node tests/e2e/live/live-full-run.ts http://127.0.0.1:18237 google/gemma-4-26b-a4b cal.com 900 key
+# Commit under test: AutoByteus/autobyteus-lead-radar d84d105 release; AutoByteus 239c1ef6a8
+# Environment: Linux aarch64 container, Node v22.23.5; built autobyteus-server-ts (ticket branch head 239c1ef6a8, P-1 included), native runtime, real model on the LM Studio host (<lm-studio-host>:1234) through the logging proxy lm-proxy.mjs; own port and data folder, APP_ENV=test; synthetic Tavily key in the vault, Tavily reached through the worker-only redirect to the local stand-in
+# Date: 2026-12-04 (05:02-05:04Z). Case IDs: API-38
+# Look for: 'done'; leads verified; 4 drafts; 'synthetic key found in node output or responses: false'
+
+2026-12-04T05:02:03.463Z node up http://127.0.0.1:38395
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Ftmp%2Flead-radar-livefull-ryC1KK%2Frelease-extracted","applicationCount":1}]}}
+catalog models ["deepseek-ocr:lmstudio@127.0.0.1:18237","google/gemma-4-26b-a4b:lmstudio@127.0.0.1:18237","qwen/qwen3.6-35b-a3b:lmstudio@127.0.0.1:18237","text-embedding-nomic-embed-text-v1.5:lmstudio@127.0.0.1:18237"]
+chosen model google/gemma-4-26b-a4b:lmstudio@127.0.0.1:18237
+put slot 200
+set key 200
+2026-12-04T05:02:05.505Z startSearch {"result":{"searchId":"fb022d64-d1fc-4aa9-84b6-efa894d3ff41"}}
+2026-12-04T05:02:09.522Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=0
+2026-12-04T05:03:09.766Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=0
+2026-12-04T05:03:25.804Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=1
+2026-12-04T05:03:49.901Z running stage=writing_drafts kind=- leads=4 companies=0 drafts=0 tavilyCalls=1
+2026-12-04T05:04:01.926Z done stage=writing_drafts kind=- leads=4 companies=0 drafts=4 tavilyCalls=1
+FINAL {
+ "status": "done",
+ "stage": "writing_drafts",
+ "failureKind": null,
+ "failureMessage": null,
+ "profile": {
+  "productName": "Cal.com",
+  "summary": "An open-source scheduling infrastructure that allows users to manage appointments, meetings, and bookings with high customization.",
+  "problems": [
+   "manual and time-consuming scheduling processes",
+   "lack of control over booking workflows",
+   "need for privacy and self-hosting options",
+   "difficulty in managing complex availability across time zones/platforms"
+  ],
+  "idealCustomer": "Freelancers, small business owners, sales professionals, and developers looking for scheduling infrastructure.",
+  "painPhrases": [
+   "how to automate meeting scheduling",
+   "best alternative to Calendly",
+   "scheduling tool with open source",
+   "need a way to let people book time with me",
+   "syncing calendar across multiple platforms"
+  ]
+ },
+ "leads": 4,
+ "companies": 0,
+ "drafts": 4
+}
+lead {"score":10,"quoteCheck":"verified","url":"https://news.ycombinator.com/item?id=900001","quote":"Looking for an open source scheduling link we can host ourselves. Calendly is fine but the","draft":"Finding a cost-effective, self-hosted option is key for growing teams. Cal.com is open-source and highly customizable, making it a great alt"}
+lead {"score":9,"quoteCheck":"verified","url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/","quote":"We run a small agency and every week two clients end up booked into the same slot. I need ","draft":"Hey there! Dealing with double bookings is definitely a headache. Cal.com syncs with your calendars to ensure slots are always accurate. It "}
+lead {"score":9,"quoteCheck":"verified","url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","quote":"Eight emails to agree on one call. There has to be a better way than sending times back an","draft":"I totally understand the frustration with back-and-forth emails. Cal.com lets people book directly on your calendar to end the ping-pong onc"}
+lead {"score":8,"quoteCheck":"verified","url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls","quote":"I coach founders and book twelve calls a week by hand. Looking for a booking page that tak","draft":"Manual booking can definitely eat up your coaching time. Cal.com offers automated booking and syncs easily with your calendar to keep things"}
+tavily calls 1 [{"authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"site:reddit.com \"calendly\" OR \"scheduling\" OR \"booking tool\" OR \"meeting automation\"","domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","x.com","twitter.com","linkedin.com","dev.to","medium.com"]}]
+synthetic key found in node output or responses: false
+cleaned

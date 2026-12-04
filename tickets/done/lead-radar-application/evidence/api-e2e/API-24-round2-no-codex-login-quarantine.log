@@ -1,0 +1,45 @@
+# Round 2, API-24: a node with no Codex login while the package default is Codex (still quarantined)
+# Command: (REST) node probes/explore2.mjs <extracted release> against a built node with HOME and CODEX_HOME empty; (Studio) PROBE_NO_LOGIN=1 npx vitest run tests/e2e/zz-probe-no-login.test.ts (temporary probe, never committed)
+# Commit under test: AutoByteus/autobyteus-lead-radar d84d105 release; AutoByteus 239c1ef6a8 (P-2, autobyteus-55, not landed)
+# Environment: Linux aarch64 container, Node v22.23.5, APP_ENV=test own data folder; Studio web frontend and Chromium for the page text; synthetic data only
+# Date: 2026-12-04 (05:04-05:06Z). Case IDs: API-24 (REQ-002, AC-002, AC-010, DEC-009)
+# Look for: 'is currently quarantined: Application setup is required: lead-radar/slot:leadFinder: Codex App Server authentication is unavailable: no logged-in account.' on the slot routes (PUT 503, GET 503), getSettings (503) and startSearch (503), and in the page text 'Unable to load application setup'; the Enter application button is disabled
+
+## REST probe (application id shortened to <id>)
+server http://127.0.0.1:43885
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Ftmp%2Fr2pkg","applicationCount":1}]}}
+apps {"data":{"listApplications":[{"id":"<id>","localApplicationId":"lead-radar","name":"Lead Radar"}]}}
+id <id>
+config {"fields":[{"field":{"key":"disclosureName","label":"Your name in the disclosure line","description":"Used in each draft's disclosure, for example \"disclosure: I'm Ryan and I work on Cal.com\". Leave empty to write \"disclosure: I work on <product>\".","required":false,"kind":"text","maxLength":120},"state":{"kind":"VALUE","source":"NONE","value":null,"issue":null}},{"field":{"key":"draftTone","label":"Draft tone","required":true,"kind":"choice","default":"friendly","options":[{"value":"friendly","label":"Friendly"},{"value":"professional","label":"Professional"},{"value":"short","label":"Short"}]},"state":{"kind":"VALUE","source":"DEFAULT","value":"friendly","issue":null}},{"field":{"key":"platforms","label":"Sites to search","required":true,"kind":"multiChoice","default":["reddit","hackernews","indiehackers","stackoverflow","x","linkedin","devto","medium"],"options":[{"value":"reddit","label":"Reddit"},{"value":"hackernews","label":"Hacker News"},{"value":"indiehackers","label":"Indie Hackers"},{"value":"stackoverflow","label":"Stack Overflow"},{"value":"x","label":"X"},{"value":"linkedin","label":"LinkedIn"},{"value":"devto","label":"dev.to"},{"value":"medium","label":"Medium"}]},"state":{"kind":"VALUE","source":"DEFAULT","value":["reddit","hackernews","indiehackers","stackoverflow","x","linkedin","devto","medium"],"issue":null}},{"field":{"key":"maxLeads","label":"Maximum leads per search","required":true,"kind":"number","default":20,"min":1,"max":20,"integer":true},"sta
+slots {"detail":"Application '<id>' is currently quarantined: Application setup is required: lead-radar/slot:leadFinder: Codex App Server authentication is unavailable: no logged-in account.","applicationId":"<id>","availabilityState":"QUARANTINED","retryable":true}
+slot GET before {"detail":"Application '<id>' is currently quarantined: Application setup is required: lead-radar/slot:lea
+reload {"data":{"reloadProviderModelCatalog":{"llmModels":[{"modelIdentifier":"lr-fixture:lmstudio@127.0.0.1:46427"}]}}}
+modelId lr-fixture:lmstudio@127.0.0.1:46427
+put slot 503 {"detail":"Application '<id>' is currently quarantined: Application setup is required: lead-radar/slot:leadFinder: Codex App Server authentication is unavailable: no logged-in account.","applicationId":"bun
+slot GET after 503
+page 200 {"pagePath":"/application-pages/<id>/XGQJRBzXbTcQ2F8zwuJZV3ltLT7a9XdhzW6FgIalBSQ","entryAssetPath":"/application-pages/<id>
+getSettings {"status":503,"body":{"detail":"Application '<id>' is currently quarantined: Application setup is required: lead-radar/slot:leadFinder: Codex App Server authentication is unavailable: no logged-in account.","applicationId":"<id>","availabilityState":"QUARANTINED","retryable":true}}
+startSearch {"status":503,"body":{"detail":"Application '<id>' is currently quarantined: Application setup is required: lead-radar/slot:leadFinder: Codex App Server authentication is unavailable: no logged-in account.","applicationId":"<id>","availabilityState":"QUARANTINED","retryable":true}}
+requests []
+
+## Studio page probe (screenshots in screenshots/API-24-round2-*.png)
+
+ RUN  v3.2.7 <scratch>/app2
+
+stdout | tests/e2e/zz-probe-no-login.test.ts > API-24 probe
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Ftmp%2Fa36-nologin-o8FBoO%2Fpkg","applicationCount":1}]}}
+
+stdout | tests/e2e/zz-probe-no-login.test.ts > API-24 probe
+PAGE list: Chat Agents Agent Teams Agent Orgs Projects Applications Skills Memory Nodes Integrations Workspaces No runs in any folder yet A folder is listed here once it has a run. Start one with Chat and choose its folder. Settings Applications Browse bundled applications and open their iframe hosts. Runtime orchestration now belongs to each application. Refresh catalog Lead Radar Finds public posts from people who need a product, scores them as sales leads and drafts replies for you to approve. Nothing is posted or sent. Open app →
+
+stdout | tests/e2e/zz-probe-no-login.test.ts > API-24 probe
+PAGE app: Chat Agents Agent Teams Agent Orgs Projects Applications Skills Memory Nodes Integrations Workspaces No runs in any folder yet A folder is listed here once it has a run. Start one with Chat and choose its folder. Settings ← Back to applications App setup Lead Radar Finds public posts from people who need a product, scores them as sales leads and drafts replies for you to approve. Nothing is posted or sent. The generic host now boots only the application backend and iframe. Runtime runs are created from inside the application through its own orchestration flows. Enter the app when setup is ready. Technical metadata stays hidden unless you explicitly open it. Show technical details App setup Refresh setup Unable to load application setup Application '<id>' is currently quarantined: Application setup is required: lead-radar/slot:leadFinder: Codex App Server authentication is unavailable: no logged-in account. Check the setup before opening the app Application '<id>' is currently quarantined: Application setup is required: lead-radar/slot:leadFinder: Codex App Server authentication is unavailable: no logged-in account. Enter application
+
+ ✓ tests/e2e/zz-probe-no-login.test.ts (1 test) 43977ms
+   ✓ API-24 probe  43976ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  05:04:30
+   Duration  44.28s (transform 74ms, setup 0ms, collect 83ms, tests 43.98s, environment 0ms, prepare 59ms)
+
