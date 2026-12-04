@@ -6,7 +6,7 @@
 - Date: `2026-12-04`
 - Classification: `task_size: Small`, `architectural_risk: Low`, direct route. Architecture review, source review and test-code review: `Not Applicable`.
 - Route: direct (implementation IR-D-01 → API/E2E API-REV-001 `Pass` 94.7% → delivery DR-001).
-- Current Status: `Verified from evidence / finalized on personal; no release`. Merge and record commit are in `release-deployment-report.md`.
+- Current Status: `Verified from evidence / finalized on personal; no release`. Merge `a87690dee5` (`b4f7acd316..a87690dee5`, `--no-ff`, 2026-12-04). Record copy: `autobyteus-delivery-records/small-reds-725-round-d-20261204/`. Details in `release-deployment-report.md`.
 - Branch: `codex/small-reds-725-round-d`. Bootstrap base `origin/personal` @ `130b3056fa`. Commits `202564c05c` (fix) and `7d03bc629e` (API/E2E). The base then moved to `b4f7acd316` (autobyteus-22); delivery merged it in as `eb1a7d6e6b`.
 
 ## Delivery Summary
