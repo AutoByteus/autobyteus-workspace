@@ -1,0 +1,4 @@
+22a23
+> COPY autobyteus-application-frontend-sdk/package.json autobyteus-application-frontend-sdk/tsconfig.build.json autobyteus-application-frontend-sdk/tsconfig.json ./autobyteus-application-frontend-sdk/
+35a37
+> COPY autobyteus-application-frontend-sdk ./autobyteus-application-frontend-sdk
