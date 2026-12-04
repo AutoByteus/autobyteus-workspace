@@ -385,17 +385,21 @@ team the user started does not have:
 `DelegatedTeamIdleShutdown` (`services/delegated-team-idle-shutdown.ts`). It is a
 **quiet** shutdown, never the user Stop:
 
-- it arms on the delegated-child schedule's signals and grace setting
-  (`AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS`): an agent of the root
-  reports `idle`, `offline` or `error`, a background task ends, or a live lease
-  is released; it also arms once when the root opens, so a Team that never gets
-  work stops; an agent `running` or `initializing` cancels it;
+- it maps each member's events to the one idle policy of delegated runs and
+  delegated Team runs (`TaskExecutionIdleShutdownSchedule`, autobyteus-725 C1;
+  see **The idle policy of delegated runs** under Delegated run lifecycle below)
+  and uses its grace setting (`AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS`):
+  a member's status changes into `idle`, `offline` or `error`, or a member's
+  background task ends; it also arms once when the root opens, so a Team that
+  never gets work stops; a member `running` or `initializing` cancels it;
 - on fire, `RootTeamRun.shutDownIfQuiet()` decides inside the root's gate: it
   skips while the root has open child work or a live lease, and otherwise calls
   the Team's own all-or-nothing `TeamRunBackend.tryPrepareTerminationIfQuiescent()`
   A member waiting for tool
-  approval or with a running background task is not quiet, so nothing happens and
-  a later quiet signal re-arms;
+  approval or with a running background task is not quiet. It answers with an
+  outcome (`shut_down`, `not_quiet`, `not_applicable` or `failed`); on
+  `not_quiet` the schedule arms one more grace period, so a quiet Team is never
+  left up because a quiet signal was missed;
 - a prepared termination is committed and the root ends as a Stop ends: the
   manager unregisters it, keeping the package, catalog row, tree and history. No
   member is interrupted.
@@ -591,10 +595,29 @@ after the agent reopens the Task, the run that assigned the work messages the ru
 ID and it continues with its conversation (see [Reactivation](projects.md#reactivation)).
 
 - **Idle shutdown.** Every delegated run has its own: `DelegatedRunIdleShutdown`
-  for an agent run, `DelegatedTeamIdleShutdown` for a team run (above). Each arms a
-  grace timer on `idle`, `offline` or `error`, on a background task's end and on a
-  live-lease release; `running` or `initializing` cancels it. A run waiting for tool
-  approval, or whose runtime reports a running background task, is never quiet.
+  for an agent run, `DelegatedTeamIdleShutdown` for a team run (above). A run waiting
+  for tool approval, or whose runtime reports a running background task, is never
+  quiet. Both follow one policy, below.
+- **The idle policy of delegated runs.** One class,
+  `TaskExecutionIdleShutdownSchedule` (`src/agent-collaboration/execution/task/`),
+  owns which signal arms, cancels or re-arms the grace timer; the two owners only
+  map their events to it and answer each fire (autobyteus-725 C1):
+  - a status change **into** `idle`, `offline` or `error` (from `running`,
+    `initializing` or not yet seen, per agent: the run itself, or each Team
+    member by its run ID) arms; a second quiet status from the same agent
+    changes nothing, so an event that changes nothing never restarts the
+    countdown;
+  - `running` or `initializing` cancels;
+  - a background task's end arms: one grace period after the task's end;
+  - a fire that finds the run or Team **not quiet** (no shutdown attempted)
+    arms one more grace period, unless a signal armed or cancelled while the
+    fire was in flight;
+  - a fire whose shutdown was attempted and not accepted (`failed`, or the
+    owner throws) arms nothing, and neither does a fire that finds no live run
+    (`not_applicable`);
+  - arming replaces the pending timer. An agent run's schedule survives its idle
+    shutdown, and the restored run's watch starts it afresh (it forgets the
+    statuses seen).
 - **Grace period.** The server setting
   `AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS` (default 600 000 ms = 10
   minutes; accepted range 60 000–86 400 000 ms) is a predefined editable server

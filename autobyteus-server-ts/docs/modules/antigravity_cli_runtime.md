@@ -380,8 +380,9 @@ snapshot, so the view (`list()`) shows an ended task, with its exit code or
 later reports open again is not brought back as running. The running count
 filters by status, so an ended task does not count.
 While the monitor holds a running task (its view counts one, `runningBackgroundTaskCount`), a delegated AGY
-copy is not idle-shut-down; its terminal snapshot re-arms the copy's grace
-period, because a daemon's exit starts no turn (see
+copy is not idle-shut-down; its terminal snapshot is a background task's end,
+which arms the copy's grace period (the idle policy's own rule for a task's end),
+because a daemon's exit starts no turn (see
 [Delegated Child Lifecycle](./agent_team_execution.md#delegated-run-lifecycle)).
 
 Stopping AGY also stops its background commands. AGY (observed with 1.2.12)
