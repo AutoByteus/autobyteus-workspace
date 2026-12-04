@@ -199,6 +199,7 @@ describe("AutoByteus ApplicationAgentTool in the agent's tool search (AC-001, AC
     const agentDefinition = new AgentDefinition({
       name: "Agent A",
       description: "An application agent.",
+      instructions: "Use the application's tools.",
       toolNames: [declaration.name],
     });
     const resolution = resolveApplicationAwareAgentTools({
