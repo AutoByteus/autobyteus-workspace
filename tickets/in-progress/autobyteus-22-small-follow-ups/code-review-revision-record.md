@@ -6,6 +6,8 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass | None |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review (API-07b, API/E2E round 1 Fail) | Pass | Fail: Design Impact | CR-001 |
+| CRR-003 | `code-review-report.md` | Implementation Review, round 2 (IR-002, SR-004) | Fail: Design Impact (CRR-002) | Pass | CR-001 (resolved) |
+| CRR-004 | `api-e2e-test-review-report.md` | Proportional API/E2E test-code review (API-REV-002 Pass) | Pass (CRR-003) | Pass | None |
 
 ## Revision Entries
 
@@ -58,3 +60,55 @@ None (CRR-001 had no findings).
 - Material score or classification changes: categories 7 and 8 lowered; classification `Design Impact`
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: the same-node delegated form is known by code reading only; the scope of the Model-Routing-on form is for the designer to decide.
+
+### CRR-003 — Implementation review of IR-002 (SR-004): CR-001 resolved
+
+- Canonical review report updated: `code-review-report.md`: top section "Latest Round: Implementation Review, round 2 (CRR-003)" and Latest Authoritative Result
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Full Re-Audit`, limited to the delta. The delta changes a shared data shape (`RuntimeAvailability.signedOut?`) and the text owner's signature, and reaches files beyond CR-001's.
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, `implementation-handoff.md` (IR-002), CR-001
+- Relevant solution revision IDs: `SR-004`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: the round 1 entry (API-07b failure)
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: CRR-002 Fail (Design Impact)
+- Current authoritative result: Pass (9.5/10)
+- What changed in the review result and why: `LaunchUsabilityCheck` now refuses a signed-out runtime (from its availability or from Model Routing's facts) as `signed_out` with the shared detail, which every admission frame embeds correctly. The texts use glossary names (DEC-011). The CAND-02 nit is removed.
+- Supported product scenario / material-premise basis changes: none new. CAND-07 (the router's own inactive reason) and CAND-08 (unavailable and signed out at once: not reachable) were rejected.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open (Design Impact) | Resolved (pending live rerun of API-07b) | SR-004, ARCH-REV-004, IR-002, `e59cd3e6b5` | `launch-usability-check.ts` runtimeVerdict; `runtime-availability-service.ts` Antigravity provider; frames `remote-refusals.ts` L51, `delegator-catalog.ts` L45, `catalog-delegation.ts` L120; new unit tests |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 8 back to 9.4 and category 7 to 9.5; categories 6 and 10 rise to 9.5
+- Recommended recipient: API/E2E (implementation informed)
+- Remaining risks or uncertainty: live API-07b (peer and same node) is still to prove; visible text changes need release-note lines (CON-004)
+
+### CRR-004 — Proportional test-code review after API/E2E round 2
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: successful API/E2E test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (API-REV-002); API-02, API-03, API-04
+- Relevant solution revision IDs: `SR-004`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-002`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: CRR-003 Pass (implementation review)
+- Current authoritative result: Pass (test review)
+- What changed in the review result and why: three durable e2e files reviewed (Grok replay updated, settings GraphQL case added, Codex not-signed-in live test added). They assert the approved texts and payloads through the real triggers; the quiet window and the QR-002 bound are justified.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: N/A
+- Recommended recipient: Delivery Engineer
+- Remaining risks or uncertainty: DEC-012 (Accepted Unverified Risk); AC-D2a at the Tailscale address can be checked by the user only

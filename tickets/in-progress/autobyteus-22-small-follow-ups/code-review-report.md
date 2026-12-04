@@ -1,6 +1,67 @@
 # Code Review Report — autobyteus-22 (small follow-ups batch: A, B, C, D.1, D.2, E)
 
-## Latest Round: API/E2E Failure-Origin Review (CRR-002)
+## Latest Round: Implementation Review, round 2 (CRR-003): Pass
+
+- Review Entry Point: `Implementation Review`, round 2. Prior rounds: CRR-001 (Pass) and CRR-002 (failure origin: Design Impact, CR-001).
+- Trigger: `/implementation_engineer`, IR-002 (SR-004, ARCH-REV-004 Pass). Resolves CR-001 and applies DEC-011.
+- Diff reviewed: code commit `e59cd3e6b5` (parent `5e6e3f2497`); docs and evidence in `69dd211d42`. No base merge this round: `5e6e3f2497` only edits ticket docs (CON-006 plan text).
+- Review Scope: `Full Re-Audit`, limited to what changed. The delta changes a shared data shape (`RuntimeAvailability.signedOut?`) and the shared text owner's signature (now `RuntimeKind`), and it reaches files beyond CR-001's (the availability service and the four backends). So every structural check was rerun over the delta. Files the delta does not touch keep their CRR-001 evidence.
+- Classification: Medium / High, unchanged and confirmed.
+- Inputs read: `handoff-SR-004.md`; the SR-004 sections of `design-spec.md` (Data Contract §3, S-B5, Ownership Map, file mapping); `design-review-report.md` (ARCH-REV-004); `implementation-handoff.md` and `implementation-revision-record.md` (IR-002).
+
+### Prior finding recheck
+
+- **CR-001: Resolved.**
+  - The fix: `LaunchUsabilityCheck.runtimeVerdict` now gives `signed_out` with `runtimeSignedOutDetail(kind)` when the availability carries `signedOut` (the Antigravity CLI provider sets it for `AGY_SIGN_IN_REQUIRED`, `runtime-availability-service.ts` L112–118) or when `facts.signedOutRuntimes` lists the runtime. It checks this before the plain-unavailable case.
+  - Every admission frame embeds the detail correctly:
+    - peer refusal: `remote-refusals.ts` L51;
+    - same-node delegation: `delegator-catalog.ts` L45 and `catalog-delegation.ts` L120. Both strip the final period, and the detail is one sentence ending in a period, so no doubled period;
+    - fallback notes and the router request.
+  - The peer text was checked in full, with and without routing state (`remote-delegation-receiver.test.ts`).
+  - Live proof is API/E2E's rerun of API-07b (peer and same node).
+
+### Delta checks
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Behavior basis (AC-B5/AC-B6 delegated form; REQ-B1 with glossary names, DEC-010/011) | Confirmed | S-B5 traced in code: `unavailableRuntimes` keeps `{reason, signedOut}` → `runtimeVerdict` → `LaunchVerdict` → caller frames |
+| Ownership | Pass | The text owner keeps both shared texts and has no name list: names come from `agentRuntimeName`. The provider owns the "signed out" fact; `LaunchUsabilityCheck` owns the verdict. Settings and the application launch validator still read `reason`, which is unchanged |
+| Data contract / persisted data | Pass | `signedOut?: true` is in-process only; the GraphQL type maps fields explicitly (`toGraphqlRuntimeAvailability`). The `signed_out` fallback reason already belongs to the current `LAUNCH_CONFIGURATION_FALLBACK_REASONS`, so a stored fallback record with it needs no migration. `detail` is free text |
+| Interface clarity | Pass | `runtimeNotSignedInText(kind)` and `runtimeSignedOutDetail(kind)` take `RuntimeKind`. `runtimeVerdict` keeps its `string` parameter and casts once; an unknown kind would show as given (the existing `agentRuntimeName` rule) |
+| Vocabulary (Principle 15, GLOSSARY) | Pass | The short names are gone everywhere they were composed. Tests and the API/E2E e2e files were updated to the glossary names |
+| Dead code / cleanup | Pass | `NotSignedInRuntime` and `RUNTIME_DISPLAY_NAMES` removed; the unread `runtime` field removed (the CRR-001 CAND-02 nit) |
+| Preserved behavior | Pass | An unavailable runtime that is not signed out keeps `runtime_unavailable` with its own reason (tested). Model-Routing-on signed-out runtimes keep `signed_out`, now with the shared detail (tested for Codex App Server) |
+| Tests | Pass | Launch check: both signed-out sources, a runtime-only default, the unchanged unavailable case. Provider: signed out vs other failures vs signed in. Receiver: refusal plus the full peer text |
+| File size | Pass | `launch-usability-check.ts` 231, `runtime-availability-service.ts` 166, `runtime-not-signed-in-error.ts` 40 effective lines; deltas are small |
+| Docs | Pass | `agent_execution.md` describes the admission refusal and the glossary names accurately |
+
+### Candidates (CRR-003)
+
+| ID | Observation | Disposition | Reason |
+| --- | --- | --- | --- |
+| CAND-07 | `model-router.ts` L57 still says "`<Runtime>` is signed out" | Reject | That text is why the *Model Router agent itself* is inactive (`ROUTER_NOT_SET`/`SIGNED_OUT` router state, shown in Model Routing). It is not a refusal of a delegated agent's run, so AC-B5's delegated form does not cover it. SR-004 limits the Model Routing form to `runtimeVerdict` |
+| CAND-08 | Signed out is now checked before unavailable, so a runtime both unavailable for another reason and listed in `signedOutRuntimes` would read as signed out | Reject (Not Reachable) | The Available Agent Runtimes reading records sign-in only after the install step succeeds (`available-agent-runtimes-service.ts` "install → sign-in → models"), so an uninstalled runtime is never in `signedOutRuntimes` |
+| CAND-09 | The visible texts change to glossary names ("Codex App Server isn't signed in…") | Reject (not a defect) | Approved by DEC-011. It is a release-note item for delivery's merge plan (CON-004) |
+
+### Checks reused / run
+
+- Not rerun; the implementation recorded these on the code commit: IMP-12 (affected unit batch), IMP-13 (server typecheck), IMP-14 (unit suite: 1 pre-existing failure, as IMP-05), IMP-15 (integration: the FU-004 file only).
+- Web, watcher and item C results stand: SR-004 changes no web or watcher file.
+
+### Scorecard (CRR-003)
+
+Categories 1–6 and 9–10 hold at their CRR-001 values or better: category 6 rises to 9.5 (glossary names), category 10 to 9.5 (CAND-02 removed). CR-001 is resolved, so category 8 (Runtime Correctness) returns to 9.4, pending live API-07b, and category 7 (API/E2E Readiness) returns to 9.5. Overall 9.5/10; every category ≥ 9.3.
+
+### Result
+
+- Review Decision: `Pass`
+- Findings: none open (CR-001 resolved)
+- Follow-ups added: none
+- Next: API/E2E reruns API-07b on a peer and on the same node, then API-11 and API-12; all other round-1 results are reused.
+
+---
+
+## Earlier Round: API/E2E Failure-Origin Review (CRR-002)
 
 - Review Entry Point: `API/E2E Failure-Origin Review`
 - Current Code Review Revision ID: `CRR-002`. Prior: `CRR-001` (Implementation Review, Pass). The rest of this report is the CRR-001 implementation review, kept because it is still valid; CR-001 below changes its scores for categories 7 and 8.
@@ -283,7 +344,11 @@ N/A (Pass).
 - Failure Origin: N/A
 - Recommended Recipient: API/E2E
 
-### CRR-002 (current)
+### CRR-003 (current)
+
+- Review Decision: `Pass`. Implementation Review, round 2 (Full Re-Audit, limited to the delta). CR-001 resolved. 9.5/10, every category ≥ 9.3. Next recipient: API/E2E. See the top section.
+
+### CRR-002 (superseded by CRR-003)
 
 - Review Decision: `Fail` (failure origin found)
 - Review Entry Point: `API/E2E Failure-Origin Review`
