@@ -1,0 +1,10 @@
+# API-05a test:integration:prepare, 2026-12-04 11:17:57, uptime: 11:17  up 2 days, 17:42, 9 users, load averages: 25.81 24.29 22.27
+> @autobyteus/application-devkit@0.1.1 build /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+
+[integration prerequisites] Brief Studio importable package
+Generated importable package at /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/applications/brief-studio/dist/importable-package
+Generated application root at /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/applications/brief-studio/dist/importable-package/applications/brief-studio
+Integration test prerequisites are present.
+# exit=0

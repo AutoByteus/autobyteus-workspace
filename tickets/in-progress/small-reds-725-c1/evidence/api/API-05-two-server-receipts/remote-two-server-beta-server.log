@@ -1,0 +1,858 @@
+--- start 2026-12-04T10:53:56.305Z pid 98015
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+App data directory: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+Config file path: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+◇ injected env (1) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:58083
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:58083
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db/test.db"
+
+SQLite database test.db created at file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db/test.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+(node:98015) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/private-network/caller.sock. Use a shorter data folder path.
+Overwriting existing tool definition for name: 'search_web'
+{"level":40,"time":1796381640676,"pid":98015,"hostname":"MacBookPro","reqId":"req-g","method":"POST","url":"/graphql","statusCode":400,"elapsedMs":4.888374999999542,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/delegated-runs from 127.0.0.1
+{"level":40,"time":1796381640679,"pid":98015,"hostname":"MacBookPro","reqId":"req-h","method":"POST","url":"/rest/remote/delegated-runs","statusCode":401,"elapsedMs":0.5800419999995938,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/messages from 127.0.0.1
+{"level":40,"time":1796381640682,"pid":98015,"hostname":"MacBookPro","reqId":"req-i","method":"POST","url":"/rest/remote/messages","statusCode":401,"elapsedMs":0.3322909999997137,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/messages from 127.0.0.1
+{"level":40,"time":1796381641240,"pid":98015,"hostname":"MacBookPro","reqId":"req-j","method":"POST","url":"/rest/remote/messages","statusCode":401,"elapsedMs":0.4769590000005337,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/delegated-runs from 127.0.0.1
+{"level":40,"time":1796381651408,"pid":98015,"hostname":"MacBookPro","reqId":"req-t","method":"POST","url":"/rest/remote/delegated-runs","statusCode":401,"elapsedMs":0.20191699999850243,"msg":"http request completed"}
+{"level":40,"time":1796381651411,"pid":98015,"hostname":"MacBookPro","reqId":"req-u","method":"POST","url":"/rest/remote/delegated-runs","statusCode":400,"elapsedMs":0.7462500000001455,"msg":"http request completed"}
+{"level":40,"time":1796381651414,"pid":98015,"hostname":"MacBookPro","reqId":"req-v","method":"POST","url":"/rest/remote/messages","statusCode":400,"elapsedMs":0.47091700000055425,"msg":"http request completed"}
+{"level":40,"time":1796381651415,"pid":98015,"hostname":"MacBookPro","reqId":"req-w","method":"POST","url":"/graphql","statusCode":400,"elapsedMs":0.9399169999996957,"msg":"http request completed"}
+{"level":40,"time":1796381651419,"pid":98015,"hostname":"MacBookPro","reqId":"req-x","method":"POST","url":"/rest/remote/delegated-runs","statusCode":400,"elapsedMs":0.6207909999993717,"msg":"http request completed"}
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_345e0b5f6bc24df5bf8be8a1c26d1ab7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3667d76d864945d6b264e221f424c756/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/project_task_manager_118b1221012844679549f464d1046c67/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/project_task_manager_118b1221012844679549f464d1046c67/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/project_task_manager_118b1221012844679549f464d1046c67/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/project_task_manager_118b1221012844679549f464d1046c67/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/project_task_manager_118b1221012844679549f464d1046c67/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_c5ddfa3c2a8e4d0d9854e09c07e5ea11/publisher_79d1277e872043e5b7b7ee7751df286e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_c5ddfa3c2a8e4d0d9854e09c07e5ea11/publisher_79d1277e872043e5b7b7ee7751df286e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_c5ddfa3c2a8e4d0d9854e09c07e5ea11/publisher_79d1277e872043e5b7b7ee7751df286e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_c5ddfa3c2a8e4d0d9854e09c07e5ea11/publisher_79d1277e872043e5b7b7ee7751df286e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_c5ddfa3c2a8e4d0d9854e09c07e5ea11/publisher_79d1277e872043e5b7b7ee7751df286e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_c5ddfa3c2a8e4d0d9854e09c07e5ea11/publisher_79d1277e872043e5b7b7ee7751df286e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_85eb181f7612477bac3f5a7002e7fbcb/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_85eb181f7612477bac3f5a7002e7fbcb/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_85eb181f7612477bac3f5a7002e7fbcb/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_85eb181f7612477bac3f5a7002e7fbcb/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_85eb181f7612477bac3f5a7002e7fbcb/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/project_task_manager_118b1221012844679549f464d1046c67/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/project_task_manager_118b1221012844679549f464d1046c67/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/project_task_manager_118b1221012844679549f464d1046c67/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/project_task_manager_118b1221012844679549f464d1046c67/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/project_task_manager_118b1221012844679549f464d1046c67/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/project_task_manager_118b1221012844679549f464d1046c67/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_c5ddfa3c2a8e4d0d9854e09c07e5ea11/publisher_79d1277e872043e5b7b7ee7751df286e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/remote/run-messages from 127.0.0.1
+{"level":40,"time":1796381703724,"pid":98015,"hostname":"MacBookPro","reqId":"req-51","method":"POST","url":"/rest/remote/run-messages","statusCode":401,"elapsedMs":0.5354999999981374,"msg":"http request completed"}
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/remote/run-messages from 127.0.0.1
+{"level":40,"time":1796381703726,"pid":98015,"hostname":"MacBookPro","reqId":"req-52","method":"POST","url":"/rest/remote/run-messages","statusCode":403,"elapsedMs":0.28358400000433903,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/run-messages from 127.0.0.1
+{"level":40,"time":1796381703730,"pid":98015,"hostname":"MacBookPro","reqId":"req-53","method":"POST","url":"/rest/remote/run-messages","statusCode":401,"elapsedMs":0.5529999999998836,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/run-messages from 127.0.0.1
+{"level":40,"time":1796381703733,"pid":98015,"hostname":"MacBookPro","reqId":"req-54","method":"POST","url":"/rest/remote/run-messages","statusCode":401,"elapsedMs":0.2393750000046566,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/remote/running-agents from 127.0.0.1
+{"level":40,"time":1796381703737,"pid":98015,"hostname":"MacBookPro","reqId":"req-56","method":"POST","url":"/rest/remote/running-agents","statusCode":401,"elapsedMs":0.23075000000244472,"msg":"http request completed"}
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/remote/running-agents from 127.0.0.1
+{"level":40,"time":1796381703739,"pid":98015,"hostname":"MacBookPro","reqId":"req-57","method":"POST","url":"/rest/remote/running-agents","statusCode":403,"elapsedMs":0.26250000001164153,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/running-agents from 127.0.0.1
+{"level":40,"time":1796381703742,"pid":98015,"hostname":"MacBookPro","reqId":"req-58","method":"POST","url":"/rest/remote/running-agents","statusCode":401,"elapsedMs":0.35554199999023695,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/running-agents from 127.0.0.1
+{"level":40,"time":1796381703744,"pid":98015,"hostname":"MacBookPro","reqId":"req-59","method":"POST","url":"/rest/remote/running-agents","statusCode":401,"elapsedMs":0.23504200000024866,"msg":"http request completed"}
+{"level":40,"time":1796381703749,"pid":98015,"hostname":"MacBookPro","reqId":"req-5b","method":"POST","url":"/rest/remote/run-messages","statusCode":400,"elapsedMs":0.6213330000027781,"msg":"http request completed"}
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/project_task_manager_118b1221012844679549f464d1046c67/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_5620c59d0530491ab7b26e2e173b8546/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_5620c59d0530491ab7b26e2e173b8546/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_5620c59d0530491ab7b26e2e173b8546/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_5620c59d0530491ab7b26e2e173b8546/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_2f7fcaf2925d42369aca8713b16cebea/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_2f7fcaf2925d42369aca8713b16cebea/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/received-files/893008e6d33681a7dd3ed0c7493c78383eeca8810a52fcc4fca8b565a711d573?fromNodeId=srv_3-5gRQdaDWaELF6hLgAFTVZOIU-CaQf3&toNodeId=srv_vIcV0arxdhp13q5Xpi151CspQ_2WIBpR&offset=0&size=65536 from 127.0.0.1
+{"level":40,"time":1796381741469,"pid":98015,"hostname":"MacBookPro","reqId":"req-70","method":"PUT","url":"/rest/remote/received-files/893008e6d33681a7dd3ed0c7493c78383eeca8810a52fcc4fca8b565a711d573?fromNodeId=srv_3-5gRQdaDWaELF6hLgAFTVZOIU-CaQf3&toNodeId=srv_vIcV0arxdhp13q5Xpi151CspQ_2WIBpR&offset=0&size=65536","statusCode":401,"elapsedMs":0.7015419999952428,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/received-files/893008e6d33681a7dd3ed0c7493c78383eeca8810a52fcc4fca8b565a711d573?fromNodeId=srv_3-5gRQdaDWaELF6hLgAFTVZOIU-CaQf3&toNodeId=srv_vIcV0arxdhp13q5Xpi151CspQ_2WIBpR&offset=0&size=65536 from 127.0.0.1
+{"level":40,"time":1796381741473,"pid":98015,"hostname":"MacBookPro","reqId":"req-71","method":"PUT","url":"/rest/remote/received-files/893008e6d33681a7dd3ed0c7493c78383eeca8810a52fcc4fca8b565a711d573?fromNodeId=srv_3-5gRQdaDWaELF6hLgAFTVZOIU-CaQf3&toNodeId=srv_vIcV0arxdhp13q5Xpi151CspQ_2WIBpR&offset=0&size=65536","statusCode":401,"elapsedMs":0.670458000007784,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/received-files/893008e6d33681a7dd3ed0c7493c78383eeca8810a52fcc4fca8b565a711d573?fromNodeId=srv_3-5gRQdaDWaELF6hLgAFTVZOIU-CaQf3&toNodeId=srv_vIcV0arxdhp13q5Xpi151CspQ_2WIBpR&offset=0&size=65536 from 127.0.0.1 body does not match its signature
+{"level":40,"time":1796381741476,"pid":98015,"hostname":"MacBookPro","reqId":"req-72","method":"PUT","url":"/rest/remote/received-files/893008e6d33681a7dd3ed0c7493c78383eeca8810a52fcc4fca8b565a711d573?fromNodeId=srv_3-5gRQdaDWaELF6hLgAFTVZOIU-CaQf3&toNodeId=srv_vIcV0arxdhp13q5Xpi151CspQ_2WIBpR&offset=0&size=65536","statusCode":401,"elapsedMs":0.7255420000001322,"msg":"http request completed"}
+{"level":40,"time":1796381741490,"pid":98015,"hostname":"MacBookPro","reqId":"req-73","method":"PUT","url":"/rest/remote/received-files/b79a7e1a108f8ce57eb5afded5e70b4374436eb5acc316666df9a5e43a5cde3c?fromNodeId=srv_3-5gRQdaDWaELF6hLgAFTVZOIU-CaQf3&toNodeId=srv_vIcV0arxdhp13q5Xpi151CspQ_2WIBpR&offset=0&size=8389632","statusCode":413,"elapsedMs":1.201707999993232,"msg":"http request completed"}
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/received-files/ba462a541950b3c1022078d923383e038c8d324b4c9b221d47059d9b4af2ed7c?fromNodeId=srv_3-5gRQdaDWaELF6hLgAFTVZOIU-CaQf3&toNodeId=srv_vIcV0arxdhp13q5Xpi151CspQ_2WIBpR&offset=0&size=3145728 from 127.0.0.1 body does not match its signature
+{"level":40,"time":1796381742660,"pid":98015,"hostname":"MacBookPro","reqId":"req-78","method":"PUT","url":"/rest/remote/received-files/ba462a541950b3c1022078d923383e038c8d324b4c9b221d47059d9b4af2ed7c?fromNodeId=srv_3-5gRQdaDWaELF6hLgAFTVZOIU-CaQf3&toNodeId=srv_vIcV0arxdhp13q5Xpi151CspQ_2WIBpR&offset=0&size=3145728","statusCode":401,"elapsedMs":4.0295420000038575,"msg":"http request completed"}
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_f07e8dcba3224d698813f5b95b23d4f7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_31b5fc122d3f413ba8951094edd0e16b/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_31b5fc122d3f413ba8951094edd0e16b/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_830a44c9e1d54dfaa9ebc058414ba2a2/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_830a44c9e1d54dfaa9ebc058414ba2a2/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_bbbd744c457e48a3b46e8d875a36957f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_bbbd744c457e48a3b46e8d875a36957f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_1f1e683091a9470c95d57c9ad82926b9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_1f1e683091a9470c95d57c9ad82926b9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_1f1e683091a9470c95d57c9ad82926b9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_1f1e683091a9470c95d57c9ad82926b9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_1f1e683091a9470c95d57c9ad82926b9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_1f1e683091a9470c95d57c9ad82926b9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_1f1e683091a9470c95d57c9ad82926b9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_3e3a0602568f409c88929d57925e711a/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_3e3a0602568f409c88929d57925e711a/raw_traces_manifest.json
+PEER_RUN_MEMBERS_NOT_TOLD {
+  teamRunId: 'studio_team_2fa345f0c68644ee8656e6cea949dc17',
+  nodeId: 'srv_3-5gRQdaDWaELF6hLgAFTVZOIU-CaQf3',
+  code: 'PEER_UNREACHABLE',
+  reason: 'Node "alpha-node" could not be reached (fetch failed).'
+}
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/publisher_23b9a96fc0734027afbd077def3a674f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/publisher_23b9a96fc0734027afbd077def3a674f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/publisher_23b9a96fc0734027afbd077def3a674f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/checker_31e393fd9d964c1492a5638478d788be/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/checker_31e393fd9d964c1492a5638478d788be/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/publisher_23b9a96fc0734027afbd077def3a674f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/publisher_23b9a96fc0734027afbd077def3a674f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/publisher_23b9a96fc0734027afbd077def3a674f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/publisher_23b9a96fc0734027afbd077def3a674f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/publisher_23b9a96fc0734027afbd077def3a674f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/publisher_23b9a96fc0734027afbd077def3a674f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/publisher_23b9a96fc0734027afbd077def3a674f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/publisher_23b9a96fc0734027afbd077def3a674f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_03a47bd0437e44a3acf3f41f4b90d8f7/publisher_23b9a96fc0734027afbd077def3a674f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_fac1a108402d446884e95e95267f5d6f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_fac1a108402d446884e95e95267f5d6f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_de47226da84d4fe08b92537133539a22/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_de47226da84d4fe08b92537133539a22/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0e127fd0d8fa4162a44f46155408cc6e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0e127fd0d8fa4162a44f46155408cc6e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_de47226da84d4fe08b92537133539a22/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_de47226da84d4fe08b92537133539a22/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_de47226da84d4fe08b92537133539a22/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_de47226da84d4fe08b92537133539a22/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_de47226da84d4fe08b92537133539a22/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_de47226da84d4fe08b92537133539a22/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_de47226da84d4fe08b92537133539a22/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_de47226da84d4fe08b92537133539a22/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_95d36dfbac56446cb63eed009da5345d/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_95d36dfbac56446cb63eed009da5345d/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_1f1e683091a9470c95d57c9ad82926b9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_1f1e683091a9470c95d57c9ad82926b9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_1f1e683091a9470c95d57c9ad82926b9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_60c4a00891c541fc925f122d5c9a2e3c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_60c4a00891c541fc925f122d5c9a2e3c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_ddf5bc07e6e8488b935e09708a198e4a/publisher_c06f28dc30714c109d153d693a339761/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_ddf5bc07e6e8488b935e09708a198e4a/publisher_c06f28dc30714c109d153d693a339761/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_60c4a00891c541fc925f122d5c9a2e3c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_60c4a00891c541fc925f122d5c9a2e3c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_60c4a00891c541fc925f122d5c9a2e3c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_ddf5bc07e6e8488b935e09708a198e4a/publisher_c06f28dc30714c109d153d693a339761/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_ee097b09dabb4aa6be4388963bc3ade2/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_ee097b09dabb4aa6be4388963bc3ade2/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_ee097b09dabb4aa6be4388963bc3ade2/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_ee097b09dabb4aa6be4388963bc3ade2/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_ee097b09dabb4aa6be4388963bc3ade2/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_036f2c3abf0946aba64e393422f3ff38/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_036f2c3abf0946aba64e393422f3ff38/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_036f2c3abf0946aba64e393422f3ff38/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_036f2c3abf0946aba64e393422f3ff38/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_b2d0e797fa434eed947470c4dcce8e4a/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_b2d0e797fa434eed947470c4dcce8e4a/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3b0efe6480bd43c782fce06b0267d95e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3b0efe6480bd43c782fce06b0267d95e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3b0efe6480bd43c782fce06b0267d95e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3b0efe6480bd43c782fce06b0267d95e/raw_traces_manifest.json
+{"level":40,"time":1796381802142,"pid":98015,"hostname":"MacBookPro","reqId":"req-e8","method":"POST","url":"/rest/remote/agent-projection","statusCode":404,"elapsedMs":0.6178329999966081,"msg":"http request completed"}
+{"level":40,"time":1796381802145,"pid":98015,"hostname":"MacBookPro","reqId":"req-e9","method":"POST","url":"/rest/remote/agent-projection","statusCode":404,"elapsedMs":0.40741699998034164,"msg":"http request completed"}
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/checker_1f1e683091a9470c95d57c9ad82926b9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0e127fd0d8fa4162a44f46155408cc6e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0e127fd0d8fa4162a44f46155408cc6e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0e127fd0d8fa4162a44f46155408cc6e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0e127fd0d8fa4162a44f46155408cc6e/raw_traces_manifest.json
+--- start 2026-12-04T10:59:17.013Z pid 4659
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+App data directory: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+Config file path: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:58083
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:58083
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db/test.db"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.0-rc.40                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+(node:4659) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/private-network/caller.sock. Use a shorter data folder path.
+Overwriting existing tool definition for name: 'search_web'
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3b0efe6480bd43c782fce06b0267d95e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_22751371e6fb4249a5c860694c36ecda/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_cf9c7eb76fc04a2982ca34920830da61/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_2fa345f0c68644ee8656e6cea949dc17/publisher_fba855a650fd4aa1a6705d2926c7be1c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_7dd3b8a20e3b4724b53017d13064c3f0/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/field_team_3caf5c9461c64f3b900f8243dfeb0aa3/local_scout_4211f7151c3c4dba93b06ffc3947f796/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_389e1657e6254d00adf15abccbb286c9/publisher_f9b92b599e2b43f5b768975a0013cebe/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/hidden_helper_2b734fa46936455d886f13df3e375509/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/daily_assistant_538af07084544ff1ab81a9915ccfdd97/raw_traces_manifest.json
+Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/model_router_1431fba780e64941ade40aeba381bd96/raw_traces_manifest.json
+Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/blank_slate_8d97e7f04b4944d29041ee5fbb9ec899/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/blank_slate_8d97e7f04b4944d29041ee5fbb9ec899/raw_traces_manifest.json
+Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/hollow_team_24bebf3a294b43fabd835a0141462dfb/blank_slate_1827d8ef94f5419a8adecc2588d31c1b/raw_traces_manifest.json
+Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/blank_slate_6644bc256bc34f90a6aba387cf1f5d9e/raw_traces_manifest.json
+Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_c65dbf20a3614cb0a28a4123f3383814/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_40038bbbb6234a21a34d2ddbdfc5adb8/publisher_412a38f5339148df98363c7021f3f1c4/raw_traces_manifest.json
+--- start 2026-12-04T11:02:46.645Z pid 7727
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+App data directory: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+Config file path: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+◇ injected env (7) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:58083
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:58083
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db/test.db"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+(node:7727) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/private-network/caller.sock. Use a shorter data folder path.
+Overwriting existing tool definition for name: 'search_web'
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3b0efe6480bd43c782fce06b0267d95e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_da23a2c346ed4d4a9390b17778c03b2e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_da23a2c346ed4d4a9390b17778c03b2e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_da23a2c346ed4d4a9390b17778c03b2e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_da23a2c346ed4d4a9390b17778c03b2e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_da23a2c346ed4d4a9390b17778c03b2e/raw_traces_manifest.json
+--- start 2026-12-04T11:02:50.856Z pid 7950
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+App data directory: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+Config file path: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+◇ injected env (7) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:58083
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:58083
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db/test.db"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+(node:7950) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/private-network/caller.sock. Use a shorter data folder path.
+Overwriting existing tool definition for name: 'search_web'
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3b0efe6480bd43c782fce06b0267d95e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_57567a15cbd24ac69f0be1e0a2770d76/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_75937b102bd64e28a81f44064efc00ba/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_75937b102bd64e28a81f44064efc00ba/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_57567a15cbd24ac69f0be1e0a2770d76/raw_traces_manifest.json
+--- start 2026-12-04T11:02:54.564Z pid 8190
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+App data directory: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+Config file path: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+◇ injected env (7) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:58083
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:58083
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db/test.db"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+(node:8190) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/private-network/caller.sock. Use a shorter data folder path.
+Overwriting existing tool definition for name: 'search_web'
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_75937b102bd64e28a81f44064efc00ba/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3b0efe6480bd43c782fce06b0267d95e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_75937b102bd64e28a81f44064efc00ba/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_75937b102bd64e28a81f44064efc00ba/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_1cc9bf026e434ff4a7eee3e431997400/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_1cc9bf026e434ff4a7eee3e431997400/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_773accca9d364134bd12a563b798d55b/publisher_4b83f98f75294ba89f832283d8bdb9f9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_773accca9d364134bd12a563b798d55b/publisher_4b83f98f75294ba89f832283d8bdb9f9/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_1cc9bf026e434ff4a7eee3e431997400/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_1cc9bf026e434ff4a7eee3e431997400/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_1cc9bf026e434ff4a7eee3e431997400/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_1cc9bf026e434ff4a7eee3e431997400/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_773accca9d364134bd12a563b798d55b/checker_a307fca2ecb64a42abfab98c2c848dba/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_773accca9d364134bd12a563b798d55b/checker_a307fca2ecb64a42abfab98c2c848dba/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_773accca9d364134bd12a563b798d55b/checker_a307fca2ecb64a42abfab98c2c848dba/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_773accca9d364134bd12a563b798d55b/checker_a307fca2ecb64a42abfab98c2c848dba/raw_traces_manifest.json
+--- start 2026-12-04T11:03:04.747Z pid 8530
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+App data directory: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+Config file path: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+◇ injected env (7) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:58083
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:58083
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db/test.db"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+(node:8530) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/private-network/caller.sock. Use a shorter data folder path.
+Overwriting existing tool definition for name: 'search_web'
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3b0efe6480bd43c782fce06b0267d95e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_e41f6d2fbc584f66bf902d7e2ffcfdba/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_e41f6d2fbc584f66bf902d7e2ffcfdba/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_1310dd1f42844175907d8b319db4eaeb/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_1310dd1f42844175907d8b319db4eaeb/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_28cd08b8e7924e13817ebe30c930348e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_28cd08b8e7924e13817ebe30c930348e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_9c30967198bf4c06a3ac1247ff782e3e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_9c30967198bf4c06a3ac1247ff782e3e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_72624557058b4a6e933052acbebcde5a/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_72624557058b4a6e933052acbebcde5a/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_72624557058b4a6e933052acbebcde5a/raw_traces_manifest.json
+--- start 2026-12-04T11:03:49.343Z pid 9649
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+App data directory: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+Config file path: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+◇ injected env (7) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:58083
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:58083
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db/test.db"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+(node:9649) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/private-network/caller.sock. Use a shorter data folder path.
+Overwriting existing tool definition for name: 'search_web'
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3b0efe6480bd43c782fce06b0267d95e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_72624557058b4a6e933052acbebcde5a/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_72624557058b4a6e933052acbebcde5a/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0386203484464dc68e84072c68b6da0c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0386203484464dc68e84072c68b6da0c/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_c49898ba26324d2a9a2d788dfabc51cf/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_c49898ba26324d2a9a2d788dfabc51cf/raw_traces_manifest.json
+--- start 2026-12-04T11:04:22.290Z pid 10235
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+App data directory: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+Config file path: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+◇ injected env (7) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:58083
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:58083
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db/test.db"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+(node:10235) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/private-network/caller.sock. Use a shorter data folder path.
+Overwriting existing tool definition for name: 'search_web'
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3b0efe6480bd43c782fce06b0267d95e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_36c75ed3db0a4c6fa3678b2303685b89/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_36c75ed3db0a4c6fa3678b2303685b89/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_9dcc8ec7c9b84779a7d821aead1190d4/publisher_fa215964d8384c09a13460ee202acc83/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agent_teams/studio_team_9dcc8ec7c9b84779a7d821aead1190d4/publisher_fa215964d8384c09a13460ee202acc83/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_36c75ed3db0a4c6fa3678b2303685b89/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0aae7dc6863a4964b7bbcebc148ea843/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0aae7dc6863a4964b7bbcebc148ea843/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/received-files/46e8a986f27aa75b3928e01d43f284cbdb1d31462fdc7a6d2288411097617c34?fromNodeId=srv_3-5gRQdaDWaELF6hLgAFTVZOIU-CaQf3&toNodeId=srv_vIcV0arxdhp13q5Xpi151CspQ_2WIBpR&offset=0&size=1048576 from 127.0.0.1 body does not match its signature
+{"level":40,"time":1796382371445,"pid":10235,"hostname":"MacBookPro","reqId":"req-t","method":"PUT","url":"/rest/remote/received-files/46e8a986f27aa75b3928e01d43f284cbdb1d31462fdc7a6d2288411097617c34?fromNodeId=srv_3-5gRQdaDWaELF6hLgAFTVZOIU-CaQf3&toNodeId=srv_vIcV0arxdhp13q5Xpi151CspQ_2WIBpR&offset=0&size=1048576","statusCode":401,"elapsedMs":1.8099999999976717,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/messages from 127.0.0.1 body does not match its signature
+{"level":40,"time":1796382371722,"pid":10235,"hostname":"MacBookPro","reqId":"req-w","method":"POST","url":"/rest/remote/messages","statusCode":401,"elapsedMs":0.5145419999898877,"msg":"http request completed"}
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0aae7dc6863a4964b7bbcebc148ea843/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0aae7dc6863a4964b7bbcebc148ea843/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_0aae7dc6863a4964b7bbcebc148ea843/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_b7ac52addbf248a8825f40c41f95f008/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_b7ac52addbf248a8825f40c41f95f008/raw_traces_manifest.json
+--- start 2026-12-04T11:07:25.272Z pid 11190
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+App data directory: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+Config file path: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env
+◇ injected env (7) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:58083
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:58083
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/db/test.db"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+(node:11190) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/private-network/caller.sock. Use a shorter data folder path.
+Overwriting existing tool definition for name: 'search_web'
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/bystander_a382f9049a1b43b4903abd1ed77764bc/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_3b0efe6480bd43c782fce06b0267d95e/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/messages from 127.0.0.1
+{"level":40,"time":1796382450351,"pid":11190,"hostname":"MacBookPro","reqId":"req-d","method":"POST","url":"/rest/remote/messages","statusCode":401,"elapsedMs":0.529500000000553,"msg":"http request completed"}
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/unpaired from 127.0.0.1
+{"level":40,"time":1796382450889,"pid":11190,"hostname":"MacBookPro","reqId":"req-n","method":"POST","url":"/rest/remote/unpaired","statusCode":401,"elapsedMs":0.3319579999997586,"msg":"http request completed"}
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-collab-two-server-vO5S1D/beta/data/memory/agents/publisher_190a70b44a114f5dbebe38b33abdbb59/raw_traces_manifest.json
