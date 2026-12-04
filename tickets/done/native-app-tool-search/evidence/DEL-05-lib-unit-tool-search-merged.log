@@ -1,0 +1,20 @@
+check: DEL-05 (delivery rerun plan after the base refresh)
+commit under test: merge commit 6c0036cffc (origin/personal c0f7cfe7b0 merged into the ticket branch 955b808a05); the docs edits of the delivery were made while this ran (documents only)
+environment: Linux aarch64 container as root, node v22.23.5, pnpm via corepack shim; E2E steps under env -i with an empty HOME, no keys
+date: 2026-12-04
+command: autobyteus-ts: vitest run tests/unit/agent/tool-search tests/unit/agent/loop tests/unit/tools/base-tool.test.ts tests/unit/agent/context
+look for: 'Test Files  21 passed (21)', 'Tests  168 passed (168)'
+----
+### 05-lib-unit :: pnpm -C autobyteus-ts exec vitest run tests/unit/agent/tool-search tests/unit/agent/loop tests/unit/tools/base-tool.test.ts tests/unit/agent/context --no-watch
+started: 2026-12-04T03:29:26Z
+
+ RUN  v4.1.12 /home/autobyteus/workspace/autobyteus-54/autobyteus-ts
+
+
+ Test Files  21 passed (21)
+      Tests  168 passed (168)
+   Start at  03:29:27
+   Duration  3.54s (transform 7.71s, setup 1.12s, import 14.69s, tests 308ms, environment 1ms)
+
+exit=0
+finished: 2026-12-04T03:29:31Z

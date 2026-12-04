@@ -236,8 +236,10 @@ export class ToolPhase {
 
   /**
    * The model's answer to a failed call. A tool called through `call_tool` whose arguments do not
-   * fit is answered with its definition too: the model has not seen it (a listed tool's is in
-   * every request).
+   * fit is answered with its definition too: a model that calls this way mostly has not seen the
+   * schema (a searchable tool's is only in a search result). The rule is the route, not the tool's
+   * kind: a listed tool called through `call_tool` gets the line as well, a direct call keeps the
+   * plain message.
    */
   private withArgumentsHelp(
     errorMessage: string,

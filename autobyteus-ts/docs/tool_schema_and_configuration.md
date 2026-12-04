@@ -399,11 +399,15 @@ The server sets it for native runs to the base tools (`run_bash`, `read_file`,
 - **A call whose arguments do not fit.** A tool that finds a call's arguments do not
   fit its argument schema throws `ToolArgumentsError` (`BaseTool`'s argument check does;
   so does the server's application tool for the shared gateway's refusal); its message
-  names the problems. When the call was made through `call_tool`, the model has not
-  seen the tool's schema, so the tool phase appends one line to the error result:
+  names the problems. When the call was made through `call_tool`, the model mostly has
+  not seen the tool's schema (a searchable tool's is only in a search result), so the
+  tool phase appends one line to the error result:
   `The argument schema of '<tool>': <the definition, as search_tools returns it>. Call it
   again through call_tool with arguments that match it.` (`AgentToolSearch.argumentsMismatchHelp`).
-  A listed tool's error, a direct call's error, and any other failure keep their text.
+  The rule is the route, not the tool's kind: any tool the agent has, listed or
+  searchable, gets the line when it is called through `call_tool` (a tool the agent does
+  not have gets none). A direct call, including a listed tool called under its own name
+  (its schema is in every request), and any other failure keep their text.
 - **Memory.** Raw traces (run history, Work Journal, memory search) record the real
   tool, with `called_through` on the `tool_call` trace. The working context sent back to
   the model keeps the call as the model made it: a `call_tool` call and a result named
