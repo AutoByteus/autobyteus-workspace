@@ -1,0 +1,27 @@
+{
+  "delegatorRunId": "delegator_2ae286c2_0e6bd49bf1f4430c8b06596f87bb260e",
+  "childRunId": "delegated_worker_2ae286c2_cc1d824f29aa45039ce8c8fc7cfe067a",
+  "copyRuntimeKind": "claude_agent_sdk",
+  "taskId": "bik8y2apk",
+  "model": "haiku",
+  "graceMs": 60000,
+  "outcome": "report",
+  "idleToOutcomeMs": 90487,
+  "quietToOfflineMs": 60572,
+  "statuses": [
+    "running@-3600",
+    "running@-551",
+    "idle@0",
+    "idle@89472",
+    "running@89491",
+    "idle@91024",
+    "offline@151596"
+  ],
+  "backgroundTask": [
+    "running@-551",
+    "running@-551",
+    "completed@89472",
+    "completed@89472"
+  ],
+  "markerContent": "done\n"
+}

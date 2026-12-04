@@ -3,16 +3,17 @@ import { AgentRunEventType } from "../../../src/agent-execution/domain/agent-run
 import { DelegatedRunIdleShutdown } from "../../../src/standalone-agent-run-root/services/delegated-run-idle-shutdown.js";
 
 /**
- * The idle rules of a delegated agent copy (autobyteus-725 Round C, DEC-C1, a DRAFT until RC-12's run; 709 / 701 FU-003).
- * The same four rules hold for the Team owner (`tests/unit/agent-team-execution/delegated-team-idle-shutdown-rules.test.ts`):
+ * The idle rules of a delegated run (autobyteus-725 C1, DEC-C1; 709 / 701 FU-003). The same rules hold for the delegated
+ * Team run (`tests/unit/agent-team-execution/delegated-team-idle-shutdown-rules.test.ts`):
  *   1. a status arms only on a change INTO quiet (idle, offline, error) or at the start; quiet after quiet never restarts
  *      the grace period; running or initializing cancels;
  *   2. a background task's end arms (one grace period after the task's end, AC-004);
- *   3. a fire that finds the copy NOT quiet arms one more grace period;
- *   4. a fire whose shutdown was attempted and failed does not arm.
- * The two red cases are marked `it.fails` (expected red until C1 is built; rule 3 is the candidate RC-12 cause, not
- * proven: DEC-C8). Written red first: rules 1 and 3 differ from today's code (quiet after quiet re-arms; a not-quiet fire does nothing).
- * Phase C-2 makes them green. The clock is the owner's injectable timer seam with a time-aware fake.
+ *   3. a fire that finds the delegated run NOT quiet arms one more grace period, unless a signal arrived while the fire
+ *      was in flight;
+ *   4. a fire whose shutdown was attempted and failed (refused, or the fire threw) does not arm, nor does a fire on a run
+ *      that is no longer active (`not_applicable`).
+ * Written red first in Round C (rules 1 and 3 differed from the code then); C-2 built them. Rule 3 is the candidate cause
+ * of RC-12, not proven (DEC-C8). The clock is the owner's injectable timer seam with a time-aware fake.
  */
 
 type Listener = (event: { eventType: AgentRunEventType; payload: Record<string, unknown> }) => void;
@@ -44,19 +45,35 @@ const fakeClock = () => {
   };
 };
 
-/** How a fire's shutdown attempt ends: the copy is not quiet, it shuts down, the commit is refused, or preparing throws. */
-type FireAnswer = "not_quiet" | "shut_down" | "refused" | "throws";
+type Prepared = { commit: () => { finish: () => Promise<{ accepted: boolean; code?: string }> } } | null;
 
-const setup = (answers: FireAnswer[] = []) => {
-  const clock = fakeClock();
+/**
+ * How a fire's shutdown attempt ends: the run is not quiet, it shuts down, the commit is refused, preparing throws, or
+ * a preparation the test resolves later.
+ */
+type FireAnswer = "not_quiet" | "shut_down" | "refused" | "throws" | Promise<Prepared>;
+
+const fakeRun = () => {
   let listener: Listener | null = null;
+  let active = true;
   const run = {
-    isActive: () => true,
+    isActive: () => active,
     subscribeToEvents: (callback: Listener) => { listener = callback; return () => { listener = null; }; },
   };
+  return {
+    run,
+    stop: () => { active = false; },
+    emit: (eventType: AgentRunEventType, payload: Record<string, unknown>) => listener?.({ eventType, payload }),
+  };
+};
+
+const setup = (answers: FireAnswer[] = [], options: { gateClosed?: boolean } = {}) => {
+  const clock = fakeClock();
+  let host = fakeRun();
   const finish = vi.fn(async () => ({ accepted: true }));
-  const tryPrepare = vi.fn(async () => {
+  const tryPrepare = vi.fn(async (): Promise<Prepared> => {
     const answer = answers.shift() ?? "shut_down";
+    if (typeof answer !== "string") return answer;
     if (answer === "not_quiet") return null;
     if (answer === "throws") throw new Error("prepare failed");
     return { commit: () => ({ finish: answer === "refused" ? async () => ({ accepted: false, code: "REFUSED" }) : finish }) };
@@ -64,19 +81,22 @@ const setup = (answers: FireAnswer[] = []) => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   const shutdown = new DelegatedRunIdleShutdown({
-    agentRunId: "copy-run",
+    agentRunId: "delegated-run",
     agentRunManager: { tryPrepareAgentRunTerminationIfQuiescent: tryPrepare } as never,
-    runInGate: (operation) => operation(),
+    runInGate: <T>(operation: () => Promise<T>): Promise<T> =>
+      options.gateClosed ? Promise.reject(new Error("Agent root 'delegated-run' is not accepting execution operations.")) : operation(),
     gracePeriodMs: () => GRACE_MS,
     timers: clock.timers,
   });
-  shutdown.watch(run as never);
-  const emit = (eventType: AgentRunEventType, payload: Record<string, unknown>) => listener?.({ eventType, payload });
+  shutdown.watch(host.run as never);
   return {
-    clock, tryPrepare, finish,
-    status: (status: string) => emit(AgentRunEventType.AGENT_STATUS, { status }),
-    taskEnded: () => emit(AgentRunEventType.BACKGROUND_TASK_UPDATED, backgroundTask("completed")),
-    taskRunning: () => emit(AgentRunEventType.BACKGROUND_TASK_UPDATED, backgroundTask("running")),
+    clock, tryPrepare, finish, shutdown,
+    stopRun: () => host.stop(),
+    /** The next inbound message restored the run: a new run instance is watched. */
+    restore: () => { host = fakeRun(); shutdown.watch(host.run as never); },
+    status: (status: string) => host.emit(AgentRunEventType.AGENT_STATUS, { status }),
+    taskEnded: () => host.emit(AgentRunEventType.BACKGROUND_TASK_UPDATED, backgroundTask("completed")),
+    taskRunning: () => host.emit(AgentRunEventType.BACKGROUND_TASK_UPDATED, backgroundTask("running")),
   };
 };
 
@@ -86,9 +106,15 @@ const backgroundTask = (status: "running" | "completed") => ({
   end_reason: null, exit_code: status === "running" ? null : 0, started_at: "2026-12-03T20:00:00.000Z",
 });
 
+const deferred = () => {
+  let resolve!: (prepared: Prepared) => void;
+  const promise = new Promise<Prepared>((done) => { resolve = done; });
+  return { promise, resolve };
+};
+
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-describe("DelegatedRunIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () => {
+describe("DelegatedRunIdleShutdown rules (autobyteus-725 C1, DEC-C1)", () => {
   it("rule 1: the start arms one grace period", () => {
     const { clock } = setup();
     expect(clock.deadlines()).toEqual([GRACE_MS]);
@@ -108,9 +134,7 @@ describe("DelegatedRunIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () => 
     expect(clock.deadlines()).toEqual([500 + GRACE_MS]);
   });
 
-  // Expected red until C1 is built (autobyteus-725 Round C, DEC-C1/DEC-C8): `it.fails` keeps it running and the suite green;
-  // it turns red the moment the owner follows the rule. Then C-2 changes `it.fails` back to `it`.
-  it.fails("rule 1: quiet after quiet does not restart the grace period (the canonical idle before every backend event)", () => {
+  it("rule 1: quiet after quiet does not restart the grace period (the canonical idle before every backend event)", () => {
     const { clock, status } = setup();
     status("running");
     status("idle");
@@ -131,9 +155,7 @@ describe("DelegatedRunIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () => 
     expect(clock.deadlines()).toEqual([600 + GRACE_MS]);
   });
 
-  // Expected red until C1 is built (autobyteus-725 Round C, DEC-C1/DEC-C8): `it.fails` keeps it running and the suite green;
-  // it turns red the moment the owner follows the rule. Then C-2 changes `it.fails` back to `it`.
-  it.fails("rule 3: a fire that finds the copy not quiet arms one more grace period, and a later fire shuts it down", async () => {
+  it("rule 3: a fire that finds the delegated run not quiet arms one more grace period, and a later fire shuts it down", async () => {
     const { clock, tryPrepare, finish } = setup(["not_quiet", "not_quiet", "shut_down"]);
     clock.advance(GRACE_MS);
     await settle();
@@ -147,6 +169,27 @@ describe("DelegatedRunIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () => 
     expect(tryPrepare).toHaveBeenCalledTimes(3);
     expect(finish).toHaveBeenCalledTimes(1);
     expect(clock.deadlines()).toEqual([]);
+  });
+
+  it("rule 3: running while the not-quiet fire is in flight keeps the timer cancelled", async () => {
+    const answer = deferred();
+    const { clock, status } = setup([answer.promise]);
+    clock.advance(GRACE_MS);
+    status("running");
+    answer.resolve(null);
+    await settle();
+    expect(clock.deadlines()).toEqual([]);
+  });
+
+  it("rule 3: a task end while the not-quiet fire is in flight stands, with no second timer", async () => {
+    const answer = deferred();
+    const { clock, taskEnded } = setup([answer.promise]);
+    clock.advance(GRACE_MS);
+    clock.advance(200);
+    taskEnded();
+    answer.resolve(null);
+    await settle();
+    expect(clock.deadlines()).toEqual([1_200 + GRACE_MS]);
   });
 
   it("rule 4: a shutdown that was attempted and refused does not arm again", async () => {
@@ -165,11 +208,36 @@ describe("DelegatedRunIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () => 
     expect(clock.deadlines()).toEqual([]);
   });
 
-  it("a shut-down copy is not armed again", async () => {
-    const { clock, finish } = setup(["shut_down"]);
+  it("rule 4: a fire the root's closed gate refuses does not arm again", async () => {
+    const { clock, tryPrepare } = setup([], { gateClosed: true });
+    clock.advance(GRACE_MS);
+    await settle();
+    expect(tryPrepare).not.toHaveBeenCalled();
+    expect(clock.deadlines()).toEqual([]);
+  });
+
+  it("a fire on a run that is no longer active (not_applicable) does not arm again", async () => {
+    const { clock, tryPrepare, stopRun } = setup();
+    stopRun();
+    clock.advance(GRACE_MS);
+    await settle();
+    expect(tryPrepare).not.toHaveBeenCalled();
+    expect(clock.deadlines()).toEqual([]);
+  });
+
+  it("a shut-down delegated run is not armed again until its restored run is watched, which starts afresh", async () => {
+    const { clock, finish, restore, status } = setup(["shut_down"]);
+    status("running");
+    status("idle");
     clock.advance(GRACE_MS);
     await settle();
     expect(finish).toHaveBeenCalledTimes(1);
     expect(clock.deadlines()).toEqual([]);
+    clock.advance(5_000);
+    restore();
+    expect(clock.deadlines()).toEqual([6_000 + GRACE_MS]);
+    clock.advance(100);
+    status("idle");
+    expect(clock.deadlines(), "the restored run's first status is seen afresh").toEqual([6_100 + GRACE_MS]);
   });
 });

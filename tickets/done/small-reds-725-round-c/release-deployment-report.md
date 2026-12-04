@@ -77,6 +77,7 @@ Status: **Test-only tree verified from evidence and finalized on `origin/persona
 
 ## Ticket State Transition
 
+- Closure note (2026-12-04): moved to `tickets/done/small-reds-725-round-c` by the delivery of C-2 (`small-reds-725-c1`), which closed the package.
 - Ticket moved to `tickets/done/<ticket-name>`: `No` — **deviation, on purpose.** Phase C-2 (C1's product change) belongs to this package and is not delivered; moving the folder to `done` would say the package is finished.
 - Archived ticket path: `N/A` (the folder stays at `tickets/in-progress/small-reds-725-round-c/`; C-2 closes and archives it)
 

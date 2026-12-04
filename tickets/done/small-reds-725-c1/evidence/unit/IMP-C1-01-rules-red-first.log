@@ -1,0 +1,207 @@
+# 2026-12-04 10:18:57 CET load 35.91 tree cfd111ac9a+worktree:  pnpm -C autobyteus-server-ts exec vitest run tests/unit/standalone-agent-run-root/delegated-run-idle-shutdown-rules.test.ts tests/unit/agent-team-execution/delegated-team-idle-shutdown-rules.test.ts --no-watch
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-c1/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ [31m❯[39m tests/unit/standalone-agent-run-root/delegated-run-idle-shutdown-rules.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 12[2mms[22m[39m
+     [32m✓[39m rule 1: the start arms one grace period[32m 2[2mms[22m[39m
+     [32m✓[39m rule 1: a change into quiet arms; running and initializing cancel[32m 1[2mms[22m[39m
+[31m     [31m×[31m rule 1: quiet after quiet does not restart the grace period (the canonical idle before every backend event)[39m[32m 4[2mms[22m[39m
+     [32m✓[39m rule 2: a background task's end arms one grace period from the end, also after the canonical idle before it[32m 1[2mms[22m[39m
+[31m     [31m×[31m rule 3: a fire that finds the copy not quiet arms one more grace period, and a later fire shuts it down[39m[32m 1[2mms[22m[39m
+     [32m✓[39m rule 4: a shutdown that was attempted and refused does not arm again[32m 0[2mms[22m[39m
+     [32m✓[39m rule 4: a shutdown attempt that throws does not arm again[32m 2[2mms[22m[39m
+     [32m✓[39m a shut-down copy is not armed again[32m 0[2mms[22m[39m
+ [31m❯[39m tests/unit/agent-team-execution/delegated-team-idle-shutdown-rules.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 9[2mms[22m[39m
+     [32m✓[39m rule 1: the start arms one grace period, so a Team never given work stops[32m 1[2mms[22m[39m
+     [32m✓[39m rule 1: a member's change into quiet arms; a member running or initializing cancels[32m 0[2mms[22m[39m
+[31m     [31m×[31m rule 1: a member's quiet after its own quiet does not restart the grace period[39m[32m 4[2mms[22m[39m
+     [32m✓[39m rule 1: another member's change into quiet still arms a fresh grace period[32m 0[2mms[22m[39m
+     [32m✓[39m rule 2: a member's background task end arms one grace period from the end, also after the canonical idle before it[32m 0[2mms[22m[39m
+[31m     [31m×[31m rule 3: a fire that finds the Team not quiet arms one more grace period, and a later fire shuts it down[39m[32m 1[2mms[22m[39m
+     [32m✓[39m rule 4: a shutdown attempt that failed does not arm again[32m 0[2mms[22m[39m
+     [32m✓[39m a shut-down Team is not armed again[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/unit/agent-team-execution/delegated-team-idle-shutdown-rules.test.ts[2m > [22mDelegatedTeamIdleShutdown rules (autobyteus-725 DEC-C1, draft)[2m > [22mrule 1: a member's quiet after its own quiet does not restart the grace period
+[31m[1mAssertionError[22m: expected [ 1600 ] to deeply equal [ 1000 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   1000,[39m
+[31m+   1600,[39m
+[2m  ][22m
+
+[36m [2m❯[22m tests/unit/agent-team-execution/delegated-team-idle-shutdown-rules.test.ts:[2m100:31[22m[39m
+    [90m 98|[39m     [34mstatus[39m([32m"lead"[39m[33m,[39m [32m"idle"[39m)[33m;[39m
+    [90m 99|[39m     [34mstatus[39m([32m"lead"[39m[33m,[39m [32m"offline"[39m)[33m;[39m
+    [90m100|[39m     [34mexpect[39m(clock[33m.[39m[34mdeadlines[39m())[33m.[39m[34mtoEqual[39m([[33mGRACE_MS[39m])[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m101|[39m   })[33m;[39m
+    [90m102|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/agent-team-execution/delegated-team-idle-shutdown-rules.test.ts[2m > [22mDelegatedTeamIdleShutdown rules (autobyteus-725 DEC-C1, draft)[2m > [22mrule 3: a fire that finds the Team not quiet arms one more grace period, and a later fire shuts it down
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 2000 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   2000,[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m tests/unit/agent-team-execution/delegated-team-idle-shutdown-rules.test.ts:[2m129:31[22m[39m
+    [90m127|[39m     [35mawait[39m [34msettle[39m()[33m;[39m
+    [90m128|[39m     [34mexpect[39m(shutDownIfQuiet)[33m.[39m[34mtoHaveBeenCalledTimes[39m([34m1[39m)[33m;[39m
+    [90m129|[39m     [34mexpect[39m(clock[33m.[39m[34mdeadlines[39m())[33m.[39m[34mtoEqual[39m([[34m2[39m [33m*[39m [33mGRACE_MS[39m])[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m130|[39m     clock[33m.[39m[34madvance[39m([33mGRACE_MS[39m)[33m;[39m
+    [90m131|[39m     [35mawait[39m [34msettle[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/standalone-agent-run-root/delegated-run-idle-shutdown-rules.test.ts[2m > [22mDelegatedRunIdleShutdown rules (autobyteus-725 DEC-C1, draft)[2m > [22mrule 1: quiet after quiet does not restart the grace period (the canonical idle before every backend event)
+[31m[1mAssertionError[22m: expected [ 1600 ] to deeply equal [ 1000 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   1000,[39m
+[31m+   1600,[39m
+[2m  ][22m
+
+[36m [2m❯[22m tests/unit/standalone-agent-run-root/delegated-run-idle-shutdown-rules.test.ts:[2m118:31[22m[39m
+    [90m116|[39m     [34mstatus[39m([32m"idle"[39m)[33m;[39m
+    [90m117|[39m     [34mstatus[39m([32m"offline"[39m)[33m;[39m
+    [90m118|[39m     [34mexpect[39m(clock[33m.[39m[34mdeadlines[39m())[33m.[39m[34mtoEqual[39m([[33mGRACE_MS[39m])[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m119|[39m   })[33m;[39m
+    [90m120|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/standalone-agent-run-root/delegated-run-idle-shutdown-rules.test.ts[2m > [22mDelegatedRunIdleShutdown rules (autobyteus-725 DEC-C1, draft)[2m > [22mrule 3: a fire that finds the copy not quiet arms one more grace period, and a later fire shuts it down
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 2000 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   2000,[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m tests/unit/standalone-agent-run-root/delegated-run-idle-shutdown-rules.test.ts:[2m137:31[22m[39m
+    [90m135|[39m     [35mawait[39m [34msettle[39m()[33m;[39m
+    [90m136|[39m     [34mexpect[39m(tryPrepare)[33m.[39m[34mtoHaveBeenCalledTimes[39m([34m1[39m)[33m;[39m
+    [90m137|[39m     [34mexpect[39m(clock[33m.[39m[34mdeadlines[39m())[33m.[39m[34mtoEqual[39m([[34m2[39m [33m*[39m [33mGRACE_MS[39m])[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m138|[39m     clock[33m.[39m[34madvance[39m([33mGRACE_MS[39m)[33m;[39m
+    [90m139|[39m     [35mawait[39m [34msettle[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m12 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 10:18:59
+[2m   Duration [22m 1.88s[2m (transform 207ms, setup 182ms, import 214ms, tests 21ms, environment 0ms)[22m
+
+# exit 1 at 10:19:01

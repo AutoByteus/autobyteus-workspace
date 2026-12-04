@@ -1,19 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
 import { DelegatedTeamIdleShutdown } from "../../../src/agent-team-execution/services/delegated-team-idle-shutdown.js";
 import { TeamRunEventSourceType, type TeamRunEvent } from "../../../src/agent-team-execution/domain/team-run-event.js";
+import type { IdleShutdownFireOutcome } from "../../../src/agent-collaboration/execution/task/task-execution-idle-shutdown-schedule.js";
 
 /**
- * The idle rules of a delegated Team copy (autobyteus-725 Round C, DEC-C1, a DRAFT until RC-12's run; 709 / 701 FU-003),
- * the same four as the agent owner's (`tests/unit/standalone-agent-run-root/delegated-run-idle-shutdown-rules.test.ts`),
- * with "a change into quiet" read per member:
+ * The idle rules of a delegated Team run (autobyteus-725 C1, DEC-C1; 709 / 701 FU-003), the same as the delegated run's
+ * (`tests/unit/standalone-agent-run-root/delegated-run-idle-shutdown-rules.test.ts`), with "a change into quiet" read per
+ * member (each member by its run ID):
  *   1. a member's status arms only on its change INTO quiet (idle, offline, error) or at the start; a member's quiet after
  *      its own quiet never restarts the grace period; a member running or initializing cancels;
  *   2. a background task's end arms (one grace period after the task's end, AC-004);
- *   3. a fire that finds the Team NOT quiet (`shutDownIfQuiet()` answers false) arms one more grace period;
- *   4. a fire whose shutdown was attempted and failed (`shutDownIfQuiet()` rejects) does not arm.
- * The two red cases are marked `it.fails` (expected red until C1 is built; rule 3 is the candidate RC-12 cause, not
- * proven: DEC-C8). Written red first: rules 1 and 3 differ from today's code (quiet after quiet re-arms; a not-quiet fire does nothing,
- * which leaves a quiet Team up until some later quiet signal: the candidate cause of RC-12). Phase C-2 makes them green.
+ *   3. a fire that finds the Team NOT quiet (`shutDownIfQuiet()` answers `not_quiet`) arms one more grace period, unless
+ *      a signal arrived while the fire was in flight;
+ *   4. a fire whose shutdown was attempted and failed (`failed`, or `shutDownIfQuiet()` rejects) does not arm, nor does a
+ *      fire on a Team that is already stopping (`not_applicable`).
+ * Written red first in Round C (rules 1 and 3 differed from the code then); C-2 built them. Rule 3 is the candidate cause
+ * of RC-12, not proven (DEC-C8).
  */
 
 const GRACE_MS = 1_000;
@@ -42,26 +44,32 @@ const fakeClock = () => {
   };
 };
 
-/** How a fire's `shutDownIfQuiet()` ends: shut down (true), not quiet (false), or the attempt failed (rejects). */
-type FireAnswer = "shut_down" | "not_quiet" | "fails";
+/** How a fire's `shutDownIfQuiet()` ends: one of its outcomes, a rejection, or an answer the test resolves later. */
+type FireAnswer = IdleShutdownFireOutcome | "throws" | Promise<IdleShutdownFireOutcome>;
+
+const deferred = () => {
+  let resolve!: (outcome: IdleShutdownFireOutcome) => void;
+  const promise = new Promise<IdleShutdownFireOutcome>((done) => { resolve = done; });
+  return { promise, resolve };
+};
 
 const agentEvent = (agentRunId: string, payload: Record<string, unknown>): TeamRunEvent => ({
   eventSourceType: TeamRunEventSourceType.AGENT,
-  execution: { root: { rootSubjectKind: "agent_team", rootRunId: "team-copy" }, memberAddress: `/${agentRunId}`, agentRunId },
+  execution: { root: { rootSubjectKind: "agent_team", rootRunId: "delegated-team" }, memberAddress: `/${agentRunId}`, agentRunId },
   payload: { statusHint: null, occurredAt: 0, ...payload },
 } as never);
 
 const setup = (answers: FireAnswer[] = []) => {
   const clock = fakeClock();
-  const shutDownIfQuiet = vi.fn(async () => {
+  const shutDownIfQuiet = vi.fn(async (): Promise<IdleShutdownFireOutcome> => {
     const answer = answers.shift() ?? "shut_down";
-    if (answer === "fails") throw new Error("shutdown failed");
-    return answer === "shut_down";
+    if (answer === "throws") throw new Error("shutdown failed");
+    return answer;
   });
   vi.spyOn(console, "error").mockImplementation(() => undefined);
-  const shutdown = new DelegatedTeamIdleShutdown({ teamRunId: "team-copy", shutDownIfQuiet, gracePeriodMs: () => GRACE_MS, timers: clock.timers });
+  const shutdown = new DelegatedTeamIdleShutdown({ teamRunId: "delegated-team", shutDownIfQuiet, gracePeriodMs: () => GRACE_MS, timers: clock.timers });
   return {
-    clock, shutDownIfQuiet,
+    clock, shutDownIfQuiet, shutdown,
     status: (member: string, status: string) => shutdown.onRootEvent(agentEvent(member, { eventType: "AGENT_STATUS", details: { status } })),
     taskEnded: (member: string) => shutdown.onRootEvent(agentEvent(member, { eventType: "BACKGROUND_TASK_UPDATED", details: { taskId: "task-1", status: "completed" } })),
     taskRunning: (member: string) => shutdown.onRootEvent(agentEvent(member, { eventType: "BACKGROUND_TASK_UPDATED", details: { taskId: "task-1", status: "running" } })),
@@ -70,7 +78,7 @@ const setup = (answers: FireAnswer[] = []) => {
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-describe("DelegatedTeamIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () => {
+describe("DelegatedTeamIdleShutdown rules (autobyteus-725 C1, DEC-C1)", () => {
   it("rule 1: the start arms one grace period, so a Team never given work stops", () => {
     const { clock } = setup();
     expect(clock.deadlines()).toEqual([GRACE_MS]);
@@ -90,9 +98,7 @@ describe("DelegatedTeamIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () =>
     expect(clock.deadlines()).toEqual([500 + GRACE_MS]);
   });
 
-  // Expected red until C1 is built (autobyteus-725 Round C, DEC-C1/DEC-C8): `it.fails` keeps it running and the suite green;
-  // it turns red the moment the owner follows the rule. Then C-2 changes `it.fails` back to `it`.
-  it.fails("rule 1: a member's quiet after its own quiet does not restart the grace period", () => {
+  it("rule 1: a member's quiet after its own quiet does not restart the grace period", () => {
     const { clock, status } = setup();
     status("lead", "running");
     status("lead", "idle");
@@ -123,9 +129,7 @@ describe("DelegatedTeamIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () =>
     expect(clock.deadlines()).toEqual([600 + GRACE_MS]);
   });
 
-  // Expected red until C1 is built (autobyteus-725 Round C, DEC-C1/DEC-C8): `it.fails` keeps it running and the suite green;
-  // it turns red the moment the owner follows the rule. Then C-2 changes `it.fails` back to `it`.
-  it.fails("rule 3: a fire that finds the Team not quiet arms one more grace period, and a later fire shuts it down", async () => {
+  it("rule 3: a fire that finds the Team not quiet arms one more grace period, and a later fire shuts it down", async () => {
     const { clock, shutDownIfQuiet } = setup(["not_quiet", "not_quiet", "shut_down"]);
     clock.advance(GRACE_MS);
     await settle();
@@ -140,8 +144,45 @@ describe("DelegatedTeamIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () =>
     expect(clock.deadlines()).toEqual([]);
   });
 
-  it("rule 4: a shutdown attempt that failed does not arm again", async () => {
-    const { clock, shutDownIfQuiet } = setup(["fails"]);
+  it("rule 3: a member running while the not-quiet fire is in flight keeps the timer cancelled", async () => {
+    const answer = deferred();
+    const { clock, status } = setup([answer.promise]);
+    clock.advance(GRACE_MS);
+    status("lead", "running");
+    answer.resolve("not_quiet");
+    await settle();
+    expect(clock.deadlines()).toEqual([]);
+  });
+
+  it("rule 3: a change into quiet while the not-quiet fire is in flight stands, with no second timer", async () => {
+    const answer = deferred();
+    const { clock, status } = setup([answer.promise]);
+    clock.advance(GRACE_MS);
+    clock.advance(200);
+    status("worker", "idle");
+    answer.resolve("not_quiet");
+    await settle();
+    expect(clock.deadlines()).toEqual([1_200 + GRACE_MS]);
+  });
+
+  it("rule 4: a shutdown that was attempted and not accepted does not arm again", async () => {
+    const { clock, shutDownIfQuiet } = setup(["failed"]);
+    clock.advance(GRACE_MS);
+    await settle();
+    expect(shutDownIfQuiet).toHaveBeenCalledTimes(1);
+    expect(clock.deadlines()).toEqual([]);
+  });
+
+  it("rule 4: a shutdown attempt that rejects does not arm again", async () => {
+    const { clock, shutDownIfQuiet } = setup(["throws"]);
+    clock.advance(GRACE_MS);
+    await settle();
+    expect(shutDownIfQuiet).toHaveBeenCalledTimes(1);
+    expect(clock.deadlines()).toEqual([]);
+  });
+
+  it("a fire on a Team that is already stopping (not_applicable) does not arm again", async () => {
+    const { clock, shutDownIfQuiet } = setup(["not_applicable"]);
     clock.advance(GRACE_MS);
     await settle();
     expect(shutDownIfQuiet).toHaveBeenCalledTimes(1);
@@ -153,6 +194,19 @@ describe("DelegatedTeamIdleShutdown rules (autobyteus-725 DEC-C1, draft)", () =>
     clock.advance(GRACE_MS);
     await settle();
     expect(shutDownIfQuiet).toHaveBeenCalledTimes(1);
+    expect(clock.deadlines()).toEqual([]);
+  });
+
+  it("a disposed schedule ignores every signal and a not-quiet answer that comes after", async () => {
+    const answer = deferred();
+    const { clock, shutdown, status, taskEnded } = setup([answer.promise]);
+    clock.advance(GRACE_MS);
+    shutdown.dispose();
+    answer.resolve("not_quiet");
+    await settle();
+    status("lead", "running");
+    status("lead", "idle");
+    taskEnded("lead");
     expect(clock.deadlines()).toEqual([]);
   });
 });
