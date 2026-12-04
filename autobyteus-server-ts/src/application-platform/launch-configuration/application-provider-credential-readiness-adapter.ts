@@ -9,9 +9,17 @@ import type {
   SignInReading,
 } from "../../runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
 
+/** What a not-configured credential lacks, when the adapter can tell; `null` when it cannot (an unknown reading, a failed read, an unsupported runtime). */
+export type ApplicationMissingCredential =
+  | Readonly<{ kind: "SIGN_IN" }>
+  /** `providerName` is the provider whose key is missing; `null` when the key belongs to the runtime itself. */
+  | Readonly<{ kind: "API_KEY"; providerName: string | null }>;
+
 export type ApplicationProviderCredentialReadiness = Readonly<{
   configured: boolean;
   reason: string | null;
+  /** Always `null` when `configured`. */
+  missing: ApplicationMissingCredential | null;
 }>;
 
 export type ApplicationCredentialAuthority =
@@ -40,20 +48,37 @@ export type ApplicationProviderCredentialReadinessPort = {
   ): Promise<ApplicationProviderCredentialReadiness>;
 };
 
-/** Signed in, or no sign-in required, is configured; otherwise the runtime's reason text. */
+/**
+ * Signed in, or no sign-in required, is configured; otherwise the runtime's reason text. A `signedOut` reading says what
+ * is missing: the sign-in, or (`signedOutMissing`) the runtime's own key; an `unknown` reading says nothing.
+ */
 const toReadiness = (
   label: string,
   reading: SignInReading,
+  signedOutMissing: ApplicationMissingCredential,
 ): ApplicationProviderCredentialReadiness => {
   switch (reading.state) {
     case "signedIn":
     case "notRequired":
-      return { configured: true, reason: null };
+      return { configured: true, reason: null, missing: null };
     case "signedOut":
+      return {
+        configured: false,
+        reason: `${label} authentication is unavailable: ${reading.detail}`,
+        missing: signedOutMissing,
+      };
     case "unknown":
-      return { configured: false, reason: `${label} authentication is unavailable: ${reading.detail}` };
+      return {
+        configured: false,
+        reason: `${label} authentication is unavailable: ${reading.detail}`,
+        missing: null,
+      };
   }
 };
+
+const SIGN_IN_MISSING: ApplicationMissingCredential = Object.freeze({ kind: "SIGN_IN" });
+/** DeepSeek Harness has no sign-in: its reading is `signedOut` when its key is not in the vault. */
+const RUNTIME_KEY_MISSING: ApplicationMissingCredential = Object.freeze({ kind: "API_KEY", providerName: null });
 
 export class ApplicationProviderCredentialReadinessAdapter
 implements ApplicationProviderCredentialReadinessPort {
@@ -110,23 +135,24 @@ implements ApplicationProviderCredentialReadinessPort {
         return toReadiness(agentRuntimeName(RuntimeKind.CODEX_APP_SERVER), await this.dependencies.signInReader.read(
           RuntimeKind.CODEX_APP_SERVER,
           { cwd: authority.workspaceRootPath },
-        ));
+        ), SIGN_IN_MISSING);
       case "claude_process":
         return toReadiness(agentRuntimeName(RuntimeKind.CLAUDE_AGENT_SDK), await this.dependencies.signInReader.read(
           RuntimeKind.CLAUDE_AGENT_SDK,
           { cwd: process.cwd() },
-        ));
+        ), SIGN_IN_MISSING);
       case "deepseek_harness_key":
         return toReadiness(agentRuntimeName(RuntimeKind.DEEPSEEK_HARNESS), await this.dependencies.signInReader.read(
           RuntimeKind.DEEPSEEK_HARNESS,
           { cwd: process.cwd() },
-        ));
+        ), RUNTIME_KEY_MISSING);
       case "no_credential":
-        return { configured: true, reason: null };
+        return { configured: true, reason: null, missing: null };
       case "unsupported":
         return {
           configured: false,
           reason: `Credential readiness is unsupported for model runtime '${authority.runtime}'.`,
+          missing: null,
         };
     }
   }
@@ -161,10 +187,11 @@ implements ApplicationProviderCredentialReadinessPort {
       const setting = await this.dependencies.llmProviderService
         .getProviderCredentialSetting(providerId, RuntimeKind.AUTOBYTEUS);
       return setting.apiKeyConfigured
-        ? { configured: true, reason: null }
+        ? { configured: true, reason: null, missing: null }
         : {
             configured: false,
             reason: `Provider '${setting.provider.name}' has no configured credential.`,
+            missing: { kind: "API_KEY", providerName: setting.provider.name },
           };
     } catch (error) {
       return {
@@ -172,6 +199,7 @@ implements ApplicationProviderCredentialReadinessPort {
         reason: `Provider credential readiness could not be determined: ${
           error instanceof Error ? error.message : String(error)
         }`,
+        missing: null,
       };
     }
   }

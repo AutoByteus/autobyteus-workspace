@@ -3,10 +3,11 @@
  *
  * Reentry (package reload, repair) recovers bindings, makes the application ACTIVE with its worker stopped, resumes
  * pending-event dispatch and opens its tools; the worker starts on demand, so its own host calls on start are
- * admitted. A live catalog change that finds an application not ready quarantines it with its readiness reason.
+ * admitted. A live catalog change that finds an application not ready (a definition error: an agent names a tool that is
+ * not registered) quarantines it with its readiness reason; a host issue (Codex signed out) never does (autobyteus-55).
  *
- * Real studio server over HTTP, started without the package. The Brief Studio sample application (its importable
- * package, built by `pnpm -C autobyteus-server-ts test:integration:prepare`) is imported through GraphQL, reloaded
+ * Real studio server over HTTP, started without the package. A copy of the Brief Studio sample application (its
+ * importable package, built by `pnpm -C autobyteus-server-ts test:integration:prepare`) is imported through GraphQL, reloaded
  * through GraphQL `reloadApplicationPackage` (as the devkit sends it) and repaired through
  * `POST /rest/applications/:id/backend/reload`; its launch settings are read through REST and its own backend GraphQL
  * is called as its UI does (Brief Studio's worker calls the host when it starts). The runtime CLIs are the scripted
@@ -14,10 +15,12 @@
  *
  * Cases (in order; each uses the application the previous one left ACTIVE):
  *   RE-01 package reload of an ACTIVE application; RE-02 repair of an ACTIVE application; RE-03 import while Codex is
- *   signed out (quarantined with the reason), then sign-in and repair; RE-04 the application's worker crashes (the real
- *   worker process is killed): a repair resets it to stopped and the application is usable again; RE-05 a run event
- *   recorded while the application is quarantined (a signed-out package reload, then the drafting run's runtime process
- *   dies) is dispatched once a repair makes it ACTIVE: the dispatch drain starts the worker and the brief shows the event.
+ *   signed out (available, its setup served), then sign-in and repair; RE-03b a definition error quarantines with its
+ *   reason, and fixing it and repairing returns the application to ACTIVE; RE-04 the application's worker crashes (the
+ *   real worker process is killed): a repair resets it to stopped and the application is usable again; RE-05 a run event
+ *   recorded while the application is quarantined (a package reload with a definition error, then the drafting run's
+ *   runtime process dies) is dispatched once a repair makes it ACTIVE: the dispatch drain starts the worker and the brief
+ *   shows the event.
  *
  * Command (resolved temp HOME, TESTING.md):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
@@ -48,6 +51,14 @@ describe("Application reload and repair (real studio server, Brief Studio, scrip
   let sources: ReturnType<typeof installVendorSourceStub>;
   let client: ReturnType<typeof createGraphqlClient>;
   let imported: { packageId: string; applicationId: string } | null = null;
+  /** A copy of the Brief Studio package this test can break (a definition error) and fix on disk. */
+  const workPackage = path.join(fake.root, "brief-studio-package");
+  const researcherConfig = path.join(workPackage, "applications", "brief-studio", "agent-teams", "brief-studio-team", "agents", "researcher", "agent-config.json");
+  const setDefinitionError = (broken: boolean) => {
+    const config = JSON.parse(fs.readFileSync(researcherConfig, "utf8")) as { toolNames: string[] };
+    config.toolNames = config.toolNames.filter((name) => name !== "no_such_tool").concat(broken ? ["no_such_tool"] : []);
+    fs.writeFileSync(researcherConfig, `${JSON.stringify(config, null, 2)}\n`);
+  };
 
   const gql = async (query: string, variables?: Record<string, unknown>) => {
     const result = await client.post(query, variables);
@@ -65,7 +76,7 @@ describe("Application reload and repair (real studio server, Brief Studio, scrip
   const brief = (body: unknown) => JSON.stringify(body).slice(0, 600);
   const importBriefStudio = async () => {
     const result = await gql(`mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId applicationCount } }`,
-      { input: { sourceKind: "LOCAL_PATH", source: BRIEF_STUDIO_PACKAGE } });
+      { input: { sourceKind: "LOCAL_PATH", source: workPackage } });
     const pkg = result.importApplicationPackage.find((entry: any) => entry.applicationCount > 0);
     const apps = await gql(`{ listApplications { id localApplicationId } }`);
     const app = apps.listApplications.find((entry: any) => entry.localApplicationId === "brief-studio");
@@ -113,6 +124,7 @@ describe("Application reload and repair (real studio server, Brief Studio, scrip
 
   beforeAll(async () => {
     assertBriefStudioPackageBuilt();
+    fs.cpSync(BRIEF_STUDIO_PACKAGE, workPackage, { recursive: true });
     states.set("codex-account", "signedIn");
     states.set("codex-models", MODEL);
     // No AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS: the application is imported while the server runs.
@@ -155,16 +167,16 @@ describe("Application reload and repair (real studio server, Brief Studio, scrip
     }
   }, 240_000);
 
-  it("RE-03 imported while Codex is signed out, it is quarantined with the reason; after sign-in a repair returns it to ACTIVE (AC-003, AC-004)", async () => {
+  it("RE-03 imported while Codex is signed out, it is available with its setup served; after sign-in a repair keeps it ACTIVE (AC-002, AC-004)", async () => {
     states.set("codex-account", "signedOut");
     try {
       imported = await importBriefStudio();
       const { applicationId } = imported;
-      const quarantined = await rest("GET", `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations`);
-      expect(quarantined.status, brief(quarantined.body)).toBe(503);
-      expect(quarantined.body.availabilityState).toBe("QUARANTINED");
-      expect(String(quarantined.body.detail)).toContain("Application setup is required:");
-      expect(String(quarantined.body.detail)).toContain("Codex App Server authentication is unavailable");
+      const served = await rest("GET", `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations`);
+      expect(served.status, brief(served.body)).toBe(200);
+      expect(served.body.readiness.status).toBe("HOST_REQUIREMENT_MISSING");
+      expect(served.body.readiness.issues.map((entry: any) => entry.message))
+        .toEqual(["/", "/researcher", "/writer"].map(() => "Codex App Server authentication is unavailable: no logged-in account."));
 
       states.set("codex-account", "signedIn");
       const repaired = await repair(applicationId);
@@ -175,6 +187,26 @@ describe("Application reload and repair (real studio server, Brief Studio, scrip
       states.set("codex-account", "signedIn");
     }
   }, 240_000);
+
+  it("RE-03b a package with a definition error is quarantined with its reason; fixing it and repairing returns it to ACTIVE (AC-010)", async () => {
+    expect(imported, "RE-03 left the application ACTIVE").not.toBeNull();
+    const { applicationId, packageId } = imported!;
+    try {
+      setDefinitionError(true);
+      await gql(`mutation($packageId: String!) { reloadApplicationPackage(packageId: $packageId) { packageId } }`, { packageId });
+      const quarantined = await rest("GET", `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations`);
+      expect(quarantined.status, brief(quarantined.body)).toBe(503);
+      expect(quarantined.body.availabilityState).toBe("QUARANTINED");
+      expect(String(quarantined.body.detail)).toContain("Application setup is required:");
+      expect(String(quarantined.body.detail)).toContain("tool 'no_such_tool' is not registered");
+    } finally {
+      setDefinitionError(false);
+    }
+    const repaired = await repair(applicationId);
+    expect(repaired.body, brief(repaired.body)).toMatchObject({ applicationId, state: "ACTIVE", detail: null });
+    await expectUsable(applicationId, "after the definition error was fixed");
+  }, 240_000);
+
   it("RE-04 after the worker process crashes, a repair resets it to stopped and the application is usable again (MP-001)", async () => {
     expect(imported, "RE-03 left the application ACTIVE").not.toBeNull();
     const { applicationId } = imported!;
@@ -210,18 +242,18 @@ describe("Application reload and repair (real studio server, Brief Studio, scrip
     // The drafting run's Codex runtime: the app-server process this server started for the run.
     const runtimePids = await until(async () => childPids("app-server").filter((pid) => !before.has(pid)), (pids) => pids.length === 1, "the run's runtime process");
 
-    states.set("codex-account", "signedOut");
     try {
-      // A package reload while Codex is signed out quarantines the application with its reason.
+      // A package reload with a definition error quarantines the application with its reason.
+      setDefinitionError(true);
       await gql(`mutation($packageId: String!) { reloadApplicationPackage(packageId: $packageId) { packageId } }`, { packageId });
       const quarantined = await rest("GET", `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations`);
       expect(quarantined.status, brief(quarantined.body)).toBe(503);
-      expect(String(quarantined.body.detail)).toContain("Codex App Server authentication is unavailable");
+      expect(String(quarantined.body.detail)).toContain("tool 'no_such_tool' is not registered");
       // The run's runtime process dies while the application is quarantined: the run's event waits for dispatch.
       process.kill(runtimePids[0]!, "SIGKILL");
       await until(async () => childPids("app-server").includes(runtimePids[0]!), (alive) => !alive, "the runtime process is gone");
     } finally {
-      states.set("codex-account", "signedIn");
+      setDefinitionError(false);
     }
 
     const repaired = await repair(applicationId);
