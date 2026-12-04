@@ -3050,6 +3050,8 @@ describe("application framework architecture boundaries", () => {
       "autobyteus-server-ts/src/server-runtime.ts:getAgentRunService",
       // The standalone agent stream handler's default run service: the process's, bound at startup.
       "autobyteus-server-ts/src/services/agent-streaming/agent-stream-handler.ts:getAgentRunService",
+      // The node's default follow sources (autobyteus-688 F-API-3): a member's published AgentRun by its run ID, composed only by createAgentStreamHandler beside the stream handler's default run service.
+      "autobyteus-server-ts/src/services/agent-streaming/agent-run-follower.ts:getAgentRunService",
     ].sort());
   });
 

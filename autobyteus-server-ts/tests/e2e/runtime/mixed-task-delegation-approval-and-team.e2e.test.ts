@@ -22,8 +22,9 @@ import {
 // Gates as in `../helpers/mixed-delegation-live.ts`: RUN_CLAUDE_E2E=1 (UC-002 claude, UC-003), RUN_CODEX_E2E=1 with CODEX_HOME a
 // throwaway folder linking the login's auth.json (UC-002 codex), RUN_DEEPSEEK_E2E=1 (UC-002 autobyteus); always the Claude CLI and the
 // test vault (the delegator, api-key mode, throwaway CLAUDE_CONFIG_DIR). About 3 minutes per UC-002 runtime and 6 for UC-003.
-// Optional MIXED_DELEGATION_E2E_EVIDENCE_DIR (a JSON receipt per case). Run (TESTING.md: one live run at a time, started at a
-// 1-minute load of 40 or less, autobyteus-701 DEC-005):
+// Optional MIXED_DELEGATION_E2E_EVIDENCE_DIR (a JSON receipt per case). Run (one heavy run at a time,
+// TESTING.md; started at a 1-minute load of 40 or less: autobyteus-701 DEC-005's bound for these suites, not TESTING.md's
+// general 20):
 //   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" \
 //     AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" RUN_CLAUDE_E2E=1 [RUN_CODEX_E2E=1 CODEX_HOME=<throwaway>] [RUN_DEEPSEEK_E2E=1] \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/mixed-task-delegation-approval-and-team.e2e.test.ts --no-watch

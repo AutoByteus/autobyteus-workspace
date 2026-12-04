@@ -1,0 +1,69 @@
+# 2026-12-03 22:27:51 CET load 13.61 tree dcbde3b6b0+worktree: RUN_AGY_E2E=1 AGY_E2E_OUTPUT_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-c/tickets/in-progress/small-reds-725-round-c/evidence/D3/IMP-D3-01-probe-out node autobyteus-web/tests/e2e/agy-actual-solution-designer-skill-org-probe.mjs
+{
+  "result": "Pass",
+  "cases": {
+    "fullOrg": {
+      "result": "Pass",
+      "orgDefinitionId": "agy-r9-actual-solution-org-714447ac",
+      "orgRunId": "agy_r9_actual_solution_org_714447ac_f2057d8937934758bc9ff5a21c8cc679",
+      "treeShape": {
+        "root": 1,
+        "teams": 3,
+        "agents": 14
+      },
+      "memberAddress": "/software_engineering_team/solution_designer",
+      "memberRunId": "solution_designer_4d8b59f6e1724d5e8e1815873b37ef57",
+      "definitionRef": "solution-designer"
+    },
+    "firstTurn": {
+      "result": "Pass",
+      "orgRunId": "agy_r9_actual_solution_org_714447ac_f2057d8937934758bc9ff5a21c8cc679",
+      "memberAddress": "/software_engineering_team/solution_designer",
+      "memberRunId": "solution_designer_4d8b59f6e1724d5e8e1815873b37ef57",
+      "providerRunId": "80cfc860-4c15-4cc6-9e3c-704014e87346",
+      "visibleMarkerCount": 2,
+      "publicProjectionExact": true,
+      "manifestSkillNames": [
+        "solution-designer"
+      ],
+      "linkedSkill": {
+        "capsuleLink": true,
+        "realPath": "/Users/normy/autobyteus_org/autobyteus-agents/agent-teams/software-engineering-team/agents/solution-designer/skills/solution-designer",
+        "files": {
+          "references/design-examples.md": {
+            "sha256": "e93b65b2165a712175f95c8240e932dcca51e2de2b9e9c9b0d0742f8e74b7970"
+          },
+          "references/design-principles.md": {
+            "sha256": "c7cced37e1c745266252cf5d5eccfe480d0200331cbbd6fb0ed6a91fabc5800e"
+          }
+        }
+      },
+      "workspaceUnchanged": true
+    },
+    "restore": {
+      "result": "Pass",
+      "oldPid": 82274,
+      "newPid": 82534,
+      "memberRunId": "solution_designer_4d8b59f6e1724d5e8e1815873b37ef57",
+      "providerRunId": "80cfc860-4c15-4cc6-9e3c-704014e87346",
+      "oldVisibleCount": 2,
+      "newVisibleCount": 2,
+      "publicProjectionExact": true,
+      "sameLink": true,
+      "linkedSkill": {
+        "capsuleLink": true,
+        "realPath": "/Users/normy/autobyteus_org/autobyteus-agents/agent-teams/software-engineering-team/agents/solution-designer/skills/solution-designer",
+        "files": {
+          "references/design-examples.md": {
+            "sha256": "e93b65b2165a712175f95c8240e932dcca51e2de2b9e9c9b0d0742f8e74b7970"
+          },
+          "references/design-principles.md": {
+            "sha256": "c7cced37e1c745266252cf5d5eccfe480d0200331cbbd6fb0ed6a91fabc5800e"
+          }
+        }
+      }
+    }
+  },
+  "failures": []
+}
+# exit 0 at 22:29:21

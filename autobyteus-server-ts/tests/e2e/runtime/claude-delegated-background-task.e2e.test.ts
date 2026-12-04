@@ -23,7 +23,8 @@ import { startDelegatedCopy, type DelegatedCopy } from "../helpers/delegated-cop
 // Opt-in; about 5 minutes; a few short Claude turns. Credentials: both runs are Claude in `api-key` mode on the test vault's
 // `provider.anthropic.api-key`, with a throwaway CLAUDE_CONFIG_DIR (nothing of the user's ~/.claude is read or written).
 // Optional CLAUDE_E2E_TOOL_MODEL (default haiku) and DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR (keeps a JSON receipt).
-// Run (TESTING.md: one live run at a time, started at a 1-minute load of 40 or less, autobyteus-701 DEC-005):
+// Run (one heavy run at a time, TESTING.md; started at a 1-minute load of 40 or less: autobyteus-701 DEC-005's bound for
+// these suites, not TESTING.md's general 20):
 //   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" \
 //     AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" RUN_CLAUDE_E2E=1 \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts --no-watch
