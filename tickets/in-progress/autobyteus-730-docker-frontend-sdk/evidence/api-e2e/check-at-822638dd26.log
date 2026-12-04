@@ -1,0 +1,21 @@
+...F....
+======================================================================
+FAIL: test_the_docker_builder_installs_frozen_with_the_whole_link_closure (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/735-docker/at-822638dd26/scripts/tests/test_install_from_lockfile.py", line 160, in test_the_docker_builder_installs_frozen_with_the_whole_link_closure
+    self.assertEqual(missing_link_closure(text, read(LOCKFILE)), [])
+AssertionError: Lists differ: ['autobyteus-web links to autobyteus-appli[65 chars]opy'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'autobyteus-web links to autobyteus-application-frontend-sdk, whose package.json the Dockerfile does not copy'
+
++ []
+- ['autobyteus-web links to autobyteus-application-frontend-sdk, whose '
+-  'package.json the Dockerfile does not copy']
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.030s
+
+FAILED (failures=1)

@@ -1,0 +1,29 @@
+test_both_prepare_scripts_remove_the_folder_pnpm_deploy_mirrors (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_no_release_install_resolves_again (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_the_closure_check_fails_when_a_linked_manifest_is_not_copied (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_the_docker_builder_installs_frozen_with_the_whole_link_closure (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... FAIL
+test_the_server_package_is_deployed_production_only (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_the_shell_script_fails_when_the_prisma_cli_is_missing (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_the_source_checks_fail_on_a_returned_unfrozen_install (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_the_windows_staging_install_is_bounded_and_not_pruned (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+
+======================================================================
+FAIL: test_the_docker_builder_installs_frozen_with_the_whole_link_closure (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/735-docker/tag/scripts/tests/test_install_from_lockfile.py", line 160, in test_the_docker_builder_installs_frozen_with_the_whole_link_closure
+    self.assertEqual(missing_link_closure(text, read(LOCKFILE)), [])
+AssertionError: Lists differ: ['autobyteus-web links to autobyteus-appli[65 chars]opy'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'autobyteus-web links to autobyteus-application-frontend-sdk, whose package.json the Dockerfile does not copy'
+
++ []
+- ['autobyteus-web links to autobyteus-application-frontend-sdk, whose '
+-  'package.json the Dockerfile does not copy']
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.016s
+
+FAILED (failures=1)

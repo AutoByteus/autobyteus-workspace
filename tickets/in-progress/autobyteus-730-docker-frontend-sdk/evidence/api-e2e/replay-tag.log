@@ -1,0 +1,80 @@
+(skipped) WORKDIR /app
+(skipped) RUN corepack enable
+(skipped) ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 PUPPETEER_SKIP_DOWNLOAD=1
+COPY pnpm-workspace.yaml pnpm-lock.yaml package.json -> ./
+COPY autobyteus-ts/package.json autobyteus-ts/tsconfig.build.json autobyteus-ts/tsconfig.json -> ./autobyteus-ts/
+COPY autobyteus-ts/scripts -> ./autobyteus-ts/scripts
+COPY autobyteus-application-sdk-contracts/package.json autobyteus-application-sdk-contracts/tsconfig.build.json autobyteus-application-sdk-contracts/tsconfig.json -> ./autobyteus-application-sdk-contracts/
+COPY autobyteus-application-backend-sdk/package.json autobyteus-application-backend-sdk/tsconfig.build.json autobyteus-application-backend-sdk/tsconfig.json -> ./autobyteus-application-backend-sdk/
+COPY autobyteus-agent-presentation-contracts/package.json autobyteus-agent-presentation-contracts/tsconfig.build.json autobyteus-agent-presentation-contracts/tsconfig.json -> ./autobyteus-agent-presentation-contracts/
+COPY autobyteus-collaboration-stream-contracts/package.json autobyteus-collaboration-stream-contracts/tsconfig.build.json autobyteus-collaboration-stream-contracts/tsconfig.json -> ./autobyteus-collaboration-stream-contracts/
+COPY autobyteus-team-stream-contracts/package.json autobyteus-team-stream-contracts/tsconfig.build.json autobyteus-team-stream-contracts/tsconfig.json -> ./autobyteus-team-stream-contracts/
+COPY autobyteus-server-ts/package.json autobyteus-server-ts/tsconfig.json -> ./autobyteus-server-ts/
+COPY autobyteus-web/package.json -> ./autobyteus-web/
+
+$ pnpm install --frozen-lockfile
+Scope: all 9 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1672
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+   ╭───────────────────────────────────────────────╮
+   │                                               │
+   │     Update available! 10.28.2 → 12.26.0.      │
+   │     Changelog: https://pnpm.io/v/12.26.0      │
+   │   To update, run: corepack use pnpm@12.26.0   │
+   │                                               │
+   ╰───────────────────────────────────────────────╯
+
+Progress: resolved 1672, reused 1240, downloaded 0, added 0
+Progress: resolved 1672, reused 1668, downloaded 0, added 126
+Progress: resolved 1672, reused 1668, downloaded 0, added 475
+Progress: resolved 1672, reused 1668, downloaded 0, added 632
+Progress: resolved 1672, reused 1668, downloaded 0, added 773
+Progress: resolved 1672, reused 1668, downloaded 0, added 989
+Progress: resolved 1672, reused 1668, downloaded 0, added 1398
+Progress: resolved 1672, reused 1668, downloaded 0, added 1672, done
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/735-docker/work-tag/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 9.4s using pnpm v10.28.2
+[exit 0]
+COPY autobyteus-ts -> ./autobyteus-ts
+COPY autobyteus-application-sdk-contracts -> ./autobyteus-application-sdk-contracts
+COPY autobyteus-application-backend-sdk -> ./autobyteus-application-backend-sdk
+COPY autobyteus-agent-presentation-contracts -> ./autobyteus-agent-presentation-contracts
+COPY autobyteus-collaboration-stream-contracts -> ./autobyteus-collaboration-stream-contracts
+COPY autobyteus-team-stream-contracts -> ./autobyteus-team-stream-contracts
+COPY autobyteus-server-ts -> ./autobyteus-server-ts
+COPY autobyteus-web -> ./autobyteus-web
+(skipped) RUN pnpm -C autobyteus-agent-presentation-contracts build
+(skipped) RUN pnpm -C autobyteus-collaboration-stream-contracts build
+(skipped) RUN pnpm -C autobyteus-team-stream-contracts build
+(skipped) RUN pnpm -C autobyteus-server-ts exec prisma generate --schema prisma/schema.prisma
+(skipped) RUN pnpm -C autobyteus-server-ts build
+(skipped) RUN pnpm -C autobyteus-web build:mobile-web
+COPY scripts/server-package -> ./scripts/server-package
+
+$ pnpm --filter autobyteus-server-ts deploy work-tag/out/server-package --legacy --prod
+ WARN  Shared workspace lockfile detected but configuration forces legacy deploy implementation.
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: /Users/normy/Library/pnpm/store/v10
+  Virtual store is at:             work-tag/out/server-package/node_modules/.pnpm
+Progress: resolved 1, reused 0, downloaded 0, added 0
+autobyteus-web                           |  WARN  deprecated crypto-js@4.2.0
+/private/tmp/735-docker/work-tag/autobyteus-web:
+ ERR_PNPM_WORKSPACE_PKG_NOT_FOUND  In autobyteus-web: "@autobyteus/application-frontend-sdk@workspace:*" is in the dependencies but no package named "@autobyteus/application-frontend-sdk" is present in the workspace
+
+This error happened while installing a direct dependency of /private/tmp/735-docker/work-tag/autobyteus-web
+
+Packages found in the workspace: 
+[exit 1]
