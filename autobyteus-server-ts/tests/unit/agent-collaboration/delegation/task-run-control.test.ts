@@ -31,6 +31,13 @@ describe("TaskRunControl", () => {
     expect(control({ teamStatuses: ["idle", "running"] }).control.ownStatus({ teamRunId: "eng" })).toBe("running");
     expect(control().control.ownStatus({ teamRunId: "eng" })).toBeNull();
   });
+
+  it("autobyteus-729 DEC-004: an active team whose members are all offline is idle, never offline; a stopped one is null", () => {
+    expect(control({ teamStatuses: ["offline", "offline", "offline"] }).control.ownStatus({ teamRunId: "eng" })).toBe("idle");
+    expect(control({ teamStatuses: [] }).control.ownStatus({ teamRunId: "eng" })).toBe("idle");
+    expect(control({ teamStatuses: ["offline", "error"] }).control.ownStatus({ teamRunId: "eng" })).toBe("error");
+    expect(control({ teamStatuses: null }).control.ownStatus({ teamRunId: "eng" })).toBeNull();
+  });
 });
 
 /**

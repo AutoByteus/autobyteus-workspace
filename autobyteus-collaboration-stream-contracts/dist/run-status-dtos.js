@@ -32,7 +32,9 @@ const agentStatus = z.object({ agentRunId: nonEmptyStringSchema, status: runAgen
 export const runStatusAnswerSchema = z.enum(["ok", "not_found", "unreachable"]);
 /**
  * A run's own state (G-A4): the node's answer, the peer node's name when it did not answer, and the run's own status:
- * an agent run's agent's, a team's or org's from its own agents by the one team status rule. `null` unless answered.
+ * an agent run's agent's, a team's or org's from its own agents by the one team status rule. A team or org that is live on
+ * this node is never `offline` (autobyteus-729 DEC-004: `idle` when no agent ranks higher); a peer run's has no liveness
+ * here and follows its agents. `null` unless answered.
  * `backgroundTasksRunning`: the sum over its own agents (autobyteus-448); `0` unless answered.
  * `lastTurnFailed` (autobyteus-83): one of its own agents is `offline` with its failure open (a live agent's `error` is in
  * `status`); `false` unless answered.

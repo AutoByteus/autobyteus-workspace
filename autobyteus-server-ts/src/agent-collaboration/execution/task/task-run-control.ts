@@ -1,4 +1,4 @@
-import { foldTeamAggregateStatus, type AgentExecutionStatus } from "@autobyteus/collaboration-stream-contracts";
+import { foldLiveTeamStatus, type AgentExecutionStatus } from "@autobyteus/collaboration-stream-contracts";
 import { normalizeAgentApiStatus } from "../../../agent-execution/domain/agent-status-payload.js";
 import type { AgentRunService } from "../../../agent-execution/services/agent-run-service.js";
 import type { TeamRunService } from "../../../agent-team-execution/services/team-run-service.js";
@@ -39,7 +39,10 @@ export class TaskRunControl {
   }
 }
 
-/** A run's own live status by its identity (an agent run's agent; a team run's members, folded); `null` when not running. */
+/**
+ * A run's own live status by its identity (an agent run's agent; a team run's members, folded, never offline while it
+ * runs: autobyteus-729 DEC-004); `null` when not running.
+ */
 export const runOwnStatus = (runs: Readonly<{
   agentRuns: Pick<AgentRunService, "getAgentRun">;
   teamRuns: Pick<TeamRunService, "getActiveTeamRun">;
@@ -49,5 +52,5 @@ export const runOwnStatus = (runs: Readonly<{
     return run ? normalizeAgentApiStatus(run.getStatusSnapshot().status) : null;
   }
   const team = runs.teamRuns.getActiveTeamRun(execution.teamRunId);
-  return team ? foldTeamAggregateStatus(team.getLeafAgentStatusSnapshots().map((snapshot) => snapshot.details.status), "live") : null;
+  return team ? foldLiveTeamStatus(team.getLeafAgentStatusSnapshots().map((snapshot) => snapshot.details.status)) : null;
 };

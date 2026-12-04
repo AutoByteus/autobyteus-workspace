@@ -137,9 +137,9 @@ describe('Settings: stop and change a copy (SR-007)', () => {
     expect(card(wrapper).get('[data-test="run-setting-model"]').find('[data-test="run-setting-locked"]').exists()).toBe(true)
   })
 
-  it('a running Team copy\'s member: the header stops its Team copy (never one member)', async () => {
+  it('a running Team copy\'s member: the stop names its Team copy and stops it (never one member; 729: in visible text)', async () => {
     wrapper = running(copyOf(runningRows(['lead-run']), 'team_member:se-copy:cr-run'))
-    expect(wrapper.get('[data-test="run-member-stop"]').attributes('title')).toContain('se')
+    expect(wrapper.get('[data-test="run-member-stop"]').text()).toBe('Stop se')
     await wrapper.get('[data-test="run-member-stop"]').trigger('click')
     expect(wrapper.emitted('stop-delegated')).toEqual([[{ teamRunId: 'se-copy' }]])
   })
