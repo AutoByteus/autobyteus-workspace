@@ -152,6 +152,17 @@ See the design spec for target decisions. Findings (2026-12-04, all `Read` unles
 - AF-07: `ParameterSchema` → JSON via `toJsonSchema()`; the native schema projector already checks the projection is faithful to the declared JSON schema, so the schema the model sees is the declared one.
 - AF-08: File sizes: `agent-tool-search.ts` 134 lines, `tool-phase.ts` 416, `base-tool.ts` 338, `application-agent-tool.ts` 72 (all under 500).
 
+## Side Question: node-pty `spawn-helper` On linux-arm64 (FU-003; asked by `/project_task_manager`, 2026-12-04)
+
+Not part of this ticket; answered for the result. Worktree at `b1fed2e0ae`, linux-arm64 container, node v22.23.5, node-pty 1.1.0.
+
+- **Read:** node-pty creates and uses `spawn-helper` only on macOS. `binding.gyp` builds the `spawn-helper` target only under `OS=="mac"`. In `src/unix/pty.cc` (`pty.fork`), `helper_path` is used inside `#if defined(__APPLE__)` (`posix_spawn` of the helper); every other platform takes `forkpty(3)` and `execvp`, and ignores the path.
+- **Read:** this install has no linux prebuild (`prebuilds/` holds darwin and win32 only), so node-pty was compiled here: `build/Release/pty.node`, and no `spawn-helper`. That is the correct Linux layout.
+- **Measured:** `node scripts/fix-node-pty-permissions.mjs` prints `[node-pty-fix] skipped: no spawn-helper found`, which is correct for Linux (nothing to repair). A raw `node-pty` `spawn('/bin/sh', …)` printed its output and exited 0.
+- **Read:** at runtime, `ensureNodePtySpawnHelperExecutable()` (`autobyteus-ts/src/tools/terminal/node-pty-bootstrap.ts:241-252`) returns `false` when no helper is found, and `PtySession.start` / `IsolatedPtySession.start` continue (`pty-session.ts:68`, `isolated-pty-session.ts:66`). The `resolutionError` "selected node-pty spawn-helper is missing" (`node-pty-bootstrap.ts:184`) is only used in a diagnostic after a failed start (`isolated-pty-session.ts:242`). On Linux that text would wrongly name the helper as a cause; it is cosmetic.
+- **Measured:** `vitest run tests/integration/tools/terminal/pty-session.test.ts`: 5/5 pass. A temporary probe (`IsolatedPtySession` started in a temp folder, `echo PROBE_$((40+2))`) saw `PROBE_42` with `isAlive` true. The probe was deleted after the run and never committed.
+- **Conclusion:** the script and the terminal tools work on linux-arm64. FU-003 is a test defect: `isolated-pty-session.test.ts` "repairs non-executable node-pty spawn-helper" assumes a helper exists on Linux. Suggested fix for autobyteus-16: run that case only on macOS. Optionally, stop reporting a missing helper as a resolution error off macOS.
+
 ## Requirement Implications
 
 - The defect is a lookup by node-wide name for a per-run thing: REQ-001/REQ-004 and DEC-001.
