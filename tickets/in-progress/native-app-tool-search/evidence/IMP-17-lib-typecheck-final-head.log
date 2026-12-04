@@ -1,0 +1,11 @@
+check: IMP-17 (lib-typecheck-final-head)
+command: (cd autobyteus-ts && corepack pnpm exec tsc --noEmit -p tsconfig.build.json; echo build-config-exit=$?; corepack pnpm exec tsc --noEmit -p tsconfig.json > /tmp/ab54/tsc-final.txt 2>&1; echo test-config-error-count=$(grep -c 'error TS' /tmp/ab54/tsc-final.txt); echo errors-in-changed-files=$(grep -c -E 'tool-search/|tool-phase-arguments-mismatch|tests/unit/tools/base-tool|tool-search-test-tools|src/agent/tool-search|src/tools/tool-arguments-error' /tmp/ab54/tsc-final.txt))
+commit: 59190665fe
+environment: Linux 6.12.54-linuxkit, node v22.23.5, pnpm 10.28.2, NODE_ENV=production
+date: 2026-12-04T01:37:06Z
+-----
+build-config-exit=0
+test-config-error-count=204
+errors-in-changed-files=0
+-----
+exit=0

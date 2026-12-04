@@ -1,0 +1,22 @@
+check: IMP-04 (whole-suite-failures-on-base)
+command: (cd autobyteus-ts && /tmp/ab54/base-failures.sh)
+commit: 2a07accdb8 (code commit 2a07accdb8; worktree clean of tracked changes except the two always-modified paths)
+environment: Linux 6.12.54-linuxkit, node v22.23.5, pnpm 10.28.2, NODE_ENV=production
+date: 2026-12-04T01:19:54Z
+-----
+base commit: 1034a79d13
+     × repairs non-executable node-pty spawn-helper before starting the bridge 2ms
+     × rejects an existing inaccessible absolute cwd before foreground execution starts 36ms
+     × rejects an existing inaccessible absolute cwd before background spawning starts 31ms
+     × ingests tool calls/results and follow-up responses 20008ms
+     × runs two agents concurrently and executes tool calls 20585ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+ FAIL  tests/integration/agent/memory-tool-call-flow.test.ts > Memory tool call flow (LM Studio) > ingests tool calls/results and follow-up responses
+ FAIL  tests/integration/tools/terminal/isolated-pty-session.test.ts > IsolatedPtySession integration > repairs non-executable node-pty spawn-helper before starting the bridge
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before foreground execution starts
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before background spawning starts
+ Test Files  4 failed | 3 passed (7)
+      Tests  5 failed | 41 passed | 1 skipped (47)
+-----
+exit=0

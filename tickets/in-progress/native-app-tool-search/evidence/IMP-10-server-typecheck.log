@@ -1,0 +1,20 @@
+check: IMP-10 (server-typecheck)
+command: (cd . && corepack pnpm -C autobyteus-server-ts typecheck 2>&1 | tail -12; exit ${PIPESTATUS[0]})
+commit: 628fbd2e53
+environment: Linux 6.12.54-linuxkit, node v22.23.5, pnpm 10.28.2, NODE_ENV=production
+date: 2026-12-04T01:30:36Z
+-----
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Help us improve the Prisma ORM for everyone. Share your feedback in a short 2-min survey: https://pris.ly/orm/survey/release-5-22
+
+
+> autobyteus-server-ts@0.1.1 typecheck /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.9s
+[typecheck] server tests (tsconfig.tests.json): 925 errors, exit 2, 50.5s
+[typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+[typecheck] PASS
+-----
+exit=0

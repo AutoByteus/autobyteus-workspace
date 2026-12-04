@@ -1,0 +1,90 @@
+check: IMP-12 (mutation-checks)
+command: (cd . && /tmp/ab54/mutate.sh)
+commit: 628fbd2e53
+environment: Linux 6.12.54-linuxkit, node v22.23.5, pnpm 10.28.2, NODE_ENV=production
+date: 2026-12-04T01:34:09Z
+-----
+=== M-01: mutated autobyteus-ts/src/agent/tool-search/agent-tool-search.ts
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+     × returns the definition of the tool the agent has, not a registered one of the same name (AC-002) 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 23 passed (24)
+--- restored; diff vs HEAD: 0 lines
+=== M-02: mutated autobyteus-ts/src/agent/tool-search/agent-tool-search.ts
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+     × finds a per-run tool by exact name and returns its full definition (AC-001) 8ms
+     × finds a per-run tool by words of its name, argument names and description (AC-001) 2ms
+     × names a per-run tool in the searchable tools of a no-match answer, and answers as before for a tool it does not have (AC-001) 1ms
+     × returns the definition of the tool the agent has, not a registered one of the same name (AC-002) 1ms
+     × sends a per-run tool in every request when every tool is listed (AC-004) 1ms
+     × gives the one tool's definition in the form search_tools returns 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  6 failed | 18 passed (24)
+--- restored; diff vs HEAD: 0 lines
+=== M-03: mutated autobyteus-ts/src/agent/loop/tool-phase.ts
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+     × answers a listed tool called directly with today's text and no schema line 3ms
+     × answers a searchable tool called directly with today's text and no schema line 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+--- restored; diff vs HEAD: 0 lines
+=== M-04: mutated autobyteus-ts/src/agent/loop/tool-phase.ts
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+     × adds no schema line for a failure that is not an argument mismatch 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+--- restored; diff vs HEAD: 0 lines
+=== M-05: mutated autobyteus-ts/src/tools/base-tool.ts
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+     × marks an argument mismatch with ToolArgumentsError and keeps the text a model reads (AC-003) 5ms
+     × names the problems and carries the definition of a registered searchable tool (rejected in prepare) 12ms
+     × carries only that one tool's definition, never the whole tool set (QR-002) 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed (2)
+      Tests  3 failed | 14 passed (17)
+--- restored; diff vs HEAD: 0 lines
+=== M-06: mutated autobyteus-ts/src/agent/tool-search/agent-tool-search.ts
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ Test Files  2 passed (2)
+      Tests  32 passed (32)
+--- restored; diff vs HEAD: 0 lines
+=== M-07: mutated autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.ts
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+     × carries its own definition: the declaration, which no registry holds 7ms
+     × is found by the tool search by exact name and by words, with the declared schema 3ms
+     × is in the request of an agent that lists every tool 2ms
+       × answers a call_tool call with the problems and the tool's definition 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  4 failed | 12 passed (16)
+--- restored; diff vs HEAD: 0 lines
+=== M-08: mutated autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.ts
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+     × rejects raw integer string before any worker invocation 21ms
+     × rejects raw number string before any worker invocation 10ms
+     × rejects raw boolean alias before any worker invocation 8ms
+     × rejects raw empty-string array before any worker invocation 9ms
+     × rejects raw nested integer string before any worker invocation 7ms
+     × names the validation problems in a ToolArgumentsError and keeps the gateway's error as its cause 6ms
+       × answers a call_tool call with the problems and the tool's definition 8ms
+       × answers a direct call with the problems only: its definition is already in every request 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  8 failed | 8 passed (16)
+--- restored; diff vs HEAD: 0 lines
+=== M-09: mutated autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.ts
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+     × names the validation problems in a ToolArgumentsError and keeps the gateway's error as its cause 13ms
+       × answers a call_tool call with the problems and the tool's definition 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 passed (16)
+--- restored; diff vs HEAD: 0 lines
+=== final: tracked source diff vs HEAD:
+(end)
+-----
+exit=0

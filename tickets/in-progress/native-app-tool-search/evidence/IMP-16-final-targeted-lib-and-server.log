@@ -1,0 +1,12 @@
+check: IMP-16 (final-targeted-lib-and-server)
+command: (cd . && (cd autobyteus-ts && corepack pnpm exec vitest run tests/unit/agent/tool-search tests/unit/agent/loop tests/unit/tools/base-tool.test.ts tests/unit/agent/context 2>&1 | grep -E '^ +×|Test Files|Tests '); (cd autobyteus-server-ts && corepack pnpm exec vitest run tests/unit/agent-execution/backends/autobyteus tests/unit/application-agent-tools 2>&1 | grep -E '^ +×|Test Files|Tests '))
+commit: 59190665fe
+environment: Linux 6.12.54-linuxkit, node v22.23.5, pnpm 10.28.2, NODE_ENV=production
+date: 2026-12-04T01:36:21Z
+-----
+ Test Files  21 passed (21)
+      Tests  168 passed (168)
+ Test Files  13 passed (13)
+      Tests  118 passed (118)
+-----
+exit=0
