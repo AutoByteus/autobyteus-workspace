@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.js";
 import { pairNodes } from "../helpers/pair-nodes.js";
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 
 /**
  * autobyteus-500 FU-011 with autobyteus-492 merged: `list_running_agents` reads the host's `PeerDiscoveryAccess`, passed in
@@ -172,8 +173,8 @@ const send = async (node: Node, runId: string, content: string) => {
       `${runId} turn`, 90_000);
   } finally { socket.terminate(); }
 };
-const conversation = async (node: Node, runId: string) => JSON.stringify((await node.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`,
-  { id: runId })).getRunProjection?.conversation ?? []);
+const conversation = async (node: Node, runId: string) => JSON.stringify(historyEntriesOfFrames((await node.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`,
+  { id: runId })).getRunProjection?.conversation ?? []) ?? []);
 /** Agent Tools MCP: the AGY run calls the tool; its reply carries the result. */
 const mcpCall = async (node: Node, runId: string, args: Rec): Promise<Rec> => {
   const count = async () => (await conversation(node, runId)).split("CALLED:").length - 1;

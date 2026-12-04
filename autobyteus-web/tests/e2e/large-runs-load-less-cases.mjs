@@ -5,7 +5,7 @@
 //
 // Cases:
 //   LRL-001 (AC-003, QR-005, REQ-001) A stopped six-member Team run whose members all have conversations, opened from the
-//           Workspaces tree in a fresh page: one member projection and one file-change request (the focused member);
+//           Workspaces tree in a fresh page: one member stream (autobyteus-688 C-6) and one file-change request (the focused member);
 //           another member opened: one more pair, for it only; going back loads nothing; every member row is shown; the
 //           Team tab asks for the focused participant's messages once and lists the stored ones.
 //   LRL-002 (AC-003, QR-005) A stopped Org run (agents and a placed Team) opened from the Workspaces tree: at most one member
@@ -30,8 +30,9 @@ import { randomUUID } from 'node:crypto'
 import { ownerSocketUrl } from './fixtures/probe-node-access.mjs'
 
 const PARTICIPANT_OP = 'CollaborationParticipantMessages'
-const TEAM_OPS = ['GetTeamMemberRunProjection', 'GetTeamMemberFileChanges']
-const ORG_OPS = ['GetAgentOrgMemberRunProjection', 'GetAgentOrgMemberFileChanges']
+// A member's conversation loads from its own stream (autobyteus-688 C-6): its opening is logged as `MemberStream`.
+const TEAM_OPS = ['MemberStream', 'GetTeamMemberFileChanges']
+const ORG_OPS = ['MemberStream', 'GetAgentOrgMemberFileChanges']
 
 export function registerLargeRunsLoadLessCases(h) {
   const { defineCase, assert, waitFor, delay, sel, settle, shot, gql, callTool, newChatFor, chooseModel, typeAndSend,
@@ -74,13 +75,19 @@ export function registerLargeRunsLoadLessCases(h) {
     return objectsIn(h).find((r) => r.teamRunId === teamRunId)?.isActive ?? null
   }
 
-  /** GraphQL operations a page issues, with their variables (counted per window). */
+  /** GraphQL operations a page issues, with their variables, and the member streams it opens (counted per window). */
   const watchOps = (page) => {
     const log = []
     const onRequest = (r) => { if (!r.url().endsWith('/graphql')) return; try { const b = r.postDataJSON(); log.push({ op: b.operationName, v: b.variables ?? {} }) } catch { /* not JSON */ } }
+    const onSocket = (ws) => {
+      const url = new URL(ws.url())
+      const member = /^\/ws\/agent\/([^/]+)$/.exec(url.pathname)
+      if (member && url.searchParams.get('root_kind')) log.push({ op: 'MemberStream', v: { agentRunId: decodeURIComponent(member[1]), rootKind: url.searchParams.get('root_kind'), rootRunId: url.searchParams.get('root_run_id') } })
+    }
     page.on('request', onRequest)
+    page.on('websocket', onSocket)
     return { mark: () => log.length, since: (m, ops) => log.slice(m).filter((e) => !ops || ops.includes(e.op)),
-      stop: () => page.off('request', onRequest) }
+      stop: () => { page.off('request', onRequest); page.off('websocket', onSocket) } }
   }
   const countBy = (entries) => entries.reduce((m, e) => { const id = e.v.agentRunId ?? e.v.runId ?? '-'; const k = `${e.op}:${id}`; return { ...m, [k]: (m[k] || 0) + 1 } }, {})
   /** Waits until the page issues no GraphQL request for `ms`. */
@@ -181,7 +188,7 @@ export function registerLargeRunsLoadLessCases(h) {
       const memberLoads = ownTeam(watch.since(openMark, TEAM_OPS))
       r.loadedAtOpen = [...new Set(memberLoads.map((e) => e.v.agentRunId))]
       assert(r.loadedAtOpen.length === 1 && memberLoads.filter((e) => e.op === TEAM_OPS[0]).length === 1 && memberLoads.filter((e) => e.op === TEAM_OPS[1]).length === 1,
-        'open: one projection and one file-change request, for one member', r.openOps)
+        'open: one member stream and one file-change request, for one member', r.openOps)
       r.focused = r.loadedAtOpen[0]
       r.memberRowsShown = await cold.locator(`[data-team-run-id="${r.teamRunId}"][data-test^="workspace-team-member-"]`).count()
       assert(r.memberRowsShown >= roles.length, 'every member row is shown', r.memberRowsShown)
@@ -194,12 +201,16 @@ export function registerLargeRunsLoadLessCases(h) {
       await quiet(watch)
       r.otherOps = countBy(ownTeam(watch.since(otherMark, TEAM_OPS)))
       assert(JSON.stringify(Object.keys(r.otherOps).sort()) === JSON.stringify(TEAM_OPS.map((op) => `${op}:${other}`).sort())
-        && Object.values(r.otherOps).every((n) => n === 1), 'another member: one projection and one file-change request, for it only', r.otherOps)
+        && Object.values(r.otherOps).every((n) => n === 1), 'another member: one member stream and one file-change request, for it only', r.otherOps)
       const backMark = watch.mark()
       await memberRowOf(cold, r.teamRunId, Object.keys(r.members).find((k) => r.members[k] === r.focused)).click()
       await quiet(watch)
+      // Another Team's operations stay out of the count (autobyteus-697). C-6: the view keeps one member stream; going back
+      // opens that member's stream again, and its snapshot reads the member's file changes by its kind (as a run's snapshot
+      // does); nothing is loaded for another member.
       r.backOps = countBy(ownTeam(watch.since(backMark, TEAM_OPS)))
-      assert(Object.keys(r.backOps).length === 0, 'going back to a loaded member loads nothing', r.backOps)
+      assert(JSON.stringify(r.backOps) === JSON.stringify({ [`MemberStream:${r.focused}`]: 1, [`GetTeamMemberFileChanges:${r.focused}`]: 1 }),
+        'going back to a member opens its stream and reads its file changes once, and loads nothing else', r.backOps)
 
       // The Team tab: one participant request for the focused member; the stored messages listed.
       const tabMark = watch.mark()
@@ -289,7 +300,7 @@ export function registerLargeRunsLoadLessCases(h) {
       await quiet(watch)
       r.writerOps = countBy(watch.since(writerMark, ORG_OPS))
       assert(JSON.stringify(Object.keys(r.writerOps).sort()) === JSON.stringify(ORG_OPS.map((op) => `${op}:${writer.agentRunId}`).sort())
-        && Object.values(r.writerOps).every((n) => n === 1), 'the writer: one projection and one file-change request, for it only', r.writerOps)
+        && Object.values(r.writerOps).every((n) => n === 1), 'the writer: one member stream and one file-change request, for it only', r.writerOps)
       r.memberRowsShown = await cold.locator('[data-test^="agent-org-agent-row-"]').count()
       r.allOrgMemberLoads = countBy(watch.since(openMark, ORG_OPS))
       await shot(cold, 'LRL-002-org-open')

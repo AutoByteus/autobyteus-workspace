@@ -57,7 +57,6 @@ export async function registerRemoteCollaborationRoutes(
   post("/remote/running-agents", (gateway, body, caller) => gateway.listRunningAgents(body, caller));
   // autobyteus-278: what a peer's owner reads and drives on this node, for runs its delegation started.
   post("/remote/run-summaries", (gateway, body, caller) => gateway.runSummaries(body, caller));
-  post("/remote/agent-projection", (gateway, body, caller) => gateway.agentProjection(body, caller));
   post("/remote/owner-commands", (gateway, body, caller) => gateway.ownerCommand(body, caller));
   // autobyteus-591: the delegating node's Task state of a run its delegation started (closed: stopped before the answer).
   post("/remote/delegated-run-states", (gateway, body, caller) => gateway.deliveredRunState(body, caller));

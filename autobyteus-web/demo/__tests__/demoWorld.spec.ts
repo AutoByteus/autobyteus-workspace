@@ -3,23 +3,14 @@
 import { describe, expect, it } from 'vitest';
 import { demoGraphqlHandlers } from '../graphql';
 import { DEMO_WORKSPACE_ID } from '../graphql/definitions';
-import { activitiesOf, conversationOf } from '../world/conversations';
+import { conversationOf } from '../world/conversations';
 import { createDemoWorld, DEMO_WORKSPACE_NAME, type DemoRun } from '../world/DemoWorld';
 import { folderFile, isFolderPath } from '../world/folder';
-import { addressOf } from '../world/projections';
 
 const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
 const agents = world.allRuns().flatMap((run) => run.agents);
 
 describe('the demo world', () => {
-  it('lists each tool call once: an agent\'s Activity holds its conversation\'s calls, by their ids', () => {
-    for (const agent of agents) {
-      const calls = new Set(conversationOf(world, agent).filter((entry) => entry.kind === 'tool_call').map((entry) => entry.invocationId));
-      const activity = activitiesOf(world, agent).map((entry) => entry.invocationId as string);
-      expect(activity.filter((id) => !calls.has(id)), `${agent.key}`).toEqual([]);
-    }
-  });
-
   it('opens each delegated run with its work packet as a "New task" notice, never a message of the person\'s (autobyteus-677)', () => {
     const delegated = world.allRuns().filter((run) => run.delegator && !run.startedInDemo);
     expect(delegated.length).toBeGreaterThan(0);
@@ -31,8 +22,10 @@ describe('the demo world', () => {
     }
   });
 
+  // A view's Activity is folded from its history frames' tool calls (autobyteus-688 C-1).
   it('gives every sample agent Activity, a stopped run\'s too (REQ-004)', () => {
-    const without = agents.filter((agent) => !agent.run.startedInDemo && activitiesOf(world, agent).length === 0).map((agent) => agent.key);
+    const without = agents.filter((agent) => !agent.run.startedInDemo
+      && !conversationOf(world, agent).some((entry) => entry.kind === 'tool_call')).map((agent) => agent.key);
     expect(without).toEqual([]);
   });
 
@@ -50,20 +43,15 @@ describe('the demo world', () => {
     for (const run of world.allRuns()) {
       answers.push(demoGraphqlHandlers.GetRunTree({ kind: kindOf(run), runId: run.runId }, world));
       if (run.kind === 'agent') {
-        answers.push(demoGraphqlHandlers.GetRunProjection({ runId: run.runId }, world));
         answers.push(demoGraphqlHandlers.GetAgentRunResumeConfig({ runId: run.runId }, world));
         answers.push(demoGraphqlHandlers.AgentRunModelOptions({ agentRunId: run.runId }, world));
         answers.push(demoGraphqlHandlers.GetAgentRunCollaboration({ runId: run.runId }, world));
       } else if (run.kind === 'team') {
         answers.push(demoGraphqlHandlers.GetTeamRunResumeConfig({ teamRunId: run.runId }, world));
         answers.push(demoGraphqlHandlers.TeamRunModelOptions({ teamRunId: run.runId }, world));
-        for (const agent of run.agents) answers.push(demoGraphqlHandlers.GetTeamMemberRunProjection({ teamRunId: run.runId, agentRunId: agent.agentRunId }, world));
       } else {
         answers.push(demoGraphqlHandlers.GetAgentOrgRunInspection({ orgRunId: run.runId }, world));
         answers.push(demoGraphqlHandlers.AgentOrgRunModelOptions({ orgRunId: run.runId, teamWorkspacePatches: [] }, world));
-        for (const agent of run.agents) {
-          answers.push(demoGraphqlHandlers.GetAgentOrgMemberRunProjection({ orgRunId: run.runId, memberAddress: addressOf(agent), agentRunId: agent.agentRunId }, world));
-        }
       }
     }
     answers.push(demoGraphqlHandlers.GetFolderChildren({ workspaceId: DEMO_WORKSPACE_ID, folderPath: '' }, world));

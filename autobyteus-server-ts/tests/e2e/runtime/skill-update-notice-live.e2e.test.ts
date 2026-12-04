@@ -9,8 +9,10 @@ import { afterAll, beforeAll, describe, expect, it, vi, type TestContext } from 
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * Live proof of active-run skill update notices (AC-001, AC-002 idle, REQ-011 history, R-1).
  *
@@ -151,7 +153,8 @@ suite("active-run skill update notice (live E2E)", () => {
 
     const socket = new WebSocket(`ws://${url.host}/ws/agent/${runId}`);
     const frames: Frame[] = [];
-    socket.on("message", (raw) => { try { frames.push(JSON.parse(String(raw)) as Frame); } catch { /* ignore */ } });
+    // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+    socket.on("message", (raw) => { try { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)))); } catch { /* ignore */ } });
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
     const until = async (predicate: () => boolean, label: string, ms = 300_000) => {
       const deadline = Date.now() + ms;
@@ -195,8 +198,9 @@ suite("active-run skill update notice (live E2E)", () => {
       await fs.writeFile(skillMdPath, skillMd("PLUM-7731"));
       await until(() => notices().length === 1, "the busy-run notice", 30_000);
       const busyNotice = notices()[0]!;
+      // The folder and file names are inline code (autobyteus-320 item 4, skill-update-notice-builder.ts; 725 D1).
       expect(busyNotice.payload.content).toContain("[Platform notice — skill updated]");
-      expect(busyNotice.payload.content).toContain(`Your skill package \`notice-probe\` has been updated (${path.dirname(skillMdPath)}).\n\nChanged files:\n- SKILL.md (changed)\n`);
+      expect(busyNotice.payload.content).toContain(`Your skill package \`notice-probe\` has been updated (\`${path.dirname(skillMdPath)}\`).\n\nChanged files:\n- \`SKILL.md\` (changed)\n`);
       if (APPEND_RUNTIMES.includes(runtimeKind)) expect(busyNotice.payload.turn_id).toBe(busyTurnId); // appended to the busy turn
       // Next-turn runtimes with turn ids (ACP/Grok): the notice is its own turn right after the busy one.
       if (runtimeKind === "grok_build") {
@@ -225,8 +229,8 @@ suite("active-run skill update notice (live E2E)", () => {
       expect(textSince(idleStart)).toContain("MANGO-4242");
 
       // 5. History: both notices as system notices; the user's messages as typed.
-      const conversation = (await gql(`query($runId: String!) { getRunProjection(runId: $runId) { conversation } }`, { runId }))
-        .getRunProjection.conversation as Array<Record<string, any>>;
+      const conversation = historyEntriesOfFrames((await gql(`query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }`, { runId }))
+        .getRunProjection.conversation ?? []) as Array<Record<string, any>>;
       const systemNotices = conversation.filter((entry) => entry.kind === "system_task_notification" && entry.senderId === SENDER);
       const userMessages = conversation.filter((entry) => entry.role === "user").map((entry) => String(entry.content ?? ""));
       console.info(`[skill notice ${runtimeKind}]`, JSON.stringify({ notices: systemNotices.length, userMessages }));
@@ -284,7 +288,8 @@ suite("active-run skill update notice (live E2E)", () => {
 
     const socket = new WebSocket(`ws://${url.host}/ws/agent/${runId}`);
     const frames: Frame[] = [];
-    socket.on("message", (raw) => { try { frames.push(JSON.parse(String(raw)) as Frame); } catch { /* ignore */ } });
+    // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+    socket.on("message", (raw) => { try { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)))); } catch { /* ignore */ } });
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
     const until = async (predicate: () => boolean | Promise<boolean>, label: string, ms = 300_000) => {
       const deadline = Date.now() + ms;
@@ -335,7 +340,7 @@ suite("active-run skill update notice (live E2E)", () => {
       await until(() => count("TURN_COMPLETED") > continueCompleted && idle() && notices().length >= 1, "the continued turn");
       await new Promise((r) => setTimeout(r, 1000));
       expect(notices()).toHaveLength(1);
-      expect(notices()[0]!.payload.content).toContain(`Your skill package \`notice-probe\` has been updated (${path.dirname(skillMdPath)}).\n\nChanged files:\n- SKILL.md (changed)\n`);
+      expect(notices()[0]!.payload.content).toContain(`Your skill package \`notice-probe\` has been updated (\`${path.dirname(skillMdPath)}\`).\n\nChanged files:\n- \`SKILL.md\` (changed)\n`);
       expect(textSince(resumed)).toContain("BIRCH-8642");
 
       // 4. Stopped and deleted from history: its memory folder is removed and does not come back,

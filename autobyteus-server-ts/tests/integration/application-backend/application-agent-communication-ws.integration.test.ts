@@ -10,7 +10,6 @@ import {
   TeamRunEventSourceType,
   type TeamRunEvent,
 } from "../../../src/agent-team-execution/domain/team-run-event.js";
-import type { RootEventListener } from "../../../src/agent-team-execution/services/team-run-event-publisher.js";
 import { ApplicationRunBindingLifecycleHub } from "../../../src/application-orchestration/services/application-run-binding-lifecycle-hub.js";
 import { ApplicationAgentTargetAuthorizationService } from "../../../src/application-orchestration/services/application-agent-target-authorization-service.js";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
@@ -120,8 +119,7 @@ describe("Application agent communication WebSocket integration", () => {
   let baseUrl: string;
   let lifecycleHub: ApplicationRunBindingLifecycleHub;
   let agentListeners: Set<(event: AgentRunEvent) => void>;
-  let teamListeners: Set<RootEventListener<TeamRunEvent>>;
-  let teamChangeSequence: number;
+  let teamListeners: Set<(event: TeamRunEvent) => void>;
   let agentPostUserMessage: ReturnType<typeof vi.fn>;
   let teamPostMessage: ReturnType<typeof vi.fn>;
   const connections: ApplicationAgentConnection[] = [];
@@ -130,7 +128,6 @@ describe("Application agent communication WebSocket integration", () => {
     lifecycleHub = new ApplicationRunBindingLifecycleHub();
     agentListeners = new Set();
     teamListeners = new Set();
-    teamChangeSequence = 0;
     agentPostUserMessage = vi.fn(async () => ({ accepted: true }));
     teamPostMessage = vi.fn(async () => ({ accepted: true }));
 
@@ -185,7 +182,7 @@ describe("Application agent communication WebSocket integration", () => {
       } as never,
       teamRunManager: {
         getActiveTeamRun: (runId: string) => runId === "team-run" ? {
-          subscribeToEvents: (listener: RootEventListener<TeamRunEvent>) => {
+          subscribeToEvents: (listener: (event: TeamRunEvent) => void) => {
             teamListeners.add(listener);
             return () => teamListeners.delete(listener);
           },
@@ -286,9 +283,9 @@ describe("Application agent communication WebSocket integration", () => {
         providerSecret: "must-not-cross",
       },
     });
+    // The Team root gives its own readers every event as published (autobyteus-688 C-6), unnumbered.
     const emitTeam = (event: TeamRunEvent): void => {
-      const sequenced = { changeSequence: ++teamChangeSequence, event };
-      for (const listener of teamListeners) listener(sequenced);
+      for (const listener of teamListeners) listener(event);
     };
     emitTeam({
       eventSourceType: TeamRunEventSourceType.COMMUNICATION,

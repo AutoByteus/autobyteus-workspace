@@ -25,6 +25,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { delegatedNodes, readRunTree } from './fixtures/run-tree.mjs'
+import { historyEntriesOfFrames } from './history-entries.mjs'
 
 export function registerDelegatedCopyOwnFileCases(h) {
   const { defineCase, assert, waitFor, delay, sel, settle, shot, gql, callTool, objectsIn, pick,
@@ -50,7 +51,8 @@ export function registerDelegatedCopyOwnFileCases(h) {
     const params = new URL(page.url().includes('#') ? page.url().split('#')[1] : page.url(), 'http://probe.local').searchParams
     return params.get('runId') ?? params.get('rootRunId') ?? params.get('orgRunId')
   }
-  const memberProjection = async (teamRunId, agentRunId) => (await gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){agentRunId conversation}}', { t: teamRunId, a: agentRunId })).getTeamMemberRunProjection
+  // autobyteus-688 DEC-014: a member's stored history, through its Team (the one history read), as entries.
+  const memberProjection = async (teamRunId, agentRunId) => ({ agentRunId, conversation: historyEntriesOfFrames((await gql('query($t:String!,$a:String!){agentRunHistoryPage(agentRunId:$a,root:{kind:"agent_team",runId:$t}){frames}}', { t: teamRunId, a: agentRunId })).agentRunHistoryPage.frames) })
   /** A copy's record in a tree DTO, by run ID (copies carry `source`). */
   /** A configured placement (slot) by address: only the root's `members` tree is searched, never task executions. */
   const configuredAt = (tree, address) => {
@@ -338,7 +340,7 @@ export function registerDelegatedCopyOwnFileCases(h) {
     assert(finalRows.length === 2 && finalRows.some((x) => x.launch.includes(MODEL_LABEL)) && finalRows.some((x) => x.launch.includes(ALT_LABEL)), 'Settings: one row per copy, each on its own model, both "As configured in this run"', r.rowsFinal)
     await shot(page, 'DCR-001-settings-two-copies-1280', 1280)
     // autobyteus-461 rule 2: the copy is its own run (its conversation by its own run ID); the slot is the team's member.
-    const c1View = JSON.stringify((await gql('query($id:String!){getRunProjection(runId:$id){runId conversation}}', { id: r.c1 })).getRunProjection)
+    const c1View = JSON.stringify(historyEntriesOfFrames((await gql('query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}', { id: r.c1 })).agentRunHistoryPage.frames))
     const slotView = JSON.stringify(await memberProjection(r.teamRunId, r.slotRunId))
     r.runView = { c1HasOwn: c1View.includes('COPY1-MARKER-DCR1') && c1View.includes('COPY1-RESUME-DCR1'), c1HasSlot: c1View.includes('SLOT-MARKER-DCR1'), slotHasOwn: slotView.includes('SLOT-MARKER-DCR1') }
     assert(r.runView.c1HasOwn && !r.runView.c1HasSlot && r.runView.slotHasOwn, 'run view: the copy shows its own conversation', r.runView)

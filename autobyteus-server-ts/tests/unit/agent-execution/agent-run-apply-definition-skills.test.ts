@@ -35,7 +35,6 @@ const createRun = (active: { value: boolean }) => {
     providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context,
     backend: backend as never,
-    commandObservers: [],
   });
   return { run, backend };
 };

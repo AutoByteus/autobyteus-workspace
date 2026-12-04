@@ -80,6 +80,8 @@ export interface UserMessage extends Message {
   mentionNames?: string[];
   messageId?: string;
   dedupeKey?: string;
+  /** The turn the node's row of this input is in (autobyteus-688 C-3); absent on a local send not confirmed yet. */
+  turnId?: string;
   /**
    * The peer node whose owner wrote this message into a run of this node (autobyteus-677 REQ-003): its row shows
    * "Owner of node <name>" and the default icon, never this node's person's picture or "You". Absent for the person's own.
@@ -95,8 +97,8 @@ export interface AIMessage extends Message {
   segments: AIResponseSegment[];
   isComplete: boolean;
   /**
-   * The turn of the latest output this block holds (autobyteus-681 S-1), from a live event's turn id or the stored
-   * projection's. Read only to continue the block with more output of the same turn; never stored.
+   * The turn of the latest output this block holds (autobyteus-681 S-1), from its frames' turn id. It continues the block
+   * with more output of the same turn, and names the block's turn for the window (autobyteus-688 C-5); never stored.
    */
   turnId?: string;
   completionTokens?: number;

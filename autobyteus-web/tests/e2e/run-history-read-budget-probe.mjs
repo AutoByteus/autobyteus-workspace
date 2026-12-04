@@ -36,6 +36,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { historyEntriesOfFrames } from './history-entries.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -192,7 +193,7 @@ const seed = async (root) => {
     const { socket } = await openSocket(`${stack.backendUrl.replace(/^http/, 'ws')}/ws/agent/${created.runId}`);
     await sleep(200);
     socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { agent_run_id: created.runId, ...ids(), content: marker, context_file_paths: [], image_urls: [] } }));
-    await until(`agent turn ${p.index}`, async () => hasTurn((await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: created.runId })).getRunProjection.conversation, marker), 180000, 500);
+    await until(`agent turn ${p.index}`, async () => hasTurn(historyEntriesOfFrames((await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: created.runId })).getRunProjection.conversation ?? []), marker), 180000, 500);
     socket.close();
     const stopped = (await gql('mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}', { id: created.runId })).terminateAgentRun;
     assert(stopped.success, stopped.message);
@@ -213,8 +214,8 @@ const seed = async (root) => {
     const { socket } = await openSocket(`${stack.backendUrl.replace(/^http/, 'ws')}/ws/agent-team/${created.teamRunId}`);
     await sleep(200);
     socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { content: marker, agent_run_id: coordinator.agentRunId, context_file_paths: [], image_urls: [], ...ids() } }));
-    await until(`team turn ${index}`, async () => hasTurn((await gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}',
-      { t: created.teamRunId, a: coordinator.agentRunId })).getTeamMemberRunProjection.conversation, marker), 180000, 500);
+    await until(`team turn ${index}`, async () => hasTurn(historyEntriesOfFrames((await gql('query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $t }) { conversation: frames }}',
+      { t: created.teamRunId, a: coordinator.agentRunId })).getTeamMemberRunProjection.conversation ?? []), marker), 180000, 500);
     socket.close();
     const stopped = (await gql('mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success message}}', { id: created.teamRunId })).terminateAgentTeamRun;
     assert(stopped.success, stopped.message);
@@ -236,8 +237,8 @@ const seed = async (root) => {
     await until(`Org ${index} stream ready`, () => frames.some((f) => f.type === 'ROOT_LIFECYCLE'), 60000);
     socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { root_subject_kind: 'agent_org', root_run_id: orgRunId, target_agent_run_id: directorNode.agentRunId,
       command_id: randomUUID(), content: marker, context_file_paths: [], image_urls: [], ...ids() } }));
-    await until(`org turn ${index}`, async () => hasTurn((await gql('query($o:String!,$m:String!,$a:String!){getAgentOrgMemberRunProjection(orgRunId:$o,memberAddress:$m,agentRunId:$a){conversation}}',
-      { o: orgRunId, m: '/director', a: directorNode.agentRunId })).getAgentOrgMemberRunProjection.conversation, marker), 180000, 500);
+    await until(`org turn ${index}`, async () => hasTurn(historyEntriesOfFrames((await gql('query($o:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $o }) { conversation: frames }}',
+      { o: orgRunId, m: '/director', a: directorNode.agentRunId })).getAgentOrgMemberRunProjection.conversation ?? []), marker), 180000, 500);
     socket.close();
     const stopped = (await gql('mutation($id:String!){terminateAgentOrgRun(agentOrgRunId:$id){success message}}', { id: orgRunId })).terminateAgentOrgRun;
     assert(stopped.success, stopped.message);

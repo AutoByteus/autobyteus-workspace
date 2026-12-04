@@ -32,6 +32,7 @@ import { attachToBrowserContext, ownerSocketUrl } from './fixtures/probe-node-ac
 import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
 import { multiPagePdf } from './mobile-file-zoom-cases.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const DIR = 'viewer-polish-647';
 const PHONE_HOST = '192.168.77.27';
 const PDFS = Object.freeze({ 'alpha-647.pdf': 3, 'beta-647.pdf': 2, 'gamma-647.pdf': 4 });
@@ -204,7 +205,7 @@ export const runViewerPolishCases = async (probe) => {
       assert(teamRun.success, teamRun.message);
       const tree = (await alpha.gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}', { id: teamRun.teamRunId })).getTeamRunResumeConfig.executionTree;
       const lead = tree.root_team.members.find(m => m.address === '/lead').agent_run_id;
-      const leadProjection = async () => JSON.stringify((await alpha.gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}', { id: teamRun.teamRunId, a: lead })).getTeamMemberRunProjection?.conversation ?? []);
+      const leadProjection = async () => JSON.stringify(historyEntriesOfFrames((await alpha.gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}', { id: teamRun.teamRunId, a: lead })).getTeamMemberRunProjection?.conversation ?? []) ?? []);
       const socket = new WebSocket(ownerSocketUrl(`${alpha.baseUrl.replace(/^http/, 'ws')}/ws/agent-team/${teamRun.teamRunId}`));
       await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
       await sleep(800);

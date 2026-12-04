@@ -1,28 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
 import { createRecordedUploadLabelFixture, recordedUploadLabelCases } from '../../../../autobyteus-server-ts/tests/fixtures/recorded-upload-labels';
 import UserMessageComponent from '../UserMessage.vue';
-import { buildConversationFromProjection } from '~/services/runHydration/runProjectionConversation';
-import { buildEventMonitorActiveTraceBrowsePresentation } from '~/services/eventMonitor/eventMonitorActiveTraceBrowsePresentation';
+import { applyEarlierHistoryPage } from '~/services/agentStreaming/earlierHistory';
+import { foldHistory, historyFrame, type HistoryFrame } from '~/test-support/historyFrames';
 import type { UserMessage } from '~/types/conversation';
 
 vi.mock('~/stores/fileExplorer', () => ({ useFileExplorerStore: () => ({ openFile: vi.fn(), openFilePreview: vi.fn() }) }));
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ isEmbeddedWindow: false }) }));
 vi.mock('~/stores/workspace', () => ({ useWorkspaceStore: () => ({ activeWorkspace: null }) }));
 
+/** The stored row as a view shows it: its history frames folded into a reopened view, or put first as an earlier page. */
+const shownRow = (surface: string, frames: HistoryFrame[]): UserMessage => {
+  if (surface !== 'page') return foldHistory('exact-run', frames).state.conversation.messages[0] as UserMessage;
+  const view = foldHistory('exact-run', [historyFrame.user({ turnId: 'later', messageId: 'later', content: 'later' })]);
+  applyEarlierHistoryPage(view, { frames, earlier: null });
+  return view.state.conversation.messages[0] as UserMessage;
+};
+
 describe('ordinary stored upload names through raw/history/page/shared Open', () => {
-  beforeEach(() => { window.open = vi.fn(); });
+  beforeEach(() => { window.open = vi.fn(); setActivePinia(createPinia()); });
   it.each(['initial', 'cold', 'page'])('%s formats only the recognized ordinary upload basename', async surface => {
     for (const input of recordedUploadLabelCases) {
-      // Actual server-owned ContextFile default, raw codec and read projections.
-      const { raw, bytes, savedRow, recordedFileName, eventId, conversation, page } =
+      // Actual server-owned ContextFile default, raw codec and history frames (autobyteus-688 C-2).
+      const { raw, bytes, savedRow, recordedFileName, eventId, frames } =
         createRecordedUploadLabelFixture(input, surface !== 'initial');
       if (!input.name) expect(recordedFileName).toBe(input.uri.split('/').at(-1));
-      const message = surface === 'page'
-        ? (buildEventMonitorActiveTraceBrowsePresentation(page as any)[0] as { message: UserMessage }).message
-        : buildConversationFromProjection('exact-run', conversation, {
-          agentDefinitionId: 'd', agentName: 'agent', llmModelIdentifier: 'model',
-        }).messages[0] as UserMessage;
+      const message = shownRow(surface, frames);
       const attachment = message.contextFilePaths![0];
       expect(attachment.displayName).toBe(input.label);
       expect(attachment.locator).toBe(input.uri);

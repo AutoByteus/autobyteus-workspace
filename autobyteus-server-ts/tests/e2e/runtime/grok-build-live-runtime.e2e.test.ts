@@ -16,6 +16,7 @@ import { isE2eTeamCommunicationMessage } from "../helpers/team-communication-mes
 import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Live Grok Build parity checks through the real Studio server and the host's own `grok` CLI
 // (paid inference on the user's Grok plan). Gated: RUN_GROK_E2E=1 and a working Grok command
 // (`GROK_BUILD_COMMAND` or `grok`). Reasoning effort defaults to `low` to keep the cost small.
@@ -264,9 +265,9 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     // Grok replays the session on `session/load`; none of it may reach the live stream.
     expect(messages.filter((m) => ["SEGMENT_START", "SEGMENT_CONTENT", "TOOL_EXECUTION_STARTED", "TOKEN_USAGE_UPDATED"]
       .includes(m.type))).toEqual([]);
-    const projection = await graphql<{ getRunProjection: { conversation: unknown[] } }>(
-      "query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId });
-    const history = JSON.stringify(projection.getRunProjection.conversation);
+    const projection = await graphql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+      "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId });
+    const history = JSON.stringify(historyEntriesOfFrames(projection.getRunProjection.conversation ?? []));
     expect(history.split(`Remember this marker: ${marker}`).length - 1).toBe(1);
     expect(history).toContain("list_dir");
     expect(history).toContain("DONE-A");
@@ -334,9 +335,9 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     expect(messages.some((m) => m.type === "ERROR")).toBe(false);
     await waitFor(messages, messages.indexOf(end), (m) => m.type === "AGENT_STATUS" && m.payload.status === "idle", "idle after");
 
-    const projection = await graphql<{ getRunProjection: { conversation: unknown[] } }>(
-      "query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId });
-    expect(projection.getRunProjection.conversation).toEqual(expect.arrayContaining([expect.objectContaining({
+    const projection = await graphql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+      "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId });
+    expect(historyEntriesOfFrames(projection.getRunProjection.conversation ?? [])).toEqual(expect.arrayContaining([expect.objectContaining({
       kind: "system_task_notification", senderId: "system.grok_provider_turn" })]));
   }, 600_000);
 
@@ -618,11 +619,11 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
       { agentOrgRunId: orgRunId });
     expect(stopped.terminateAgentOrgRun.success, stopped.terminateAgentOrgRun.message).toBe(true);
     // The stopped run's view serves it from its stored file; the next message to one of its members on it restores the run (autobyteus-461 CR-461-008).
-    const projection = await graphql<{ getAgentOrgMemberRunProjection: { conversation: unknown[] } }>(
-      `query($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
-        getAgentOrgMemberRunProjection(orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId) { conversation }
+    const projection = await graphql<{ getAgentOrgMemberRunProjection: { conversation: HistoryFrame[] } }>(
+      `query($orgRunId: String!, $agentRunId: String!) {
+        getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $agentRunId, root: { kind: "agent_org", runId: $orgRunId }) { conversation: frames }
       }`, { orgRunId, memberAddress: "/team/worker", agentRunId: worker.agentRunId });
-    expect(JSON.stringify(projection.getAgentOrgMemberRunProjection.conversation)).toContain(relayContent);
+    expect(JSON.stringify(historyEntriesOfFrames(projection.getAgentOrgMemberRunProjection.conversation ?? []))).toContain(relayContent);
     console.info("GROK_LIVE_ORG", JSON.stringify({ orgRunId }));
   }, 900_000);
 });

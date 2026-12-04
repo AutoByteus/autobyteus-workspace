@@ -22,7 +22,7 @@ import { AgentMemoryService } from "../../../src/agent-memory/services/agent-mem
 import { MemoryFileStore } from "../../../src/agent-memory/store/memory-file-store.js";
 import { SKILL_UPDATE_NOTICE_SENDER_ID } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { buildHistoricalReplayEvents } from "../../../src/run-history/projection/transformers/raw-trace-to-historical-replay-events.js";
-import { buildRunProjectionBundleFromEvents } from "../../../src/run-history/projection/run-projection-utils.js";
+import { historyEntries } from "../../helpers/history-entries.js";
 import { buildSkillUpdateNoticeMessage } from "../../../src/skill-update-notices/services/skill-update-notice-builder.js";
 
 // REQ-011 for the native AutoByteus runtime: the notice is its own system notice in the run's
@@ -62,7 +62,7 @@ const createNativeRun = async () => {
       .getRunMemoryView(path.basename(memoryDir), {
         includeRawTraces: true, includeArchive: false,
       }).rawTraces ?? [];
-    return buildRunProjectionBundleFromEvents("run-native", buildHistoricalReplayEvents(traces)).conversation;
+    return historyEntries("run-native", buildHistoricalReplayEvents(traces));
   };
   return { ingest, conversation };
 };

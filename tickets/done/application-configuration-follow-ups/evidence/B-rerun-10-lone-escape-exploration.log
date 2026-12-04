@@ -1,0 +1,15 @@
+# the lone-Escape exploration: what a bare Escape keypress (alone in a write, then a pause) does at the hidden prompt of `config set-secret`; a throwaway test on the pseudo-terminal harness, deleted after the run
+# commit: ef69ad8737 (product code 171048d178) + my test changes in the working tree; Linux aarch64 container, Node v22.23.5, root; 2026-12-03T21:20:22Z; case API-B10 (observation; finding F-3, follow-ups FU-012 taken into this ticket)
+# the saved secret is read back as the backend sends it (useWithFakeService)
+
+A  typed: abc, Esc (alone, 0.3 s pause), then "de" and Enter  ->  exit 0, secret saved as: Bearer abce   (the "d" typed after the Escape was dropped)
+B  typed: abc, Esc (alone, 0.3 s pause), Enter (0.6 s), Enter  ->  exit 0, secret saved as: Bearer abc   (the first Enter after the Escape was swallowed; a second Enter ends the line)
+C  typed: ab, Esc (alone, 0.3 s pause), then "Ocd" and Enter  ->  exit 0, secret saved as: Bearer abd   (the "O" after the Escape starts an SS3 sequence, so "O" and "c" were dropped)
+
+cause: HiddenLineEditor treats ESC as the start of a sequence even when nothing follows it in the same write (ESC x, ESC [ ... and ESC O x are dropped as a whole, also when split across writes: its documented rule)
+
+## direct check of the rule against the built editor (autobyteus-application-devkit/dist/commands/hidden-line-editor.js, each line is one HiddenLineEditor fed the parts in order; states after each part)
+abc ESC Enter       : {"states":["editing","editing","editing"],"value":"abc"}          <- one Enter after a bare Escape does not end the line
+abc ESC Enter Enter : {"states":["editing","editing","editing","done"],"value":"abc"}   <- the second Enter does
+abc ESC d e Enter   : {"states":["editing","editing","editing","done"],"value":"abce"}  <- the "d" is dropped
+ab ESC O c d Enter  : {"states":["editing","editing","editing","done"],"value":"abd"}   <- "O" and "c" are dropped

@@ -6,7 +6,6 @@ import type { RunActivity } from '~/types/activity/RunActivity';
 const highlightedId = ref<string | null>(null);
 const activities = ref<RunActivity[]>([]);
 const activeTeamContext = ref<any>(null);
-const authoritative = ref(false);
 const activeContextStoreMock = reactive({
   activeAgentContext: {
     config: { runtimeKind: 'autobyteus' },
@@ -29,9 +28,6 @@ vi.mock('~/stores/activeContextStore', () => ({
 vi.mock('~/stores/agentTeamContextsStore', () => ({
   useAgentTeamContextsStore: () => ({ get activeTeamContext() { return activeTeamContext.value; } }),
 }));
-vi.mock('~/services/runHydration/teamMemberProjectionHydrationService', () => ({
-  isTeamMemberProjectionAuthoritative: () => authoritative.value,
-}));
 
 import ActivityFeed from '../ActivityFeed.vue';
 
@@ -39,7 +35,6 @@ describe('ActivityFeed', () => {
   beforeEach(() => {
     highlightedId.value = null;
     activeTeamContext.value = null;
-    authoritative.value = false;
     activities.value = [
       {
         kind: 'tool',

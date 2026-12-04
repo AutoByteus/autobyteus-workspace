@@ -6,6 +6,7 @@ import type { RootExecutionIdentity } from "./domain/root-execution-identity.js"
 import type { ActiveCollaborationRootDirectory } from "./services/active-collaboration-root-directory.js";
 import type { RunAgentAccess, RunAgentObservation } from "./remote/run-agent-access.js";
 import type { PeerRun, PeerRunOf } from "./remote/peer-runs.js";
+import type { AgentRunActivity } from "./agent-run-activity.js";
 
 /** Where a run's statuses come from: the run itself (its own root, or its peer's handle), never its delegator. */
 export type RunStatusSources = Readonly<{
@@ -23,13 +24,17 @@ export type RunStatusSources = Readonly<{
   peerSummary(peer: PeerRun): Promise<RemoteRunSummaryEvent | null>;
   /** A held peer run's answer changed (SR-086 G-B2): the trees holding its row are told (`ChildRowsFeed.rowChanged`). */
   summaryChanged(run: RootExecutionIdentity): void;
+  /** Every agent run's events on this node, by their time (autobyteus-688 C-8): a held run's last activity. */
+  activity: Pick<AgentRunActivity, "subscribe">;
 }>;
 
 /**
  * A run's own state (SR-086 G-A2 … G-A4): the node's answer, the peer node when it did not answer, the run's own status,
- * and how many background tasks its own agents have running (autobyteus-448: the sum; 0 unless answered).
+ * how many background tasks its own agents have running (autobyteus-448: the sum; 0 unless answered), and the time of
+ * its own agents' latest event (autobyteus-688 C-8; `null` until one has an event while the run is held).
  */
-export type RunState = Readonly<{ answer: RunStatusAnswer; node: string | null; status: RunAgentStatus | null; backgroundTasksRunning: number }>;
+export type RunState = Readonly<{ answer: RunStatusAnswer; node: string | null; status: RunAgentStatus | null; backgroundTasksRunning: number;
+  lastActivityAt: string | null }>;
 /** One agent's answer: its status and how many background tasks it has running (autobyteus-448). */
 export type RunAgentAnswer = Readonly<{ status: RunAgentStatus; backgroundTasksRunning: number }>;
 
@@ -45,6 +50,8 @@ const answerOf = (status: unknown, backgroundTasksRunning: unknown): RunAgentAns
 const answerOfFrame = (message: AgentPresentationMessage): RunAgentAnswer | null =>
   message.type === "AGENT_STATUS" ? answerOf(message.payload.status, message.payload.background_tasks_running) : null;
 const keyOf = (ref: Pick<RunStatusRunRef, "kind" | "runId">): string => `${ref.kind}:${ref.runId}`;
+/** The activity bucket the run list reads by (C-8): a run's last activity is told at most once a minute. */
+const activityMinute = (time: number): number => Math.floor(time / 60_000);
 
 type Listener = Readonly<{
   statusChanged(ref: RunStatusRunRef, agentRunId: string, answer: RunAgentAnswer): void;
@@ -74,6 +81,8 @@ export class RunStatusEntry {
   private told: RunState | null = null;
   /** The Retry in flight: a later Retry joins its answer (SR-090), so several clients make one call to the node. */
   private retrying: Promise<void> | null = null;
+  /** The time of its own agents' latest event (C-8), kept at the first event of each minute. */
+  private lastActivity: number | null = null;
 
   constructor(
     readonly ref: RunStatusRunRef,
@@ -127,11 +136,20 @@ export class RunStatusEntry {
    * Its background task count: its own agent's, or the sum over a Team's or an Org's own agents (autobyteus-448).
    */
   get state(): RunState {
-    if (this.answer !== "ok") return Object.freeze({ answer: this.answer, node: this.unreachableNode, status: null, backgroundTasksRunning: 0 });
+    const lastActivityAt = this.lastActivity === null ? null : new Date(this.lastActivity).toISOString();
+    if (this.answer !== "ok") return Object.freeze({ answer: this.answer, node: this.unreachableNode, status: null, backgroundTasksRunning: 0, lastActivityAt });
     const answers = this.ref.kind === "agent" ? [this.answers.get(this.ref.runId) ?? OFFLINE] : [...this.answers.values()];
     const status = this.ref.kind === "agent" ? answers[0]!.status : foldTeamAggregateStatus(answers.map((agent) => agent.status), "live");
     const backgroundTasksRunning = answers.reduce((sum, agent) => sum + agent.backgroundTasksRunning, 0);
-    return Object.freeze({ answer: this.answer, node: this.unreachableNode, status, backgroundTasksRunning });
+    return Object.freeze({ answer: this.answer, node: this.unreachableNode, status, backgroundTasksRunning, lastActivityAt });
+  }
+
+  /** One of its own agents had an event (C-8): told when it is the first in its minute; an earlier time never is. */
+  active(agentRunId: string, occurredAt: number): void {
+    if (this.closed || !this.answers.has(agentRunId)) return;
+    if (this.lastActivity !== null && activityMinute(occurredAt) <= activityMinute(this.lastActivity)) return;
+    this.lastActivity = occurredAt;
+    this.tellState();
   }
 
   /** A peer run's latest answer from its node (G-B2), kept while the run is held; its row's launches come from it. */
@@ -170,7 +188,7 @@ export class RunStatusEntry {
     const state = this.state;
     const told = this.told;
     if (!again && told && told.answer === state.answer && told.node === state.node && told.status === state.status
-      && told.backgroundTasksRunning === state.backgroundTasksRunning) return;
+      && told.backgroundTasksRunning === state.backgroundTasksRunning && told.lastActivityAt === state.lastActivityAt) return;
     this.told = state;
     for (const listener of [...this.listeners]) listener.stateChanged(this.ref, state);
   }
@@ -287,7 +305,10 @@ export class RunStatusEntry {
 export class RunStatusService {
   private readonly entries = new Map<string, RunStatusEntry>();
 
-  constructor(private readonly sources: RunStatusSources) {}
+  constructor(private readonly sources: RunStatusSources) {
+    // C-8: an agent's event is its held runs' activity (a run's own agents are its entry's answers).
+    sources.activity.subscribe((agentRunId, occurredAt) => { for (const entry of this.entries.values()) entry.active(agentRunId, occurredAt); });
+  }
 
   /** A client's connection (one per window): it subscribes to the runs it shows. */
   connect(send: (message: RunStatusServerMessage) => void): RunStatusConnection {

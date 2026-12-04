@@ -35,7 +35,7 @@
         :agent-avatar-url="avatarUrl || null"
         :inter-agent-sender-name-by-id="senderNameByAgentRunId"
         :presentation-revision="target.context.state.eventMonitorPresentationRevision"
-        :has-earlier-active-trace-events="target.context.state.hasEarlierActiveTraceEvents"
+        :history-context="target.context"
         :browse-subject="target.browse"
         :skill-tagging="skillTagging"
         :composer-placeholder="remoteView.composerPlaceholder(composerPlaceholder)"

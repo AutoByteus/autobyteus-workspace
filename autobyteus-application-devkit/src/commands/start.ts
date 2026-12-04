@@ -4,8 +4,8 @@ import {
   ENGINE_COMMAND_SHUTDOWN_BUDGET_MS,
   startEngineHost,
 } from '../engine/autobyteus-engine-controller.js';
-import { loadApplicationDevkitConfig } from '../config/load-application-devkit-config.js';
-import { readApplicationSourceManifest } from '../package/package-assembler.js';
+import { resolveApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
+import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
 import { validateApplicationPackage } from '../validation/package-validator.js';
 import { formatValidationDiagnostics } from '../validation/validation-result.js';
 import { waitForDevelopmentShutdown } from '../development/development-process-lifetime.js';
@@ -20,18 +20,21 @@ export const runStartCommand = async (args: string[]): Promise<void> => {
   const projectRoot = path.resolve(
     readStringFlag(options, 'project-root') ?? process.cwd(),
   );
-  const config = await loadApplicationDevkitConfig(projectRoot);
-  if (!config.config.standalone.enabled) {
+  // The config and the manifest are read once for this start.
+  const state = await resolveApplicationDevelopmentProjectState(projectRoot);
+  if (!state.config.config.standalone.enabled) {
     throw new Error(
       'Standalone start is disabled. Set standalone.enabled to true in autobyteus-app.config.mjs.',
     );
   }
-  const manifest = await readApplicationSourceManifest(projectRoot);
-  const packageRoot = path.resolve(
-    readStringFlag(options, 'package-root')
-    ?? path.join(projectRoot, config.config.output.packageRoot),
-  );
-  const validation = await validateApplicationPackage(packageRoot);
+  const target = resolveStandaloneApplicationTarget({
+    projectRoot,
+    state,
+    mode: 'start',
+    packageRoot: readStringFlag(options, 'package-root'),
+    dataDir: readStringFlag(options, 'data-dir'),
+  });
+  const validation = await validateApplicationPackage(target.packageRoot);
   if (!validation.valid) {
     throw new Error(
       `The existing application build is invalid. Run pnpm build first.\n`
@@ -42,14 +45,11 @@ export const runStartCommand = async (args: string[]): Promise<void> => {
     explicitPath: readStringFlag(options, 'autobyteus'),
   });
   const host = await startEngineHost(installation, {
-    packageRoot,
-    localApplicationId: manifest.id,
-    appDataDir: path.resolve(
-      readStringFlag(options, 'data-dir')
-      ?? path.join(projectRoot, '.autobyteus', 'standalone-data'),
-    ),
+    packageRoot: target.packageRoot,
+    localApplicationId: target.localApplicationId,
+    appDataDir: target.appDataDir,
     host: readStringFlag(options, 'host'),
-    port: readPortFlag(options, 'port') ?? config.config.dev.port,
+    port: readPortFlag(options, 'port') ?? state.config.config.dev.port,
     publicBaseUrl: readStringFlag(options, 'public-base-url'),
   });
   console.log(`Standalone application ready: ${host.url}`);

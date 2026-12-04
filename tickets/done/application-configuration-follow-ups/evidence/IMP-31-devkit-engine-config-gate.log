@@ -1,0 +1,67 @@
+# IMP-31
+# command: pnpm -C autobyteus-application-devkit test:engine-config (prepare: pnpm -C ../autobyteus-server-ts build, devkit build; then the real export, config command with a running host, pseudo-terminal cases, lock wait)
+# commit: f9d039de28 (IR-007 code on the merge f3dc779d18 of origin/personal 76049d5fe1)
+# environment: Linux aarch64 container, Node v22.23.5, root; env -i, temp HOME; python3 pty available
+# date: 2026-12-03T23:11:12Z
+
+ok 1 - config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+ok 2 - config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+ok 3 - config --dev works on the dev session data dir and leaves the start data dir alone
+ok 4 - config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+ok 5 - the export translates every field kind into the frozen result shape
+ok 6 - an action the engine does not know refuses the whole call before anything is opened or written
+ok 7 - a lock released soon is waited out: the command finishes after the release and saves its value
+ok 8 - a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+ok 9 - a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+ok 10 - Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+ok 11 - Enter with nothing typed is refused ("a secret value is required") and changes nothing
+ok 12 - list at a terminal prints only the command's lines (the field lines and the readiness line)
+ok 13 - the left arrow at the hidden prompt: the saved secret is exactly "abc"
+ok 14 - the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+ok 15 - Home and End at the hidden prompt: the saved secret is exactly "abcd"
+ok 16 - F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+ok 17 - Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+ok 18 - the Tab key at the hidden prompt: the saved secret is exactly "abc"
+ok 19 - Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+ok 20 - Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+ok 21 - Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+ok 22 - bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+ok 23 - Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+ok 24 - Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+ok 25 - an escape sequence split across two writes (a slow link) is still dropped as a whole
+ok 26 - a bare Escape key before the first character does not change the secret: it is saved as "abc"
+ok 27 - a bare Escape key before more text does not change the secret: it is saved as "abcde"
+ok 28 - a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+ok 29 - a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+ok 30 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+ok 31 - a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+ok 32 - Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+# tests 32
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+test:engine-config exit 0
+
+## prepare step (excerpt of the full output: the owner's server build ran first, rule 12)
+
+> @autobyteus/application-devkit@0.1.1 test:engine-config /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit
+> pnpm test:engine-config:prepare && node --test tests/application-config-export.test.mjs tests/application-config-command.test.mjs tests/application-config-terminal.test.mjs tests/application-config-lock-wait.test.mjs
+
+
+> @autobyteus/application-devkit@0.1.1 test:engine-config:prepare /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit
+> pnpm -C ../autobyteus-server-ts build && pnpm build
+
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 13 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+38:> autobyteus-server-ts@0.1.1 build /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+42:> autobyteus-server-ts@0.1.1 build:full /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+51:> @autobyteus/application-devkit@0.1.1 build /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-application-devkit

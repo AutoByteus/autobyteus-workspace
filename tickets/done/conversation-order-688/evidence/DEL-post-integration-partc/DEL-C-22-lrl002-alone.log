@@ -1,0 +1,5 @@
+# DEL-C-22 LRL-002 rerun alone after it timed out in the full run (DEL-C-21): 'Timed out waiting for org run row'. Rule 9: that test, not its suite. Tree 8cf669241c
+# date: 2026-12-03T19:18:51Z  load: 25.02 46.61 50.19
+LRL-002 Pass AC-003, QR-005 (Org): opening a stopped Org run loads at most the focused member (none with no selection); another member loads when opened
+Summary: 1 Pass, 0 Fail
+## exit: 0

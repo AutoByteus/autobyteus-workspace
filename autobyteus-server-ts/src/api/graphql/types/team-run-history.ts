@@ -4,7 +4,6 @@ import { Arg, Field, Int, Mutation, ObjectType, Query, Resolver } from "type-gra
 import { GraphQLJSON } from "graphql-scalars";
 import { getTeamRunHistoryService } from "../../../run-history/services/team-run-history-service.js";
 import { getTeamMemberRunViewProjectionService } from "../../../run-history/services/team-member-run-view-projection-service.js";
-import { EventMonitorActiveTracePageObject } from "./event-monitor-active-trace-page.js";
 import { RunFileChangeEntryObject } from "./run-file-changes.js";
 import { projectExecutionTree } from "../../../services/agent-streaming/team-execution-view-projector.js";
 import { getAgentTeamRunManager } from "../../../agent-team-execution/services/agent-team-run-manager.js";
@@ -40,27 +39,6 @@ class TeamRunResumeConfigPayload {
   /** The sequence of the running Team's latest message through `baseChangeSequence`; null when not running (SR-007). */
   @Field(() => Int, { nullable: true })
   lastMessageChangeSequence!: number | null;
-}
-
-@ObjectType()
-class TeamMemberRunProjectionPayload {
-  @Field(() => String)
-  agentRunId!: string;
-
-  @Field(() => [GraphQLJSON])
-  conversation!: unknown[];
-
-  @Field(() => [GraphQLJSON])
-  activities!: unknown[];
-
-  @Field(() => String, { nullable: true })
-  summary?: string | null;
-
-  @Field(() => String, { nullable: true })
-  lastActivityAt?: string | null;
-
-  @Field(() => Boolean)
-  hasEarlierActiveTraceEvents!: boolean;
 }
 
 @ObjectType()
@@ -117,22 +95,6 @@ export class TeamRunHistoryResolver {
     };
   }
 
-  @Query(() => TeamMemberRunProjectionPayload)
-  async getTeamMemberRunProjection(
-    @Arg("teamRunId", () => String) teamRunId: string,
-    @Arg("agentRunId", () => String) agentRunId: string,
-  ): Promise<TeamMemberRunProjectionPayload> {
-    const projection = await this.teamMemberRunProjectionService.getProjection(teamRunId, agentRunId);
-    return {
-      agentRunId: projection.agentRunId,
-      conversation: projection.conversation,
-      activities: projection.activities,
-      summary: projection.summary,
-      lastActivityAt: projection.lastActivityAt,
-      hasEarlierActiveTraceEvents: projection.hasEarlierActiveTraceEvents,
-    };
-  }
-
   /** One team member's artifact list, located inside the named team run only (live while it runs). */
   @Query(() => [RunFileChangeEntryObject])
   async getTeamMemberFileChanges(
@@ -151,15 +113,6 @@ export class TeamRunHistoryResolver {
     // A stopped run's open view streams too (SR-045): its view's sequence, and no open work of its own (SR-062).
     const stream = getStudioRunViewStreams().streamOf(createTeamRootExecutionIdentity(teamRunId.trim()));
     return { rootTeamRunId: teamRunId.trim(), changeSequence: stream.getCurrentChangeSequence(), hasOpenExecutionWork: false };
-  }
-
-  @Query(() => EventMonitorActiveTracePageObject)
-  async getTeamMemberEventMonitorActiveTracePage(
-    @Arg("teamRunId", () => String) teamRunId: string,
-    @Arg("agentRunId", () => String) agentRunId: string,
-    @Arg("beforeCursor", () => String, { nullable: true }) beforeCursor?: string | null,
-  ): Promise<EventMonitorActiveTracePageObject> {
-    return this.teamMemberRunProjectionService.getActiveTracePage(teamRunId, agentRunId, beforeCursor);
   }
 
   @Mutation(() => DeleteStoredTeamRunMutationResult)

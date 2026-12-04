@@ -1,0 +1,70 @@
+# the host-side check of SR-006 on the FIXED build: probes/API-B-config-load-probe.mjs --mode=holds --runs=3 --holds=12 --hold-ms=1500 (a sidecar takes an exclusive lock on every application storage database of the host for 1.5 s, twelve times, 2.5 s apart, while the host's three agent runs work and its backend serves the feeder's turn and turns calls; no CLI command in this mode)
+# commit: ef69ad8737 (product code 171048d178) + my probe changes in the working tree; Linux aarch64 container, Node v22.23.5, root; 2026-12-03T21:20:44Z; case API-B11 (holds)
+# EXPECTED on the fixed build: the host waits every lock out: 0 failed calls, 0 busy lines, calls slower while a lock is held (up to the hold), no dispatch error
+{
+  "result": "Pass",
+  "mode": "holds",
+  "machineLoad": [
+    3.8,
+    4,
+    4.8
+  ],
+  "phases": {
+    "holds": {
+      "holds": 12,
+      "holdMs": 1500,
+      "everyMs": 2500,
+      "locksTaken": 36,
+      "filesLockedPerHold": 3,
+      "locksMissed": 0,
+      "hostWritesDuring": {
+        "chatCalls": 79,
+        "chunksStreamed": 9777
+      },
+      "healthSamples": 155,
+      "healthMaxMs": 1491,
+      "healthP95Ms": 1357,
+      "healthOver1sCount": 12
+    }
+  },
+  "host": {
+    "runs": 3,
+    "inputsSent": 87,
+    "feeder": {
+      "calls": 274,
+      "failures": 0,
+      "maxMs": 1641,
+      "over500ms": 12,
+      "samples": []
+    },
+    "chatCalls": 85,
+    "chunksStreamed": 9852,
+    "turnsAnswered": 82,
+    "healthStatus": 200,
+    "hostLogLinesBusy": 0,
+    "hostLogLinesWithSecret": 0
+  },
+  "hostSide": {
+    "journalEvents": 3,
+    "journalTurnCompleted": 0,
+    "journalDispatchErrors": 0,
+    "logFilesSearched": 77,
+    "logBusyLines": 0,
+    "sample": [],
+    "modelCalls": 85
+  },
+  "vault": {
+    "appConfigEntries": 0,
+    "referencedByRows": 0,
+    "orphanEntries": 0
+  },
+  "overall": {
+    "commands": 0,
+    "ok": 0,
+    "busy": 0,
+    "other": 0,
+    "secretInOutput": 0,
+    "failures": []
+  },
+  "error": null
+}

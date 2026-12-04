@@ -10,26 +10,20 @@ import { LocalMemoryRunViewProjectionProvider } from '../../autobyteus-server-ts
 import { AgentStreamSequence, readStoredTurnIds } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-stream-sequence';
 import { getAgentRunEventMessageMapper, isClientRunEvent } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper';
 import { activeRunSnapshot, agentStreamSnapshotMessage, storedRunSnapshot } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-stream-snapshot';
-import { TeamAgentEventAdapter } from '../../autobyteus-server-ts/src/agent-team-execution/services/team-agent-event-adapter';
-import { projectTeamAgentEventMessage } from '../../autobyteus-server-ts/src/services/agent-streaming/team-agent-event-websocket-projector';
-import { CollaborationAgentPresentationEventAdapter } from '../../autobyteus-server-ts/src/agent-collaboration/execution/events/collaboration-agent-presentation-event-adapter';
-import { buildTeamMemberInputEventPayload } from '../../autobyteus-server-ts/src/agent-team-execution/services/team-member-input-event-builder';
-import { createCollaborationMemberExecutionIdentity } from '../../autobyteus-server-ts/src/agent-collaboration/execution/domain/root-execution-identity';
 import type { AgentRunMetadata } from '../../autobyteus-server-ts/src/run-history/store/agent-run-metadata-types';
-import type { RunProjection } from '../../autobyteus-server-ts/src/run-history/projection/run-projection-types';
-import { parseTeamStreamServerMessage } from '@autobyteus/team-stream-contracts';
+import type { HistoryPageAt, HistoryRead } from '../../autobyteus-server-ts/src/run-history/projection/history-window';
+import { historyFrames } from '../../autobyteus-server-ts/src/services/agent-streaming/history-frames';
 import { AgentContext } from '~/types/agent/AgentContext';
 import { AgentRunState } from '~/types/agent/AgentRunState';
-import { dispatchAgentStreamMessage } from '~/services/agentStreaming/agentStreamMessageProjector';
+import { applyLiveAgentFrame } from '~/services/agentStreaming/agentStreamMessageProjector';
 import { applyAgentStreamSnapshot } from '~/services/agentStreaming/agentStreamSnapshotApplication';
 import { parseAgentStreamMessage } from '~/services/agentStreaming/protocol/agentStreamEnvelope';
-import { toAgentPresentationProjectionMessage, toAgentProjectionMessage } from '~/services/agentStreaming/teamStreamDtoAdapters';
-import { MemberLoader } from '~/services/runHydration/memberLoader';
 import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
-import { buildEventMonitorActiveTraceBrowsePresentation } from '~/services/eventMonitor/eventMonitorActiveTraceBrowsePresentation';
+import { applyEarlierHistoryPage } from '~/services/agentStreaming/earlierHistory';
+import { firstShownTurnId } from '~/services/agentStreaming/historyWindow';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import type { ServerMessage } from '~/services/agentStreaming/protocol';
-import type { Conversation } from '~/types/conversation';
+import type { Conversation, UserMessage } from '~/types/conversation';
 import type { AIResponseSegment } from '~/types/segments';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
 import type { HistoryStep, SyntheticHistory } from './syntheticRunHistory';
@@ -37,7 +31,7 @@ import type { HistoryStep, SyntheticHistory } from './syntheticRunHistory';
 /**
  * autobyteus-688 A-1: the ways a conversation is opened, each driven through its production path over one synthetic
  * history. The node side is real (recorder, memory files, stored window, stream sequence, snapshot, Team and Org
- * presentation adapters); the view side is real (stream handlers, snapshot application, member loader, feed builder).
+ * presentation adapters); the view side is real (stream handlers, snapshot application, earlier pages, feed builder).
  * Between them, only the wire: frames go as JSON and are parsed by the web's own parsers. No HTTP, no socket.
  */
 
@@ -72,10 +66,14 @@ const segmentRow = (segment: AIResponseSegment, turn: string | null): Row | null
   }
 };
 
-/** The rows of the conversation feed (`AgentConversationFeed`: the conversation and the run's compaction rows). */
-export const feedRows = (conversation: Conversation, compactions: readonly CompactionActivity[]): Row[] => {
+/**
+ * The rows of the conversation feed (`AgentConversationFeed`: the conversation and the run's compaction rows, then its
+ * pending tray, autobyteus-688 C-3).
+ */
+export const feedRows = (conversation: Conversation, compactions: readonly CompactionActivity[],
+  pending: readonly UserMessage[] = []): Row[] => {
   const rows: Row[] = [];
-  for (const item of buildRecentEventMonitorPresentation(conversation, compactions)) {
+  for (const item of buildRecentEventMonitorPresentation(conversation, compactions, pending)) {
     if (item.kind === 'compaction') { rows.push(['compaction', null, item.activity.phase, null, item.activity.turnId ?? null]); continue; }
     if (item.kind === 'notice') { const row = segmentRow(item.segment, null); if (row) rows.push(row); continue; }
     const message = item.message;
@@ -87,9 +85,6 @@ export const feedRows = (conversation: Conversation, compactions: readonly Compa
   }
   return rows;
 };
-
-/** A row without its turn (the earlier pages' rows carry a turn group, not the turn). */
-export const withoutTurn = (rows: readonly Row[]): Row[] => rows.map(([kind, sender, text, tool]) => [kind, sender, text, tool, null]);
 
 const RUNTIME_KIND = RuntimeKind.CLAUDE_AGENT_SDK;
 
@@ -122,12 +117,8 @@ export class SyntheticNode {
   /** Records one step as the node does: the memory recorder sees every event before any stream (it subscribes first). */
   record(step: HistoryStep): void {
     if (step.kind === 'event') { this.accumulator.recordRunEvent(step.event); return; }
-    if (step.kind === 'input') {
-      this.accumulator.recordForwardedUserMessage({ runId: this.runId, runtimeKind: RUNTIME_KIND, config: {} as never,
-        platformAgentRunId: null, message: step.message, result: { accepted: true, turnId: step.turnId } as never,
-        acceptedAt: new Date(step.at) });
-      return;
-    }
+    // The input's forwarded fact: its user trace comes from its row event, which follows its turn's start (C-3).
+    if (step.kind === 'input') return;
     const side = (llmModelIdentifier: string, runtimeKind: RuntimeKind) => ({ runtimeKind, llmModelIdentifier }) as never;
     const runtimeSwitch = { key: step.key, markerTraceId: step.markerTraceId, runId: this.runId, markerText: step.markerText,
       from: side('claude-opus', RuntimeKind.CLAUDE_AGENT_SDK), to: side('gpt-5.5', RuntimeKind.CODEX_APP_SERVER) };
@@ -143,22 +134,17 @@ export class SyntheticNode {
       platformRunId: null, metadata };
   }
 
-  /** The stored window, as the node serves it to the agent stream and the member projection queries. */
-  readStored = async (): Promise<RunProjection> => new LocalMemoryRunViewProjectionProvider('/unused').buildProjection({ source: this.source() });
+  private read = (page: HistoryPageAt | null): Promise<HistoryRead> => new LocalMemoryRunViewProjectionProvider('/unused')
+    .readHistory({ source: this.source(), subject: { agentRunId: this.runId, root: null }, page });
 
-  /** Every earlier page of the active trace, oldest first. */
-  async earlierPages() {
-    const provider = new LocalMemoryRunViewProjectionProvider('/unused');
-    const pages = [];
-    let beforeCursor: string | null = null;
-    for (let i = 0; i < 100; i += 1) {
-      const page = await provider.buildActiveTracePage({ source: this.source(), subjectFingerprint: 'conversation-order', beforeCursor });
-      pages.unshift(page);
-      if (!page.hasEarlier || !page.beforeCursor) break;
-      beforeCursor = page.beforeCursor;
-    }
-    return pages;
-  }
+  /** The stored window as replay events, as the node serves it to the agent stream snapshot (autobyteus-688 C-1, C-5). */
+  readWindow = async (): Promise<HistoryRead> => this.read(null);
+
+  /** An earlier page, as `agentRunHistoryPage` answers it (C-4, DEC-015): its history frames on the wire, and its cursor. */
+  readPage = async (before: string, beforeTurnId: string) => {
+    const page = await this.read({ before, beforeTurnId });
+    return { frames: wire<unknown[]>(historyFrames(this.runId, page.replay)), earlier: page.earlier };
+  };
 
   storedTurnIds(): ReadonlySet<string> { return readStoredTurnIds(this.memoryDir); }
 
@@ -175,10 +161,10 @@ const newContext = (runId: string): AgentContext => new AgentContext({
   workspaceId: null, workspaceMetadata: null, autoExecuteTools: true, isLocked: false, llmConfig: null,
 }, new AgentRunState(runId, { id: runId, messages: [], createdAt: '', updatedAt: '' }));
 
-export type View = Readonly<{ rows: Row[]; context: AgentContext; storedAtOpen?: RunProjection }>;
+export type View = Readonly<{ rows: Row[]; context: AgentContext; windowAtOpen?: HistoryRead }>;
 
 const viewOf = (runId: string, context: AgentContext): View => ({ context,
-  rows: feedRows(context.state.conversation, useAgentActivityStore().getCompactionActivities(runId)) });
+  rows: feedRows(context.state.conversation, useAgentActivityStore().getCompactionActivities(runId), context.state.pendingMessages) });
 
 /**
  * E1 and E3, a page on the run's own stream (`/ws/agent`): it connects at step `openAt` (a snapshot: the stored part, the
@@ -190,7 +176,7 @@ export const followAgentStream = async (history: SyntheticHistory, openAt: numbe
   try {
     const context = newContext(history.runId);
     const mapper = getAgentRunEventMessageMapper();
-    const dispatch = (message: ServerMessage) => dispatchAgentStreamMessage(message, { kind: 'standalone', context, runId: history.runId });
+    const dispatch = (message: ServerMessage) => applyLiveAgentFrame(message, { kind: 'standalone', context, runId: history.runId });
     let inputState: Record<string, unknown> | null = null;
     let sequence: AgentStreamSequence | null = null;
     let unsubscribe: (() => void) | null = null;
@@ -200,15 +186,17 @@ export const followAgentStream = async (history: SyntheticHistory, openAt: numbe
         whenPersisted: async () => undefined, map: (event) => mapper.map(event) });
       sequence.recordPredating();
     };
+    let windowAtOpen: HistoryRead | undefined;
     const connect = async () => {
       unsubscribe?.();
+      windowAtOpen ??= await node.readWindow();
       await new Promise((resolve) => setTimeout(resolve, 0)); // the turn confirmations (whenPersisted) settle
       const current = sequence!;
       const base = current.base();
-      const snapshot = await activeRunSnapshot(current, base, node.readStored, () => inputState as never);
+      const snapshot = await activeRunSnapshot(current, base, node.readWindow, () => inputState as never);
       const message = parseAgentStreamMessage(JSON.stringify(agentStreamSnapshotMessage(snapshot)));
       if (message.type !== 'AGENT_STREAM_SNAPSHOT') throw new Error('expected a snapshot');
-      applyAgentStreamSnapshot(history.runId, context, message.payload, dispatch);
+      applyAgentStreamSnapshot(history.runId, context, message.payload);
       unsubscribe = current.subscribe((frame) => {
         if (frame.sequence <= base.baseSequence) return;
         const parsed = parseAgentStreamMessage(JSON.stringify(frame.message));
@@ -234,135 +222,43 @@ export const followAgentStream = async (history: SyntheticHistory, openAt: numbe
     if (openAt >= history.steps.length) await connect();
     await new Promise((resolve) => setTimeout(resolve, 0));
     unsubscribe?.();
-    return viewOf(history.runId, context);
+    return { ...viewOf(history.runId, context), windowAtOpen };
   } finally {
     await node.dispose();
   }
 };
 
-/** E2: the stopped run opened or reloaded: the whole stored part, no frames (`storedRunSnapshot`). */
+/**
+ * E2: the stopped run opened or reloaded: its stored window's history frames (`storedRunSnapshot`, C-1). E6: then
+ * scrolled up to its beginning: each earlier page read before the view's first shown turn (C-4, DEC-015) and put into the
+ * one conversation (DEC-006), as the view's scroll does.
+ */
 export const openStoppedRun = async (history: SyntheticHistory, setClock: SetClock) => {
   const node = await SyntheticNode.create(history.runId);
   try {
     for (const step of history.steps) { setClock(step.at); node.record(step); }
     const context = newContext(history.runId);
-    const message = parseAgentStreamMessage(JSON.stringify(agentStreamSnapshotMessage(await storedRunSnapshot(history.runId, node.readStored))));
+    const message = parseAgentStreamMessage(JSON.stringify(agentStreamSnapshotMessage(await storedRunSnapshot(history.runId, node.readWindow))));
     if (message.type !== 'AGENT_STREAM_SNAPSHOT') throw new Error('expected a snapshot');
-    applyAgentStreamSnapshot(history.runId, context, message.payload,
-      (frame) => dispatchAgentStreamMessage(frame, { kind: 'standalone', context, runId: history.runId }));
-    const stored = await node.readStored();
-    // E6: the earlier pages, each shown by the browse presentation, oldest first.
-    const pages = await node.earlierPages();
-    const earlierRows = pages.flatMap((page) => browseRows(asGraphqlPageEvents(page.events)));
-    return { view: viewOf(history.runId, context), stored, earlierRows, pageCount: pages.length };
-  } finally {
-    await node.dispose();
-  }
-};
-
-/**
- * The page's events as the GraphQL query returns them: each visual named by the union's type (the server's
- * `EventMonitorActiveTracePageVisualUnion.resolveType`, restated here because the harness has no GraphQL layer).
- */
-const VISUAL_TYPENAMES: Record<string, string> = {
-  user: 'EventMonitorUserVisual', inter_agent: 'EventMonitorInterAgentVisual', assistant_text: 'EventMonitorAssistantTextVisual',
-  thinking: 'EventMonitorThinkingVisual', tool_card: 'EventMonitorToolCardVisual', media: 'EventMonitorMediaVisual',
-  compaction: 'EventMonitorCompactionVisual',
-};
-const asGraphqlPageEvents = (events: readonly unknown[]): Parameters<typeof buildEventMonitorActiveTraceBrowsePresentation>[0] =>
-  wire<Array<{ visuals: Array<{ kind: string }> }>>(events).map((event) => ({ ...event,
-    visuals: event.visuals.map((visual) => ({ ...visual, __typename: VISUAL_TYPENAMES[visual.kind] })) })) as never;
-
-/** The rows the earlier-pages browse presentation shows for one page. */
-export const browseRows = (events: Parameters<typeof buildEventMonitorActiveTraceBrowsePresentation>[0]): Row[] =>
-  buildEventMonitorActiveTraceBrowsePresentation(events).flatMap((item): Row[] => {
-    if (item.kind === 'user') return [['user', item.message.peerOwnerNode ?? null, item.message.text.trim(), null, null]];
-    if (item.kind === 'compaction') return [['compaction', null, item.activity.phase, null, null]];
-    return item.visuals.flatMap((visual): Row[] => {
-      if (visual.kind === 'text') return visual.content.trim() ? [['text', null, visual.content.trim(), null, null]] : [];
-      if (visual.kind === 'thinking') return [['think', null, visual.content.trim(), null, null]];
-      if (visual.kind === 'tool') return [['tool', null, visual.presentation.toolName,
-        `${visual.presentation.invocationId}:${toolStatus(visual.presentation.statusKey)}`, null]];
-      if (visual.kind === 'inter_agent') return [['inter_agent', visual.segment.senderAgentRunId ?? null, visual.segment.content.trim(), null, null]];
-      return [['media', null, visual.segment.urls.join(','), null, null]];
-    });
-  });
-
-/**
- * E4 (Team) and E5 (Org): a member opened while its root runs. The root's stream has carried the member's frames into its
- * context since the page opened (step 0, through the node's presentation adapter and the web's root dispatch); at step
- * `openAt` the member is opened: `memberLoader.ensure` with the root's target (the stored window read then, live tool
- * authority on); then the frames go on.
- */
-export const openRootMember = async (history: SyntheticHistory, rootKind: 'agent_team' | 'agent_org', openAt: number,
-  setClock: SetClock): Promise<View> => {
-  const node = await SyntheticNode.create(history.runId);
-  try {
-    const context = newContext(history.runId);
-    const root = { rootSubjectKind: rootKind, rootRunId: `${rootKind}-root` } as const;
-    const identity = createCollaborationMemberExecutionIdentity({ root, memberAddress: '/writer', agentRunId: history.runId });
-    const resolve = (agentRunId: string) => agentRunId === history.runId ? identity : null;
-    const teamAdapter = new TeamAgentEventAdapter(resolve);
-    const orgAdapter = new CollaborationAgentPresentationEventAdapter(resolve);
-    let changeSequence = 0;
-    const deliver = (step: HistoryStep) => {
-      const target = rootKind === 'agent_team'
-        ? { kind: 'team_member', context, teamRunId: root.rootRunId, agentRunId: history.runId, memberAddress: '/writer' } as const
-        : { kind: 'agent_org_member', context, orgRunId: root.rootRunId, agentRunId: history.runId, memberAddress: '/writer' } as const;
-      if (step.kind === 'switch') return;
-      if (rootKind === 'agent_org') {
-        const raw = step.kind === 'input'
-          ? { kind: 'member_input', message: step.message, receivedAt: new Date(step.at).toISOString() } as const
-          : { kind: 'agent_run', event: step.event } as const;
-        const result = orgAdapter.adapt(identity, raw as never);
-        if (result.kind !== 'publish') return;
-        dispatchAgentStreamMessage(toAgentPresentationProjectionMessage(wire(result.message), history.runId), target as never);
-        return;
-      }
-      if (step.kind === 'input') {
-        // The Team posts the member's input and presents it as its MEMBER_INPUT_MESSAGE (team-execution-view-projector.ts).
-        const input = buildTeamMemberInputEventPayload({ rootTeamRunId: root.rootRunId, recipientAgentRunId: history.runId,
-          message: step.message, receivedAt: new Date(step.at).toISOString() });
-        const message = parseTeamStreamServerMessage(wire({ type: 'MEMBER_INPUT_MESSAGE', payload: {
-          change_sequence: ++changeSequence, recipient_agent_run_id: input.recipientAgentRunId, message_id: input.messageId,
-          dedupe_key: input.dedupeKey, content: input.content, input_origin: input.inputOrigin, received_at: input.receivedAt,
-          context_file_paths: input.contextFilePaths.map((file) => ({ path: file.path, type: file.type })),
-          sender_agent_run_id: input.senderAgentRunId, parent_communication_message_id: input.parentCommunicationMessageId,
-          sender_peer_node: input.senderPeerNode,
-        } }));
-        dispatchAgentStreamMessage(toAgentProjectionMessage(message as never, history.runId), target);
-        return;
-      }
-      const result = teamAdapter.adapt(step.event as AgentRunEvent);
-      if (result.kind !== 'publish') return;
-      const message = parseTeamStreamServerMessage(wire(projectTeamAgentEventMessage(identity, result.event, ++changeSequence)));
-      if (!('agent_run_id' in message.payload)) return;
-      dispatchAgentStreamMessage(toAgentProjectionMessage(message as never, history.runId), target);
-    };
-    const loader = new MemberLoader();
-    let storedAtOpen: RunProjection | undefined;
-    const open = async () => {
-      storedAtOpen = await node.readStored();
-      loader.beginRoot('root');
-      const outcome = await loader.ensure('root', history.runId, () => ({
-        agent: context,
-        conversationDefaults: { agentDefinitionId: 'agent-def', agentName: 'Writer', llmModelIdentifier: 'm' } as never,
-        fetchProjection: async () => wire(await node.readStored()),
-        fetchFileChanges: async () => [],
-        liveToolAuthority: () => true,
-      }));
-      if (outcome !== 'hydrated') throw new Error(`member load: ${outcome}`);
-    };
-    for (let i = 0; i < history.steps.length; i += 1) {
-      if (i === openAt) await open();
-      const step = history.steps[i]!;
-      setClock(step.at);
-      node.record(step);
-      deliver(step);
+    applyAgentStreamSnapshot(history.runId, context, message.payload);
+    const view = viewOf(history.runId, context);
+    let pageCount = 0;
+    while (context.state.historyCursor && !context.state.historyBeginningShown && pageCount < 100) {
+      const beforeTurnId = firstShownTurnId(context.state.conversation);
+      if (!beforeTurnId) throw new Error('a view with a cursor shows a turn');
+      applyEarlierHistoryPage(context, await node.readPage(context.state.historyCursor, beforeTurnId));
+      pageCount += 1;
     }
-    if (openAt >= history.steps.length) await open();
-    return { ...viewOf(history.runId, context), storedAtOpen };
+    return { view, scrolled: viewOf(history.runId, context), pageCount, hadEarlier: message.payload.earlier !== null };
   } finally {
     await node.dispose();
   }
 };
+
+/**
+ * E4 (Team) and E5 (Org): a member opened while its root runs. Its view is its own stream, named with its root
+ * (autobyteus-688 C-6): the node finds it through the root and serves its snapshot and its own numbered frames, the same
+ * as a run's own stream (E1, E3). The root's stream carries none of its conversation.
+ */
+export const openRootMember = (history: SyntheticHistory, _rootKind: 'agent_team' | 'agent_org', openAt: number,
+  setClock: SetClock): Promise<View> => followAgentStream(history, openAt, setClock);

@@ -1,0 +1,519 @@
+{
+  "startedAt": "2026-12-03T16:30:49.639Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "SDV-01": {
+      "result": "Pass",
+      "description": "Agent-run view: Stop with the view open reconnects (C3-06); the worker answers live; the Manager stays stopped; its message starts it",
+      "details": {
+        "streams": [
+          {
+            "closed": true,
+            "frames": 5
+          },
+          {
+            "closed": false,
+            "frames": 4
+          }
+        ],
+        "workerRowKept": true,
+        "renderedRootStatus": {
+          "view open after Stop": {
+            "settled": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+            "samples": [
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2"
+            ]
+          },
+          "after a child command": {
+            "settled": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+            "samples": [
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2"
+            ]
+          }
+        },
+        "workerAnsweredLive": true,
+        "sentMessages": [
+          {
+            "at": 1796315476757,
+            "socket": "/ws/agent/worker_sdvagent_5cbd_15cd859402444e70aef856d384c39d52",
+            "target": null
+          }
+        ],
+        "workerMessageSockets": [
+          "/ws/agent/worker_sdvagent_5cbd_15cd859402444e70aef856d384c39d52"
+        ],
+        "workerTeamTab": "no Team tab for the selected worker",
+        "rootStayedStopped": true,
+        "helperRunId": "helper_sdvagent_5cbd_fa4d961046d54203ad7bea0e1db8ee48",
+        "helperRowLive": true,
+        "managerStarted": true,
+        "streamsAfterStart": 0
+      }
+    },
+    "SDV-02": {
+      "result": "Pass",
+      "description": "Team view: stored mode while stopped; the worker answers live; the team stays stopped; a message to its own member restores it live (SR-048)",
+      "details": {
+        "renderedRootStatus": {
+          "view open while stopped": {
+            "settled": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+            "samples": [
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400"
+            ]
+          },
+          "after a child command": {
+            "settled": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+            "samples": [
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400"
+            ]
+          }
+        },
+        "workerAnsweredLive": true,
+        "sentMessages": [
+          {
+            "at": 1796315503607,
+            "socket": "/ws/agent/worker_sdvteam_52fd_dfb61dcec9f64adfba9134863984ad1c",
+            "target": null
+          }
+        ],
+        "workerMessageSockets": [
+          "/ws/agent/worker_sdvteam_52fd_dfb61dcec9f64adfba9134863984ad1c"
+        ],
+        "workerTeamTab": "Messages\n0 Messages\nSelect a team member to view communication.",
+        "rootStayedStopped": true,
+        "helperRunId": "helper_sdvteam_52fd_2866b5d5644540ddb7d6419ca424b87d",
+        "helperRowLive": true,
+        "composerPendingIndicators": 0,
+        "restoredLive": true
+      }
+    },
+    "SDV-03": {
+      "result": "Pass",
+      "description": "Org view: stored mode while stopped; the worker answers live; the org stays stopped; it starts on its first input",
+      "details": {
+        "renderedRootStatus": {
+          "view open while stopped": {
+            "settled": "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+            "samples": [
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300"
+            ]
+          },
+          "after a child command": {
+            "settled": "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+            "samples": [
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300"
+            ]
+          }
+        },
+        "workerAnsweredLive": true,
+        "sentMessages": [
+          {
+            "at": 1796315532389,
+            "socket": "/ws/agent/worker_sdvorg_64e2_3e3d8fa7f5024c07bce594affb359805",
+            "target": null
+          }
+        ],
+        "workerMessageSockets": [
+          "/ws/agent/worker_sdvorg_64e2_3e3d8fa7f5024c07bce594affb359805"
+        ],
+        "workerTeamTab": "no Team tab for the selected worker",
+        "rootStayedStopped": true,
+        "helperRunId": "helper_sdvorg_64e2_d9fe3249db1d43818b856f8e04fa0d40",
+        "helperRowLive": true,
+        "composerPendingIndicators": 0,
+        "restoredLive": true
+      }
+    },
+    "SDV-04": {
+      "result": "Pass",
+      "description": "Agent-run view: the worker's row leaves at DONE and is listed again, live, after the Manager reopens and continues it (CR-461-042)",
+      "details": {
+        "root": "manager_sdvreopen_c463_10df23b562674d15b5d11f6a454bbf59",
+        "worker": "worker_sdvreopen_c463_e22cdceb8ae4410e8260697ad99b987d",
+        "leftAfterDone": true,
+        "backAfterReopen": true
+      }
+    },
+    "SDV-05": {
+      "result": "Pass",
+      "description": "C15-03: with the closed run's view open when its Task closes, the view returns to the delegator as at base (no rendered path to message a closed run); its row stays gone and the delegator's row keeps its status",
+      "details": {
+        "root": "manager_sdvclosed_c2bd_a2c7a1deea9b4f81a62581b577b62dcd",
+        "worker": "worker_sdvclosed_c2bd_8185b3a9011343d999396859035c508f",
+        "workerOpenBeforeClosure": true,
+        "pageBReturnedToDelegator": true,
+        "samples": [
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          }
+        ]
+      }
+    },
+    "SDV-06": {
+      "result": "Pass",
+      "description": "CR-461-076 / SR-080: a worker opens from its Task's card for every delegator kind × worker kind",
+      "details": {
+        "agent": {
+          "workspace: agent worker": "opened",
+          "workspace: team worker": "opened",
+          "projects: agent worker": "opened",
+          "projects: team worker": "opened"
+        },
+        "team": {
+          "workspace: agent worker": "opened",
+          "workspace: team worker": "opened",
+          "projects: agent worker": "opened",
+          "projects: team worker": "opened"
+        },
+        "org": {
+          "workspace: agent worker": "opened",
+          "workspace: team worker": "opened",
+          "projects: agent worker": "opened",
+          "projects: team worker": "opened"
+        }
+      }
+    },
+    "SDV-07": {
+      "result": "Pass",
+      "description": "CR-461-076, SR-083 (FU-031): a running delegated Team opens from its own row, at its coordinator, in Agent, Team and Org delegators",
+      "details": {
+        "agent": "opened",
+        "team": "opened",
+        "org": "opened"
+      }
+    },
+    "SDV-08": {
+      "result": "Pass",
+      "description": "autobyteus-704: an Org's lookups (L-2 no stray top-level row, L-3 Show Task in Projects, L-1 Projects after the Org stops and is deleted)",
+      "details": {
+        "parts": {
+          "L-2": {
+            "result": "Pass",
+            "details": {
+              "the Org opened": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_7fde_426f16d83b814fa1944fd99f727f8651"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_7fde_bb4e0cade7494d739744907ecbf980b1"
+                },
+                {
+                  "kind": "org",
+                  "runId": "org_roworg_2e14_2c3ff08625e948ef8a4596b1ca00820e"
+                },
+                {
+                  "kind": "team",
+                  "runId": "team_rowteam_beac_ed56fcbe1274491c8eab2fcf31ce5795"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "manager_rowagent_be9a_d40821f10ba94f23ad45558912d805e3"
+                }
+              ],
+              "the manager's row": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_7fde_426f16d83b814fa1944fd99f727f8651"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_7fde_bb4e0cade7494d739744907ecbf980b1"
+                },
+                {
+                  "kind": "org",
+                  "runId": "org_roworg_2e14_2c3ff08625e948ef8a4596b1ca00820e"
+                },
+                {
+                  "kind": "team",
+                  "runId": "team_rowteam_beac_ed56fcbe1274491c8eab2fcf31ce5795"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "manager_rowagent_be9a_d40821f10ba94f23ad45558912d805e3"
+                }
+              ],
+              "the agent worker's row": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_7fde_426f16d83b814fa1944fd99f727f8651"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_7fde_bb4e0cade7494d739744907ecbf980b1"
+                },
+                {
+                  "kind": "org",
+                  "runId": "org_roworg_2e14_2c3ff08625e948ef8a4596b1ca00820e"
+                },
+                {
+                  "kind": "team",
+                  "runId": "team_rowteam_beac_ed56fcbe1274491c8eab2fcf31ce5795"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "manager_rowagent_be9a_d40821f10ba94f23ad45558912d805e3"
+                }
+              ],
+              "the team worker's row": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_7fde_426f16d83b814fa1944fd99f727f8651"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_7fde_bb4e0cade7494d739744907ecbf980b1"
+                },
+                {
+                  "kind": "org",
+                  "runId": "org_roworg_2e14_2c3ff08625e948ef8a4596b1ca00820e"
+                },
+                {
+                  "kind": "team",
+                  "runId": "team_rowteam_beac_ed56fcbe1274491c8eab2fcf31ce5795"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "manager_rowagent_be9a_d40821f10ba94f23ad45558912d805e3"
+                }
+              ],
+              "the agent Task's card": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_7fde_426f16d83b814fa1944fd99f727f8651"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_7fde_bb4e0cade7494d739744907ecbf980b1"
+                },
+                {
+                  "kind": "org",
+                  "runId": "org_roworg_2e14_2c3ff08625e948ef8a4596b1ca00820e"
+                },
+                {
+                  "kind": "team",
+                  "runId": "team_rowteam_beac_ed56fcbe1274491c8eab2fcf31ce5795"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "manager_rowagent_be9a_d40821f10ba94f23ad45558912d805e3"
+                }
+              ],
+              "the team Task's card": [
+                {
+                  "kind": "org",
+                  "runId": "org_lk_7fde_426f16d83b814fa1944fd99f727f8651"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_7fde_bb4e0cade7494d739744907ecbf980b1"
+                },
+                {
+                  "kind": "org",
+                  "runId": "org_roworg_2e14_2c3ff08625e948ef8a4596b1ca00820e"
+                },
+                {
+                  "kind": "team",
+                  "runId": "team_rowteam_beac_ed56fcbe1274491c8eab2fcf31ce5795"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "manager_rowagent_be9a_d40821f10ba94f23ad45558912d805e3"
+                }
+              ]
+            }
+          },
+          "L-3": {
+            "result": "Pass",
+            "details": {
+              "agent": {
+                "board": "project:project_066df637-606e-41a6-ade1-00d97d23d369"
+              },
+              "team": {
+                "board": "project:project_066df637-606e-41a6-ade1-00d97d23d369"
+              }
+            }
+          },
+          "L-1": {
+            "result": "Pass",
+            "details": {
+              "before": {
+                "serverRuns": [
+                  "helper_lk_7fde_bb4e0cade7494d739744907ecbf980b1"
+                ],
+                "projectShown": true,
+                "listedRunShown": true,
+                "orgShown": false
+              },
+              "after the stop": {
+                "serverRuns": [
+                  "helper_lk_7fde_bb4e0cade7494d739744907ecbf980b1"
+                ],
+                "projectShown": true,
+                "listedRunShown": true,
+                "orgShown": false
+              },
+              "after the stop: Task lines": "each opens its worker",
+              "after the deletion": {
+                "serverRuns": [
+                  "helper_lk_7fde_bb4e0cade7494d739744907ecbf980b1"
+                ],
+                "projectShown": true,
+                "listedRunShown": true,
+                "orgShown": false
+              },
+              "after the deletion: Task lines": "each opens its worker",
+              "topLevelAfterDeletion": [
+                {
+                  "kind": "team",
+                  "runId": "squad_lk_7fde_f4fe63bb8a6b4acf9dcc52552d54319e"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "worker_lk_7fde_07a815881f9c46cc8b45032af363843d"
+                },
+                {
+                  "kind": "agent",
+                  "runId": "helper_lk_7fde_bb4e0cade7494d739744907ecbf980b1"
+                },
+                {
+                  "kind": "org",
+                  "runId": "org_roworg_2e14_2c3ff08625e948ef8a4596b1ca00820e"
+                },
+                {
+                  "kind": "team",
+                  "runId": "team_rowteam_beac_ed56fcbe1274491c8eab2fcf31ce5795"
+                }
+              ]
+            }
+          },
+          "browser": {
+            "result": "Pass",
+            "details": "none"
+          }
+        },
+        "ids": {
+          "orgRunId": "org_lk_7fde_426f16d83b814fa1944fd99f727f8651",
+          "managerRunId": "manager_lk_7fde_00b7652ff63440f29ef3adaeb2c9637e",
+          "workers": {
+            "agent": "worker_lk_7fde_07a815881f9c46cc8b45032af363843d",
+            "team": "worker_lk_7fde_2cb2fed2acf44f9bbb6c009a7e52483f"
+          },
+          "listedAgentRunId": "helper_lk_7fde_bb4e0cade7494d739744907ecbf980b1",
+          "projectId": "project_066df637-606e-41a6-ade1-00d97d23d369",
+          "tasks": {
+            "agent": "project_task_14ce8ab0-0038-486e-9ab3-492894e27da9",
+            "team": "project_task_0d13baf6-90c4-46f8-8f51-92259ddcbf06"
+          }
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 52028,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 51974,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:51895",
+    "frontendUrl": "http://127.0.0.1:51896",
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-XUOamO"
+  },
+  "browserVersion": "158.0.8127.89",
+  "result": "Pass",
+  "finishedAt": "2026-12-03T16:34:48.104Z"
+}

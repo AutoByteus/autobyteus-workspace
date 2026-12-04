@@ -1,0 +1,21 @@
+# IMP-24 CRR-007 Local Fixes (F-API-8 Org rebuild keeps the agent's state; F-API-9 member streams after a credential refusal and at session end)
+# commit: 555585a96f's cherry-pick on top of e3c49f22dc (the nine API/E2E test commits, b7a81a256e..610b6647ea) + the uncommitted fixes (committed right after)
+# environment: env -i HOME PATH TMPDIR USER; --maxWorkers=2; synthesized data only; load 30-52
+# date: 2026-12-02T15:19:26Z
+## cherry-picked, in order, all clean: 671e326d8b cad7102e31 513d903416 a20161d394 a936eb1f2e 27bf3d109d 86d71c6a58 d4ead438f3 555585a96f
+## web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## web: test:nuxt --run --maxWorkers=2 services/agentStreaming services/agentOrgExecution services/liveStreamLifecycle services/peerRuns services/fileExplorerStreaming stores components/mobile components/workspace components/layout composables
+ Test Files  2 failed | 335 passed (337)
+      Tests  2 failed | 3120 passed (3122)
+   the two failing cases asserted the old Org rebuild (the agent's state replaced): nativeOrgCompactionTermination.spec.ts and
+   agentOrgComposerSubmission.spec.ts, updated for F-API-8, then rerun: Tests 33 passed (33)
+## pnpm test:conversation-order --maxWorkers=2
+ Test Files  2 passed (2)
+      Tests  44 passed (44)
+## reused, not rerun: the server (no server file changed since IMP-22); the web areas this round does not reach (IMP-23)
+## new specs, each failing without its fix (checked by removing the fix): agentOrgContextHydration.spec.ts (an Org rebuild keeps the
+   earlier turn, the pending send, the history pages; takes the Org's status and the edited config); memberAgentStreams.spec.ts
+   (a 4401 close stays closed through same-member shows and 60 s of timers: 1 open; the session's end closes every member stream,
+   no open for 120 s or on a re-show until the page pairs again); closeAllLiveStreams.spec.ts (member streams released)

@@ -6,7 +6,7 @@ import {
   storedRunSnapshot,
   type AgentStreamSnapshotPayload,
   type ReadInputState,
-  type ReadStoredRun,
+  type ReadHistoryWindow,
 } from "./agent-stream-snapshot.js";
 import type { AgentStreamServerMessageSink } from "./websocket-egress/agent-stream-websocket-egress.js";
 
@@ -18,7 +18,7 @@ import type { AgentStreamServerMessageSink } from "./websocket-egress/agent-stre
 export const connectToActiveRun = (input: Readonly<{
   sequence: AgentStreamSequence;
   sink: AgentStreamServerMessageSink;
-  readStored: ReadStoredRun;
+  readWindow: ReadHistoryWindow;
   /** The bound run's current input state, carried by the snapshot (autobyteus-540 D-8). */
   readInputState: ReadInputState;
   onFailure: (error: unknown) => void;
@@ -26,7 +26,7 @@ export const connectToActiveRun = (input: Readonly<{
   let closed = false;
   let connection: SnapshotConnection<AgentStreamSnapshotPayload, AgentStreamFrame> | null = null;
   let unsubscribe: () => void = () => undefined;
-  void input.sequence.connect((base) => activeRunSnapshot(input.sequence, base, input.readStored, input.readInputState)).then((opened) => {
+  void input.sequence.connect((base) => activeRunSnapshot(input.sequence, base, input.readWindow, input.readInputState)).then((opened) => {
     if (closed) { opened.close(); return; }
     connection = opened;
     input.sink.send(agentStreamSnapshotMessage(opened.snapshot));
@@ -45,9 +45,9 @@ export const connectToActiveRun = (input: Readonly<{
 export const sendStoredSnapshot = async (input: Readonly<{
   runId: string;
   sink: AgentStreamServerMessageSink;
-  readStored: ReadStoredRun;
+  readWindow: ReadHistoryWindow;
   isCurrent: () => boolean;
 }>): Promise<void> => {
-  const snapshot = await storedRunSnapshot(input.runId, input.readStored);
+  const snapshot = await storedRunSnapshot(input.runId, input.readWindow);
   if (input.isCurrent()) input.sink.send(agentStreamSnapshotMessage(snapshot));
 };

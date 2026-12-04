@@ -1,0 +1,179 @@
+# IMP-25 merge of origin/personal 9a77fba5bc into codex/conversation-order-688 (delivery Local Fix): the four-group rerun plan
+# merge commit: f0011483bd (parents 0a8228a463, 9a77fba5bc; merge base fd23fe4326). The resolution was staged by the implementation engineer and committed
+#   at 17:57 by the code reviewer's CRR-010 docs commit in this worktree (same commit). Working tree = f0011483bd + the MSP-685-1 probe rewrite (committed after).
+# validated before it: 0a8228a463 (IR-009 + API/E2E round 4 Pass)
+# environment: env -i HOME PATH TMPDIR USER (mktemp HOME for e2e and probes); --maxWorkers=2; synthesized data and scripted runtimes only; load 17-56
+# date: 2026-12-02
+## gitleaks detect 0a8228a463..f0011483bd: no leaks found
+
+## GROUP 1 whole-tree checks
+### pnpm install --frozen-lockfile
+Done in 1.4s using pnpm v10.28.2
+### autobyteus-web codegen:local (generated/graphql.ts regenerated; the committed file equals the regenerated one)
+[SUCCESS] Generate outputs
+### server typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.3s
+[typecheck] server tests (tsconfig.tests.json): 929 errors, exit 2, 35.9s
+[typecheck] production errors: 0; test-file errors: 929 in 293 files (baseline 929 in 293 files)
+[typecheck] PASS
+### web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 43.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+### server build, web build:mobile-web
+✔ Server built in 233ms
+[nitro] ✔ Generated public dist/public
+### pnpm test:conversation-order (harness)
+ Test Files  2 passed (2)
+      Tests  44 passed (44)
+
+## GROUP 2 tests of each file resolved by hand (15 conflicts)
+AgentConversationFeed.vue + .spec.ts (Part B's feed; peerRunNode on EventMonitorLatestRow; D1 case on the one conversation): spec 19/19 passed
+runHistoryQueries.ts (Part B's side: the page queries removed): runHistoryQueries.spec and the history store specs, in the web run below
+7 modify/delete files taken as Part B's deletions (event-monitor-active-trace-page server type, projection, types, unit test; web eventMonitorActiveTraceBrowsePresentation + spec): server/web typecheck + builds above
+generated/graphql.ts: codegen:local above
+docs/agent_execution_architecture.md: HEAD + one D1 sentence (no test)
+recent-run-projection-graphql.e2e (new D1 case: a stored notice reads as its own row before the agent's answer), project-change-feed.e2e,
+  list-running-agents-native-and-mcp.e2e, remote-delegation-two-server.e2e: in the server e2e runs below (all passed)
+earlier-page-notice-cases.mjs (MSP-685-1, its node read rewritten to agentRunHistoryPage pages): probe run below, Pass
+
+## GROUP 3 + 4 server: unit/integration (group 3 integration; group 4 base unit/integration/architecture, remote-collaboration, run-history, agent-streaming units)
+ Test Files  132 passed | 1 skipped (133)
+      Tests  912 passed | 8 skipped (920)
+
+## GROUP 2/3/4 server e2e, run 1 (24 suites, no gates set)
+ ↓ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (61 tests | 61 skipped)
+ ↓ tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts (4 tests)
+ ↓ tests/e2e/runtime/agy-skill-update-notice-roots.e2e.test.ts (3 tests | 3 skipped)
+ ✓ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts (5 tests)
+ ↓ tests/e2e/projects/project-change-feed.e2e.test.ts (8 tests | 8 skipped)
+ ✓ tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts (10 tests | 2 skipped)
+ ↓ tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests)
+ ✓ tests/architecture/node-access-boundaries.test.ts (4 tests)
+ ✓ tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts (10 tests)
+ ✓ tests/e2e/runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts (9 tests | 1 skipped)
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts (6 tests)
+ ✓ tests/e2e/agent/agent-command-correlated-status.e2e.test.ts (1 test)
+ ↓ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts (8 tests | 8 skipped)
+ ↓ tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/remote-collaboration/peer-background-task-status.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/agent-runtime-graphql.e2e.test.ts (21 tests | 21 skipped)
+ ↓ tests/e2e/runtime/codex-single-agent-history-title.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts (5 tests | 5 skipped)
+ Test Files  9 passed | 15 skipped (24)
+      Tests  69 passed | 132 skipped (201)
+
+## run 2: the 15 gated suites with the scripted AGY CLI (TESTING.md: ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs, RUN_AGY_FAILURE_E2E=1)
+ ↓ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts (2 tests)
+ ↓ tests/e2e/remote-collaboration/peer-background-task-status.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts (2 tests)
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (61 tests)
+ ↓ tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts (8 tests | 6 skipped)
+ ✓ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests)
+ ✓ tests/e2e/projects/project-change-feed.e2e.test.ts (8 tests)
+ ↓ tests/e2e/runtime/agent-runtime-graphql.e2e.test.ts (21 tests | 21 skipped)
+ ✓ tests/e2e/runtime/agy-skill-update-notice-roots.e2e.test.ts (3 tests)
+ ↓ tests/e2e/runtime/codex-single-agent-history-title.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts (6 tests)
+ ✓ tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts (5 tests)
+ Test Files  9 passed | 6 skipped (15)
+      Tests  92 passed | 37 skipped (129)
+
+## run 3: three credential-free gates (RUN_USAGE_LIMIT_PEER_E2E, RUN_PEER_BACKGROUND_STATUS_E2E, RUN_CONTEXT_FILE_PROCESS_E2E), fresh HOME
+ ✓ tests/e2e/remote-collaboration/peer-background-task-status.e2e.test.ts (1 test)
+ ✓ tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts (2 tests)
+ ❯ tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts (4 tests | 4 failed)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ $n.handleRequestError ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315
+ ❯ $n.handleAndLogRequestError ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623
+ ❯ $n.request ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307
+ ❯ l ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633
+ ❯ record tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts:35:17
+ ❯ tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts:84:12
+ ❯ $n.handleRequestError ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315
+ ❯ $n.handleAndLogRequestError ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623
+ ❯ $n.request ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307
+ ❯ l ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633
+ ❯ record tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts:35:17
+ ❯ tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts:102:12
+ ❯ $n.handleRequestError ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315
+ ❯ $n.handleAndLogRequestError ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623
+ ❯ $n.request ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307
+ ❯ l ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633
+ ❯ record tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts:35:17
+ ❯ tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts:112:36
+ ❯ $n.handleRequestError ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315
+ ❯ $n.handleAndLogRequestError ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623
+ ❯ $n.request ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307
+ ❯ l ../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633
+ ❯ record tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts:35:17
+ ❯ tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts:125:19
+ Test Files  1 failed | 2 passed (3)
+      Tests  4 failed | 3 passed (7)
+context-file-startup-recovery: 4 failed, 'no such table: app_data_migration_records' in the test's record() (line 34 reads <root>/db/production.db;
+  the base's fixture writes APP_ENV=test to the data folder's .env, so the server opens <root>/db/test.db). Fixture and app-config equal origin/personal.
+  On the base (worktree of origin/personal 55717c7bf0, same server src and suite as 9a77fba5bc; built; same command):
+   1       Tests  4 failed (4)
+   1  Test Files  1 failed (1)
+   4 Raw query failed. Code: `1`. Message: `no such table: app_data_migration_records`
+   1 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+  -> fails on the base too: FU-005 (urgent). With only line 34 changed to test.db (temporary, reverted), on the merged tree:
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+  (so Part B's two agentRunHistoryPage reads in that suite pass)
+
+## not run (live providers or an older release build): message-sender-upgrade (MESSAGE_SENDER_UPGRADE_BASE_APP), agent-runtime-graphql (Codex/Claude/LM Studio live),
+##   codex-single-agent-history-title (live Codex), running-runs-external-runtimes' 6 live cases
+
+## GROUP 2/3/4 web specs (resolved files, group 4's AgentEventMonitor.messageSender / UserMessage / ApplicationShell, group 3's spec files, the history stores)
+ ✓ stores/__tests__/agentOrgInspectionApollo.spec.ts (17 tests)
+ ✓ services/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts (9 tests)
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts (3 tests)
+ ✓ services/agentOrgExecution/__tests__/agentOrgStreamingService.spec.ts (24 tests)
+ ✓ stores/__tests__/runHistoryStore.spec.ts (64 tests)
+ ✓ stores/__tests__/nativeOrgCompactionTermination.spec.ts (9 tests)
+ ✓ components/workspace/history/__tests__/HistoricalTeamLazyHydration.integration.spec.ts (1 test)
+ ✓ stores/__tests__/retainedOrgActivityTermination.spec.ts (4 tests)
+ ✓ stores/__tests__/agentOrgRetainedRecovery.spec.ts (18 tests)
+ ✓ stores/__tests__/runHistoryReconcileActivationPending.spec.ts (6 tests)
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts (4 tests)
+ ✓ components/conversation/__tests__/UserMessageStoredUploadNames.spec.ts (3 tests)
+ ✓ components/conversation/__tests__/UserMessage.spec.ts (12 tests)
+ ✓ composables/__tests__/useWorkspaceHistorySubjectActions.coldHistory.spec.ts (8 tests)
+ ✓ components/conversation/__tests__/UserMessageHistoryFiles.spec.ts (4 tests)
+ ✓ stores/__tests__/runHistoryReadWindow.spec.ts (7 tests)
+ ✓ graphql/queries/__tests__/runHistoryQueries.spec.ts (3 tests)
+ Test Files  17 passed (17)
+      Tests  196 passed (196)
+
+## web probes: group 3 foundation probe-node-access (the base changed pairNodes to grant/asker, autobyteus-661)
+every pairNodes caller in the merged tree uses the new {granter, asker} shape; node --check of the 36 group-3 probe files: OK;
+named-import check (group 3): files 36, named imports 207, problems 0
+named-import check (all tests/e2e probes and fixtures): files 159, named imports 450, problems 0
+### mobile-shell-probe --cases=MSP-685-1,MSP-685-2,MSP-124 (MSP-685-2 and MSP-124 pair alpha and beta with the new pairNodes)
+[mobile-shell] MSP-685-1 Pass
+[mobile-shell] MSP-124 Pass
+[mobile-shell] MSP-685-2 Pass
+mobile-shell probe: Pass
+### mobile-shell-probe --cases=MSP-688-1,MSP-688-2,MSP-21,MSP-22,MSP-23 (Part B's own phone cases and the live reconnect cases on the merged tree)
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-688-2 Pass
+[mobile-shell] MSP-21 Pass
+[mobile-shell] MSP-22 Pass
+[mobile-shell] MSP-23 Pass
+mobile-shell probe: Pass
+
+## stands (not rerun): the other group-3 web probes (their imports and pairing are checked above; the pairing path is exercised by MSP-685-2/MSP-124),
+##   Part B's other server/web tests the base did not reach, and the review rounds and API/E2E rounds 1-4.

@@ -1,3 +1,4 @@
+import { HISTORY_WINDOW_QUERY, historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -117,19 +118,19 @@ export class AgyRuntimeErrorFixture {
     };
     return { socket, frames, projected, send };
   }
-  async projection(run: Run) {
+  async projection(run: Run): Promise<Record<string, any>> {
     // An agent of a run the root delegated to is read through its own run (autobyteus-461 CR-461-014: a team or org view's
     // member reads answer only that run's own members).
     if (run.scope !== "agent" || run.runId !== run.rootId) {
       const own = await ownRunOfAgent(path.join(this.dataDir, "memory"), run.runId);
       const delegated = own !== null && !(await this.isOwnMember(run));
-      if (delegated) return projectionByOwnRun((query, variables) => this.graphql(query, variables), path.join(this.dataDir, "memory"), run.runId);
+      if (delegated) return (await projectionByOwnRun((query, variables) => this.graphql(query, variables), path.join(this.dataDir, "memory"), run.runId))
+        ?? historyViewOfFrames([]);
     }
-    if (run.scope === "agent") return (await this.graphql(`query($id:String!){getRunProjection(runId:$id){conversation activities}}`, { id: run.runId })).getRunProjection;
-    if (run.scope === "team") return (await this.graphql(`query($id:String!,$agent:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$agent){conversation activities}}`,
-      { id: run.rootId, agent: run.runId })).getTeamMemberRunProjection;
-    return (await this.graphql(`query($id:String!,$agent:String!,$address:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$address,agentRunId:$agent){conversation activities}}`,
-      { id: run.rootId, agent: run.runId, address: run.address })).getAgentOrgMemberRunProjection;
+    // The stored window, read as a view reads it (autobyteus-688 DEC-014): its history frames and their entries.
+    const root = run.scope === "agent" ? null : { kind: run.scope === "team" ? "agent_team" : "agent_org", runId: run.rootId };
+    const frames = ((await this.graphql(HISTORY_WINDOW_QUERY, { agentRunId: run.runId, root })).agentRunHistoryPage?.frames ?? []) as HistoryFrame[];
+    return historyViewOfFrames(frames);
   }
   /** Whether the agent is one of its root's own members (its root's own file names it). */
   private async isOwnMember(run: Run): Promise<boolean> {

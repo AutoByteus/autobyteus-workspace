@@ -1,0 +1,9 @@
+     ✓ IA-01 the agent list leaves the internal agent out while hidden and lists it with internal: true once shown; it opens by ID either way (AC-001, AC-005, AC-007, REQ-008) 26ms
+     ✓ IA-02 saving the internal agent keeps "internal": true in its file; saving a normal agent adds no key (AC-006) 43ms
+     × IA-03 a recorded run of the internal agent: absent from run history and the Memory page while hidden, open by run ID, present once shown (AC-002, REQ-008) 510ms
+     ✓ IA-04 while hidden an agent cannot find, mention or delegate to it; once shown (no restart) it can (AC-003, AC-005)  885ms
+     ✓ IA-05 the setting: only true or false is saved; the environment variable alone shows it (REQ-002) 16ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: the run opens by ID while hidden, with the agent's reply: expected [] to deeply equal ArrayContaining [StringContaining "OK"]
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)

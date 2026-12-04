@@ -143,7 +143,7 @@ const buildNode = async (input: Readonly<{
       const route = url.slice(url.indexOf("/rest/remote/") + "/rest/remote/".length);
     const response = route === "delegated-runs" ? await gateway.startDelegatedRun(body, peerCallerOf(init.headers)) : route === "messages" ? await gateway.deliverMessage(body, peerCallerOf(init.headers))
       : route === "availability" ? await gateway.checkAvailability(body, peerCallerOf(init.headers)) : route === "run-summaries" ? await gateway.runSummaries(body, peerCallerOf(init.headers))
-        : route === "agent-projection" ? await gateway.agentProjection(body, peerCallerOf(init.headers)) : route === "owner-commands" ? await gateway.ownerCommand(body, peerCallerOf(init.headers))
+        : route === "owner-commands" ? await gateway.ownerCommand(body, peerCallerOf(init.headers))
           : route === "delegated-run-states" ? await gateway.deliveredRunState(body, peerCallerOf(init.headers))
             : await gateway.listAvailableAgents(body, peerCallerOf(init.headers));
       return { ok: response.status === 200, status: response.status, json: async () => structuredClone(response.answer) };
@@ -265,8 +265,7 @@ const buildNode = async (input: Readonly<{
       // SR-038: the run's launches, read from its own file (here the in-memory metadata).
       runLaunches: async (run) => { const own = metadata.get(run.runId); return own ? [{ address: "/publisher", runtimeKind: own.runtimeKind,
         llmModelIdentifier: own.llmModelIdentifier, source: { origin: "agent_default" as const, fallbacks: [] } }] : []; },
-      agentProjection: async (_run, agentRunId) => ({ agentRunId, conversation: [], activities: [], summary: titles.get(agentRunId) ?? null,
-        lastActivityAt: null, hasEarlierActiveTraceEvents: false }),
+      agentHistoryWindow: async () => ({ replay: [], earlier: null }),
     }),
   });
   input.network.set(input.nodeId, gateway);
@@ -562,7 +561,8 @@ describe("remote delegation between two standalone runs, in process (slice 1 ste
     const summaryChanged = vi.fn();
     const runStatus = new RunStatusService({ agents: () => ({}) as never, peerRunOf, agentsOf: async () => [],
       registrations: { resolve: () => null, onRegistrationChanged: () => () => undefined }, peerNodeName: async (nodeId) => nodeId,
-      peerSummary: async (held) => (await peerStatuses([held.link], a.channel))[0] ?? null, summaryChanged });
+      peerSummary: async (held) => (await peerStatuses([held.link], a.channel))[0] ?? null, summaryChanged,
+      activity: { subscribe: () => () => undefined } });
     const statuses: RunStatusServerMessage[] = [];
     const statusConnection = runStatus.connect((message) => statuses.push(message));
     await statusConnection.subscribe([{ kind: "agent", runId: "publisher_r1" }]);

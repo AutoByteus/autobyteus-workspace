@@ -1,0 +1,31 @@
+# IMP-18
+# command: pnpm -C autobyteus-application-devkit test (tsc build + node --test tests/application-devkit.test.mjs tests/application-config-command.test.mjs), under env -i with a temp HOME
+# commit: c675225437 content (run on the working tree just before the commit; the devkit and server files are unchanged by it)
+# environment: Linux aarch64 container, Node v22.23.5, root; server dist built from the same tree
+# date: 2026-12-02T08:04:01Z
+
+ok 1 - config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+ok 2 - config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+ok 3 - config --dev works on the dev session data dir and leaves the start data dir alone
+ok 4 - config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+ok 5 - create materializes the canonical source/dist project layout
+ok 6 - pack emits a valid importable package under dist/importable-package
+ok 7 - pack validates the real Brief Studio Team package through every current definition root
+ok 8 - standalone pack requires complete Team-scope defaults in addition to Agent leaves
+ok 9 - atomic development pack keeps generated package metadata canonical after staging rename
+ok 10 - validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+ok 11 - validator accepts declared configuration fields of every kind
+ok 12 - validator reports actionable diagnostics for missing generated files
+ok 13 - validator rejects an explicit v6 backend-definition compatibility fixture
+ok 14 - pack rejects unsafe application ids before package writes
+ok 15 - pack validates generated application roots as direct applications children
+ok 16 - pack rejects agents and agent-teams source/output overlap before output cleanup
+ok 17 - validator reports unsafe local application ids in generated packages
+ok 18 - controlled development browser retains and explicitly reloads the active page
+ok 19 - project watcher replaces resolved input subscriptions after config changes
+ok 20 - Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+# tests 28
+# pass 28
+# fail 0
+# duration_ms 450060.798078
+exit 0

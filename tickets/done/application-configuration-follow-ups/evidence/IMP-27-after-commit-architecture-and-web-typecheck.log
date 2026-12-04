@@ -1,0 +1,44 @@
+# IMP-27
+# command: env -i ... pnpm -C autobyteus-server-ts exec vitest run tests/architecture; pnpm -C autobyteus-web typecheck
+# commit: 171048d178 (IR-005 code committed; tracked-imports needs the new files tracked; web typecheck after the shell spec switched to getCatalog)
+# environment: Linux aarch64 container, Node v22.23.5, root; temp HOME
+# date: 2026-12-03T20:18:31Z
+
+     ✓ creates one frozen context path value per host and shares it across both roots  407ms
+     ✓ rejects retired root-bound execution construction symbols  548ms
+ ✓ tests/architecture/server-package-contents.test.ts (5 tests) 11414ms
+ ✓ tests/architecture/application-framework-boundaries.test.ts (20 tests) 9051ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  1805ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  2919ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  2296ms
+     ✓ guards SR-003 completion-only correlation and the two lifecycle control callsites  351ms
+     ✓ guards the revised root-neutral Agent and flat-Team execution boundary  1344ms
+ ✓ tests/architecture/web-generated-graphql-current.test.ts (1 test) 7690ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  7662ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts (3 tests) 2599ms
+     ✓ allows no import between production code and migration code, nor between migration folders  1436ms
+     ✓ reaches every frozen file from a migration folder  1156ms
+ ✓ tests/architecture/runtime-labels-source-check.test.ts (1 test) 1691ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  1690ms
+ ✓ tests/architecture/node-access-boundaries.test.ts (4 tests) 1607ms
+     ✓ leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions  452ms
+     ✓ names every scenario of the contract's table (NAS-01…) in at least one test  1103ms
+ ✓ tests/architecture/person-profile-boundaries.test.ts (2 tests) 517ms
+     ✓ is imported only by its GraphQL resolver  515ms
+ ✓ tests/architecture/application-database-opens.test.ts (2 tests) 391ms
+     ✓ every other bare open in the server is an explicitly excluded one  384ms
+ ✓ tests/architecture/e2e-node-credential-paths.test.ts (4 tests) 175ms
+ ✓ tests/architecture/projects-boundaries.test.ts (4 tests) 174ms
+ ✓ tests/architecture/user-file-replies.test.ts (3 tests) 188ms
+ ✓ tests/architecture/agent-tool-result-boundaries.test.ts (5 tests) 102ms
+ ✓ tests/architecture/application-agent-addressing-boundaries.test.ts (6 tests) 27ms
+ Test Files  15 passed (15)
+      Tests  75 passed (75)
+architecture exit 0
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 75.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 45.2s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+web typecheck exit 0

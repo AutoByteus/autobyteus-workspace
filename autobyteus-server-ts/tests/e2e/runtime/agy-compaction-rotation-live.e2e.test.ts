@@ -13,6 +13,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../helpers/agy-live-model.js";
 
+import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Real AGY automatic compaction through the real server (REQ-A01, AC-A01c). AGY 1.2.16 compacts after
 // ~340K accumulated input; this sends ~90K-token data dumps (one per turn) until a checkpoint arrives
 // (expected on turn 5), then one short turn. It then checks reopened history (BEH-A4), terminates and
@@ -57,8 +58,8 @@ suite("real AGY automatic compaction rotates AutoByteus raw traces", () => {
       includeArchive: $includeArchive) { rawTraces { traceType content toolResult } rawTraceFiles { fileName kind } } }`,
     { runId, includeArchive })).getAgentRunMemoryView;
 
-  const projection = async () => (await graphql<{ getRunProjection: { conversation: unknown[]; activities: Array<Record<string, unknown>> } }>(
-    "query($runId: String!) { getRunProjection(runId: $runId) { conversation activities } }", { runId })).getRunProjection;
+  const projection = async () => historyViewOfFrames((await graphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
+    "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames } }", { runId })).getRunProjection.frames);
 
   beforeAll(async () => {
     dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "agy-compaction-live-"));

@@ -1,0 +1,7 @@
+# pnpm -C autobyteus-web guard:localization-boundary ; start 2026-12-03T22:52:39Z ; head fe452a9ac6 ; load 20.91 29.87 25.66
+
+> autobyteus@1.5.15-beta.8 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-c/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+# exit=0 end 2026-12-03T22:52:39Z

@@ -1,23 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
-  GetRunEventMonitorActiveTracePage,
+  AgentRunHistoryPage,
   GetRunFileChanges,
-  GetTeamMemberEventMonitorActiveTracePage,
   ListWorkspaceRunHistory,
 } from '../runHistoryQueries';
 
-describe('Event Monitor active-trace page queries', () => {
-  it('exposes only explicit standalone/team subject identity and an opaque cursor', () => {
-    const runSource = GetRunEventMonitorActiveTracePage.loc?.source.body ?? '';
-    const teamSource = GetTeamMemberEventMonitorActiveTracePage.loc?.source.body ?? '';
-    expect(runSource).toContain('$runId: String!');
-    expect(teamSource).toContain('$teamRunId: String!');
-    expect(teamSource).toContain('$agentRunId: String!');
-    expect(teamSource).not.toContain('memberRouteKey');
-    for (const source of [runSource, teamSource]) {
-      expect(source).toContain('$beforeCursor: String');
-      expect(source).not.toMatch(/\$(?:limit|rawTrace|archive|fileName)\b/i);
-    }
+describe('AgentRunHistoryPage query (autobyteus-688 C-4, DEC-015)', () => {
+  it('names the agent run with its root, an opaque cursor and the view\'s first shown turn, and reads frames', () => {
+    const source = AgentRunHistoryPage.loc?.source.body ?? '';
+    expect(source).toContain('$agentRunId: String!');
+    expect(source).toContain('$root: AgentRunHistoryRoot');
+    expect(source).toContain('$before: String');
+    expect(source).toContain('$beforeTurnId: String');
+    expect(source).toMatch(/agentRunHistoryPage\([^)]*\)\s*{\s*frames\s+earlier\s*}/);
+    expect(source).not.toMatch(/\$(?:limit|rawTrace|archive|fileName|memberRouteKey)\b/i);
   });
 });
 

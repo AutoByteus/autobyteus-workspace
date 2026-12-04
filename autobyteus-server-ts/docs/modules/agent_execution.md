@@ -643,12 +643,11 @@ below. A live row's time (the stream's `occurred_at`) and a reloaded row's time 
 Admission has its own time. `postUserMessage` admits an input (`admit`), then claims it and
 takes the platform preface for that dispatch (`claimNextInput`, `startInputDispatch`), so the
 admission time (`acceptedAt`, the pending entry's `accepted_at`) is earlier than the
-notice's delivery time. The forwarding observers receive `acceptedAt`
-(`AgentRunUserMessageForwardedPayload`), and `recordForwardedUserMessage` stores an external
-runtime's user trace at that time, not at the time the runtime accepted it. That keeps the
-stored order the live one (the user's message, then its platform notice) when a reload sorts by
-`ts`. It is the only stored trace that takes an admission time: every other trace keeps its
-write time (above), and the notice, written after the input was claimed, is later than it.
+notice's delivery time. An external runtime's user trace is written from the input's row event
+(autobyteus-688 C-3: `USER_MESSAGE`, or `INTER_AGENT_MESSAGE` for an agent's message, published
+right after its turn's start and before the notice it carried; `RuntimeMemoryEventAccumulator`'s
+`recordInputRow`), so the stored order is the order the run published, the user's message then
+its platform notice. It keeps its write time, as every other trace does (above).
 
 ### Platform Input Preface And Run Lifecycle Observer
 

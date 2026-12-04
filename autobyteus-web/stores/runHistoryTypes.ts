@@ -1,7 +1,5 @@
 import type { AgentRuntimeKind } from '~/types/agent/AgentRunConfig';
 import type { AgentStatus } from '~/types/agent/AgentStatus';
-import type { RunProjectionConversationEntry } from '~/services/runHydration/runProjectionConversation';
-import type { RunProjectionActivityEntry } from '~/services/runHydration/runProjectionActivityHydration';
 import type { TeamRunExecutionTreeDto } from '@autobyteus/team-stream-contracts';
 import type { AgentOrgExecutionTree } from '~/types/collaboration/agentOrgExecution';
 import type { RunTreeWorkspaceNode } from '~/utils/runTreeProjection';
@@ -256,19 +254,6 @@ export interface ListWorkspaceRunHistoryQueryData {
 
 export interface GetWorkspaceRunHistoryQueryData {
   workspaceRunHistory: RunHistoryWorkspaceGroup;
-}
-
-export interface TeamMemberRunProjectionPayload {
-  agentRunId: string;
-  conversation: RunProjectionConversationEntry[];
-  activities: RunProjectionActivityEntry[];
-  summary?: string | null;
-  lastActivityAt?: string | null;
-  hasEarlierActiveTraceEvents: boolean;
-}
-
-export interface GetTeamMemberRunProjectionQueryData {
-  getTeamMemberRunProjection: TeamMemberRunProjectionPayload;
 }
 
 export interface GetTeamRunResumeConfigQueryData {

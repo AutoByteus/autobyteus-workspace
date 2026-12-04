@@ -3,7 +3,7 @@ import { buildNativeUserMessageTrace } from "autobyteus-ts/memory/raw-trace-inge
 import { LLMUserMessage } from "autobyteus-ts/llm/user-message.js";
 import { toMemoryTraceEvent } from "../../../../src/agent-memory/services/raw-trace-record-normalizer.js";
 import { buildHistoricalReplayEvents } from "../../../../src/run-history/projection/transformers/raw-trace-to-historical-replay-events.js";
-import { buildRunProjectionConversation } from "../../../../src/run-history/projection/transformers/historical-replay-events-to-conversation.js";
+import { historyEntries } from "../../../helpers/history-entries.js";
 
 /**
  * autobyteus-540 ASM-001 on the native runtime: the message id the page sent is kept from the native raw trace
@@ -19,7 +19,7 @@ describe("native stored user message keeps the page's message id (autobyteus-540
     const row = trace.toDict();
     expect(row).toMatchObject({ trace_type: "user", message_id: "client_msg-7" });
 
-    const conversation = buildRunProjectionConversation(buildHistoricalReplayEvents([toMemoryTraceEvent(row)]) as never);
+    const conversation = historyEntries("run-1", buildHistoricalReplayEvents([toMemoryTraceEvent(row)]));
     expect(conversation).toEqual([expect.objectContaining({ kind: "message", role: "user", content: "Run the build",
       messageId: "client_msg-7" })]);
   });

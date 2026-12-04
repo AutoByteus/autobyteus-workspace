@@ -7,7 +7,7 @@ External AutoByteus application authors use the devkit, canonical source layout,
 You build an application in a project of its own, outside the AutoByteus repository:
 
 - **Node.js 22 or later**, with npm or pnpm.
-- **An AutoByteus installation** for the commands that run the AutoByteus engine: `validate` (its standalone check), `dev` (standalone) and `start`. Install the desktop app from the [releases](https://github.com/AutoByteus/autobyteus-workspace/releases), or point the devkit at one ([Choose the AutoByteus installation](#choose-the-autobyteus-installation)). `pack`, `validate --target package` and `dev --host studio` need no installation (`dev --host studio` needs a running AutoByteus to import into).
+- **An AutoByteus installation** for the commands that run the AutoByteus engine: `validate` (its standalone check), `dev` (standalone), `start` and `config`. Install the desktop app from the [releases](https://github.com/AutoByteus/autobyteus-workspace/releases), or point the devkit at one ([Choose the AutoByteus installation](#choose-the-autobyteus-installation)). `pack`, `validate --target package` and `dev --host studio` need no installation (`dev --host studio` needs a running AutoByteus to import into).
 
 ## Installable packages
 
@@ -18,7 +18,7 @@ The four packages are published to npm under `@autobyteus` (license: see [LICENS
 - `@autobyteus/application-backend-sdk` for `defineApplication(...)`.
 - `@autobyteus/application-sdk-contracts` for shared manifest, iframe, backend, and request-context types.
 
-The devkit contains no AutoByteus server code. The standalone check and the standalone host run in the engine of the AutoByteus installation you already have, in a separate process, so a published devkit stays small and the host is the one your application will run on.
+The devkit contains no AutoByteus server code. The standalone check, the standalone host and the standalone configuration run in the engine of the AutoByteus installation you already have, in a separate process, so a published devkit stays small and the host is the one your application will run on.
 
 ### Versions and compatibility
 
@@ -184,7 +184,7 @@ is a separate external-client surface.
 
 ## Choose the AutoByteus installation
 
-`validate` (standalone check), `dev` (standalone) and `start` find the installation in this order:
+`validate` (standalone check), `dev` (standalone), `start` and `config` find the installation in this order:
 
 1. `--autobyteus <path>`
 2. the `AUTOBYTEUS_INSTALLATION` environment variable
@@ -192,7 +192,7 @@ is a separate external-client surface.
 
 `<path>` is an installed desktop app (the macOS `AutoByteus.app`, the Windows install folder, or its executable), an **extracted** Linux AppImage folder, or a built `autobyteus-server-ts` folder (a repository checkout). Linux has no standard location, and a packed `.AppImage` is refused: extract it first (`chmod +x <file>.AppImage && ./<file>.AppImage --appimage-extract`, which needs no FUSE) and pass the `squashfs-root` folder it creates. An explicit location that is wrong is an error; the devkit does not fall back to another one. Without any installation, the command exits with code 1 and a message that says how to install AutoByteus or point to one.
 
-Applications inside the AutoByteus repository name the repository's server in their scripts (`autobyteus-app dev --autobyteus ../../autobyteus-server-ts`), which needs the server built (`pnpm -C autobyteus-server-ts build`).
+Applications inside the AutoByteus repository name the repository's server in their scripts (`autobyteus-app dev --autobyteus ../../autobyteus-server-ts`), which needs the server built (`pnpm -C autobyteus-server-ts build`). A built server folder runs on your own Node: use Node.js ≥ 22.16 for it, so a running host and `config` wait for each other's database writes (up to 5 s) instead of refusing them as busy; an installed AutoByteus brings its own runtime.
 
 ## Use it in CI
 
@@ -422,9 +422,35 @@ Limits, so that you can rely on them correctly:
   (for example a binding ID `b-1234` for a secret `1234`). Protocol fields and numbers are never changed.
 - Application backends are trusted code running as the same OS user (see the boundary below). The platform guards its own
   delivery paths; it does not stop an application from sending a secret elsewhere on purpose.
-- Removing an application's package removes the vault entries of its secrets. Non-secret values are kept with the
-  application's other platform state. After a re-import the secrets read `Not set`.
-- Standalone hosts have no setup page yet: there the backend sees the declared defaults and every secret `Not set`.
+- Removing an application's package removes the vault entries of its secrets. So does a package reload or a
+  single-application reload after which the application is gone from its package (its folder deleted, or its
+  `application.json` missing). An application whose manifest is present but invalid is not gone: its secrets are kept
+  and read `Set` again once the manifest is fixed. Non-secret values are kept with the application's other platform
+  state. After a re-import the secrets read `Not set`. A transition that fails and is rolled back removes nothing.
+- Standalone hosts have no setup page: configure a standalone application with `autobyteus-app config` (below). Until
+  then its backend sees the declared defaults and every secret `Not set`.
+
+### Standalone configuration
+
+`autobyteus-app config` lists and changes a standalone application's configuration in its standalone data dir, with
+the host stopped or running:
+
+```bash
+autobyteus-app config list
+autobyteus-app config set draftTone direct
+autobyteus-app config set-secret tavilyApiKey < tavily-key.txt   # or type it at the hidden prompt
+autobyteus-app config clear draftTone
+autobyteus-app config list --dev                                  # the `dev` session's data dir
+```
+
+It runs in your AutoByteus installation's engine, like `start` (`--autobyteus <path>`, [Choose the AutoByteus
+installation](#choose-the-autobyteus-installation)); an AutoByteus from before this command is refused with one line
+asking to update AutoByteus, before any secret is asked for. It validates with the same rules as Studio, stores values
+in the application's platform state and secrets in the data dir's vault, and never takes a secret as an argument or
+prints one: the secret reaches the engine only over the devkit's private channel to it. A running host sees the change
+on its next read. It opens the database and vault a host of that data dir would open in the same environment
+(`APP_ENV`, which names the data dir's database, and `AUTOBYTEUS_TEST_VAULT`, else the data dir's `.env`); a read-only
+test vault refuses `set-secret`. See the devkit README for every option.
 
 ## Application page isolation
 

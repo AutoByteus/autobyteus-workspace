@@ -1,0 +1,339 @@
+IMP-05 at aaf76b73d1; 16:31:27 load { 90.31 73.18 50.55 }
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/mcps-json-preserve-710/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/mcps-json-preserve-710/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/mcp-server-management/file-provider.preserve.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > create adds the entry after the last one, in the file's layout; every existing byte stays 19ms
+ ✓ tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > update changes only that entry: known keys set or removed, unknown keys kept; the rest byte for byte 11ms
+ ✓ tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > update clears cwd, switches transport with transport_type present, disables and enables (AC-002) 37ms
+ ✓ tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > an update of a compact entry keeps it on one line 7ms
+ ✓ tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > delete removes the member with its separator; the rest byte for byte 15ms
+ ✓ tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > the move to the vault changes only the moved entry and keeps its unknown keys 10ms
+ ✓ tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > an update that changes nothing writes nothing (AC-003) 8ms
+ ✓ tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > a missing file is created as before; a missing mcpServers is added without changing the existing bytes (AC-003) 13ms
+ ✓ tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > a file that is not JSON, or has the server or mcpServers twice, is not changed and the write fails with the reason (AC-003) 27ms
+ ✓ tests/unit/mcp-server-management/file-provider.preserve.test.ts > FileMcpServerConfigProvider keeps everything outside the target entry (autobyteus-710) > a tab-indented file keeps its tabs and LF line endings 11ms
+stdout | tests/unit/mcp-server-management/file-provider.secret-references.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/mcp-server-management/file-provider.secret-references.test.ts > FileMcpServerConfigProvider secret references > stores a reference in place of the value and reloads it as a reference 12ms
+ ✓ tests/unit/mcp-server-management/file-provider.secret-references.test.ts > FileMcpServerConfigProvider secret references > writes no backup on update, even when a stored plain value becomes a reference (only the move backs up) 26ms
+ ✓ tests/unit/mcp-server-management/file-provider.secret-references.test.ts > FileMcpServerConfigProvider secret references > replaces plain values with references in one write, after writing the backup 31ms
+ ✓ tests/unit/mcp-server-management/file-provider.secret-references.test.ts > FileMcpServerConfigProvider secret references > leaves the file unchanged and no backup when a value to replace is no longer plain 21ms
+ ✓ tests/unit/mcp-server-management/file-provider.secret-references.test.ts > FileMcpServerConfigProvider secret references > skips an invalid entry with a warning naming the server and the error, never a value 2ms
+stdout | tests/unit/mcp-server-management/file-provider.http-auth.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/mcp-server-management/file-provider.http-auth.test.ts > FileMcpServerConfigProvider streamable HTTP credentials > saves the token and headers as separate fields and reloads them 10ms
+ ✓ tests/unit/mcp-server-management/file-provider.http-auth.test.ts > FileMcpServerConfigProvider streamable HTTP credentials > writes no token key when the token is blank, and updates replace a saved token 15ms
+ ✓ tests/unit/mcp-server-management/file-provider.http-auth.test.ts > FileMcpServerConfigProvider streamable HTTP credentials > loads an existing entry written without a token unchanged 1ms
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:67304) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > imports valid JSON configs
+Starting bulk import of MCP server configurations from JSON.
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > imports valid JSON configs
+Bulk import complete. Imported: 2, Failed: 0, stored as secrets: 0, needing a secret: 0
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > handles partial failure during import
+Starting bulk import of MCP server configurations from JSON.
+
+stderr | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > handles partial failure during import
+Failed to import configuration for server 'invalid-server-no-command': Failed to create config for server 'invalid-server-no-command' due to incompatible parameters for STDIO config: StdioMcpServerConfig 'invalid-server-no-command' 'command' must be a non-empty string.
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > handles partial failure during import
+Bulk import complete. Imported: 1, Failed: 1, stored as secrets: 0, needing a secret: 0
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > throws for malformed JSON
+Starting bulk import of MCP server configurations from JSON.
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > throws for invalid structure
+Starting bulk import of MCP server configurations from JSON.
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > returns zero counts for empty configs
+Starting bulk import of MCP server configurations from JSON.
+Bulk import complete. Imported: 0, Failed: 0, stored as secrets: 0, needing a secret: 0
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > accepts camelCase transportType/toolNamePrefix
+Starting bulk import of MCP server configurations from JSON.
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > accepts camelCase transportType/toolNamePrefix
+Bulk import complete. Imported: 1, Failed: 0, stored as secrets: 0, needing a secret: 0
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > reports each failed entry with its server id and a reason that carries no secret values
+Starting bulk import of MCP server configurations from JSON.
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > reports each failed entry with its server id and a reason that carries no secret values
+Bulk import complete. Imported: 1, Failed: 4, stored as secrets: 1, needing a secret: 0
+
+stderr | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > reports each failed entry with its server id and a reason that carries no secret values
+Failed to import configuration for server 'bad': Invalid 'transport_type' string 'websocket' for server 'bad'. Valid types are: stdio, streamable_http.
+Failed to import configuration for server 'empty': Config for server 'empty' needs 'command' (stdio) or 'url' (streamable_http), or an explicit 'transport_type'.
+Failed to import configuration for server 'both': Failed to create config for server 'both' due to incompatible parameters for STREAMABLE_HTTP config: Streamable HTTP MCP server 'both' sets both 'token' and an 'Authorization' header; use one of them.
+Failed to import configuration for server 'notObject': Configuration for server 'notObject' must be a dictionary.
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > stores always-secret values and values the rule matches as secrets, and lists them
+Starting bulk import of MCP server configurations from JSON.
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > stores always-secret values and values the rule matches as secrets, and lists them
+Bulk import complete. Imported: 3, Failed: 0, stored as secrets: 4, needing a secret: 0
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > imports a foreign secret reference as needing a secret, and keeps the server's own reference at a field that holds one
+Starting bulk import of MCP server configurations from JSON.
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > imports a foreign secret reference as needing a secret, and keeps the server's own reference at a field that holds one
+Bulk import complete. Imported: 2, Failed: 0, stored as secrets: 0, needing a secret: 2
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpServerResolver.importMcpServerConfigs > maps the failed entries into the GraphQL result
+Starting bulk import of MCP server configurations from JSON.
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpServerResolver.importMcpServerConfigs > maps the failed entries into the GraphQL result
+Bulk import complete. Imported: 1, Failed: 1, stored as secrets: 0, needing a secret: 0
+
+stderr | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpServerResolver.importMcpServerConfigs > maps the failed entries into the GraphQL result
+Failed to import configuration for server 'empty': Config for server 'empty' needs 'command' (stdio) or 'url' (streamable_http), or an explicit 'transport_type'.
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpServerResolver.importMcpServerConfigs > reports malformed JSON as before, with an empty failure list
+Starting bulk import of MCP server configurations from JSON.
+
+stderr | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpServerResolver.importMcpServerConfigs > reports malformed JSON as before, with an empty failure list
+Error during bulk import of MCP servers: SyntaxError: Expected double-quoted property name in JSON at position 31 (line 1 column 32)
+
+stdout | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpServerResolver.importMcpServerConfigs > reports a missing mcpServers object as before, with an empty failure list
+Starting bulk import of MCP server configurations from JSON.
+
+stderr | tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpServerResolver.importMcpServerConfigs > reports a missing mcpServers object as before, with an empty failure list
+Error during bulk import of MCP servers: Error: JSON must contain a top-level 'mcpServers' object.
+
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > imports valid JSON configs 3ms
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > handles partial failure during import 1ms
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > throws for malformed JSON 1ms
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > throws for invalid structure 1ms
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > returns zero counts for empty configs 1ms
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > accepts camelCase transportType/toolNamePrefix 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > reports each failed entry with its server id and a reason that carries no secret values 1ms
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > stores always-secret values and values the rule matches as secrets, and lists them 1ms
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpConfigService import > imports a foreign secret reference as needing a secret, and keeps the server's own reference at a field that holds one 1ms
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpServerResolver.importMcpServerConfigs > maps the failed entries into the GraphQL result 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpServerResolver.importMcpServerConfigs > reports malformed JSON as before, with an empty failure list 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service.test.ts > McpServerResolver.importMcpServerConfigs > reports a missing mcpServers object as before, with an empty failure list 0ms
+ ✓ tests/unit/mcp-server-management/file-provider.import.test.ts > file-provider import timing > does not resolve app data dir during module import 6ms
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > populates cache on first getAll
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > populates cache on first getAll
+MCP server config cache populated with 2 items.
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > populates cache on first getAll
+Cache HIT for MCP config test_server_1
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > populates cache on first getByServerId
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > populates cache on first getByServerId
+MCP server config cache populated with 2 items.
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > populates cache on first getByServerId
+Cache HIT for MCP config test_server_1
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > populates cache on first getByServerId
+Cache HIT for MCP config test_server_2
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > returns null for unknown server IDs
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > returns null for unknown server IDs
+MCP server config cache populated with 2 items.
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > returns null for unknown server IDs
+Cache MISS for MCP config nonexistent.
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > updates cache on create
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > updates cache on create
+MCP server config cache populated with 2 items.
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > updates cache on create
+In-memory cache: Added new MCP config new_server_3.
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > updates cache on update
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > updates cache on update
+MCP server config cache populated with 2 items.
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > updates cache on update
+In-memory cache: Updated MCP config test_server_1.
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > updates cache on update
+Cache HIT for MCP config test_server_1
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > removes from cache on delete
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > removes from cache on delete
+MCP server config cache populated with 2 items.
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > removes from cache on delete
+In-memory cache: Removed MCP config test_server_1.
+
+stdout | tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > removes from cache on delete
+Cache MISS for MCP config test_server_1.
+
+ ✓ tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > populates cache on first getAll 2ms
+ ✓ tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > populates cache on first getByServerId 1ms
+ ✓ tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > returns null for unknown server IDs 0ms
+ ✓ tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > updates cache on create 1ms
+ ✓ tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > updates cache on update 0ms
+ ✓ tests/unit/mcp-server-management/cached-provider.test.ts > CachedMcpServerConfigProvider > removes from cache on delete 0ms
+stdout | tests/unit/mcp-server-management/file-provider.transport-rule.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/mcp-server-management/file-provider.transport-rule.test.ts > FileMcpServerConfigProvider transport of stored entries (the core parser's rule) > loads stored stdio and HTTP entries without transport_type, and skips one with neither command nor url
+Skipping MCP server 'broken' in mcps.json: Config for server 'broken' needs 'command' (stdio) or 'url' (streamable_http), or an explicit 'transport_type'.
+
+ ✓ tests/unit/mcp-server-management/file-provider.transport-rule.test.ts > FileMcpServerConfigProvider transport of stored entries (the core parser's rule) > loads stored stdio and HTTP entries without transport_type, and skips one with neither command nor url 4ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > token = "test-dummy-token" → ALWAYS_SECRET 1ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > header:Authorization = "Bearer test-dummy" → ALWAYS_SECRET 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > header:authorization = "Bearer test-dummy" → ALWAYS_SECRET 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:GITHUB_PERSONAL_ACCESS_TOKEN = "test-dummy" → NAME 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:OPENAI_API_KEY = "test-dummy" → NAME 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:client_secret = "test-dummy" → NAME 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:DB_PASSWORD = "test-dummy" → NAME 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:SMTP_PASS = "test-dummy" → NAME 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:GOOGLE_CREDENTIALS = "test-dummy" → NAME 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > header:X-Auth-Header = "test-dummy" → NAME 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > header:X-Api-Key = "test-dummy" → NAME 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:TOKEN_LIMIT = "4096" → NAME 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:GH = "github_pat_TESTDUMMY" → VALUE_PREFIX 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:GH_CLASSIC = "ghp_TESTDUMMY" → VALUE_PREFIX 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:OPENAI = "sk-test-dummy" → VALUE_PREFIX 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:SLACK = "xoxb-test-dummy" → VALUE_PREFIX 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:GITLAB = "glpat-test-dummy" → VALUE_PREFIX 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:ATLASSIAN = "ATATTtestdummy" → VALUE_PREFIX 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:AWS_ID = "AKIATESTDUMMY" → VALUE_PREFIX 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > header:X-Upstream = "  sk-test-dummy" → VALUE_PREFIX 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:LOG_LEVEL = "debug" → null 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:NODE_ENV = "production" → null 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > header:X-Toolsets = "repos,issues" → null 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:MODE = "SK-UPPER-IS-NOT-A-PREFIX" → null 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > env:WORKSPACE = "/tmp/akia" → null 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > treats the token and an Authorization header in any case as always secret, and nothing else 0ms
+ ✓ tests/unit/mcp-server-management/services/mcp-secret-suggestion-rule.test.ts > McpSecretSuggestionRule > publishes exactly the rule in the shared vectors (the approved keywords, prefixes and always-secret fields) 0ms
+stdout | tests/unit/mcp-server-management/persistence-provider.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/mcp-server-management/persistence-provider.test.ts > McpServerPersistenceProvider > uses FileMcpServerConfigProvider 1ms
+ ✓ tests/unit/mcp-server-management/persistence-provider.test.ts > McpServerPersistenceProvider > delegates calls to the file provider 1ms
+
+ Test Files  9 passed (9)
+      Tests  67 passed (67)
+   Start at  16:31:27
+   Duration  6.36s (transform 1.32s, setup 375ms, import 4.52s, tests 315ms, environment 0ms)
+
+exit 0
+--- narrow tsc (file-provider.ts, mcps-json-text.ts, store-utils.ts, the preserve spec)
+tsc exit 0

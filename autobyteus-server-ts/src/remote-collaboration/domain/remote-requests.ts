@@ -1,7 +1,6 @@
 import type { AvailableCollaboratorEntry } from "../../agent-collaboration/collaborators/available-collaborator-entry.js";
 import type {
   RemoteAgentLaunch,
-  RemoteAgentProjection,
   RemoteOwnerCommand,
   RemoteRunSummary,
   RemoteStartedRunRef,
@@ -33,7 +32,6 @@ export const REMOTE_RUNNING_AGENTS_PATH = "/rest/remote/running-agents";
 /** autobyteus-278: the titles and statuses of runs the caller's delegation started (one request per node). */
 export const REMOTE_RUN_SUMMARIES_PATH = "/rest/remote/run-summaries";
 /** autobyteus-278: one agent's stored conversation in such a run. */
-export const REMOTE_AGENT_PROJECTION_PATH = "/rest/remote/agent-projection";
 /** autobyteus-278: a command of the caller's owner for one agent of such a run. */
 export const REMOTE_OWNER_COMMANDS_PATH = "/rest/remote/owner-commands";
 /**
@@ -178,7 +176,6 @@ export type RunSummariesAnswer = Readonly<{ accepted: true; nodeId: string; runs
 
 /** autobyteus-278: `targetRoot` is the run the caller's delegation started; `agentRunId` one of its own agents. */
 export type AgentProjectionRequest = RemoteEnvelope & Readonly<{ targetRoot: DelegatingRunRef; agentRunId: string }>;
-export type AgentProjectionAnswer = Readonly<{ accepted: true; nodeId: string; projection: RemoteAgentProjection }> | RemoteRefusalAnswer;
 
 export type OwnerCommandRequest = RemoteEnvelope & Readonly<{
   targetRoot: DelegatingRunRef;

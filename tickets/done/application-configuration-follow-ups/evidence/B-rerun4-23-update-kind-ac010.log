@@ -1,0 +1,22 @@
+# B-rerun4-23 — API-B23: AC-010 with the `update` kind (the base's autobyteus-46 kind), proven with a negative control
+# Case: tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts (implementer's IR-007 case "AC-010 a package update to a version without A removes A's entry and secret row, keeps A's value row, and leaves B alone") on the real vault and platform.sqlite
+# Judgement: an `update` cannot drop an application through a product surface (the file and listing installers require exactly one application folder and a matching application id), so this integration case is the only place the kind runs; E2E API-46-11 (application-listing-lifecycle, in B-rerun4-06) proves an update keeps the secret and a remove clears the vault
+# Negative control: `removeSecretsOfGoneApplications` not called after the commit (application-catalog-transition-service.ts, one line commented out): the reload, update and remove cases FAIL (3 failed, 5 passed); file restored from the backup, `git diff --quiet` clean
+# Commit 6a7f979178; Linux aarch64 container, Node v22.23.5, root; env -i, temp HOME; 2026-12-04T00:2xZ
+## 1. the code as committed
+ ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts (8 tests) 600ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+## 2. the negative control (the removal after the commit commented out; output as run, 2026-12-04T00:2xZ)
+ × AC-010 a package reload where A was deleted removes A's entry and secret row, keeps A's value row, and leaves B alone 57ms
+ × AC-010 a package update to a version without A removes A's entry and secret row, keeps A's value row, and leaves B alone 61ms
+ ✓ AC-010 a single-application reload of a deleted A removes A's secrets only 62ms
+ ✓ AC-011 while A is invalid its entry is kept, through a package reload and a single-application reload; fixed, its secret is Set again 55ms
+ × AC-012 removing a package whose A is invalid in the live catalog removes A's and B's secrets 64ms
+ ✓ AC-012 a removal whose staging throws before the commit is rolled back and removes no secret 98ms
+ ✓ AC-012 a reload whose readiness fails after the commit is rolled back by the restoring commit and removes no secret 58ms
+ ✓ AC-012 a single-application reload of a deleted A whose readiness fails is quarantined and removes no secret 59ms
+ Test Files  1 failed (1)
+      Tests  3 failed | 5 passed (8)
+restored: clean (git diff --quiet on application-catalog-transition-service.ts after copying the backup back)

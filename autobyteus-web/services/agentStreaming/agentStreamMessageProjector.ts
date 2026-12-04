@@ -1,14 +1,13 @@
 import { handleAgentInputState } from './handlers/agentInputStateHandler';
+import { handleUserMessageRow } from './handlers/userMessageProjection';
 import { refreshConversationUpdatedAt } from '~/utils/conversation/conversationRowTimes';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { ServerMessage } from './protocol';
-import type { AgentInputStateDto } from '@autobyteus/agent-presentation-contracts';
 import type { AgentTeamAddress } from '~/types/agent/AgentTeamAddress';
 import {
   handleSegmentStart,
   handleSegmentContent,
   handleSegmentEnd,
-  handleMemberInputMessage,
   handleToolApprovalRequested,
   handleToolApproved,
   handleToolDenied,
@@ -41,6 +40,8 @@ import {
 } from './agentStreamMutationEffects';
 import { commitRecentEventMonitorEffect } from '~/services/eventMonitor/recentEventMonitorMutationCoordinator';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
+import { useActiveContextStore } from '~/stores/activeContextStore';
+import { toRaw } from 'vue';
 
 export type AgentStreamProjectionTarget =
   | { kind: 'standalone'; context: AgentContext; runId: string }
@@ -62,19 +63,16 @@ export type AgentStreamProjectionTarget =
 const conversationResult = (
   changed: boolean,
   eventMonitor: RecentEventMonitorEffect,
-  occurredAt: string | null,
 ): AgentStreamMutationEffects => changed
-  ? {
-      ...conversationMutationEffects(eventMonitor === 'NONE' ? 'PRESENTATION' : eventMonitor, occurredAt),
-      eventMonitor,
-    }
+  ? { ...conversationMutationEffects(eventMonitor === 'NONE' ? 'PRESENTATION' : eventMonitor), eventMonitor }
   : NO_AGENT_STREAM_MUTATION;
 
-/** The newest admission time among an input state's entries: the node's time of the input it shows (DEC-005). */
-const newestAcceptedAt = (state: AgentInputStateDto): string | null => state.entries.reduce<string | null>(
-  (newest, entry) => newest === null || Date.parse(entry.accepted_at) > Date.parse(newest) ? entry.accepted_at : newest, null);
-
-const dispatchToHandler = (
+/**
+ * autobyteus-688, the web's fold: one frame folded into its run's own view (its rows, Activity, file changes, background
+ * tasks, usage, status and pending tray), and nothing outside it. A snapshot's frames and every live frame fold the same
+ * way; the effects that reach outside the run's view are `applyLiveAgentFrame`'s, on live frames only.
+ */
+export const foldAgentFrame = (
   message: ServerMessage,
   context: AgentContext,
 ): AgentStreamMutationEffects => {
@@ -85,18 +83,16 @@ const dispatchToHandler = (
         : NO_AGENT_STREAM_MUTATION;
     case 'SEGMENT_START': {
       const effect = handleSegmentStart(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect, message.payload.occurred_at);
+      return conversationResult(effect !== 'NONE', effect);
     }
     case 'SEGMENT_CONTENT': {
       const effect = handleSegmentContent(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect, message.payload.occurred_at);
+      return conversationResult(effect !== 'NONE', effect);
     }
     case 'SEGMENT_END': {
       const effect = handleSegmentEnd(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect, null);
+      return conversationResult(effect !== 'NONE', effect);
     }
-    case 'MEMBER_INPUT_MESSAGE':
-      return conversationResult(handleMemberInputMessage(message.payload, context), 'STRUCTURAL', message.payload.received_at);
     case 'TOOL_APPROVAL_REQUESTED':
     case 'TOOL_APPROVED':
     case 'TOOL_DENIED':
@@ -120,16 +116,13 @@ const dispatchToHandler = (
                   : message.type === 'TOOL_EXECUTION_INTERRUPTED'
                     ? handleToolExecutionInterrupted(message.payload, context)
                     : handleToolLog(message.payload, context);
-      if (message.type === 'TOOL_EXECUTION_SUCCEEDED') {
-        void handleBrowserToolExecutionSucceeded(message.payload);
-      }
-      return conversationResult(result.conversationChanged, result.eventMonitor, message.payload.occurred_at);
+      return conversationResult(result.conversationChanged, result.eventMonitor);
     }
     case 'AGENT_STATUS': {
       const result = handleAgentStatus(message.payload, context);
       return mergeAgentStreamMutationEffects(
         result.statusChanged ? presentationMutationEffects() : NO_AGENT_STREAM_MUTATION,
-        conversationResult(result.conversationEffect !== 'NONE', result.conversationEffect, null),
+        conversationResult(result.conversationEffect !== 'NONE', result.conversationEffect),
       );
     }
     case 'AGENT_COMMAND_ACK': {
@@ -144,7 +137,7 @@ const dispatchToHandler = (
         );
         effects = mergeAgentStreamMutationEffects(
           effects,
-          conversationResult(result.conversationEffect !== 'NONE', result.conversationEffect, message.payload.occurred_at),
+          conversationResult(result.conversationEffect !== 'NONE', result.conversationEffect),
         );
       }
       // A rejected add posted nothing: the notice above the composer reports it, not the conversation.
@@ -159,13 +152,13 @@ const dispatchToHandler = (
         }, context);
         effects = mergeAgentStreamMutationEffects(
           effects,
-          conversationResult(eventMonitor !== 'NONE', eventMonitor, message.payload.occurred_at),
+          conversationResult(eventMonitor !== 'NONE', eventMonitor),
         );
       }
       return effects;
     }
     case 'AGENT_INPUT_STATE':
-      return conversationResult(handleAgentInputState(message.payload, context), 'STRUCTURAL', newestAcceptedAt(message.payload));
+      return conversationResult(handleAgentInputState(message.payload, context), 'STRUCTURAL');
     case 'COMPACTION_BLOCKED':
     case 'COMPACTION_RESUMED':
       // The revisioned input state reconciles recovery; diagnostic facts cannot clear a newer epoch.
@@ -174,7 +167,7 @@ const dispatchToHandler = (
       const result = handleCompactionStatus(message.payload, context);
       return {
         ...(result.conversationChanged
-          ? conversationMutationEffects('STRUCTURAL', message.payload.occurred_at)
+          ? conversationMutationEffects('STRUCTURAL')
           : NO_AGENT_STREAM_MUTATION),
         eventMonitor: result.eventMonitor,
       };
@@ -185,24 +178,26 @@ const dispatchToHandler = (
         : NO_AGENT_STREAM_MUTATION;
     case 'TURN_COMPLETED': {
       const effect = handleTurnCompleted(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect, null);
+      return conversationResult(effect !== 'NONE', effect);
     }
     case 'TURN_INTERRUPTED': {
       const effect = handleTurnInterrupted(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect, null);
+      return conversationResult(effect !== 'NONE', effect);
     }
     case 'ASSISTANT_COMPLETE': {
       const effect = handleAssistantComplete(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect, null);
+      return conversationResult(effect !== 'NONE', effect);
     }
     case 'ERROR': {
       const effect = handleError(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect, message.payload.occurred_at);
+      return conversationResult(effect !== 'NONE', effect);
     }
+    case 'USER_MESSAGE':
+      return conversationResult(handleUserMessageRow(message.payload, context), 'STRUCTURAL');
     case 'INTER_AGENT_MESSAGE':
-      return conversationResult(handleInterAgentMessage(message.payload, context), 'STRUCTURAL', message.payload.occurred_at);
+      return conversationResult(handleInterAgentMessage(message.payload, context), 'STRUCTURAL');
     case 'SYSTEM_TASK_NOTIFICATION':
-      return conversationResult(handleSystemTaskNotification(message.payload, context), 'STRUCTURAL', message.payload.occurred_at);
+      return conversationResult(handleSystemTaskNotification(message.payload, context), 'STRUCTURAL');
     case 'BACKGROUND_TASK_UPDATED':
       handleBackgroundTaskUpdated(message.payload, context);
       return NO_AGENT_STREAM_MUTATION;
@@ -219,11 +214,28 @@ const dispatchToHandler = (
   }
 };
 
-export const dispatchAgentStreamMessage = (
+/** Folds frames in their order into a view (a snapshot's `frames`, an earlier page): the fold alone, no live effect. */
+export const foldAgentFrames = (context: AgentContext, frames: readonly ServerMessage[]): void => {
+  let changed = false;
+  for (const frame of frames) changed = foldAgentFrame(frame, context).conversationChanged || changed;
+  if (changed) refreshConversationUpdatedAt(context.conversation);
+};
+
+/** DEC-009: browser focus on an `open_tab` success follows the shown agent only; a run working unseen keeps the panel. */
+const isShownAgent = (context: AgentContext): boolean => toRaw(useActiveContextStore().activeAgentContext) === toRaw(context);
+
+/**
+ * A live frame (numbered, after the snapshot's base): the fold, then the effects that reach outside the run's view: the
+ * browser focus on the shown agent's `open_tab` success, the conversation view's render bookkeeping, and the run list
+ * row's status. The run list's time is the node's (`lastActivityAt` on `/ws/run-status`, autobyteus-688 C-8), never a
+ * frame's.
+ */
+export const applyLiveAgentFrame = (
   message: ServerMessage,
   target: AgentStreamProjectionTarget,
 ): AgentStreamMutationEffects => {
-  const effects = dispatchToHandler(message, target.context);
+  const effects = foldAgentFrame(message, target.context);
+  if (message.type === 'TOOL_EXECUTION_SUCCEEDED' && isShownAgent(target.context)) void handleBrowserToolExecutionSucceeded(message.payload);
   // The conversation's time is its latest row's server time (autobyteus-628 D-3), never the viewer's clock.
   if (effects.conversationChanged) refreshConversationUpdatedAt(target.context.conversation);
   commitRecentEventMonitorEffect(target.context, effects.eventMonitor);

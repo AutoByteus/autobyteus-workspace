@@ -1,0 +1,18 @@
+# IMP-20 Step 4 rendered check: earlier history on the phone (MSP-688-1) and the desktop (MSP-688-2)
+# commit: 5c67c7cab3 + the uncommitted Step 4b tree (committed as Step 4b right after)
+# environment: macOS, node v22.23.1, Chrome headless; the probe's own nodes (scripted AGY runtime) and nuxt dev; env -i HOME=<mktemp>; synthesized data
+# date: 2026-12-02T00:44:45Z
+## builds: pnpm -C autobyteus-server-ts prepare:shared, build; pnpm -C autobyteus-web build:mobile-web: exit 0
+## probe: env -i HOME=<mktemp> PATH TMPDIR USER node autobyteus-web/tests/e2e/mobile-shell-probe.mjs --cases=MSP-688-1,MSP-688-2 --output-dir=<mktemp>
+[mobile-shell] MSP-688-1 …
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-688-2 …
+[mobile-shell] MSP-688-2 Pass
+mobile-shell probe: Pass
+## details (msp-688-cases.json)
+   MSP-688-1 phone, Team member /lead: stored window has earlier history, not the reading turn; opened 36 rows, summary last;
+     scrolled up: 42 rows, order start 0 < reading 2 < later-1 4 < summary 40; arrow shown; arrow: 36 rows, no reading turn, 'OK' last
+   MSP-688-2 desktop, standalone run: opened 36 rows without START; one agentRunHistoryPage read; scrolled: 40 rows, start 0 < later-1 2 < end 38;
+     arrow shown; arrow: 36 rows again, no START
+## inspected: the six screenshots. After a page the row that was at the top stays at the top (anchor), the earlier rows are above it;
+   the arrow is the usual centered overlay; back at the window the newest rows show, the summary last. Phone and desktop alike.

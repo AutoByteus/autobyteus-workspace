@@ -1,12 +1,11 @@
 /**
- * An opened run's answers (autobyteus-279): its tree, its agents' projections (conversation and Activity), the files it
- * wrote, and its saved settings. A run or agent the world does not have is an error, as on the node.
+ * An opened run's answers (autobyteus-279): its tree, the files it wrote, and its saved settings (its agents' history
+ * comes on their streams' snapshots, autobyteus-688 C-1). A run or agent the world does not have is an error, as on the node.
  */
 import type { GetAgentRunResumeConfigQuery, GetRunFileChangesQuery } from '~/generated/graphql';
 import { DEMO_FILES } from '../world/content/files';
-import { activitiesOf, conversationOf } from '../world/conversations';
 import type { DemoAgent, DemoRun, DemoWorld } from '../world/DemoWorld';
-import { addressOf, isLive, orgExecutionTree, teamExecutionTree } from '../world/projections';
+import { isLive, orgExecutionTree, teamExecutionTree } from '../world/projections';
 import { agentRootView, hasAgentRootView, orgRootView } from '../world/rootViews';
 import { runTreeOf } from '../world/runTree';
 import type { DemoGraphqlHandlers } from './operations';
@@ -24,14 +23,6 @@ const agentOf = (world: DemoWorld, agentRunId: string, holder?: DemoRun): DemoAg
   if (!agent || (holder && agent.run !== holder)) throw new Error(`Agent run '${agentRunId}' was not found.`);
   return agent;
 };
-
-const projectionOf = (world: DemoWorld, agent: DemoAgent) => ({
-  summary: agent.run.summary,
-  lastActivityAt: agent.lastActivityAt,
-  conversation: conversationOf(world, agent),
-  activities: activitiesOf(world, agent),
-  hasEarlierActiveTraceEvents: false,
-});
 
 /** The files a run's agent wrote or edited (Artifacts). In the demo, the showcase's. */
 export const fileChangesOf = (world: DemoWorld, agent: DemoAgent): FileChange[] => {
@@ -104,19 +95,6 @@ export const runHandlers = {
         hasOpenExecutionWork: run.agents.some((agent) => agent.status === 'running'),
       },
     };
-  },
-
-  GetRunProjection: ({ runId }, world) => {
-    const run = runOf(world, runId, 'agent');
-    return { __typename: 'Query', getRunProjection: { __typename: 'RunProjectionPayload', runId, ...projectionOf(world, run.coordinator) } };
-  },
-  GetTeamMemberRunProjection: ({ teamRunId, agentRunId }, world) => {
-    const agent = agentOf(world, agentRunId, runOf(world, teamRunId, 'team'));
-    return { __typename: 'Query', getTeamMemberRunProjection: { __typename: 'TeamMemberRunProjectionPayload', agentRunId, ...projectionOf(world, agent) } };
-  },
-  GetAgentOrgMemberRunProjection: ({ orgRunId, agentRunId }, world) => {
-    const agent = agentOf(world, agentRunId, runOf(world, orgRunId, 'org'));
-    return { __typename: 'Query', getAgentOrgMemberRunProjection: { __typename: 'AgentOrgMemberRunProjectionPayload', agentRunId, memberAddress: addressOf(agent), ...projectionOf(world, agent) } };
   },
 
   GetRunFileChanges: ({ runId }, world) => ({ __typename: 'Query', getRunFileChanges: fileChangesOf(world, runOf(world, runId, 'agent').coordinator) }),

@@ -1,0 +1,4 @@
+ ✓ tests/e2e/runtime/lost-session-renewal-live.e2e.test.ts (3 tests | 2 skipped) 20626ms
+     ✓ LC-03: the removed Codex rollout continues in a new thread with the line and the notice (AC-002)  17002ms
+      Tests  1 passed | 2 skipped (3)
+   Duration  21.43s (transform 148ms, setup 58ms, import 208ms, tests 20.63s, environment 0ms)

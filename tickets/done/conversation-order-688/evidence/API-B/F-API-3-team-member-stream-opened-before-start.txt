@@ -1,0 +1,21 @@
+# F-API-3 (API/E2E, autobyteus-688 Part B, 2026-12-02): a Team member's own stream opened before that member's run starts never
+# binds when it starts; an Org member's does.
+# Code: 6819358de4; env -i; scripted AGY CLI / scripted LM Studio; test-owned data roots.
+#
+# 1. agy-context-files-transport E2E-CF-005 (rewritten to C-6: the member's own stream
+#    /ws/agent/<alpha>?root_kind=agent_team&root_run_id=<team>, opened right after the Team's creation; the message goes through
+#    the Team's stream). The member then runs its whole turn (the scripted CLI's view_file calls and reply). Its own stream got:
+["CONNECTED","AGENT_STATUS","AGENT_STREAM_SNAPSHOT"]
+#    and nothing after (20 s).
+# 2. platform-notice-identity PNI-02 (Team lead, the same): no background-task notice on the lead's own stream in 90 s; the
+#    stored history has it. PNI-03 (an Org worker, the same shape: its stream opened right after the Org's creation): PASS, the
+#    notice arrives live on its own stream.
+# 3. Control (CF-005 diag): the member's first turn sent with no member stream open, then its stream opened while it is active,
+#    then a second message: the stream carries every live frame of the second turn:
+#    after the second message: ["AGENT_STATUS","AGENT_INPUT_STATE","AGENT_STATUS","TURN_STARTED","USER_MESSAGE","AGENT_INPUT_STATE",
+#      "AGENT_INPUT_STATE","SEGMENT_START","SEGMENT_CONTENT","SEGMENT_END","TURN_COMPLETED","AGENT_STATUS","AGENT_INPUT_STATE"]
+# Server design (agent-stream-handler.ts): a stored-mode session follows its run (`followAgentRun`) and binds with an in-band
+# snapshot when it becomes active (SR-064). That bind does not happen for a Team member started through its Team.
+# Web (not reproduced): the phone's MSP-119 (a new Team's member opened, its first message sent from the phone) PASSES on this
+# code and bundle: the phone opens the row seconds after the Team's creation (likely after the member started). The gap shows
+# when a member's view is open before its first start, e.g. a lazily started member of a delegated Team.

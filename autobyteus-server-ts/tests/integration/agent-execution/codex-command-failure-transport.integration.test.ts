@@ -9,7 +9,7 @@ import { projectTeamAgentEventMessage } from "../../../src/services/agent-stream
 import { createCodexThreadEventHarness } from "../../fixtures/codex-thread-event-harness.js";
 
 describe("Codex command failure transport integration", () => {
-  it("preserves one enriched provider-shaped failure through standalone and Team wire paths", () => {
+  it("preserves one enriched provider-shaped failure on the agent wire; a Team admits it and its view leaves it to the member's stream", () => {
     const runId = "codex-command-failure-run";
     const converted = createCodexThreadEventHarness(runId).emitThroughThread({
       method: CodexThreadEventName.ITEM_COMPLETED,
@@ -67,23 +67,9 @@ describe("Codex command failure transport integration", () => {
     if (adapted.kind !== "publish") {
       throw new Error(`Expected Team admission, received ${JSON.stringify(adapted)}.`);
     }
-    const team = projectTeamAgentEventMessage(execution, adapted.event, 17);
-    expect(team).toEqual({
-      type: "TOOL_EXECUTION_FAILED",
-      payload: {
-        change_sequence: 17,
-        agent_run_id: runId,
-        ...expectedFailurePayload,
-        occurred_at: new Date(failure.occurredAt!).toISOString(),
-      },
-    });
-
-    expect(team.payload.error).toBe(standalone.payload.error);
-    expect(team.payload.invocation_id).toBe(standalone.payload.invocation_id);
-    expect(team.payload.turn_id).toBe(standalone.payload.turn_id);
-    expect(team.payload.tool_name).toBe(standalone.payload.tool_name);
-    expect(team.payload.arguments).toEqual(standalone.payload.arguments);
+    // A member's failure reaches the window on its own stream, the same wire as a standalone run's (above); the Team's
+    // view does not carry it (autobyteus-688 C-6).
+    expect(() => projectTeamAgentEventMessage(execution, adapted.event, 17)).toThrow("not a Team view frame");
     expect(standalone.payload.error).not.toContain("{\"item\"");
-    expect(team.payload.error).not.toContain("{\"item\"");
   });
 });

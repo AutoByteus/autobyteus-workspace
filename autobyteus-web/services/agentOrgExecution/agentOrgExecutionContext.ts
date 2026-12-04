@@ -18,9 +18,8 @@ import type {
 } from '~/types/workspace/activeAgentWorkspaceTarget'
 import type { CollaborationMessagesContextView } from '~/types/workspace/collaborationMessagesContextView'
 import { toAgentPresentationProjectionMessage } from '~/services/agentStreaming/teamStreamDtoAdapters'
-import { dispatchAgentStreamMessage } from '~/services/agentStreaming/agentStreamMessageProjector'
+import { applyLiveAgentFrame } from '~/services/agentStreaming/agentStreamMessageProjector'
 import { advanceSequencedStream } from '~/services/agentStreaming/sequencedStreamRange'
-import type { AgentPresentationMessage } from '@autobyteus/agent-presentation-contracts'
 import { applyOfflineOrTerminalCleanup } from '~/services/runStatus/agentRuntimeStatusState'
 import { AgentOrgExecutionViewIndex, type OrgWorkspaceSelection, type OrgAgentViewIdentity, type OrgTeamViewIdentity } from './agentOrgExecutionViewIndex'
 import {
@@ -160,10 +159,15 @@ export class AgentOrgExecutionContext {
       }
       return [{ entry, old }]
     })
-    // All candidate projections and exact correlations have passed before mutation.
+    // All candidate projections and exact correlations have passed before mutation. A retained agent keeps its context and
+    // its state: its conversation, input projection, history cursor and pages are its own stream's (autobyteus-688 C-6;
+    // F-API-8). The rebuild gives it only what the Org's view owns: its configuration and its status (the Org's
+    // AGENT_STATUS).
     for (const { entry, old } of matches) {
       old.config = entry.context.config
-      old.state = entry.context.state
+      old.state.currentStatus = entry.context.state.currentStatus
+      old.state.backgroundTasksRunning = entry.context.state.backgroundTasksRunning
+      old.state.recoverableBlock = entry.context.state.recoverableBlock
       this.contexts.set(entry.agentRunId, old)
     }
     this.select(previous.selection)
@@ -205,19 +209,17 @@ export class AgentOrgExecutionContext {
     return true
   }
 
-  /** Applies one root event, or a content batch covering `[changeSequence, changeSequenceThrough]`. */
-  applyEvent(changeSequence: number, event: AgentOrgExecutionEventDto, changeSequenceThrough = changeSequence): AgentOrgEventApplication {
+  /** Applies one root event at its sequence. */
+  applyEvent(changeSequence: number, event: AgentOrgExecutionEventDto): AgentOrgEventApplication {
     // A stopped Org's view streams too (autobyteus-461 SR-045): its tree and messages.
     if (this.phase !== 'live' && this.phase !== 'historical') throw new Error('AgentOrg context is not accepting stream events.')
-    const following = advanceSequencedStream(this.nextChangeSequence, { first: changeSequence, through: changeSequenceThrough })
+    const following = advanceSequencedStream(this.nextChangeSequence, { first: changeSequence, through: changeSequence })
     if (following === null) {
       this.requireReopen(`Expected change sequence ${this.nextChangeSequence}, received ${changeSequence}.`)
       throw new Error(this.error!)
     }
     if (event.kind === 'agent_presentation') {
-      this.dispatchPresentation([event])
-    } else if (event.kind === 'agent_presentation_batch') {
-      this.dispatchPresentation(event.items)
+      this.dispatchPresentation(event)
     } else if (event.kind === 'run_tree_changed') {
       // The Org's tree (SR-084): numbered in the view's sequence, applied to the rows its tree snapshot gave.
       useRunTreeStore().streamChange({ kind: 'agent_org', runId: this.orgRunId }, event)
@@ -236,27 +238,16 @@ export class AgentOrgExecutionContext {
     return 'applied'
   }
 
-  /** Every identity is checked before any message is dispatched; batch items apply in order. */
-  private dispatchPresentation(entries: readonly Readonly<{
-    agent_run_id: string; member_address: string; message: AgentPresentationMessage
-  }>[]): void {
-    const targets = entries.map((entry) => {
-      const context = this.contexts.get(entry.agent_run_id)
-      if (!context || this.index.addressOf(entry.agent_run_id) !== entry.member_address) {
-        this.requireReopen(`Agent presentation identity '${entry.agent_run_id}' is not in the context.`)
-        throw new Error(this.error!)
-      }
-      return { entry, context }
-    })
-    for (const { entry, context } of targets) {
-      dispatchAgentStreamMessage(
-        toAgentPresentationProjectionMessage(entry.message, entry.agent_run_id),
-        {
-          kind: 'agent_org_member', context, orgRunId: this.orgRunId,
-          agentRunId: entry.agent_run_id, memberAddress: entry.member_address,
-        },
-      )
+  /** An agent's status or token usage, at its checked identity; its conversation is its own stream's (autobyteus-688 C-6). */
+  private dispatchPresentation(entry: Extract<AgentOrgExecutionEventDto, { kind: 'agent_presentation' }>): void {
+    const context = this.contexts.get(entry.agent_run_id)
+    if (!context || this.index.addressOf(entry.agent_run_id) !== entry.member_address) {
+      this.requireReopen(`Agent presentation identity '${entry.agent_run_id}' is not in the context.`)
+      throw new Error(this.error!)
     }
+    applyLiveAgentFrame(toAgentPresentationProjectionMessage(entry.message, entry.agent_run_id), {
+      kind: 'agent_org_member', context, orgRunId: this.orgRunId, agentRunId: entry.agent_run_id, memberAddress: entry.member_address,
+    })
   }
 
   /** The Org's own agents start or stop; the runs it delegated are runs of their own and keep their states (SR-045). */
@@ -296,7 +287,6 @@ export class AgentOrgExecutionContext {
       teamRunId: team.teamRunId, teamAddress: team.address,
       teamDefinitionName: nameAt(team.address), coordinatorAddress: team.source.coordinatorAddress,
       focusedMemberAddress: agent.address, focusedAgentRunId: agent.agentRunId, focusedAgentContext: context,
-      isFocusedProjectionAuthoritative: () => true,
       listMembers: () => Object.freeze(members),
     })
   }

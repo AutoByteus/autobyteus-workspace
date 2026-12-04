@@ -1,0 +1,9 @@
+# DEL-B-01 server typecheck on the third-refresh tree 39aba82481
+# date: 2026-12-02T23:05:13Z  load: 62.69 49.11 43.90
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.2s
+[typecheck] server tests (tsconfig.tests.json): 927 errors, exit 2, 33.7s
+[typecheck] production errors: 0; test-file errors: 927 in 292 files (baseline 927 in 292 files)
+[typecheck] PASS
+## exit: 0

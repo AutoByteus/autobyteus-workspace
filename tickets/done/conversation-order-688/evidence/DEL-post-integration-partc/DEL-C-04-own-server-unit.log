@@ -1,0 +1,17 @@
+# DEL-C-04 the ticket's own server unit files (149) on 8cf669241c — TESTING.md step 3: own unit specs are cheap, run them all
+# date: 2026-12-03T18:15:09Z  load: 54.37 37.30 37.61  --maxWorkers=2
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live mem
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live mem
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live mem
+EXTENSION_FAILED: hello: Its installed files cannot be read: package/extension.json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+EXTENSION_FAILED: other: status exploded
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s.
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps exited with 1.
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps could not start (EAGAIN).
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s.
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps exited with 1.
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps could not start (EAGAIN).
+     ✓ refuses with SANDBOX_START_FAILED when the port never answers before the deadline, without exchanging  506ms
+ Test Files  145 passed | 4 skipped (149)
+      Tests  1487 passed | 6 skipped (1493)
+## exit: 0

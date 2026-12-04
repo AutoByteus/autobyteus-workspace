@@ -1,0 +1,17 @@
+# IMP-21 CRR-001 Local Fixes (CR-688-01..04): web typecheck, the touched web areas, the conversation-order harness
+# commit: 73bfe1524c + the uncommitted fixes (committed right after)
+# environment: env -i HOME PATH TMPDIR USER; --maxWorkers=2; synthesized data only
+# date: 2026-12-02T01:01:50Z
+## pnpm -C autobyteus-web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## test:nuxt --run --maxWorkers=2 services/agentStreaming services/eventMonitor components/workspace components/mobile stores composables/workspace
+ Test Files  243 passed (243)
+      Tests  2343 passed (2343)
+   then AgentConversationFeed.spec.ts again after its two state names (expired -> renewing): Tests 18 passed (18)
+## pnpm test:conversation-order --maxWorkers=2
+ Test Files  2 passed (2)
+      Tests  44 passed (44)
+## new or changed cases: earlierHistory.spec (an expired cursor makes the view take a new snapshot; a view with no stream to renew),
+   agentRunStreamReconnection.spec (renewViewSnapshot drops and reopens the stream; the new snapshot replaces the view),
+   AgentConversationFeed.spec (the loading dots while renewing); runHistoryStore.spec 64 pass without the dead mocks

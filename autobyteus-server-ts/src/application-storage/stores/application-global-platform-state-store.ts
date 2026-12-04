@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
+import { openApplicationDatabase } from "../utils/open-application-database.js";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import type { ApplicationStoragePathConfig } from "../utils/application-storage-paths.js";
 
@@ -13,7 +14,7 @@ const ensureGlobalDatabasePrepared = (appConfig: ApplicationStoragePathConfig): 
     "orchestration.sqlite",
   );
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
-  const db = new DatabaseSync(databasePath);
+  const db = openApplicationDatabase(databasePath);
   try {
     db.exec(`
       CREATE TABLE IF NOT EXISTS __autobyteus_application_run_lookup (
@@ -37,7 +38,7 @@ export class ApplicationGlobalPlatformStateStore {
   ) {}
 
   withDatabase<T>(fn: (db: DatabaseSync) => T): T {
-    const db = new DatabaseSync(ensureGlobalDatabasePrepared(this.appConfig));
+    const db = openApplicationDatabase(ensureGlobalDatabasePrepared(this.appConfig));
     try {
       return fn(db);
     } finally {

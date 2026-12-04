@@ -1,0 +1,79 @@
+# IMP-26 CRR-011 Local Fixes (CR-688-05 the pending tray; CR-688-06 test-only exports; CR-688-07 dead mocks; CR-688-08 docs; CR-688-09 browser focus)
+# commit: d9d81fc629 (CRR-011) + the uncommitted fixes (committed right after)
+# environment: env -i HOME PATH TMPDIR USER (mktemp HOME for probes); --maxWorkers=2; synthesized data and scripted runtimes only; load 24-171
+# date: 2026-12-02
+
+## pnpm test:conversation-order (A-1 harness; new history H-queued: the next input queued while a turn's output streams)
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+### the same harness with the production fix stashed (23 web source files; harness and specs kept): H-queued fails where a view is open while the turn runs
+   × H-queued > E1 live from the start shows the stopped run's rows, in its order 15ms
+   × H-queued > E3 active run opened mid-turn shows the stopped run's rows, in its order 13ms
+   × H-queued > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order 12ms
+   × H-queued > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order 12ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 48 passed (52)
+AssertionError: the rows the view shows, newest last: expected [ …(13) ] to deeply equal [ …(13) ]
+
+- Expected
++ Received
+
+@@ -5,11 +5,11 @@
+    "tool | run_bash | turn-1-call-3:success | turn-1",
+    "text | Round 1 is done. | turn-1",
+    "user | Draft the summary.",
+    "text | Summary, part one. | turn-2",
+    "tool | run_bash | turn-2-call-2:success | turn-2",
++   "user | Also list the open risks.",
+    "text | Summary, part two. | turn-2",
+    "tool | run_bash | turn-2-call-5:success | turn-2",
+    "text | The summary is drafted. | turn-2",
+-   "user | Also list the open risks.",
+    "text | The open risks are listed. | turn-3",
+  ]
+
+ ❯ expectSameRows ../test-support/conversation-order/conversation-order.integration.test.ts:43:64
+### AgentStreamingService.spec with the fix stashed: the unseen run's open_tab case (CR-688-09) fails
+   × AgentStreamingService > a run working unseen does not move the browser panel: its open_tab success focuses nothing (DEC-009, CR-688-09) 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 40 passed (41)
+
+## web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+## web: test:nuxt --run --maxWorkers=2 over the areas this round reaches
+## (services/agentStreaming agentOrgExecution runSubmission runStatus eventMonitor teamExecution runHydration peerRuns liveStreamLifecycle, stores, components/mobile workspace conversation progress layout, composables, utils)
+### first run, before the specs were moved to the tray: 143 failed in 20 files, each a fake run state without the tray or an assertion that a pending input is a row
+⎯⎯⎯⎯⎯⎯ Failed Tests 143 ⎯⎯⎯⎯⎯⎯
+ Test Files  20 failed | 473 passed (493)
+      Tests  143 failed | 4111 passed (4254)
+### one behavior difference it found, fixed: a snapshot without input state kept an own send the node had not shown, so a send lost with its
+### connection read as delivered (agentStreamSendDelivery 'unknown'); a snapshot now drops unconfirmed own sends either way, as the old fold did
+### after the specs moved to the tray and that fix:
+ Test Files  493 passed (493)
+      Tests  4256 passed (4256)
+
+## the rendered result: build:mobile-web, then mobile-shell-probe (alpha + beta, scripted AGY), phone 390x844 and the desktop dev frontend
+[nitro] ✔ Generated public dist/public
+### --cases=MSP-688-1,MSP-688-2,MSP-21,MSP-22,MSP-23,MSP-685-3,MSP-85,MSP-86,MSP-87,MSP-88
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-688-2 Pass
+[mobile-shell] MSP-85 Pass
+[mobile-shell] MSP-86 Pass
+[mobile-shell] MSP-87 Pass
+[mobile-shell] MSP-88 Pass
+[mobile-shell] MSP-685-3 Fail: Timed out waiting for the peer Team row
+[mobile-shell] MSP-21 Pass
+[mobile-shell] MSP-22 Pass
+[mobile-shell] MSP-23 Pass
+mobile-shell probe: Fail
+### MSP-685-3 with its own group (it starts from the run list after MSP-124 and MSP-685-2; after MSP-85..88 the peer Team row is not in the list it reads)
+[mobile-shell] MSP-124 Pass
+[mobile-shell] MSP-685-2 Pass
+[mobile-shell] MSP-685-3 Pass
+mobile-shell probe: Pass
+### looked at: MSP-685-3-queued.png: the held turn's running tool card, then the two queued messages after it (You / Owner of node beta-node, each 'Queued')
+
+## reused, not rerun: the server (no server source changed this round: two docs only), IMP-25 (the merge), IMP-22..24

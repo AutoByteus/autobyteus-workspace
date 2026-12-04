@@ -1,15 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
 import type { AIMessage, Conversation, UserMessage } from '~/types/conversation';
 import type { AIResponseTextSegment, SystemTaskNotificationSegment, TerminalCommandSegment } from '~/types/segments';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import { setStreamSegmentIdentity } from '~/services/agentStreaming/handlers/segmentIdentity';
 import { handleSystemTaskNotification } from '~/services/agentStreaming/handlers/systemTaskNotificationHandler';
-import { buildConversationFromProjection } from '~/services/runHydration/runProjectionConversation';
+import { historyFrame, reloadedConversation } from '~/test-support/historyFrames';
 import { getRecentEventMonitorTotalUsageText } from '../recentEventMonitorUsagePresentation';
-import {
-  buildRecentEventMonitorPresentation,
-  enforceRecentConversationWindow,
-} from '../recentEventMonitorWindow';
+import { buildRecentEventMonitorPresentation } from '../recentEventMonitorWindow';
 
 const userMessage = (index: number): UserMessage => ({
   type: 'user',
@@ -31,50 +29,10 @@ const mutableText = (id: string): AIResponseTextSegment => {
   return segment;
 };
 
-describe('recent Event Monitor window', () => {
-  it('evicts the oldest completed event before an older mutable segment', () => {
-    const mutable = mutableText('mutable-1');
-    const aiMessage: AIMessage = {
-      type: 'ai', text: '', timestamp: new Date(0), isComplete: false, segments: [mutable],
-    };
-    const conversation = conversationWith([
-      aiMessage,
-      ...Array.from({ length: 100 }, (_, index) => userMessage(index + 1)),
-    ]);
-
-    const result = enforceRecentConversationWindow(conversation);
-
-    expect(result).toMatchObject({ retentionChanged: true, completedEvictions: 1, forcedMutableEvictions: 0 });
-    expect((conversation.messages[0] as AIMessage).segments[0]).toBe(mutable);
-    expect(conversation.messages.some((message) => message.type === 'user' && message.messageId === 'user-1')).toBe(false);
-    expect(conversation.messages).toHaveLength(100);
-  });
-
-  it('uses the deterministic oldest-mutable fallback and admits one late source-limited representation', () => {
-    const message: AIMessage = {
-      type: 'ai', text: '', timestamp: new Date(0), isComplete: false,
-      segments: Array.from({ length: 101 }, (_, index) => mutableText(`segment-${index}`)),
-    };
-    const conversation = conversationWith([message]);
-
-    const first = enforceRecentConversationWindow(conversation);
-    expect(first.forcedMutableEvictions).toBe(1);
-    expect(message.segments).toHaveLength(100);
-    expect(message.segments.some((segment) => segment.type === 'text' && segment.content === 'segment-0')).toBe(false);
-
-    const late = mutableText('segment-0');
-    late.content = 'source-limited terminal update';
-    message.segments.push(late);
-    const second = enforceRecentConversationWindow(conversation);
-
-    expect(second.forcedMutableEvictions).toBe(1);
-    expect(message.segments).toHaveLength(100);
-    expect(message.segments.filter((segment) => (segment as AIResponseTextSegment).content === late.content)).toHaveLength(1);
-    expect(message.segments.at(-1)).toBe(late);
-  });
-
-  it('caps the combined mounted presentation and protects a started compaction row', () => {
-    const conversation = conversationWith(Array.from({ length: 100 }, (_, index) => userMessage(index + 1)));
+describe('recent Event Monitor presentation', () => {
+  // autobyteus-688 C-5: the view decides what it holds (its window, and the earlier pages it loaded); every row is shown.
+  it('shows every row the view holds, with a started compaction placed by its time', () => {
+    const conversation = conversationWith(Array.from({ length: 150 }, (_, index) => userMessage(index + 1)));
     const presentation = buildRecentEventMonitorPresentation(conversation, [{
       kind: 'compaction',
       activityId: 'compaction-1',
@@ -82,17 +40,29 @@ describe('recent Event Monitor window', () => {
       message: 'Compacting memory…',
       timestamp: new Date(0),
       updatedAt: new Date(0),
-      centerTimelineTimestamp: new Date(0),
+      centerTimelineTimestamp: new Date(500),
     }]);
 
-    expect(presentation).toHaveLength(100);
+    expect(presentation).toHaveLength(151);
     expect(presentation[0]).toMatchObject({ kind: 'compaction', key: 'compaction-compaction-1' });
-    expect(presentation.some((item) => item.kind === 'message' && item.message.type === 'user' && item.message.messageId === 'user-1')).toBe(false);
+    expect(presentation[1]).toMatchObject({ kind: 'message', message: { messageId: 'user-1' } });
+  });
+
+  it('keys a row by its identity, so it keeps its key when earlier rows are put before it (C-4)', () => {
+    const reply: AIMessage = { type: 'ai', text: '', timestamp: new Date(2000), isComplete: true, segments: [mutableText('reply-1')] };
+    const view = conversationWith([userMessage(2), reply]);
+    const before = buildRecentEventMonitorPresentation(view, []).map((item) => item.key);
+    view.messages = [userMessage(1), ...view.messages];
+    const after = buildRecentEventMonitorPresentation(view, []).map((item) => item.key);
+
+    expect(after.slice(1)).toEqual(before);
+    expect(new Set(after).size).toBe(after.length);
   });
 });
 
 // autobyteus-585: a platform notice is its own row, never inside the agent's message.
 describe('recent Event Monitor presentation: platform notice rows', () => {
+  beforeEach(() => setActivePinia(createPinia()));
   const RESTART_NOTICE = '[Platform notice — application restarted]\n\nThe application restarted at 2026-11-21 07:32 UTC while you were working. Continue your task.';
   const restartNotice = (messageId = 'notice-1'): SystemTaskNotificationSegment => ({
     type: 'system_task_notification', senderId: 'system.restart_resume', content: RESTART_NOTICE, messageId,
@@ -150,12 +120,15 @@ describe('recent Event Monitor presentation: platform notice rows', () => {
       userMessage(1),
       aiMessage([text('Started.'), restartNotice('n1'), text('Continuing.')]),
     ]);
-    const hydrated = buildConversationFromProjection('run-1', [
-      { kind: 'message', role: 'user', content: 'user-1', ts: 1 },
-      { kind: 'message', role: 'assistant', content: 'Started.', ts: 2 },
-      { kind: 'system_task_notification', role: null, senderId: 'system.restart_resume', content: RESTART_NOTICE, messageId: 'n1', ts: 3 },
-      { kind: 'message', role: 'assistant', content: 'Continuing.', ts: 4 },
-    ], { agentDefinitionId: 'agent-1', agentName: 'Agent', llmModelIdentifier: 'model' });
+    // The reopened view: the stored rows' history frames, folded (autobyteus-688 C-1).
+    const hydrated = reloadedConversation('run-1', [
+      historyFrame.turnStarted('t1', 1),
+      historyFrame.user({ turnId: 't1', messageId: 'u1', content: 'user-1', ts: 1 }),
+      ...historyFrame.segment({ turnId: 't1', id: 's1', content: 'Started.', ts: 2 }),
+      historyFrame.notice({ turnId: 't1', messageId: 'n1', senderId: 'system.restart_resume', content: RESTART_NOTICE, ts: 3 }),
+      ...historyFrame.segment({ turnId: 't1', id: 's2', content: 'Continuing.', ts: 4 }),
+      historyFrame.turnCompleted('t1', 4),
+    ]);
 
     const expected = ['user:user-1', 'agent:Started.', 'notice:n1', 'agent:Continuing.'];
     expect(rows(live)).toEqual(expected);

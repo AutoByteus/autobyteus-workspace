@@ -1,0 +1,6 @@
+# DEL-C-12 server build on 8cf669241c
+# date: 2026-12-03T18:23:47Z  load: 53.81 48.00 42.49
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+## exit: 0

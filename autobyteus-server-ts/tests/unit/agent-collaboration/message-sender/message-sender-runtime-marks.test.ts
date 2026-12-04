@@ -13,9 +13,10 @@ import {
 import { AgentRunEventType } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import { TASK_DELEGATION_NOTICE_SENDER_ID } from "../../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { postAsNotice, presentAsNoticePostOptions } from "../../../../src/agent-execution/input/post-as-notice.js";
+import { inputRowEvents } from "../../../../src/agent-execution/input/agent-run-input-rows.js";
 import { AgentRunInputAdmissionState } from "../../../../src/agent-execution/input/agent-run-input-admission-state.js";
 import { AgentRunManager } from "../../../../src/agent-execution/services/agent-run-manager.js";
-import { publishRunNotice, runNoticePublisher } from "../../../../src/agent-execution/services/run-notice-publication.js";
+import { publishRunNotice } from "../../../../src/agent-execution/services/run-notice-publication.js";
 import { buildTeamMemberInputEventPayload } from "../../../../src/agent-team-execution/services/team-member-input-event-builder.js";
 
 /**
@@ -24,7 +25,6 @@ import { buildTeamMemberInputEventPayload } from "../../../../src/agent-team-exe
  * message carries that node, on its member-input frames and its pending entry.
  */
 const PACKET_INPUT = { delegator: { agentRunId: "lead_run_1" }, delegatorAddress: "/lead", description: "Draft the plan.", referenceFiles: [] };
-const FORWARDED = { kind: "forwarded", dispatchKind: "start_turn", turnId: "turn-7", acceptedAt: "2026-11-30T08:00:00.000Z" } as const;
 const identity = createCollaborationMemberExecutionIdentity({ root: createTeamRootExecutionIdentity("team-1"), memberAddress: "/writer" as never, agentRunId: "writer-run" });
 const owner = { nodeId: "node-studio", nodeName: "studio" } as never;
 
@@ -46,35 +46,30 @@ describe("S-1: a delegation's work packet is presented as a notice", () => {
   });
 });
 
-describe("S-2: postAsNotice posts through the run's own input path and shows the notice once forwarded", () => {
-  it("passes the options to the post function; only `forwarded` publishes, with the message's id, text and turn", async () => {
+describe("S-2: postAsNotice posts through the run's own input path; the run shows the notice in its turn", () => {
+  it("passes the packet to the post function with no observer: the notice is the run's row step's (autobyteus-688 C-3)", async () => {
     const packet = buildTaskAssigneeWorkPacket(PACKET_INPUT);
-    const publish = vi.fn(async () => undefined);
     const post = vi.fn(async (_message: AgentInputUserMessage, _options: unknown) => ({ accepted: true }));
-    await expect(postAsNotice(post, packet, publish)).resolves.toEqual({ accepted: true });
-    expect(post).toHaveBeenCalledOnce();
-    const [posted, options] = post.mock.calls[0]! as [AgentInputUserMessage, { lifecycleObserver: (fact: unknown) => void }];
-    expect(posted).toBe(packet);
-    options.lifecycleObserver({ kind: "admitted" });
-    options.lifecycleObserver({ kind: "completed", turnId: "turn-7" });
-    expect(publish).not.toHaveBeenCalled();
-    options.lifecycleObserver(FORWARDED);
-    expect(publish).toHaveBeenCalledWith({ senderId: TASK_DELEGATION_NOTICE_SENDER_ID, content: packet.content,
-      messageId: packet.metadata.message_id, turnId: "turn-7" });
+    await expect(postAsNotice(post, packet)).resolves.toEqual({ accepted: true });
+    expect(post).toHaveBeenCalledExactlyOnceWith(packet, {});
+    // The run publishes the notice as the input enters its turn: the notice only, with the message's id and the turn.
+    expect(inputRowEvents("run-1", { message: packet, turnId: "turn-7", preface: null }).map((event) => [event.eventType, event.payload]))
+      .toEqual([[AgentRunEventType.SYSTEM_TASK_NOTIFICATION, { sender_id: TASK_DELEGATION_NOTICE_SENDER_ID, content: packet.content,
+        message_id: packet.metadata.message_id, turn_id: "turn-7" }]]);
   });
 
   it("refuses an input without its tag or its id (a notice needs both: its sender and its one id)", () => {
     const untagged = new AgentInputUserMessage("x", SenderType.SYSTEM, null, { message_id: "m-1" });
     const unidentified = new AgentInputUserMessage("x", SenderType.SYSTEM, null, { present_as_notice: { sender_id: "system.task_delegation" } });
-    expect(() => presentAsNoticePostOptions(untagged, async () => undefined)).toThrow("present_as_notice tag and a message_id");
-    expect(() => presentAsNoticePostOptions(unidentified, async () => undefined)).toThrow("present_as_notice tag and a message_id");
+    expect(() => presentAsNoticePostOptions(untagged)).toThrow("present_as_notice tag and a message_id");
+    expect(() => presentAsNoticePostOptions(unidentified)).toThrow("present_as_notice tag and a message_id");
   });
 
-  it("publishes as the live run's SYSTEM_TASK_NOTIFICATION (the path every notice takes); a run no longer live shows nothing", async () => {
+  it("publishRunNotice publishes as the live run's SYSTEM_TASK_NOTIFICATION; a run no longer live shows nothing", async () => {
     const publishEvent = vi.fn(async () => undefined);
     const getActiveRun = vi.fn((id: string) => (id === "run-1" ? { publishEvent } : null));
     vi.spyOn(AgentRunManager, "getInstance").mockReturnValue({ getActiveRun } as never);
-    await runNoticePublisher("run-1")({ senderId: TASK_DELEGATION_NOTICE_SENDER_ID, content: "the packet", messageId: "m-1", turnId: "turn-7" });
+    await publishRunNotice("run-1", { senderId: TASK_DELEGATION_NOTICE_SENDER_ID, content: "the packet", messageId: "m-1", turnId: "turn-7" });
     expect(publishEvent).toHaveBeenCalledWith({ eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: "run-1", statusHint: null,
       payload: { sender_id: TASK_DELEGATION_NOTICE_SENDER_ID, content: "the packet", message_id: "m-1", turn_id: "turn-7" } });
     await publishRunNotice("gone", { senderId: "s", content: "c", messageId: "m", turnId: null });

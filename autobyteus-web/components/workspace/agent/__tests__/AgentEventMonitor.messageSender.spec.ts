@@ -17,7 +17,9 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { GetPersonProfile } from '~/graphql/queries/personProfileQueries';
 import type { Conversation } from '~/types/conversation';
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime';
-import { upsertPendingUserMessage } from '~/services/agentStreaming/handlers/userMessageProjection';
+import { handleAgentInputState } from '~/services/agentStreaming/handlers/agentInputStateHandler';
+import { AgentContext } from '~/types/agent/AgentContext';
+import { AgentRunState } from '~/types/agent/AgentRunState';
 
 vi.mock('~/utils/remoteAccess/mobileRuntime', () => ({ isMobileRemoteAccessRuntime: () => false }));
 vi.mock('~/stores/runTreeStore', () => ({
@@ -62,9 +64,9 @@ const peerConversation = (): Conversation => ({
   ],
 } as Conversation);
 
-const mountRunView = async (runId: string, conversation: Conversation = conversationOf(runId)) => {
+const mountRunView = async (runId: string, conversation: Conversation = conversationOf(runId), historyContext: AgentContext | null = null) => {
   const wrapper = mount(AgentEventMonitor, {
-    props: { conversation, runId, browseSubject: { kind: 'run', runId } },
+    props: { conversation, runId, browseSubject: { kind: 'run', runId }, historyContext },
     global: {
       provide: { [WORKSPACE_TOOL_REVEAL_KEY as symbol]: vi.fn() },
       stubs: { AgentUserInputForm: true, CollaboratorAddFailureNotice: true },
@@ -115,14 +117,15 @@ describe('who wrote each message (autobyteus-677)', () => {
 
   it('a run another node runs (685 D2): a pending entry with `sender_peer_node` is "You"; one without is that node\'s owner\'s', async () => {
     const conversation = { id: 'remote-B', createdAt: '2026-11-30T00:00:00.000Z', updatedAt: '2026-11-30T00:00:00.000Z', messages: [] } as unknown as Conversation;
-    const context = { conversation } as any;
+    const context = new AgentContext({} as never, new AgentRunState('remote-B', conversation));
     const entry = (messageId: string, content: string, senderPeerNode: string | null) => ({ message_id: messageId, dedupe_key: `d-${messageId}`,
       content, state: 'queued', sender_type: 'user', accepted_at: '2026-11-30T08:00:00.000Z', file_attachments: [], sender_peer_node: senderPeerNode });
-    upsertPendingUserMessage(context, entry('m-mine', 'queued from here', 'alpha-as-studio-names-it') as any, 'remote-B');
-    upsertPendingUserMessage(context, entry('m-studio', 'queued on studio', null) as any, 'remote-B');
-    expect(conversation.messages.map((message: any) => [message.messageId, message.pendingInput?.state, message.peerOwnerNode ?? null]))
+    handleAgentInputState({ run_instance_id: 'remote-B', revision: 1, recoverableBlock: null,
+      entries: [entry('m-mine', 'queued from here', 'alpha-as-studio-names-it'), entry('m-studio', 'queued on studio', null)] } as never, context);
+    // The pending tray (autobyteus-688 C-3), shown after the rows.
+    expect(context.state.pendingMessages.map((message) => [message.messageId, message.pendingInput?.state, message.peerOwnerNode ?? null]))
       .toEqual([['m-mine', 'queued', 'alpha-as-studio-names-it'], ['m-studio', 'queued', null]]);
-    const wrapper = await mountRunView('remote-B', conversation);
+    const wrapper = await mountRunView('remote-B', conversation, context);
     expect(userRows(wrapper)).toEqual([
       { speaker: 'You', avatar: 'picture', label: 'You' },
       { speaker: 'Owner of node studio', avatar: 'fallback', label: 'Owner of node studio' },

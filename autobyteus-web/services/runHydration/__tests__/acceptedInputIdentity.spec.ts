@@ -1,109 +1,77 @@
 import { describe, expect, it } from 'vitest';
-import { buildConversationFromProjection, type RunProjectionConversationEntry as Entry } from '../runProjectionConversation';
-import { dedupeRunProjectionConversationEntries as serverDedupe } from '../../../../autobyteus-server-ts/src/run-history/projection/run-projection-dedupe';
 import { handleAgentInputState } from '~/services/agentStreaming/handlers/agentInputStateHandler';
+import { showOwnSend } from '~/services/agentStreaming/pendingTray';
 import { hydrateContextAttachment } from '~/utils/contextFiles/contextAttachmentModel';
-import type { UserMessage } from '~/types/conversation';
-const base: Entry = { kind: 'message', role: 'user', content: 'identical', ts: 123 };
-const build = (entries: Entry[]) => buildConversationFromProjection('recipient', entries, {
-  agentDefinitionId: 'definition', agentName: 'recipient', llmModelIdentifier: 'parent',
-});
-const count = (entries: Entry[]) => build(entries).messages.length;
-const server = (entries: Entry[]): Entry[] => serverDedupe(entries as Parameters<typeof serverDedupe>[0]);
+import type { Conversation, UserMessage } from '~/types/conversation';
 
-describe('saved input identity in both independently applied dedupe layers', () => {
-  it.each([
-    [{ messageId: 'A', dedupeKey: 'x' }, { messageId: 'B', dedupeKey: 'x' }, 2],
-    [{ messageId: 'A', dedupeKey: 'x' }, { dedupeKey: 'x' }, 2],
-    [{ messageId: 'x' }, { dedupeKey: 'x' }, 2],
-    [{ messageId: ' A ', dedupeKey: 'old' }, { messageId: 'A', dedupeKey: 'new' }, 1],
-    [{ dedupeKey: ' x ' }, { dedupeKey: 'x' }, 1],
-    [{ messageId: 'A' }, {}, 2],
-    [{ messageId: 'a' }, { messageId: 'A' }, 2],
-    [{ messageId: ' ' }, { messageId: undefined }, 1],
-  ] as const)('primary policy %j / %j -> %s', (left, right, expected) => {
-    const entries = [{ ...base, ...left }, { ...base, ...right }];
-    expect(server(entries)).toHaveLength(expected);
-    expect(count(entries)).toBe(expected);
-    expect(count(server(entries))).toBe(expected);
-  });
-  it('never collapses exact sender provenance, even keyless same-body/time rows', () => {
-    for (const identity of [{}, { messageId: 'A' }]) {
-      for (const field of ['senderId', 'senderAgentRunId', 'senderAddress']) {
-        const entries = [undefined, 'sender', ' sender', 'other'].map(sender => ({ ...base, kind: 'inter_agent_message', ...identity, [field]: sender }));
-        expect(server(entries)).toHaveLength(4); expect(count(entries)).toBe(4);
-      }
-      const entries = [{ ...base, ...identity }, { ...base, ...identity, kind: 'inter_agent_message', senderAgentRunId: 'peer' }];
-      expect(server(entries)).toHaveLength(2); expect(count(entries)).toBe(2);
-    }
-  });
-  it('does not read untyped input identity aliases or transitively join dedupe-only entries', () => {
-    const entries = [
-      { ...base, messageId: 'A', dedupeKey: 'shared' }, { ...base, dedupeKey: 'shared' },
-      { ...base, messageId: 'B', dedupeKey: 'shared' },
-    ];
-    expect(server(entries)).toHaveLength(3); expect(count(entries)).toBe(3);
-    const alias = { ...base, ts: 124, metadata: { message_id: 'A' }, message_id: 'A' };
-    expect(server([entries[0], alias])).toHaveLength(2); expect(count([entries[0], alias])).toBe(2);
-  });
-  it('unions saved media and exact locator+type files, preserves first timestamp/known keys/names', () => {
-    const entries: Entry[] = [
-      { ...base, messageId: 'A', dedupeKey: 'first', media: { images: ['/image.png'] }, fileAttachments: [
-        { uri: '/a/report.txt', fileType: 'text', fileName: 'Rich report' },
-      ] },
-      { ...base, ts: 456, messageId: 'A', dedupeKey: 'second', content: '', media: { audio: ['/audio.wav'] }, fileAttachments: [
-        { uri: '/a/report.txt', fileType: 'text', fileName: null },
-        { uri: '/b/report.txt', fileType: 'text', fileName: 'Rich report' },
-        { uri: '/a/report.txt', fileType: 'pdf', fileName: 'PDF view' },
-      ] },
-      { ...base, ts: 789, messageId: 'A', media: {}, fileAttachments: [] },
-    ];
-    for (const projected of [entries, server(entries)]) {
-      const messages = build(projected).messages as UserMessage[];
-      expect(messages).toHaveLength(1);
-      expect(messages[0]).toMatchObject({ messageId: 'A', dedupeKey: 'first', timestamp: new Date(123000), text: 'identical' });
-      expect(messages[0].contextFilePaths).toHaveLength(5);
-      expect(messages[0].contextFilePaths).toContainEqual(expect.objectContaining({ locator: '/a/report.txt', type: 'Text', displayName: 'Rich report' }));
-    }
-  });
+// A stored input's row as the view holds it after its history frames are folded (autobyteus-688 C-1).
+const storedRow = (input: { messageId: string; dedupeKey?: string }): UserMessage => ({
+  type: 'user', text: 'identical', timestamp: new Date(123000), messageId: input.messageId,
+  ...(input.dedupeKey ? { dedupeKey: input.dedupeKey } : {}), contextFilePaths: [],
 });
+const build = (rows: UserMessage[]): Conversation => ({
+  id: 'recipient', messages: rows, createdAt: '', updatedAt: '', agentDefinitionId: 'definition', agentName: 'recipient',
+});
+const contextOf = (rows: UserMessage[]) => {
+  const state = { conversation: build(rows), pendingMessages: [] as UserMessage[], inputProjection: null, recoverableBlock: null };
+  return { state, get conversation() { return state.conversation; } } as any;
+};
+const ACCEPTED = '2026-11-23T16:55:09.000Z';
+const payload = { run_instance_id: 'native', revision: 1, recoverableBlock: null, entries: [{
+  sequence: 1, message_id: ' A ', dedupe_key: 'new', turn_id: 'turn', state: 'held' as const,
+  content: 'original pending text', sender_type: 'user' as const, accepted_at: ACCEPTED, file_attachments: [
+    { uri: '/a/report.txt', file_type: 'text', file_name: null },
+    { uri: '/b/report.txt', file_type: 'text', file_name: 'Rich original name' },
+    { uri: '/fill.txt', file_type: 'text', file_name: 'Explicit filled name' },
+    { uri: '/a/report.txt', file_type: 'pdf', file_name: 'PDF view' },
+  ],
+}] };
 
-describe('named pending overlay, not accepted-echo attachment replacement', () => {
-  it('preserves history media, timestamp, provenance and richer names, and remains local to the recipient', () => {
-    const conversation = build([{ ...base, messageId: 'A', dedupeKey: 'old', media: { images: ['/image.png'] }, fileAttachments: [
-      { uri: '/a/report.txt', fileType: 'text', fileName: 'Rich original name' },
-      { uri: '/fill.txt', fileType: 'text', fileName: null },
-    ] }]);
-    const message = conversation.messages[0] as UserMessage;
-    message.mentionNames = ['peer'];
-    const context = { state: {}, conversation } as any;
-    const other = { state: {}, conversation: build([{ ...base, messageId: 'A' }]) } as any;
-    const payload = { run_instance_id: 'native', revision: 1, recoverableBlock: null, entries: [{
-      sequence: 1, message_id: ' A ', dedupe_key: 'new', turn_id: 'turn', state: 'held' as const,
-      content: 'original pending text', sender_type: 'user' as const, accepted_at: '2026-11-23T16:55:09.000Z', file_attachments: [
-        { uri: '/a/report.txt', file_type: 'text', file_name: null },
-        { uri: '/b/report.txt', file_type: 'text', file_name: 'Rich original name' },
-        { uri: '/fill.txt', file_type: 'text', file_name: 'Explicit filled name' },
-        { uri: '/a/report.txt', file_type: 'pdf', file_name: 'PDF view' },
-      ],
-    }] };
+/**
+ * autobyteus-688 C-3: an input's entry is the pending tray's, never a row's. An input the rows hold is in its turn: its
+ * entry is not shown again. This page's own send merges into its entry by identity, keeping what only the page knew.
+ */
+describe('an input\'s entry and its identity', () => {
+  it('an input whose row is shown is not in the tray, and its row is not touched', () => {
+    const context = contextOf([storedRow({ messageId: 'A', dedupeKey: 'old' })]);
     handleAgentInputState(payload, context);
-    expect(context.conversation.messages).toHaveLength(1);
-    expect(context.conversation.messages[0]).toMatchObject({ messageId: 'A', dedupeKey: 'new', mentionNames: ['peer'],
-      text: 'original pending text', timestamp: new Date(123000), pendingInput: { state: 'held' } });
-    expect(context.conversation.messages[0].contextFilePaths).toHaveLength(5);
-    expect(context.conversation.messages[0].contextFilePaths).toContainEqual(hydrateContextAttachment({ locator: '/a/report.txt', type: 'text', displayName: 'Rich original name' }));
-    expect(context.conversation.messages[0].contextFilePaths).toContainEqual(hydrateContextAttachment({ locator: '/fill.txt', type: 'text', displayName: 'Explicit filled name' }));
-    handleAgentInputState({ ...payload, revision: 2, entries: [{ ...payload.entries[0], dedupe_key: null, file_attachments: [] }] }, context);
-    expect(context.conversation.messages[0].dedupeKey).toBe('new');
-    expect(context.conversation.messages[0].contextFilePaths).toHaveLength(5);
-    expect(other.conversation.messages[0]).not.toHaveProperty('pendingInput');
-    handleAgentInputState({ ...payload, revision: 3, entries: [{ ...payload.entries[0], message_id: 'B' }] }, context);
-    expect(context.conversation.messages).toHaveLength(2);
+    expect(context.state.pendingMessages).toEqual([]);
+    expect(context.conversation.messages).toEqual([storedRow({ messageId: 'A', dedupeKey: 'old' })]);
+  });
+
+  it('an own send merges into its entry: richer names, its mentions, the node\'s time; a later revision keeps them', () => {
+    const context = contextOf([]);
+    const own: UserMessage = { type: 'user', text: 'identical', timestamp: null, messageId: 'A', mentionNames: ['peer'], contextFilePaths: [
+      hydrateContextAttachment({ locator: '/image.png', type: 'image', displayName: null }),
+      hydrateContextAttachment({ locator: '/a/report.txt', type: 'text', displayName: 'Rich original name' }),
+      hydrateContextAttachment({ locator: '/fill.txt', type: 'text', displayName: null }),
+    ] };
+    showOwnSend(context.state, own);
+    handleAgentInputState(payload, context);
+    expect(context.state.pendingMessages).toHaveLength(1);
+    const [entry] = context.state.pendingMessages;
+    expect(entry).toMatchObject({ messageId: 'A', dedupeKey: 'new', mentionNames: ['peer'], text: 'original pending text',
+      timestamp: new Date(ACCEPTED), pendingInput: { state: 'held' } });
+    expect(entry.contextFilePaths).toHaveLength(5);
+    expect(entry.contextFilePaths).toContainEqual(hydrateContextAttachment({ locator: '/a/report.txt', type: 'text', displayName: 'Rich original name' }));
+    expect(entry.contextFilePaths).toContainEqual(hydrateContextAttachment({ locator: '/fill.txt', type: 'text', displayName: 'Explicit filled name' }));
+    handleAgentInputState({ ...payload, revision: 2, entries: [{ ...payload.entries[0], dedupe_key: null, file_attachments: [],
+      accepted_at: '2026-11-23T17:00:00.000Z' }] }, context);
+    expect(context.state.pendingMessages[0].dedupeKey).toBe('new');
+    expect(context.state.pendingMessages[0].contextFilePaths).toHaveLength(5);
+    expect(context.state.pendingMessages[0].timestamp).toEqual(new Date(ACCEPTED));
+    expect(context.conversation.messages).toEqual([]);
+  });
+
+  it('the input state is the tray\'s: an entry it no longer holds leaves; an input no person wrote never enters', () => {
+    const context = contextOf([]);
+    handleAgentInputState(payload, context);
+    handleAgentInputState({ ...payload, revision: 2, entries: [{ ...payload.entries[0], message_id: 'B' }] }, context);
+    expect(context.state.pendingMessages.map((message: UserMessage) => message.messageId)).toEqual(['B']);
     for (const sender_type of ['agent', 'system'] as const) {
-      handleAgentInputState({ ...payload, revision: sender_type === 'agent' ? 4 : 5, entries: [{ ...payload.entries[0], sender_type }] }, context);
-      expect(context.conversation.messages).toHaveLength(2);
-      expect(context.conversation.messages.every((m: UserMessage) => !m.pendingInput)).toBe(true);
+      handleAgentInputState({ ...payload, revision: sender_type === 'agent' ? 3 : 4, entries: [{ ...payload.entries[0], sender_type }] }, context);
+      expect(context.state.pendingMessages).toEqual([]);
+      expect(context.conversation.messages).toEqual([]);
     }
   });
 });

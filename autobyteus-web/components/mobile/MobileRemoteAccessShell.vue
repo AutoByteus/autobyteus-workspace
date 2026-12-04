@@ -27,6 +27,7 @@ import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore';
 import type { MobileFeatureId } from '~/utils/mobileFeatureGates';
 import { getShellBridge } from '~/utils/remoteAccess/shellBridge';
 import { closeAllLiveStreams } from '~/services/liveStreamLifecycle/closeAllLiveStreams';
+import { resumeMemberStreams } from '~/services/agentStreaming/memberAgentStreams';
 
 // Keep the component name in the compiled chunk stable for existing page tests.
 defineOptions({ name: 'MobileRemoteAccessShell' });
@@ -63,6 +64,8 @@ function onPaired(): void {
 }
 
 watch(() => sessionStore.isPaired, (isPaired, wasPaired) => {
+  // Paired again after a session end: its members' streams may open again (autobyteus-688 F-API-9).
+  if (isPaired && wasPaired === false) resumeMemberStreams();
   if (!isPaired && wasPaired) {
     postPair.value = false;
     // The session ended (credential refused at a check, revoked, Unpair): its streams close, so the page sends

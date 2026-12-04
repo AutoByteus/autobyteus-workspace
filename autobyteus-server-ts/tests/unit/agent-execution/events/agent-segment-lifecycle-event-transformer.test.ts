@@ -52,7 +52,7 @@ const createHarness = () => {
 
 const event = (eventType: AgentRunEventType, payload: Record<string, unknown>): AgentRunEvent =>
   ({ eventType, runId: "run-1", payload, statusHint: null });
-const turnStarted = (turnId: string) => event(AgentRunEventType.TURN_STARTED, { turn_id: turnId });
+const turnStarted = (turnId: string) => event(AgentRunEventType.TURN_STARTED, { turn_id: turnId, origin: "input" });
 const turnCompleted = (turnId: string) => event(AgentRunEventType.TURN_COMPLETED, { turn_id: turnId });
 const segmentStart = (turnId: string, id: string) =>
   event(AgentRunEventType.SEGMENT_START, { id, turn_id: turnId, segment_type: "text" });

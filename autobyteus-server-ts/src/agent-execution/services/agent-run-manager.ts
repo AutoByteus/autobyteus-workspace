@@ -163,7 +163,7 @@ export class AgentRunManager {
         preparation,
         constructRun: (backend) => {
           const run = new AgentRun({ context: backend.getContext(), backend,
-            commandObservers: [this.memoryRecorder], providerInputNormalizer: this.providerInputNormalizer,
+            providerInputNormalizer: this.providerInputNormalizer,
             inputPreface: this.inputPreface });
           return run;
         },

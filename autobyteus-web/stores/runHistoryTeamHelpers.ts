@@ -14,20 +14,24 @@ const persistentMemberContext = (teamContext: AgentTeamContext, memberAddress: s
   return entry?.agentContext ?? null;
 };
 
+/** A member's first message from the person: its rows', else its pending tray's (autobyteus-688 C-3). */
+const firstPersonText = (state: AgentContext['state']): string | null => {
+  const message = [...state.conversation.messages, ...state.pendingMessages].find(
+    (candidate) => candidate.type === 'user' && candidate.text?.trim().length > 0,
+  );
+  return message?.type === 'user' ? message.text.trim() : null;
+};
+
 export const summarizeTeamDraft = (teamContext: AgentTeamContext, draftSummaryPrefix: string): string => {
   const coordinatorContext = persistentMemberContext(
     teamContext,
     teamContext.view.getExecutionTree().root_team.coordinator_address,
   );
-  const firstCoordinatorUserMessage = coordinatorContext?.state.conversation.messages.find(
-    (message) => message.type === 'user' && message.text?.trim().length > 0,
-  );
-  if (firstCoordinatorUserMessage?.type === 'user') return firstCoordinatorUserMessage.text.trim();
+  const coordinatorText = coordinatorContext ? firstPersonText(coordinatorContext.state) : null;
+  if (coordinatorText) return coordinatorText;
   for (const memberContext of leafContexts(teamContext)) {
-    const message = memberContext.state.conversation.messages.find(
-      (candidate) => candidate.type === 'user' && candidate.text?.trim().length > 0,
-    );
-    if (message?.type === 'user') return message.text.trim();
+    const text = firstPersonText(memberContext.state);
+    if (text) return text;
   }
   return `${draftSummaryPrefix}${teamContext.view.getDisplayName() || 'Team'}`.trim();
 };

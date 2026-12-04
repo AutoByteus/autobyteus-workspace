@@ -25,7 +25,11 @@ export class FakeSocketClient implements IWebSocketClient {
     this.handlers.get(event)?.forEach((handler) => handler(...args));
   }
   open(): void { this.state = ConnectionState.CONNECTED; this.emit('onConnect'); }
-  lose(retryable = true): void { this.state = ConnectionState.DISCONNECTED; this.emit('onDisconnect', 'lost', retryable); }
+  lose(retryable = true, credentialRefused = false): void {
+    this.state = ConnectionState.DISCONNECTED; this.emit('onDisconnect', 'lost', retryable, credentialRefused);
+  }
+  /** The node refused this page's credential (4401). */
+  refuseCredential(): void { this.lose(false, true); }
   message(type: string, payload: Record<string, unknown>): void { this.emit('onMessage', JSON.stringify({ type, payload })); }
   /** A frame of the run's own stream, numbered in its sequence (autobyteus-461 SR-087). */
   frame(type: string, payload: Record<string, unknown>, sequence: number, through?: number): void {

@@ -40,11 +40,10 @@ import { createSequencedStreamEgressControlComposition } from "./websocket-egres
 import { agentStreamSequencedShape } from "./websocket-egress/agent-stream-sequenced-shape.js";
 import { getAgentStreamSequences, type AgentStreamSequences } from "./agent-stream-sequence.js";
 import { connectToActiveRun, sendStoredSnapshot } from "./agent-stream-connection.js";
-import type { ReadStoredRun } from "./agent-stream-snapshot.js";
+import type { ReadHistoryWindow } from "./agent-stream-snapshot.js";
+import { nodeAgentStreamMembers, type AgentStreamMember, type AgentStreamMemberRoot, type AgentStreamMembers } from "./agent-stream-members.js";
 import { getAgentRunViewProjectionService } from "../../run-history/services/agent-run-view-projection-service.js";
-import { followAgentRun, type AgentRunFollowSources } from "./agent-run-follower.js";
-import { getActiveCollaborationRootDirectory } from "../../agent-collaboration/execution/services/active-collaboration-root-directory.js";
-import { getStandaloneAgentRunRootManager } from "../../standalone-agent-run-root/services/standalone-agent-run-root-manager.js";
+import { followSessionRun, memberStartFailureMessage, nodeAgentRunFollowSources, type AgentRunFollowSources, type MemberStartFailure } from "./agent-run-follower.js";
 
 export type WebSocketConnection = {
   send: (data: string) => void;
@@ -78,6 +77,8 @@ export class AgentStreamHandler {
   private broadcaster: AgentStreamBroadcaster;
   /** Each open session's follow of its run (SR-064): it binds whenever the run becomes ready, whoever readied it. */
   private followers = new Map<string, () => void>();
+  /** A member's session (autobyteus-688 C-6): its stored reads at its location; it takes no commands. */
+  private memberSessions = new Map<string, AgentStreamMember>();
 
   constructor(
     sessionManager: AgentSessionManager = new AgentSessionManager(),
@@ -89,7 +90,9 @@ export class AgentStreamHandler {
     private readonly follow: AgentRunFollowSources | null = null,
     /** Each active run's own stream sequence (SR-087), and its stored read for the snapshot. */
     private readonly sequences: Pick<AgentStreamSequences, "of" | "follow"> = getAgentStreamSequences(),
-    private readonly readStored: ReadStoredRun = (runId) => getAgentRunViewProjectionService().getProjection(runId),
+    private readonly readWindow: ReadHistoryWindow = (runId) => getAgentRunViewProjectionService().getHistory(runId),
+    /** The Teams' and Orgs' members, found through their roots for their own streams (C-6). */
+    private readonly members: AgentStreamMembers = nodeAgentStreamMembers(),
   ) {
     this.sessionManager = sessionManager;
     this.agentRunService = agentRunService;
@@ -98,9 +101,11 @@ export class AgentStreamHandler {
     this.statusProjectionService = statusProjectionService;
   }
 
-  async connect(connection: WebSocketConnection, agentRunId: string): Promise<string | null> {
-    const projection = await this.statusProjectionService.getRunStatusProjection(agentRunId);
-    if (projection.statusSource === "MISSING") {
+  async connect(connection: WebSocketConnection, agentRunId: string, root: AgentStreamMemberRoot | null = null): Promise<string | null> {
+    // A member is named with its root and found through it (C-6); a standalone or delegated run by its own status.
+    const member = root ? await this.members.locate(root, agentRunId) : null;
+    const projection = root ? null : await this.statusProjectionService.getRunStatusProjection(agentRunId);
+    if ((root && !member) || projection?.statusSource === "MISSING") {
       this.closeWithAgentNotFound(connection, agentRunId);
       return null;
     }
@@ -130,6 +135,7 @@ export class AgentStreamHandler {
     this.broadcaster.registerConnection(sessionId, agentRunId, egress);
     this.sessionEgresses.set(sessionId, egress);
     this.connections.set(sessionId, connection);
+    if (member) this.memberSessions.set(sessionId, member);
 
     const activeRun = this.getActiveRun(agentRunId);
     if (activeRun && !this.bindSessionToRun(sessionId, activeRun, egress)) {
@@ -151,19 +157,20 @@ export class AgentStreamHandler {
     egress.send(
       new ServerMessage(
         ServerMessageType.AGENT_STATUS,
-        activeRun?.getStatusSnapshot() ?? projection.statusPayload,
+        activeRun?.getStatusSnapshot() ?? member?.offlineStatus ?? projection!.statusPayload,
       ),
     );
     // A stopped run's session gets its full stored conversation; an active run's, its snapshot connection (SR-087).
     if (!activeRun) {
-      void sendStoredSnapshot({ runId: agentRunId, sink: egress, readStored: this.readStored,
+      void sendStoredSnapshot({ runId: agentRunId, sink: egress, readWindow: this.windowOf(sessionId),
         isCurrent: () => this.sessionEgresses.get(sessionId) === egress && !this.subscribedRunsBySessionId.has(sessionId) })
         .catch((error: unknown) => this.failSnapshot(sessionId, agentRunId, error));
     }
 
-    if (this.follow) this.followers.set(sessionId, followAgentRun(this.follow, agentRunId, {
+    if (this.follow) this.followers.set(sessionId, followSessionRun(this.follow, member?.host ?? null, agentRunId, {
       ready: (run) => { this.bindSessionToRun(sessionId, run, egress); },
       ended: () => { void this.unbindStoppedRun(sessionId, agentRunId, egress); },
+      failedStart: (failure) => this.relayFailedStart(sessionId, agentRunId, egress, failure),
     }));
     logger.info(`Agent WebSocket connected: session=${sessionId}, run=${agentRunId}`);
     return sessionId;
@@ -181,6 +188,13 @@ export class AgentStreamHandler {
       const msgType = data.type;
       const payload = data.payload ?? {};
       const agentRunId = session.runId;
+
+      // A member's commands keep its root's route: its root owns admission and restore (C-6, SR-048).
+      if (this.memberSessions.has(sessionId)) {
+        this.sessionEgresses.get(sessionId)?.send(createErrorMessage("COMMAND_NOT_ON_MEMBER_STREAM",
+          `Agent run '${agentRunId}' is a member: send its commands on its root's stream.`));
+        return;
+      }
 
       if (msgType === ClientMessageType.SEND_MESSAGE) {
         await this.handleSendMessage(sessionId, agentRunId, payload);
@@ -226,10 +240,20 @@ export class AgentStreamHandler {
     this.sessionEgresses.delete(sessionId);
     this.connections.delete(sessionId);
     this.subscribedRunsBySessionId.delete(sessionId);
+    this.memberSessions.delete(sessionId);
 
     this.sessionManager.closeSession(sessionId);
 
     logger.info(`Agent WebSocket disconnected: ${sessionId}`);
+  }
+
+  /**
+   * A member's failed start, while no run of it is bound (autobyteus-688 DEC-018): its conversation error card, live only
+   * and unnumbered (N-3), outside the member's sequence. Once a run is bound, the run is the only source.
+   */
+  private relayFailedStart(sessionId: string, agentRunId: string, egress: AgentStreamWebSocketEgress, failure: MemberStartFailure): void {
+    if (this.sessionEgresses.get(sessionId) !== egress || this.subscribedRunsBySessionId.has(sessionId)) return;
+    egress.send(memberStartFailureMessage(agentRunId, failure));
   }
 
   /** The run stopped (its root ended): the session stays open, unbound, with the run's stopped status (SR-064). */
@@ -242,8 +266,9 @@ export class AgentStreamHandler {
     this.activeRunUnsubscribers.get(sessionId)?.();
     this.activeRunUnsubscribers.delete(sessionId);
     this.subscribedRunsBySessionId.delete(sessionId);
-    const projection = await this.statusProjectionService.getRunStatusProjection(agentRunId);
-    if (this.sessionEgresses.get(sessionId) === egress) egress.send(new ServerMessage(ServerMessageType.AGENT_STATUS, projection.statusPayload));
+    const status = this.memberSessions.get(sessionId)?.offlineStatus
+      ?? (await this.statusProjectionService.getRunStatusProjection(agentRunId)).statusPayload;
+    if (this.sessionEgresses.get(sessionId) === egress) egress.send(new ServerMessage(ServerMessageType.AGENT_STATUS, status));
   }
 
   /** Settles when the run's current sequence ends (it detaches after the run's last event), at once when it has none. */
@@ -301,7 +326,7 @@ export class AgentStreamHandler {
     this.activeRunUnsubscribers.set(sessionId, connectToActiveRun({
       sequence,
       sink: egress,
-      readStored: this.readStored,
+      readWindow: this.windowOf(sessionId),
       readInputState: () => activeRun.getInputStateSnapshot(),
       onFailure: (error) => this.failSnapshot(sessionId, activeRun.runId, error),
     }));
@@ -461,6 +486,11 @@ export class AgentStreamHandler {
     }
   }
 
+  /** A session's stored window read: a member's at its location, else the run's own. */
+  private windowOf(sessionId: string): ReadHistoryWindow {
+    return this.memberSessions.get(sessionId)?.readWindow ?? this.readWindow;
+  }
+
   private getActiveRun(runId: string): AgentRun | null {
     return this.agentRunService.getAgentRun(runId);
   }
@@ -496,5 +526,5 @@ export const createAgentStreamHandler = (commandCoordinator: AgentRunCommandCoor
     getAgentStreamBroadcaster(),
     commandCoordinator,
     getAgentRunStatusProjectionService(),
-    { registrations: getActiveCollaborationRootDirectory(), roots: { getActive: (agentRunId) => getStandaloneAgentRunRootManager().getActive(agentRunId) } },
+    nodeAgentRunFollowSources(),
   );

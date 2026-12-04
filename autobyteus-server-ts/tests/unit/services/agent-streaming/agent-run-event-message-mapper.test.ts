@@ -95,37 +95,19 @@ describe("AgentRunEventMessageMapper", () => {
     }));
   });
 
-  it("maps global Agent communication messages without routing them through file changes", () => {
+  it("maps an input's rows in their turn: the person's row timed, the agent's row without what the runtime read (autobyteus-688 C-3)", () => {
     const mapper = new AgentRunEventMessageMapper();
+    const user = mapper.map({ eventType: AgentRunEventType.USER_MESSAGE, runId: "run-1", statusHint: null, occurredAt: 1795452909697,
+      payload: { turn_id: "turn-1", message_id: "m-1", dedupe_key: "d-1", content: "Hello", context_file_paths: [], image_urls: [], sender_peer_node: null } });
+    expect(user.type).toBe(ServerMessageType.USER_MESSAGE);
+    expect(user.payload).toEqual({ turn_id: "turn-1", message_id: "m-1", dedupe_key: "d-1", content: "Hello", context_file_paths: [],
+      image_urls: [], sender_peer_node: null, occurred_at: "2026-11-23T16:55:09.697Z" });
 
-    const message = mapper.map({
-      eventType: AgentRunEventType.TEAM_COMMUNICATION_MESSAGE,
-      runId: "receiver-run-1",
-      payload: {
-        messageId: "message-1",
-        teamRunId: "team-1",
-        senderAddress: { segments: [{ kind: "member", memberRouteKey: "sender" }] },
-        receiverAddress: { segments: [{ kind: "member", memberRouteKey: "receiver" }] },
-        createdAt: "2026-04-08T00:00:00.000Z",
-        content: "Please review the attached report.",
-        messageType: "handoff",
-        referenceFiles: [{ referenceId: "ref-1", path: "/tmp/report.md" }],
-      },
-      statusHint: null, occurredAt: 1795452909697,
-    });
-
-    expect(message.type).toBe(ServerMessageType.TEAM_COMMUNICATION_MESSAGE);
-    expect(message.type).not.toBe(ServerMessageType.FILE_CHANGE);
-    expect(message.payload).toEqual({
-      messageId: "message-1",
-      teamRunId: "team-1",
-      senderAddress: { segments: [{ kind: "member", memberRouteKey: "sender" }] },
-      receiverAddress: { segments: [{ kind: "member", memberRouteKey: "receiver" }] },
-      createdAt: "2026-04-08T00:00:00.000Z",
-      content: "Please review the attached report.",
-      messageType: "handoff",
-      referenceFiles: [{ referenceId: "ref-1", path: "/tmp/report.md" }],
-    });
+    const agent = mapper.map({ eventType: AgentRunEventType.INTER_AGENT_MESSAGE, runId: "run-1", statusHint: null, occurredAt: 1795452909697,
+      payload: { turn_id: "turn-2", message_id: "m-2", sender_agent_id: "sender-run", content: "Review this.", recorded_content: "<envelope>Review this.</envelope>" } });
+    expect(agent.type).toBe(ServerMessageType.INTER_AGENT_MESSAGE);
+    expect(agent.payload).toMatchObject({ turn_id: "turn-2", message_id: "m-2", content: "Review this." });
+    expect(agent.payload).not.toHaveProperty("recorded_content");
   });
 
   it.each([

@@ -3,6 +3,7 @@
 // Production: the writers (the node's RuntimeMemoryEventAccumulator for external runtimes; the native MemoryManager,
 // called in MemoryIngestInputProcessor's order, memory-ingest-input-processor.ts:62-77), the memory file stores,
 // LocalMemoryRunViewProjectionProvider (every runtime's history) and the replay. The clock is set with fake timers.
+import { windowEntries } from "../../../helpers/history-entries.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -34,8 +35,7 @@ const newMemoryDir = async (): Promise<string> => {
   return memoryDir;
 };
 
-/** The run read back from the node: its conversation entries as kind:text rows. (The earlier-trace page has no notice
- * visual, so the notice's place does not show there.) */
+/** The run read back from the node as every view reads it: its stored window's history frames (autobyteus-688 C-2), as kind:text rows. */
 const readBack = async (memoryDir: string, runtimeKind: RuntimeKind) => {
   const metadata: AgentRunMetadata = {
     runId: "run-1", agentDefinitionId: "agent-def-1", workspaceRootPath: "/tmp/workspace", memoryDir, llmModelIdentifier: "m",
@@ -43,9 +43,9 @@ const readBack = async (memoryDir: string, runtimeKind: RuntimeKind) => {
   };
   const source = { runId: "run-1", runtimeKind, workspaceRootPath: "/tmp/workspace", memoryDir, platformRunId: null, metadata };
   const provider = new LocalMemoryRunViewProjectionProvider("/unused");
-  const projection = await provider.buildProjection({ source });
+  const entries = await windowEntries(provider, { source });
   return {
-    conversation: projection.conversation.map((entry) =>
+    conversation: entries.map((entry) =>
       entry.kind === "system_task_notification" ? `notice:${entry.content}` : `${entry.role}:${entry.content}`),
   };
 };
@@ -59,11 +59,10 @@ const externalWriter = (memoryDir: string) => {
       eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: "run-1", statusHint: null,
       payload: { sender_id: senderId, content, message_id: `notice-${ts}`, turn_id: turnId, ts },
     }),
-    input: (turnId: string, content: string, acceptedAtSeconds: number) => accumulator.recordForwardedUserMessage({
-      runId: "run-1", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, config: {} as never, platformAgentRunId: null,
-      message: new AgentInputUserMessage(content, SenderType.USER, null, { message_id: `msg-${acceptedAtSeconds}` }),
-      result: { accepted: true, turnId } as never, acceptedAt: new Date(acceptedAtSeconds * 1000),
-    }),
+    // A user trace as the external recorder stored it before autobyteus-688 (at the input's admission time): these cases
+    // read existing stored shapes back. New data is written from the input's row event (C-3).
+    input: (turnId: string, content: string, acceptedAtSeconds: number) => writer.appendRawTrace({ traceType: "user", turnId, content,
+      sourceEvent: "AgentRun.postUserMessage", ts: acceptedAtSeconds, messageId: `msg-${acceptedAtSeconds}` }),
     reply: (turnId: string, content: string, ts: number) =>
       writer.appendRawTrace({ traceType: "assistant", turnId, content, sourceEvent: "SEGMENT_END", ts }),
   };

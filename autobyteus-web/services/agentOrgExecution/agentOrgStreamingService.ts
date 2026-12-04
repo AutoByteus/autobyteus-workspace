@@ -67,7 +67,7 @@ export class AgentOrgStreamingService {
 
   constructor(private readonly options: Readonly<{
     orgRunId: string
-    publish(context: AgentOrgExecutionContext, commit: () => string | null): void
+    publish(context: AgentOrgExecutionContext): void
     onInactive?(): void
     reportError(message: string): void
     onAcceptedExternalUserMessage?(event: Readonly<{
@@ -276,19 +276,18 @@ export class AgentOrgStreamingService {
         source: 'stream',
         orgRunId: this.options.orgRunId,
         view: message.payload.root_org,
-        focus: previousFocus,
         isCurrent: () => this.isCurrent(generation),
       })
       if (!this.isCurrent(generation)) return
-      if (!await this.verifyRecoveryCandidate(staged.context, generation)) return
+      if (!await this.verifyRecoveryCandidate(staged, generation)) return
       if (!this.isCurrent(generation)) return
       // The stream and every Vue observer must retain the same observable
       // identity. Mutating a raw class instance after publishing its Vue proxy
       // leaves top-level task-record replacements invisible until another UI
       // action happens to invalidate the consumer.
-      const candidate = shallowReactive(staged.context)
+      const candidate = shallowReactive(staged)
       if (previousFocus) candidate.select(previousFocus)
-      this.options.publish(candidate, staged.commit)
+      this.options.publish(candidate)
       this.context = candidate
       this.recoveryCheckpoint = null
       this.recoveryFocus = null
@@ -313,10 +312,10 @@ export class AgentOrgStreamingService {
       if (message.payload.root_subject_kind !== 'agent_org') {
         throw new Error('AgentOrg stream supplied a non-Org event.')
       }
-      const { change_sequence: first, change_sequence_through: through } = message.payload
-      this.context.applyEvent(first, message.payload.event, through)
+      const sequence = message.payload.change_sequence
+      this.context.applyEvent(sequence, message.payload.event)
       // The Team tab's lists are consistent through it (SR-004).
-      useCollaborationParticipantMessagesStore().advance('agent_org', this.options.orgRunId, this.context.view.live_sequence_id, through ?? first)
+      useCollaborationParticipantMessagesStore().advance('agent_org', this.options.orgRunId, this.context.view.live_sequence_id, sequence)
       return
     }
     // The Org's own lifecycle updates the view; the stream continues (autobyteus-461 SR-045).

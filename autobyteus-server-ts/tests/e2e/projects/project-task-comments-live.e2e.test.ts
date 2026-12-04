@@ -14,6 +14,7 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { until } from "../helpers/agy-runtime-error-fixture.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // task-comments AC-010 (comments in delegated work, to a new and to an existing task agent), AC-001 (a combined status + comment
 // call is one write; Temp tasks refused with nothing written) and REQ-007's wire (`/ws/projects` carries the thread) through
 // the real Studio HTTP/WebSocket server, the Manager's scoped Agent Tools MCP session, the Project/Task services and live
@@ -134,7 +135,7 @@ suite("Project Task comments reach delegated task agents; the feed carries the t
     const input = await connect("agent", rootId, (frames) => frames.some((f) => f.type === "CONNECTED"));
     await connect("agent-collaboration", rootId, (frames) => frames.some((f) => f.type === "ROOT_EXECUTION_VIEW_SNAPSHOT"));
     const conversationOf = async (agentRunId: string, address: string) => agentRunId === rootId
-      ? (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: agentRunId })).getRunProjection?.conversation
+      ? historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: agentRunId })).getRunProjection?.conversation ?? [])
       // Any other agent is in a run this root delegated to: read by its own run (autobyteus-461 rule 2).
       : (await projectionByOwnRun(graphql, path.join(dataDir, "memory"), agentRunId))?.conversation;
     const calls = async (content: string) => {

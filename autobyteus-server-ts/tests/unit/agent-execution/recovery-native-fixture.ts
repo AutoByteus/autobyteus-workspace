@@ -67,9 +67,11 @@ export async function createRecoveryFixture(postResponse = false) {
   const context=new AgentRunContext({ runId:native.agentId, runtimeContext:native.context,
     config:new AgentRunConfig({ agentDefinitionId:'test', llmModelIdentifier:'parent', autoExecuteTools:false, runtimeKind:'autobyteus' }) });
   const backend=new AutoByteusAgentRunBackend(context,native,{ isActive:()=>native.isRunning, removeAgent:async()=>{ await native.stop(2); return true; }, tools: stubAutoByteusRunTools() });
-  const forwarded=vi.fn();
   const normalizer=new AgentRunProviderInputNormalizer({ resolve:()=>null });
-  const run=new AgentRun({context,backend,providerInputNormalizer:normalizer,commandObservers:[{onUserMessageForwarded:forwarded}]});
+  const run=new AgentRun({context,backend,providerInputNormalizer:normalizer});
+  // Each input's row as the run publishes it (autobyteus-688 C-3): its content, once per input whatever its recovery.
+  const rows:string[]=[];
+  run.subscribeToEvents((event:any)=>{ if(event?.eventType==='USER_MESSAGE') rows.push(String(event.payload.content)); });
   const registry=new AgentRunCommandRegistry();
   const coordinator=new AgentRunCommandCoordinator({ standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS, registry, agentRunService: {
     getAgentRun:()=>run, resolveCommandReadyAgentRun:async()=>run, recordRunActivity:async()=>{},
@@ -81,7 +83,7 @@ export async function createRecoveryFixture(postResponse = false) {
     await run.postUserMessage(new AgentInputUserMessage(`seed-${i} ${'context '.repeat(1100)}`));
     await eventually(()=>parent.requests.length===i+1 && native.context.state.activeTurn===null && run.getInputStateSnapshot().entries.length===0);
   }
-  return {native,run,backend,parent,compress,normalizer,forwarded,registry,coordinator,submit,
+  return {native,run,backend,parent,compress,normalizer,rows,registry,coordinator,submit,
     request:()=>native.context.state.memoryManager!.requestCompaction({requestKind:'hard_input_cap',requestedTurnId:'request',planningBudget:resolveCompactionPlanningBudget({inputBudget:11800,triggerThresholdTokens:5900},7000)}),
     close:async()=>{if(native.isRunning)await native.stop(2);fs.rmSync(dir,{recursive:true,force:true});} };
 }

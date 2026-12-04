@@ -1,13 +1,13 @@
-// DC-007 (autobyteus-279, REQ-009): only a new message of your own, while the feed shows the latest, follows.
+// DC-007 (autobyteus-279, REQ-009): only a new last message of your own follows.
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, reactive } from 'vue';
 import { mount } from '@vue/test-utils';
 import { useOwnSendFollow } from '../useOwnSendFollow';
 
-const setup = (latest = true) => {
-  const state = reactive({ messages: [{ type: 'ai' }] as Array<{ type: string }>, latest });
+const setup = (messages: Array<{ type: string }> = [{ type: 'ai' }]) => {
+  const state = reactive({ messages });
   const follow = vi.fn();
-  mount(defineComponent({ setup() { useOwnSendFollow(() => state.messages, () => state.latest, follow); return () => h('div'); } }));
+  mount(defineComponent({ setup() { useOwnSendFollow(() => state.messages, follow); return () => h('div'); } }));
   return { state, follow };
 };
 
@@ -26,9 +26,9 @@ describe('useOwnSendFollow', () => {
     expect(follow).not.toHaveBeenCalled();
   });
 
-  it('does not move a feed that shows an earlier page', async () => {
-    const { state, follow } = setup(false);
-    state.messages.push({ type: 'user' });
+  it('does not move a feed when earlier rows are put before its own (autobyteus-688 C-4)', async () => {
+    const { state, follow } = setup([{ type: 'user' }]);
+    state.messages = [{ type: 'user' }, { type: 'ai' }, ...state.messages];
     await nextTick();
     expect(follow).not.toHaveBeenCalled();
   });

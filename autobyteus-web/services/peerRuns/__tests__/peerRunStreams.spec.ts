@@ -1,3 +1,4 @@
+import { storedTurnFrames } from '~/services/agentStreaming/__tests__/storedTurnFrames'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
@@ -32,10 +33,11 @@ describe('peer run streams', () => {
     expect(io.sockets.map((socket) => socket.url)).toEqual(['ws://node-a.test/ws/peer-run/node-b/agent_team/team-b/member-b'])
     const socket = io.sockets[0]!
     socket.frame({ type: 'CONNECTED', payload: { agent_id: 'member-b', session_id: 's' } })
-    socket.frame({ type: 'AGENT_STREAM_SNAPSHOT', payload: { input_state: null, base_sequence: 2, live_sequence_id: 'live-b', turn_frames: [
+    // Node B's snapshot (autobyteus-688 C-1): its stored window's history frames, then its unconfirmed turn's frames.
+    socket.frame({ type: 'AGENT_STREAM_SNAPSHOT', payload: { input_state: null, base_sequence: 2, live_sequence_id: 'live-b', earlier: null, frames: [
+      ...storedTurnFrames({ turnId: 't0', userText: 'the task' }),
       { type: 'SEGMENT_START', payload: { occurred_at: '2026-11-23T16:55:09.697Z', id: 's1', turn_id: 't1', segment_type: 'text' }, sequence: 1 },
-      { type: 'SEGMENT_CONTENT', payload: { occurred_at: '2026-11-23T16:55:09.697Z', id: 's1', turn_id: 't1', segment_type: 'text', delta: 'from node B ' }, sequence: 2 }],
-      stored: { runId: 'member-b', conversation: [{ kind: 'message', role: 'user', content: 'the task', ts: 1 }], activities: [], hasEarlierActiveTraceEvents: false } } })
+      { type: 'SEGMENT_CONTENT', payload: { occurred_at: '2026-11-23T16:55:09.697Z', id: 's1', turn_id: 't1', segment_type: 'text', delta: 'from node B ' }, sequence: 2 }] } })
     socket.frame({ type: 'SEGMENT_CONTENT', sequence: 3, payload: { occurred_at: '2026-11-23T16:55:09.697Z', id: 's1', turn_id: 't1', segment_type: 'text', delta: 'live' } })
     const shown = JSON.stringify(peers.streamOf(subject)!.context.state.conversation.messages)
     expect(shown).toContain('the task')

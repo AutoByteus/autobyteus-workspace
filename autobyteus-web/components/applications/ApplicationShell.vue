@@ -43,7 +43,7 @@
         <template v-else>
           <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <div class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-              <span>{{ $t('applications.components.applications.ApplicationLaunchSetupPanel.title') }}</span>
+              <span data-testid="application-setup-card-pill">{{ $t(gateTexts.pillKey) }}</span>
             </div>
 
             <div class="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,1fr)]">
@@ -89,6 +89,7 @@
             :application-id="application.id"
             presentation="page"
             @setup-state-change="updateSetupGateState"
+            @setup-kind-change="setupKind = $event"
           />
 
           <div
@@ -97,8 +98,8 @@
           >
             <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div class="space-y-2">
-                <h2 class="text-lg font-semibold text-slate-900">
-                  {{ $t('applications.components.applications.ApplicationShell.preEntryGateTitle') }}
+                <h2 data-testid="application-pre-entry-gate-title" class="text-lg font-semibold text-slate-900">
+                  {{ $t(gateTexts.gateTitleKey) }}
                 </h2>
                 <p class="max-w-3xl text-sm leading-6 text-slate-600">
                   {{ preEntryGateDescription }}
@@ -171,6 +172,7 @@
               :application-id="application.id"
               presentation="panel"
               @setup-state-change="updateSetupGateState"
+              @setup-kind-change="setupKind = $event"
             />
           </template>
         </ApplicationImmersiveControlPanel>
@@ -230,7 +232,7 @@
               <div class="space-y-2">
                 <p class="text-lg font-semibold text-white">{{ $t('applications.components.applications.ApplicationShell.startingApplication') }}</p>
                 <p class="max-w-xl text-sm leading-6 text-slate-400">
-                  {{ $t('applications.components.applications.ApplicationShell.preEntryGateDescription') }}
+                  {{ $t(gateTexts.gateDescriptionKey) }}
                 </p>
               </div>
             </div>
@@ -301,19 +303,13 @@ import { useAppLayoutStore } from '~/stores/appLayoutStore'
 import { useApplicationHostStore } from '~/stores/applicationHostStore'
 import { useApplicationStore } from '~/stores/applicationStore'
 import type { ApplicationLaunchSetupGateState } from '~/utils/application/applicationSetupGate'
+import { applicationSetupGateTexts, type ApplicationSetupKind } from '~/utils/application/applicationSetupHeader'
 
-interface ShellDetailItem {
-  label: string
-  value: string
-}
+type ShellDetailItem = { label: string; value: string }
 
 type ApplicationShellPhase = 'setup' | 'immersive'
 
-const createDefaultSetupGateState = (): ApplicationLaunchSetupGateState => ({
-  phase: 'loading',
-  isLaunchReady: false,
-  blockingReason: null,
-})
+const createDefaultSetupGateState = (): ApplicationLaunchSetupGateState => ({ phase: 'loading', isLaunchReady: false, blockingReason: null })
 
 const route = useRoute()
 const applicationStore = useApplicationStore()
@@ -326,6 +322,9 @@ const loading = ref(false)
 const loadError = ref<string | null>(null)
 const latestLoadRequestId = ref(0)
 const launchSetupGateState = ref<ApplicationLaunchSetupGateState>(createDefaultSetupGateState())
+// The setup kind as the setup panel decided it (DEC-009); the shell never recomputes it.
+const setupKind = ref<ApplicationSetupKind>('loading')
+const gateTexts = computed(() => applicationSetupGateTexts(setupKind.value))
 const launchRequestPending = ref(false)
 const launchActionError = ref<string | null>(null)
 const showTechnicalDetails = ref(false)
@@ -344,7 +343,7 @@ const canLaunchFromSetupGate = computed(() => launchSetupGateState.value.isLaunc
 const isReloadDisabled = computed(() => hostLaunchLoading.value || !canLaunchFromSetupGate.value)
 const preEntryGateDescription = computed(() => (
   launchSetupGateState.value.blockingReason
-  || $t('applications.components.applications.ApplicationShell.preEntryGateDescription')
+  || $t(gateTexts.value.gateDescriptionKey)
 ))
 const immersiveReloadHint = computed(() => (
   isReloadDisabled.value && launchSetupGateState.value.blockingReason
@@ -399,6 +398,7 @@ const detailItems = computed<ShellDetailItem[]>(() => {
 
 const resetSetupGateState = (): void => {
   launchSetupGateState.value = createDefaultSetupGateState()
+  setupKind.value = 'loading'
 }
 
 const resetVisitPresentationState = (): void => {

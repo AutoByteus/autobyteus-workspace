@@ -15,6 +15,7 @@
  * request prefix changed is rejected with a 400 instead of being dropped silently. The recorded body stays exactly as
  * production built it. `writeBodies` also writes every recorded request body to the evidence directory.
  */
+import { storedWindowEntries } from "../../helpers/history-entries.js";
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -466,9 +467,8 @@ export class NativeRuntimeLiveHarness {
 
   /** The reloaded conversation, exactly as the app's history view reads it. */
   async projection(runId: string): Promise<unknown[]> {
-    const result = await this.gql<{ getRunProjection: { conversation: unknown[] } }>(
-      "query($id: String!) { getRunProjection(runId: $id) { conversation } }", { id: runId });
-    return result.getRunProjection.conversation;
+    // The stored window, read as a view reads it (autobyteus-688 DEC-014).
+    return storedWindowEntries((query, variables) => this.gql(query, variables), runId);
   }
 
   async updateServerSetting(key: string, value: string): Promise<string> {

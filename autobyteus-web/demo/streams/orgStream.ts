@@ -1,9 +1,10 @@
 /**
  * `/ws/agent-org/:orgRunId` (autobyteus-279), an Org run's view as the node serves it: `CONNECTED`, its
  * `ROOT_EXECUTION_VIEW_SNAPSHOT` (`orgRootView`, the view its inspection answers), its `RUN_TREE_SNAPSHOT` at the same
- * base, then `ROOT_LIFECYCLE` (again, in band, when the Org starts or stops). Then, numbered in the run's one change sequence, each agent's input and frames as
- * `agent_presentation` events. Commands name their target agent and are acknowledged. Every message is validated by the
- * collaboration contract.
+ * base, then `ROOT_LIFECYCLE` (again, in band, when the Org starts or stops). Then, numbered in the run's one change sequence,
+ * each agent's status and token usage as `agent_presentation` events (autobyteus-688 C-6: its conversation is its own
+ * stream's). Commands name their target agent and are acknowledged. Every message is validated by the collaboration
+ * contract.
  */
 import { CollaborationStreamClientMessageSchema, CollaborationStreamServerMessageSchema } from '@autobyteus/collaboration-stream-contracts';
 import type { DemoStreamSession } from '../demoTransport';
@@ -12,7 +13,6 @@ import { addressOf } from '../world/projections';
 import { orgRootView } from '../world/rootViews';
 import { runTreeOf } from '../world/runTree';
 import type { DemoStreamContext } from './index';
-import { rootFramePayload } from './teamStream';
 
 export const openOrgStream = (context: DemoStreamContext, run: DemoRun): DemoStreamSession => {
   const { world } = context;
@@ -33,15 +33,9 @@ export const openOrgStream = (context: DemoStreamContext, run: DemoRun): DemoStr
   const unsubscribe = world.onChange((change) => {
     if (change.type === 'run_lifecycle' && change.run === run) {
       show();
-    } else if (change.type === 'agent_frame' && change.agent.run === run) {
-      event(change.frame.changeSequence, change.agent.agentRunId, addressOf(change.agent),
-        { type: change.frame.type, payload: rootFramePayload(change.frame.type, change.frame.payload) });
-    } else if (change.type === 'member_input' && change.agent.run === run) {
-      const { input } = change;
-      event(input.changeSequence, change.agent.agentRunId, addressOf(change.agent), { type: 'MEMBER_INPUT_MESSAGE', payload: {
-        message_id: input.messageId, dedupe_key: input.dedupeKey, content: input.content, input_origin: 'user_message', received_at: input.receivedAt,
-        context_file_paths: input.contextFilePaths, sender_agent_run_id: null, parent_communication_message_id: null,
-      } });
+    } else if (change.type === 'agent_frame' && change.agent.run === run && change.frame.changeSequence !== null) {
+      // An agent's status and token usage; its conversation is its own stream's (autobyteus-688 C-6).
+      event(change.frame.changeSequence, change.agent.agentRunId, addressOf(change.agent), { type: change.frame.type, payload: change.frame.payload });
     }
   });
 

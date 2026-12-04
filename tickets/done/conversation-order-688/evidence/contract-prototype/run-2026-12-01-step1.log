@@ -1,0 +1,41 @@
+# Contract checks re-run with the production historyFrames and row step (Step 1, SR-013): the adapted prototype
+# (contract-prototype/contract-checks-production-history-frames.integration.test.ts, run inside the harness folder; not a committed test)
+# commit: def2d8e94b + uncommitted Step 1 working tree; env -i allowlist; synthesized data; date: 2026-12-01
+
+stderr | ../test-support/conversation-order/zz-contract-checks.integration.test.ts > B contract prototype: history frames fold to the live rows > H-mixed: UC-5 whole turns folded in two parts equal one fold
+stderr | ../test-support/conversation-order/zz-contract-checks.integration.test.ts > B contract prototype: history frames fold to the live rows > H-edge: UC-5 whole turns folded in two parts equal one fold
+stderr | ../test-support/conversation-order/zz-contract-checks.integration.test.ts > B contract prototype: history frames fold to the live rows > H-long: C-5 the newest whole turns folded alone equal the same rows of the whole history
+stderr | ../test-support/conversation-order/zz-contract-checks.integration.test.ts > B contract prototype: history frames fold to the live rows > H-toolheavy: C-5 the newest whole turns folded alone equal the same rows of the whole history
+stderr | ../test-support/conversation-order/zz-contract-checks.integration.test.ts > B contract prototype: history frames fold to the live rows > native writer (autobyteus-ts MemoryManager, in its loop order): history frames fold to the canonical live rows
+H-long UC-2 history=live: EQUAL (100 vs 100 rows)
+H-long UC-2 history=B live: EQUAL (100 vs 100)
+H-long UC-5: skipped (window cap applies to long histories)
+H-long UC-4 mid-turn snapshot=B live: EQUAL (100 vs 100)
+H-handover UC-2 history=live: EQUAL (100 vs 100 rows)
+H-handover UC-2 history=B live: EQUAL (100 vs 100)
+H-handover UC-5: skipped (window cap applies to long histories)
+H-handover UC-4 mid-turn snapshot=B live: EQUAL (100 vs 100)
+H-toolheavy UC-2 history=live: EQUAL (100 vs 100 rows)
+H-toolheavy UC-2 history=B live: EQUAL (100 vs 100)
+H-toolheavy UC-5: skipped (window cap applies to long histories)
+H-toolheavy UC-4 mid-turn snapshot=B live: EQUAL (100 vs 100)
+H-mixed UC-2 history=live: EQUAL (18 vs 18 rows)
+H-mixed UC-2 history=B live: EQUAL (18 vs 18)
+H-mixed UC-5 split at frame 13: EQUAL
+H-mixed UC-5 split at frame 21: EQUAL
+H-mixed UC-5 split at frame 30: EQUAL
+H-mixed UC-4 mid-turn snapshot=B live: EQUAL (18 vs 18)
+H-edge UC-2 history=live: DIFFERENT (11 vs 11 rows)
+  first difference at 10: history=["tool | run_bash | edge-4-a:running | edge-4"] live=["tool | run_bash | edge-4-a:awaiting-approval | edge-4"]
+H-edge UC-2 history=B live: DIFFERENT (11 vs 11)
+  H-edge last rows: history=["text | Done. | edge-3","user | Clean the cache.","tool | run_bash | edge-4-a:running | edge-4"] live=["text | Done. | edge-3","user | Clean the cache.","tool | run_bash | edge-4-a:awaiting-approval | edge-4"]
+  first difference at 10: history=["tool | run_bash | edge-4-a:running | edge-4"] live=["tool | run_bash | edge-4-a:awaiting-approval | edge-4"]
+H-edge UC-5 split at frame 13: EQUAL
+H-edge UC-5 split at frame 18: EQUAL
+H-edge UC-5 split at frame 24: EQUAL
+H-edge UC-4 mid-turn snapshot=B live: EQUAL (11 vs 11)
+H-long C-5 window of 30 rows from frame 507 = tail of whole: EQUAL
+H-handover C-5 window of 33 rows from frame 226 = tail of whole: EQUAL
+H-toolheavy C-5 window of 100 rows from frame 13 = tail of whole: EQUAL
+native writer history=B live: EQUAL (8 vs 8)
+=== contract gaps ===

@@ -764,7 +764,8 @@ summary at the next contact; an older peer refuses the request).
   (`TeamRun.followMembership`), a removed member's stopped handle goes, each
   remaining member's notice is recorded, the run-tree rows are read again
   (`DelegationIndex.runPartsChanged`) and the run's view stream gets
-  `TEAM_MEMBERSHIP_CHANGED_EVENT`. A durable write that cannot be applied live
+  `TEAM_MEMBERSHIP_CHANGED_EVENT` (not numbered: each view session observes it and
+  takes a new live snapshot). A durable write that cannot be applied live
   stops the run (fail-stop). An unchanged definition writes nothing and
   publishes nothing.
 - **Membership.** `TeamRunMembership` is the one in-memory view: current

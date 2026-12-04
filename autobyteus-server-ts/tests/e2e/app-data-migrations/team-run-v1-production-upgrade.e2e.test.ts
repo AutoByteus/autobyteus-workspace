@@ -1157,7 +1157,7 @@ const exerciseHistoryAndNewWork = async (
   expect(JSON.stringify(history.getAgentOrgRootHistory), "the run with no Task record is in no tree").not.toContain(scenario.supported.taskAgentRunId);
 
   const memberReads = await executeGraphql<{
-    getAgentOrgMemberRunProjection: { agentRunId: string; memberAddress: string };
+    memberHistory: { frames: unknown[] };
     getAgentOrgMemberTokenUsageSummary: {
       runId: string;
       rootTeamRunId: string | null;
@@ -1167,18 +1167,16 @@ const exerciseHistoryAndNewWork = async (
     };
   }>(serverUrl, `
     query MigratedAgentOrgLead($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
-      getAgentOrgMemberRunProjection(orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId) {
-        agentRunId memberAddress
+      memberHistory: agentRunHistoryPage(agentRunId: $agentRunId, root: { kind: "agent_org", runId: $orgRunId }) {
+        frames
       }
       getAgentOrgMemberTokenUsageSummary(orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId) {
         runId rootTeamRunId grossInputTokens outputTokens totalTokens
       }
     }
   `, { orgRunId, memberAddress: "/lead", agentRunId: `${orgRunId}-lead-run` });
-  expect(memberReads.getAgentOrgMemberRunProjection).toEqual({
-    agentRunId: `${orgRunId}-lead-run`,
-    memberAddress: "/lead",
-  });
+  // autobyteus-688 DEC-014: the migrated lead's history reads through its Org (the one history read; the member projection is gone).
+  expect(Array.isArray(memberReads.memberHistory.frames), "the migrated Org lead's history reads through its Org").toBe(true);
   // An Org member's tokens keep their exact accounting and claim no Team root.
   expect(memberReads.getAgentOrgMemberTokenUsageSummary).toEqual({
     runId: `${orgRunId}-lead-run`,

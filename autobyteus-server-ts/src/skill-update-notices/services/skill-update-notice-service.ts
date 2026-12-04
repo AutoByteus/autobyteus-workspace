@@ -13,7 +13,6 @@ import type { SkillFolderWatcher } from "../monitor/skill-folder-watcher.js";
 import type { RunSkillTracker, TrackedRun } from "./run-skill-tracker.js";
 import { diffSkillVersion } from "./skill-version-diff.js";
 import {
-  buildSkillUpdateNoticeEvent,
   buildSkillUpdateNoticeMessage,
   buildSkillUpdateNoticeText,
 } from "./skill-update-notice-builder.js";
@@ -270,28 +269,27 @@ export class SkillUpdateNoticeService implements AgentRunInputPreface, AgentRunL
     const text = notice.text;
     const id = randomUUID();
     state.inFlight = { id, notice, names };
-    const settle = (delivered: boolean, turnId: string | null): void => {
+    const settle = (delivered: boolean): void => {
       if (state.inFlight?.id !== id) return;
       state.inFlight = null;
       if (!delivered) {
         for (const name of names) state.dirty.add(name);
         return;
       }
-      void tracked.run.publishEvent(buildSkillUpdateNoticeEvent(runId, text, turnId, id))
-        .catch((error) => logger.warn(`SKILL_UPDATE_NOTICE_EVENT_FAILED:${runId}: ${String(error)}`));
+      // The run shows the notice in the turn it enters (its row step, autobyteus-688 C-3).
       void this.recordDelivered(runId, notice).then(() => this.deliverIfBusy(runId));
     };
     try {
       const result = await tracked.run.postUserMessage(buildSkillUpdateNoticeMessage(text, id), {
         lifecycleObserver: (fact: AgentRunInputLifecycle) => {
-          if (fact.kind === "forwarded") settle(true, fact.turnId);
-          else if (fact.kind === "failed" || fact.kind === "cancelled") settle(false, null);
+          if (fact.kind === "forwarded") settle(true);
+          else if (fact.kind === "failed" || fact.kind === "cancelled") settle(false);
         },
       });
-      if (!result.accepted) settle(false, null);
+      if (!result.accepted) settle(false);
     } catch (error) {
       logger.warn(`SKILL_UPDATE_NOTICE_POST_FAILED:${runId}: ${String(error)}`);
-      settle(false, null);
+      settle(false);
     }
   }
 

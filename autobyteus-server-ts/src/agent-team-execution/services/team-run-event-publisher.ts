@@ -1,6 +1,7 @@
 export {
   RunViewStream as TeamRunEventPublisher,
   type RootEventListener,
+  type RunEventObserver,
   type RootLivePosition,
   type RootSnapshotConnection,
   type SequencedRootEvent,

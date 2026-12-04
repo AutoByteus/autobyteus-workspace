@@ -41,12 +41,15 @@ export type RunStatusAnswer = z.infer<typeof runStatusAnswerSchema>;
  * A run's own state (G-A4): the node's answer, the peer node's name when it did not answer, and the run's own status:
  * an agent run's agent's, a team's or org's from its own agents by the one team status rule. `null` unless answered.
  * `backgroundTasksRunning`: the sum over its own agents (autobyteus-448); `0` unless answered.
+ * `lastActivityAt` (autobyteus-688 C-8): the node's time of the latest event of any of its own agents, told at most once
+ * a minute; `null` until one of them has an event while the run is held. A client keeps the later of it and its own.
  */
 const runState = {
   answer: runStatusAnswerSchema,
   node: nonEmptyStringSchema.nullable(),
   status: runAgentStatusSchema.nullable(),
   backgroundTasksRunning: z.number().int().nonnegative(),
+  lastActivityAt: z.iso.datetime().nullable(),
 };
 
 export const runStatusServerMessageSchema = z.discriminatedUnion("type", [

@@ -1,0 +1,661 @@
+{
+ "cases": {
+  "DCR-002": {
+   "title": "AC-001..AC-004 (Org root): copies of the direct agent /writer and the mounted Team /pair record their snapshots; after both slots are edited in the stopped Org, the copies restore on their started values and new copies start on the edits",
+   "result": "Pass",
+   "ms": 92109,
+   "details": {
+    "orgRunId": "slot_org_2337_5c940ee070444073aeee3c3ea28a66a5",
+    "slotCall": "{\"content\":[{\"type\":\"text\",\"text\":\"{\"accepted\":true,\"code\":\"DELIVERED\",\"message\":\"Delivered message to /writer.\",\"target_agent_run_id\":\"org_writer_2337_998b4758c8be4f059e6683d75137917b\"}\"}],\"structuredContent\":{\"accepted\":true,\"code\":\"DELIVERED\",\"message\":\"Delivered message to /writer.\",\"target_agent_run_id\":\"org_writer_2337_998b4758c8be4f059e6683d75137917b\"}}\n\nContext Files (0)\n(drag, paste, or upload)\nProjects\nFiles\nOrg\nTerminal\nActivity\nToken\nArtifacts\nVNC Viewer\nMessages\n1 Messages\nMessage\nDec 2, 04:23 PM\n\nto writer\n\nSlot work SLOT-MARKER-DCR2.\n\nMessage\nwriter\nDec 2, 04:23 PM\n\nSlot work SLOT-MARKER-DCR2.\nMessage\nwriter\nDec 2, 04:23 PM\n\nSlot work SLOT-MARKER-DCR2.",
+    "slotWriter": "org_writer_2337_998b4758c8be4f059e6683d75137917b",
+    "cwCall": "{\"content\":[{\"type\":\"text\",\"text\":\"{\"delegated\":true,\"target_kind\":\"agent\",\"target_agent_run_id\":\"org_writer_2337_66c441386e0547b18edc4ca3c97351a4\",\"task_id\":\"ad_hoc_task_abd49858-d239-4e90-bf67-c9460d5569fa\"}\"}],\"structuredContent\":{\"delegated\":true,\"target_kind\":\"agent\",\"target_agent_run_id\":\"org_writer_2337_66c441386e0547b18edc4ca3c97351a4\",\"task_id\":\"ad_hoc_task_abd49858-d239-4e90-bf67-c9460d5569fa\"}}\n\nContext Files (0)\n(drag, paste, or upload)\nProjects\nFiles\nOrg\nTerminal\nActivity\nToken\nArtifacts\nVNC Viewer\nMessages\n1 Messages\nMessage\nDec 2, 04:23 PM\n\nto writer\n\nSlot work SLOT-MARKER-DCR2.\n\nMessage\nwriter\nDec 2, 04:23 PM\n\nSlot work SLOT-MARKER-DCR2.\nMessage\nwriter\nDec 2, 04:23 PM\n\nSlot work SLOT-MARKER-DCR2.",
+    "cw": "org_writer_2337_66c441386e0547b18edc4ca3c97351a4",
+    "cpCall": "{\"content\":[{\"type\":\"text\",\"text\":\"{\"delegated\":true,\"target_kind\":\"team\",\"target_team_run_id\":\"slot_pair_2337_08f058fe9fcb4422940d070930a61489\",\"target_team_coordinator_agent_run_id\":\"pair_lead_2337_85d0dedbf7a441308c9dcc9a0f60f645\",\"task_id\":\"ad_hoc_task_46321fa2-a5fc-42c2-b035-b6ecf277dba4\"}\"}],\"structuredContent\":{\"delegated\":true,\"target_kind\":\"team\",\"target_team_run_id\":\"slot_pair_2337_08f058fe9fcb4422940d070930a61489\",\"target_team_coordinator_agent_run_id\":\"pair_lead_2337_85d0dedbf7a441308c9dcc9a0f60f645\",\"task_id\":\"ad_hoc_task_46321fa2-a5fc-42c2-b035-b6ecf277dba4\"}}\n\nContext Files (0)\n(drag, paste, or upload)\nProjects\nFiles\nOrg\nTerminal\nActivity\nToken\nArtifacts\nVNC Viewer\nMessages\n1 Messages\nMessage\nDec 2, 04:23 PM\n\nto writer\n\nSlot work SLOT-MARKER-DCR2.\n\nMessage\nwriter\nDec 2, 04:23 PM\n\nSlot work SLOT-MARKER-DCR2.\nMessage\nwriter\nDec 2, 04:23 PM\n\nSlot work SLOT-MARKER-DCR2.",
+    "cp": "slot_pair_2337_08f058fe9fcb4422940d070930a61489",
+    "cpLead": "pair_lead_2337_85d0dedbf7a441308c9dcc9a0f60f645",
+    "cwLaunches": [
+     [
+      "dlc-alt-model",
+      null
+     ]
+    ],
+    "cwOwnFile": {
+     "path": "memory/agents/org_writer_2337_66c441386e0547b18edc4ca3c97351a4/run_metadata.json",
+     "json": {
+      "runId": "org_writer_2337_66c441386e0547b18edc4ca3c97351a4",
+      "agentDefinitionId": "org-writer-2337",
+      "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/temp_workspace",
+      "memoryDir": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/memory/agents/org_writer_2337_66c441386e0547b18edc4ca3c97351a4",
+      "llmModelIdentifier": "dlc-alt-model",
+      "llmConfig": null,
+      "autoExecuteTools": true,
+      "runtimeKind": "antigravity_cli",
+      "platformAgentRunId": "f4775823-9ab4-4397-a86d-a5c717924ac8",
+      "preparedAt": "2026-12-02T15:23:53.774Z",
+      "preparedExpiresAt": "2026-12-03T15:23:53.774Z",
+      "startedAt": "2026-12-02T15:23:53.917Z",
+      "applicationExecutionContext": null,
+      "address": "/writer",
+      "launchSource": {
+       "origin": "configured",
+       "fallbacks": []
+      },
+      "delegatedFrom": {
+       "delegatingRun": {
+        "kind": "agent",
+        "runId": "org_manager_2337_8783c89fcd99498280516fbf4071efb2"
+       },
+       "delegatorAgentRunId": "org_manager_2337_8783c89fcd99498280516fbf4071efb2"
+      }
+     }
+    },
+    "cpOwnFile": {
+     "path": "memory/agent_teams/slot_pair_2337_08f058fe9fcb4422940d070930a61489/team_run_execution_tree.json",
+     "json": {
+      "createdAt": "2026-12-02T15:23:55.015Z",
+      "archivedAt": null,
+      "applicationBinding": null,
+      "handoffs": [],
+      "rootTeam": {
+       "address": "/",
+       "teamDefinitionId": "slot-pair-2337",
+       "teamDefinitionName": "Slot Pair 2337",
+       "teamRunId": "slot_pair_2337_08f058fe9fcb4422940d070930a61489",
+       "coordinatorAddress": "/lead",
+       "defaultLaunchConfiguration": {
+        "runtimeKind": "antigravity_cli",
+        "llmModelIdentifier": "dlc-alt-model",
+        "llmConfig": null,
+        "autoExecuteTools": true,
+        "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/temp_workspace"
+       },
+       "defaultLaunchSource": {
+        "origin": "configured",
+        "fallbacks": []
+       },
+       "members": [
+        {
+         "address": "/lead",
+         "agentDefinitionId": "pair-lead-2337",
+         "role": null,
+         "description": null,
+         "agentRunId": "pair_lead_2337_85d0dedbf7a441308c9dcc9a0f60f645",
+         "platformAgentRunId": "9b334c6c-903e-4dc8-a7ed-4f58b8482cc4",
+         "launchConfiguration": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "dlc-alt-model",
+          "llmConfig": null,
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/temp_workspace"
+         }
+        },
+        {
+         "address": "/engineer",
+         "agentDefinitionId": "pair-engineer-2337",
+         "role": null,
+         "description": null,
+         "agentRunId": "pair_engineer_2337_62dae0a05d314eaea2eab8a4e9ad7b1e",
+         "platformAgentRunId": null,
+         "launchConfiguration": {
+          "runtimeKind": "grok_build",
+          "llmModelIdentifier": "grok-4.7",
+          "llmConfig": {
+           "reasoning_effort": "high"
+          },
+          "autoExecuteTools": true,
+          "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/temp_workspace"
+         }
+        }
+       ]
+      },
+      "delegatedFrom": {
+       "delegatingRun": {
+        "kind": "agent",
+        "runId": "org_manager_2337_8783c89fcd99498280516fbf4071efb2"
+       },
+       "delegatorAgentRunId": "org_manager_2337_8783c89fcd99498280516fbf4071efb2"
+      },
+      "copiedFrom": "configured_placement"
+     }
+    },
+    "cpLeadLaunches": [
+     [
+      "dlc-alt-model",
+      null
+     ]
+    ],
+    "cpLeadSession": "9b334c6c-903e-4dc8-a7ed-4f58b8482cc4",
+    "cpMemberFacts": [
+     {
+      "address": "/lead",
+      "model": "dlc-alt-model",
+      "keys": [
+       "autoExecuteTools",
+       "llmConfig",
+       "llmModelIdentifier",
+       "runtimeKind",
+       "workspaceRootPath"
+      ]
+     },
+     {
+      "address": "/engineer",
+      "model": "grok-4.7",
+      "keys": [
+       "autoExecuteTools",
+       "llmConfig",
+       "llmModelIdentifier",
+       "runtimeKind",
+       "workspaceRootPath"
+      ]
+     }
+    ],
+    "cpOwnTreeExcerpt": {
+     "path": "memory/agent_teams/slot_pair_2337_08f058fe9fcb4422940d070930a61489/team_run_execution_tree.json",
+     "delegatedFrom": {
+      "delegatingRun": {
+       "kind": "agent",
+       "runId": "org_manager_2337_8783c89fcd99498280516fbf4071efb2"
+      },
+      "delegatorAgentRunId": "org_manager_2337_8783c89fcd99498280516fbf4071efb2"
+     },
+     "members": [
+      {
+       "address": "/lead",
+       "model": "dlc-alt-model",
+       "keys": [
+        "autoExecuteTools",
+        "llmConfig",
+        "llmModelIdentifier",
+        "runtimeKind",
+        "workspaceRootPath"
+       ]
+      },
+      {
+       "address": "/engineer",
+       "model": "grok-4.7",
+       "keys": [
+        "autoExecuteTools",
+        "llmConfig",
+        "llmModelIdentifier",
+        "runtimeKind",
+        "workspaceRootPath"
+       ]
+      }
+     ],
+     "handoffs": []
+    },
+    "rowsRunning": [
+     {
+      "test": "/writer",
+      "member": false,
+      "badge": "Delegated copy",
+      "launch": "Alt test modelAntigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+      "membersHeading": false,
+      "source": "configured",
+      "fallbacks": [],
+      "coordinator": false,
+      "card": true,
+      "locked": true,
+      "controls": 0,
+      "expanded": true
+     },
+     {
+      "test": "/pair",
+      "member": false,
+      "badge": "Delegated copy",
+      "launch": "Alt test modelAntigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+      "coordinator": false,
+      "membersHeading": true,
+      "source": "configured",
+      "fallbacks": [],
+      "card": true,
+      "locked": true,
+      "controls": 0,
+      "expanded": true
+     },
+     {
+      "test": "/pair/lead",
+      "member": true,
+      "badge": null,
+      "source": "configured",
+      "launch": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+      "fallbacks": [],
+      "coordinator": true,
+      "card": true,
+      "locked": true,
+      "controls": 0,
+      "expanded": true
+     },
+     {
+      "test": "/pair/engineer",
+      "member": true,
+      "badge": null,
+      "source": "configured",
+      "launch": "Grok 4.7 \u00b7 Grok Build \u00b7 Auto-approve \u00b7 As configured in this run",
+      "fallbacks": [],
+      "coordinator": false,
+      "card": true,
+      "locked": true,
+      "controls": 0,
+      "expanded": true
+     }
+    ],
+    "slotsAfterEdit": {
+     "writer": "gemini-3.8-flash-low",
+     "pair": "gemini-3.8-flash-low",
+     "pairLead": "gemini-3.8-flash-low"
+    },
+    "copiesAfterEdit": {
+     "cw": "dlc-alt-model",
+     "cp": "dlc-alt-model"
+    },
+    "rowsStopped": [
+     {
+      "test": "/writer",
+      "member": false,
+      "badge": "Delegated copy",
+      "launch": "Alt test modelAntigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+      "membersHeading": false,
+      "source": "configured",
+      "fallbacks": [],
+      "coordinator": false,
+      "card": true,
+      "locked": false,
+      "controls": 1,
+      "expanded": true
+     },
+     {
+      "test": "/pair",
+      "member": false,
+      "badge": "Delegated copy",
+      "launch": "Alt test modelAntigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+      "coordinator": false,
+      "membersHeading": true,
+      "source": "configured",
+      "fallbacks": [],
+      "card": true,
+      "locked": false,
+      "controls": 1,
+      "expanded": true
+     },
+     {
+      "test": "/pair/lead",
+      "member": true,
+      "badge": null,
+      "source": "configured",
+      "launch": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+      "fallbacks": [],
+      "coordinator": true,
+      "card": true,
+      "locked": false,
+      "controls": 1,
+      "expanded": true
+     },
+     {
+      "test": "/pair/engineer",
+      "member": true,
+      "badge": null,
+      "source": "configured",
+      "launch": "Grok 4.7 \u00b7 Grok Build \u00b7 Auto-approve \u00b7 As configured in this run",
+      "fallbacks": [],
+      "coordinator": false,
+      "card": true,
+      "locked": false,
+      "controls": 1,
+      "expanded": true
+     }
+    ],
+    "cwResumeCall": "{\"content\":[{\"type\":\"text\",\"text\":\"{\"accepted\":true,\"code\":\"DELIVERED\",\"message\":\"Message delivered.\",\"target_agent_run_id\":\"org_writer_2337_66c441386e0547b18edc4ca3c97351a4\"}\"}],\"structuredContent\":{\"accepted\":true,\"code\":\"DELIVERED\",\"message\":\"Message delivered.\",\"target_agent_run_id\":\"org_writer_2337_66c441386e0547b18edc4ca3c97351a4\"}}\n\nThe connection to the node was lost while sending. Your message is back in the message box; if it does not appear in the conversation, send it again.\n\nContext Files (0)\n(drag, paste, or upload)\nProjects\nFiles\nOrg\nTerminal\nActivity\nToken\nArtifacts\nVNC Viewer\nChoose a Project or Temp tasks\nTemp tasks\nSearch tasks\nRefresh\nOpen\n2\nPair copy work CP-MARKER-DCR2.\npair\nOffline\nWriter copy work CW-MARKER-DCR2.\nW\nwriter\nIdle\nDone\n0\n\nNo tasks",
+    "cpResumeCall": "{\"content\":[{\"type\":\"text\",\"text\":\"{\"accepted\":true,\"code\":\"DELIVERED\",\"message\":\"Message delivered.\",\"target_agent_run_id\":\"pair_lead_2337_85d0dedbf7a441308c9dcc9a0f60f645\"}\"}],\"structuredContent\":{\"accepted\":true,\"code\":\"DELIVERED\",\"message\":\"Message delivered.\",\"target_agent_run_id\":\"pair_lead_2337_85d0dedbf7a441308c9dcc9a0f60f645\"}}\n\nContext Files (0)\n(drag, paste, or upload)\nProjects\nFiles\nOrg\nTerminal\nActivity\nToken\nArtifacts\nVNC Viewer\nChoose a Project or Temp tasks\nTemp tasks\nSearch tasks\nRefresh\nOpen\n2\nPair copy work CP-MARKER-DCR2.\npair\nIdle\nWriter copy work CW-MARKER-DCR2.\nW\nwriter\nIdle\nDone\n0\n\nNo tasks",
+    "cwResumed": [
+     [
+      "dlc-alt-model",
+      "f4775823-9ab4-4397-a86d-a5c717924ac8"
+     ]
+    ],
+    "cpLeadResumed": [
+     [
+      "dlc-alt-model",
+      "9b334c6c-903e-4dc8-a7ed-4f58b8482cc4"
+     ]
+    ],
+    "writerSlotSession": "3504e435-277b-4388-aa27-abefc9200c28",
+    "cw2Call": "{\"content\":[{\"type\":\"text\",\"text\":\"{\"delegated\":true,\"target_kind\":\"agent\",\"target_agent_run_id\":\"org_writer_2337_a01a6ceb13d04695bdc11327607a5ee1\",\"task_id\":\"ad_hoc_task_3f207748-25cd-4ee2-9c78-94d3b4c10e9d\"}\"}],\"structuredContent\":{\"delegated\":true,\"target_kind\":\"agent\",\"target_agent_run_id\":\"org_writer_2337_a01a6ceb13d04695bdc11327607a5ee1\",\"task_id\":\"ad_hoc_task_3f207748-25cd-4ee2-9c78-94d3b4c10e9d\"}}\n\nContext Files (0)\n(drag, paste, or upload)\nProjects\nFiles\nOrg\nTerminal\nActivity\nToken\nArtifacts\nVNC Viewer\nChoose a Project or Temp tasks\nTemp tasks\nSearch tasks\nRefresh\nOpen\n3\nWriter copy work CW2-MARKER-DCR2.\nW\nwriter\nIdle\nPair copy work CP-MARKER-DCR2.\npair\nIdle\nWriter copy work CW-MARKER-DCR2.\nW\nwriter\nIdle\nDone\n0\n\nNo tasks",
+    "cw2": "org_writer_2337_a01a6ceb13d04695bdc11327607a5ee1",
+    "cp2Call": "{\"content\":[{\"type\":\"text\",\"text\":\"{\"delegated\":true,\"target_kind\":\"team\",\"target_team_run_id\":\"slot_pair_2337_16aced0769f74630b4819e1ce893e3ab\",\"target_team_coordinator_agent_run_id\":\"pair_lead_2337_6e4722d8c745462580d731ee72613239\",\"task_id\":\"ad_hoc_task_aa1aa98a-2953-44f0-b86e-f1881364e1d3\"}\"}],\"structuredContent\":{\"delegated\":true,\"target_kind\":\"team\",\"target_team_run_id\":\"slot_pair_2337_16aced0769f74630b4819e1ce893e3ab\",\"target_team_coordinator_agent_run_id\":\"pair_lead_2337_6e4722d8c745462580d731ee72613239\",\"task_id\":\"ad_hoc_task_aa1aa98a-2953-44f0-b86e-f1881364e1d3\"}}\n\nContext Files (0)\n(drag, paste, or upload)\nProjects\nFiles\nOrg\nTerminal\nActivity\nToken\nArtifacts\nVNC Viewer\nChoose a Project or Temp tasks\nTemp tasks\nSearch tasks\nRefresh\nOpen\n4\nPair copy work CP2-MARKER-DCR2.\npair\nIdle\nWriter copy work CW2-MARKER-DCR2.\nW\nwriter\nIdle\nPair copy work CP-MARKER-DCR2.\npair\nIdle\nWriter copy work CW-MARKER-DCR2.\nW\nwriter\nIdle\nDone\n0\n\nNo tasks",
+    "cp2": "slot_pair_2337_16aced0769f74630b4819e1ce893e3ab",
+    "cw2Launches": [
+     [
+      "gemini-3.8-flash-low",
+      null
+     ]
+    ],
+    "cp2Facts": {
+     "default": "gemini-3.8-flash-low",
+     "lead": [
+      {
+       "model": "gemini-3.8-flash-low"
+      }
+     ]
+    },
+    "cp2Lead": "pair_lead_2337_6e4722d8c745462580d731ee72613239",
+    "cp2LeadLaunches": [
+     [
+      "gemini-3.8-flash-low",
+      null
+     ]
+    ],
+    "rowsFinal": [
+     {
+      "test": "/writer",
+      "member": false,
+      "badge": "Delegated copy",
+      "launch": "Alt test modelAntigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+      "membersHeading": false,
+      "source": "configured",
+      "fallbacks": [],
+      "coordinator": false,
+      "card": true,
+      "locked": true,
+      "controls": 0,
+      "expanded": true
+     },
+     {
+      "test": "/pair",
+      "member": false,
+      "badge": "Delegated copy",
+      "launch": "Alt test modelAntigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+      "coordinator": false,
+      "membersHeading": true,
+      "source": "configured",
+      "fallbacks": [],
+      "card": true,
+      "locked": true,
+      "controls": 0,
+      "expanded": true
+     },
+     {
+      "test": "/pair/lead",
+      "member": true,
+      "badge": null,
+      "source": "configured",
+      "launch": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+      "fallbacks": [],
+      "coordinator": true,
+      "card": true,
+      "locked": true,
+      "controls": 0,
+      "expanded": true
+     },
+     {
+      "test": "/pair/engineer",
+      "member": true,
+      "badge": null,
+      "source": "configured",
+      "launch": "Grok 4.7 \u00b7 Grok Build \u00b7 Auto-approve \u00b7 As configured in this run",
+      "fallbacks": [],
+      "coordinator": false,
+      "card": true,
+      "locked": true,
+      "controls": 0,
+      "expanded": true
+     },
+     {
+      "test": "/writer",
+      "member": false,
+      "badge": "Delegated copy",
+      "launch": "Gemini testAntigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+      "membersHeading": false,
+      "source": "configured",
+      "fallbacks": [],
+      "coordinator": false,
+      "card": true,
+      "locked": true,
+      "controls": 0,
+      "expanded": true
+     },
+     {
+      "test": "/pair",
+      "member": false,
+      "badge": "Delegated copy",
+      "launch": "Gemini testAntigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+      "coordinator": false,
+      "membersHeading": true,
+      "source": "configured",
+      "fallbacks": [],
+      "card": true,
+      "locked": true,
+      "controls": 0,
+      "expanded": true
+     },
+     {
+      "test": "/pair/lead",
+      "member": true,
+      "badge": null,
+      "source": "configured",
+      "launch": "Gemini test \u00b7 Antigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+      "fallbacks": [],
+      "coordinator": true,
+      "card": true,
+      "locked": true,
+      "controls": 0,
+      "expanded": true
+     },
+     {
+      "test": "/pair/engineer",
+      "member": true,
+      "badge": null,
+      "source": "configured",
+      "launch": "Grok 4.7 \u00b7 Grok Build \u00b7 Auto-approve \u00b7 As configured in this run",
+      "fallbacks": [],
+      "coordinator": false,
+      "card": true,
+      "locked": true,
+      "controls": 0,
+      "expanded": true
+     }
+    ],
+    "contexts": {
+     "cw": {
+      "model": "dlc-alt-model",
+      "conversationModel": "dlc-alt-model",
+      "name": "writer"
+     },
+     "cw2": {
+      "model": "gemini-3.8-flash-low",
+      "conversationModel": "gemini-3.8-flash-low",
+      "name": "writer"
+     },
+     "slot": {
+      "model": "gemini-3.8-flash-low",
+      "conversationModel": "gemini-3.8-flash-low",
+      "name": "writer"
+     }
+    },
+    "slotNames": {
+     "cw": {
+      "row": "writer",
+      "context": "writer",
+      "header": "writer",
+      "taskCard": "writer",
+      "taskView": "writer",
+      "settings": "writer",
+      "runList": "not listed",
+      "surfaceAtRead": {
+       "agentSurface": 1,
+       "teamSurface": 0,
+       "titles": 1,
+       "url": "http://127.0.0.1:64135/workspace?rootSubjectKind=agent_org&definitionId=slot-org-2337&orgRunId=slot_org_2337_5c940ee070444073aeee3c3ea28a66a5&mode=active&memberAddress=/writer&agentRunId=org_writer_2337_66c441386e0547b18edc4ca3c97351a4"
+      }
+     },
+     "cw2": {
+      "row": "writer",
+      "context": "writer",
+      "header": "writer",
+      "taskCard": "writer",
+      "taskView": "writer",
+      "settings": "writer",
+      "runList": "not listed",
+      "surfaceAtRead": {
+       "agentSurface": 1,
+       "teamSurface": 0,
+       "titles": 1,
+       "url": "http://127.0.0.1:64135/workspace?rootSubjectKind=agent_org&definitionId=slot-org-2337&orgRunId=slot_org_2337_5c940ee070444073aeee3c3ea28a66a5&mode=active&memberAddress=/writer&agentRunId=org_writer_2337_a01a6ceb13d04695bdc11327607a5ee1"
+      }
+     }
+    }
+   }
+  },
+  "DCR-003": {
+   "title": "AC-011(a): a mounted Team member with its own auto-approve but the Team's model is recorded as following the Team in its copy (Grok); a Team-level model choice on a stopped configured-place Team copy reaches its following lead (AGY)",
+   "result": "Pass",
+   "ms": 35814,
+   "details": {
+    "grokLeadApprovalBefore": "true",
+    "grokLeadApprovalAfter": "false",
+    "drawer": {
+     "grokLead": "Customized \u00b7 Grok 4.7 \u00b7 Grok Build \u00b7 Ask first",
+     "agyLead": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve"
+    },
+    "orgRunId": "slot_org3_bfa7_4ee1fd10a045495383dc7ee6f2bf0309",
+    "slots": {
+     "gpair": {
+      "runtime": "grok_build",
+      "model": "grok-4.7",
+      "auto": true,
+      "workspace": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/temp_workspace"
+     },
+     "gpairLead": {
+      "runtime": "grok_build",
+      "model": "grok-4.7",
+      "auto": false,
+      "workspace": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/temp_workspace"
+     },
+     "pair": {
+      "runtime": "antigravity_cli",
+      "model": "dlc-alt-model",
+      "auto": true,
+      "workspace": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/temp_workspace"
+     },
+     "pairLead": {
+      "runtime": "antigravity_cli",
+      "model": "dlc-alt-model",
+      "auto": true,
+      "workspace": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/temp_workspace"
+     }
+    },
+    "gcpCall": "{\"content\":[{\"type\":\"text\",\"text\":\"{\"delegated\":true,\"target_kind\":\"team\",\"target_team_run_id\":\"org3_grok_pair_bfa7_ddf44f0dda154ae3a40c5276873a0344\",\"target_team_coordinator_agent_run_id\":\"org3_lead_bfa7_3e2121bbea7444d7a6d447e7a4d0deac\",\"task_id\":\"ad_hoc_task_9e0356fa-f643-4af9-9d12-c6720f2be094\"}\"}],\"structuredContent\":{\"delegated\":true,\"target_kind\":\"team\",\"target_team_run_id\":\"org3_grok_pair_bfa7_ddf44f0dda154ae3a40c5276873a0344\",\"target_team_coordinator_agent_run_id\":\"org3_lead_bfa7_3e2121bbea7444d7a6d447e7a4d0deac\",\"task_id\":\"ad_hoc_task_9e0356fa-f643-4af9-9d12-c6720f2be094\"}}\n\nContext Files (0)\n(drag, paste, or upload)\nProjects\nFiles\nOrg\nTerminal\nActivity\nToken\nArtifacts\nVNC Viewer\nMessages\n0 Messages\n\nNo team messages yet\n\nAccepted inter-agent messages will appear here with their reference files.",
+    "gcp": "org3_grok_pair_bfa7_ddf44f0dda154ae3a40c5276873a0344",
+    "gcpFacts": {
+     "/lead": {
+      "runtime": "grok_build",
+      "model": "grok-4.7",
+      "auto": false,
+      "workspace": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/temp_workspace",
+      "followsTeam": false
+     },
+     "/helper": {
+      "runtime": "antigravity_cli",
+      "model": "dlc-alt-model",
+      "auto": true,
+      "workspace": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/temp_workspace",
+      "followsTeam": false
+     }
+    },
+    "cpCall": "{\"content\":[{\"type\":\"text\",\"text\":\"{\"delegated\":true,\"target_kind\":\"team\",\"target_team_run_id\":\"org3_pair_bfa7_b4ee2b68941a438a8b0045b2d08d136c\",\"target_team_coordinator_agent_run_id\":\"org3_lead_bfa7_3d488082198c4624ae69c7f8e51a2695\",\"task_id\":\"ad_hoc_task_ecaff071-9e83-4fe6-ba51-16cec96c79a2\"}\"}],\"structuredContent\":{\"delegated\":true,\"target_kind\":\"team\",\"target_team_run_id\":\"org3_pair_bfa7_b4ee2b68941a438a8b0045b2d08d136c\",\"target_team_coordinator_agent_run_id\":\"org3_lead_bfa7_3d488082198c4624ae69c7f8e51a2695\",\"task_id\":\"ad_hoc_task_ecaff071-9e83-4fe6-ba51-16cec96c79a2\"}}\n\nContext Files (0)\n(drag, paste, or upload)\nProjects\nFiles\nOrg\nTerminal\nActivity\nToken\nArtifacts\nVNC Viewer\nMessages\n0 Messages\n\nNo team messages yet\n\nAccepted inter-agent messages will appear here with their reference files.",
+    "cp": "org3_pair_bfa7_b4ee2b68941a438a8b0045b2d08d136c",
+    "cpLead": "org3_lead_bfa7_3d488082198c4624ae69c7f8e51a2695",
+    "cpFacts": {
+     "/lead": {
+      "runtime": "antigravity_cli",
+      "model": "dlc-alt-model",
+      "auto": true,
+      "workspace": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/temp_workspace",
+      "followsTeam": false
+     },
+     "/engineer": {
+      "runtime": "grok_build",
+      "model": "grok-4.7",
+      "auto": true,
+      "workspace": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-9ZXMZZ/server-data/temp_workspace",
+      "followsTeam": false
+     }
+    },
+    "leadFirst": [
+     [
+      "dlc-alt-model",
+      null
+     ]
+    ],
+    "leadSession": "ae74b77c-67b2-4233-ab46-8c3cf0379b8c",
+    "cpRowAfter": "Gemini testAntigravity CLI \u00b7 Auto-approve",
+    "leadRowAfter": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve \u00b7 As configured in this run",
+    "engineerRowAfter": "Grok 4.7 \u00b7 Grok Build \u00b7 Auto-approve \u00b7 As configured in this run",
+    "cpStoredAfter": {
+     "team": "gemini-3.8-flash-low",
+     "lead": "dlc-alt-model",
+     "engineer": "grok-4.7"
+    },
+    "resumeCall": "{\"content\":[{\"type\":\"text\",\"text\":\"{\"accepted\":true,\"code\":\"DELIVERED\",\"message\":\"Message delivered.\",\"target_agent_run_id\":\"org3_lead_bfa7_3d488082198c4624ae69c7f8e51a2695\"}\"}],\"structuredContent\":{\"accepted\":true,\"code\":\"DELIVERED\",\"message\":\"Message delivered.\",\"target_agent_run_id\":\"org3_lead_bfa7_3d488082198c4624ae69c7f8e51a2695\"}}\n\nContext Files (0)\n(drag, paste, or upload)\nProjects\nFiles\nOrg\nTerminal\nActivity\nToken\nArtifacts\nVNC Viewer\nChoose a Project or Temp tasks\nTemp tasks\nSearch tasks\nRefresh\nOpen\n6\nPair copy work CP-MARKER-DCR3.\npair\nIdle\nGrok pair copy work GCP-MARKER-DCR3.\ngpair\nIdle\nPair copy work CP2-MARKER-DCR2.\npair\nIdle\nWriter copy work CW2-MARKER-DCR2.\nW\nwriter\nIdle\nPair copy work CP-MARKER-DCR2.\npair\nIdle\nWriter copy work CW-MARKER-DCR2.\nW\nwriter\nIdle\nDone\n0\n\nNo tasks",
+    "leadResumed": [
+     [
+      "dlc-alt-model",
+      "ae74b77c-67b2-4233-ab46-8c3cf0379b8c"
+     ]
+    ]
+   }
+  },
+  "LRL-002": {
+   "title": "AC-003, QR-005 (Org): opening a stopped Org run loads at most the focused member (none with no selection); another member loads when opened",
+   "result": "Pass",
+   "ms": 32025,
+   "details": {
+    "names": {
+     "org": "LRL Org 7147"
+    },
+    "orgDefinitionId": "lrl-org-7147",
+    "orgRunId": "lrl_org_7147_e807e1b369d54c16a2b3b1927b71000d",
+    "orgAgents": [
+     {
+      "address": "/manager",
+      "agentRunId": "lrlo_manager_7147_bf32e222645b4e24b8b7906a615fe184"
+     },
+     {
+      "address": "/writer",
+      "agentRunId": "lrlo_writer_7147_62dde078ce5c4ec49eff6cea12e63c82"
+     },
+     {
+      "address": "/analyst",
+      "agentRunId": "lrlo_analyst_7147_c26d377c49bd4eb4b236a34f3cfc1b2d"
+     },
+     {
+      "address": "/pair/lead",
+      "agentRunId": "lrlo_lead_7147_97dd17d814654475907a57c9708b3456"
+     },
+     {
+      "address": "/pair/engineer",
+      "agentRunId": "lrlo_engineer_7147_a054f5055eb649efbf97aa90e1274c37"
+     }
+    ],
+    "openMs": 3532,
+    "openOps": {},
+    "loadedAtOpen": [],
+    "centerAtOpen": "Stopped Agent Org Select a member from the historical run in the sidebar to continue from its saved state.",
+    "writerOps": {
+     "MemberStream:lrlo_writer_7147_62dde078ce5c4ec49eff6cea12e63c82": 1,
+     "GetAgentOrgMemberFileChanges:lrlo_writer_7147_62dde078ce5c4ec49eff6cea12e63c82": 1
+    },
+    "memberRowsShown": 3,
+    "allOrgMemberLoads": {
+     "MemberStream:lrlo_writer_7147_62dde078ce5c4ec49eff6cea12e63c82": 1,
+     "GetAgentOrgMemberFileChanges:lrlo_writer_7147_62dde078ce5c4ec49eff6cea12e63c82": 1
+    }
+   }
+  }
+ },
+ "summary": {
+  "pass": 3,
+  "fail": 0
+ },
+ "browserErrors": []
+}

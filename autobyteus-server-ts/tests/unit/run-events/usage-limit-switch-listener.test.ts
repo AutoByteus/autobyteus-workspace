@@ -1,3 +1,4 @@
+import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 import { describe, expect, it, vi } from "vitest";
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { readPresentAsNotice } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
@@ -65,13 +66,10 @@ describe("UsageLimitSwitchListener (DS-003)", () => {
     // An ordinary input, not a platform notice: the hand-over preface can combine into it on the same turn.
     expect(readPlatformInputPreface(action.notice.metadata)).toBeNull();
     expect(f.showNotice).not.toHaveBeenCalled();
-    // Once forwarded, the run publishes the notice with the input's id and turn (so it is recorded once, with its turn).
-    // autobyteus-677 N-2: through `presentAsNoticePostOptions`, the switch's exact message_id, turn_id and suppression key
-    // are unchanged; an earlier lifecycle fact publishes nothing.
-    action.postOptions.lifecycleObserver?.({ kind: "admitted" } as never);
-    expect(f.showNotice).not.toHaveBeenCalled();
-    action.postOptions.lifecycleObserver?.({ kind: "forwarded", acceptedAt: "2026-11-25T06:43:06.000Z", dispatchKind: "start_turn", turnId: "turn-9" } as never);
-    expect(f.showNotice).toHaveBeenCalledWith("run-1", { text: CONTINUE_TEXT, messageId: action.notice.metadata.message_id, turnId: "turn-9" });
+    // The post adds nothing: the run shows the notice in the turn it enters, with the input's id (autobyteus-688 C-3).
+    expect(action.postOptions).toEqual({});
+    expect(inputRowEvents("run-1", { message: action.notice, turnId: "turn-9", preface: null }).map((event) => event.payload)).toEqual([
+      { sender_id: USAGE_LIMIT_NOTICE_SENDER_ID, content: CONTINUE_TEXT, message_id: action.notice.metadata.message_id, turn_id: "turn-9" }]);
     expect(f.record).toHaveBeenCalledWith({ at: "2026-11-25T06:43:05.000Z", agentRunId: "run-1", agentDefinitionId: "operator",
       from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol" }, to: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus" },
       chosenBy: "model_router", reason: "Claude worked well.", routerFailure: null, outcome: "switched" });

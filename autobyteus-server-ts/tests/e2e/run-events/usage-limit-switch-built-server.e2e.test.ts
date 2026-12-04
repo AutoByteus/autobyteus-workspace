@@ -69,6 +69,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 const ENABLED = process.env.RUN_USAGE_LIMIT_SWITCH_E2E === "1" && process.platform !== "win32";
 const SERVER_DIR = path.resolve(__dirname, "../../..");
 const CODEX_FAKE = path.join(SERVER_DIR, "tests", "fixtures", "codex-usage-limit-app-server.mjs");
@@ -259,7 +260,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     expect(created.success, created.message).toBe(true);
     return created.runId as string;
   };
-  const conversation = async (runId: string) => (await session.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation;
+  const conversation = async (runId: string) => historyEntriesOfFrames((await session.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []);
   /** One AutoByteus run of the definition, answered once: its history (C-8). */
   const history = async (definitionId: string, tag: string) => {
     const runId = await agentRun(definitionId, "autobyteus", autobyteusModel);

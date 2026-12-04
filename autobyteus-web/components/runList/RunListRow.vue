@@ -178,8 +178,9 @@ const expanded = computed(() => props.entry.kind === 'team'
   ? props.state.isTeamExpanded(props.entry.runId)
   : props.entry.kind === 'org' && (props.state.isAgentOrgRunExpanded?.(props.entry.runId) ?? false))
 const orgTerminationError = computed(() => props.entry.kind === 'org' ? props.state.agentOrgTerminationError?.(props.entry.runId) ?? null : null)
-// A listed Team run's own status is its root's (SR-086 G-A4): held while it is listed.
-useHeldRunStates(() => props.entry.kind === 'team' ? [{ kind: 'agent_team', runId: props.entry.runId }] : [])
+// A listed run's own state is held while it is listed: a Team's status is its root's (SR-086 G-A4), and every run's last
+// activity is its node's (autobyteus-688 C-8).
+useHeldRunStates(() => [{ kind: props.entry.kind === 'team' ? 'agent_team' : props.entry.kind === 'org' ? 'agent_org' : 'agent', runId: props.entry.runId }])
 // The run's tree (SR-084) has rows under its own agent: it delegated runs that are still listed.
 const trees = useRunTreeStore()
 const hasDelegated = computed(() => props.entry.kind === 'agent' && trees.rowsOf({ kind: 'agent', runId: props.entry.runId }).length > 1)

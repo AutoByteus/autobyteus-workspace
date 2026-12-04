@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { startCollaborationHarness, type CollaborationHarness, type Frame, type Rec } from "../helpers/collaboration-root-harness.js";
 import { until } from "../helpers/agy-runtime-error-fixture.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // autobyteus-461 SR-070 / DS-15 (G-4), REQ-005 "a closed run takes no input except its assigner's reactivation", through the
 // real Studio HTTP/WebSocket/GraphQL server, a real Agent root, scoped MCP tools and the scripted AGY backend:
 // - FENCE-1 (agent run) / FENCE-2 (member of a team run): a delegated run whose Task is closed refuses the user's message on its
@@ -100,8 +101,8 @@ suite("DS-15: a delegated run whose Task is closed takes no user input (real HTT
     return answer!.type === "ERROR" ? answer!.payload as Rec : null;
   };
   const conversation = async (kind: "agent" | "team", agentRunId: string, teamRunId?: string) => JSON.stringify(kind === "agent"
-    ? (await h.graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: agentRunId })).getRunProjection?.conversation
-    : (await h.graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`, { id: teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation);
+    ? historyEntriesOfFrames((await h.graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: agentRunId })).getRunProjection?.conversation ?? [])
+    : historyEntriesOfFrames((await h.graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`, { id: teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []));
   const statusFramesFor = (frames: Frame[], agentRunIds: string[]) => frames.filter((f) => JSON.stringify(f).includes("AGENT_STATUS")
     && agentRunIds.some((id) => JSON.stringify(f).includes(id)));
 

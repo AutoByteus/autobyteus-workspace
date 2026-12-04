@@ -20,12 +20,14 @@
  * a few cents per case). Run with a clean environment that keeps the real HOME, USER and LOGNAME:
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" RUN_CLAUDE_E2E=1 \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts --no-watch
+ * Or with a test-owned Claude (TESTING.md): a throwaway HOME and CLAUDE_CONFIG_DIR, CLAUDE_AGENT_SDK_AUTH_MODE=api-key and
+ * AUTOBYTEUS_TEST_VAULT; the suite initializes the in-process vault, which hands the CLI the vault's Anthropic key.
  */
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDefaultAgentRunEventPipeline } from "../../../src/agent-execution/events/default-agent-run-event-pipeline.js";
 import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-store.js";
 import { AgentRunMemoryRecorder } from "../../../src/agent-memory/services/agent-run-memory-recorder.js";
@@ -41,6 +43,8 @@ import {
   type StreamMessage,
 } from "../helpers/claude-live-agent-harness.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { closeLiveServerVault, initializeLiveServerVault } from "../../../../test-support/test-vault/live-server-vault.js";
 
 const cliCandidates = resolveClaudeCliExecutableCandidates();
 const describeLiveClaudeRuntime =
@@ -57,6 +61,10 @@ const isLifecycleNotice = (message: StreamMessage) =>
 
 describeLiveClaudeRuntime("Claude self-started turn after a background task (live E2E)", () => {
   const cleanups: Array<() => Promise<void>> = [];
+
+  // The server's key source, as at startup: the test vault when AUTOBYTEUS_TEST_VAULT is set (TESTING.md).
+  beforeAll(async () => { await initializeLiveServerVault(); });
+  afterAll(async () => { await closeLiveServerVault(); });
 
   afterEach(async () => {
     for (const cleanup of cleanups.splice(0).reverse()) {
@@ -99,12 +107,15 @@ describeLiveClaudeRuntime("Claude self-started turn after a background task (liv
       const detachRecorder = new AgentRunMemoryRecorder().attachToRun(harness.agentRun);
       cleanups.push(async () => detachRecorder());
 
-      // The run status at the moment each piece of agent text reaches the client.
+      // The run status at the moment each piece of agent text reaches the client. Content leaves the server as
+      // SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): each batch is read as its items, as the client applies them (725 B1).
       const statusAtText: Array<{ turnId: unknown; status: string }> = [];
       harness.socket.on("message", (data) => {
-        const message = JSON.parse(data.toString()) as StreamMessage;
-        if (message.type === "SEGMENT_CONTENT" && message.payload?.segment_type === "text") {
-          statusAtText.push({ turnId: message.payload.turn_id, status: harness.agentRun.getStatusSnapshot().status });
+        const status = harness.agentRun.getStatusSnapshot().status;
+        for (const frame of agentStreamFramesOf(JSON.parse(data.toString()) as StreamMessage)) {
+          if (frame.type === "SEGMENT_CONTENT" && frame.payload.segment_type === "text") {
+            statusAtText.push({ turnId: frame.payload.turn_id, status });
+          }
         }
       });
       // When AgentRun dispatched each turn boundary (evidence of how closely the turns followed).

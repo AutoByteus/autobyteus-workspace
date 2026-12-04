@@ -12,13 +12,15 @@ import { useAgentOrgContextsStore } from '~/stores/agentOrgContextsStore';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
 import { useAgentTeamRunStore } from '~/stores/agentTeamRunStore';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
-import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { stageAgentOrgExecutionContext } from '~/services/agentOrgExecution/agentOrgContextHydration';
 import { parseAgentOrgHistoryItems } from '~/stores/runHistoryStoreSupport';
 import { buildTestTeamContext, testAgentNode } from '~/test-support/currentTeamTestFixtures';
-import { ControlledOrgApollo, rootView, historyData, inspectionData, memberData, OrgTestSocket } from '~/test-support/agentOrgApolloFixture';
+import { ControlledOrgApollo, rootView, historyData, inspectionData, OrgTestSocket } from '~/test-support/agentOrgApolloFixture';
 
 let apollo: ControlledOrgApollo;
+// A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => apollo.client }));
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ waitForBoundBackendReady: async () => false, getBoundEndpoints: () => ({ teamWs: 'ws://controlled.invalid', orgWs: 'ws://controlled.invalid/org' }) }) }));
 vi.mock('~/utils/remoteAccess/authorizedTransport', () => ({ getActiveRemoteAccessCredential: () => null }));
@@ -27,11 +29,6 @@ let wrapper: VueWrapper | undefined;
 beforeEach(() => { setActivePinia(createPinia()); apollo = new ControlledOrgApollo(); OrgTestSocket.instances = []; vi.stubGlobal('WebSocket', OrgTestSocket); });
 afterEach(() => { wrapper?.unmount(); wrapper = undefined; useAgentOrgContextsStore().releaseContext('org-run'); apollo.client.stop(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 const member = (id: string) => ({ teamRunId: 'prior-team', agentRunId: id, memberAddress: `/${id}` });
-const respondTeam = (request: ControlledOrgApollo['requests'][number], label = 'loaded') => request.respond({ getTeamMemberRunProjection: {
-  __typename: 'TeamMemberRunProjection', agentRunId: request.operation.variables.agentRunId,
-  summary: label, lastActivityAt: '2026-09-13T00:00:00.000Z', hasEarlierActiveTraceEvents: false,
-  conversation: [{ kind: 'message', role: 'assistant', content: label, ts: 1700000001 }], activities: [],
-} });
 const setup = async () => {
   const history = useRunHistoryStore();
   vi.spyOn(history, 'resolveWorkspaceMetadataByRootPath').mockResolvedValue(null);
@@ -41,17 +38,9 @@ const setup = async () => {
   teams.addTeamContext(buildTestTeamContext({ teamRunId: 'prior-team', coordinatorAddress: '/lead', focusedAgentRunId: 'lead',
     rootChildren: ['lead', 'worker', 'third'].map(id => testAgentNode(`/${id}`, { agentRunId: id })) }));
   const team = teams.getTeamContextById('prior-team')!;
-  // The member the Org will show is staged (autobyteus-358: only that one).
-  const staged = stageAgentOrgExecutionContext({ source: 'inspection', orgRunId: 'org-run', view: rootView(false), focus: '/team/worker' });
-  await vi.waitFor(() => expect(apollo.pending('GetAgentOrgMemberRunProjection').length).toBeGreaterThan(0));
-  apollo.pending('GetAgentOrgMemberRunProjection').forEach(r => r.respond(memberData(r.operation.variables, 'retained')));
-  const candidate = await staged;
-  candidate.commit();
-  const orgs = useAgentOrgContextsStore(); orgs.contexts['org-run'] = shallowReactive(candidate.context);
+  const candidate = await stageAgentOrgExecutionContext({ source: 'inspection', orgRunId: 'org-run', view: rootView(false) });
+  const orgs = useAgentOrgContextsStore(); orgs.contexts['org-run'] = shallowReactive(candidate);
   orgs.select('org-run', '/team/worker');
-  // Selecting the member loads it through the member loader (autobyteus-358); this context was not published by the store.
-  await vi.waitFor(() => expect(apollo.pending('GetAgentOrgMemberRunProjection').length).toBeGreaterThan(0));
-  apollo.pending('GetAgentOrgMemberRunProjection').forEach(r => r.respond(memberData(r.operation.variables, 'retained')));
   await flushPromises();
   const context = orgs.contextFor('org-run')!;
   const orgAgent = context.selectedTarget()!.context!;
@@ -79,94 +68,60 @@ const setup = async () => {
   return { history, team, context, orgs, orgAgent, router, actions, execute, selection: useAgentSelectionStore() };
 };
 
+/**
+ * Selections through the real stores, panel and router. A member is shown from its own stream (autobyteus-688 C-6): no
+ * member read sits between a choice and its commit, so the newest choice is the one shown, and nothing older strips it.
+ */
 describe('explicit selection through actual history/Pinia/hydration/focus/AppLeftPanel/router', () => {
-  it.each(['success', 'error'])('late prior Team %s cannot override a newer Org choice or clear its draft', async (completion) => {
+  it('a Team member choice commits at once; a newer Org choice then wins and keeps the Org draft', async () => {
     const s = await setup();
-    await wrapper!.get('[data-test="worker"]').trigger('click');
-    await vi.waitFor(() => expect(apollo.pending('GetTeamMemberRunProjection')).toHaveLength(1));
-    const old = apollo.pending('GetTeamMemberRunProjection')[0];
+    await wrapper!.get('[data-test="worker"]').trigger('click'); await flushPromises();
+    expect(s.selection.selectedRunId).toBe('prior-team'); expect(s.team.view.getFocusedAgentRunId()).toBe('worker');
     await s.execute({ rootSubjectKind: 'agent_org', rootRunId: 'org-run', action: 'select', memberAddress: '/team/worker' });
-    if (completion === 'success') respondTeam(old); else old.fail('old load failed');
     await flushPromises();
     expect(s.router.currentRoute.value.query.orgRunId).toBe('org-run');
     expect(s.selection.selectedRunId).toBeNull();
     expect(s.context.selectedAddress).toBe('/team/worker');
     expect(s.orgAgent.requirement).toBe('unsent Org draft');
-    expect(s.team.view.getFocusedAgentRunId()).toBe('lead');
-    // The worker's own load may finish into its context (autobyteus-358: a member load is not tied to a selection);
-    // the newer Org choice, the Team's focus and the Org draft are what must not change.
-    expect(s.history.selectedTeamRunId).toBeNull();
     expect(s.history.error).toBeNull();
     expect(s.history.getTeamMemberInspectionAttempt('prior-team', 'worker')).toBeNull();
-    // Legitimate return succeeds through the same real child event and shell.
-    const returning = s.actions.onSelectTeamMember(member('worker'));
-    // After the earlier load succeeded the worker is loaded already (autobyteus-358: once per generation).
-    if (completion === 'error') {
-      await vi.waitFor(() => expect(apollo.pending('GetTeamMemberRunProjection')).toHaveLength(1));
-      respondTeam(apollo.pending('GetTeamMemberRunProjection')[0], 'return');
-    }
-    await returning; await flushPromises();
-    expect(s.selection.selectedRunId).toBe('prior-team'); expect(s.team.view.getFocusedAgentRunId()).toBe('worker');
+    // A legitimate return through the same real child event and shell.
+    await s.actions.onSelectTeamMember(member('third')); await flushPromises();
+    expect(s.selection.selectedRunId).toBe('prior-team'); expect(s.team.view.getFocusedAgentRunId()).toBe('third');
     expect(s.router.currentRoute.value.query).toEqual({});
     expect(s.orgAgent.requirement).toBe('unsent Org draft');
   });
-  it('newest same-root member link is processed while old read is pending and old finally cannot strip it', async () => {
+  it('the newest same-root member link is the one shown', async () => {
     const s = await setup();
     const link = (id: string) => ({ path: '/workspace', query: { workspaceExecutionKind: 'team', workspaceExecutionRunId: 'prior-team', workspaceExecutionAgentRunId: id } });
     await s.router.push(link('worker')); await flushPromises();
-    const old = apollo.pending('GetTeamMemberRunProjection')[0]; expect(old).toBeDefined();
+    expect(s.team.view.getFocusedAgentRunId()).toBe('worker');
     await s.router.push(link('third')); await flushPromises();
-    const latest = apollo.pending('GetTeamMemberRunProjection').find(r => r.operation.variables.agentRunId === 'third')!;
-    expect(latest).toBeDefined(); respondTeam(old); await flushPromises();
-    expect(s.router.currentRoute.value.query.workspaceExecutionAgentRunId).toBe('third');
-    expect(s.team.view.getFocusedAgentRunId()).toBe('lead');
-    respondTeam(latest); await flushPromises();
     expect(s.team.view.getFocusedAgentRunId()).toBe('third'); expect(s.router.currentRoute.value.query).toEqual({});
   });
-  it('route leave invalidates pending selection; Back/Forward can perform a fresh selection', async () => {
+  it('route leave and Back/Forward keep working', async () => {
     const s = await setup();
     await wrapper!.get('[data-test="worker"]').trigger('click'); await flushPromises();
-    const old = apollo.pending('GetTeamMemberRunProjection')[0];
-    await s.router.push('/agents'); respondTeam(old); await flushPromises();
-    expect(s.router.currentRoute.value.path).toBe('/agents'); expect(s.team.view.getFocusedAgentRunId()).toBe('lead');
+    await s.router.push('/agents'); await flushPromises();
+    expect(s.router.currentRoute.value.path).toBe('/agents');
+    // The choice committed at once and cleared the Org's route (no member read held it).
     s.router.back(); await flushPromises();
-    expect(s.router.currentRoute.value.query.orgRunId).toBe('org-run');
+    expect(s.router.currentRoute.value.path).toBe('/workspace'); expect(s.team.view.getFocusedAgentRunId()).toBe('worker');
     s.router.forward(); await flushPromises(); expect(s.router.currentRoute.value.path).toBe('/agents');
   });
-  it('a newer Team selection wins over a cold Org selection whose member is still loading', async () => {
+  it('a newer Team selection wins over a cold Org selection whose view is still read', async () => {
     const s = await setup(); s.orgs.releaseContext('org-run');
     const old = s.execute({ rootSubjectKind: 'agent_org', rootRunId: 'org-run', action: 'select', memberAddress: '/director' });
     await vi.waitFor(() => expect(apollo.pending('GetAgentOrgRunInspection')).toHaveLength(1));
+    await s.actions.onSelectTeamMember(member('worker'));
     apollo.pending('GetAgentOrgRunInspection')[0].respond(inspectionData(false));
-    await vi.waitFor(() => expect(apollo.pending('GetAgentOrgMemberRunProjection').length).toBeGreaterThan(0));
-    const choosing = s.actions.onSelectTeamMember(member('worker'));
-    await vi.waitFor(() => expect(apollo.pending('GetTeamMemberRunProjection')).toHaveLength(1));
-    respondTeam(apollo.pending('GetTeamMemberRunProjection')[0]); await choosing;
-    apollo.pending('GetAgentOrgMemberRunProjection').forEach(r => r.respond(memberData(r.operation.variables, 'obsolete')));
-    // autobyteus-358: the Org opens without waiting for member data, so it published before the Team choice; its
-    // member then loads on selection. The newer Team selection is what the user sees.
-    expect(await old).toEqual({ disposition: 'committed' }); await flushPromises();
+    await old; await flushPromises();
     expect(s.selection.selectedRunId).toBe('prior-team'); expect(s.router.currentRoute.value.query).toEqual({});
   });
-  it('a newer same-target attempt shares the load, keeps the current error until deliberate retry', async () => {
+  it('a Team member inspection commits at once, with no member read and no attempt left', async () => {
     const s = await setup();
-    apollo.client.defaultOptions.query = { context: { queryDeduplication: false } }; // Control two physical completions, not production policy.
-    const first = s.history.inspectTeamMember('prior-team', 'worker');
-    await vi.waitFor(() => expect(apollo.pending('GetTeamMemberRunProjection')).toHaveLength(1));
-    // The newer attempt shares the member's load in flight (autobyteus-358: the member loader loads it once).
-    const second = s.history.inspectTeamMember('prior-team', 'worker');
-    await flushPromises();
-    expect(apollo.pending('GetTeamMemberRunProjection')).toHaveLength(1);
-    expect(s.history.getTeamMemberInspectionAttempt('prior-team', 'worker')?.state).toBe('loading');
-    apollo.pending('GetTeamMemberRunProjection')[0]!.fail('current unavailable');
-    expect(await first).toEqual({ disposition: 'superseded' });
-    expect(await second).toMatchObject({ disposition: 'rejected' });
-    expect(s.history.getTeamMemberInspectionAttempt('prior-team', 'worker')).toEqual({ state: 'error', detail: 'current unavailable' });
-    expect(s.team.view.getFocusedAgentRunId()).toBe('lead');
-    const retry = s.history.inspectTeamMember('prior-team', 'worker');
-    await vi.waitFor(() => expect(apollo.pending('GetTeamMemberRunProjection')).toHaveLength(1));
-    respondTeam(apollo.pending('GetTeamMemberRunProjection')[0]);
-    expect(await retry).toMatchObject({ disposition: 'committed' });
+    expect(await s.history.inspectTeamMember('prior-team', 'worker')).toMatchObject({ disposition: 'committed' });
+    expect(s.team.view.getFocusedAgentRunId()).toBe('worker');
     expect(s.history.getTeamMemberInspectionAttempt('prior-team', 'worker')).toBeNull();
   });
   it('publication-only snapshot/status/input preserves Org route, prior Team focus, explicit intent and draft', async () => {
@@ -180,16 +135,12 @@ describe('explicit selection through actual history/Pinia/hydration/focus/AppLef
     const reconnect = s.orgs.openForInspection('org-run');
     await vi.waitFor(() => expect(apollo.pending('GetAgentOrgRunInspection')).toHaveLength(1));
     apollo.pending('GetAgentOrgRunInspection')[0].respond(inspectionData(true));
-    await vi.waitFor(() => expect(apollo.pending('GetAgentOrgMemberRunProjection').length).toBeGreaterThan(0));
-    apollo.pending('GetAgentOrgMemberRunProjection').forEach(r => r.respond(memberData(r.operation.variables, 'observed')));
     await reconnect;
     // The latest stream: the stopped Org's earlier open view had its own (autobyteus-461 SR-045), retired by this reopen.
     const socket = OrgTestSocket.instances.at(-1)!;
     const view = rootView(true);
     socket.emit({ type: 'CONNECTED', payload: { root_subject_kind: 'agent_org', root_run_id: 'org-run', session_id: 'publication' } });
     socket.emit({ type: 'ROOT_EXECUTION_VIEW_SNAPSHOT', payload: { root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: view } });
-    await vi.waitFor(() => expect(apollo.pending('GetAgentOrgMemberRunProjection').length).toBeGreaterThan(0));
-    apollo.pending('GetAgentOrgMemberRunProjection').forEach(r => r.respond(memberData(r.operation.variables, 'published')));
     await vi.waitFor(() => expect(s.orgs.contextFor('org-run')?.phase).toBe('live'));
     let sequence = view.base_change_sequence;
     const emit = (message: unknown) => socket.emit({ type: 'ROOT_EXECUTION_EVENT', payload: {
@@ -199,7 +150,7 @@ describe('explicit selection through actual history/Pinia/hydration/focus/AppLef
     emit({ type: 'AGENT_STATUS', payload: { status: 'running', trigger: null, tool_name: null, error_message: null, error_details: null, background_tasks_running: 0, recoverableBlock: null } });
     emit({ type: 'MEMBER_INPUT_MESSAGE', payload: { message_id: 'published-input', dedupe_key: 'published-input', content: 'published task input',
       input_origin: 'user_message', received_at: '2026-09-13T00:00:00.000Z', context_file_paths: [], sender_agent_run_id: null, parent_communication_message_id: null } });
-    await vi.waitFor(() => expect(s.orgs.contextFor('org-run')!.getAgentContext('agent-team-worker-configured')!.conversation.messages.some(m => m.type === 'user' && m.text === 'published task input')).toBe(true));
+    await vi.waitFor(() => expect(s.orgs.contextFor('org-run')!.getAgentContext('agent-team-worker-configured')!.state.currentStatus).toBe('running'));
     expect(s.router.currentRoute.value.fullPath).toBe(route);
     expect(s.selection.selectionIntent).toBe(intent); expect(events).not.toContain('beginSelectionIntent');
     expect(s.orgs.contextFor('org-run')!.selectedAddress).toBe('/team/worker');

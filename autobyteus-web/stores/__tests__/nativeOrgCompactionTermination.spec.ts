@@ -10,6 +10,9 @@ import ActivityFeed from '~/components/progress/ActivityFeed.vue'
 
 // IR007: actual Org command, stream retirement, stage/commit/adopt and store. Only external I/O substituted.
 const io = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn(), binding: 1 }))
+// A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: io.query, mutate: io.mutate }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ bindingRevision: io.binding, waitForBoundBackendReady: async () => true, getBoundEndpoints: () => ({ orgWs: 'ws://fixture.invalid/org' }) }) }))
 vi.mock('~/utils/remoteAccess/authorizedTransport', () => ({ getActiveRemoteAccessCredential: () => null }))
@@ -25,18 +28,15 @@ class Socket {
   emit(message: unknown) { this.onmessage?.({ data: JSON.stringify(message) }) }
 }
 const envelope = (active: boolean) => ({ root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: { ...JSON.parse(JSON.stringify(taskBearingView()).replaceAll('codex_app_server', 'autobyteus')), is_active: active, ...(!active ? { agent_statuses: [], base_change_sequence: 0, live_sequence_id: null, last_message_change_sequence: null } : {}) } })
-const projection = (variables: any) => ({ data: { getAgentOrgMemberRunProjection: { ...variables,
-  conversation: [{ kind: 'message', role: 'assistant', content: 'Retained conversation', ts: 1 }],
-  activities: [{ kind: 'system_instruction', activityId: `${variables.agentRunId}-system`, content: `System ${variables.agentRunId}`, ts: 1 },
-    { kind: 'tool', invocationId: `${variables.agentRunId}-tool`, toolName: 'send_message_to', status: 'success', arguments: { message: variables.agentRunId }, result: `Delivered ${variables.agentRunId}`, ts: 2 }], hasEarlierActiveTraceEvents: false,
-} } })
+// A member's own read here is its file changes (its history comes on its own stream's snapshot, autobyteus-688 C-6).
+const memberFileChanges = () => ({ data: { getAgentOrgMemberFileChanges: [] } })
 let active: boolean, failInspection: boolean, wrapper: ReturnType<typeof mount> | undefined
 beforeEach(() => {
   setActivePinia(createPinia()); vi.clearAllMocks(); vi.useFakeTimers(); vi.stubGlobal('WebSocket', Socket); Socket.instances = []; active = true; failInspection = false; io.binding = 1
   io.query.mockImplementation(async ({ query, variables }) => {
     if (query === GetAgentOrgRunInspection) { if (failInspection) throw new Error('inspection unavailable'); return { data: { getAgentOrgRunInspection: envelope(active) } } }
     if (query === GetAgentOrgExecutionCheckpoint) return { data: { getAgentOrgExecutionCheckpoint: { orgRunId: 'org-run', changeSequence: 8, hasOpenExecutionWork: true } } }
-    return variables?.agentRunId ? projection(variables) : { data: {} }
+    return variables?.agentRunId ? memberFileChanges() : { data: {} }
   })
   io.mutate.mockImplementation(async () => { active = false; return { data: { terminateAgentOrgRun: { success: true } } } })
 })
@@ -77,10 +77,11 @@ it('Org success reconciles every own Agent and Team member before real empty-nat
   await store.stopAndInspect('org-run');await nextTick()
   for(const [i,e] of entries.entries()) {
     const current=store.contextFor('org-run')!.getAgentContext(e.agentRunId)!
-    expect(current).toBe(e.context);expect(current.state).not.toBe(beforeStates[i]);expect(current.state.currentStatus).toBe('offline')
+    // The agent keeps its state (its own stream's, autobyteus-688 F-API-8); the rebuild gives it the Org's status.
+    expect(current).toBe(e.context);expect(current.state).toBe(beforeStates[i]);expect(current.state.currentStatus).toBe('offline')
     expect(activities.getCompactionActivities(e.agentRunId)).toEqual([expect.objectContaining({phase:'stopped',message:'Stopped',rawTraceCount:9,compactionModelIdentifier:'native-model'})])
-    // Only the shown member's stored activities are staged (autobyteus-358); the others load when opened.
-    expect(activities.getActivities(e.agentRunId)).toHaveLength(e.agentRunId === 'agent-director' ? 3 : 1)
+    // No agent's stored Activity is read with the Org's view: the shown one's comes from its own stream (autobyteus-688 C-6).
+    expect(activities.getActivities(e.agentRunId)).toHaveLength(1)
   }
   expect(socket.sent).toHaveLength(0);expect(io.mutate).toHaveBeenCalledTimes(1)
   expect(store.contextFor('org-run')!.phase).toBe('historical')

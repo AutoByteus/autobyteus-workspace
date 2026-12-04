@@ -24,8 +24,16 @@ export enum AgentRunEventType {
   TOOL_EXECUTION_INTERRUPTED = "TOOL_EXECUTION_INTERRUPTED",
   TOOL_LOG = "TOOL_LOG",
   BACKGROUND_TASK_UPDATED = "BACKGROUND_TASK_UPDATED",
+  /**
+   * autobyteus-688 C-3: a person's input as its row, in the turn it started (or was appended to): published by the run's
+   * input-row step right after the turn's start, before the turn's output. The one source of a user's row.
+   */
+  USER_MESSAGE = "USER_MESSAGE",
+  /**
+   * An agent's input as its row, in its turn (C-3). The message lists get the message at its commit, from the root's
+   * communication (`RunMessagesFeed`), never from a run event (autobyteus-688 DEC-012).
+   */
   INTER_AGENT_MESSAGE = "INTER_AGENT_MESSAGE",
-  TEAM_COMMUNICATION_MESSAGE = "TEAM_COMMUNICATION_MESSAGE",
   SYSTEM_TASK_NOTIFICATION = "SYSTEM_TASK_NOTIFICATION",
   ARTIFACT_PERSISTED = "ARTIFACT_PERSISTED",
   FILE_CHANGE = "FILE_CHANGE",

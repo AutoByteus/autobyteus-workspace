@@ -15,6 +15,7 @@ import ToolActivityItem from '~/components/progress/ToolActivityItem.vue'
 
 // Only external I/O is substituted. Lifecycle, context, Activity, hydration and renderer are real.
 const io = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn(), ws: null as any }))
+import { foldAgentFrames } from '~/services/agentStreaming/agentStreamMessageProjector'
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: io.query, mutate: io.mutate }) }))
 vi.mock('~/services/agentStreaming/transport', async original => ({ ...await original<any>(), WebSocketClient: class { constructor() { return io.ws } } }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ getBoundEndpoints: () => ({ teamWs: 'ws://fixture.invalid/team' }) }) }))
@@ -72,11 +73,8 @@ it('BEH-001/004: successful Stop retains same-focus expanded completed/system Ac
   await card.findAll('div.cursor-pointer').find(d => d.text() === 'Arguments')!.trigger('click')
   await card.findAll('div.cursor-pointer').find(d => d.text() === 'Result')!.trigger('click')
   expect(wrapper!.text()).toContain('2 Events')
-  const projectionReads = () => io.query.mock.calls.filter(([r]) => r.query.definitions[0].name.value === 'GetTeamMemberRunProjection').length
-  const beforeReads = projectionReads()
   expect(await t.store.terminateTeamRun(ROOT)).toBe(true)
   await nextTick()
-  expect(projectionReads()).toBe(beforeReads)
   expect(t.team.view.listAgentContextEntries().every(e => e.agentContext.state.currentStatus === 'offline')).toBe(true)
   expect(wrapper!.findComponent(ToolActivityItem).element).toBe(card.element)
   expect(card.text()).toContain('message-lead'); expect(card.text()).toContain('delivered-lead')
@@ -115,10 +113,12 @@ it('BEH-004: concurrent and already-stopped duplicate Stop sends one command', a
 })
 it('BEH-001/003: a retained old approval after Stop restores nothing: it goes over the kept stream, whose server refuses it for a stopped member (SR-045, SR-046)', async () => {
   const t = setup()
-  t.emit('TOOL_APPROVAL_REQUESTED', { occurred_at: '2026-11-23T16:55:09.697Z', change_sequence: 1, agent_run_id: 'lead', invocation_id: 'pending', tool_name: 'send_message_to', turn_id: 'turn', arguments: { message: 'pending' } })
+  // The member's pending call, from its own stream (autobyteus-688 C-6).
+  foldAgentFrames(t.team.view.getAgentContext('lead')!, [{ type: 'TOOL_APPROVAL_REQUESTED', payload: { occurred_at: '2026-11-23T16:55:09.697Z',
+    invocation_id: 'pending', tool_name: 'send_message_to', turn_id: 'turn', arguments: { message: 'pending' } } } as never])
   await t.store.terminateTeamRun(ROOT)
   t.stored(); await flushPromises()
-  await t.store.postToolExecutionApproval('pending', true)
+  await t.store.postToolExecutionApproval('pending', true, null, { agentRunId: 'lead' })
   expect(io.ws.send).toHaveBeenCalledTimes(1)
   expect(JSON.parse(io.ws.send.mock.calls[0]![0]).type).toBe('APPROVE_TOOL')
   expect(t.team.view.isRootTeamActive()).toBe(false)
@@ -164,11 +164,15 @@ it('BEH-003: a later Send goes over the kept stream; the Team starts on it and c
   expect(useAgentActivityStore().getActivities('lead')).toHaveLength(2)
   expect(useAgentActivityStore().getToolActivities('lead').map(a => a.invocationId)).toEqual(['lead-invocation'])
   expect(wrapper!.text()).toContain('2 Events'); expect(wrapper!.text()).toContain('delivered-lead')
-  const messages = adopted.view.getAgentContext('lead')!.conversation.messages
+  // Its rows, then its pending tray (autobyteus-688 C-3).
+  const lead = adopted.view.getAgentContext('lead')!
+  const messages = [...lead.conversation.messages, ...lead.state.pendingMessages]
   expect(messages.filter(m => m.text === 'deliberate next work')).toHaveLength(1)
   // No rehydration: the retained conversation is the same one, with the new input once.
   expect(adopted.view.getAgentContext('lead')!.conversation).toBe(conversation)
-  t.emit('TOOL_EXECUTION_SUCCEEDED', { occurred_at: '2026-11-23T16:55:09.697Z', change_sequence: 2, agent_run_id: 'lead', invocation_id: 'next-work', tool_name: 'send_message_to', turn_id: 'next-turn', arguments: { message: 'new work' }, result: 'new result' })
+  // The member's next call, from its own stream (autobyteus-688 C-6).
+  foldAgentFrames(adopted.view.getAgentContext('lead')!, [{ type: 'TOOL_EXECUTION_SUCCEEDED', payload: { occurred_at: '2026-11-23T16:55:09.697Z',
+    invocation_id: 'next-work', tool_name: 'send_message_to', turn_id: 'next-turn', arguments: { message: 'new work' }, result: 'new result' } } as never])
   await nextTick()
   expect(useAgentActivityStore().getToolActivities('lead').map(a => a.invocationId)).toEqual(['lead-invocation', 'next-work'])
   expect(wrapper!.text()).toContain('3 Events')

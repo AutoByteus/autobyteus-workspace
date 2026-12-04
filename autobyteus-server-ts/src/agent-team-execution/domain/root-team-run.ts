@@ -26,7 +26,7 @@ import type { TeamRun } from "./team-run.js";
 import { TeamExecutionIndex } from "../services/team-execution-index.js";
 import type { TeamRunPersistenceCoordinator } from "../services/team-run-persistence-coordinator.js";
 import { TeamRunResolver } from "../services/team-run-resolver.js";
-import type { RootEventListener, RootLivePosition, RootSnapshotConnection } from "../services/team-run-event-publisher.js";
+import type { RootLivePosition, RootSnapshotConnection, RunEventObserver } from "../services/team-run-event-publisher.js";
 import { TeamRunEventPublisher } from "../services/team-run-event-publisher.js";
 import { TeamRunMessageDelivery, type ExactTeamAgentMessageInput } from "../services/team-run-message-delivery.js";
 import { TeamRunCollaborators } from "../services/team-run-collaborators.js";
@@ -207,7 +207,7 @@ export class RootTeamRun {
     this.delegatedIdle = this.tree.delegatedFrom ? new DelegatedTeamIdleShutdown({ teamRunId: this.teamRunId,
       shutDownIfQuiet: () => this.shutDownIfQuiet(), ...options.taskExecutionIdleShutdown }) : null;
     this.workerStatus = this.tree.delegatedFrom ? new TaskWorkerStatusNotice({ teamRunId: this.teamRunId }, options.taskRecords) : null;
-    this.unsubscribeIdleEvents = options.publisher.subscribe(({ event }) => { this.delegatedIdle?.onRootEvent(event); this.workerStatus?.onTeamEvent(event); });
+    this.unsubscribeIdleEvents = options.publisher.observe((event) => { this.delegatedIdle?.onRootEvent(event); this.workerStatus?.onTeamEvent(event); });
     this.assertRootCorrelation();
   }
 
@@ -389,9 +389,8 @@ export class RootTeamRun {
     return this.materializationGate.run(async () => { this.assertAdmitting(); return this.memberSwitch.run(agentRunId, request); });
   }
 
-  subscribeToEvents(listener: RootEventListener<TeamRunEvent>): () => void {
-    return this.options.publisher.subscribe(listener);
-  }
+  /** Every event of the run, its members' conversations too (its view shows fewer, autobyteus-688 C-6). */
+  subscribeToEvents(observer: RunEventObserver<TeamRunEvent>): () => void { return this.options.publisher.observe(observer); }
 
   /**
    * The run's view snapshot (SR-063): in the view stream's snapshot connection, `atBase` runs in the same synchronous

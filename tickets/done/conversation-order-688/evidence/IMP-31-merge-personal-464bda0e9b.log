@@ -1,0 +1,74 @@
+# IMP-31 merge of origin/personal 464bda0e9b into codex/conversation-order-688 (delivery's seventh base refresh, Local Fix): the rerun plan for what is new
+# merge commit: b730f7fbdf (parents b900837b57, 464bda0e9b; merge base bade199959). Validated before it: b900837b57 (code 41dc2ade92, CRR-023)
+# new: autobyteus-725 Round B (test code), runtime-switch-delegated-restore (product: 0f12e06d1a). The merge freeze started at b730f7fbdf (sent to the Solution Designer).
+# environment: env -i HOME PATH TMPDIR USER (mktemp HOMEs); --maxWorkers=2; synthesized data and scripted runtimes only; load 28-85; date 2026-12-04
+# gitleaks protect --staged on the merge: no leaks
+
+## conflicts: non-tool-record-lines.ts (Part B's parseTeammateMessage path + the base's TASK_DELEGATION_NOTICE_SENDER_ID; no other use of the deleted
+##   teammate-message-envelope anywhere); the two live probes keep 725's model import and header and Part B's memberHistory (each uses both; node --check)
+
+## the recorder question: does Part B still write a delegated run's work packet as a raw system_task_notification with sender_id system.task_delegation?
+## yes, on every writer:
+##  - external runtimes (Claude, Codex, AGY): the packet, an input presented as a notice, publishes its SYSTEM_TASK_NOTIFICATION row event (inputRowEvents) with
+##    sender_id system.task_delegation and its turn id; RuntimeMemoryEventAccumulator.recordSystemTaskNotification writes traceType system_task_notification
+##    with that senderId (TASK_DELEGATION_NOTICE_SENDER_ID is in RECORDED_SYSTEM_NOTICE_SENDER_IDS, 677 S-3)
+##  - native: autobyteus-ts MemoryIngestInputProcessor writes a presented-as-notice input as system_task_notification with its senderId (unchanged by Part B)
+##  - proven end to end by RS-10 on Part B's merged tree (below); no Design Impact
+
+## 1. cheap gates
+frozen install: OK
+server [typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+server [typecheck] PASS
+web [typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+web [typecheck] PASS
+codegen:check: autobyteus-web/generated/graphql.ts is current.
+check:contract-dist: [check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+mobile-shell-case-ids.spec: 4 passed
+pnpm test:conversation-order:
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+server build: OK
+fresh-start build of b730f7fbdf (clone, install --frozen-lockfile alone, build:electron:mac -- --arm64, both arm64 verify steps, server typecheck in the clone):
+b730f7fbdf merge(688): origin/personal 464bda0e9b into Part B (delivery's seventh base refresh)
+## pnpm install --frozen-lockfile
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 8.3s using pnpm v10.28.2
+## build:electron:mac -- --arm64
+electron build exit 0
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## Verify bundled Prisma ARM64 engine target
+prisma OK
+## Verify packaged terminal runtime ARM64
+[terminal-runtime] ok: node-pty spawn probe
+terminal runtime OK
+clone server [typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+clone server [typecheck] PASS
+
+## 2-4. server: the ticket's own unit/integration/work-journal tests (from its fork), the base's new and changed unit tests (agent-conversation-activity-inspector,
+##   run-conversation-availability, configured-agent-activation-planner, work-journal-file-renderer, work-journal-reading), every work-journal test (202 files):
+ Test Files  194 passed | 8 skipped (202)
+      Tests  1942 passed | 30 skipped (1972)
+web: the ticket's own spec files:
+ Test Files  137 passed (137)
+      Tests  1345 passed (1345)
+runtime-switch-native-built-server.e2e (built server, scripted AGY CLI, RUN_AGY_FAILURE_E2E):
+     ✓ RS-01: native -> Antigravity -> native on one run: each archived segment holds the previous agent's records only, the native candidate's own 
+     ✓ RS-09 (autobyteus-440): Antigravity -> native -> Antigravity -> native -> Antigravity on one run: every hop completes, each archived segment 
+     ✓ RS-02: settings of a stopped run: running refused, save a switch, undo it, switch again, model-only edit keeps the switch, first message make
+     ✓ RS-03: a host with a delegated copy saves its own runtime and the copy's model in one Save; the copy, a run of its own, can switch its own ru
+     ✓ RS-04: a pending switch survives a server restart; an activated switch whose notice was not yet delivered still delivers it, once, after a re
+     ✓ RS-05: a failed switch attempt (the archive step fails after the native candidate wrote its instruction) leaves the previous agent's file as 
+     ✓ RS-06: Grok as the switch target: its captured instructions belong to the new file; a failed attempt leaves nothing behind and the retry comp
+     ✓ RS-07: a Grok start that fails after the switch became durable (the Grok process ends before the run is published) leaves a completed switch;
+     ✓ RS-08: a model edit while a switch to the native runtime is pending is a fresh selection (the never-started candidate is not a current model)
+     ✓ RS-10 (runtime-switch-delegated-restore, AC-003, AC-005, AC-007): a delegated copy whose first turn fails before any reply continues with its
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+not run (live; API/E2E's): the two resolved live probes, claude-self-started-turn-lifecycle (RUN_CLAUDE_E2E), agent-runtime-graphql,
+  codex-single-agent-history-title, live-skill-definition-changes, skill-update-notice-live (each live-gated)
+
+## 5. not triggered: the scripted AGY CLI's change runs only under AGY_FAKE_NO_REPLY_FIRST_TURN_MARKER (no other case sets it); agy-live-model helpers serve live suites
+## 6. no phone case IDs, no migration order
+## rule files (and GLOSSARY.md): equal to the base's
+## stands: everything earlier (IMP-25..30; delivery's 8cf669241c; API/E2E rounds 1-11; CRR-023)

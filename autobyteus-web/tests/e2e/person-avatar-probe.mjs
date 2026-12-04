@@ -40,6 +40,7 @@ import { attachToBrowserContext, attachToProbeProcess, ownerHeaders, ownerSocket
 import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
 import { waitRunSocketReady } from './fixtures/run-socket-ready.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 attachToProbeProcess();
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
@@ -202,9 +203,17 @@ const channel = async (route) => {
     socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { ...target, message_id: `pa-${randomUUID()}`, dedupe_key: `agent_run_input:pa:${randomUUID()}`, content, context_file_paths: [], image_urls: [] } }));
     if (route.startsWith('agent-org/')) {
       // An Org member's turn: the message is stored in the member's projection (what its "You" row is drawn from).
-      const stored = async () => JSON.stringify((await gql('query($id:String!,$m:String!,$a:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}',
-        { id: route.slice('agent-org/'.length), m: orgMemberAddress, a: agentRunId }).catch(() => ({})))?.getAgentOrgMemberRunProjection?.conversation ?? '').includes(content);
+      const stored = async () => JSON.stringify(historyEntriesOfFrames((await gql('query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}',
+        { id: route.slice('agent-org/'.length), m: orgMemberAddress, a: agentRunId }).catch(() => ({})))?.getAgentOrgMemberRunProjection?.conversation ?? []) ?? '').includes(content);
       await waitFor(`${route}: "${content}" stored (frames: ${[...new Set(frames.slice(mark).map((f) => f?.type))].join(', ')})`, stored, 90_000);
+    } else if (route.startsWith('agent-team/')) {
+      // A Team member's turn is on its own stream (autobyteus-688 C-6); the Team stream carries its status: running, then idle.
+      const statusOf = (f) => f?.type === 'AGENT_STATUS' && f.payload?.agent_run_id === agentRunId ? f.payload.status : null;
+      await waitFor(`${route}: the reply to "${content}"`, () => {
+        const after = frames.slice(mark);
+        const ran = after.findIndex((f) => statusOf(f) === 'running');
+        return after.some((f) => f?.type === 'ERROR') || (ran >= 0 && after.slice(ran + 1).some((f) => statusOf(f) === 'idle'));
+      }, 90_000);
     } else {
       await waitFor(`${route}: the reply to "${content}"`, () => frames.slice(mark).some((f) => f?.type === 'TURN_COMPLETED' || f?.type === 'ERROR'), 90_000);
     }

@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: async ({ variables }: any) => variables.agentRunId
-  ? { data: { getAgentOrgMemberRunProjection: { ...variables, conversation: [], activities: [], hasEarlierActiveTraceEvents: false } } }
+  ? { data: { getAgentOrgMemberFileChanges: [] } }
   : (() => {
     const orgRunId = variables.orgRunId
     const view = structuredClone(taskBearingView())

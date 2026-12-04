@@ -1,0 +1,74 @@
+ ✓ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests) 1253219ms
+     ✓ §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node  868657ms
+     ✓ §5.2 U0 … U11: a team the user starts delegates  375550ms
+     ✓ §5.3 O0 … O9: an org the user starts delegates  8904ms
+ ✓ tests/e2e/projects/collaboration-model-contract.e2e.test.ts (3 tests) 5785ms
+     ✓ CM-E2E-1 Agent root: delegate an outside Agent then message its run ID; an outside address is not found and creates nothing, also for a Task-owned copy  1400ms
+     ✓ CM-E2E-2 Team root: delegating a teammate or the own Team is refused and starts nothing; an outside Agent is delegated and messaged by run ID  1475ms
+     ✓ CM-E2E-3 Org root: siblings are delegable; a mounted Team's member cannot delegate its teammate or its own mounted Team  2093ms
+ ✓ tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts (1 test) 5537ms
+     ✓ a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself  3911ms
+ ✓ tests/e2e/projects/delegated-copy-model-change.e2e.test.ts (11 tests) 57574ms
+     ✓ DCM-001 / DCM-002 / DCM-003: a live Team run's agent and Team copies, then a stopped run's combined Save  3716ms
+     ✓ DCM-004: the standalone Agent root stops a copy, saves its choice and resumes it on that model  1415ms
+     ✓ DCM-005: the Org root: an agent copy and a Team copy are stopped, changed and resumed; an outside address is not found; the view publishes the choice; a later copy uses normal resolution  2950ms
+     ✓ DCM-006: Stop of a Team copy interrupts a member mid-turn and keeps its nested copy (a run of its own) and the PM and another copy running; a Team choice changes the default and each member keeps its own launch  24034ms
+     ✓ DCM-008: one member of a Team copy gets its own model: it resumes on it in the same conversation while its teammates keep theirs; with a Team choice in the same Save, the member's own choice wins  3716ms
+     ✓ DCM-007: a copy woken while edited refuses the Save and keeps nothing; invalid settings are refused; the Team stream publishes the choice; a provider refusal at resume is visible and recoverable in the same conversation  2092ms
+     ✓ DCM-009: team root: a stopped agent copy switches its agent runtime; the next message archives exactly the AGY agent's records as one segment and starts Grok under one marker  5065ms
+     ✓ DCM-009: org root: a stopped agent copy switches its agent runtime; the next message archives exactly the AGY agent's records as one segment and starts Grok under one marker  4838ms
+     ✓ DCM-009: agent root: a stopped agent copy switches its agent runtime; the next message archives exactly the AGY agent's records as one segment and starts Grok under one marker  4454ms
+     ✓ DCM-010: team root: a stopped agent copy saved onto the Claude Agent SDK runtime follows the CLI's current model list; each refusal says what to do and saves nothing  1272ms
+     ✓ DCM-010: agent root: a stopped agent copy saved onto the Claude Agent SDK runtime follows the CLI's current model list; each refusal says what to do and saves nothing  1152ms
+ ✓ tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts (8 tests) 16295ms
+     ✓ DCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G  537ms
+     ✓ DCF-02: a Team copy's default and every member run in F  748ms
+     ✓ DCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G  765ms
+     ✓ DCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder  690ms
+     ✓ DCF-05: with links F1 and F2 the copy runs in F1  364ms
+     ✓ DCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G  2939ms
+     ✓ DCF-08: an existing copy in G given a Task of P stays in G; a copy in F stays in F; after a real restart both keep their folder and wake there  8402ms
+ ✓ tests/e2e/projects/delegated-launch-config-defaults.e2e.test.ts (3 tests) 60865ms
+     ✓ in every root, catalog copies run each agent on its own usable default, fall back with notes, and reuse recorded values  33882ms
+     ✓ Agent root: with the root's model retired, an agent that needs the inherited layer cannot be delegated (the refusal says what to do, nothing added), and an outside message is not found; a usable own default still starts; a user `@` mention admits nothing (AC-006)  4422ms
+     ✓ Agent and Team roots: an edited definition default leaves started copies on their recorded values through stop/restore; new copies use it (AC-008)  18350ms
+ ✓ tests/e2e/projects/get-project-task-worker-scope.e2e.test.ts (6 tests) 17172ms
+     ✓ SCP-E2E-001 AC-015: each saved Task's first message names it and its Project (AGY agent, AGY Team, native agent); described work does not  2008ms
+     ✓ SCP-E2E-002 AC-012, AC-013 MCP route: workers read only their own Task; the manager reads any; unknown and other-Project keys are not found  1649ms
+     ✓ SCP-E2E-003 AC-012, AC-013 native route: the native task agent reads only its Task; the native mate on no Task reads any  732ms
+     ✓ SCP-E2E-004 AC-014: get_project_task is there only for agents whose definition lists it, on MCP and on the native request  598ms
+     ✓ SCP-E2E-006 MP-003: damaged run data found at start fails closed for the copy it belongs to; readable callers keep their scope  8816ms
+ ✓ tests/e2e/projects/owner-scoped-member-file-changes.e2e.test.ts (2 tests) 6045ms
+     ✓ Team root: configured member, team task agent and a pending file, read through the team run; running, then stopped  2698ms
+     ✓ Org root: direct agents, a member-team member, an org-root and a member-team task agent, read through the org run; running, then stopped  2590ms
+ ✓ tests/e2e/projects/project-change-feed.e2e.test.ts (7 tests) 13018ms
+     ✓ feed contract: `connected` first on every connection, no replay, remote-access rejection like the sibling sockets  1023ms
+     ✓ Agent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot  2350ms
+     ✓ Team root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members  1782ms
+     ✓ Org root: an Org-hosted root reports its worker's status and goes Offline at DONE  1155ms
+     ✓ Temp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks  1972ms
+     ✓ QR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded  4226ms
+ ✓ tests/e2e/projects/project-run-history.e2e.test.ts (9 tests) 11530ms
+     ✓ PRH-01: an Agent prepared under P is recorded in P's file, told its Project at first activation, listed under P and its folder; run records keep the released keys  497ms
+     ✓ PRH-03: a Team created under P lists in P's team group; its coordinator and member are told the Project  3636ms
+     ✓ PRH-04: a root started under P delegates Tasks of P and Q and Temp-task work: listed once, under P only  1993ms
+     ✓ PRH-05: the user's case: a Workspaces-started root that handed out Tasks of P, Q and R is listed under none and recorded nowhere  1752ms
+     ✓ PRH-07: P lists the 6 newest runs of an agent; an older run hosting P's open work is not pinned; it opens by run id  404ms
+     ✓ PRH-10: an Org root hosting Tasks of P and Q is listed under neither  1121ms
+ ✓ tests/e2e/projects/project-task-comments-live.e2e.test.ts (4 tests) 3671ms
+     ✓ CMT-LIVE-001: comments added by the Manager's tool are in the feed and in a new task agent's work, after the description; a Task without comments has no block (AC-010, AC-001, REQ-007)  1326ms
+     ✓ CMT-LIVE-002: DONE + a comment is one write; the same task agent's next Task carries that Task's comments (AC-001, AC-010 existing task agent)  778ms
+     ✓ CMT-LIVE-003: a Temp task has no comments: add_comment is refused and nothing is written, not even a combined status (AC-001)  588ms
+ ✓ tests/e2e/projects/project-task-context-files-delegation.e2e.test.ts (1 test) 2636ms
+     ✓ CTX-E2E-003: the Manager attaches files by tool, delegate_task({task_id}) hands the saved copies to a live worker that reads them; DONE with a bad file keeps the run open; ad-hoc Tasks refuse files  2222ms
+ ✓ tests/e2e/projects/project-task-parts-live.e2e.test.ts (3 tests) 6656ms
+     ✓ POF-LIVE-001: a parent's CANCELLED, then another parent's DONE, close their open parts (stopping a really running task agent), list them in closedParts and update the feed; closed parts, reopen and a part's own close change nothing; re-parent and delete cleanup are live (AC-018, AC-008, AC-007, AC-006)  4733ms
+     ✓ POF-LIVE-002: a Temp task has no parent and is no parent: both refused with TASK_PARENT_INVALID, nothing written (AC-003, AC-014)  729ms
+ ✓ tests/e2e/projects/task-agent-several-tasks.e2e.test.ts (4 tests) 79280ms
+     ✓ SEV-E2E-001: a parent and two of its parts given to one Team copy (each message names the other open Tasks); the parent's CANCELLED closes all three and stops the copy once, after the last (AC-002, AC-005)  5008ms
+     ✓ SEV-E2E-002: sub-work started under the newest open Task belongs to it; closing that Task stops the sub-work while the copy runs on (AC-006, AC-003)  4600ms
+     ✓ SEV-E2E-003: a closed Task given back while another is open; the copy is stopped once, after its last open Task closes (AC-007, AC-004)  6315ms
+     ✓ SEV-E2E-004: a copy shut down while idle, holding an open Task, is given a second Task: the delivery wakes it with its conversation  62051ms
+ Test Files  14 passed (14)
+      Tests  65 passed (65)
+   Duration  1584.46s (transform 9.61s, setup 376ms, import 42.94s, tests 1539.28s, environment 1ms)

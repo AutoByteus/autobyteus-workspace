@@ -14,7 +14,6 @@ import { getAgentRunViewProjectionService } from "../../../run-history/services/
 import { getStudioRunModelConfigService } from "../studio-application-api-services.js";
 import { getWorkspaceRunHistoryService } from "../../../run-history/services/workspace-run-history-service.js";
 import { getWorkspaceManager } from "../../../workspaces/workspace-manager.js";
-import { EventMonitorActiveTracePageObject } from "./event-monitor-active-trace-page.js";
 import { RunModelConfigEditabilityObject } from "./run-model-config.js";
 
 @ObjectType()
@@ -167,27 +166,6 @@ class WorkspaceRunHistoryGroupObject {
 }
 
 @ObjectType()
-class RunProjectionPayload {
-  @Field(() => String)
-  runId!: string;
-
-  @Field(() => [GraphQLJSON])
-  conversation!: unknown[];
-
-  @Field(() => [GraphQLJSON])
-  activities!: unknown[];
-
-  @Field(() => String, { nullable: true })
-  summary?: string | null;
-
-  @Field(() => String, { nullable: true })
-  lastActivityAt?: string | null;
-
-  @Field(() => Boolean)
-  hasEarlierActiveTraceEvents!: boolean;
-}
-
-@ObjectType()
 class RunRuntimeReferenceObject {
   @Field(() => String)
   runtimeKind!: string;
@@ -302,21 +280,6 @@ export class RunHistoryResolver {
       throw new Error(`Workspace '${workspaceId}' was not found or is not visible for run history.`);
     }
     return this.workspaceRunHistoryService.getWorkspaceRunHistory(workspaceRootPath, limitPerAgent);
-  }
-
-  @Query(() => RunProjectionPayload)
-  async getRunProjection(
-    @Arg("runId", () => String) runId: string,
-  ): Promise<RunProjectionPayload> {
-    return this.agentRunProjectionService.getProjection(runId);
-  }
-
-  @Query(() => EventMonitorActiveTracePageObject)
-  async getRunEventMonitorActiveTracePage(
-    @Arg("runId", () => String) runId: string,
-    @Arg("beforeCursor", () => String, { nullable: true }) beforeCursor?: string | null,
-  ): Promise<EventMonitorActiveTracePageObject> {
-    return this.agentRunProjectionService.getActiveTracePage(runId, beforeCursor);
   }
 
   @Query(() => RunResumeConfigPayload)

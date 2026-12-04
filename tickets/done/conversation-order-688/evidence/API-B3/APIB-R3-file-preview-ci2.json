@@ -1,0 +1,676 @@
+{
+ "startedAt": "2026-12-02T13:57:25.533Z",
+ "platform": "darwin-arm64",
+ "boundaries": "GraphQL saved Team copy (its own Team run) fixture + initial metadata failure; subsequent metadata/registration HTTP, native IPC/bytes, production renderer/shell real. Responsive device metrics explicitly emulated.",
+ "cases": {
+  "N-001": {
+   "title": "owned packaged launch and passive selected missing metadata",
+   "result": "Pass",
+   "details": {
+    "url": "file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace",
+    "width": 1200,
+    "height": 768,
+    "target": {
+     "runId": "agent-task-lead",
+     "root": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+     "id": null,
+     "metadata": null
+    },
+    "preview": null,
+    "files": [],
+    "visible": false,
+    "drawer": false,
+    "dock": false,
+    "tabFocused": false,
+    "focusText": "ChatAgentsAgent TeamsAgent OrgsProjectsSkillsMemoryNodesIntegrationsWorkspacesNo runs in any folder yetA folder is listed here once it has a run. Start one with Chat and choose its folder.SettingsLleadOfflineLleadleadOpen brief\nOpen user tab\nMissing file\nDirectory file\nUnreadable file\nContext Files (0)(drag, paste, or upload)ProjectsFilesTeamTerminalActivityTokenArtifactsBrowserVNC Viewerwindow.__NUXT__={};window.__NUXT__.config={public:{graphqlBaseUrl:\"http://127.0.0.1:29695/graphql\",restBaseUrl:\"http://127.0.0.1:29695/rest\",defaultNodeBaseUrl:\"http://127.0.0.1:29695\",agentWsEndpoint:\"ws://127.0.0.1:29695/ws/agent\",teamWsEndpoint:\"ws://127.0.0.1:29695/ws/agent-team\",graphqlWsEndpoint:\"ws://127.0.0.1:29695/graphql\",terminalWsEndpoint:\"ws://127.0.0.1:29695/ws/terminal\",fileExplorerWsEndpoint:\"ws://127.0.0.1:29695/ws/file-explorer\",mobileRemoteAccessBuild:false,showDebugErrorPanel:false},app:{baseURL:\"./\",buildId:\"e5043fc2-2103-4039-8284-936ab82e25cb\",buildAssetsDir:\"/_nuxt/\",cdnURL:\"\"}}\n[{\"prerenderedAt\":1,\"serverRendered\":2},1796219573059,false]",
+    "otherNode": false
+   },
+   "finishedAt": "2026-12-02T13:57:29.639Z"
+  },
+  "N-002": {
+   "title": "one real file action recovers selected B and reveals native read-only content",
+   "result": "Pass",
+   "details": {
+    "url": "file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace",
+    "width": 1200,
+    "height": 768,
+    "target": {
+     "runId": "agent-task-lead",
+     "root": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+     "id": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+     "metadata": {
+      "workspaceId": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+      "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+      "displayName": "B",
+      "kind": "filesystem"
+     }
+    },
+    "preview": {
+     "path": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md",
+     "type": "Text",
+     "mode": "preview",
+     "accessIntent": {
+      "source": "event-monitor",
+      "readOnly": true
+     },
+     "content": "# NATIVE SELECTED B PROOF\n\nReal native file bytes; incidental read-only preview.\n",
+     "url": null,
+     "contentRevision": 0,
+     "relativeResourceContext": null,
+     "isLoading": false,
+     "error": null
+    },
+    "files": [
+     "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md"
+    ],
+    "visible": true,
+    "text": "brief.md\nNATIVE SELECTED B PROOF\n\nReal native file bytes; incidental read-only preview.",
+    "drawer": true,
+    "dock": false,
+    "tabFocused": true,
+    "focusText": "brief.md",
+    "otherNode": false,
+    "focusAfterContentMs": 9
+   },
+   "finishedAt": "2026-12-02T13:57:29.956Z"
+  },
+  "N-003": {
+   "title": "full metadata/reopen/dedupe/other tab/readOnly/focus",
+   "result": "Pass",
+   "details": {
+    "url": "file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace",
+    "width": 1200,
+    "height": 768,
+    "target": {
+     "runId": "agent-task-lead",
+     "root": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+     "id": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+     "metadata": {
+      "workspaceId": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+      "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+      "displayName": "B",
+      "kind": "filesystem"
+     }
+    },
+    "preview": {
+     "path": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md",
+     "type": "Text",
+     "mode": "preview",
+     "accessIntent": {
+      "source": "event-monitor",
+      "readOnly": true
+     },
+     "content": "# NATIVE SELECTED B PROOF\n\nReal native file bytes; incidental read-only preview.\n",
+     "url": null,
+     "contentRevision": 0,
+     "relativeResourceContext": null,
+     "isLoading": false,
+     "error": null
+    },
+    "files": [
+     "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md",
+     "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/user.md"
+    ],
+    "visible": true,
+    "text": "brief.md\nuser.md\nNATIVE SELECTED B PROOF\n\nReal native file bytes; incidental read-only preview.",
+    "drawer": true,
+    "dock": false,
+    "tabFocused": true,
+    "focusText": "brief.md",
+    "otherNode": false,
+    "focusAfterContentMs": 1
+   },
+   "finishedAt": "2026-12-02T13:57:30.350Z"
+  },
+  "N-004": {
+   "title": "native missing/non-regular errors visible without strip click",
+   "result": "Pass",
+   "details": [
+    {
+     "url": "file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace",
+     "width": 1200,
+     "height": 768,
+     "target": {
+      "runId": "agent-task-lead",
+      "root": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+      "id": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+      "metadata": {
+       "workspaceId": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+       "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+       "displayName": "B",
+       "kind": "filesystem"
+      }
+     },
+     "preview": {
+      "path": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/missing.md",
+      "type": "Text",
+      "mode": "preview",
+      "accessIntent": {
+       "source": "event-monitor",
+       "readOnly": true
+      },
+      "content": null,
+      "url": null,
+      "contentRevision": 0,
+      "relativeResourceContext": null,
+      "isLoading": false,
+      "error": "local-file-preview:unavailable"
+     },
+     "files": [
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/user.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/missing.md"
+     ],
+     "visible": true,
+     "text": "brief.md\nuser.md\nmissing.md\nError!The local file is unavailable.",
+     "alert": "Error!The local file is unavailable.",
+     "drawer": true,
+     "dock": false,
+     "tabFocused": true,
+     "focusText": "missing.md",
+     "otherNode": false
+    },
+    {
+     "url": "file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace",
+     "width": 1200,
+     "height": 768,
+     "target": {
+      "runId": "agent-task-lead",
+      "root": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+      "id": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+      "metadata": {
+       "workspaceId": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+       "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+       "displayName": "B",
+       "kind": "filesystem"
+      }
+     },
+     "preview": {
+      "path": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/directory.md",
+      "type": "Text",
+      "mode": "preview",
+      "accessIntent": {
+       "source": "event-monitor",
+       "readOnly": true
+      },
+      "content": null,
+      "url": null,
+      "contentRevision": 0,
+      "relativeResourceContext": null,
+      "isLoading": false,
+      "error": "local-file-preview:not-regular-file"
+     },
+     "files": [
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/user.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/missing.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/directory.md"
+     ],
+     "visible": true,
+     "text": "brief.md\nuser.md\nmissing.md\ndirectory.md\nError!The selected local path is not a regular file.",
+     "alert": "Error!The selected local path is not a regular file.",
+     "drawer": true,
+     "dock": false,
+     "tabFocused": true,
+     "focusText": "directory.md",
+     "otherNode": false
+    },
+    {
+     "url": "file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace",
+     "width": 1200,
+     "height": 768,
+     "target": {
+      "runId": "agent-task-lead",
+      "root": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+      "id": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+      "metadata": {
+       "workspaceId": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+       "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+       "displayName": "B",
+       "kind": "filesystem"
+      }
+     },
+     "preview": {
+      "path": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/unreadable.md",
+      "type": "Text",
+      "mode": "preview",
+      "accessIntent": {
+       "source": "event-monitor",
+       "readOnly": true
+      },
+      "content": null,
+      "url": null,
+      "contentRevision": 0,
+      "relativeResourceContext": null,
+      "isLoading": false,
+      "error": "local-file-preview:unreadable"
+     },
+     "files": [
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/user.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/missing.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/directory.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/unreadable.md"
+     ],
+     "visible": true,
+     "text": "brief.md\nuser.md\nmissing.md\ndirectory.md\nunreadable.md\nError!The local file cannot be read.",
+     "alert": "Error!The local file cannot be read.",
+     "drawer": true,
+     "dock": false,
+     "tabFocused": true,
+     "focusText": "unreadable.md",
+     "otherNode": false
+    }
+   ],
+   "finishedAt": "2026-12-02T13:57:30.823Z"
+  },
+  "N-005": {
+   "title": "emulated narrow/short drawer and fitting hidden-to-dock",
+   "result": "Pass",
+   "details": [
+    {
+     "url": "file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace",
+     "width": 650,
+     "height": 700,
+     "target": {
+      "runId": "agent-task-lead",
+      "root": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+      "id": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+      "metadata": {
+       "workspaceId": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+       "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+       "displayName": "B",
+       "kind": "filesystem"
+      }
+     },
+     "preview": {
+      "path": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md",
+      "type": "Text",
+      "mode": "preview",
+      "accessIntent": {
+       "source": "event-monitor",
+       "readOnly": true
+      },
+      "content": "# NATIVE SELECTED B PROOF\n\nReal native file bytes; incidental read-only preview.\n",
+      "url": null,
+      "contentRevision": 0,
+      "relativeResourceContext": null,
+      "isLoading": false,
+      "error": null
+     },
+     "files": [
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/user.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/missing.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/directory.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/unreadable.md"
+     ],
+     "visible": true,
+     "text": "brief.md\nuser.md\nmissing.md\ndirectory.md\nunreadable.md\nNATIVE SELECTED B PROOF\n\nReal native file bytes; incidental read-only preview.",
+     "drawer": true,
+     "dock": false,
+     "tabFocused": true,
+     "focusText": "brief.md",
+     "otherNode": false,
+     "focusAfterContentMs": 1
+    },
+    {
+     "url": "file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace",
+     "width": 1440,
+     "height": 450,
+     "target": {
+      "runId": "agent-task-lead",
+      "root": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+      "id": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+      "metadata": {
+       "workspaceId": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+       "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+       "displayName": "B",
+       "kind": "filesystem"
+      }
+     },
+     "preview": {
+      "path": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md",
+      "type": "Text",
+      "mode": "preview",
+      "accessIntent": {
+       "source": "event-monitor",
+       "readOnly": true
+      },
+      "content": "# NATIVE SELECTED B PROOF\n\nReal native file bytes; incidental read-only preview.\n",
+      "url": null,
+      "contentRevision": 0,
+      "relativeResourceContext": null,
+      "isLoading": false,
+      "error": null
+     },
+     "files": [
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/user.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/missing.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/directory.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/unreadable.md"
+     ],
+     "visible": true,
+     "text": "brief.md\nuser.md\nmissing.md\ndirectory.md\nunreadable.md\nNATIVE SELECTED B PROOF\n\nReal native file bytes; incidental read-only preview.",
+     "drawer": true,
+     "dock": false,
+     "tabFocused": true,
+     "focusText": "brief.md",
+     "otherNode": false,
+     "focusAfterContentMs": 1
+    },
+    {
+     "url": "file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace",
+     "width": 1600,
+     "height": 900,
+     "target": {
+      "runId": "agent-task-lead",
+      "root": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+      "id": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+      "metadata": {
+       "workspaceId": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+       "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B",
+       "displayName": "B",
+       "kind": "filesystem"
+      }
+     },
+     "preview": {
+      "path": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md",
+      "type": "Text",
+      "mode": "preview",
+      "accessIntent": {
+       "source": "event-monitor",
+       "readOnly": true
+      },
+      "content": "# NATIVE SELECTED B PROOF\n\nReal native file bytes; incidental read-only preview.\n",
+      "url": null,
+      "contentRevision": 0,
+      "relativeResourceContext": null,
+      "isLoading": false,
+      "error": null
+     },
+     "files": [
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/brief.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/user.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/missing.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/directory.md",
+      "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/B/unreadable.md"
+     ],
+     "visible": true,
+     "text": "brief.md\nuser.md\nmissing.md\ndirectory.md\nunreadable.md\nNATIVE SELECTED B PROOF\n\nReal native file bytes; incidental read-only preview.",
+     "drawer": false,
+     "dock": true,
+     "tabFocused": true,
+     "focusText": "brief.md",
+     "otherNode": false,
+     "focusAfterContentMs": 1
+    }
+   ],
+   "finishedAt": "2026-12-02T13:57:31.256Z"
+  },
+  "N-009": {
+   "title": "real public workspace-relative content and out-of-root denial",
+   "result": "Pass",
+   "details": {
+    "workspaceId": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+    "inside": {
+     "data": {
+      "fileContent": "# NATIVE SELECTED B PROOF\n\nReal native file bytes; incidental read-only preview.\n"
+     }
+    },
+    "outside": {
+     "data": null,
+     "errors": [
+      {
+       "message": "Access denied: File is outside the workspace.",
+       "locations": [
+        {
+         "line": 1,
+         "column": 67
+        }
+       ],
+       "path": [
+        "fileContent"
+       ],
+       "extensions": {
+        "code": "WORKSPACE_ACCESS_REFUSED"
+       }
+      }
+     ]
+    }
+   },
+   "finishedAt": "2026-12-02T13:57:31.272Z"
+  },
+  "N-006": {
+   "title": "pending exact-source metadata cannot reveal after normal member navigation",
+   "result": "Pass",
+   "details": {
+    "before": {
+     "url": "file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace",
+     "width": 1200,
+     "height": 768,
+     "target": {
+      "runId": "agent-task-lead",
+      "root": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/C",
+      "id": null,
+      "metadata": null
+     },
+     "preview": null,
+     "files": [],
+     "visible": false,
+     "drawer": false,
+     "dock": false,
+     "tabFocused": false,
+     "focusText": "ChatAgentsAgent TeamsAgent OrgsProjectsSkillsMemoryNodesIntegrationsWorkspacesB Teams Restored Team(1)New - Restored Team8wSettingsLleadOfflineLleadleadOpen pending\nContext Files (0)(drag, paste, or upload)ProjectsFilesTeamTerminalActivityTokenArtifactsBrowserVNC Viewerwindow.__NUXT__={};window.__NUXT__.config={public:{graphqlBaseUrl:\"http://127.0.0.1:29695/graphql\",restBaseUrl:\"http://127.0.0.1:29695/rest\",defaultNodeBaseUrl:\"http://127.0.0.1:29695\",agentWsEndpoint:\"ws://127.0.0.1:29695/ws/agent\",teamWsEndpoint:\"ws://127.0.0.1:29695/ws/agent-team\",graphqlWsEndpoint:\"ws://127.0.0.1:29695/graphql\",terminalWsEndpoint:\"ws://127.0.0.1:29695/ws/terminal\",fileExplorerWsEndpoint:\"ws://127.0.0.1:29695/ws/file-explorer\",mobileRemoteAccessBuild:false,showDebugErrorPanel:false},app:{baseURL:\"./\",buildId:\"e5043fc2-2103-4039-8284-936ab82e25cb\",buildAssetsDir:\"/_nuxt/\",cdnURL:\"\"}}\n[{\"prerenderedAt\":1,\"serverRendered\":2},1796219573059,false]",
+     "otherNode": false
+    },
+    "after": {
+     "url": "file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace",
+     "width": 1200,
+     "height": 768,
+     "target": {
+      "runId": "agent-task-worker",
+      "root": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5/C",
+      "id": null,
+      "metadata": null
+     },
+     "preview": null,
+     "files": [],
+     "visible": false,
+     "drawer": false,
+     "dock": false,
+     "tabFocused": false,
+     "focusText": "ChatAgentsAgent TeamsAgent OrgsProjectsSkillsMemoryNodesIntegrationsWorkspacesB Teams Restored Team(1)New - Restored Team8wSettingsWworkerOfflineContext Files (0)(drag, paste, or upload)ProjectsFilesTeamTerminalActivityTokenArtifactsBrowserVNC Viewerwindow.__NUXT__={};window.__NUXT__.config={public:{graphqlBaseUrl:\"http://127.0.0.1:29695/graphql\",restBaseUrl:\"http://127.0.0.1:29695/rest\",defaultNodeBaseUrl:\"http://127.0.0.1:29695\",agentWsEndpoint:\"ws://127.0.0.1:29695/ws/agent\",teamWsEndpoint:\"ws://127.0.0.1:29695/ws/agent-team\",graphqlWsEndpoint:\"ws://127.0.0.1:29695/graphql\",terminalWsEndpoint:\"ws://127.0.0.1:29695/ws/terminal\",fileExplorerWsEndpoint:\"ws://127.0.0.1:29695/ws/file-explorer\",mobileRemoteAccessBuild:false,showDebugErrorPanel:false},app:{baseURL:\"./\",buildId:\"e5043fc2-2103-4039-8284-936ab82e25cb\",buildAssetsDir:\"/_nuxt/\",cdnURL:\"\"}}\n[{\"prerenderedAt\":1,\"serverRendered\":2},1796219573059,false]",
+     "otherNode": false
+    }
+   },
+   "finishedAt": "2026-12-02T13:57:31.947Z"
+  },
+  "N-007": {
+   "title": "no page errors/write requests/owned file mutations",
+   "result": "Pass",
+   "details": {
+    "pageErrors": [],
+    "writeRequests": 0,
+    "bytesUnchanged": true
+   },
+   "finishedAt": "2026-12-02T13:57:31.949Z"
+  },
+  "N-008": {
+   "title": "owned resources cleaned and ports released",
+   "result": "Pass",
+   "details": {
+    "stop": {
+     "instanceId": "iso-62331-4e3b",
+     "wasRunning": true,
+     "forced": true,
+     "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-6ZTUW8",
+     "dataRootRemoved": true,
+     "controlPortReleased": true,
+     "serverPortReleased": true,
+     "logPath": null
+    },
+    "fixtureRemoved": true,
+    "instances": {
+     "instances": [
+      {
+       "instanceId": "iso-56040-a814",
+       "pid": 26201,
+       "executablePath": "/Applications/AutoByteus.app/Contents/MacOS/AutoByteus",
+       "backendUrl": "http://127.0.0.1:56041",
+       "graphqlUrl": "http://127.0.0.1:56041/graphql",
+       "controlEndpoint": "http://127.0.0.1:56040",
+       "controlPort": 56040,
+       "serverPort": 56041,
+       "dataRoot": "/private/tmp/in137",
+       "ownsDataRoot": false,
+       "keepDataRoot": false,
+       "testUpdateFeedUrl": null,
+       "databaseUrl": "file:/private/tmp/in137/server-data/db/production.db",
+       "logPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-app/iso-56040-a814.log",
+       "startedAt": "2026-12-02T13:38:20.467Z",
+       "running": true
+      }
+     ]
+    }
+   },
+   "finishedAt": "2026-12-02T13:57:42.178Z"
+  }
+ },
+ "pageErrors": [],
+ "cleanup": {
+  "stop": {
+   "instanceId": "iso-62331-4e3b",
+   "wasRunning": true,
+   "forced": true,
+   "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-6ZTUW8",
+   "dataRootRemoved": true,
+   "controlPortReleased": true,
+   "serverPortReleased": true,
+   "logPath": null
+  },
+  "fixtureRemoved": true,
+  "instances": {
+   "instances": [
+    {
+     "instanceId": "iso-56040-a814",
+     "pid": 26201,
+     "executablePath": "/Applications/AutoByteus.app/Contents/MacOS/AutoByteus",
+     "backendUrl": "http://127.0.0.1:56041",
+     "graphqlUrl": "http://127.0.0.1:56041/graphql",
+     "controlEndpoint": "http://127.0.0.1:56040",
+     "controlPort": 56040,
+     "serverPort": 56041,
+     "dataRoot": "/private/tmp/in137",
+     "ownsDataRoot": false,
+     "keepDataRoot": false,
+     "testUpdateFeedUrl": null,
+     "databaseUrl": "file:/private/tmp/in137/server-data/db/production.db",
+     "logPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-app/iso-56040-a814.log",
+     "startedAt": "2026-12-02T13:38:20.467Z",
+     "running": true
+    }
+   ]
+  }
+ },
+ "fixture": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-file-preview-proof-SgrNa5",
+ "instance": {
+  "instanceId": "iso-62331-4e3b",
+  "pid": 67056,
+  "executablePath": "/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+  "backendUrl": "http://127.0.0.1:62332",
+  "graphqlUrl": "http://127.0.0.1:62332/graphql",
+  "controlEndpoint": "http://127.0.0.1:62331",
+  "controlPort": 62331,
+  "serverPort": 62332,
+  "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-6ZTUW8",
+  "ownsDataRoot": true,
+  "keepDataRoot": false,
+  "testUpdateFeedUrl": null,
+  "databaseUrl": "file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-6ZTUW8/server-data/db/production.db",
+  "logPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-app/iso-62331-4e3b.log"
+ },
+ "appAsarSha256": "c0166bbc6467528a844583b0ce04a8e25598a857ad13e87e9696c2963a50fb35",
+ "engine": "148.0.7778.280",
+ "memberStreams": [
+  {
+   "agentRunId": "agent-task-lead",
+   "root": {
+    "kind": "agent_team",
+    "runId": "preview-1796219845534-team-copy"
+   },
+   "path": "/ws/agent/agent-task-lead?root_kind=agent_team&root_run_id=preview-1796219845534-team-copy",
+   "openedAt": "2026-12-02T13:57:29.281Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT"
+   ],
+   "socket": {
+    "closed": false
+   }
+  },
+  {
+   "agentRunId": "agent-task-lead",
+   "root": {
+    "kind": "agent_team",
+    "runId": "preview-1796219845534-pending-team-copy"
+   },
+   "path": "/ws/agent/agent-task-lead?root_kind=agent_team&root_run_id=preview-1796219845534-pending-team-copy",
+   "openedAt": "2026-12-02T13:57:31.282Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT",
+    "closed-by-page"
+   ],
+   "socket": {
+    "closed": true
+   }
+  },
+  {
+   "agentRunId": "agent-task-worker",
+   "root": {
+    "kind": "agent_team",
+    "runId": "preview-1796219845534-pending-team-copy"
+   },
+   "path": "/ws/agent/agent-task-worker?root_kind=agent_team&root_run_id=preview-1796219845534-pending-team-copy",
+   "openedAt": "2026-12-02T13:57:31.389Z",
+   "events": [
+    "CONNECTED",
+    "AGENT_STREAM_SNAPSHOT"
+   ],
+   "socket": {
+    "closed": false
+   }
+  }
+ ],
+ "workspaceContentHttp": {
+  "workspaceId": "agent_ws_dcb85d89d32cc7327ae692d939f5d2d0cf10b9a369bbaf2cb0d52c2ce1d4396b",
+  "inside": {
+   "data": {
+    "fileContent": "# NATIVE SELECTED B PROOF\n\nReal native file bytes; incidental read-only preview.\n"
+   }
+  },
+  "outside": {
+   "data": null,
+   "errors": [
+    {
+     "message": "Access denied: File is outside the workspace.",
+     "locations": [
+      {
+       "line": 1,
+       "column": 67
+      }
+     ],
+     "path": [
+      "fileContent"
+     ],
+     "extensions": {
+      "code": "WORKSPACE_ACCESS_REFUSED"
+     }
+    }
+   ]
+  }
+ },
+ "finishedAt": "2026-12-02T13:57:42.178Z"
+}

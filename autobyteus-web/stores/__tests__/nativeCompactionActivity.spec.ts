@@ -3,7 +3,6 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useAgentActivityStore } from '../agentActivityStore';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
 import { projectCompactionStatusToActivity } from '~/services/agentStreaming/handlers/compactionActivityProjection';
-import { buildActivitiesFromProjection } from '~/services/runHydration/runProjectionActivityHydration';
 import { isRunActivityComplete } from '~/services/activity/runActivityWindowPolicy';
 import { getCompactionMessage } from '~/utils/compactionActivityPresentation';
 
@@ -37,8 +36,6 @@ it.each(['provider','sourceSurface','boundaryKey','providerEventId','providerSes
   const s = useAgentActivityStore(), a = { ...native(), [field]: 'external' };
   s.upsertCompactionActivity('run', a); s.applyConfirmedNativeTermination('run', [a.activityId], a);
   expect(s.getNativeCompactionActivityIds('run')).toEqual([]); expect(s.getCompactionActivities('run')[0].phase).toBe('started');
-  s.replaceProjectionActivitiesIfRevisions([{ runId: 'run', expectedRevision: s.getActivityContentRevision('run'), activities: [] }]);
-  expect(s.getActivities('run')).toEqual([]);
 });
 it('requires native operation identity and exact run/id, never a latest-row or turn fallback', () => {
   const s = useAgentActivityStore(), a = { ...native(), activityId: 'compaction:turn-7', compactionOperationId: null };
@@ -46,55 +43,15 @@ it('requires native operation identity and exact run/id, never a latest-row or t
   s.applyConfirmedNativeTermination('run', [a.activityId, native().activityId], a);
   expect(s.getCompactionActivities('run')[0].phase).toBe('started'); expect(s.getCompactionActivities('other')[0].phase).toBe('started');
 });
-it('atomically retains only uncovered terminal native facts, dedupes and never downgrades them from projection', () => {
-  const s = useAgentActivityStore();
-  for (const phase of ['completed','failed','stopped','started'] as const) s.upsertCompactionActivity('a', native(phase, phase));
-  s.upsertSystemInstructionActivity('a', { kind: 'system_instruction', activityId: 'old-system', content: 'old', timestamp: new Date(500) });
-  s.upsertCompactionActivity('b', native('b', 'stopped'));
-  const replacement = { runId: 'a', expectedRevision: s.getActivityContentRevision('a'), activities: [native('completed', 'started')] };
-  expect(s.replaceProjectionActivitiesIfRevisions([replacement, { runId: 'b', expectedRevision: 0, activities: [] }])).toBe('conflict');
-  expect(s.getActivities('a')).toHaveLength(5);
-  expect(s.replaceProjectionActivitiesIfRevisions([replacement, { runId: 'b', expectedRevision: s.getActivityContentRevision('b'), activities: [] }])).toBe('applied');
-  expect(s.getCompactionActivities('a').map(a => a.phase)).toEqual(['completed','failed','stopped']);
-  expect(s.getActivities('b')).toHaveLength(1);
-  s.upsertCompactionActivity('a', native('failed','started')); // a genuine fresh live attempt is not a projection
-  expect(s.getCompactionActivities('a').find(a => a.compactionOperationId === 'failed')?.phase).toBe('started');
-});
-it('rejects duplicate run replacement atomically; explicit clear and cold hydration do not reconstruct facts', () => {
-  const s = useAgentActivityStore(); s.upsertCompactionActivity('run', native('op','stopped'));
-  const r = { runId:'run', expectedRevision:s.getActivityContentRevision('run'), activities: [] };
-  expect(s.replaceProjectionActivitiesIfRevisions([r,r])).toBe('conflict');
-  s.clearActivities('run');
-  s.replaceProjectionActivitiesIfRevisions([{ ...r, expectedRevision:s.getActivityContentRevision('run') }]);
-  expect(s.getActivities('run')).toEqual([]);
-});
-it('sorts merged facts chronologically, preserves highlight/approval and applies the normal hundred-item window', () => {
+it('applies the normal hundred-item window to a stopped native card, dropping its highlight with it', () => {
   const s = useAgentActivityStore(), a = native('early','stopped'); s.upsertCompactionActivity('run', a);
   s.setHighlightedActivity('run', a.activityId);
-  const projected = Array.from({ length:101 }, (_,i) => ({ kind:'system_instruction' as const, activityId:`s-${i}`, content:'saved', timestamp:new Date(4000+i) }));
-  s.replaceProjectionActivitiesIfRevisions([{runId:'run', expectedRevision:s.getActivityContentRevision('run'), activities:projected}]);
+  for (let i = 0; i < 100; i += 1) s.upsertSystemInstructionActivity('run', { kind:'system_instruction', activityId:`s-${i}`, content:'saved', timestamp:new Date(4000+i) });
   expect(s.getActivities('run')).toHaveLength(100); expect(s.getHighlightedActivityId('run')).toBeNull();
-  expect(s.getActivities('run')[0].activityId).toBe('s-1'); expect(s.hasAwaitingApproval('run')).toBe(false);
+  expect(s.getActivities('run')[0].activityId).toBe('s-0'); expect(s.hasAwaitingApproval('run')).toBe(false);
 });
-it('maps stopped through live and saved presentation with exact copy and existing operation identity', () => {
+// A saved compaction reaches Activity as its history frame, by this same handler (autobyteus-688 C-1).
+it('maps stopped with exact copy and existing operation identity', () => {
   const live = projectCompactionStatusToActivity({ phase:'stopped', compaction_operation_id:'op', turn_id:'turn-7', raw_trace_count:12, occurred_at:new Date(4000).toISOString() }, {runId:'run', previousStatus:null});
-  expect(live.activity).toMatchObject({ activityId:native().activityId, phase:'stopped', message:'Stopped', rawTraceCount:12 });
-  const saved = buildActivitiesFromProjection([{kind:'compaction', activityId:native().activityId, compactionOperationId:'op', phase:'stopped', message:'obsolete error', ts:4}]);
-  expect(saved[0]).toMatchObject({ phase:'stopped', message:'Stopped', centerTimelineTimestamp:new Date(4000) });
-});
-
-import { agentPresentationPayloadSchemas } from '@autobyteus/agent-presentation-contracts';
-import { toAgentPresentationProjectionMessage, toAgentProjectionMessage } from '~/services/agentStreaming/teamStreamDtoAdapters';
-import { parseTeamStreamServerMessage } from '@autobyteus/team-stream-contracts';
-it('strict shared and Team envelopes carry stopped through both Team and Org renderer adapters', () => {
-  const fields = Object.keys(agentPresentationPayloadSchemas.COMPACTION_STATUS.shape);
-  const payload = agentPresentationPayloadSchemas.COMPACTION_STATUS.parse({
-    ...Object.fromEntries(fields.map(field => [field, null])),
-    phase:'stopped', compaction_operation_id:'op', turn_id:'turn-7', raw_trace_count:12, occurred_at:'2026-11-23T16:55:09.697Z',
-  });
-  const org = toAgentPresentationProjectionMessage({type:'COMPACTION_STATUS',payload},'run');
-  const team = parseTeamStreamServerMessage({type:'COMPACTION_STATUS',payload:{...payload,agent_run_id:'run',change_sequence:1}});
-  const projected = toAgentProjectionMessage(team as any,'run');
-  expect(org.payload).toMatchObject({phase:'stopped',compaction_operation_id:'op',raw_trace_count:12});
-  expect(projected.payload).toMatchObject(org.payload);
+  expect(live.activity).toMatchObject({ activityId:native().activityId, phase:'stopped', message:'Stopped', rawTraceCount:12, centerTimelineTimestamp:new Date(4000) });
 });

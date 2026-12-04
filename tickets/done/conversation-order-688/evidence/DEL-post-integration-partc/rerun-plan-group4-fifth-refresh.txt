@@ -1,0 +1,17 @@
+ticket src files 476 | base tests not overlapping 41
+base tests importing a ticket-changed source file: 15
+autobyteus-server-ts/tests/e2e/applications/helpers/listing-harness.ts <- settings
+autobyteus-server-ts/tests/e2e/helpers/studio-application-api-services.ts <- run-view-stream
+autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts <- app-config,application-bundle-service,models
+autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts <- app-config,application-bundle-service
+autobyteus-server-ts/tests/unit/api/graphql/types/reload-agent-package-definitions.test.ts <- application-bundle-service
+autobyteus-server-ts/tests/unit/api/rest/application-package-files-route.test.ts <- node-route-permissions
+autobyteus-server-ts/tests/unit/application-bundles/file-application-bundle-provider.test.ts <- app-config,application-bundle-service,file-application-bundle-provider
+autobyteus-server-ts/tests/unit/application-packages/application-package-registry-store.test.ts <- dev
+autobyteus-server-ts/tests/unit/personal-settings/personal-settings-write-forms.test.ts <- app-config,application-bundle-service
+autobyteus-web/components/settings/__tests__/ApplicationsManager.spec.ts <- applicationStore,nodeAccessStore,nodeStore
+autobyteus-web/components/settings/applications/__tests__/ApplicationListingCard.spec.ts <- applicationStore,runtime
+autobyteus-web/localization/messages/__tests__/zhCnGlossaryConsistency.spec.ts <- settings
+autobyteus-web/pages/__tests__/settings.spec.ts <- settings
+autobyteus-web/stores/__tests__/applicationPackagesStore.spec.ts <- applicationStore
+autobyteus-web/tests/e2e/application-listing-probe.mjs <- settings

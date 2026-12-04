@@ -29,111 +29,23 @@ import { testAgentNode, testExecutionTree, writeCurrentTeamRunPackage } from "..
 import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
 import { setE2eRunHistoryServices } from "../helpers/e2e-run-history-services.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL } from "../../helpers/explicit-host-collaborators.js";
+import { historyCompactions, historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 
-const GRAPHQL_QUERY = `
-  query RunProjection($runId: String!) {
-    getRunProjection(runId: $runId) {
-      runId
-      summary
-      lastActivityAt
-      conversation
-      activities
+/**
+ * autobyteus-688 C-4 (DEC-014, DEC-015): the one read of a run's stored history. Without a cursor: its window (C-5, the
+ * newest whole turns holding at least 100 rows, with the run's system instructions); with `before` (the cursor a window or
+ * page gave) and `beforeTurnId` (the view's first shown turn): the whole turns before it. A member is read with its root.
+ */
+const HISTORY_QUERY = `
+  query History($agentRunId: String!, $root: AgentRunHistoryRoot, $before: String, $beforeTurnId: String) {
+    agentRunHistoryPage(agentRunId: $agentRunId, root: $root, before: $before, beforeTurnId: $beforeTurnId) {
+      frames
+      earlier
     }
   }
 `;
 
-const TEAM_GRAPHQL_QUERY = `
-  query TeamRunProjection($teamRunId: String!, $agentRunId: String!) {
-    getTeamMemberRunProjection(teamRunId: $teamRunId, agentRunId: $agentRunId) {
-      agentRunId
-      summary
-      lastActivityAt
-      conversation
-      activities
-    }
-  }
-`;
-
-const ACTIVE_TRACE_PAGE_FIELDS = `
-  beforeCursor
-  hasEarlier
-  loadedEarlierCount
-  activeGeneration
-  cursorStatus
-  events {
-    eventId
-    turnGroupId
-    occurredAtMs
-    visuals {
-      __typename
-      ... on EventMonitorUserVisual {
-        kind visualId eventId kindOrdinal text
-        attachments { attachmentId fileType fileName locator }
-      }
-      ... on EventMonitorAssistantTextVisual { kind visualId eventId kindOrdinal content }
-      ... on EventMonitorThinkingVisual { kind visualId eventId kindOrdinal content }
-      ... on EventMonitorToolCardVisual {
-        kind visualId eventId kindOrdinal invocationId cardKind toolName statusKey errorMessage
-        summaryArgs
-      }
-      ... on EventMonitorMediaVisual { kind visualId eventId kindOrdinal mediaType urls }
-      ... on EventMonitorCompactionVisual {
-        kind visualId eventId kindOrdinal activityId phase message turnId rawTraceCount semanticFactCount provider
-      }
-      ... on EventMonitorNoticeVisual { kind visualId eventId kindOrdinal senderId content messageId }
-    }
-  }
-`;
-
-const STANDALONE_ACTIVE_TRACE_PAGE_QUERY = `
-  query RunActiveTracePage($runId: String!, $beforeCursor: String) {
-    getRunEventMonitorActiveTracePage(runId: $runId, beforeCursor: $beforeCursor) {
-      ${ACTIVE_TRACE_PAGE_FIELDS}
-    }
-  }
-`;
-
-const TEAM_ACTIVE_TRACE_PAGE_QUERY = `
-  query TeamActiveTracePage($teamRunId: String!, $agentRunId: String!, $beforeCursor: String) {
-    getTeamMemberEventMonitorActiveTracePage(
-      teamRunId: $teamRunId, agentRunId: $agentRunId, beforeCursor: $beforeCursor
-    ) {
-      ${ACTIVE_TRACE_PAGE_FIELDS}
-    }
-  }
-`;
-
-type ProjectionPayload = {
-  runId?: string;
-  agentRunId?: string;
-  summary: string | null;
-  lastActivityAt: string | null;
-  conversation: Array<Record<string, unknown>>;
-  activities: Array<Record<string, unknown>>;
-};
-
-type PageVisual = {
-  __typename: string;
-  kind: string;
-  visualId: string;
-  eventId: string;
-  kindOrdinal: number;
-  [key: string]: unknown;
-};
-
-type ActiveTracePagePayload = {
-  beforeCursor: string | null;
-  hasEarlier: boolean;
-  loadedEarlierCount: number;
-  activeGeneration: string;
-  cursorStatus: "VALID" | "EXPIRED";
-  events: Array<{
-    eventId: string;
-    turnGroupId: string;
-    occurredAtMs: number | null;
-    visuals: PageVisual[];
-  }>;
-};
+type HistoryPage = { frames: HistoryFrame[]; earlier: string | null };
 
 const sha256 = async (filePath: string): Promise<string> =>
   createHash("sha256").update(await fs.readFile(filePath)).digest("hex");
@@ -252,7 +164,7 @@ const unavailableExecution = (): never => { throw new Error("Projection test mus
 const unusedExecutionBoundary = <T extends object>(): T =>
   new Proxy(Object.create(null) as T, { get: unavailableExecution });
 
-describe("recent run projection GraphQL e2e", () => {
+describe("run history read GraphQL e2e (autobyteus-688 C-4, C-5)", () => {
   let schema: GraphQLSchema;
   let graphql: typeof graphqlFn;
   let testDataDir: string;
@@ -377,20 +289,37 @@ describe("recent run projection GraphQL e2e", () => {
     );
   };
 
-  const pageEventIndexes = (page: ActiveTracePagePayload): number[] =>
-    page.events.map((event) => {
-      const match = event.visuals[0]?.["text"]?.toString().match(/^event-(\d+)$/);
-      if (!match) throw new Error(`Unexpected page event: ${JSON.stringify(event)}`);
-      return Number(match[1]);
-    });
+  /** The history read of a run (a member with its Team root). */
+  const readHistory = async (agentRunId: string, input: { teamRunId?: string; before?: string | null; beforeTurnId?: string | null } = {}) =>
+    (await execGraphql<{ agentRunHistoryPage: HistoryPage }>(HISTORY_QUERY, {
+      agentRunId,
+      root: input.teamRunId ? { kind: "agent_team", runId: input.teamRunId } : null,
+      before: input.before ?? null,
+      beforeTurnId: input.beforeTurnId ?? null,
+    })).agentRunHistoryPage;
 
-  const expectStableUniquePageIdentity = (page: ActiveTracePagePayload): void => {
-    const eventIds = page.events.map((event) => event.eventId);
-    const visualIds = page.events.flatMap((event) => event.visuals.map((visual) => visual.visualId));
-    expect(new Set(eventIds).size).toBe(eventIds.length);
-    expect(new Set(visualIds).size).toBe(visualIds.length);
-    expect(page.events.every((event) => event.visuals.every((visual) => visual.eventId === event.eventId))).toBe(true);
+  /** The turn of a read's first row: where the view starts, the next page's `beforeTurnId` (DEC-015). */
+  const firstTurnOf = (page: HistoryPage): string => {
+    const turn = historyEntriesOfFrames(page.frames).find((entry) => entry.turnId)?.turnId;
+    if (!turn) throw new Error(`No turn in ${JSON.stringify(page.frames.slice(0, 3))}`);
+    return String(turn);
   };
+
+  /** Every page from a window to the run's beginning, oldest last: the rows' `event-<n>` indexes of each read. */
+  const readToTheBeginning = async (agentRunId: string, teamRunId?: string) => {
+    const reads: HistoryPage[] = [await readHistory(agentRunId, { teamRunId })];
+    while (reads.at(-1)!.earlier) {
+      const shown = reads.at(-1)!;
+      reads.push(await readHistory(agentRunId, { teamRunId, before: shown.earlier, beforeTurnId: firstTurnOf(shown) }));
+    }
+    return reads;
+  };
+  const eventIndexes = (page: HistoryPage): number[] => historyEntriesOfFrames(page.frames).map((entry) => {
+    const match = String(entry.content ?? "").match(/^event-(\d+)$/);
+    if (!match) throw new Error(`Unexpected row: ${JSON.stringify(entry)}`);
+    return Number(match[1]);
+  });
+  const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, index) => index + from);
 
   const persistNativeReasoningResponse = (
     runDir: string,
@@ -408,66 +337,32 @@ describe("recent run projection GraphQL e2e", () => {
     );
   };
 
-  it("hydrates native reasoning through standalone and team GraphQL projections", async () => {
+  it("reads native reasoning through the standalone and Team member history", async () => {
     const standaloneRunId = "native-reasoning-standalone";
     const standaloneRunDir = path.join(memoryDir, "agents", standaloneRunId);
     await writeStandaloneMetadata(standaloneRunId, standaloneRunDir);
-    persistNativeReasoningResponse(
-      standaloneRunDir,
-      "standalone private reasoning",
-      "standalone visible answer",
-    );
-
-    const standaloneProjection = (await execGraphql<{
-      getRunProjection: ProjectionPayload;
-    }>(GRAPHQL_QUERY, { runId: standaloneRunId })).getRunProjection;
-    expect(standaloneProjection.conversation).toEqual([
+    persistNativeReasoningResponse(standaloneRunDir, "standalone private reasoning", "standalone visible answer");
+    const standalone = await readHistory(standaloneRunId);
+    expect(historyEntriesOfFrames(standalone.frames)).toEqual([
       expect.objectContaining({ kind: "reasoning", content: "standalone private reasoning" }),
       expect.objectContaining({ kind: "message", role: "assistant", content: "standalone visible answer" }),
     ]);
-    const standalonePage = (await execGraphql<{
-      getRunEventMonitorActiveTracePage: ActiveTracePagePayload;
-    }>(STANDALONE_ACTIVE_TRACE_PAGE_QUERY, {
-      runId: standaloneRunId,
-      beforeCursor: null,
-    })).getRunEventMonitorActiveTracePage;
-    expect(standalonePage.events.flatMap((event) => event.visuals)).toEqual([
-      expect.objectContaining({ kind: "thinking", content: "standalone private reasoning" }),
-      expect.objectContaining({ kind: "assistant_text", content: "standalone visible answer" }),
-    ]);
+    expect(standalone.earlier).toBeNull();
 
     const teamRunId = "native-reasoning-team";
     const memberRunId = "native-reasoning-member";
-    const memberRouteKey = "worker";
-    const memberDir = await writeTeamMetadata({ teamRunId, memberRunId, memberRouteKey });
-    persistNativeReasoningResponse(
-      memberDir,
-      "team member private reasoning",
-      "team member visible answer",
-    );
-
-    const teamProjection = (await execGraphql<{
-      getTeamMemberRunProjection: ProjectionPayload;
-    }>(TEAM_GRAPHQL_QUERY, { teamRunId, agentRunId: memberRunId })).getTeamMemberRunProjection;
-    expect(teamProjection.agentRunId).toBe(memberRunId);
-    expect(teamProjection.conversation).toEqual([
+    const memberDir = await writeTeamMetadata({ teamRunId, memberRunId, memberRouteKey: "worker" });
+    persistNativeReasoningResponse(memberDir, "team member private reasoning", "team member visible answer");
+    const member = await readHistory(memberRunId, { teamRunId });
+    expect(historyEntriesOfFrames(member.frames)).toEqual([
       expect.objectContaining({ kind: "reasoning", content: "team member private reasoning" }),
       expect.objectContaining({ kind: "message", role: "assistant", content: "team member visible answer" }),
     ]);
-    const teamPage = (await execGraphql<{
-      getTeamMemberEventMonitorActiveTracePage: ActiveTracePagePayload;
-    }>(TEAM_ACTIVE_TRACE_PAGE_QUERY, {
-      teamRunId,
-      agentRunId: memberRunId,
-      beforeCursor: null,
-    })).getTeamMemberEventMonitorActiveTracePage;
-    expect(teamPage.events.flatMap((event) => event.visuals)).toEqual([
-      expect.objectContaining({ kind: "thinking", content: "team member private reasoning" }),
-      expect.objectContaining({ kind: "assistant_text", content: "team member visible answer" }),
-    ]);
   });
 
-  it("serves a stored system notice on the active-trace page as a notice visual, before the agent's answer (autobyteus-685 D1)", async () => {
+  // autobyteus-685 D1 (677 FU-001), carried by autobyteus-688 DEC-014: a stored platform notice reaches every view, an
+  // earlier page too, as its own history frame, before the agent's answer.
+  it("reads a stored system notice as its own row, before the agent's answer (autobyteus-685 D1)", async () => {
     const runId = "notice-page-standalone";
     const runDir = path.join(memoryDir, "agents", runId);
     await writeStandaloneMetadata(runId, runDir);
@@ -476,33 +371,30 @@ describe("recent run projection GraphQL e2e", () => {
         content: "Synthetic work packet: draft the release notes.", turn_id: "turn-1", seq: 1, ts: 1_800_000_001, source_event: "api-e2e" },
       assistantTrace("notice-answer", 2, "Drafting now."),
     ]);
-    const page = (await execGraphql<{ getRunEventMonitorActiveTracePage: ActiveTracePagePayload }>(STANDALONE_ACTIVE_TRACE_PAGE_QUERY,
-      { runId, beforeCursor: null })).getRunEventMonitorActiveTracePage;
-    expect(page.events.flatMap((event) => event.visuals)).toEqual([
-      expect.objectContaining({ __typename: "EventMonitorNoticeVisual", kind: "notice", senderId: "system.task_delegation",
+    const history = await readHistory(runId);
+    expect(historyEntriesOfFrames(history.frames)).toEqual([
+      expect.objectContaining({ kind: "system_task_notification", senderId: "system.task_delegation",
         content: "Synthetic work packet: draft the release notes.", messageId: "msg-notice-1" }),
-      expect.objectContaining({ kind: "assistant_text", content: "Drafting now." }),
+      expect.objectContaining({ kind: "message", role: "assistant", content: "Drafting now." }),
     ]);
   });
 
-  it("hydrates active system instructions with raw-ID parity for standalone and team runs without changing Event Monitor visuals", async () => {
+  it("reads a run's system instructions with their raw ID, for standalone runs and Team members, without changing the rows", async () => {
     const instructionId = "rt-system-shared-parity";
     const instructionContent = "System preface\n\n  preserve indentation\nfinal line";
     const sharedTurnRows = [
       userTrace("system-parity-user", 1, "same user message"),
       assistantTrace("system-parity-assistant", 2, "same assistant answer"),
     ];
+    const instructionsOf = (page: HistoryPage) => page.frames.filter((frame) => frame.type === "SYSTEM_INSTRUCTIONS_SUPPLIED")
+      .map((frame) => frame.payload);
 
     const baselineRunId = "system-instruction-baseline";
     const baselineRunDir = path.join(memoryDir, "agents", baselineRunId);
     await writeStandaloneMetadata(baselineRunId, baselineRunDir);
     await writeJsonl(path.join(baselineRunDir, RAW_TRACES_ACTIVE_MEMORY_FILE_NAME), sharedTurnRows);
-    const baselinePage = (await execGraphql<{
-      getRunEventMonitorActiveTracePage: ActiveTracePagePayload;
-    }>(STANDALONE_ACTIVE_TRACE_PAGE_QUERY, {
-      runId: baselineRunId,
-      beforeCursor: null,
-    })).getRunEventMonitorActiveTracePage;
+    const baselineRows = historyEntriesOfFrames((await readHistory(baselineRunId)).frames);
+    expect(baselineRows.map((entry) => entry.content)).toEqual(["same user message", "same assistant answer"]);
 
     const standaloneRunId = "system-instruction-standalone";
     const standaloneRunDir = path.join(memoryDir, "agents", standaloneRunId);
@@ -511,54 +403,23 @@ describe("recent run projection GraphQL e2e", () => {
       systemInstructionTrace(instructionId, instructionContent),
       ...sharedTurnRows,
     ]);
-    const standaloneProjection = (await execGraphql<{
-      getRunProjection: ProjectionPayload;
-    }>(GRAPHQL_QUERY, { runId: standaloneRunId })).getRunProjection;
-    expect(standaloneProjection.activities).toEqual([
-      {
-        kind: "system_instruction",
-        activityId: instructionId,
-        content: instructionContent,
-        ts: 1_800_000_000.25,
-      },
-    ]);
-    const standalonePage = (await execGraphql<{
-      getRunEventMonitorActiveTracePage: ActiveTracePagePayload;
-    }>(STANDALONE_ACTIVE_TRACE_PAGE_QUERY, {
-      runId: standaloneRunId,
-      beforeCursor: null,
-    })).getRunEventMonitorActiveTracePage;
-    expect(standalonePage.events).toEqual(baselinePage.events);
+    const standalone = await readHistory(standaloneRunId);
+    expect(instructionsOf(standalone)).toEqual([expect.objectContaining({ trace_id: instructionId, content: instructionContent })]);
+    expect(historyEntriesOfFrames(standalone.frames), "the instruction is no row").toEqual(baselineRows);
 
     const teamRunId = "system-instruction-team";
     const memberRunId = "system-instruction-member";
-    const memberDir = await writeTeamMetadata({
-      teamRunId,
-      memberRunId,
-      memberRouteKey: "worker",
-    });
+    const memberDir = await writeTeamMetadata({ teamRunId, memberRunId, memberRouteKey: "worker" });
     await writeJsonl(path.join(memberDir, RAW_TRACES_ACTIVE_MEMORY_FILE_NAME), [
       systemInstructionTrace(instructionId, instructionContent),
       ...sharedTurnRows,
     ]);
-    const teamProjection = (await execGraphql<{
-      getTeamMemberRunProjection: ProjectionPayload;
-    }>(TEAM_GRAPHQL_QUERY, {
-      teamRunId,
-      agentRunId: memberRunId,
-    })).getTeamMemberRunProjection;
-    expect(teamProjection.activities).toEqual(standaloneProjection.activities);
-    const teamPage = (await execGraphql<{
-      getTeamMemberEventMonitorActiveTracePage: ActiveTracePagePayload;
-    }>(TEAM_ACTIVE_TRACE_PAGE_QUERY, {
-      teamRunId,
-      agentRunId: memberRunId,
-      beforeCursor: null,
-    })).getTeamMemberEventMonitorActiveTracePage;
-    expect(teamPage.events).toEqual(baselinePage.events);
+    const member = await readHistory(memberRunId, { teamRunId });
+    expect(instructionsOf(member)).toEqual(instructionsOf(standalone));
+    expect(historyEntriesOfFrames(member.frames)).toEqual(baselineRows);
   });
 
-  it("omits a rotated system instruction from active hydration without reading its archive", async () => {
+  it("leaves out a rotated system instruction without reading its archive", async () => {
     const runId = "system-instruction-rotated";
     const runDir = path.join(memoryDir, "agents", runId);
     await writeStandaloneMetadata(runId, runDir);
@@ -582,80 +443,52 @@ describe("recent run projection GraphQL e2e", () => {
     expect(await fs.readFile(activePath, "utf-8")).not.toContain("ARCHIVED-SYSTEM-INSTRUCTION-SENTINEL");
 
     const reads = trackRawTraceReads();
-    let projection: ProjectionPayload;
+    let read: HistoryPage;
     try {
-      projection = (await execGraphql<{ getRunProjection: ProjectionPayload }>(
-        GRAPHQL_QUERY,
-        { runId },
-      )).getRunProjection;
+      read = await readHistory(runId);
     } finally {
       reads.restore();
     }
-    expect(projection.activities).toEqual([
-      expect.objectContaining({
-        kind: "compaction",
-        activityId: "compaction:boundary:system-instruction-boundary",
-      }),
-    ]);
-    expect(projection.activities.some((activity) => activity.kind === "system_instruction")).toBe(false);
-    expect(projection.conversation).toEqual([
+    expect(read.frames.some((frame) => frame.type === "SYSTEM_INSTRUCTIONS_SUPPLIED")).toBe(false);
+    expect(JSON.stringify(read.frames)).not.toContain("ARCHIVED-SYSTEM-INSTRUCTION-SENTINEL");
+    expect(historyCompactions(read.frames)).toEqual([expect.objectContaining({ boundaryKey: expect.stringContaining("system-instruction-boundary") })]);
+    expect(historyEntriesOfFrames(read.frames)).toEqual([
       expect.objectContaining({ kind: "message", role: "user", content: "active user remains" }),
     ]);
     expect(reads.paths).toContain(path.resolve(activePath));
     expect(reads.paths).not.toContain(path.resolve(archivePath));
   });
 
-  it("projects the newest 100 events from a >=5 MB active file without reading or changing its standalone archive", async () => {
+  it("reads the newest whole turns holding 100 rows from a >=5 MB active file, without reading or changing its standalone archive", async () => {
     const runId = "recent-window-large-standalone";
     const runDir = path.join(memoryDir, "agents", runId);
-    const metadataStore = new AgentRunMetadataStore(memoryDir);
-    await metadataStore.writeMetadata(runId, {
-      runId,
-      agentDefinitionId: "recent-window-agent",
-      workspaceRootPath,
-      memoryDir: runDir,
-      llmModelIdentifier: "model",
-      llmConfig: null,
-      autoExecuteTools: false,
-      runtimeKind: RuntimeKind.AUTOBYTEUS,
-      platformAgentRunId: null,
-      lastKnownStatus: "IDLE",
-    } satisfies AgentRunMetadata);
-
+    await writeStandaloneMetadata(runId, runDir);
     const padding = "x".repeat(8_600);
-    const activeRows = Array.from({ length: 620 }, (_, index) =>
-      userTrace(`active-${index}`, index + 3, `active-${index}:${padding}`));
+    // One row per turn: the window is the newest 100 turns.
+    const activeRows = Array.from({ length: 620 }, (_, index) => userTrace(`active-${index}`, index + 3, `active-${index}:${padding}`));
     const files = await archivePrefix(runDir, "standalone", activeRows);
     const activeStat = await fs.stat(files.activePath);
     expect(activeStat.size).toBeGreaterThanOrEqual(5 * 1024 * 1024);
+    const hashesBefore = await Promise.all([sha256(files.activePath), sha256(files.archivePath), sha256(files.manifestPath)]);
 
-    const hashesBefore = await Promise.all([
-      sha256(files.activePath), sha256(files.archivePath), sha256(files.manifestPath),
-    ]);
     const reads = trackRawTraceReads();
     const startedAt = performance.now();
-    let projection: ProjectionPayload;
+    let read: HistoryPage;
     try {
-      const result = await execGraphql<{ getRunProjection: ProjectionPayload }>(GRAPHQL_QUERY, { runId });
-      projection = result.getRunProjection;
+      read = await readHistory(runId);
     } finally {
       reads.restore();
     }
     const elapsedMs = performance.now() - startedAt;
-    console.info('[recent-run-projection-metrics]', JSON.stringify({
-      fixtureBytes: activeStat.size,
-      canonicalActiveEvents: activeRows.length,
-      returnedConversationRows: projection.conversation.length,
-      returnedActivityRows: projection.activities.length,
-      payloadBytes: Buffer.byteLength(JSON.stringify(projection)),
-      totalMs: Number(elapsedMs.toFixed(3)),
-    }));
+    const rows = historyEntriesOfFrames(read.frames);
+    console.info("[run-history-read-metrics]", JSON.stringify({ fixtureBytes: activeStat.size, storedRows: activeRows.length,
+      returnedRows: rows.length, payloadBytes: Buffer.byteLength(JSON.stringify(read)), totalMs: Number(elapsedMs.toFixed(3)) }));
 
-    expect(projection.conversation).toHaveLength(100);
-    expect(projection.activities).toEqual([]);
-    expect(projection.conversation[0]).toEqual(expect.objectContaining({ content: expect.stringMatching(/^active-520:/) }));
-    expect(projection.conversation.at(-1)).toEqual(expect.objectContaining({ content: expect.stringMatching(/^active-619:/) }));
-    expect(JSON.stringify(projection)).not.toContain("ARCHIVE-ONLY-MARKER");
+    expect(rows).toHaveLength(100);
+    expect(rows[0]).toEqual(expect.objectContaining({ content: expect.stringMatching(/^active-520:/) }));
+    expect(rows.at(-1)).toEqual(expect.objectContaining({ content: expect.stringMatching(/^active-619:/) }));
+    expect(read.earlier, "the turns before the window").toEqual(expect.any(String));
+    expect(JSON.stringify(read)).not.toContain("ARCHIVE-ONLY-MARKER");
     expect(elapsedMs).toBeLessThan(2_000);
     expect(reads.paths).toContain(path.resolve(files.activePath));
     expect(reads.paths).not.toContain(path.resolve(files.archivePath));
@@ -663,223 +496,126 @@ describe("recent run projection GraphQL e2e", () => {
     // a compaction segment never, and nothing else.
     expect(reads.paths.filter((readPath) => readPath !== path.resolve(files.activePath) && readPath !== path.resolve(files.manifestPath)),
       "only the active file and the manifest are read").toEqual([]);
-    expect(await Promise.all([
-      sha256(files.activePath), sha256(files.archivePath), sha256(files.manifestPath),
-    ])).toEqual(hashesBefore);
+    expect(await Promise.all([sha256(files.activePath), sha256(files.archivePath), sha256(files.manifestPath)])).toEqual(hashesBefore);
   }, 15_000);
 
-  it("projects a team member from active traces only and preserves its archive bytes", async () => {
+  it("reads a Team member's window from its active traces only and preserves its archive bytes", async () => {
     const teamRunId = "recent-window-team";
     const memberRunId = "recent-window-member";
-    const memberRouteKey = "worker";
-    const memberDir = await writeTeamMetadata({ teamRunId, memberRunId, memberRouteKey });
-    const activeRows = Array.from({ length: 105 }, (_, index) =>
-      userTrace(`team-active-${index}`, index + 3, `team-active-${index}`));
+    const memberDir = await writeTeamMetadata({ teamRunId, memberRunId, memberRouteKey: "worker" });
+    const activeRows = Array.from({ length: 105 }, (_, index) => userTrace(`team-active-${index}`, index + 3, `team-active-${index}`));
     const files = await archivePrefix(memberDir, "team", activeRows);
     const archiveHashBefore = await sha256(files.archivePath);
     const reads = trackRawTraceReads();
-    let projection: ProjectionPayload;
+    let read: HistoryPage;
     try {
-      const result = await execGraphql<{ getTeamMemberRunProjection: ProjectionPayload }>(
-        TEAM_GRAPHQL_QUERY,
-        { teamRunId, agentRunId: memberRunId },
-      );
-      projection = result.getTeamMemberRunProjection;
+      read = await readHistory(memberRunId, { teamRunId });
     } finally {
       reads.restore();
     }
-
-    expect(projection.agentRunId).toBe(memberRunId);
-    expect(projection.conversation).toHaveLength(100);
-    expect(projection.conversation[0]).toEqual(expect.objectContaining({ content: "team-active-5" }));
-    expect(projection.conversation.at(-1)).toEqual(expect.objectContaining({ content: "team-active-104" }));
-    expect(JSON.stringify(projection)).not.toContain("ARCHIVE-ONLY-MARKER");
+    const rows = historyEntriesOfFrames(read.frames);
+    expect(rows).toHaveLength(100);
+    expect(rows[0]).toEqual(expect.objectContaining({ content: "team-active-5" }));
+    expect(rows.at(-1)).toEqual(expect.objectContaining({ content: "team-active-104" }));
+    expect(JSON.stringify(read)).not.toContain("ARCHIVE-ONLY-MARKER");
     expect(reads.paths).toContain(path.resolve(files.activePath));
     expect(reads.paths).not.toContain(path.resolve(files.archivePath));
-    // The chat reader looks in the manifest for the run's `runtime_switch` segments (autobyteus-316, I-10): the manifest may be read,
-    // a compaction segment never, and nothing else.
     expect(reads.paths.filter((readPath) => readPath !== path.resolve(files.activePath) && readPath !== path.resolve(files.manifestPath)),
       "only the active file and the manifest are read").toEqual([]);
     expect(await sha256(files.archivePath)).toBe(archiveHashBefore);
   });
 
-  it("traverses exactly 275 standalone active events in fixed pages without opening archives", async () => {
+  it("reads exactly 275 standalone rows from the window to the beginning in whole-turn pages, without opening the archive", async () => {
     const runId = "active-page-275-standalone";
     const runDir = path.join(memoryDir, "agents", runId);
     await writeStandaloneMetadata(runId, runDir);
-    const rows = Array.from({ length: 275 }, (_, index) =>
-      userTrace(`page-standalone-${index}`, index + 3, `event-${index}`));
+    const rows = Array.from({ length: 275 }, (_, index) => userTrace(`page-standalone-${index}`, index + 3, `event-${index}`));
     const files = await archivePrefix(runDir, "page-standalone", rows);
     await writeJsonl(files.activePath, rows);
-    const hashesBefore = await Promise.all([
-      sha256(files.activePath), sha256(files.archivePath), sha256(files.manifestPath),
-    ]);
+    const hashesBefore = await Promise.all([sha256(files.activePath), sha256(files.archivePath), sha256(files.manifestPath)]);
 
     const reads = trackRawTraceReads();
-    const pages: ActiveTracePagePayload[] = [];
+    let pages: HistoryPage[];
     try {
-      const latest = await execGraphql<{ getRunProjection: ProjectionPayload }>(GRAPHQL_QUERY, { runId });
-      expect(latest.getRunProjection.conversation.map((entry) => entry["content"]))
-        .toEqual(Array.from({ length: 100 }, (_, index) => `event-${index + 175}`));
-
-      let beforeCursor: string | null = null;
-      do {
-        const result = await execGraphql<{ getRunEventMonitorActiveTracePage: ActiveTracePagePayload }>(
-          STANDALONE_ACTIVE_TRACE_PAGE_QUERY,
-          { runId, beforeCursor },
-        );
-        pages.push(result.getRunEventMonitorActiveTracePage);
-        beforeCursor = result.getRunEventMonitorActiveTracePage.beforeCursor;
-      } while (pages.at(-1)?.hasEarlier);
+      pages = await readToTheBeginning(runId);
     } finally {
       reads.restore();
     }
-
-    expect(pages).toHaveLength(4);
-    expect(pages.map((page) => ({
-      indexes: pageEventIndexes(page),
-      loadedEarlierCount: page.loadedEarlierCount,
-      hasEarlier: page.hasEarlier,
-      cursorStatus: page.cursorStatus,
-    }))).toEqual([
-      { indexes: Array.from({ length: 150 }, (_, index) => index + 125), loadedEarlierCount: 50, hasEarlier: true, cursorStatus: "VALID" },
-      { indexes: Array.from({ length: 50 }, (_, index) => index + 75), loadedEarlierCount: 50, hasEarlier: true, cursorStatus: "VALID" },
-      { indexes: Array.from({ length: 50 }, (_, index) => index + 25), loadedEarlierCount: 50, hasEarlier: true, cursorStatus: "VALID" },
-      { indexes: Array.from({ length: 25 }, (_, index) => index), loadedEarlierCount: 25, hasEarlier: false, cursorStatus: "VALID" },
-    ]);
-    pages.forEach(expectStableUniquePageIdentity);
-    const allEventIds = pages.flatMap((page) => page.events.map((event) => event.eventId));
-    expect(new Set(allEventIds).size).toBe(275);
+    // The window, then whole turns holding at least 100 rows each, to the beginning (whose cursor is null).
+    expect(pages.map(eventIndexes)).toEqual([range(175, 274), range(75, 174), range(0, 74)]);
+    expect(pages.map((page) => page.earlier === null)).toEqual([false, false, true]);
+    expect(new Set(pages.flatMap((page) => historyEntriesOfFrames(page.frames).map((entry) => entry.messageId))).size).toBe(275);
     expect(JSON.stringify(pages)).not.toContain("ARCHIVE-ONLY-MARKER");
     expect(reads.paths).toContain(path.resolve(files.activePath));
     expect(reads.paths).not.toContain(path.resolve(files.archivePath));
-    expect(reads.paths).toContain(path.resolve(files.manifestPath));
-    expect(await Promise.all([
-      sha256(files.activePath), sha256(files.archivePath), sha256(files.manifestPath),
-    ])).toEqual(hashesBefore);
+    expect(await Promise.all([sha256(files.activePath), sha256(files.archivePath), sha256(files.manifestPath)])).toEqual(hashesBefore);
   });
 
-  it("traverses exactly 275 team-member active events and rejects its cursor for another subject", async () => {
+  it("reads exactly 275 Team member rows to the beginning and refuses its cursor for another subject", async () => {
     const teamRunId = "active-page-275-team";
     const memberRunId = "active-page-275-member";
-    const memberRouteKey = "worker";
-    const memberDir = await writeTeamMetadata({ teamRunId, memberRunId, memberRouteKey });
-    const rows = Array.from({ length: 275 }, (_, index) =>
-      userTrace(`page-team-${index}`, index + 3, `event-${index}`));
+    const memberDir = await writeTeamMetadata({ teamRunId, memberRunId, memberRouteKey: "worker" });
+    const rows = Array.from({ length: 275 }, (_, index) => userTrace(`page-team-${index}`, index + 3, `event-${index}`));
     const files = await archivePrefix(memberDir, "page-team", rows);
     await writeJsonl(files.activePath, rows);
     const archiveHashBefore = await sha256(files.archivePath);
-    // Another subject: an admitted standalone run, to present the member's cursor to.
+    // Another subject: an admitted standalone run with the same turns, to present the member's cursor to.
     const otherRunId = "active-page-275-other-subject";
     const otherRunDir = path.join(memoryDir, "agents", otherRunId);
     await writeStandaloneMetadata(otherRunId, otherRunDir);
-    await writeJsonl(path.join(otherRunDir, RAW_TRACES_ACTIVE_MEMORY_FILE_NAME), rows.slice(0, 3));
+    await writeJsonl(path.join(otherRunDir, RAW_TRACES_ACTIVE_MEMORY_FILE_NAME), rows);
 
     const reads = trackRawTraceReads();
-    const pages: ActiveTracePagePayload[] = [];
+    let pages: HistoryPage[];
     try {
-      const latest = await execGraphql<{ getTeamMemberRunProjection: ProjectionPayload }>(
-        TEAM_GRAPHQL_QUERY,
-        { teamRunId, agentRunId: memberRunId },
-      );
-      expect(latest.getTeamMemberRunProjection.conversation.map((entry) => entry["content"]))
-        .toEqual(Array.from({ length: 100 }, (_, index) => `event-${index + 175}`));
-
-      let beforeCursor: string | null = null;
-      do {
-        const result = await execGraphql<{ getTeamMemberEventMonitorActiveTracePage: ActiveTracePagePayload }>(
-          TEAM_ACTIVE_TRACE_PAGE_QUERY,
-          { teamRunId, agentRunId: memberRunId, beforeCursor },
-        );
-        pages.push(result.getTeamMemberEventMonitorActiveTracePage);
-        beforeCursor = result.getTeamMemberEventMonitorActiveTracePage.beforeCursor;
-      } while (pages.at(-1)?.hasEarlier);
-
-      await expect(execGraphql(
-        STANDALONE_ACTIVE_TRACE_PAGE_QUERY,
-        { runId: otherRunId, beforeCursor: pages[0]?.beforeCursor },
-      )).rejects.toThrow("does not belong to this run subject");
-      // A team member is not a standalone run: the standalone query refuses its id outright.
-      await expect(execGraphql(
-        STANDALONE_ACTIVE_TRACE_PAGE_QUERY,
-        { runId: memberRunId, beforeCursor: pages[0]?.beforeCursor },
-      )).rejects.toThrow(`Run package 'agent:${memberRunId}' is unavailable`);
+      pages = await readToTheBeginning(memberRunId, teamRunId);
+      const window = pages[0]!;
+      await expect(readHistory(otherRunId, { before: window.earlier, beforeTurnId: firstTurnOf(window) }))
+        .rejects.toThrow("This history page cursor belongs to another run.");
+      // The member read without its Team is another subject too.
+      await expect(readHistory(memberRunId, { before: window.earlier, beforeTurnId: firstTurnOf(window) })).rejects.toThrow();
     } finally {
       reads.restore();
     }
-
-    expect(pages.map(pageEventIndexes)).toEqual([
-      Array.from({ length: 150 }, (_, index) => index + 125),
-      Array.from({ length: 50 }, (_, index) => index + 75),
-      Array.from({ length: 50 }, (_, index) => index + 25),
-      Array.from({ length: 25 }, (_, index) => index),
-    ]);
-    pages.forEach(expectStableUniquePageIdentity);
-    expect(new Set(pages.flatMap((page) => page.events.map((event) => event.eventId))).size).toBe(275);
+    expect(pages.map(eventIndexes)).toEqual([range(175, 274), range(75, 174), range(0, 74)]);
     expect(reads.paths).toContain(path.resolve(files.activePath));
     expect(reads.paths).not.toContain(path.resolve(files.archivePath));
-    expect(reads.paths).toContain(path.resolve(files.manifestPath));
     expect(await sha256(files.archivePath)).toBe(archiveHashBefore);
   });
 
-  it("keeps a cursor valid across append and expires it after an atomic active rewrite", async () => {
+  it("keeps a cursor valid across an append and expires it after an atomic rewrite of the active file", async () => {
     const runId = "active-page-cursor-lifecycle";
     const runDir = path.join(memoryDir, "agents", runId);
     await writeStandaloneMetadata(runId, runDir);
-    const rows = Array.from({ length: 275 }, (_, index) =>
-      userTrace(`cursor-event-${index}`, index + 3, `event-${index}`));
+    const rows = Array.from({ length: 275 }, (_, index) => userTrace(`cursor-event-${index}`, index + 3, `event-${index}`));
     const files = await archivePrefix(runDir, "cursor", rows);
     const archiveHashBefore = await sha256(files.archivePath);
 
-    const first = (await execGraphql<{ getRunEventMonitorActiveTracePage: ActiveTracePagePayload }>(
-      STANDALONE_ACTIVE_TRACE_PAGE_QUERY,
-      { runId, beforeCursor: null },
-    )).getRunEventMonitorActiveTracePage;
-    expect(pageEventIndexes(first)).toEqual(Array.from({ length: 150 }, (_, index) => index + 125));
-    expect(first.beforeCursor).toBeTruthy();
+    const window = await readHistory(runId);
+    expect(eventIndexes(window)).toEqual(range(175, 274));
+    expect(window.earlier).toBeTruthy();
+    const beforeTurnId = firstTurnOf(window);
 
-    await fs.appendFile(
-      files.activePath,
-      `${JSON.stringify(userTrace("cursor-event-275", 278, "event-275"))}\n`,
-      "utf8",
-    );
-    const afterAppend = (await execGraphql<{ getRunEventMonitorActiveTracePage: ActiveTracePagePayload }>(
-      STANDALONE_ACTIVE_TRACE_PAGE_QUERY,
-      { runId, beforeCursor: first.beforeCursor },
-    )).getRunEventMonitorActiveTracePage;
-    expect(afterAppend.activeGeneration).toBe(first.activeGeneration);
-    expect(afterAppend.cursorStatus).toBe("VALID");
-    expect(pageEventIndexes(afterAppend)).toEqual(Array.from({ length: 50 }, (_, index) => index + 75));
+    await fs.appendFile(files.activePath, `${JSON.stringify(userTrace("cursor-event-275", 278, "event-275"))}\n`, "utf8");
+    const afterAppend = await readHistory(runId, { before: window.earlier, beforeTurnId });
+    expect(eventIndexes(afterAppend), "an append keeps the cursor and the page before the view's first turn").toEqual(range(75, 174));
 
     const replacementPath = `${files.activePath}.replacement`;
     await writeJsonl(replacementPath, rows.slice(1));
     await fs.rename(replacementPath, files.activePath);
-    const afterRewrite = (await execGraphql<{ getRunEventMonitorActiveTracePage: ActiveTracePagePayload }>(
-      STANDALONE_ACTIVE_TRACE_PAGE_QUERY,
-      { runId, beforeCursor: afterAppend.beforeCursor },
-    )).getRunEventMonitorActiveTracePage;
-    expect(afterRewrite).toMatchObject({
-      events: [],
-      beforeCursor: null,
-      hasEarlier: false,
-      loadedEarlierCount: 0,
-      cursorStatus: "EXPIRED",
-    });
-    expect(afterRewrite.activeGeneration).not.toBe(first.activeGeneration);
+    await expect(readHistory(runId, { before: afterAppend.earlier, beforeTurnId: firstTurnOf(afterAppend) }),
+      "a rewritten trace expires the cursor: the view takes a new snapshot").rejects.toThrow("HISTORY_PAGE_EXPIRED");
     expect(await sha256(files.archivePath)).toBe(archiveHashBefore);
   });
 
-  it("serializes production media and shallow tool state without multi-megabyte result or log payload", async () => {
+  it("reads media and a tool call in the live frames' shape, its result included (DEC-004: a large result is in the window)", async () => {
     const runId = "active-page-closed-payload";
     const runDir = path.join(memoryDir, "agents", runId);
     await writeStandaloneMetadata(runId, runDir);
     const activePath = path.join(runDir, RAW_TRACES_ACTIVE_MEMORY_FILE_NAME);
     const resultSentinel = "ACTIVE_PAGE_RESULT_SENTINEL".repeat(180_000);
     const baseRows: Record<string, unknown>[] = [
-      {
-        ...userTrace("media-user", 1, "user media"),
-        media: { images: ["workspace://images/user.png"] },
-      },
+      { ...userTrace("media-user", 1, "user media"), media: { images: ["workspace://images/user.png"] } },
       assistantTrace("media-assistant", 2, "assistant media", {
         images: ["https://example.invalid/assistant.png"],
         audio: ["workspace://audio/assistant.wav"],
@@ -898,48 +634,25 @@ describe("recent run projection GraphQL e2e", () => {
       ts: 1_800_000_004, source_event: "api-e2e",
     });
 
-    await writeJsonl(activePath, [...baseRows, resultRow({ resultSentinel, logs: ["HIDDEN_TOOL_LOG"] })]);
+    await writeJsonl(activePath, [...baseRows, resultRow({ resultSentinel, logs: ["TOOL_LOG_IN_RESULT"] })]);
     const activeBytes = (await fs.stat(activePath)).size;
     expect(activeBytes).toBeGreaterThan(4 * 1024 * 1024);
     const startedAt = performance.now();
-    const withHugeResult = (await execGraphql<{ getRunEventMonitorActiveTracePage: ActiveTracePagePayload }>(
-      STANDALONE_ACTIVE_TRACE_PAGE_QUERY,
-      { runId, beforeCursor: null },
-    )).getRunEventMonitorActiveTracePage;
+    const read = await readHistory(runId);
     const elapsedMs = performance.now() - startedAt;
-    const hugeEvents = JSON.stringify(withHugeResult.events);
-    expect(hugeEvents).not.toContain("ACTIVE_PAGE_RESULT_SENTINEL");
-    expect(hugeEvents).not.toContain("HIDDEN_TOOL_LOG");
-    expect(hugeEvents).not.toContain("hidden");
+    const rows = historyEntriesOfFrames(read.frames);
+    // The fixture's tool-call media and result text are not rows: the read gives what the live frames give (C-2), and no
+    // recorder stores media on a tool trace (agent-memory/domain/memory-recording-models.ts: `media?: never`); the pre-688
+    // page drew them from these fixture fields only.
+    expect(rows.map((entry) => entry.kind)).toEqual(["message", "message", "tool_call"]);
+    expect(rows[0]).toMatchObject({ role: "user", content: "user media", fileAttachments: [expect.objectContaining({ fileType: "image", uri: "workspace://images/user.png" })] });
+    expect(rows[1]).toMatchObject({ role: "assistant", content: "assistant media",
+      media: { images: ["https://example.invalid/assistant.png"], audio: ["workspace://audio/assistant.wav"] } });
+    // A stored tool call reads as the live frames show it (C-2): its arguments and its result.
+    expect(rows[2]).toMatchObject({ invocationId: "call-1", toolName: "search_web", toolStatus: "success",
+      toolArgs: { query: "cats", hidden: { deep: true } }, toolResult: { resultSentinel, logs: ["TOOL_LOG_IN_RESULT"] } });
     expect(elapsedMs).toBeLessThan(2_000);
-
-    await writeJsonl(activePath, [...baseRows, resultRow(null)]);
-    const withNullResult = (await execGraphql<{ getRunEventMonitorActiveTracePage: ActiveTracePagePayload }>(
-      STANDALONE_ACTIVE_TRACE_PAGE_QUERY,
-      { runId, beforeCursor: null },
-    )).getRunEventMonitorActiveTracePage;
-    expect(JSON.stringify(withNullResult.events)).toBe(hugeEvents);
-    expect(withHugeResult.events.flatMap((event) => event.visuals.map((visual) => visual.kind))).toEqual([
-      "user", "assistant_text", "media", "media", "tool_card", "assistant_text", "media",
-    ]);
-    expect(withHugeResult.events[0]?.visuals[0]).toMatchObject({
-      kind: "user",
-      attachments: [{ fileType: "image", locator: "workspace://images/user.png" }],
-    });
-    expect(withHugeResult.events.at(-1)?.visuals[0]).toMatchObject({
-      kind: "tool_card",
-      invocationId: "call-1",
-      toolName: "search_web",
-      statusKey: "success",
-    });
-    // A JSON object of the call's summary argument keys and their string values (autobyteus-609 D-E): only the query here.
-    expect((withHugeResult.events.at(-1)?.visuals[0] as { summaryArgs?: unknown }).summaryArgs).toEqual({ query: "cats" });
-    console.info("[active-trace-page-closed-payload-metrics]", JSON.stringify({
-      fixtureBytes: activeBytes,
-      returnedEvents: withHugeResult.events.length,
-      returnedVisuals: withHugeResult.events.reduce((sum, event) => sum + event.visuals.length, 0),
-      serializedEventBytes: Buffer.byteLength(hugeEvents),
-      totalMs: Number(elapsedMs.toFixed(3)),
-    }));
+    console.info("[run-history-read-tool-result-metrics]", JSON.stringify({ fixtureBytes: activeBytes, frames: read.frames.length,
+      payloadBytes: Buffer.byteLength(JSON.stringify(read)), totalMs: Number(elapsedMs.toFixed(3)) }));
   }, 15_000);
 });

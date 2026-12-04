@@ -48,7 +48,8 @@ const startNodeB = async () => {
     runAgentStatuses: () => [],
   };
   const roots = { storedLinkCheck: async () => "proceed" as const, runAgents: () => access } as unknown as RemoteRootDirectory;
-  const provider = new RemoteRunViewProvider(roots, { runTitle: async () => null, runLaunches: async () => [], agentProjection: async () => { throw new Error("unused"); } });
+  const provider = new RemoteRunViewProvider(roots, { runTitle: async () => null, runLaunches: async () => [],
+    agentHistoryWindow: async () => { throw new Error("unused"); } });
   services.current = { gateway: new PeerGateway({ receivedFiles: NO_FILES_RECEIVED,
     ownNodeId: async () => SELF,     peers: { findByNodeId: async (nodeId) => (nodeId === ALPHA.nodeId ? ALPHA : null) },
     delegatedRuns: {} as never, messages: {} as never, availableAgents: {} as never, runningAgents: {} as never, runViews: provider, delegatedRunStates: {} as never, peerRunMembers: {} as never,

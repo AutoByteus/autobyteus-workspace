@@ -27,6 +27,7 @@ import { parseRunStatusServerMessage, type RunStatusServerMessage } from "@autob
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { pairNodes } from "../helpers/pair-nodes.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 const ENABLED = process.env.RUN_PEER_BACKGROUND_STATUS_E2E === "1" && process.platform !== "win32";
 const SERVER_DIR = path.resolve(__dirname, "../../..");
 const AGY_CLI = path.resolve(__dirname, "../../fixtures/agy-failure-cli.mjs");
@@ -123,7 +124,7 @@ describe.skipIf(!ENABLED)("A peer run's background task count on its delegator's
     socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { agent_run_id: delegatorRunId, message_id: `e2e-${randomUUID()}`,
       dedupe_key: `agent_run_input:e2e:${randomUUID()}`, content: `CALL_TOOL:${JSON.stringify(call)}`, context_file_paths: [], image_urls: [] } }));
     const delegated = await until(async () => {
-      const conversation = JSON.stringify((await alpha!.gql("query($id:String!){getRunProjection(runId:$id){conversation}}", { id: delegatorRunId })).getRunProjection?.conversation ?? []);
+      const conversation = JSON.stringify(historyEntriesOfFrames((await alpha!.gql("query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}", { id: delegatorRunId })).getRunProjection?.conversation ?? []) ?? []);
       const match = conversation.match(/target_agent_run_id\\?"\s*:\s*\\?"([^"\\]+)/);
       return match ? { peerRunId: match[1]!, conversation: conversation.slice(conversation.indexOf("CALLED"), conversation.indexOf("CALLED") + 600) } : null;
     }, "delegate_task result", 90_000);

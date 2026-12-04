@@ -323,7 +323,7 @@ export const buildStudioServer = async (input: {
       orgContainers: taskSide.containers,
       // One notice slot: the agent runtime hand-over first (a pending tool list notice must not delay it by one input),
       // then the restart reminder, tool list updates, skill notices and background task notices (one notice per input).
-      platformInputNotices: new AgentRunPlatformNotices([runtimeHandoverNotices, restartReminders, ...platformNotices.sources, runEvents.detector]),
+      platformInputNotices: new AgentRunPlatformNotices([runtimeHandoverNotices, restartReminders, ...platformNotices.sources, runEvents.detector, taskSide.agentActivity]),
       definitionChanges: hostDefinitionServices.agentDefinitionChanges, teamChangeNotices: platformNotices.teamChangeNotices,
       runtimeSwitching: { memory: new RuntimeSwitchRecorder() },
       remoteChannel: remote.channel, peerDiscovery: remote.discovery,

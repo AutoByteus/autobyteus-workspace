@@ -1,7 +1,7 @@
 import type { AgentOperationResult } from "../../../agent-execution/domain/agent-operation-result.js";
 import type { PeerAgentRunLink } from "./peer-run-link.js";
-import { peerObserve, peerOwnerCommand, peerReadConversation, peerStatuses, type PeerChannel, type PeerRunStatus } from "./peer-run-calls.js";
-import type { RemoteAgentProjection, RemoteRunObservationStream, RemoteRunObserver } from "./remote-run-channel.js";
+import { peerObserve, peerOwnerCommand, peerStatuses, type PeerChannel, type PeerRunStatus } from "./peer-run-calls.js";
+import type { RemoteRunObservationStream, RemoteRunObserver } from "./remote-run-channel.js";
 
 /** A message from this node's owner, with its window identity (`message_id`, `dedupe_key`); text only. */
 export type PeerMessage = Readonly<{ content: string; messageId: string; dedupeKey: string }>;
@@ -29,10 +29,6 @@ export class PeerAgentRun {
 
   interrupt(): Promise<AgentOperationResult> {
     return peerOwnerCommand(this.link, this.channel, this.runId, { kind: "interrupt" });
-  }
-
-  readConversation(): Promise<RemoteAgentProjection> {
-    return peerReadConversation(this.link, this.channel, this.runId);
   }
 
   observe(observer: RemoteRunObserver): RemoteRunObservationStream | null {

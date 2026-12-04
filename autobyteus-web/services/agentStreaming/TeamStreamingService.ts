@@ -7,7 +7,7 @@ import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
 import type { ToolApprovalTarget } from '~/types/segments';
 import { WebSocketClient, ConnectionState, type IWebSocketClient } from './transport';
 import type { InterruptOutcome, PendingInterruptCommand } from './protocol';
-import { dispatchAgentStreamMessage } from './agentStreamMessageProjector';
+import { applyLiveAgentFrame } from './agentStreamMessageProjector';
 import { getActiveRemoteAccessCredential } from '~/utils/remoteAccess/authorizedTransport';
 import { buildAuthenticatedWebSocketUrl } from '~/utils/remoteAccess/websocketAuth';
 import {
@@ -17,7 +17,6 @@ import {
   settlePendingInterruptAck,
 } from './interruptCommandAdmission';
 import { HeldUntilRebind } from './heldUntilRebind';
-import { TeamToolApprovalTargetTracker } from './TeamToolApprovalTargetTracker';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
 import { useTokenUsageMeterStore } from '~/stores/tokenUsageMeterStore';
@@ -32,10 +31,7 @@ import type { TeamExecutionEffect } from '~/services/teamExecution/teamExecution
 import { useRunTreeStore } from '~/stores/runTreeStore';
 import { useCollaborationParticipantMessagesStore } from '~/services/collaborationMessages/collaborationParticipantMessages';
 import { treeRowOfAgent } from '~/utils/runTree/runTreeAgents';
-import {
-  beginTeamMemberGeneration,
-  invalidateTeamMemberProjection,
-} from '~/services/runHydration/teamMemberProjectionHydrationService';
+import { showFocusedTeamMember } from '~/services/teamExecution/teamMemberStreams';
 import { createRandomId } from '~/utils/randomId';
 import { LiveStreamReconnectScheduler } from '~/services/liveStreamLifecycle/liveStreamReconnectScheduler';
 import { TeamSendAdmissions } from './teamSendAdmission';
@@ -73,7 +69,6 @@ export class TeamStreamingService {
   private readonly interruptsAwaitingRebind = new HeldUntilRebind();
   private readonly teamSends = new TeamSendAdmissions();
   private readonly onStreamRecoveryRequired: (notice: TeamStreamRecoveryNotice) => void;
-  private readonly approvalTracker = new TeamToolApprovalTargetTracker();
   private teamContext: AgentTeamContext | null = null;
   private teamRunId: string | null = null;
   private phase: TeamStreamSyncPhase = 'disconnected';
@@ -145,7 +140,6 @@ export class TeamStreamingService {
     this.teamRunId = null;
     this.phase = 'disconnected';
     this.expectedBaseChangeSequence = null;
-    this.approvalTracker.clear();
   }
 
   sendMessage(content: string, agentRunId: string, contextFilePaths: string[] = [], imageUrls: string[] = [], identity: { messageId?: string; dedupeKey?: string; mentions?: readonly CollaboratorMentionDto[] } = {}): Promise<void> {
@@ -163,11 +157,12 @@ export class TeamStreamingService {
     return admission.promise;
   }
 
-  approveTool(invocationId: string, target?: ToolApprovalTarget | null, reason?: string): void {
+  /** A tool decision for the member that asked: the member's view names it (autobyteus-688 C-6). */
+  approveTool(invocationId: string, target: ToolApprovalTarget, reason?: string): void {
     this.sendToolDecision('APPROVE_TOOL', invocationId, target, reason);
   }
 
-  denyTool(invocationId: string, target?: ToolApprovalTarget | null, reason?: string): void {
+  denyTool(invocationId: string, target: ToolApprovalTarget, reason?: string): void {
     this.sendToolDecision('DENY_TOOL', invocationId, target, reason);
   }
 
@@ -203,12 +198,9 @@ export class TeamStreamingService {
     this.bindListeners();
   }
 
-  private sendToolDecision(decision: 'APPROVE_TOOL' | 'DENY_TOOL', invocationId: string, target?: ToolApprovalTarget | null, reason?: string): void {
-    const resolved = this.approvalTracker.resolveTarget(invocationId, target);
-    if (!resolved) throw new Error(`No exact AgentRun target is registered for tool invocation '${invocationId}'.`);
-    this.requireCurrentAgentRun(resolved.agentRunId);
-    this.wsClient.send(serializeTeamStreamClientMessage(createTeamToolDecisionMessage({ decision, invocationId, agentRunId: resolved.agentRunId, reason })));
-    this.approvalTracker.complete(invocationId);
+  private sendToolDecision(decision: 'APPROVE_TOOL' | 'DENY_TOOL', invocationId: string, target: ToolApprovalTarget, reason?: string): void {
+    this.requireCurrentAgentRun(target.agentRunId);
+    this.wsClient.send(serializeTeamStreamClientMessage(createTeamToolDecisionMessage({ decision, invocationId, agentRunId: target.agentRunId, reason })));
   }
 
   private connectTransport(teamRunId: string): void {
@@ -394,9 +386,9 @@ export class TeamStreamingService {
     for (const effect of effects) {
       if (effect.kind === 'team_stream_recovery_required') {
         this.enterReopenRequired(true);
-      } else if (effect.kind === 'invalidate_team_member_projections') {
-        // A fresh snapshot rebuilt the view: a new member-loader generation (autobyteus-358).
-        beginTeamMemberGeneration(context);
+      } else if (effect.kind === 'show_focused_team_member') {
+        // A fresh snapshot rebuilt the view: its shown member opens on the rebuilt context (C-6).
+        if (this.isMountedContext(context)) showFocusedTeamMember(context);
       } else if (effect.kind === 'append_collaboration_message') {
         useCollaborationParticipantMessagesStore().append('agent_team', context.view.getRootTeamRunId(), effect.message);
       } else if (effect.kind === 'reload_collaboration_messages') {
@@ -404,20 +396,9 @@ export class TeamStreamingService {
           (agentRunId) => context.view.getMemberAddress(agentRunId) !== null);
       } else if (effect.kind === 'adopt_collaboration_messages') {
         useCollaborationParticipantMessagesStore().adoptRoot('agent_team', context.view.getRootTeamRunId(), effect.rebuild);
-      } else if (effect.kind === 'invalidate_team_member_projection') {
-        effect.agentRunIds.forEach((agentRunId) => {
-          invalidateTeamMemberProjection(context, agentRunId);
-        });
       } else if (effect.kind === 'reconcile_team_navigation') {
         if (this.isMountedContext(context)) {
           useRunHistoryStore().refreshRunNavigationTopology('team-stream-structure');
-        }
-      } else if (effect.kind === 'reconcile_focused_team_member_projection') {
-        if (this.isMountedContext(context)) {
-          void useRunHistoryStore().reconcileFocusedTeamMemberProjection(
-            context.view.getRootTeamRunId(),
-            context.view.getFocusedAgentRunId(),
-          );
         }
       } else if (effect.kind === 'apply_run_tree_change') {
         const ref = this.treeRefOf(context);
@@ -432,14 +413,15 @@ export class TeamStreamingService {
       } else if (effect.kind === 'dispatch_agent') {
         const agentContext = context.view.getAgentContext(effect.agentRunId);
         if (!agentContext) continue;
-        this.approvalTracker.track(effect.message);
-        dispatchAgentStreamMessage(toAgentProjectionMessage(effect.message, effect.agentRunId), {
-          kind: 'team_member',
+        const target = {
+          kind: 'team_member' as const,
           context: agentContext,
           teamRunId: context.view.getRootTeamRunId(),
           agentRunId: effect.agentRunId,
           memberAddress: context.view.getMemberAddress(effect.agentRunId)!,
-        });
+        };
+        // A member's status, or an error answered for it; its conversation is its own stream's (autobyteus-688 C-6).
+        applyLiveAgentFrame(toAgentProjectionMessage(effect.message, effect.agentRunId), target);
       }
     }
   }
@@ -456,7 +438,6 @@ export class TeamStreamingService {
     // This service never reconnects (the store replaces it): its Stops end now.
     this.settleInterruptsNow();
     this.teamSends.drain('Team message admission was cancelled because Team stream recovery is required.');
-    this.approvalTracker.clear();
     this.reconnect.startOver();
     this.wsClient.disconnect();
     if (notify && this.teamRunId) {

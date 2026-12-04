@@ -1,9 +1,15 @@
 // The runner: the devkit script that runs INSIDE the engine process (the installation's
 // executable in Node mode, or the developer's Node for a server folder). It reports which
 // AutoByteus runs the work, waits for the devkit's `run` command, calls the engine entry
-// (`<serverRoot>/dist/index.js`: validateStandaloneApplicationPackage and
-// startStandaloneApplicationHost, DESIGN.md rule 9, third exception), and reports the
-// result. It stays plain ESM with Node built-ins only, because Node 22 and the Node inside
+// (`<serverRoot>/dist/index.js`: validateStandaloneApplicationPackage,
+// startStandaloneApplicationHost and configureStandaloneApplication, DESIGN.md rule 9, third
+// exception), and reports the result.
+//
+// Started for configure (`--operation configure --server-root <path>`), it loads the entry
+// before its `engine` event and reports there whether the entry can configure, so `config`
+// refuses an engine that cannot before it asks for a secret. For validate and host the entry is
+// loaded only at `run`, after the devkit's minimum-version check (autobyteus-39 N-B6). The runner
+// never logs or echoes a request: a configure request can carry a secret. It stays plain ESM with Node built-ins only, because Node 22 and the Node inside
 // the desktop app's Electron both run it.
 //
 // Stop rule: one idempotent closeOnce() closes the host, within the server's own 10 s
@@ -21,6 +27,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type {
   EngineCommand,
+  EngineConfigureRequest,
   EngineEvent,
   EngineHostRequest,
   EngineKind,
@@ -47,7 +54,20 @@ type EngineEntry = {
     port: number | null;
     publicBaseUrl: string | null;
   }) => Promise<EngineHostHandle>;
+  // From autobyteus-39 on; an older engine has no such export.
+  configureStandaloneApplication?: (input: {
+    packageRoot: string;
+    localApplicationId: string;
+    appDataDir: string;
+    changes: EngineConfigureRequest['changes'];
+  }) => Promise<unknown>;
 };
+
+// The devkit's controller and `config` refuse with the same line when the `engine` event says
+// the entry cannot configure; this is the runner's own second guard at `run`.
+const CANNOT_CONFIGURE = 'This AutoByteus cannot configure standalone applications. Update AutoByteus.';
+
+const canConfigure = (entry: EngineEntry): boolean => typeof entry.configureStandaloneApplication === 'function';
 
 const describeError = (error: unknown): string => (
   error instanceof Error ? error.message : String(error)
@@ -65,9 +85,13 @@ const send = (event: EngineEvent): Promise<void> => new Promise((resolve) => {
   }
 });
 
+const readArgument = (name: string): string | undefined => {
+  const index = process.argv.indexOf(name);
+  return index >= 0 ? process.argv[index + 1] : undefined;
+};
+
 const readKind = (): EngineKind => {
-  const index = process.argv.indexOf('--kind');
-  const value = index >= 0 ? process.argv[index + 1] : undefined;
+  const value = readArgument('--kind');
   if (value === 'installation' || value === 'serverFolder') {
     return value;
   }
@@ -163,6 +187,20 @@ const runValidate = async (request: EngineValidateRequest): Promise<void> => {
   await exitAfterSend(0, { event: 'valid' });
 };
 
+const runConfigure = async (request: EngineConfigureRequest): Promise<void> => {
+  const entry = await loadEngineEntry(request.serverRoot);
+  if (!canConfigure(entry)) {
+    throw new Error(CANNOT_CONFIGURE);
+  }
+  const result = await entry.configureStandaloneApplication!({
+    packageRoot: request.packageRoot,
+    localApplicationId: request.localApplicationId,
+    appDataDir: request.appDataDir,
+    changes: request.changes,
+  });
+  await exitAfterSend(0, { event: 'configured', result: result as Extract<EngineEvent, { event: 'configured' }>['result'] });
+};
+
 const runHost = async (request: EngineHostRequest): Promise<void> => {
   const entry = await loadEngineEntry(request.serverRoot);
   hostStart = entry.startStandaloneApplicationHost({
@@ -187,6 +225,8 @@ const run = async (command: EngineRunCommand): Promise<void> => {
   try {
     if (command.operation === 'validate') {
       await runValidate(command);
+    } else if (command.operation === 'configure') {
+      await runConfigure(command);
     } else {
       await runHost(command);
     }
@@ -232,7 +272,22 @@ const main = async (): Promise<void> => {
       return;
     }
   }
-  await send({ event: 'engine', autobyteusVersion });
+  if (readArgument('--operation') !== 'configure') {
+    await send({ event: 'engine', autobyteusVersion });
+    return;
+  }
+  const serverRoot = readArgument('--server-root');
+  if (!serverRoot) {
+    throw new Error('The engine runner needs --server-root for --operation configure.');
+  }
+  let entry: EngineEntry;
+  try {
+    entry = await loadEngineEntry(serverRoot);
+  } catch (error) {
+    await fail(error);
+    return;
+  }
+  await send({ event: 'engine', autobyteusVersion, canConfigure: canConfigure(entry) });
 };
 
 main().catch((error: unknown) => {

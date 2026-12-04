@@ -33,7 +33,7 @@ const teamView = (root: RootTeamRun): LiveUnitView => Object.freeze({
     trigger: snapshot.details.trigger ?? null, errorMessage: snapshot.details.errorMessage ?? null })),
   inputStates: () => root.getInputStateSnapshots(),
   hasOpenWork: () => root.hasOpenExecutionWork(),
-  subscribe: (listener) => root.subscribeToEvents(({ event }) => {
+  subscribe: (listener) => root.subscribeToEvents((event) => {
     // The Team's own rows are its tree's (the Org's rows are composed from its units' trees).
     if (isRunTreeChangedEvent(event as never)) return;
     if (event.eventSourceType === TeamRunEventSourceType.MEMBERSHIP) { listener({ kind: "parts_changed" }); return; }

@@ -1,0 +1,35 @@
+{
+  "startedAt": "2026-12-03T19:43:57.537Z",
+  "commit": "bade199959d19d2b83463fbd36b6bfc9e96fa879",
+  "runtime": {
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-r5-process-browser-aqwZ3l/server-data",
+    "workspace": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-r5-process-browser-aqwZ3l/workspace",
+    "backendUrl": "http://127.0.0.1:61263",
+    "frontendUrl": "http://127.0.0.1:61264"
+  },
+  "identities": {},
+  "cases": {},
+  "processes": [
+    {
+      "label": "backend-A",
+      "pid": 74942,
+      "readyAt": "2026-12-03T19:44:01.623Z"
+    }
+  ],
+  "failures": [
+    {
+      "message": "The live AGY model 'gemini-3.8-flash-low' is not offered by the installed agy (offered: gemini-4-carbon-high, gemini-4-carbon-low, gemini-4-carbon-medium, gemini-4-hydrogen-high, gemini-4-hydrogen-low, gemini-4-hydrogen-medium, gemini-4-hydrogen-xhigh, gemini-4-neon-high, gemini-4-neon-low, gemini-4-neon-medium, gemini-4-neon-xhigh, gemini-pro-orchestrator-argon, gemini-pro-orchestrator, gemini-pro-orchestrator-neon, claude-opus-5-5-high, claude-opus-5-5-low, claude-opus-5-5-medium, claude-sonnet-5-5-high, claude-sonnet-5-5-low, claude-sonnet-5-5-medium). Run `agy models` and set AGY_E2E_MODEL to an offered model.",
+      "stack": "Error: The live AGY model 'gemini-3.8-flash-low' is not offered by the installed agy (offered: gemini-4-carbon-high, gemini-4-carbon-low, gemini-4-carbon-medium, gemini-4-hydrogen-high, gemini-4-hydrogen-low, gemini-4-hydrogen-medium, gemini-4-hydrogen-xhigh, gemini-4-neon-high, gemini-4-neon-low, gemini-4-neon-medium, gemini-4-neon-xhigh, gemini-pro-orchestrator-argon, gemini-pro-orchestrator, gemini-pro-orchestrator-neon, claude-opus-5-5-high, claude-opus-5-5-low, claude-opus-5-5-medium, claude-sonnet-5-5-high, claude-sonnet-5-5-low, claude-sonnet-5-5-medium). Run `agy models` and set AGY_E2E_MODEL to an offered model.\n    at pickOfferedAgyModel (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/test-support/live-e2e/agy-live-model.mjs:28:11)\n    at model (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/autobyteus-web/tests/e2e/agy-process-restart-focus-continuation-probe.mjs:44:29)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-reds-725-round-b/autobyteus-web/tests/e2e/agy-process-restart-focus-continuation-probe.mjs:94:11"
+    }
+  ],
+  "cleanup": {
+    "backend": {
+      "pid": 74942,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    "ownedDataRootRemoved": true
+  },
+  "result": "Fail",
+  "finishedAt": "2026-12-03T19:44:04.245Z"
+}

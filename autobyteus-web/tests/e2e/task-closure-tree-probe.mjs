@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 import { waitRunSocketReady } from './fixtures/run-socket-ready.mjs';
 import { readRunTree, delegatedNodes } from './fixtures/run-tree.mjs';
+import { historyEntriesOfFrames } from './history-entries.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -374,7 +375,10 @@ const analyzeLeave = (frames) => {
  * content` (the timestamp is left out). `startCommSampler` records the rows every frame, so a row that drops out or loses
  * its counterpart name while the view rebuilds after a closure is seen (code review residual risk C-06).
  */
-const openCommTab = (page, kind) => page.locator('[data-test="right-side-tab-list"]').getByText(kind === 'org' ? 'Org' : 'Team', { exact: true }).click();
+// The root's communication tab: "Messages" for an Agent root (its agent's messages, autobyteus-565 DEC-003), "Team" for a
+// Team root, "Org" for an Agent Org root.
+const commTabLabel = (kind) => kind === 'org' ? 'Org' : kind === 'agent' ? 'Messages' : 'Team';
+const openCommTab = (page, kind) => page.locator('[data-test="right-side-tab-list"]').getByText(commTabLabel(kind), { exact: true }).click();
 const COMM_ROWS = `() => [...document.querySelectorAll('[data-test="workspace-right-panel"] [data-test="team-communication-message-summary"]')]
   .map((row) => [row.querySelector('[data-test="team-communication-direction-icon"]')?.getAttribute('data-icon') ?? '',
     ...[...row.querySelectorAll('p')].map((p) => p.textContent.replace(/\\s+/g, ' ').trim())].join(' | '))`;
@@ -439,8 +443,8 @@ const liveDone = async (kind, label) => {
     const selection = managerRow ? await managerRow.getAttribute('aria-selected') : await runRow.evaluate((e) => getComputedStyle(e).backgroundColor);
     assert(selection === (managerRow ? 'true' : SELECTED_BG), 'selection did not return to the root (Manager)', { selection });
     await shot(page, `${kind}-live-after`);
-    // The root's communication tab is "Team" for Agent and Team roots and "Org" for Agent Org roots.
-    await page.locator('[data-test="right-side-tab-list"]').getByText(kind === 'org' ? 'Org' : 'Team', { exact: true }).click();
+    // Baseline fix (autobyteus-565, before 688): an Agent root's tab is "Messages".
+    await openCommTab(page, kind);
     await until('Team tab message kept', async () => /Status of the release notes\?/.test(await page.locator('[data-test="workspace-right-panel"]').innerText()), 10000);
     // autobyteus-469 AC-011: the same rows, each with the same counterpart name, after the closure; AC-001: the tree file
     // on disk holds no local delegated run.
@@ -856,7 +860,7 @@ const watchPresence = (page, selectors) => page.evaluate((sels) => {
   check();
 }, selectors);
 /** The Manager's own conversation of a standalone Agent root (the scripted actor replies `CALLED:<tool result>`). */
-const managerConversation = async (root) => JSON.stringify((await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: root.rootId })).getRunProjection?.conversation ?? []);
+const managerConversation = async (root) => JSON.stringify(historyEntriesOfFrames((await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: root.rootId })).getRunProjection?.conversation ?? []) ?? []);
 /**
  * REQ-008 / AC-002 / AC-003 / AC-004 / AC-005 in the tree and on the board. The Task Team copy finishes Task B (its row
  * leaves), then the Manager gives it follow-up Task B2 by its team run ID: the row comes back live without reload, the

@@ -1,0 +1,26 @@
+# F-API-2 (API/E2E, autobyteus-688 Part B, 2026-12-02): a client connected before a runtime switch never receives the switch marker
+# Suite: autobyteus-server-ts/tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts RS-01 (and peer-runtime-switch-two-server PRS-01/02, same assertion)
+# Code: 6819358de4 (dist built from it); env -i; scripted AGY CLI and LM Studio stand-in; test-owned data roots.
+# Assertion (CR-461-116): "the chat shows the marker once" -- a client connected before the switch is shown it once, in the
+# snapshot the activation sends (its stored part), not also as a numbered live echo. Received: 0.
+#
+# 1. Frames the client received over the switch turn (types; snapshots with their frame types; notices with their text):
+["CONNECTED","AGENT_STATUS",{"t":"AGENT_STREAM_SNAPSHOT","frames":["SYSTEM_INSTRUCTIONS_SUPPLIED","TURN_STARTED","USER_MESSAGE","SEGMENT_START","SEGMENT_CONTENT","SEGMENT_END","TURN_COMPLETED"]},"AGENT_STATUS","AGENT_COMMAND_ACK",{"t":"AGENT_STREAM_SNAPSHOT","frames":["SYSTEM_INSTRUCTIONS_SUPPLIED","TURN_STARTED","USER_MESSAGE","SEGMENT_START","SEGMENT_CONTENT","SEGMENT_END","TURN_COMPLETED"]},"AGENT_STATUS","AGENT_INPUT_STATE","AGENT_STATUS","TURN_STARTED","USER_MESSAGE","AGENT_INPUT_STATE","AGENT_INPUT_STATE","SEGMENT_START","SEGMENT_CONTENT_BATCH","SEGMENT_END","TURN_COMPLETED","AGENT_STATUS","AGENT_INPUT_STATE"]
+#    -> the activation snapshot (2nd) holds the native turn only; no SYSTEM_TASK_NOTIFICATION live.
+# 2. The stored history right after (agentRunHistoryPage, the reload's read): the marker IS there, as its own unit with turn_id "runtime_switch":
+["SYSTEM_INSTRUCTIONS_SUPPLIED","TURN_STARTED","USER_MESSAGE","SEGMENT_START","SEGMENT_CONTENT","SEGMENT_END","TURN_COMPLETED","TURN_STARTED","SYSTEM_TASK_NOTIFICATION:Agent runtime changed from AutoByteus (rs-native-a:lmstudio@:turn=runtime_switch","TURN_COMPLETED","TURN_STARTED","USER_MESSAGE","SEGMENT_START","SEGMENT_CONTENT","SEGMENT_END","TURN_COMPLETED"]
+# 3. The active file's first records: the marker (trace turn_id "runtime_switch"), then the user's input and the reply.
+[{"t":"system_task_notification","turn":"runtime_switch","c":"Agent runtime changed from AutoByteus (rs-native-a"},{"t":"user","turn":"37a76957-…","c":"ECHO_INPUT"},{"t":"assistant","turn":"37a76957-…","c":"ECHO:\"[System: runtime hand-over]\nAnother agent w"}]
+#
+# Likely cause (to confirm by the code reviewer): activeRunSnapshot (src/services/agent-streaming/agent-stream-snapshot.ts)
+# keeps a stored row only when its turn predates the sequence or was confirmed at the base (`sequence.keepsStored(base)`);
+# the marker's synthetic turn "runtime_switch" is neither, and its live echo is suppressed (CR-461-116), so it reaches the
+# view by neither path until a reopen. Every marker shares the turn id "runtime_switch" (one C-5 unit for all switches).
+# User effect: someone watching a run through a runtime switch sees no "Agent runtime changed" row until they reopen it.
+#
+# 4. The same for a Team member (runtime-switch-members-built-server MS-01, rewritten to C-6: the worker's own stream, opened
+#    again on the restored Team as the web's showFocusedTeamMember does). Its snapshot, an active run's, holds the native turn and
+#    the Antigravity turn and no marker between them:
+["CONNECTED","AGENT_STATUS",["SYSTEM_INSTRUCTIONS_SUPPLIED","TURN_STARTED","USER_MESSAGE","SEGMENT_START","SEGMENT_CONTENT","SEGMENT_END","TURN_COMPLETED","TURN_STARTED","USER_MESSAGE","SEGMENT_START","SEGMENT_CONTENT","SEGMENT_END","TURN_COMPLETED"]]
+#    -> an active run's snapshot never holds the marker (its synthetic turn is neither "before the sequence" nor confirmed at the
+#    base), and no live frame carries it: the marker shows only once the run is stopped (its stored snapshot or a page).

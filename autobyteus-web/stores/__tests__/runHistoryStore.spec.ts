@@ -192,7 +192,6 @@ const {
   llmProviderConfigStoreMock,
   hydrateLiveRunContextMock,
   hydrateLiveTeamRunContextMock,
-  hydrateTeamMemberActivitiesFromProjectionMock,
 } = vi.hoisted(() => {
   const selection = {
     beginSelectionIntent: () => ({ isCurrent: () => true }),
@@ -252,7 +251,6 @@ const {
     },
     agentContextsStoreMock: {
       runs,
-      hydrateFromProjection: vi.fn(),
       upsertProjectionContext: vi.fn((options: any) => {
         const existing = runs.get(options.runId);
         if (existing) {
@@ -264,7 +262,7 @@ const {
         }
         const context = {
           config: { ...options.config },
-          state: {
+          state: { pendingMessages: [],
             runId: options.runId,
             agentRunId: options.runId,
             conversation: options.conversation,
@@ -344,10 +342,12 @@ const {
     },
     hydrateLiveRunContextMock: vi.fn().mockResolvedValue(undefined),
     hydrateLiveTeamRunContextMock: vi.fn().mockResolvedValue(undefined),
-    hydrateTeamMemberActivitiesFromProjectionMock: vi.fn(),
   };
 });
 
+// A shown member's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release }))
 vi.mock('~/utils/apolloClient', () => ({
   getApolloClient: () => ({
     query: queryMock,
@@ -358,11 +358,9 @@ vi.mock('~/utils/apolloClient', () => ({
 vi.mock('~/graphql/queries/runHistoryQueries', () => ({
   ListWorkspaceRunHistory: 'ListWorkspaceRunHistory',
   GetWorkspaceRunHistory: 'GetWorkspaceRunHistory',
-  GetRunProjection: 'GetRunProjection',
   GetRunFileChanges: 'GetRunFileChanges',
   GetAgentRunResumeConfig: 'GetAgentRunResumeConfig',
   GetTeamRunResumeConfig: 'GetTeamRunResumeConfig',
-  GetTeamMemberRunProjection: 'GetTeamMemberRunProjection',
   GetTeamCommunicationMessages: 'GetTeamCommunicationMessages',
 }));
 
@@ -436,7 +434,6 @@ vi.mock('~/services/runHydration/teamRunContextHydrationService', async () => {
   return {
     ...actual,
     hydrateLiveTeamRunContext: hydrateLiveTeamRunContextMock,
-    hydrateTeamMemberActivitiesFromProjection: hydrateTeamMemberActivitiesFromProjectionMock,
   };
 });
 
@@ -491,7 +488,6 @@ describe('runHistoryStore', () => {
     hydrateLiveRunContextMock.mockReset();
     hydrateLiveRunContextMock.mockResolvedValue(undefined);
     hydrateLiveTeamRunContextMock.mockReset();
-    hydrateTeamMemberActivitiesFromProjectionMock.mockReset();
     hydrateLiveTeamRunContextMock.mockImplementation(async ({ teamRunId }: { teamRunId: string }) => {
       const member = testAgentNode('/super_agent', {
         displayName: 'Super Agent',
@@ -1112,7 +1108,7 @@ describe('runHistoryStore', () => {
 
     const activeAgentContext = {
       config: { workspaceId: 'ws-b', agentDefinitionId: 'agent-def-1' },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'running',
         conversation: { messages: [] },
       },
@@ -1174,7 +1170,7 @@ describe('runHistoryStore', () => {
         workspaceId: 'temp_ws_default',
         workspaceMetadata: { workspaceRootPath: '/tmp/autobyteus-temp' },
       },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'offline',
         conversation: {
           id: 'temp-123',
@@ -1263,7 +1259,7 @@ describe('runHistoryStore', () => {
         workspaceId: 'ws-1',
         workspaceMetadata: { workspaceRootPath: '/ws/a' },
       },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'running',
         conversation: {
           id: 'run-permanent',
@@ -1470,7 +1466,7 @@ describe('runHistoryStore', () => {
     });
     agentContextsStoreMock.runs.set('run-live-1', {
       config: { isLocked: false },
-      state: {
+      state: { pendingMessages: [],
         runId: 'run-live-1',
         conversation: { id: 'run-live-1', messages: [] },
         currentStatus: 'running',
@@ -1509,7 +1505,7 @@ describe('runHistoryStore', () => {
   const existingRun = (runId: string, currentStatus: string) => {
     agentContextsStoreMock.runs.set(runId, {
       config: { isLocked: false },
-      state: { runId, conversation: { id: runId, messages: [] }, currentStatus },
+      state: { pendingMessages: [], runId, conversation: { id: runId, messages: [] }, currentStatus },
     });
     return agentContextsStoreMock.runs.get(runId);
   };
@@ -1596,22 +1592,6 @@ describe('runHistoryStore', () => {
 
   it('opens a run, hydrates projection, selects runContext, and connects stream when active', async () => {
     queryMock.mockImplementation(async ({ query }: { query: string }) => {
-      if (query === 'GetRunProjection') {
-        return {
-          data: {
-            getRunProjection: {
-              runId: 'run-1',
-              summary: 'Describe messaging bindings',
-              lastActivityAt: '2026-01-01T00:00:00.000Z',
-              conversation: [
-                { kind: 'message', role: 'user', content: 'hello', ts: 1700000000 },
-                { kind: 'message', role: 'assistant', content: 'hi', ts: 1700000010 },
-              ],
-            },
-          },
-          errors: [],
-        };
-      }
       if (query === 'GetRunFileChanges') {
         return {
           data: {
@@ -1709,24 +1689,9 @@ describe('runHistoryStore', () => {
     expect(store.selectedRunId).toBe('run-1');
   });
 
-  it('opens an inactive run and hydrates offline status without connecting stream', async () => {
+  // autobyteus-688 C-1 (UC-2): a stopped run's view is its own stream's snapshot.
+  it('opens an inactive run offline and connects its stream, whose snapshot is its view', async () => {
     queryMock.mockImplementation(async ({ query }: { query: string }) => {
-      if (query === 'GetRunProjection') {
-        return {
-          data: {
-            getRunProjection: {
-              runId: 'run-2',
-              summary: 'Historical run',
-              lastActivityAt: '2026-01-01T00:00:00.000Z',
-              conversation: [
-                { kind: 'message', role: 'user', content: 'hello', ts: 1700000000 },
-                { kind: 'message', role: 'assistant', content: 'hi', ts: 1700000010 },
-              ],
-            },
-          },
-          errors: [],
-        };
-      }
       if (query === 'GetRunFileChanges') {
         return {
           data: {
@@ -1820,28 +1785,13 @@ describe('runHistoryStore', () => {
         }),
       }),
     );
-    expect(agentRunStoreMock.connectToAgentStream).not.toHaveBeenCalled();
+    expect(agentRunStoreMock.connectToAgentStream).toHaveBeenCalledWith('run-2');
     expect(selectionStoreMock.selectRun).toHaveBeenCalledWith('run-2', 'agent');
     expect(store.selectedRunId).toBe('run-2');
   });
 
   it('trusts history active state and reconnects an agent stream when reopening an active run', async () => {
     queryMock.mockImplementation(async ({ query }: { query: string }) => {
-      if (query === 'GetRunProjection') {
-        return {
-          data: {
-            getRunProjection: {
-              runId: 'run-stale-1',
-              summary: 'Stale active run',
-              lastActivityAt: '2026-01-01T00:00:00.000Z',
-              conversation: [
-                { kind: 'message', role: 'user', content: 'hello', ts: 1700000000 },
-              ],
-            },
-          },
-          errors: [],
-        };
-      }
       if (query === 'GetRunFileChanges') {
         return {
           data: {
@@ -1908,22 +1858,6 @@ describe('runHistoryStore', () => {
 
   it('does not clobber live active context state when reopening an already subscribed run', async () => {
     queryMock.mockImplementation(async ({ query }: { query: string }) => {
-      if (query === 'GetRunProjection') {
-        return {
-          data: {
-            getRunProjection: {
-              runId: 'run-1',
-              summary: 'Describe messaging bindings',
-              lastActivityAt: '2026-01-01T00:00:00.000Z',
-              conversation: [
-                { kind: 'message', role: 'user', content: 'hello', ts: 1700000000 },
-                { kind: 'message', role: 'assistant', content: 'hi', ts: 1700000010 },
-              ],
-            },
-          },
-          errors: [],
-        };
-      }
       if (query === 'GetRunFileChanges') {
         return {
           data: {
@@ -1982,7 +1916,7 @@ describe('runHistoryStore', () => {
         llmConfig: null,
         isLocked: false,
       },
-      state: {
+      state: { pendingMessages: [],
         agentRunId: 'run-1',
         currentStatus: 'idle',
         conversation: {
@@ -2084,7 +2018,7 @@ describe('runHistoryStore', () => {
         agentDefinitionId: 'agent-def-1',
         agentDefinitionName: 'SuperAgent',
       },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'offline',
         conversation: {
           id: 'temp-1',
@@ -2235,7 +2169,7 @@ describe('runHistoryStore', () => {
         agentDefinitionId: 'agent-def-1',
         agentDefinitionName: 'SuperAgent',
       },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'running',
         conversation: {
           id: 'run-b',
@@ -2263,7 +2197,7 @@ describe('runHistoryStore', () => {
     workspaceStoreMock.workspaces = { 'ws-1': { workspaceId: 'ws-1', absolutePath: '/ws/a', name: 'Alpha', workspaceConfig: {} } };
     const draft = {
       config: { workspaceId: 'ws-1', agentDefinitionId: 'agent-def-1', agentDefinitionName: 'SuperAgent' },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'offline',
         conversation: { id: 'temp-1', messages: [], createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' },
       },
@@ -2276,7 +2210,7 @@ describe('runHistoryStore', () => {
     agentContextsStoreMock.runs.set('run-sent', { ...draft, state: { ...draft.state, currentStatus: 'initializing' } });
     const changed = store.applyRunNavigationEffect(
       { kind: 'standalone', runId: 'run-sent', currentStatus: 'initializing' as never },
-      { kind: 'PRESENTATION', occurredAt: '2026-01-01T00:00:01.000Z' },
+      { kind: 'PRESENTATION' },
     );
 
     expect(changed).toBe(true);
@@ -2305,7 +2239,7 @@ describe('runHistoryStore', () => {
         agentDefinitionId: 'agent-def-1',
         agentDefinitionName: 'SuperAgent',
       },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'offline',
         conversation: {
           id: 'temp-1',
@@ -2347,7 +2281,7 @@ describe('runHistoryStore', () => {
     const store = useRunHistoryStore();
     agentContextsStoreMock.runs.set('temp-1', {
       config: { workspaceId: 'ws-1' },
-      state: { conversation: { messages: [] } },
+      state: { pendingMessages: [], conversation: { messages: [] } },
     });
 
     await store.selectTreeRun(asRunTreeRow({
@@ -2425,7 +2359,7 @@ describe('runHistoryStore', () => {
     selectionStoreMock.selectedRunId = 'run-1';
     agentContextsStoreMock.runs.set('run-1', {
       config: { workspaceId: 'ws-1' },
-      state: { conversation: { messages: [] } },
+      state: { pendingMessages: [], conversation: { messages: [] } },
     });
 
     const refreshSpy = vi.spyOn(store, 'refreshTreeQuietly').mockResolvedValue(undefined);
@@ -2543,7 +2477,7 @@ describe('runHistoryStore', () => {
     selectionStoreMock.selectedRunId = 'run-1';
     agentContextsStoreMock.runs.set('run-1', {
       config: { workspaceId: 'ws-1' },
-      state: { conversation: { messages: [] } },
+      state: { pendingMessages: [], conversation: { messages: [] } },
     });
 
     const refreshSpy = vi.spyOn(store, 'refreshTreeQuietly').mockResolvedValue(undefined);
@@ -2799,7 +2733,7 @@ describe('runHistoryStore', () => {
     /** A run this session opened (from a history row or newly created): its context is held whatever the server lists. */
     const holdAgentContext = (runId: string) => agentContextsStoreMock.runs.set(runId, {
       config: { agentDefinitionId: 'agent-def-1', agentDefinitionName: 'SuperAgent', workspaceId: null, workspaceMetadata: { workspaceRootPath: WS } },
-      state: { runId, currentStatus: 'idle', conversation: { id: runId, messages: [], createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' } },
+      state: { pendingMessages: [], runId, currentStatus: 'idle', conversation: { id: runId, messages: [], createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' } },
     });
     const holdTeamContext = (teamRunId: string) => teamContextsStoreMock.teams.set(teamRunId, buildTestTeamContext({
       teamRunId, teamDefinitionId: 'team-def-1', teamDefinitionName: 'Team Alpha', workspaceRootPath: WS,
@@ -2927,7 +2861,7 @@ describe('runHistoryStore', () => {
       store.selectedRunId = 'run-1';
       selectionStoreMock.selectedType = 'agent';
       selectionStoreMock.selectedRunId = 'run-1';
-      agentContextsStoreMock.runs.set('run-1', { config: { workspaceId: 'ws-1' }, state: { conversation: { messages: [] } } });
+      agentContextsStoreMock.runs.set('run-1', { config: { workspaceId: 'ws-1' }, state: { pendingMessages: [], conversation: { messages: [] } } });
       const refreshSpy = vi.spyOn(store, 'refreshTreeQuietly').mockResolvedValue(undefined);
       const topologySpy = vi.spyOn(store, 'refreshRunNavigationTopology');
 

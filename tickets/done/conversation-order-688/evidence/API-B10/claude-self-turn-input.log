@@ -1,0 +1,644 @@
+2026-12-03T17:17:14Z
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:65284) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/.env
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39m[2026-12-03T17:17:27.641Z] [INFO] [secret-management.vault] Secret vault: test vault /Users/normy/.autobyteus-test/vault (read-only)
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mLoading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39m[2026-12-03T17:17:27.715Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 117 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 114 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mCreating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mRegistered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mSuccessfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mRegistered required tool unit: Sandbox Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude)
+[22m[39mAgent Definition created successfully with ID: sti3-agent-adee8cb4
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-NCGLec
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-NCGLec.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude)
+[22m[39mCreated and registered workspace ID: agent_ws_db5e3495d89f2f5b04aac87c6c351aed82510d7f3e38efe4291e24610334bc3b
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-NCGLec
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-NCGLec.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude)
+[22m[39mReusing registered workspace ID: agent_ws_db5e3495d89f2f5b04aac87c6c351aed82510d7f3e38efe4291e24610334bc3b
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agents/sti3_agent_adee8cb4_b355791200744ae2b14a7fc6cc8b6d57/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude)
+[22m[39mAgent websocket attached for run sti3_agent_adee8cb4_b355791200744ae2b14a7fc6cc8b6d57
+Created agent session 6b4a7f29-d2e2-44d5-8a8d-90788daa4de8 for run sti3_agent_adee8cb4_b355791200744ae2b14a7fc6cc8b6d57
+Agent WebSocket connected: session=6b4a7f29-d2e2-44d5-8a8d-90788daa4de8, run=sti3_agent_adee8cb4_b355791200744ae2b14a7fc6cc8b6d57
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agents/sti3_agent_adee8cb4_b355791200744ae2b14a7fc6cc8b6d57/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude)
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude)
+[22m[39mAgent Definition created successfully with ID: sti3-agent-e55f7fcd
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-Rq7Usc
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-Rq7Usc.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude)
+[22m[39mCreated and registered workspace ID: agent_ws_1ce05862eaf4e71d823a09a87b52f61b784b5acff921db861740490b7fa5efdf
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-Rq7Usc
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-Rq7Usc.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude)
+[22m[39mReusing registered workspace ID: agent_ws_1ce05862eaf4e71d823a09a87b52f61b784b5acff921db861740490b7fa5efdf
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agents/sti3_agent_e55f7fcd_f097b34c2a284e1996be79d0cedb6d0e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude)
+[22m[39mAgent websocket attached for run sti3_agent_e55f7fcd_f097b34c2a284e1996be79d0cedb6d0e
+Created agent session fb995f26-24cc-4714-a94f-33df2862ab0d for run sti3_agent_e55f7fcd_f097b34c2a284e1996be79d0cedb6d0e
+Agent WebSocket connected: session=fb995f26-24cc-4714-a94f-33df2862ab0d, run=sti3_agent_e55f7fcd_f097b34c2a284e1996be79d0cedb6d0e
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agents/sti3_agent_e55f7fcd_f097b34c2a284e1996be79d0cedb6d0e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)
+[22m[39mAgent Definition created successfully with ID: sti3-lead-c84e086b
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)
+[22m[39mAgent Definition created successfully with ID: sti3-mate-854d2b3d
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)
+[22m[39mAgent Team Definition created successfully with ID: sti3-team-9d14ffdb
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-VG1jCd
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-VG1jCd.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)
+[22m[39mCreated and registered workspace ID: agent_ws_cc1020581794cd6fc3297869c05bae292bfa56d9ed7a86f4bf55b6528870dd91
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)
+[22m[39mCreated agent session fb5e876d-18f5-4f1b-86ce-83de7726c92b for run sti3_team_9d14ffdb_f618f293700f4e11b7328c965a539f93
+Agent team websocket attached for team run sti3_team_9d14ffdb_f618f293700f4e11b7328c965a539f93
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)
+[22m[39mAgent Team WebSocket connected: session=fb5e876d-18f5-4f1b-86ce-83de7726c92b, run=sti3_team_9d14ffdb_f618f293700f4e11b7328c965a539f93
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-VG1jCd
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-VG1jCd.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)
+[22m[39mReusing registered workspace ID: agent_ws_cc1020581794cd6fc3297869c05bae292bfa56d9ed7a86f4bf55b6528870dd91
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agent_teams/sti3_team_9d14ffdb_f618f293700f4e11b7328c965a539f93/sti3_lead_c84e086b_8d890015a0a347f6b03378df5d7653fc/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, idle)
+[22m[39mAgent Definition created successfully with ID: sti-agent-f988fce1
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, idle)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-R3ETgU
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-R3ETgU.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, idle)
+[22m[39mCreated and registered workspace ID: agent_ws_123148423e35b6096690fa5d57446f37fcee2ccb5844c98cbeea30335ad33c89
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, idle)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-R3ETgU
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-R3ETgU.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, idle)
+[22m[39mReusing registered workspace ID: agent_ws_123148423e35b6096690fa5d57446f37fcee2ccb5844c98cbeea30335ad33c89
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, idle)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agents/sti_agent_f988fce1_00bdc299506d4af5aabd7cadd18aa79a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, idle)
+[22m[39mAgent websocket attached for run sti_agent_f988fce1_00bdc299506d4af5aabd7cadd18aa79a
+Created agent session f4fc0b0a-5778-424e-a3e1-bc977486da71 for run sti_agent_f988fce1_00bdc299506d4af5aabd7cadd18aa79a
+Agent WebSocket connected: session=f4fc0b0a-5778-424e-a3e1-bc977486da71, run=sti_agent_f988fce1_00bdc299506d4af5aabd7cadd18aa79a
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, idle)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agents/sti_agent_f988fce1_00bdc299506d4af5aabd7cadd18aa79a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, loaded)
+[22m[39mAgent Definition created successfully with ID: sti-agent-7e534860
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, loaded)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-8YC7Cu
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-8YC7Cu.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, loaded)
+[22m[39mCreated and registered workspace ID: agent_ws_c71f59603f9d0bc566ff5919018fe939e8730d9c6e7553489e8a6a071b630626
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, loaded)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-8YC7Cu
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-8YC7Cu.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, loaded)
+[22m[39mReusing registered workspace ID: agent_ws_c71f59603f9d0bc566ff5919018fe939e8730d9c6e7553489e8a6a071b630626
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, loaded)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agents/sti_agent_7e534860_a95a9a74835e4bf1b39f3daf8d01742e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, loaded)
+[22m[39mAgent websocket attached for run sti_agent_7e534860_a95a9a74835e4bf1b39f3daf8d01742e
+Created agent session fc0360e0-832a-46e4-81a2-bf7221601a0e for run sti_agent_7e534860_a95a9a74835e4bf1b39f3daf8d01742e
+Agent WebSocket connected: session=fc0360e0-832a-46e4-81a2-bf7221601a0e, run=sti_agent_7e534860_a95a9a74835e4bf1b39f3daf8d01742e
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, loaded)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agents/sti_agent_7e534860_a95a9a74835e4bf1b39f3daf8d01742e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, idle)
+[22m[39mAgent Definition created successfully with ID: sti-agent-06a0d5e3
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, idle)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-jdcyBV
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-jdcyBV.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, idle)
+[22m[39mCreated and registered workspace ID: agent_ws_876de9e9774da4c6c3d19d7d04bda859bc34ed29b151418aee3aec018e80ff45
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, idle)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-jdcyBV
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-jdcyBV.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, idle)
+[22m[39mReusing registered workspace ID: agent_ws_876de9e9774da4c6c3d19d7d04bda859bc34ed29b151418aee3aec018e80ff45
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, idle)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agents/sti_agent_06a0d5e3_40138d924cb341e8a1e5490ee4dca387/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, idle)
+[22m[39mAgent websocket attached for run sti_agent_06a0d5e3_40138d924cb341e8a1e5490ee4dca387
+Created agent session da551d27-b88e-4c8a-bde6-1b1a60da5e44 for run sti_agent_06a0d5e3_40138d924cb341e8a1e5490ee4dca387
+Agent WebSocket connected: session=da551d27-b88e-4c8a-bde6-1b1a60da5e44, run=sti_agent_06a0d5e3_40138d924cb341e8a1e5490ee4dca387
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, idle)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agents/sti_agent_06a0d5e3_40138d924cb341e8a1e5490ee4dca387/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, loaded)
+[22m[39mAgent Definition created successfully with ID: sti-agent-1c21d492
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, loaded)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-lsmKe3
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-lsmKe3.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, loaded)
+[22m[39mCreated and registered workspace ID: agent_ws_ac85da12a2db270d0b01f61c97757867f6ee888180d0c878b6c385a83df098a5
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, loaded)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-lsmKe3
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-lsmKe3.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, loaded)
+[22m[39mReusing registered workspace ID: agent_ws_ac85da12a2db270d0b01f61c97757867f6ee888180d0c878b6c385a83df098a5
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, loaded)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agents/sti_agent_1c21d492_4486e23706f84237beba07fcf50db7ca/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, loaded)
+[22m[39mAgent websocket attached for run sti_agent_1c21d492_4486e23706f84237beba07fcf50db7ca
+Created agent session 28e0be5d-0d83-4d9f-badd-4406f7610ccc for run sti_agent_1c21d492_4486e23706f84237beba07fcf50db7ca
+Agent WebSocket connected: session=28e0be5d-0d83-4d9f-badd-4406f7610ccc, run=sti_agent_1c21d492_4486e23706f84237beba07fcf50db7ca
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, loaded)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agents/sti_agent_1c21d492_4486e23706f84237beba07fcf50db7ca/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (idle)
+[22m[39mAgent Definition created successfully with ID: sti-lead-c45eb1ca
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (idle)
+[22m[39mAgent Definition created successfully with ID: sti-mate-e3d6e946
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (idle)
+[22m[39mAgent Team Definition created successfully with ID: sti-team-c0461d12
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (idle)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-qguJIs
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-qguJIs.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (idle)
+[22m[39mCreated and registered workspace ID: agent_ws_2f63752c3656f1f800a2cc8c2c497c4915cba98bc3a3c9422e27d7a00ec80ec0
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (idle)
+[22m[39mCreated agent session fa1bff21-0bd9-40a6-a230-336d3fae7961 for run sti_team_c0461d12_055f4125e83343dea6ec5b3730169985
+Agent team websocket attached for team run sti_team_c0461d12_055f4125e83343dea6ec5b3730169985
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (idle)
+[22m[39mAgent Team WebSocket connected: session=fa1bff21-0bd9-40a6-a230-336d3fae7961, run=sti_team_c0461d12_055f4125e83343dea6ec5b3730169985
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (idle)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-qguJIs
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-qguJIs.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (idle)
+[22m[39mReusing registered workspace ID: agent_ws_2f63752c3656f1f800a2cc8c2c497c4915cba98bc3a3c9422e27d7a00ec80ec0
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (idle)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agent_teams/sti_team_c0461d12_055f4125e83343dea6ec5b3730169985/sti_lead_c45eb1ca_dc11388eed0145c3a22b9d37ccb704c7/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)
+[22m[39mAgent Definition created successfully with ID: sti-lead-d79d6ade
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)
+[22m[39mAgent Definition created successfully with ID: sti-mate-4980f50b
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)
+[22m[39mAgent Team Definition created successfully with ID: sti-team-d5950da5
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-l0zmej
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-l0zmej.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)
+[22m[39mCreated and registered workspace ID: agent_ws_9dc972181f374ddb6765b96d8dff884babc360036ad2301b04c5181a7d04d315
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)
+[22m[39mCreated agent session 4f0b24ed-803d-4e34-9d4f-9c5059a2b969 for run sti_team_d5950da5_bea77c076c6c40a6942525aa5a0f13ce
+Agent team websocket attached for team run sti_team_d5950da5_bea77c076c6c40a6942525aa5a0f13ce
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)
+[22m[39mAgent Team WebSocket connected: session=4f0b24ed-803d-4e34-9d4f-9c5059a2b969, run=sti_team_d5950da5_bea77c076c6c40a6942525aa5a0f13ce
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-l0zmej
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-ws-l0zmej.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)
+[22m[39mReusing registered workspace ID: agent_ws_9dc972181f374ddb6765b96d8dff884babc360036ad2301b04c5181a7d04d315
+
+[90mstderr[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22m[2mSTI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/claude-self-turn-input-appdata-R6Vx9t/memory/agent_teams/sti_team_d5950da5_bea77c076c6c40a6942525aa5a0f13ce/sti_lead_d79d6ade_a0811e6748494f41b18b121bc3316734/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mClosed agent session 4f0b24ed-803d-4e34-9d4f-9c5059a2b969
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mClosed agent session fa1bff21-0bd9-40a6-a230-336d3fae7961
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mClosed agent session 28e0be5d-0d83-4d9f-badd-4406f7610ccc
+Agent WebSocket disconnected: 28e0be5d-0d83-4d9f-badd-4406f7610ccc
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mClosed agent session da551d27-b88e-4c8a-bde6-1b1a60da5e44
+Agent WebSocket disconnected: da551d27-b88e-4c8a-bde6-1b1a60da5e44
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mClosed agent session fc0360e0-832a-46e4-81a2-bf7221601a0e
+Agent WebSocket disconnected: fc0360e0-832a-46e4-81a2-bf7221601a0e
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mClosed agent session f4fc0b0a-5778-424e-a3e1-bc977486da71
+Agent WebSocket disconnected: f4fc0b0a-5778-424e-a3e1-bc977486da71
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mClosed agent session fb5e876d-18f5-4f1b-86ce-83de7726c92b
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mClosed agent session fb995f26-24cc-4714-a94f-33df2862ab0d
+Agent WebSocket disconnected: fb995f26-24cc-4714-a94f-33df2862ab0d
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mClosed agent session 6b4a7f29-d2e2-44d5-8a8d-90788daa4de8
+Agent WebSocket disconnected: 6b4a7f29-d2e2-44d5-8a8d-90788daa4de8
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgent Definition with ID sti3-agent-adee8cb4 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgent Definition with ID sti3-agent-e55f7fcd deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgent Definition with ID sti3-lead-c84e086b deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgent Definition with ID sti3-mate-854d2b3d deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgent Definition with ID sti-agent-f988fce1 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgent Definition with ID sti-agent-7e534860 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgent Definition with ID sti-agent-06a0d5e3 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgent Definition with ID sti-agent-1c21d492 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgent Definition with ID sti-lead-c45eb1ca deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgent Definition with ID sti-mate-e3d6e946 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgent Definition with ID sti-lead-d79d6ade deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22m[2mClaude: a message during or right after a turn Claude started on its own (live E2E)
+[22m[39mAgent Definition with ID sti-mate-4980f50b deleted successfully.
+
+ [31m❯[39m tests/e2e/runtime/claude-self-turn-input.e2e.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 860855[2mms[22m[39m
+     [33m[2m✓[22m[39m STI-03: a standalone Claude run answers every message while its Monitor keeps waking it (path-claude) [33m 36272[2mms[22m[39m
+     [33m[2m✓[22m[39m STI-03: a standalone Claude run answers every message while its Monitor keeps waking it (sdk-bundled-claude) [33m 37000[2mms[22m[39m
+[31m     [31m×[31m STI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)[39m[33m 241049[2mms[22m[39m
+     [33m[2m✓[22m[39m STI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, idle) [33m 14121[2mms[22m[39m
+     [33m[2m✓[22m[39m STI-01: a standalone Claude run answers a message sent during and right after its own turn (path-claude, loaded) [33m 14647[2mms[22m[39m
+     [33m[2m✓[22m[39m STI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, idle) [33m 16128[2mms[22m[39m
+     [33m[2m✓[22m[39m STI-01: a standalone Claude run answers a message sent during and right after its own turn (sdk-bundled-claude, loaded) [33m 16090[2mms[22m[39m
+[31m     [31m×[31m STI-02: a Claude Team member answers a message sent during and right after its own turn (idle)[39m[33m 241116[2mms[22m[39m
+[31m     [31m×[31m STI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)[39m[33m 241056[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22mSTI-03: a Claude Team member answers every message while its Monitor keeps waking it (team)
+[31m[1mError[22m: Timed out after 240000 ms waiting for the first turn's end; seen: S,TOKEN_USAGE_UPDATED,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS[39m
+[36m [2m❯[22m until tests/e2e/runtime/claude-self-turn-input.e2e.test.ts:[2m59:9[22m[39m
+    [90m 57|[39m   [35mconst[39m deadline [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m() [33m+[39m ms[33m;[39m
+    [90m 58|[39m   while (Date.now() < deadline) { const value = probe(); if (value !==…
+    [90m 59|[39m   throw new Error(`Timed out after ${ms} ms waiting for ${label}; seen…
+    [90m   |[39m         [31m^[39m
+    [90m 60|[39m }[33m;[39m
+    [90m 61|[39m const FAILED_INPUT = /RUNTIME_REJECTED|AGENT_RUN_INPUT_[A-Z_]+|"status…
+[90m [2m❯[22m monitorScenario tests/e2e/runtime/claude-self-turn-input.e2e.test.ts:[2m186:5[22m[39m
+[90m [2m❯[22m tests/e2e/runtime/claude-self-turn-input.e2e.test.ts:[2m244:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22mSTI-02: a Claude Team member answers a message sent during and right after its own turn (idle)
+[41m[1m FAIL [22m[49m tests/e2e/runtime/claude-self-turn-input.e2e.test.ts[2m > [22mClaude: a message during or right after a turn Claude started on its own (live E2E)[2m > [22mSTI-02: a Claude Team member answers a message sent during and right after its own turn (loaded)
+[31m[1mError[22m: Timed out after 240000 ms waiting for the first turn's end; seen: CONNECTED,TEAM_EXECUTION_VIEW_SNAPSHOT,RUN_TREE_SNAPSHOT,TEAM_RUN_LIFECYCLE,AGENT_STATUS,AGENT_STATUS,MEMBER_INPUT_MESSAGE,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS[39m
+[36m [2m❯[22m until tests/e2e/runtime/claude-self-turn-input.e2e.test.ts:[2m59:9[22m[39m
+    [90m 57|[39m   [35mconst[39m deadline [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m() [33m+[39m ms[33m;[39m
+    [90m 58|[39m   while (Date.now() < deadline) { const value = probe(); if (value !==…
+    [90m 59|[39m   throw new Error(`Timed out after ${ms} ms waiting for ${label}; seen…
+    [90m   |[39m         [31m^[39m
+    [90m 60|[39m }[33m;[39m
+    [90m 61|[39m const FAILED_INPUT = /RUNTIME_REJECTED|AGENT_RUN_INPUT_[A-Z_]+|"status…
+[90m [2m❯[22m scenario tests/e2e/runtime/claude-self-turn-input.e2e.test.ts:[2m117:20[22m[39m
+[90m [2m❯[22m tests/e2e/runtime/claude-self-turn-input.e2e.test.ts:[2m286:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 18:17:15
+[2m   Duration [22m 872.74s[2m (transform 8.23s, setup 141ms, import 11.24s, tests 860.85s, environment 0ms)[22m
+
+exit 1
+2026-12-03T17:31:48Z

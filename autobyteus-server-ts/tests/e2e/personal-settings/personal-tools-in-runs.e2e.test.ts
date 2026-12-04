@@ -14,6 +14,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * Personal tools reach the agents that actually run (autobyteus-95 stage 1, AC-006, AC-001; DS-001, DS-004), through
  * the real Studio HTTP/GraphQL/WebSocket server, the definition services, delegation and each run's scoped Agent Tools
@@ -77,7 +78,7 @@ suite("Personal tools in the runs that use them (real HTTP/WS/GraphQL, delegatio
     write(path.join(dir, "agent-config.json"), `${JSON.stringify({ toolNames, skillNames: [], avatarUrl: null, defaultLaunchConfig: null }, null, 2)}\n`),
   ]);
   const git = (...args: string[]) => spawnSync("git", args, { cwd: packageRoot, encoding: "utf8" });
-  const conversation = async (runId: string) => (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation;
+  const conversation = async (runId: string) => historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []);
   const toolsOf = (text: string) => (JSON.parse(text.slice("TOOLS:".length)) as Rec[]).map((tool) => tool.name as string).sort();
   /** Sends one message to a run and returns the run's newest reply starting with `prefix`. */
   const openRun = async (runId: string) => {
@@ -245,8 +246,8 @@ suite("Personal tools in the runs that use them (real HTTP/WS/GraphQL, delegatio
     for (const address of ["/lead", "/worker"]) {
       const agentRunId = members.find((member) => member.memberAddress === address)!.agentRunId;
       tools[address] = await memberTools(() => sendE2eSendMessageCommand(view, { agent_run_id: agentRunId, content: "LIST_TOOLS" }),
-        async () => (await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-          { id: teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation, `Team member ${address}`);
+        async () => historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+          { id: teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []), `Team member ${address}`);
     }
     expect(tools["/lead"]).toEqual(expect.arrayContaining(["create_project", "list_projects"]));
     expect(tools["/worker"]).toEqual(expect.arrayContaining(["create_task", "list_projects", "update_task"]));
@@ -274,8 +275,8 @@ suite("Personal tools in the runs that use them (real HTTP/WS/GraphQL, delegatio
       tools[address] = await memberTools(() => view.send(JSON.stringify({ type: "SEND_MESSAGE", payload: {
         root_subject_kind: "agent_org", root_run_id: orgRunId, target_agent_run_id: agentRunId, command_id: randomUUID(), message_id: randomUUID(),
         dedupe_key: randomUUID(), content: "LIST_TOOLS", context_file_paths: [], image_urls: [] } })),
-      async () => (await graphql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-        { id: orgRunId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation, `Org member ${address}`);
+      async () => historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+        { id: orgRunId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation ?? []), `Org member ${address}`);
     }
     expect(tools["/worker"]).toEqual(expect.arrayContaining(["create_task", "list_projects", "update_task"]));
     expect(tools["/worker"]).not.toContain("list_project_tasks");

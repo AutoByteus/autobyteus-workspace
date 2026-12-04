@@ -11,6 +11,7 @@ import { closeLiveServerVault, initializeLiveServerVault } from "../../../../tes
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // autobyteus-324: a running agent gets its new tool list when its definition changes, with its
 // conversation kept, on a real runtime with a real model, through the real Studio server
 // (GraphQL definition save, WebSocket input, Agent Tools MCP endpoint) on an isolated data root.
@@ -55,7 +56,7 @@ suite(`live tool list update on ${runtimeKind || "<runtime>"} (real model, isola
     return body.data;
   };
   const conversation = async (): Promise<Entry[]> =>
-    ((await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation ?? []) as Entry[];
+    (historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []) ?? []) as Entry[];
   const saveTools = async (toolNames: string[]) => {
     await graphql(`mutation($input:UpdateAgentDefinitionInput!){updateAgentDefinition(input:$input){id}}`,
       { input: { id: definitionId, toolNames } });

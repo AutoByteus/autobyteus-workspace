@@ -1,0 +1,48 @@
+# autobyteus-688 Step 4b (DEC-014): web e2e probe files that still read the removed queries
+# (getRunProjection, getTeamMemberRunProjection, getAgentOrgMemberRunProjection, the three event-monitor page queries, hasEarlierActiveTraceEvents).
+# The shared phone stack (mobile-shell-probe.mjs: projection, leadProjection, storedHas) and MSP-688-1 were moved to the history read
+# (tests/e2e/history-entries.mjs). API/E2E rewrites these within this ticket; each count is its references.
+# generated: 2026-12-02T00:34:13Z on the 4b tree
+autobyteus-web/tests/e2e/agent-org-draft-retention-probe.mjs 2
+autobyteus-web/tests/e2e/agy-actual-solution-designer-skill-org-probe.mjs 2
+autobyteus-web/tests/e2e/agy-process-restart-focus-continuation-probe.mjs 4
+autobyteus-web/tests/e2e/chat-draft-rows-live-probe.mjs 1
+autobyteus-web/tests/e2e/chat-entry-live-probe.mjs 1
+autobyteus-web/tests/e2e/cross-scope-agent-mentions-live-probe.mjs 5
+autobyteus-web/tests/e2e/delegated-copies-large-hub-probe.mjs 16
+autobyteus-web/tests/e2e/delegated-copy-own-file-cases.mjs 2
+autobyteus-web/tests/e2e/delegated-team-default-collapse-probe.mjs 5
+autobyteus-web/tests/e2e/desktop-stopped-call-trace-cases.mjs 5
+autobyteus-web/tests/e2e/event-monitor-file-preview-probe.mjs 3
+autobyteus-web/tests/e2e/internal-agents-probe.mjs 1
+autobyteus-web/tests/e2e/interrupt-result-presentation-probe.mjs 3
+autobyteus-web/tests/e2e/large-runs-load-less-cases.mjs 2
+autobyteus-web/tests/e2e/message-sender-probe.mjs 2
+autobyteus-web/tests/e2e/mobile-activity-details-cases.mjs 1
+autobyteus-web/tests/e2e/mobile-closed-delegation-cases.mjs 1
+autobyteus-web/tests/e2e/mobile-closed-task-rows-cases.mjs 2
+autobyteus-web/tests/e2e/mobile-code-wrap-cases.mjs 1
+autobyteus-web/tests/e2e/mobile-context-file-size-cases.mjs 1
+autobyteus-web/tests/e2e/mobile-conversation-order-cases.mjs 2
+autobyteus-web/tests/e2e/mobile-conversation-order-live-cases.mjs 3
+autobyteus-web/tests/e2e/mobile-every-run-settings-cases.mjs 4
+autobyteus-web/tests/e2e/mobile-file-open-cases.mjs 2
+autobyteus-web/tests/e2e/mobile-file-viewer-media-cases.mjs 1
+autobyteus-web/tests/e2e/mobile-heading-links-cases.mjs 3
+autobyteus-web/tests/e2e/mobile-live-reconnect-cases.mjs 9
+autobyteus-web/tests/e2e/mobile-run-settings-cases.mjs 2
+autobyteus-web/tests/e2e/mobile-stopped-delegator-cases.mjs 4
+autobyteus-web/tests/e2e/mobile-viewer-polish-cases.mjs 1
+autobyteus-web/tests/e2e/model-routing-decisions-probe.mjs 1
+autobyteus-web/tests/e2e/native-video-node.mjs 2
+autobyteus-web/tests/e2e/person-avatar-probe.mjs 2
+autobyteus-web/tests/e2e/projects-left-navigation-probe.mjs 3
+autobyteus-web/tests/e2e/remote-run-title-probe.mjs 3
+autobyteus-web/tests/e2e/remote-runs-in-tree-probe.mjs 6
+autobyteus-web/tests/e2e/response-blocks-probe.mjs 9
+autobyteus-web/tests/e2e/run-history-read-budget-probe.mjs 5
+autobyteus-web/tests/e2e/skill-improvement-removal-cases.mjs 1
+autobyteus-web/tests/e2e/standalone-messages-probe.mjs 1
+autobyteus-web/tests/e2e/stopped-delegator-views-probe.mjs 3
+autobyteus-web/tests/e2e/task-agent-sibling-sidebar-probe.mjs 4
+autobyteus-web/tests/e2e/task-closure-tree-probe.mjs 1

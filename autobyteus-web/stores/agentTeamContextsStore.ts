@@ -7,7 +7,7 @@ import {
   resetRecentEventMonitorBaseline,
 } from '~/services/eventMonitor/recentEventMonitorMutationCoordinator';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
-import { memberLoader } from '~/services/runHydration/memberLoader';
+import { releaseTeamMemberStream } from '~/services/teamExecution/teamMemberStreams';
 import { useCollaborationParticipantMessagesStore } from '~/services/collaborationMessages/collaborationParticipantMessages';
 import type { RunTreeOpenTargetDto, RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts';
 import { useRunTreeStore } from '~/stores/runTreeStore';
@@ -96,7 +96,7 @@ export const useAgentTeamContextsStore = defineStore('agentTeamContexts', {
       this.teams = next;
       this.delegatedRows = { ...this.delegatedRows, [rootTeamRunId]: null };
       // Its loaded members and Team-tab lists go with it (autobyteus-358).
-      memberLoader().releaseRoot(`agent_team:${rootTeamRunId}`);
+      releaseTeamMemberStream(rootTeamRunId);
       useCollaborationParticipantMessagesStore().releaseRoot('agent_team', rootTeamRunId);
       useRunHistoryStore().refreshRunNavigationTopology('team-context-remove');
       const selection = useAgentSelectionStore();

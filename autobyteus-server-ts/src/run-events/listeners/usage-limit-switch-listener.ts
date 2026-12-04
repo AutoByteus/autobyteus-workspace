@@ -128,10 +128,8 @@ export class UsageLimitSwitchListener {
         launch: { ...choice.launch, llmConfig: null },
         cause: { kind: "usage_limit", resetAt: why.resetAt, chosenBy: choice.chosenBy, reason: choice.chosenBy === "model_router" ? choice.reason : null },
         notice,
-        // autobyteus-677 S-2 (N-2): the one "show the notice once forwarded" of every input presented as a notice; the
-        // root posts it with these options, and its notice keeps the message's id and the turn it went into.
-        postOptions: presentAsNoticePostOptions(notice, (shown) =>
-          this.dependencies.showNotice(agentRunId, { text: shown.content, messageId: shown.messageId, turnId: shown.turnId })),
+        // An input presented as a notice: the run shows its notice in the turn it enters, with the message's id (C-3).
+        postOptions: presentAsNoticePostOptions(notice),
       };
     };
     let outcome = await this.attempt(agentRunId, action());

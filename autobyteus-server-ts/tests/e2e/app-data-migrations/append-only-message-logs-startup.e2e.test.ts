@@ -25,6 +25,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { readRunTree } from "../helpers/run-tree-delegated.js";
 import { faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // The startup migration `20261018_append_only_message_logs_v1` through the BUILT Studio server (`dist/app.js`, the server the
 // desktop app embeds) on a faithful upgrade, with the real migration runner, its SQLite ledger and the production registry order.
 // The ledger is made by a first start of this build on an empty folder (every migration records itself); then the rows of the
@@ -394,10 +395,10 @@ describe("append-only message logs: the built server converts a faithful release
       const ready = (frames: Frame[]) => frames.some((frame) => frame.type === (kind === "agent" ? "CONNECTED" : kind === "team" ? "TEAM_EXECUTION_VIEW_SNAPSHOT" : "ROOT_EXECUTION_VIEW_SNAPSHOT"));
       const stream = await connect(server, route, rootId, ready);
       const conversation = async (agentRunId: string, address: string) => {
-        if (kind === "agent") return (await server.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: agentRunId })).getRunProjection?.conversation;
-        if (kind === "team") return (await server.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`, { id: rootId, a: agentRunId })).getTeamMemberRunProjection?.conversation;
-        return (await server.gql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-          { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation;
+        if (kind === "agent") return historyEntriesOfFrames((await server.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: agentRunId })).getRunProjection?.conversation ?? []);
+        if (kind === "team") return historyEntriesOfFrames((await server.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`, { id: rootId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
+        return historyEntriesOfFrames((await server.gql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+          { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation ?? []);
       };
       const call = async (agentRunId: string, address: string, content: string): Promise<Json> => {
         const before = calledResults(await conversation(agentRunId, address)).length;

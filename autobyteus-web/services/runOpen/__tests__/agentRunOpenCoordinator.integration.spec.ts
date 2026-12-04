@@ -6,8 +6,6 @@ import { AgentStatus } from '~/types/agent/AgentStatus';
 
 const {
   loadRunContextHydrationCandidateMock,
-  hydrateRunFileChangesMock,
-  mergeHydratedRunFileChangesMock,
   connectToAgentStreamMock,
   disconnectAgentStreamMock,
   selectRunMock,
@@ -16,8 +14,6 @@ const {
   isAgentStreamReadyMock,
 } = vi.hoisted(() => ({
   loadRunContextHydrationCandidateMock: vi.fn(),
-  hydrateRunFileChangesMock: vi.fn(),
-  mergeHydratedRunFileChangesMock: vi.fn(),
   connectToAgentStreamMock: vi.fn(),
   disconnectAgentStreamMock: vi.fn(),
   selectRunMock: vi.fn(),
@@ -28,11 +24,6 @@ const {
 
 vi.mock('~/services/runHydration/runContextHydrationService', () => ({
   loadRunContextHydrationCandidate: loadRunContextHydrationCandidateMock,
-}));
-
-vi.mock('~/services/runHydration/runFileChangeHydrationService', () => ({
-  hydrateRunFileChanges: hydrateRunFileChangesMock,
-  mergeHydratedRunFileChanges: mergeHydratedRunFileChangesMock,
 }));
 
 vi.mock('~/stores/agentRunStore', () => ({
@@ -86,7 +77,8 @@ describe('openAgentRun integration with real agent context store', () => {
     isAgentStreamReadyMock.mockReturnValue(true);
   });
 
-  it('clears stale interrupt permission when an existing subscribed run is reopened as inactive/offline', async () => {
+  // autobyteus-688 C-1: the run's stream owns its rows and status; a reopen keeps a context whose stream is connected.
+  it('keeps a connected run\'s context when it is reopened stopped: its config unlocks, its stream keeps its rows', async () => {
     const runId = 'run-offline-1';
     const store = useAgentContextsStore();
     store.upsertProjectionContext({
@@ -96,21 +88,11 @@ describe('openAgentRun integration with real agent context store', () => {
       status: AgentStatus.Running,
     });
     const existing = store.getRun(runId)!;
-
-    const offlineConversation = buildConversation('2026-05-16T00:02:00.000Z');
+    const shown = existing.state.conversation;
     loadRunContextHydrationCandidateMock.mockResolvedValue({
       runId,
-      resumeConfig: {
-        runId,
-        isActive: false,
-        metadataConfig: {},
-      },
+      resumeConfig: { runId, isActive: false, metadataConfig: {} },
       config: buildConfig(false),
-      conversation: offlineConversation,
-      activities: [],
-      expectedActivityRevision: 0,
-      fileChanges: [],
-      hasEarlierActiveTraceEvents: false,
     });
 
     await openAgentRun({
@@ -121,9 +103,10 @@ describe('openAgentRun integration with real agent context store', () => {
       selectRun: false,
     });
 
-    expect(existing.state.currentStatus).toBe(AgentStatus.Offline);
-    expect(existing.state.conversation).toEqual(offlineConversation);
-    expect(disconnectAgentStreamMock).toHaveBeenCalledWith(runId);
-    expect(connectToAgentStreamMock).not.toHaveBeenCalled();
+    expect(store.getRun(runId)).toBe(existing);
+    expect(existing.config.isLocked).toBe(false);
+    expect(existing.state.conversation).toBe(shown);
+    expect(disconnectAgentStreamMock).not.toHaveBeenCalled();
+    expect(connectToAgentStreamMock).toHaveBeenCalledWith(runId);
   });
 });

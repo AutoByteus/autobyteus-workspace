@@ -31,18 +31,17 @@ import { AgentMemoryService } from "../../../src/agent-memory/services/agent-mem
 import { MemoryFileStore } from "../../../src/agent-memory/store/memory-file-store.js";
 import { MemoryViewConverter } from "../../../src/api/graphql/converters/memory-view-converter.js";
 import { AgentMemoryView } from "../../../src/api/graphql/types/memory-view.js";
-import { EventMonitorActiveTracePageObject } from "../../../src/api/graphql/types/event-monitor-active-trace-page.js";
 import { LocalMemoryRunViewProjectionProvider } from "../../../src/run-history/projection/providers/local-memory-run-view-projection-provider.js";
+import { historyFrames } from "../../../src/services/agent-streaming/history-frames.js";
 import { toCodexUserInput } from "../../../src/agent-execution/backends/codex/thread/codex-user-input-mapper.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { recordAcceptedAttachmentMessage } from "../../fixtures/accepted-attachment-message.js";
 
 let app: ReturnType<typeof fastify>, memoryDir: string, normalizer: AgentRunProviderInputNormalizer;
-let memoryView: AgentMemoryView, pageView: EventMonitorActiveTracePageObject;
+let memoryView: AgentMemoryView;
 @Resolver()
 class ReadSurface {
   @Query(() => AgentMemoryView) memory() { return memoryView; }
-  @Query(() => EventMonitorActiveTracePageObject) page() { return pageView; }
 }
 beforeEach(async () => {
   config.root = await fs.mkdtemp(path.join(os.tmpdir(), "attachment-history-"));
@@ -130,26 +129,27 @@ describe("accepted user attachment filesystem -> record -> cold/page GraphQL -> 
         memoryView = MemoryViewConverter.toGraphql(new AgentMemoryService(new MemoryFileStore(path.dirname(dir), { runRootSubdir: "" }))
           .getRunMemoryView(path.basename(dir), { includeRawTraces: true }));
         const providerInput = { source: { runId: target.id, runtimeKind, memoryDir: dir, workspaceRootPath: null, platformRunId: null, metadata: null } };
-        const projection = await new LocalMemoryRunViewProjectionProvider(memoryDir).buildProjection(providerInput);
-        const cold = await new LocalMemoryRunViewProjectionProvider(memoryDir).buildProjection(providerInput);
-        expect(cold.conversation).toEqual(projection.conversation);
-        expect(cold.conversation[0].fileAttachments).toEqual(expected);
-        pageView = await new LocalMemoryRunViewProjectionProvider(memoryDir).buildActiveTracePage({ ...providerInput, subjectFingerprint: target.id });
-        const result = await graphql({ schema, source: `{ memory { rawTraces { id traceType fileAttachments { uri fileType fileName } } }
-          page { events { eventId turnGroupId occurredAtMs visuals { __typename ... on EventMonitorUserVisual { kind visualId eventId kindOrdinal text attachments { attachmentId fileType fileName locator } } } } } }` });
+        // Read back as every view reads it: the stored window's user row frame (autobyteus-688 C-2, DEC-014), warm and cold.
+        const userRow = async () => {
+          const read = await new LocalMemoryRunViewProjectionProvider(memoryDir).readHistory({ ...providerInput, subject: { agentRunId: target.id, root: null } });
+          return historyFrames(target.id, read.replay).map(frame => frame.toJSON() as { type: string; payload: Record<string, any> })
+            .find(frame => frame.type === "USER_MESSAGE")!;
+        };
+        const warm = await userRow(), cold = await userRow();
+        expect(cold).toEqual(warm);
+        // The row's files: its image (shown as media) and the accepted files, by their accepted names.
+        const paths = cold.payload.context_file_paths as Array<{ uri: string; file_type: string; file_name: string | null }>;
+        expect(paths.filter(file => file.file_type !== "image")).toEqual(expected.map(f => ({ uri: f.uri, file_type: f.fileType, file_name: f.fileName })));
+        expect(paths.filter(file => file.file_type === "image")).toHaveLength(1);
+        const result = await graphql({ schema, source: `{ memory { rawTraces { id traceType fileAttachments { uri fileType fileName } } } }` });
         expect(result.errors).toBeUndefined();
         expect((result.data as any).memory.rawTraces[0].fileAttachments).toEqual(expected);
-        const visual = (result.data as any).page.events[0].visuals[0];
-        expect(visual.attachments).toHaveLength(3);
-        for (const [i, f] of expected.entries()) {
-          const attachment = visual.attachments[i + 1];
-          expect(attachment).toMatchObject({ locator: f.uri, fileType: f.fileType, fileName: f.fileName });
-          expect(attachment.attachmentId).toContain(`:attachment:file:${i}`);
-          const open = await app.inject({ method: "GET", url: attachment.locator });
+        for (const f of expected) {
+          const open = await app.inject({ method: "GET", url: f.uri });
           expect(open.statusCode).toBe(200); expect(open.rawPayload).toEqual(files.find(file => file.locator === f.uri)!.bytes);
         }
         expect(await fs.readFile(rawFile)).toEqual(rawBytes);
-        allFixtures.push({ target: target.id, runtimeKind, projection: cold, page: result.data!.page, files });
+        allFixtures.push({ target: target.id, runtimeKind, userRow: cold, files });
       }
       if (process.env.IR055_RENDER_FIXTURE) {
         await fs.writeFile(path.join(process.env.IR055_RENDER_FIXTURE, runtimeKind + ".json"), JSON.stringify(allFixtures, null, 2));
@@ -184,20 +184,17 @@ describe("accepted user attachment filesystem -> record -> cold/page GraphQL -> 
     const rows = store.listTurnRawTracesOrdered();
     expect(rows).toHaveLength(1);
     const input = { source: { runId: "isolated", runtimeKind, memoryDir: dir, workspaceRootPath: null, platformRunId: null, metadata: null } };
-    const provider = new LocalMemoryRunViewProjectionProvider(memoryDir);
-    const projection = await provider.buildProjection(input);
-    const page = await provider.buildActiveTracePage({ ...input, subjectFingerprint: scenario });
+    const read = await new LocalMemoryRunViewProjectionProvider(memoryDir).readHistory({ ...input, subject: { agentRunId: "isolated", root: null } });
+    const userRow = historyFrames("isolated", read.replay).map(frame => frame.toJSON() as { type: string; payload: Record<string, any> })
+      .find(frame => frame.type === "USER_MESSAGE")!;
     if (scenario === "file-only" || scenario === "unknown") {
       const expected = files.map(file => ({ uri: file.uri, fileType: file.fileType, fileName: file.fileName }));
       expect(rows[0].fileAttachments).toEqual(expected);
-      expect(projection.conversation[0].fileAttachments).toEqual(expected);
-      const visual = page.events[0].visuals[0];
-      expect(visual).toMatchObject({ kind: "user", attachments: [{ locator: files[0].uri, fileType: files[0].fileType, fileName: files[0].fileName }] });
+      expect(userRow.payload.context_file_paths).toEqual(expected.map(f => ({ uri: f.uri, file_type: f.fileType, file_name: f.fileName })));
       expect((await app.inject({ method: "GET", url: files[0].uri })).body).toBe("one exact file");
     } else {
       expect(rows[0].toDict()).not.toHaveProperty("file_attachments");
-      expect(projection.conversation[0]).not.toHaveProperty("fileAttachments");
-      expect(page.events[0].visuals[0]).toMatchObject({ kind: "user", attachments: scenario === "no-context" ? [] : [expect.objectContaining({ fileType: "image" })] });
+      expect(userRow.payload.context_file_paths).toEqual(scenario === "no-context" ? [] : [expect.objectContaining({ file_type: "image" })]);
     }
   });
 

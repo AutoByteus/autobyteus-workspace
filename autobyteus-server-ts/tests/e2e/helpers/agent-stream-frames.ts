@@ -1,7 +1,8 @@
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // A test client's reading of a run's own stream (`/ws/agent/<id>`), as the web's `AgentStreamingService` applies it
-// (autobyteus-461 SR-085, SR-087; the approved wire change):
-//   - the stream opens with `AGENT_STREAM_SNAPSHOT`: the stored conversation (`stored`) and the unconfirmed turn's frames
-//     (`turn_frames`); a stopped run's session gets its full stored conversation;
+// (autobyteus-461 SR-085, SR-087; autobyteus-688 C-1):
+//   - the stream opens with `AGENT_STREAM_SNAPSHOT`: `frames`, the history frames of the stored window's turns followed by
+//     the unconfirmed turn's frames, and `earlier`, the cursor of the history before it;
 //   - then numbered frames; coalesced content leaves as one `SEGMENT_CONTENT_BATCH` whose `items` are `SEGMENT_CONTENT`
 //     payloads, in order.
 // A client that reads content frames takes each batch as its items (`agentStreamFramesOf`); one that reads a turn's frames
@@ -27,13 +28,17 @@ export const contentTextOf = (frames: ReadonlyArray<{ type: string; payload?: Re
   frames.flatMap((frame) => agentStreamFramesOf(frame)).filter((frame) => frame.type === "SEGMENT_CONTENT")
     .map((frame) => String(frame.payload.delta ?? "")).join("");
 
-/** The text the session shows: its latest snapshot's stored entries and turn frames, then the content after it. */
+/**
+ * The text the session shows (autobyteus-688 C-1, C-2): its latest snapshot's frames and every frame after it, folded as one
+ * sequence (stored and live frames have one shape), as rows: each row's text (a person's or an agent's message, a notice,
+ * the agent's text). A row shown twice (stored, then echoed live) counts twice.
+ */
 export const shownText = (frames: ReadonlyArray<{ type: string; payload?: Rec }>): string => {
   const at = frames.map((frame) => frame.type).lastIndexOf("AGENT_STREAM_SNAPSHOT");
   if (at < 0) return contentTextOf(frames);
   const snapshot = frames[at]!.payload ?? {};
-  const stored = ((snapshot.stored?.conversation ?? []) as Rec[]).map((entry) => String(entry.content ?? "")).join("\n");
-  return `${stored}\n${contentTextOf([...((snapshot.turn_frames ?? []) as AgentStreamFrame[]), ...frames.slice(at + 1)])}`;
+  const sequence = [...((snapshot.frames ?? []) as AgentStreamFrame[]), ...frames.slice(at + 1).flatMap((frame) => agentStreamFramesOf(frame))];
+  return historyEntriesOfFrames(sequence as HistoryFrame[]).map((entry) => String(entry.content ?? "")).join("\n");
 };
 
 /** The protocol's rule for a client: commands wait for the session, which `CONNECTED` announces (refused SESSION_NOT_READY before). */

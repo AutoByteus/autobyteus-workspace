@@ -31,7 +31,6 @@ const {
   mockDenyTool,
   mockInterruptGeneration,
   mockMutate,
-  mockReplaceProjectionActivitiesIfRevisions,
   mockHydrateLiveTeamRunContext,
   teamContextsStoreMock,
   runHistoryStoreMock,
@@ -52,7 +51,6 @@ const {
   mockDenyTool: vi.fn(),
   mockInterruptGeneration: vi.fn(),
   mockMutate: vi.fn(),
-  mockReplaceProjectionActivitiesIfRevisions: vi.fn(() => 'replaced' as const),
   mockHydrateLiveTeamRunContext: vi.fn(),
   teamContextsStoreMock: {
     activeTeamContext: null as AgentTeamContext | null,
@@ -116,7 +114,6 @@ vi.mock('~/stores/agentActivityStore', () => ({
     getCompactionActivities: vi.fn(() => []),
     getNativeCompactionActivityIds: vi.fn(() => []),
     applyConfirmedNativeTermination: vi.fn((_id, _ids, status) => status),
-    replaceProjectionActivitiesIfRevisions: mockReplaceProjectionActivitiesIfRevisions,
   }),
 }))
 
@@ -562,7 +559,8 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     expect(contextFileUploadStoreMock.finalizeDraftAttachments).toHaveBeenCalledWith(expect.objectContaining({
       attachments: [retainedImage],
     }))
-    expect(worker.state.conversation.messages).toEqual([
+    // The local submission waits in the member's pending tray until its row comes (autobyteus-688 C-3).
+    expect(worker.state.pendingMessages).toEqual([
       expect.objectContaining({
         type: 'user', text: 'inspect exact identity', contextFilePaths: [retainedImage],
       }),
@@ -714,7 +712,8 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     expect(worker.messageNotDelivered).toBe(certainty)
     expect(worker.submissionPending).toBe(false)
     expect(worker.state.currentStatus).toBe(statusBefore)
-    expect(worker.state.conversation.messages).toEqual(shown)
+    // The pending tray (autobyteus-688 C-3): an unknown send stays shown until the next snapshot decides it.
+    expect(worker.state.pendingMessages).toEqual(shown)
   })
 
   it('a Team stream not ready within 10 s: nothing is sent; the draft is back with the not-sent notice (autobyteus-540 D-5)', async () => {
@@ -992,7 +991,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
       [],
       expect.objectContaining({ dedupeKey: expect.stringContaining('team-flat-live') }),
     )
-    expect(hydrated.view.getAgentContext(target)?.state.conversation.messages).toEqual([
+    expect(hydrated.view.getAgentContext(target)?.state.pendingMessages).toEqual([
       expect.objectContaining({ type: 'user', text: 'FIRST_SEND_EXACT' }),
     ])
     expect(hydrated.view.getAgentContext(target)?.requirement).toBe('')
@@ -1001,17 +1000,17 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     expect(useAgentSelectionStore().subject).toEqual({ kind: 'team_run', rootTeamRunId: 'team-flat-live' })
   })
 
-  it('preserves an explicit approval target and never synthesizes a default target', async () => {
+  it('sends each tool decision for the exact member it names (autobyteus-688 C-6)', async () => {
     const team = twoMemberTeam({ teamRunId: 'team-approval' })
     setActiveTeam(team)
     const store = useAgentTeamRunStore()
     store.connectToTeamStream('team-approval')
     const explicit = { agentRunId: 'team-approval-worker-run' }
 
-    await store.postToolExecutionApproval('inv-default', true)
+    await store.postToolExecutionApproval('inv-approve', true, null, explicit)
     await store.postToolExecutionApproval('inv-exact', false, 'no', explicit)
 
-    expect(mockApproveTool).toHaveBeenCalledWith('inv-default', null, undefined)
+    expect(mockApproveTool).toHaveBeenCalledWith('inv-approve', explicit, undefined)
     expect(mockDenyTool).toHaveBeenCalledWith('inv-exact', explicit, 'no')
   })
 

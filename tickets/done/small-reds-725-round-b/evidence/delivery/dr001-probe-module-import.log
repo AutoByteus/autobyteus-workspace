@@ -1,0 +1,5 @@
+# node --input-type=module -e const m=await import('./test-support/live-e2e/agy-live-model.mjs'); console.log(Object.keys(m).sort().join(' ')); console.log(m.AGY_LIVE_MODEL); try{m.pickOfferedAgyModel(['x'])}catch(e){console.log('preflight fails:',e.message.slice(0,90))} ; start 2026-12-03T20:04:38Z ; head a8862bf7fc ; TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ ; load 63.18 55.74 50.79
+AGY_LIVE_MODEL AGY_LIVE_MODEL_DEFAULT AGY_MODEL_CATALOG_QUERY AGY_MODEL_CATALOG_VARIABLES AGY_MODEL_WHAT_TO_DO agyModelsOfCatalog pickOfferedAgyModel
+gemini-4-hydrogen-medium
+preflight fails: The live AGY model 'gemini-4-hydrogen-medium' is not offered by the installed agy (offered
+# exit=0 end 2026-12-03T20:04:38Z

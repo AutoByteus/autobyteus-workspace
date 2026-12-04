@@ -4,7 +4,6 @@ import { AgentRunManager } from "../../agent-execution/services/agent-run-manage
 import type { AgentRunMessageSenderContext } from "../domain/agent-run-message-sender.js";
 import {
   buildDirectAgentRunInputMessage,
-  buildDirectAgentRunInterAgentEvent,
   buildDirectAgentRunMessageId,
 } from "./global-agent-run-message-runtime-builders.js";
 import {
@@ -171,14 +170,6 @@ export class GlobalAgentRunMessageRouter {
     const postResult = await targetRun.postUserMessage(
       buildDirectAgentRunInputMessage(runtimeInput),
     );
-    let publicationError: unknown = null;
-    if (postResult.accepted) {
-      try {
-        await targetRun.publishEvent(buildDirectAgentRunInterAgentEvent(runtimeInput));
-      } catch (error) {
-        publicationError = error;
-      }
-    }
 
     if (!postResult.accepted) {
       return {
@@ -194,12 +185,9 @@ export class GlobalAgentRunMessageRouter {
       ...postResult,
       accepted: true,
       agentRunId: targetAgentRunId,
-      code: publicationError
-        ? "DELIVERED_EVENT_PUBLICATION_FAILED"
-        : postResult.code ?? "DELIVERED",
-      message: publicationError
-        ? `Message was accepted by ${targetAgentRunId}, but outward event publication failed: ${String(publicationError)}`
-        : postResult.message ?? `Delivered message to ${targetAgentRunId}.`,
+      // The run shows the message in the turn it enters; the lists get it at its commit (autobyteus-688 DEC-012).
+      code: postResult.code ?? "DELIVERED",
+      message: postResult.message ?? `Delivered message to ${targetAgentRunId}.`,
     };
   }
 

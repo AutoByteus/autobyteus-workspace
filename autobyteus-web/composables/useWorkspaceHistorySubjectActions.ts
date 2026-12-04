@@ -88,7 +88,10 @@ export const useWorkspaceHistorySubjectActions = (setup: { shell?: WorkspaceHist
     } else if (command.action === 'select') {
       const address = command.memberAddress?.trim()
       if (!address || !context.index.configured.has(address)) throw new Error('AgentOrg member selection requires an exact address.')
-      orgContexts.select(run.rootRunId, address)
+      // DEC-016: the agent's selection commits at its first snapshot; a failure fails the command (the Org reports it).
+      const selected = await orgContexts.select(run.rootRunId, address)
+      if (selected === 'superseded' || !intent!.isCurrent()) return { disposition: 'superseded' }
+      if (selected === 'failed') throw new Error(orgContexts.errorFor(run.rootRunId) ?? `AgentOrg member '${address}' could not be opened.`)
     }
     if (setup.shell === 'mobile') {
       selection.clearSelectionWithoutShellNavigation()

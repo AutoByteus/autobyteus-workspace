@@ -1,4 +1,4 @@
-import type { Conversation } from '~/types/conversation';
+import type { Conversation, UserMessage } from '~/types/conversation';
 import { parseCollaboratorMentionNote } from '@autobyteus/agent-presentation-contracts';
 import { skillRequestInstruction } from '~/utils/skills/skillRequestInstruction';
 
@@ -23,6 +23,15 @@ export const resolveFirstUserMessageSummary = (
   const userText = skillRequestInstruction.parse(content)?.text.trim();
   return userText || content;
 };
+
+/**
+ * A live run's title from its first message: its rows', else its pending tray's (autobyteus-688 C-3: a first send shows
+ * in the tray until its turn's row comes).
+ */
+export const resolveRunTitleSummary = (
+  state: Readonly<{ conversation: Pick<Conversation, 'messages'>; pendingMessages: readonly UserMessage[] }>,
+): string | null => resolveFirstUserMessageSummary(state.conversation)
+  ?? resolveFirstUserMessageSummary({ messages: [...state.pendingMessages] });
 
 /**
  * A stored run title, cleaned the same way as the live summary: the server keeps the content the

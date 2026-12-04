@@ -1,0 +1,11 @@
+# F-API-4 (API/E2E, autobyteus-688 Part B, 2026-12-02): a stored failed tool call loses what its live frame carried
+# Suite: autobyteus-server-ts/tests/e2e/runtime/agy-mcp-tool-call-transport.e2e.test.ts ("live and in reopened history")
+# Code: 6819358de4; env -i; scripted AGY CLI; test-owned data root.
+# Live (passes): TOOL_EXECUTION_FAILED carries tool_name, arguments, provider_state "ERROR" and result
+#   { provider_state: "ERROR", output: "PROBE-FAILURE-9920: deliberate failure" } (open_tab's: { provider_state: "ERROR", output: null }).
+# Reopened history (agentRunHistoryPage, the one read): the same calls' TOOL_EXECUTION_FAILED frames:
+[{"turnId":"636acf68-…","turn_id":"636acf68-…","invocation_id":"agy-tool-…-5","tool_name":"mcp__shape-test__always_fails","error":"PROBE-FAILURE-9920: deliberate failure","occurred_at":"2026-12-02T04:03:03.937Z"},{"turnId":"636acf68-…","turn_id":"636acf68-…","invocation_id":"agy-tool-…-13","tool_name":"open_tab","error":"BROWSER-PROBE: navigation failed","occurred_at":"2026-12-02T04:03:03.941Z"}]
+#   -> no result, no arguments, no provider_state (the error text is kept). Before Part B the reopened history (the projection)
+#      gave the failed call's result (this suite's history half passed).
+# Where: src/run-history/projection/history-run-events.ts builds a failed tool's frame as { ...base, error: item.toolError ?? "" }
+#   (the succeeded one carries result). C-2 says a stored frame and a live frame of the same row have one shape.

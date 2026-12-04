@@ -1,50 +1,14 @@
 import { AgentOrgExecutionViewIndex } from './agentOrgExecutionViewIndex'
-import { memberDisplayName } from '~/utils/collaboration/memberDisplayName'
 import type { AgentOrgExecutionViewDto } from '@autobyteus/collaboration-stream-contracts'
-import type { AgentContext } from '~/types/agent/AgentContext'
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata'
-import { buildConversationFromProjection } from '~/services/runHydration/runProjectionConversation'
-import type { RunProjectionConversationEntry } from '~/services/runHydration/runProjectionConversation'
-import {
-  buildActivitiesFromProjection,
-  type RunProjectionActivityEntry,
-} from '~/services/runHydration/runProjectionActivityHydration'
-import {
-  primeRecentEventMonitorBaseline,
-  resetRecentEventMonitorBaseline,
-} from '~/services/eventMonitor/recentEventMonitorMutationCoordinator'
-import { GetAgentOrgMemberRunProjection } from '~/graphql/queries/runHistoryQueries'
-import { getApolloClient } from '~/utils/apolloClient'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
-import { useAgentActivityStore } from '~/stores/agentActivityStore'
-import {
-  commitMemberRunStates,
-  fetchMemberRunState,
-  type MemberRunState,
-  type MemberRunStateCommit,
-} from '~/services/runHydration/memberRunStateHydration'
-import { fetchRunFileChanges } from '~/services/runHydration/runFileChangeHydrationService'
 import {
   AgentOrgExecutionContext,
   type AgentOrgContextEntry,
 } from './agentOrgExecutionContext'
-import type { OrgWorkspaceSelection } from './agentOrgExecutionViewIndex'
-import type { MemberLoadTarget } from '~/services/runHydration/memberLoader'
-
-type LaunchConfiguration = AgentOrgExecutionViewDto['execution_tree']['rootOrg']['defaultLaunchConfiguration']
 
 export type { AgentSeed } from './agentOrgMemberContextFactory'
 import { createAgentContext, type AgentSeed } from './agentOrgMemberContextFactory'
-
-type Projection = Readonly<{
-  agentRunId: string
-  memberAddress: string
-  conversation: RunProjectionConversationEntry[]
-  activities: RunProjectionActivityEntry[]
-  hasEarlierActiveTraceEvents: boolean
-}>
-
-const nameAt = memberDisplayName
 
 const collectAgentSeeds = (view: AgentOrgExecutionViewDto): readonly AgentSeed[] =>
   [...new AgentOrgExecutionViewIndex(view).agents.values()].map((agent) => Object.freeze({
@@ -80,120 +44,26 @@ const resolveWorkspaces = async (
 }
 
 
-const fetchProjection = async (
-  orgRunId: string,
-  seed: AgentSeed,
-): Promise<Projection> => {
-  const response = await getApolloClient().query<{ getAgentOrgMemberRunProjection: Projection | null }>({
-    query: GetAgentOrgMemberRunProjection,
-    variables: { orgRunId, memberAddress: seed.address, agentRunId: seed.agentRunId },
-    fetchPolicy: 'network-only',
-    context: { queryDeduplication: false },
-  })
-  if (response.errors?.length) {
-    throw new Error(response.errors.map((error: { message: string }) => error.message).join(', '))
-  }
-  const projection = response.data?.getAgentOrgMemberRunProjection ?? null
-  if (projection && (projection.agentRunId !== seed.agentRunId || projection.memberAddress !== seed.address)) {
-    throw new Error(`Projection identity mismatch for '${seed.agentRunId}'.`)
-  }
-  if (!projection) throw new Error(`Projection unavailable for '${seed.agentRunId}'.`)
-  return projection
-}
-
-const applyProjection = (
-  context: AgentContext,
-  seed: AgentSeed,
-  { projection, fileChanges }: MemberRunState<Projection>,
-  expectedActivityRevision: number,
-): MemberRunStateCommit => {
-  resetRecentEventMonitorBaseline(context)
-  context.state.conversation = buildConversationFromProjection(
-    seed.agentRunId,
-    projection.conversation,
-    {
-      agentDefinitionId: seed.agentDefinitionId,
-      agentName: nameAt(seed.address),
-      llmModelIdentifier: seed.launch.llmModelIdentifier,
-    },
-  )
-  context.state.hasEarlierActiveTraceEvents = projection.hasEarlierActiveTraceEvents === true
-  primeRecentEventMonitorBaseline(context)
-  return Object.freeze({
-    runId: seed.agentRunId,
-    expectedActivityRevision,
-    activities: buildActivitiesFromProjection(projection.activities),
-    fileChanges,
-  })
-}
-
 /**
- * Builds an Org run's context from its view and stages the member it will show (`focus`) only (autobyteus-358,
- * DS-003): every other member is loaded by the member loader when it is selected, and the Team tab loads its
- * messages when it is shown. `commit()` writes the staged member's state and answers its run ID (null when none).
+ * Builds an Org run's context from its view. No member's conversation is read here: the shown member is folded from its
+ * own stream when it is shown (autobyteus-688 C-6), and the Team tab loads its messages when it is shown.
  */
 export const stageAgentOrgExecutionContext = async (input: Readonly<{
   orgRunId: string
   view: AgentOrgExecutionViewDto
   source: 'inspection' | 'stream'
-  /** The selection the published context will show (a configured address resolves through the view). */
-  focus: OrgWorkspaceSelection | string | null
   isCurrent?(): boolean
-}>): Promise<{ context: AgentOrgExecutionContext; commit(): string | null }> => {
+}>): Promise<AgentOrgExecutionContext> => {
   if (input.view.execution_tree.rootOrg.orgRunId !== input.orgRunId) {
     throw new Error(`AgentOrg snapshot correlation mismatch for '${input.orgRunId}'.`)
   }
-  const index = new AgentOrgExecutionViewIndex(input.view)
   const seeds = collectAgentSeeds(input.view)
   const workspaces = await resolveWorkspaces(seeds, input.source === 'stream' && input.view.is_active)
-  const local = seeds.map((seed) => {
+  const entries = seeds.map((seed) => {
     const rootPath = seed.launch.workspaceRootPath
     const context = createAgentContext(seed, input.view.execution_tree.createdAt, rootPath ? workspaces.get(rootPath) ?? null : null)
-    return Object.freeze({ seed, entry: Object.freeze({ agentRunId: seed.agentRunId, memberAddress: seed.address, context }) satisfies AgentOrgContextEntry })
+    return Object.freeze({ agentRunId: seed.agentRunId, memberAddress: seed.address, context }) satisfies AgentOrgContextEntry
   })
-  const focus = typeof input.focus === 'string' ? index.configuredSelection(input.focus) : input.focus
-  const selected = local.find((item) => item.seed.agentRunId === index.selectedAgent(focus)?.agentRunId) ?? null
-  const expectedActivityRevision = selected ? useAgentActivityStore().getActivityContentRevision(selected.seed.agentRunId) : 0
-  const staged = selected ? applyProjection(selected.entry.context, selected.seed, await fetchMemberRunState({
-    fetchProjection: () => fetchProjection(input.orgRunId, selected.seed),
-    fetchFileChanges: () => fetchRunFileChanges({
-      kind: 'agentOrgMember', orgRunId: input.orgRunId, memberAddress: selected.seed.address, agentRunId: selected.seed.agentRunId,
-    }),
-  }), expectedActivityRevision) : null
   if (input.isCurrent && !input.isCurrent()) throw new Error('AgentOrg hydration ownership released.')
-  const context = new AgentOrgExecutionContext({ ...input, entries: local.map((item) => item.entry) })
-  // Commits the staged member's state (activities, then artifacts) when the caller publishes the context.
-  return { context, commit: () => {
-    if (!staged) return null
-    if (commitMemberRunStates([staged]) === 'conflict') {
-      throw new Error(`AgentOrg activity changed before '${input.orgRunId}' hydration could commit.`)
-    }
-    return staged.runId
-  } }
-}
-
-/**
- * What the member loader reads to load one of a published Org context's own agents: its stored conversation and
- * activities, and its files. Null when the agent is not one of the Org's own.
- */
-export const orgMemberLoadTarget = (input: Readonly<{
-  orgRunId: string
-  context: AgentOrgExecutionContext
-  agentRunId: string
-  liveToolAuthority(): boolean
-}>): MemberLoadTarget | null => {
-  const agent = input.context.getAgentContext(input.agentRunId)
-  const local = input.context.index.agents.get(input.agentRunId)
-  if (!agent || !local) return null
-  const seed: AgentSeed = Object.freeze({ address: local.address, agentRunId: local.agentRunId,
-    agentDefinitionId: local.source.agentDefinitionId, launch: local.source.launchConfiguration })
-  return Object.freeze({
-    agent,
-    conversationDefaults: { agentDefinitionId: seed.agentDefinitionId, agentName: nameAt(seed.address), llmModelIdentifier: seed.launch.llmModelIdentifier },
-    fetchProjection: () => fetchProjection(input.orgRunId, seed),
-    fetchFileChanges: () => fetchRunFileChanges({
-      kind: 'agentOrgMember', orgRunId: input.orgRunId, memberAddress: seed.address, agentRunId: seed.agentRunId,
-    }),
-    liveToolAuthority: input.liveToolAuthority,
-  })
+  return new AgentOrgExecutionContext({ ...input, entries })
 }

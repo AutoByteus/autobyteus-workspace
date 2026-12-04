@@ -1,0 +1,30 @@
+# IMP-21
+# command: pnpm -C autobyteus-server-ts typecheck; pnpm -C autobyteus-web typecheck; pnpm -C autobyteus-application-devkit build; git grep for the removed exports and the resolver callers
+# commit: 55d78eb765 + IR-004 working tree (CR-003, CR-004)
+# environment: Linux aarch64 container, Node v22.23.5, root
+# date: 2026-12-02T08:28:38Z
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.3s
+[typecheck] server tests (tsconfig.tests.json): 969 errors, exit 2, 63.4s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+server typecheck exit 0
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 76.4s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 44.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+web typecheck exit 0
+devkit build (tsc) exit 0
+
+## CR-003: uses of the removed exports through the package (expect none)
+none
+
+## CR-004: project state reads and resolver calls per action
+autobyteus-application-devkit/src/commands/config.ts:175:    const target = resolveStandaloneApplicationTarget({
+autobyteus-application-devkit/src/commands/config.ts:177:      state: await resolveApplicationDevelopmentProjectState(projectRoot),
+autobyteus-application-devkit/src/commands/start.ts:20:  const state = await resolveApplicationDevelopmentProjectState(projectRoot);
+autobyteus-application-devkit/src/commands/start.ts:26:  const target = resolveStandaloneApplicationTarget({
+autobyteus-application-devkit/src/development/standalone-development-session.ts:44:    const state = await resolveApplicationDevelopmentProjectState(projectRoot);
+autobyteus-application-devkit/src/development/standalone-development-session.ts:54:    const target = resolveStandaloneApplicationTarget({ projectRoot, state, mode: 'dev' });

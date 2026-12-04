@@ -2,6 +2,10 @@ import type {
   ApplicationBundleCatalogCandidate,
   ApplicationBundleService,
 } from "../../application-bundles/services/application-bundle-service.js";
+import type {
+  ApplicationCatalogDiagnostic,
+  ApplicationCatalogSnapshot,
+} from "../../application-bundles/domain/application-catalog-snapshot.js";
 import type { ApplicationAgentToolCatalog } from "../../application-agent-tools/services/application-agent-tool-catalog.js";
 import type { ApplicationConfigurationService } from "../../application-platform/configuration/application-configuration-service.js";
 import type { ApplicationCatalogReconciliationService } from "../../application-platform/runtime/application-catalog-reconciliation-service.js";
@@ -9,6 +13,7 @@ import type { ApplicationDefinitionRuntimeReadiness } from "../../application-pl
 import type { ApplicationStorageLifecycleService } from "../../application-storage/services/application-storage-lifecycle-service.js";
 import {
   buildApplicationCatalogTransitionPlan,
+  type ApplicationCatalogTransitionPlan,
 } from "../domain/application-catalog-transition-plan.js";
 import type {
   ApplicationAvailabilityRecord,
@@ -28,6 +33,12 @@ export type ApplicationPackageCatalogMutation<T> = Readonly<{
   rollbackSource: (value: T | undefined, cause: unknown) => Promise<void>;
 }>;
 
+/** The applications a live catalog lists as invalid (an invalid-manifest diagnostic), for one package or application. */
+const invalidApplicationIdsOf = (
+  snapshot: Pick<ApplicationCatalogSnapshot, "diagnostics">,
+  selects: (diagnostic: ApplicationCatalogDiagnostic) => boolean,
+): readonly string[] => snapshot.diagnostics.filter(selects).map((diagnostic) => diagnostic.applicationId);
+
 export class ApplicationCatalogTransitionService {
   private transitionTail: Promise<void> = Promise.resolve();
 
@@ -42,8 +53,8 @@ export class ApplicationCatalogTransitionService {
       ApplicationStorageLifecycleService,
       "ensureRuntimeDirectoryPrepared"
     >;
-    /** The effect of a package removal on the applications' configuration secrets (autobyteus-37). */
-    configuration: Pick<ApplicationConfigurationService, "removeSecretsOfRemovedApplications">;
+    /** Gone applications lose their configuration secrets after a committed transition (autobyteus-37, autobyteus-39). */
+    configuration: Pick<ApplicationConfigurationService, "removeSecretsOfGoneApplications">;
   }>) {}
 
   runPackageTransition<T>(mutation: ApplicationPackageCatalogMutation<T>): Promise<T> {
@@ -54,6 +65,10 @@ export class ApplicationCatalogTransitionService {
     return this.runExclusive(async () => {
       const normalizedApplicationId = applicationId.trim();
       if (!normalizedApplicationId) throw new Error("applicationId is required.");
+      const oldInvalidApplicationIds = invalidApplicationIdsOf(
+        await this.dependencies.bundleService.getCatalogSnapshot(),
+        (diagnostic) => diagnostic.applicationId === normalizedApplicationId,
+      );
       let token: ApplicationReentryParticipantToken;
       try {
         token = await this.dependencies.reentryService
@@ -69,9 +84,11 @@ export class ApplicationCatalogTransitionService {
       try {
         const candidate = await this.dependencies.bundleService
           .stageApplicationCatalog(normalizedApplicationId);
-        await this.commitAndRecover(token, candidate, {
+        const plan = await this.commitAndRecover(token, candidate, oldInvalidApplicationIds, {
           recoverPreviouslyInactive: true,
         });
+        // Only after a committed reload: an application deleted from its package loses its secrets (never throws).
+        await this.dependencies.configuration.removeSecretsOfGoneApplications(plan.goneApplicationIds);
       } catch (error) {
         await this.dependencies.reentryService.quarantineParticipants(token, error);
       }
@@ -88,6 +105,10 @@ export class ApplicationCatalogTransitionService {
     const oldApplicationIds = liveSnapshot.applications
       .filter((application) => application.packageId === packageId)
       .map((application) => application.id);
+    const oldInvalidApplicationIds = invalidApplicationIdsOf(
+      liveSnapshot,
+      (diagnostic) => diagnostic.packageId === packageId,
+    );
     let token: ApplicationReentryParticipantToken;
     try {
       token = await this.dependencies.reentryService
@@ -101,16 +122,17 @@ export class ApplicationCatalogTransitionService {
     }
 
     let appliedValue: T | undefined;
-    let removedApplicationIds: readonly string[] = [];
+    let committedPlan: ApplicationCatalogTransitionPlan;
     try {
       appliedValue = await mutation.applyBeforeStage();
       const candidate = await this.dependencies.bundleService.stagePackageCatalog(packageId);
-      removedApplicationIds = await this.commitAndRecover(token, candidate);
+      committedPlan = await this.commitAndRecover(token, candidate, oldInvalidApplicationIds);
     } catch (cause) {
       try {
         await mutation.rollbackSource(appliedValue, cause);
         const restored = await this.dependencies.bundleService.stagePackageCatalog(packageId);
-        await this.commitAndRecover(token, restored);
+        // The restoring commit's plan is never used for the clean-up: a rolled-back transition removes nothing.
+        await this.commitAndRecover(token, restored, oldInvalidApplicationIds);
       } catch (rollbackError) {
         await this.dependencies.reentryService.quarantineParticipants(token, rollbackError);
         throw new AggregateError(
@@ -120,11 +142,10 @@ export class ApplicationCatalogTransitionService {
       }
       throw cause;
     }
-    // Only after the commit and its readiness have succeeded: a failure above rolls the removal back.
-    // It never throws, so it runs before the finalizer, which may.
-    if (mutation.kind === "remove") {
-      await this.dependencies.configuration.removeSecretsOfRemovedApplications(removedApplicationIds);
-    }
+    // Every kind: after the commit and its readiness have succeeded, gone applications lose their secrets (an invalid
+    // application is not gone). A failure above rolls back and removes nothing. It never throws, so it runs before the
+    // finalizer, which may.
+    await this.dependencies.configuration.removeSecretsOfGoneApplications(committedPlan.goneApplicationIds);
     await mutation.finalizeAfterCommit?.(appliedValue as T);
     return appliedValue as T;
   }
@@ -132,10 +153,12 @@ export class ApplicationCatalogTransitionService {
   private async commitAndRecover(
     token: ApplicationReentryParticipantToken,
     candidate: ApplicationBundleCatalogCandidate,
+    oldInvalidApplicationIds: readonly string[],
     recoveryOptions: Readonly<{ recoverPreviouslyInactive?: boolean }> = {},
-  ): Promise<readonly string[]> {
+  ): Promise<ApplicationCatalogTransitionPlan> {
     const transitionPlan = buildApplicationCatalogTransitionPlan({
       oldApplicationIds: token.participants.map((participant) => participant.applicationId),
+      oldInvalidApplicationIds,
       candidate,
     });
     const bundlePlan = this.dependencies.bundleService.prepareCatalogSlice(candidate);
@@ -174,7 +197,7 @@ export class ApplicationCatalogTransitionService {
       recoveryOptions,
     );
     if (readinessFailure) throw readinessFailure;
-    return transitionPlan.removedApplicationIds;
+    return transitionPlan;
   }
 
   private async requireAvailability(

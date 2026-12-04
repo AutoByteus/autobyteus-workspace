@@ -1,0 +1,70 @@
+{
+  "MSP-688-1": {
+    "result": "Pass",
+    "seconds": 36.4,
+    "teamRunId": "delivery_team_a4ccff78f1f84e3aa84ce0c2a2c7b183",
+    "lead": "fact_checker_260e630933ef42a1ae314d11730a958d",
+    "storedHasEarlier": true,
+    "storedHoldsReading": false,
+    "rowCount": 36,
+    "summaryRow": 34,
+    "tail": [
+      {
+        "speaker": "agent",
+        "toolCards": 4,
+        "text": "L lead lead send_message_to \u00b7 \u2192 /release_notes_writer get_project_task \u00b7 autobyteus-609 run_command \u00b7 ls -la docs view_file \u00b7 docs/notes-609.md AGENT_TOOL_STEPS"
+      },
+      {
+        "speaker": "user",
+        "toolCards": 0,
+        "text": "You You PLAIN SUMMARY-3c4794 wrap up."
+      },
+      {
+        "speaker": "agent",
+        "toolCards": 0,
+        "text": "L lead lead OK"
+      }
+    ],
+    "earlier": {
+      "rowCount": 42,
+      "order": {
+        "start": 0,
+        "reading": 2,
+        "later1": 4,
+        "summary": 40
+      },
+      "arrowShown": true
+    },
+    "backToLatest": {
+      "rowCount": 36,
+      "holdsReading": false,
+      "last": {
+        "speaker": "agent",
+        "toolCards": 0,
+        "text": "L lead lead OK"
+      }
+    }
+  },
+  "MSP-688-2": {
+    "result": "Pass",
+    "seconds": 31.5,
+    "run": "fact_checker_a5a498ab8a5b4238a0f9f3118bbbfe21",
+    "storedHasEarlier": true,
+    "storedHoldsStart": false,
+    "openedRows": 36,
+    "openedHoldsStart": false,
+    "scrolledRows": 40,
+    "order": {
+      "start": 0,
+      "later1": 2,
+      "end": 38
+    },
+    "pageReads": 1,
+    "arrowShown": true,
+    "backToLatest": {
+      "rows": 36,
+      "holdsStart": false,
+      "endRow": 34
+    }
+  }
+}

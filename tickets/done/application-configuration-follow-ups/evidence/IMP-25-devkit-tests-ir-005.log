@@ -1,0 +1,67 @@
+# IMP-25
+# command: env -i ... pnpm -C autobyteus-application-devkit test (build + node --test application-devkit, application-config-command, application-config-terminal, hidden-line-editor)
+# commit: d6d134f625 (342ab60d39 docs) + IR-005 working tree (CR-005, CR-006, DEC-009, AR-B02, N-B4)
+# environment: Linux aarch64 container, Node v22.23.5, root; temp HOME
+# date: 2026-12-03T20:11:50Z
+
+      duration_ms: 118.140417
+ok 18 - validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+  duration_ms: 478.548709
+# Subtest: validator accepts declared configuration fields of every kind
+ok 19 - validator accepts declared configuration fields of every kind
+  duration_ms: 117.305084
+# Subtest: validator reports actionable diagnostics for missing generated files
+ok 20 - validator reports actionable diagnostics for missing generated files
+  duration_ms: 133.276334
+# Subtest: validator rejects an explicit v6 backend-definition compatibility fixture
+ok 21 - validator rejects an explicit v6 backend-definition compatibility fixture
+  duration_ms: 121.619667
+# Subtest: pack rejects unsafe application ids before package writes
+      duration_ms: 29.816667
+      duration_ms: 28.538833
+ok 22 - pack rejects unsafe application ids before package writes
+  duration_ms: 58.713958
+# Subtest: pack validates generated application roots as direct applications children
+ok 23 - pack validates generated application roots as direct applications children
+  duration_ms: 22.986958
+# Subtest: pack rejects agents and agent-teams source/output overlap before output cleanup
+      duration_ms: 23.835833
+      duration_ms: 25.766875
+ok 24 - pack rejects agents and agent-teams source/output overlap before output cleanup
+  duration_ms: 50.1065
+# Subtest: validator reports unsafe local application ids in generated packages
+ok 25 - validator reports unsafe local application ids in generated packages
+  duration_ms: 113.024416
+# Subtest: controlled development browser retains and explicitly reloads the active page
+ok 26 - controlled development browser retains and explicitly reloads the active page
+  duration_ms: 896.866542
+# Subtest: project watcher replaces resolved input subscriptions after config changes
+ok 27 - project watcher replaces resolved input subscriptions after config changes
+  duration_ms: 135.784625
+# Subtest: Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+ok 28 - Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+  duration_ms: 9.01325
+# Subtest: Enter ends the line; printable text, pasted text and non-ASCII are kept as typed
+ok 29 - Enter ends the line; printable text, pasted text and non-ASCII are kept as typed
+  duration_ms: 4.178583
+# Subtest: Backspace removes the last character; Ctrl-U clears the line
+ok 30 - Backspace removes the last character; Ctrl-U clears the line
+  duration_ms: 0.745125
+# Subtest: arrow keys, Delete, Home, function keys and bracketed-paste markers are ignored as whole sequences
+ok 31 - arrow keys, Delete, Home, function keys and bracketed-paste markers are ignored as whole sequences
+  duration_ms: 0.952375
+# Subtest: an escape sequence split across chunks is still ignored as a whole
+ok 32 - an escape sequence split across chunks is still ignored as a whole
+  duration_ms: 0.762708
+# Subtest: Ctrl-C cancels; Ctrl-D cancels on an empty line and is ignored otherwise; other control characters are ignored
+ok 33 - Ctrl-C cancels; Ctrl-D cancels on an empty line and is ignored otherwise; other control characters are ignored
+  duration_ms: 0.786458
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159419.201405
+devkit exit 0

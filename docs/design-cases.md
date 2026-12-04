@@ -495,6 +495,7 @@ Principle 1 (trace through the real path) and design case 21's lesson (check the
   - a one-time startup migration (`20261130_message_sender_marks`) converts the runs stored before, so the readers hold no rule for the old shapes (SR-003, the founder's decision; the first design's read-time rules were dropped).
 - **Why it mattered:** the founder's main workflow is delegation. The ticket that made the product "more human" put his face on agents' words.
 - **Notice it by:** a design that attaches a person's identity to "every row of kind X". Open a rendered run of each way that kind is produced (the person, a delegation, a platform input, another node), live and read back, before deciding what the kind means.
+- **The fix missed two readers (autobyteus-workspace-11, `runtime-switch-delegated-restore`):** 677 re-kinded the packet from a `user` record to a `system_task_notification`, live and by its migration, but did not list the code that read the old kind (Principle 11, Case 37's lesson for a record). The restore check (`AgentConversationActivityInspector`) counts only `user`/`assistant` records, so from 2026-11-30 every delegated run that stopped before its first reply was refused: "…has no saved conversation to continue. Start a new delegation for this work.". That included stored runs the migration had converted. The Work Journal rendered the packet as a `Notice:`, which is not work, so a runtime hand-over gave the new agent no instruction to read its Task. Fix: the inspector counts a `system_task_notification` from `system.task_delegation`; the journal writes it as `New task:` (the UI's name), a request (renderer revision 6). **Notice it by:** a change of a stored record's kind or type. Grep every reader of the old kind (`trace_type === "user"`, entry heads, counts) and decide for each.
 
 
 ### Case 36: A Stored Field For A Case The Access Rules Make Impossible (autobyteus-685 Round D2, ARCH-REV-001 AR-001)
@@ -529,3 +530,16 @@ Principle 1 (when two paths serve one capability, compare their gates), applied 
 - **The fix (721):** a list of reviewed versions of the signing code. The commit to tag must equal the latest version, a witness must equal any listed version, and a repository test fails when the files drift from the latest. The published signatures were verified read-only: all 28 records pass.
 - **Why it mattered:** the gate passed for two weeks while proving nothing about what was being released. It would have blocked every release with no way forward once the key's metadata changed.
 - **Notice it by:** a gate that reads evidence about an earlier artifact (a witness, a baseline, a cache). Ask which check applies to the artifact being released now, and what happens to the gate after the first legitimate change to what it pins.
+
+### Case 39: "Extract The Shared Steps, Behavior Unchanged", Without Reading The Sequence Step By Step (autobyteus-39 Round B, ARCH-REV-002 AR-B01)
+
+Principle 1 (cite each statement about existing code; compare "as today" rule by rule) and Principle 16 (the composition root shows the order).
+
+- **The design said (SR-004):** a second caller needs the standalone host's data-dir steps (`.env`, app config, migrations, Prisma, vault). Extract them into one opener, `openStandaloneDataDir`, used by the host and by a new CLI command, "behavior unchanged". The host-only steps would stay "around it".
+- **What the code does:**
+  - The host-only steps sit *between* the shared ones: the logging bootstrap runs after app config and before migrations, and the token-usage schema check runs after Prisma and before the vault (`start-standalone-application-host.ts` l.127-163).
+  - `appConfig.initialize()` refuses to start without `AUTOBYTEUS_SERVER_HOST` (`app-config.ts` l.247-258), and the design left setting it in the host.
+  - So the opener could not keep the host's order, and the command could not open a data dir at all.
+- **The fix (SR-005):** two named parts, `loadStandaloneDataDirConfig` and `migrateStandaloneDatabase`. Each composition root calls them in its own order, with its own steps between. Every step the command skips is listed with its reason. Both roots resolve the server URL through the host's own config resolver.
+- **Why it mattered:** the command would have failed on every run, and the host would have changed its startup order silently under a "no behavior change" claim.
+- **Notice it by:** a design that extracts "the shared part" of an existing startup sequence. Write the sequence out line by line with its file and line numbers, mark which steps each caller needs, and check every precondition the first shared step has (settings, environment, singletons) before choosing the extraction's boundary.

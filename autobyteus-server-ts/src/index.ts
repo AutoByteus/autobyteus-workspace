@@ -15,3 +15,8 @@ export type {
 export {
   validateStandaloneApplicationPackage,
 } from "./application-platform/launch-configuration/application-standalone-package-validator.js";
+export {
+  configureStandaloneApplication,
+  type StandaloneConfigurationChange,
+  type StandaloneConfigurationResult,
+} from "./standalone-application-host/standalone-application-configuration.js";

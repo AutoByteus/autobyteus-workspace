@@ -10,6 +10,7 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { getTeamMemberRunViewProjectionService } from "../../../src/run-history/services/team-member-run-view-projection-service.js";
 import { closeLiveServerVault, initializeLiveServerVault } from "../../../../test-support/test-vault/live-server-vault.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { isE2eTeamCommunicationMessage } from "../helpers/team-communication-message-helpers.js";
 import {
@@ -388,7 +389,8 @@ describeAutoByteusTeamRuntime("AutoByteus team current GraphQL runtime e2e", () 
     socket.on("message", (raw) => {
       const parsed = parseWsMessage(raw);
       if (parsed) {
-        messages.push(parsed);
+        // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+        messages.push(...agentStreamFramesOf(parsed));
       }
     });
     await waitForSocketOpen(socket);
@@ -695,7 +697,8 @@ describeAutoByteusTeamRuntime("AutoByteus team current GraphQL runtime e2e", () 
     teamSocket.on("message", (raw) => {
       const parsed = parseWsMessage(raw);
       if (parsed) {
-        streamMessages.push(parsed);
+        // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+        streamMessages.push(...agentStreamFramesOf(parsed));
       }
     });
     await waitForSocketOpen(teamSocket);
@@ -1191,7 +1194,8 @@ describeAutoByteusTeamRuntime("AutoByteus team current GraphQL runtime e2e", () 
     teamSocket.on("message", (raw) => {
       const parsed = parseWsMessage(raw);
       if (parsed) {
-        streamMessages.push(parsed);
+        // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+        streamMessages.push(...agentStreamFramesOf(parsed));
       }
     });
     await waitForSocketOpen(teamSocket);

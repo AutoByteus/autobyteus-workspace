@@ -1,0 +1,11 @@
+{
+  "runId": "lc02_4e43e4_58bea853ffa146bd801aca9eb0399b72",
+  "sessionId": "8ff6aa5b-0ffb-4cec-a729-21b9cd92d1dc",
+  "model": "haiku",
+  "recall": "FIG-d2a580",
+  "resumedArgv": [
+    "--version",
+    "--output-format stream-json --verbose --input-format stream-json --setting-sources=user --permission-mode plan",
+    "--output-format stream-json --verbose --input-format stream-json --model haiku --permission-prompt-tool stdio --resume=8ff6aa5b-0ffb-4cec-a729-21b9cd92d1dc --disallowedTools AskUserQuestion,Agent,Task,Workflow,SendMessage,ListAgents --tools Bash,Read,Edit,Write,Glob,Grep,NotebookEdit,WebFetch,WebSea"
+  ]
+}

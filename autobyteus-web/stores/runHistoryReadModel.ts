@@ -1,4 +1,4 @@
-import type { Conversation } from '~/types/conversation';
+import type { Conversation, UserMessage } from '~/types/conversation';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
 import type {
@@ -20,7 +20,7 @@ import {
   DEFAULT_DRAFT_SUMMARY_PREFIX,
   DRAFT_RUN_ID_PREFIX,
 } from '~/utils/runTreeProjectionConstants';
-import { resolveFirstUserMessageSummary } from '~/utils/runTreeSummary';
+import { resolveRunTitleSummary } from '~/utils/runTreeSummary';
 import {
   buildTeamNodes,
   resolveTeamLastActivityAt,
@@ -86,10 +86,10 @@ export const resolveWorkspaceRootPath = (
 
 /** The row title of a run of this session the history does not list yet: its first message, else "New - <agent>". */
 export const localRunSummary = (
-  conversation: Conversation,
+  state: Parameters<typeof resolveRunTitleSummary>[0],
   agentName: string,
 ): string => {
-  const firstUserSummary = resolveFirstUserMessageSummary(conversation);
+  const firstUserSummary = resolveRunTitleSummary(state);
   if (firstUserSummary) {
     return firstUserSummary;
   }
@@ -204,6 +204,7 @@ export const buildRunHistoryTreeNodes = (params: {
     state: {
       currentStatus: AgentStatus;
       conversation: Conversation;
+      pendingMessages: readonly UserMessage[];
     };
   }>;
 }): RunTreeWorkspaceNode[] => {
@@ -269,7 +270,7 @@ export const buildRunHistoryTreeNodes = (params: {
       agentDefinitionId: context.config.agentDefinitionId,
       agentName,
       agentAvatarUrl,
-      summary: localRunSummary(conversation, agentName),
+      summary: localRunSummary(context.state, agentName),
       lastActivityAt:
         conversation.updatedAt ||
         conversation.createdAt ||

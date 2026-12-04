@@ -1,0 +1,296 @@
+{
+ "startedAt": "2026-12-02T12:08:36.695Z",
+ "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+ "cases": {
+  "SDV-01": {
+   "result": "Pass",
+   "description": "Agent-run view: Stop with the view open reconnects (C3-06); the worker answers live; the Manager stays stopped; its message starts it",
+   "details": {
+    "streams": [
+     {
+      "closed": true,
+      "frames": 5
+     },
+     {
+      "closed": false,
+      "frames": 4
+     }
+    ],
+    "workerRowKept": true,
+    "renderedRootStatus": {
+     "view open after Stop": {
+      "settled": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+      "samples": [
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2"
+      ]
+     },
+     "after a child command": {
+      "settled": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+      "samples": [
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2"
+      ]
+     }
+    },
+    "workerAnsweredLive": true,
+    "sentMessages": [
+     {
+      "at": 1796213355376,
+      "socket": "/ws/agent/worker_sdvagent_2e32_a97124e9f3bb414098d214fa40c99c97",
+      "target": null
+     }
+    ],
+    "workerMessageSockets": [
+     "/ws/agent/worker_sdvagent_2e32_a97124e9f3bb414098d214fa40c99c97"
+    ],
+    "workerTeamTab": "no Team tab for the selected worker",
+    "rootStayedStopped": true,
+    "helperRunId": "helper_sdvagent_2e32_935ebcb1a4854ceda55755c61a38beff",
+    "helperRowLive": true,
+    "managerStarted": true,
+    "streamsAfterStart": 0
+   }
+  },
+  "SDV-02": {
+   "result": "Pass",
+   "description": "Team view: stored mode while stopped; the worker answers live; the team stays stopped; a message to its own member restores it live (SR-048)",
+   "details": {
+    "renderedRootStatus": {
+     "view open while stopped": {
+      "settled": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "samples": [
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400"
+      ]
+     },
+     "after a child command": {
+      "settled": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+      "samples": [
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+       "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400"
+      ]
+     }
+    },
+    "workerAnsweredLive": true,
+    "sentMessages": [
+     {
+      "at": 1796213382692,
+      "socket": "/ws/agent/worker_sdvteam_3f34_8a4bb5362e8e455f97c3422a8b7caa38",
+      "target": null
+     }
+    ],
+    "workerMessageSockets": [
+     "/ws/agent/worker_sdvteam_3f34_8a4bb5362e8e455f97c3422a8b7caa38"
+    ],
+    "workerTeamTab": "Messages\n0 Messages\nSelect a team member to view communication.",
+    "rootStayedStopped": true,
+    "helperRunId": "helper_sdvteam_3f34_7ea1d5e9ef744b71b47358a0fa4a653a",
+    "helperRowLive": true,
+    "composerPendingIndicators": 0,
+    "restoredLive": true
+   }
+  },
+  "SDV-03": {
+   "result": "Pass",
+   "description": "Org view: stored mode while stopped; the worker answers live; the org stays stopped; it starts on its first input",
+   "details": {
+    "renderedRootStatus": {
+     "view open while stopped": {
+      "settled": "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+      "samples": [
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300"
+      ]
+     },
+     "after a child command": {
+      "settled": "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+      "samples": [
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+       "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300"
+      ]
+     }
+    },
+    "workerAnsweredLive": true,
+    "sentMessages": [
+     {
+      "at": 1796213412731,
+      "socket": "/ws/agent/worker_sdvorg_cb50_62cdfc8a3b034ddf9bdaee43e152be6b",
+      "target": null
+     }
+    ],
+    "workerMessageSockets": [
+     "/ws/agent/worker_sdvorg_cb50_62cdfc8a3b034ddf9bdaee43e152be6b"
+    ],
+    "workerTeamTab": "no Team tab for the selected worker",
+    "rootStayedStopped": true,
+    "helperRunId": "helper_sdvorg_cb50_999d500b3913462d92e2bc8d9b87a446",
+    "helperRowLive": true,
+    "composerPendingIndicators": 0,
+    "restoredLive": true
+   }
+  },
+  "SDV-04": {
+   "result": "Pass",
+   "description": "Agent-run view: the worker's row leaves at DONE and is listed again, live, after the Manager reopens and continues it (CR-461-042)",
+   "details": {
+    "root": "manager_sdvreopen_009f_216ecfec6502429e93d1e6a14f1dde66",
+    "worker": "worker_sdvreopen_009f_a9c3119b80e9448ebd764a1917ec62c7",
+    "leftAfterDone": true,
+    "backAfterReopen": true
+   }
+  },
+  "SDV-05": {
+   "result": "Pass",
+   "description": "C15-03: with the closed run's view open when its Task closes, the view returns to the delegator as at base (no rendered path to message a closed run); its row stays gone and the delegator's row keeps its status",
+   "details": {
+    "root": "manager_sdvclosed_b8fd_9ef371a8f4a646728ed7c4872af528c9",
+    "worker": "worker_sdvclosed_b8fd_fd5ee4e1bd9e47639db01e322aba6135",
+    "workerOpenBeforeClosure": true,
+    "pageBReturnedToDelegator": true,
+    "samples": [
+     {
+      "workerRowInA": 0,
+      "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+      "workerActive": false
+     },
+     {
+      "workerRowInA": 0,
+      "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+      "workerActive": false
+     },
+     {
+      "workerRowInA": 0,
+      "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+      "workerActive": false
+     },
+     {
+      "workerRowInA": 0,
+      "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+      "workerActive": false
+     },
+     {
+      "workerRowInA": 0,
+      "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+      "workerActive": false
+     },
+     {
+      "workerRowInA": 0,
+      "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+      "workerActive": false
+     },
+     {
+      "workerRowInA": 0,
+      "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+      "workerActive": false
+     },
+     {
+      "workerRowInA": 0,
+      "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+      "workerActive": false
+     },
+     {
+      "workerRowInA": 0,
+      "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+      "workerActive": false
+     },
+     {
+      "workerRowInA": 0,
+      "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+      "workerActive": false
+     }
+    ]
+   }
+  },
+  "SDV-06": {
+   "result": "Fail",
+   "description": "CR-461-076 / SR-080: a worker opens from its Task's card for every delegator kind \u00d7 worker kind",
+   "message": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"right-side-projects-panel\"]').locator('[data-testid=\"project-task-row-project_task_59904be1-d990-43ce-aba6-8477782e5dd4\"] [data-testid^=\"project-task-root-\"][data-openable=\"true\"]').first() to be visible\n",
+   "details": {
+    "kind": "org",
+    "record": {},
+    "out": {
+     "agent": {
+      "workspace: agent worker": "opened",
+      "workspace: team worker": "opened",
+      "projects: agent worker": "opened",
+      "projects: team worker": "opened"
+     },
+     "team": {
+      "workspace: agent worker": "opened",
+      "workspace: team worker": "opened",
+      "projects: agent worker": "opened",
+      "projects: team worker": "opened"
+     }
+    }
+   }
+  },
+  "SDV-07": {
+   "result": "Pass",
+   "description": "CR-461-076, SR-083 (FU-031): a running delegated Team opens from its own row, at its coordinator, in Agent, Team and Org delegators",
+   "details": {
+    "agent": "opened",
+    "team": "opened",
+    "org": "opened"
+   }
+  }
+ },
+ "cleanup": {
+  "browser": "closed",
+  "frontend": {
+   "pid": 95920,
+   "status": "terminated",
+   "exit": "SIGTERM"
+  },
+  "backend": {
+   "pid": 95860,
+   "status": "terminated",
+   "exit": 0
+  },
+  "dataRootRemoved": true
+ },
+ "failures": [
+  {
+   "id": "SDV-06",
+   "message": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"right-side-projects-panel\"]').locator('[data-testid=\"project-task-row-project_task_59904be1-d990-43ce-aba6-8477782e5dd4\"] [data-testid^=\"project-task-root-\"][data-openable=\"true\"]').first() to be visible\n"
+  }
+ ],
+ "stack": {
+  "backendUrl": "http://127.0.0.1:59480",
+  "frontendUrl": "http://127.0.0.1:59481",
+  "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-mlzKlN"
+ },
+ "browserVersion": "158.0.8127.89",
+ "result": "Fail",
+ "finishedAt": "2026-12-02T12:12:32.614Z"
+}

@@ -265,9 +265,6 @@ export class AgentRunPresentationAdapter {
   constructor(private readonly resolveIdentityByAgentRunId: ResolvePresentationIdentityByAgentRunId) {}
 
   adapt(event: AgentRunEvent): AgentRunPresentationAdaptationResult {
-    if (event.eventType === AgentRunEventType.INTER_AGENT_MESSAGE || event.eventType === AgentRunEventType.TEAM_COMMUNICATION_MESSAGE) {
-      return Object.freeze({ kind: "filtered_collaboration_duplicate" });
-    }
     try {
       const result = this.adaptKnown(event);
       if (result.kind !== "publish") return result;
@@ -392,9 +389,11 @@ export class AgentRunPresentationAdapter {
           ...providerErrorEvidence(p),
           ...errorEvidence(event),
         }, statusHint: hint });
+      // An input's row in its turn (C-3): a member's row reaches the root stream as the root's MEMBER_INPUT_MESSAGE until the
+      // member is shown from its own stream (Part B step 3).
+      case AgentRunEventType.USER_MESSAGE:
       case AgentRunEventType.INTER_AGENT_MESSAGE:
-      case AgentRunEventType.TEAM_COMMUNICATION_MESSAGE:
-        return Object.freeze({ kind: "filtered_collaboration_duplicate" });
+        return Object.freeze({ kind: "not_presented" });
     }
   }
 }

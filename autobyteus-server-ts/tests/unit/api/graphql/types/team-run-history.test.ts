@@ -113,22 +113,4 @@ describe("TeamRunHistoryResolver execution checkpoint", () => {
     expect(new TeamRunHistoryResolver().getTeamRunExecutionCheckpoint("team-run-1"))
       .toEqual({ rootTeamRunId: "team-run-1", changeSequence: 1, hasOpenExecutionWork: false });
   });
-
-  it("preserves the existing non-null empty Team member projection payload", async () => {
-    const emptyProjection = Object.freeze({
-      agentRunId: "agent-run-1",
-      conversation: Object.freeze([]),
-      activities: Object.freeze([]),
-      summary: null,
-      lastActivityAt: null,
-      hasEarlierActiveTraceEvents: false,
-    });
-    mocks.getProjection.mockResolvedValue(emptyProjection);
-
-    await expect(new TeamRunHistoryResolver().getTeamMemberRunProjection(
-      "team-run-1",
-      "agent-run-1",
-    )).resolves.toEqual(emptyProjection);
-    expect(mocks.getProjection).toHaveBeenCalledWith("team-run-1", "agent-run-1");
-  });
 });

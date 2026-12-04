@@ -16,6 +16,7 @@ import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // Idle shutdown of delegated copies with runtime background tasks (idle-shutdown-background-tasks SR-003:
 // REQ-001..REQ-004, AC-002, AC-003, AC-004, AC-006, AC-007) through the real Studio HTTP/WebSocket server, scoped
 // MCP, Task services, roots, idle-shutdown lifecycle and the real AGY backend/background-task monitor, for the
@@ -115,8 +116,9 @@ const liveAgyCwds = async (): Promise<string[]> => {
   return stdout.split("\n").filter((line) => line.startsWith("n")).map((line) => line.slice(1));
 };
 /**
- * Agent statuses and background-task updates on a root view: a Team view's `AGENT_STATUS` / `BACKGROUND_TASK_UPDATED`
- * frames, or an Agent/Org view's `agent_presentation` events carrying those messages.
+ * Agent statuses and background-task updates: a Team view's `AGENT_STATUS` frames, an agent's own stream's (a Team
+ * member's too, autobyteus-688 C-6) `AGENT_STATUS` / `BACKGROUND_TASK_UPDATED` frames, or an Agent/Org view's
+ * `agent_presentation` status events.
  */
 const signalsIn = (frames: readonly Frame[]): Signal[] => frames.flatMap((frame) => {
   // autobyteus-461 SR-082: a delegated run's statuses by its run ID on `/ws/run-status` (the views no longer carry them).
@@ -321,14 +323,14 @@ suite("Idle shutdown keeps delegated copies with running background tasks in eve
       // A run this root (or one of its runs) delegated to is read by its own run (autobyteus-461 rule 2).
       const ownRead = await delegatedConversation(graphql, path.join(dataDir, "memory"), rootId, agentRunId);
       if (ownRead) return ownRead;
-      if (kind === "agent" && agentRunId === rootId) return (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`,
-        { id: agentRunId })).getRunProjection?.conversation;
+      if (kind === "agent" && agentRunId === rootId) return historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`,
+        { id: agentRunId })).getRunProjection?.conversation ?? []);
       // An agent root has no other agent of its own: the runs it delegated to are read by their own run (above).
       if (kind === "agent") throw new Error(`agent root ${rootId}: ${agentRunId} is neither the root nor a run it delegated to`);
-      if (kind === "team") return (await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-        { id: rootId, a: agentRunId })).getTeamMemberRunProjection?.conversation;
-      return (await graphql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-        { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation;
+      if (kind === "team") return historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+        { id: rootId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
+      return historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+        { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation ?? []);
     };
     const managerAddress = kind === "agent" ? "/" : "/manager";
     /** The Manager calls one actual agent tool; returns its tool result. */
@@ -353,16 +355,21 @@ suite("Idle shutdown keeps delegated copies with running background tasks in eve
     await new Promise<void>((resolve, reject) => { statusSocket.once("open", () => resolve()); statusSocket.once("error", reject); });
     ownFrames.push({ agentRunId: null, frames: statusFrames });
     /** Follows one delegated run's own stream from now on (once): a background task's frames are live only, never replayed. */
-    const follow = async (target: { teamRunId?: string | null; agentRunId?: string | null }) => {
-      const key = target.teamRunId ? `team:${target.teamRunId}` : `agent:${target.agentRunId}`;
+    const follow = async (target: { teamRunId?: string | null; agentRunId?: string | null; memberOfTeam?: string }) => {
+      const key = target.memberOfTeam ? `member:${target.agentRunId}` : target.teamRunId ? `team:${target.teamRunId}` : `agent:${target.agentRunId}`;
       if (followed.has(key)) return;
       followed.add(key);
-      statusSocket.send(JSON.stringify({ type: "SUBSCRIBE", payload: { runs: [target.teamRunId ? { kind: "agent_team", runId: target.teamRunId } : { kind: "agent", runId: target.agentRunId }] } }));
-      const stream = target.teamRunId
-        ? await connect("agent-team", target.teamRunId, (frames) => frames.some((f) => f.type === "TEAM_EXECUTION_VIEW_SNAPSHOT")).catch(() => null)
-        : await connect("agent", target.agentRunId!, (frames) => frames.some((f) => f.type === "CONNECTED")).catch(() => null);
+      if (!target.memberOfTeam) statusSocket.send(JSON.stringify({ type: "SUBSCRIBE", payload: { runs: [target.teamRunId
+        ? { kind: "agent_team", runId: target.teamRunId } : { kind: "agent", runId: target.agentRunId }] } }));
+      // A Team member's background task is on its own stream, named with its Team (autobyteus-688 C-6), not the Team's view.
+      const stream = target.memberOfTeam
+        ? await connect("agent", `${target.agentRunId}?root_kind=agent_team&root_run_id=${target.memberOfTeam}`,
+          (frames) => frames.some((f) => f.type === "CONNECTED")).catch(() => null)
+        : target.teamRunId
+          ? await connect("agent-team", target.teamRunId, (frames) => frames.some((f) => f.type === "TEAM_EXECUTION_VIEW_SNAPSHOT")).catch(() => null)
+          : await connect("agent", target.agentRunId!, (frames) => frames.some((f) => f.type === "CONNECTED")).catch(() => null);
       // An agent run's own stream names the run in its URL, not in each payload.
-      if (stream) ownFrames.push({ agentRunId: target.teamRunId ? null : target.agentRunId ?? null, frames: stream.frames });
+      if (stream) ownFrames.push({ agentRunId: target.teamRunId && !target.memberOfTeam ? null : target.agentRunId ?? null, frames: stream.frames });
       else followed.delete(key); // retried on the next follow (its status still arrives by run ID)
     };
     const followOwnRuns = async () => { for (const node of await nodes()) await follow(node); };
@@ -415,6 +422,9 @@ suite("Idle shutdown keeps delegated copies with running background tasks in eve
     const result = await root.managerCalls(callTool("delegate_task", { recipient_address: recipient, description }));
     // Follow the new run's own stream right away (rule 2): its background step's "running" frame is not replayed later.
     await root.follow(result.target_kind === "team" ? { teamRunId: result.target_team_run_id as string } : { agentRunId: result.target_agent_run_id as string });
+    if (result.target_kind === "team") {
+      await root.follow({ agentRunId: result.target_team_coordinator_agent_run_id as string, memberOfTeam: result.target_team_run_id as string });
+    }
     // An Agent copy is named by its own run; a Team copy by its team run and coordinator (the ingress).
     const ingress = (result.target_kind === "team" ? result.target_team_coordinator_agent_run_id : result.target_agent_run_id) as string;
     expect(ingress, JSON.stringify(result)).toBeTruthy();

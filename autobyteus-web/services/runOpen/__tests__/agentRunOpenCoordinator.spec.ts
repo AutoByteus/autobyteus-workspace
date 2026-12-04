@@ -2,24 +2,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ArchivedAgentRunOpenError, openAgentRun } from '~/services/runOpen/agentRunOpenCoordinator';
 
 const mocks = vi.hoisted(() => ({
-  loadCandidate: vi.fn(), hydrateFiles: vi.fn(), mergeFiles: vi.fn(), selectRun: vi.fn(),
+  loadCandidate: vi.fn(), selectRun: vi.fn(),
   selectRunWithoutShellNavigation: vi.fn(), clearTeamConfig: vi.fn(), clearAgentConfig: vi.fn(),
   connect: vi.fn(), disconnect: vi.fn(), patchConfig: vi.fn(), upsertContext: vi.fn(),
-  getRun: vi.fn(), isStreamReady: vi.fn(), replaceActivities: vi.fn(), primeBaseline: vi.fn(), statusOf: vi.fn(),
+  getRun: vi.fn(), isStreamReady: vi.fn(), primeBaseline: vi.fn(), statusOf: vi.fn(),
 }));
 
 vi.mock('~/services/runHydration/runContextHydrationService', () => ({
   loadRunContextHydrationCandidate: mocks.loadCandidate,
-}));
-vi.mock('~/services/runHydration/runFileChangeHydrationService', () => ({
-  hydrateRunFileChanges: mocks.hydrateFiles,
-  mergeHydratedRunFileChanges: mocks.mergeFiles,
+  emptyRunConversation: (runId: string) => ({ id: runId, messages: [] }),
 }));
 vi.mock('~/services/eventMonitor/recentEventMonitorMutationCoordinator', () => ({
   primeRecentEventMonitorBaseline: mocks.primeBaseline,
-}));
-vi.mock('~/stores/agentActivityStore', () => ({
-  useAgentActivityStore: () => ({ replaceProjectionActivitiesIfRevisions: mocks.replaceActivities }),
 }));
 vi.mock('~/stores/agentContextsStore', () => ({
   useAgentContextsStore: () => ({
@@ -53,70 +47,42 @@ const candidate = (runId: string, isActive: boolean) => ({
   runId,
   resumeConfig: { runId, isActive, metadataConfig: {} },
   config: { isLocked: false },
-  conversation: {
-    id: runId, messages: [], createdAt: '2026-04-10T00:00:00.000Z', updatedAt: '2026-04-10T00:00:00.000Z',
-  },
-  activities: [{ activityId: 'projection', activityType: 'system', message: 'projected', timestamp: new Date(1) }],
-  expectedActivityRevision: 4,
-  fileChanges: [{ id: `${runId}:history`, runId, path: 'history', type: 'file', status: 'available' }],
-  hasEarlierActiveTraceEvents: false,
 });
 
 describe('openAgentRun', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.isStreamReady.mockReturnValue(false);
-    mocks.replaceActivities.mockReturnValue('applied');
     mocks.upsertContext.mockImplementation(({ runId, conversation }) => ({ state: { runId, conversation } }));
     mocks.statusOf.mockReturnValue(null);
   });
 
-  it('keeps the subscribed live context and its Activity while merging projected file changes', async () => {
+  it.each([true, false])('keeps a context whose stream is connected (active %s): its stream keeps it current', async (isActive) => {
     const liveContext = { state: { runId: 'run-1' } };
     mocks.getRun.mockReturnValue(liveContext);
     mocks.isStreamReady.mockReturnValue(true);
-    mocks.loadCandidate.mockResolvedValue(candidate('run-1', true));
+    mocks.loadCandidate.mockResolvedValue(candidate('run-1', isActive));
 
     await openAgentRun({ runId: 'run-1', fallbackAgentName: 'Agent', resolveWorkspaceMetadataByRootPath: vi.fn() });
 
-    expect(mocks.patchConfig).toHaveBeenCalledWith('run-1', { isLocked: true });
-    expect(mocks.mergeFiles).toHaveBeenCalledWith('run-1', expect.any(Array));
-    expect(mocks.replaceActivities).not.toHaveBeenCalled();
+    expect(mocks.patchConfig).toHaveBeenCalledWith('run-1', { isLocked: isActive });
     expect(mocks.upsertContext).not.toHaveBeenCalled();
     expect(mocks.primeBaseline).toHaveBeenCalledWith(liveContext);
     expect(mocks.connect).toHaveBeenCalledWith('run-1');
   });
 
-  it('commits historical Activity before context, selection, and stream cleanup', async () => {
+  // autobyteus-688 C-1 (UC-2): a stopped run's view is its own stream's snapshot, as an active run's is.
+  it('opens a stopped run with an empty view, then connects its stream, whose snapshot fills it', async () => {
     mocks.getRun.mockReturnValue(undefined);
     mocks.loadCandidate.mockResolvedValue(candidate('run-2', false));
 
     await openAgentRun({ runId: 'run-2', fallbackAgentName: 'Agent', resolveWorkspaceMetadataByRootPath: vi.fn() });
 
-    expect(mocks.replaceActivities).toHaveBeenCalledWith([{
-      runId: 'run-2', expectedRevision: 4, activities: expect.any(Array),
-    }]);
-    expect(mocks.replaceActivities.mock.invocationCallOrder[0])
-      .toBeLessThan(mocks.upsertContext.mock.invocationCallOrder[0]!);
-    expect(mocks.upsertContext).toHaveBeenCalledWith(expect.objectContaining({ runId: 'run-2' }));
-    expect(mocks.hydrateFiles).toHaveBeenCalledWith('run-2', expect.any(Array));
+    expect(mocks.upsertContext).toHaveBeenCalledWith(expect.objectContaining({ runId: 'run-2', conversation: { id: 'run-2', messages: [] } }));
     expect(mocks.selectRun).toHaveBeenCalledWith('run-2', 'agent');
-    expect(mocks.connect).not.toHaveBeenCalled();
-  });
-
-  // autobyteus-541 D-B2 (AC-006): another builder's commit during the open is read once more, never an error.
-  it('reads once more after an Activity conflict and commits that read', async () => {
-    mocks.getRun.mockReturnValue(undefined);
-    mocks.loadCandidate.mockResolvedValue(candidate('run-3', false));
-    mocks.replaceActivities.mockReturnValueOnce('conflict').mockReturnValueOnce('applied');
-
-    await expect(openAgentRun({
-      runId: 'run-3', fallbackAgentName: 'Agent', resolveWorkspaceMetadataByRootPath: vi.fn(),
-    })).resolves.toMatchObject({ disposition: 'committed', runId: 'run-3' });
-
-    expect(mocks.loadCandidate).toHaveBeenCalledTimes(2);
-    expect(mocks.upsertContext).toHaveBeenCalledTimes(1);
-    expect(mocks.selectRun).toHaveBeenCalledWith('run-3', 'agent');
+    expect(mocks.connect).toHaveBeenCalledWith('run-2');
+    expect(mocks.upsertContext.mock.invocationCallOrder[0]).toBeLessThan(mocks.connect.mock.invocationCallOrder[0]!);
+    expect(mocks.disconnect).not.toHaveBeenCalled();
   });
 
   it('commits the second read over a context a history refresh built during the first', async () => {
@@ -131,7 +97,6 @@ describe('openAgentRun', () => {
 
     expect(mocks.loadCandidate).toHaveBeenCalledTimes(2);
     // The first read touched nothing; the second, against the built context, committed.
-    expect(mocks.replaceActivities).toHaveBeenCalledTimes(1);
     expect(mocks.upsertContext).toHaveBeenCalledWith(expect.objectContaining({ runId: 'run-4' }));
     expect(mocks.selectRun).toHaveBeenCalledWith('run-4', 'agent');
   });
@@ -147,26 +112,10 @@ describe('openAgentRun', () => {
       runId: 'run-5', fallbackAgentName: 'Agent', resolveWorkspaceMetadataByRootPath: vi.fn(),
     })).resolves.toMatchObject({ disposition: 'committed', runId: 'run-5' });
 
-    expect(mocks.replaceActivities).not.toHaveBeenCalled();
     expect(mocks.upsertContext).not.toHaveBeenCalled();
     expect(mocks.selectRun).toHaveBeenCalledWith('run-5', 'agent');
     expect(mocks.connect).toHaveBeenCalledWith('run-5');
     expect(errors).not.toHaveBeenCalled();
-  });
-
-  it('keeps the held context when its Activity changed again during the second read', async () => {
-    const held = { state: { runId: 'run-6' } };
-    mocks.getRun.mockReturnValue(held);
-    mocks.loadCandidate.mockResolvedValue(candidate('run-6', false));
-    mocks.replaceActivities.mockReturnValue('conflict');
-
-    await expect(openAgentRun({
-      runId: 'run-6', fallbackAgentName: 'Agent', resolveWorkspaceMetadataByRootPath: vi.fn(),
-    })).resolves.toMatchObject({ disposition: 'committed' });
-
-    expect(mocks.replaceActivities).toHaveBeenCalledTimes(2);
-    expect(mocks.upsertContext).not.toHaveBeenCalled();
-    expect(mocks.selectRun).toHaveBeenCalledWith('run-6', 'agent');
   });
 
   // autobyteus-541 D-B1 (AC-005): the status at open is the run's own, never a Running placeholder.
@@ -193,7 +142,7 @@ describe('openAgentRun', () => {
     current = false;
     if (completion === 'success') resolve(candidate('old', false)); else reject(new Error('old failure'));
     expect(await pending).toEqual({ disposition: 'superseded' });
-    expect(mocks.replaceActivities).not.toHaveBeenCalled(); expect(mocks.upsertContext).not.toHaveBeenCalled();
+    expect(mocks.upsertContext).not.toHaveBeenCalled();
     expect(mocks.selectRun).not.toHaveBeenCalled(); expect(mocks.clearAgentConfig).not.toHaveBeenCalled();
   });
 
@@ -206,7 +155,7 @@ describe('openAgentRun', () => {
       };
     };
 
-    it('refuses an archived, stopped run before any Activity, context, selection or stream change', async () => {
+    it('refuses an archived, stopped run before any context, selection or stream change', async () => {
       mocks.getRun.mockReturnValue(undefined);
       mocks.loadCandidate.mockResolvedValue(withEditability('archived-1', false, 'RUN_ARCHIVED'));
 
@@ -214,10 +163,8 @@ describe('openAgentRun', () => {
 
       await expect(pending).rejects.toBeInstanceOf(ArchivedAgentRunOpenError);
       await expect(pending).rejects.toMatchObject({ runId: 'archived-1' });
-      expect(mocks.replaceActivities).not.toHaveBeenCalled();
       expect(mocks.upsertContext).not.toHaveBeenCalled();
       expect(mocks.patchConfig).not.toHaveBeenCalled();
-      expect(mocks.hydrateFiles).not.toHaveBeenCalled();
       expect(mocks.selectRun).not.toHaveBeenCalled();
       expect(mocks.selectRunWithoutShellNavigation).not.toHaveBeenCalled();
       expect(mocks.connect).not.toHaveBeenCalled();

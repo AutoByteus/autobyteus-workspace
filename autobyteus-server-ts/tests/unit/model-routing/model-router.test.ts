@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+import { SenderType } from "autobyteus-ts/agent/sender-type.js";
+import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 import type { AgentRunInputLifecycleObserver } from "../../../src/agent-execution/input/agent-run-input-contract.js";
 import { MODEL_ROUTER_REQUEST_SENDER_ID } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { ModelRouter } from "../../../src/model-routing/services/model-router.js";
@@ -113,13 +116,14 @@ describe("ModelRouter (DS-003)", () => {
     expect(text).toContain("Already set: /set/solution_designer → claude_agent_sdk / sonnet (agent default)");
     expect(text).toContain("Task kinds used here so far (reuse one when it fits): implementation (41), code review (17).");
     expect(text).toContain("Your knowledge.md:\n- Use Antigravity for writing.");
-    // The request shows in the agent's conversation as a system notice once it is forwarded.
-    expect(run.publishEvent).toHaveBeenCalledWith(expect.objectContaining({ eventType: "SYSTEM_TASK_NOTIFICATION",
-      payload: expect.objectContaining({ sender_id: MODEL_ROUTER_REQUEST_SENDER_ID, turn_id: "turn_1" }) }));
-    // autobyteus-526: the published notice carries the request message's one notice id.
+    // The request shows in the agent's conversation as a system notice: the run publishes it in the turn it enters
+    // (its row step, autobyteus-688 C-3), with the request message's one notice id (autobyteus-526). The router publishes none.
     const noticeId = (posted[0]!.metadata.platform_input_preface as { notice_id?: unknown }).notice_id;
     expect(noticeId).toEqual(expect.any(String));
-    expect(run.publishEvent).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ message_id: noticeId }) }));
+    expect(run.publishEvent).not.toHaveBeenCalled();
+    const message = new AgentInputUserMessage(text, SenderType.SYSTEM, null, posted[0]!.metadata);
+    expect(inputRowEvents("router-run", { message, turnId: "turn_1", preface: null }).map((event) => event.payload)).toEqual([
+      { sender_id: MODEL_ROUTER_REQUEST_SENDER_ID, content: text, message_id: noticeId, turn_id: "turn_1" }]);
   });
 
   it("QR-001: no valid answer within 40 s is a router failure", async () => {

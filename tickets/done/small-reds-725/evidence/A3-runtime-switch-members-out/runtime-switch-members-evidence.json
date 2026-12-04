@@ -1,0 +1,422 @@
+{
+  "startedAt": "2026-12-03T17:22:40.946Z",
+  "steps": [
+    {
+      "text": "Team: saved, the server holds the pending switch on the worker only",
+      "details": {
+        "runtimeKind": "antigravity_cli",
+        "model": "gemini-3.8-flash-low",
+        "platformAgentRunId": null,
+        "pendingFrom": "autobyteus"
+      }
+    },
+    {
+      "text": "Team: the first message switched the worker (one segment, committed); the lead never started",
+      "details": null
+    },
+    {
+      "text": "Team: after the reload the chat shows the earlier turns and one marker; the settings show the worker on Antigravity",
+      "details": null
+    },
+    {
+      "text": "Org /direct: the server holds the pending switch on that member only",
+      "details": {
+        "runtime": "antigravity_cli",
+        "pendingFrom": "autobyteus"
+      }
+    },
+    {
+      "text": "Org /direct: the first message switched it (one segment, committed)",
+      "details": null
+    },
+    {
+      "text": "Org /crew/worker: the server holds the pending switch on that member only",
+      "details": {
+        "runtime": "antigravity_cli",
+        "pendingFrom": "autobyteus"
+      }
+    },
+    {
+      "text": "Org /crew/worker: the first message switched it (one segment, committed)",
+      "details": null
+    },
+    {
+      "text": "Delegated copy: saved in the host's Settings; the first message switched it (one segment)",
+      "details": null
+    }
+  ],
+  "processes": [
+    {
+      "label": "backend",
+      "pid": 89144
+    },
+    {
+      "label": "frontend",
+      "pid": 89523
+    }
+  ],
+  "cleanup": [
+    {
+      "pid": 89523,
+      "stop": "SIGTERM"
+    },
+    {
+      "pid": 89144,
+      "stop": "SIGTERM"
+    },
+    {
+      "removed": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q"
+    }
+  ],
+  "browserErrors": [],
+  "ownedRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q",
+  "backendUrl": "http://127.0.0.1:64343",
+  "frontUrl": "http://127.0.0.1:64344",
+  "definitions": {
+    "agent": {
+      "id": "switch-probe-agent",
+      "name": "Switch Probe Agent"
+    },
+    "host": {
+      "id": "switch-probe-host",
+      "name": "Switch Probe Host"
+    },
+    "writer": {
+      "id": "switch-probe-writer",
+      "name": "Switch Probe Writer"
+    },
+    "writerAgy": {
+      "id": "switch-probe-writer-agy",
+      "name": "Switch Probe Writer Agy"
+    },
+    "team": {
+      "id": "switch-probe-team",
+      "name": "Switch Probe Team"
+    },
+    "org": {
+      "id": "switch-probe-org",
+      "name": "Switch Probe Org"
+    }
+  },
+  "RSM-01": {
+    "title": "Team: switch one member in the stopped Team's Settings, message it, reopen the chat",
+    "result": "Pass",
+    "details": {
+      "teamRunId": "switch_probe_team_d2d942de220046898ec922f9df4d0ffb",
+      "rootRuntimeInSettings": 1,
+      "shotPrefix": "RSM-01",
+      "firstRuntimeRows": [],
+      "runtimeRows": [
+        "autobyteus",
+        "codex_app_server",
+        "claude_agent_sdk",
+        "grok_build",
+        "antigravity_cli",
+        "deepseek_harness"
+      ],
+      "lockedRuntimeBanner": 0,
+      "tests": [
+        "app-left-panel-shell",
+        "app-left-panel-sections",
+        "app-left-panel-primary-nav",
+        "app-left-panel-chat",
+        "app-left-panel-new-chat",
+        "app-left-panel-collapse",
+        "chat-draft-rows",
+        "app-left-panel-section-resize-handle",
+        "app-left-panel-run-history",
+        "run-section-title",
+        "run-section-view-menu",
+        "workspace-history-tree-scroll",
+        "workspace-row",
+        "workspace-team-definition-row-switch-probe-team",
+        "team-aggregate-status-dot",
+        "definition-avatar",
+        "workspace-team-group-archive-switch-probe-team",
+        "workspace-team-row-switch_probe_team_d2d942de220046898ec922f9df4d0ffb",
+        "workspace-team-run-disclosure",
+        "workspace-team-execution-tree",
+        "workspace-team-member-switch_probe_team_d2d942de220046898ec922f9df4d0ffb-/lead",
+        "workspace-hierarchy-branches",
+        "workspace-team-member-avatar",
+        "workspace-team-member-switch_probe_team_d2d942de220046898ec922f9df4d0ffb-/worker",
+        "workspace-adaptive-layout",
+        "workspace-center-right-flow",
+        "workspace-center-pane",
+        "workspace-center-content-shell",
+        "run-config-back-to-events",
+        "existing-run-settings",
+        "run-subject-header",
+        "run-subject-name",
+        "run-subject-status",
+        "run-settings-switch",
+        "run-settings-switch-agent",
+        "run-settings-switch-group",
+        "existing-run-root-card",
+        "run-settings-card-root",
+        "run-setting-workspace",
+        "run-setting-locked",
+        "run-setting-model",
+        "chat-model-trigger",
+        "run-setting-thinking",
+        "run-setting-thinking-unavailable",
+        "run-setting-approval",
+        "existing-run-runtime-change-hint",
+        "run-members",
+        "run-member-/lead",
+        "run-member-toggle",
+        "run-member-summary",
+        "run-member-/worker",
+        "run-member-detail",
+        "run-settings-card-/worker",
+        "chat-approval-toggle",
+        "chat-approval-lock",
+        "existing-run-save-bar",
+        "existing-run-save-text",
+        "existing-run-cancel",
+        "save-existing-model-config",
+        "workspace-right-resize-handle",
+        "workspace-right-panel",
+        "right-side-tab-list",
+        "right-side-panel-toggle",
+        "right-side-tab-content-shell",
+        "collaboration-messages-section",
+        "collaboration-messages-header",
+        "right-side-terminal-panel",
+        "terminal-panel",
+        "terminal-panel-entry"
+      ],
+      "hint": [
+        "An agent that changes its agent runtime keeps its run and chat. The new agent runtime takes over when that agent next receives a message."
+      ],
+      "saveNote": null,
+      "pending": {
+        "runtimeKind": "antigravity_cli",
+        "model": "gemini-3.8-flash-low",
+        "platformAgentRunId": null,
+        "pendingFrom": "autobyteus"
+      },
+      "liveChat": "W worker Idle You NATIVE-TEAM-ONE please answer W worker NATIVE-REPLY-1 You ECHO_INPUT Agent runtime changed Agent runtime changed from AutoByteus (rsw-native:lmstudio@127.0.0.1:64345) to Antigravity CLI (gemini-3.8-flash-low). W worker ECHO:\"[System: runtime hand-over]\\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\\n\\nThe journals are in /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_c85d504401a340148b3df4af0dc61b63/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\\nBefore you reply or continue the work, read /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_c85d504401a340148b3df4af0dc61b63/work_journal/work_journal_000001.md completely, from its first line to its last.\\nIf it is long, read it in parts until you reach the end.\\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\\n\\",
+      "liveMarkerCount": 1,
+      "segments": [
+        {
+          "runtime": "autobyteus",
+          "type": "runtime_switch",
+          "status": "complete"
+        }
+      ],
+      "leadFolder": null,
+      "markerCount": 1,
+      "reloadedChat": "W worker Idle You NATIVE-TEAM-ONE please answer W worker NATIVE-REPLY-1 Agent runtime changed Agent runtime changed from AutoByteus (rsw-native:lmstudio@127.0.0.1:64345) to Antigravity CLI (gemini-3.8-flash-low). You ECHO_INPUT W worker ECHO:\"[System: runtime hand-over]\\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\\n\\nThe journals are in /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_c85d504401a340148b3df4af0dc61b63/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\\nBefore you reply or continue the work, read /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-KEiI8Q/server-data/memory/agent_teams/switch_probe_team_d2d942de220046898ec922f9df4d0ffb/switch_probe_agent_c85d504401a340148b3df4af0dc61b63/work_journal/work_journal_000001.md completely, from its first line to its last.\\nIf it is long, read it in parts until you reach the end.\\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\\n\\nAll journal files, oldest first (the earlier ones are there if you need to look further back):\\n work_journal_000001.md | 2026-12-03 | 528 B, 6 lines\\n work_journal_active.md | 2026-12-03 | 527 B, 5 lines\\n\\nEach entry is one line, such as \"[HH:MM:SS] User: …\", \"Agent: …\" or \"Command: … → ok\", and ends with a\\nlink to the full record. Long output is shortened.\\n\\nECHO_INPUT\" Context Files (0) (dr",
+      "hintAfter": 0,
+      "workerAfter": "W worker Customized · Gemini test · Antigravity CLI · Auto-approve"
+    },
+    "ms": 29836
+  },
+  "RSM-02": {
+    "title": "Org: switch a direct Agent in the stopped Org's Settings, message it, reopen the chat",
+    "result": "Pass",
+    "details": {
+      "address": "/direct",
+      "shotPrefix": "rsm02-direct",
+      "orgRunId": "switch_probe_org_75b891f9b9b442719f7832531f3fe802",
+      "rootModelEditable": 1,
+      "firstRuntimeRows": [],
+      "runtimeRows": [
+        "autobyteus",
+        "codex_app_server",
+        "claude_agent_sdk",
+        "antigravity_cli",
+        "grok_build",
+        "deepseek_harness"
+      ],
+      "lockedRuntimeBanner": 0,
+      "hint": [
+        "An agent that changes its agent runtime keeps its run and chat. The new agent runtime takes over when that agent next receives a message."
+      ],
+      "saveNote": null,
+      "pending": {
+        "runtime": "antigravity_cli",
+        "pendingFrom": "autobyteus"
+      },
+      "segments": [
+        {
+          "runtime": "autobyteus",
+          "type": "runtime_switch",
+          "status": "complete"
+        }
+      ],
+      "markerCount": 1,
+      "rowAfter": "D direct Customized · Gemini test · Antigravity CLI · Auto-approve",
+      "hintAfter": 0,
+      "noteAfter": 0,
+      "findings": []
+    },
+    "ms": 67064
+  },
+  "RSM-03": {
+    "title": "Org: switch an Agent of a mounted Team (a nested row) in the stopped Org's Settings, message it, reopen the chat",
+    "result": "Pass",
+    "details": {
+      "address": "/crew/worker",
+      "shotPrefix": "rsm03-nested",
+      "orgRunId": "switch_probe_org_1edc049307f445f992ae8267e21cb92a",
+      "rootModelEditable": 1,
+      "firstRuntimeRows": [],
+      "runtimeRows": [
+        "autobyteus",
+        "codex_app_server",
+        "claude_agent_sdk",
+        "antigravity_cli",
+        "grok_build",
+        "deepseek_harness"
+      ],
+      "lockedRuntimeBanner": 0,
+      "hint": [
+        "An agent that changes its agent runtime keeps its run and chat. The new agent runtime takes over when that agent next receives a message."
+      ],
+      "saveNote": null,
+      "pending": {
+        "runtime": "antigravity_cli",
+        "pendingFrom": "autobyteus"
+      },
+      "segments": [
+        {
+          "runtime": "autobyteus",
+          "type": "runtime_switch",
+          "status": "complete"
+        }
+      ],
+      "markerCount": 1,
+      "rowAfter": "W worker Customized · Gemini test · Antigravity CLI · Auto-approve",
+      "hintAfter": 0,
+      "noteAfter": 0,
+      "findings": []
+    },
+    "ms": 69452
+  },
+  "RSM-04": {
+    "title": "Delegated copy: switch a stopped copy in its host's Settings, wake it, reopen the chat",
+    "result": "Pass",
+    "details": {
+      "shotPrefix": "rsm04-copy",
+      "hostId": "switch_probe_host_c7f261192d8641ccb3063176f5bafe5c",
+      "copyId": "switch_probe_writer_1cf4bcfd9b2447ef9ce50d536252b415",
+      "beforeSummary": "Model rsw-native:lmstudio@127.0.0.1:64345 AutoByteus Thinking Not available for this model Tool approval Auto-approve Agent default",
+      "firstRuntimeRows": [],
+      "runtimeRows": [
+        "autobyteus",
+        "codex_app_server",
+        "claude_agent_sdk",
+        "antigravity_cli",
+        "grok_build",
+        "deepseek_harness"
+      ],
+      "lockedRuntimeBanner": 0,
+      "hint": [
+        "An agent that changes its agent runtime keeps its run and chat. The new agent runtime takes over when that agent next receives a message."
+      ],
+      "saveNote": null,
+      "savedSummary": "Model Gemini test Antigravity CLI Thinking Not available for this model Tool approval Auto-approve",
+      "reopenedSummary": "Model Gemini test Antigravity CLI Thinking Not available for this model Tool approval Auto-approve",
+      "beforeFiles": [
+        "raw_traces_active.jsonl",
+        "run_metadata.json",
+        "seen_skill_versions.json",
+        "seen_tool_names.json",
+        "work_journal",
+        "working_context_snapshot.json"
+      ],
+      "segments": [
+        {
+          "runtime": "autobyteus",
+          "type": "runtime_switch",
+          "status": "complete"
+        }
+      ],
+      "markerCount": 1,
+      "findings": []
+    },
+    "ms": 35457
+  },
+  "RSM-05": {
+    "title": "Team default: the root runtime menu of a stopped Team and of a stopped Org, and what a Team-default edit does to its linked members",
+    "result": "Pass",
+    "details": {
+      "shotPrefix": "rsm05",
+      "teamRunId": "switch_probe_team_9ce07a19a46a4c369b14804cc922ee2d",
+      "rootTrigger": 1,
+      "rootRuntimeRows": [],
+      "rootLockedBanner": 1,
+      "rootBannerText": "AutoByteus"
+    },
+    "ms": 12343
+  },
+  "RSM-06": {
+    "title": "Delegated copy, comparison: a model-only Save of a stopped copy (same runtime) shows at once and records no pending switch",
+    "result": "Pass",
+    "details": {
+      "shotPrefix": "rsm06-copy-model",
+      "before": "Model Gemini test Antigravity CLI Thinking Not available for this model Tool approval Auto-approve Agent default",
+      "firstRuntimeRows": [],
+      "runtimeRows": [
+        "autobyteus",
+        "codex_app_server",
+        "claude_agent_sdk",
+        "antigravity_cli",
+        "grok_build",
+        "deepseek_harness"
+      ],
+      "lockedRuntimeBanner": 0,
+      "hint": 0,
+      "saveNote": null,
+      "saved": "Model Retiring test model Antigravity CLI Thinking Not available for this model Tool approval Auto-approve",
+      "findings": []
+    },
+    "ms": 16613
+  },
+  "RSM-07": {
+    "title": "Org undo: an Org member that ran on Antigravity (original session set) is switched to native and saved, then switched back and saved: the original binding and session return, no pending, no marker",
+    "result": "Pass",
+    "details": {
+      "shotPrefix": "rsm07-undo",
+      "orgRunId": "switch_probe_org_155c829e60084d429748d08afd22c339",
+      "originalSession": "2f9e784c-2b45-455c-90bf-59863f72161e",
+      "firstRuntimeRows": [
+        "autobyteus",
+        "codex_app_server",
+        "claude_agent_sdk",
+        "antigravity_cli",
+        "grok_build",
+        "deepseek_harness"
+      ],
+      "runtimeRows": [
+        "autobyteus",
+        "codex_app_server",
+        "claude_agent_sdk",
+        "antigravity_cli",
+        "grok_build",
+        "deepseek_harness"
+      ],
+      "lockedRuntimeBanner": 0,
+      "saveNote1": null,
+      "pending": {
+        "runtime": "autobyteus",
+        "session": null,
+        "from": "antigravity_cli"
+      },
+      "saveNote2": null,
+      "undone": {
+        "runtime": "antigravity_cli",
+        "model": "gemini-3.8-flash-low",
+        "session": "2f9e784c-2b45-455c-90bf-59863f72161e",
+        "hasPending": false
+      },
+      "rowAfter": "Gemini test · Antigravity CLI · Auto-approve",
+      "hintAfter": 0,
+      "findings": []
+    },
+    "ms": 60466
+  },
+  "completedAt": "2026-12-03T17:28:08.033Z"
+}

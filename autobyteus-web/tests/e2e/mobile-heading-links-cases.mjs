@@ -42,6 +42,7 @@ import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext } from './fixtures/probe-node-access.mjs';
 import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const PHONE_HOST = '192.168.77.70';
 const DIR = 'headings-480';
 const SKILL = 'heading-links-480';
@@ -124,7 +125,7 @@ export const runHeadingLinksCases = async (probe) => {
   const talkRun = /target_agent_run_id\W+(\w+)/.exec(JSON.stringify(delegated))?.[1];
   assert(talkRun, 'the task agent of the Markdown messages', { delegated });
   for (const marker of ['HEADINGS-480-ONE', 'HEADINGS-480-TWO']) await stack.agentCall(host.runId, 'send_message_to', { target_agent_run_id: talkRun, content: answer(marker) });
-  const taskAgentConversation = async () => JSON.stringify((await alpha.gql('query($a:String!){getRunProjection(runId:$a){conversation}}', { a: talkRun })).getRunProjection?.conversation ?? []);
+  const taskAgentConversation = async () => JSON.stringify(historyEntriesOfFrames((await alpha.gql('query($a:String!){getRunProjection: agentRunHistoryPage(agentRunId: $a) { conversation: frames }}', { a: talkRun })).getRunProjection?.conversation ?? []) ?? []);
   await waitFor('both Markdown messages in the task agent\'s conversation', async () => { const text = await taskAgentConversation(); return text.includes('HEADINGS-480-ONE') && text.includes('HEADINGS-480-TWO'); }, 60_000);
   evidence.headingLinks = { filesRun, host: host.runId, talkRun, skill: skill.name, contentsEntries: contents.length };
 
@@ -542,8 +543,8 @@ export const runHeadingLinksCases = async (probe) => {
       assert(mate, 'the Team\'s member /mate', tree);
       await sendOver(stack.wsUrl(`agent-team/${team.teamRunId}`), { message_id: randomUUID(), dedupe_key: `team_member_input:probe:${randomUUID()}`,
         context_file_paths: [], image_urls: [], agent_run_id: mate, content: `ECHO_INPUT RUNREL-609-MATE [note](${LINK})` });
-      const mateProjection = async () => JSON.stringify((await alpha.gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}',
-        { id: team.teamRunId, a: mate })).getTeamMemberRunProjection?.conversation ?? []);
+      const mateProjection = async () => JSON.stringify(historyEntriesOfFrames((await alpha.gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}',
+        { id: team.teamRunId, a: mate })).getTeamMemberRunProjection?.conversation ?? []) ?? []);
       await waitFor('the member\'s link message', async () => { const text = await mateProjection(); return text.includes('ECHO:') && text.includes('RUNREL-609-MATE'); }, 60_000);
 
       // A delegated run of a host that works in its own folder; the task agent links the file.

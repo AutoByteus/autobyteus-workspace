@@ -1,5 +1,5 @@
 import { agentPresentationMessageSchema, remoteAgentStatusSchema, type AgentPresentationMessage } from "@autobyteus/agent-presentation-contracts";
-import type { RemoteAgentLaunch, RemoteAgentProjection, RemoteRunMembers, RemoteRunSummary } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
+import type { RemoteAgentLaunch, RemoteRunMembers, RemoteRunSummary } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import { parseLaunchConfigurationSource } from "../../run-history/store/launch-configuration-source-schema.js";
 
 const nonEmpty = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
@@ -61,22 +61,6 @@ export const remoteRunMembersOf = (value: unknown): RemoteRunMembers | null => {
   });
   if (members.some((member) => member === null) || !members.some((member) => member!.address === team.coordinatorAddress)) return null;
   return Object.freeze({ coordinatorAddress: team.coordinatorAddress, members: Object.freeze(members as NonNullable<(typeof members)[number]>[]) });
-};
-
-/** A peer's agent projection, read strictly: the run-view projection payload (its entries are the window's). */
-export const remoteAgentProjectionOf = (value: unknown): RemoteAgentProjection | null => {
-  const projection = record(value);
-  if (!projection || !nonEmpty(projection.agentRunId) || !Array.isArray(projection.conversation) || !Array.isArray(projection.activities)) return null;
-  if (typeof projection.hasEarlierActiveTraceEvents !== "boolean") return null;
-  const optionalText = (field: unknown) => typeof field === "string" ? field : null;
-  return Object.freeze({
-    agentRunId: projection.agentRunId,
-    conversation: Object.freeze([...projection.conversation]),
-    activities: Object.freeze([...projection.activities]),
-    summary: optionalText(projection.summary),
-    lastActivityAt: optionalText(projection.lastActivityAt),
-    hasEarlierActiveTraceEvents: projection.hasEarlierActiveTraceEvents,
-  });
 };
 
 /** One observation frame, read strictly: an agent run ID and a presentation message; anything else is `null`. */

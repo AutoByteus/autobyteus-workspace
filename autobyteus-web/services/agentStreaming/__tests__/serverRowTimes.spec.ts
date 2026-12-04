@@ -2,14 +2,14 @@
 // the app never stamps one from its own clock. A live turn (an own send, a platform notice, agent output, a tool call, a
 // compaction, an error) with the viewer's clock 2 s behind, then 2 s ahead: each row carries the node's time, none the
 // viewer's; the conversation's updatedAt is its latest row's time.
-// Production: beginLocalUserSubmission, dispatchAgentStreamMessage (the live handlers), upsertPendingUserMessage (the
-// standalone input state), the activity store, buildRecentEventMonitorPresentation. The viewer's clock: fake timers.
+// Production: beginLocalUserSubmission, applyLiveAgentFrame (the live handlers), handleAgentInputState (the pending
+// tray, autobyteus-688 C-3), the activity store, buildRecentEventMonitorPresentation. The viewer's clock: fake timers.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { AgentContext } from '~/types/agent/AgentContext';
 import { AgentRunState } from '~/types/agent/AgentRunState';
-import { dispatchAgentStreamMessage } from '../agentStreamMessageProjector';
-import { upsertPendingUserMessage } from '../handlers/userMessageProjection';
+import { applyLiveAgentFrame } from '../agentStreamMessageProjector';
+import { handleAgentInputState } from '../handlers/agentInputStateHandler';
 import { beginLocalUserSubmission } from '~/services/runSubmission/localUserSubmission';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
@@ -44,7 +44,7 @@ const dispatch = (context: AgentContext, frames: ReturnType<typeof turnFrames>, 
   const target = kind === 'standalone'
     ? { kind, context, runId: RUN } as const
     : { kind, context, teamRunId: 'team-1', agentRunId: RUN, memberAddress: '/lead' } as const;
-  for (const frame of frames) dispatchAgentStreamMessage(frame as never, target);
+  for (const frame of frames) applyLiveAgentFrame(frame as never, target);
 };
 
 /** Every row time the app keeps: messages, the tool Activity row, the compaction row. */
@@ -73,9 +73,9 @@ describe('every row time is the node\'s (autobyteus-628 D-3)', () => {
     expect(handle.message.timestamp).toBeNull();
     expect(context.conversation.updatedAt).toBe(at(-60_000));
 
-    // The node's echo of the send, with its receipt time.
-    dispatch(context, [{ type: 'MEMBER_INPUT_MESSAGE', payload: { message_id: 'client_b', dedupe_key: 'member_input:b', content: 'You mean …?',
-      input_origin: 'user_message', received_at: at(0), context_file_paths: [], recipient_agent_run_id: RUN } } as never], 'team_member');
+    // The node's row of the send, with its time, on the member's own stream (autobyteus-688 C-3, C-6).
+    dispatch(context, [{ type: 'USER_MESSAGE', payload: { turn_id: 'turn-1', message_id: 'client_b', dedupe_key: 'member_input:b', content: 'You mean …?',
+      context_file_paths: [], image_urls: [], sender_peer_node: null, occurred_at: at(0) } } as never], 'team_member');
     vi.setSystemTime(NODE + 300 + viewerOffsetMs);
     dispatch(context, turnFrames(), 'team_member');
 
@@ -93,23 +93,26 @@ describe('every row time is the node\'s (autobyteus-628 D-3)', () => {
       .toEqual(['message', 'notice', 'message', 'compaction']);
   });
 
-  it('a standalone own send (no echo on /ws/agent) takes its time from the input state\'s accepted_at, live (ARCH-REV-002 N-1)', () => {
+  it('an own send waiting in the pending tray takes its time from the input state\'s accepted_at (ARCH-REV-002 N-1); its row, the node\'s', () => {
     const context = buildContext();
     vi.setSystemTime(NODE - 2_000);
     const handle = beginLocalUserSubmission(context, { text: 'Go on.', attachments: [], identity: { messageId: 'client_s', dedupeKey: 'client_s' },
       navigationTarget: { kind: 'standalone', runId: RUN } } as never);
     expect(handle.message.timestamp).toBeNull();
-    upsertPendingUserMessage(context, { sequence: 1, message_id: 'client_s', dedupe_key: 'client_s', turn_id: null, state: 'forwarded',
-      content: 'Go on.', sender_type: 'user', file_attachments: [], accepted_at: at(0) }, 'instance-1');
-    expect(context.conversation.messages).toHaveLength(1);
-    expect(context.conversation.messages[0]!.timestamp?.toISOString()).toBe(at(0));
+    const inputState = (revision: number, turnId: string | null, acceptedAt: string) => ({ run_instance_id: 'instance-1', revision,
+      recoverableBlock: null, entries: [{ sequence: 1, message_id: 'client_s', dedupe_key: 'client_s', turn_id: turnId, state: 'forwarded',
+        content: 'Go on.', sender_type: 'user', file_attachments: [], accepted_at: acceptedAt }] });
+    handleAgentInputState(inputState(1, null, at(0)) as never, context);
+    expect(context.conversation.messages).toHaveLength(0);
+    expect(context.state.pendingMessages.map((message) => message.timestamp?.toISOString())).toEqual([at(0)]);
     // A later input-state revision keeps the time already shown.
-    upsertPendingUserMessage(context, { sequence: 1, message_id: 'client_s', dedupe_key: 'client_s', turn_id: 't9', state: 'forwarded',
-      content: 'Go on.', sender_type: 'user', file_attachments: [], accepted_at: at(5_000) }, 'instance-1');
-    expect(context.conversation.messages[0]!.timestamp?.toISOString()).toBe(at(0));
+    handleAgentInputState(inputState(2, 't9', at(5_000)) as never, context);
+    expect(context.state.pendingMessages.map((message) => message.timestamp?.toISOString())).toEqual([at(0)]);
 
-    dispatch(context, turnFrames(), 'standalone');
+    dispatch(context, [{ type: 'USER_MESSAGE', payload: { turn_id: 't9', message_id: 'client_s', dedupe_key: 'client_s', content: 'Go on.',
+      context_file_paths: [], image_urls: [], sender_peer_node: null, occurred_at: at(0) } } as never, ...turnFrames()], 'standalone');
     expect(rowTimes(context).messages).toEqual([['user', at(0)], ['ai', at(317)]]);
+    expect(context.state.pendingMessages).toEqual([]);
   });
 
   it('a message frame without the node\'s time is refused at the boundary, never shown with the viewer\'s clock', async () => {

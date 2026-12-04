@@ -1,0 +1,28 @@
+ ✓ tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts (9 tests | 2 skipped) 237824ms
+     ✓ EXC-E2E-001 standalone Agent root: explicit IDs, every refusal, Team copy A → B → A, Agent copy C → D, repeated closes of the earlier Task, views  26917ms
+     ✓ EXC-E2E-002 Agent Team root: the same journey through the Team stream; a teammate is not the assigner  28792ms
+     ✓ EXC-E2E-003 Agent Org root: the same journey through the Org stream; an Org member is not the assigner  28958ms
+     ✓ EXC-E2E-004 QR-001: DONE of the copy's Task and its next assignment as parallel tool calls in one Manager turn, both orders  141440ms
+     ✓ EXC-E2E-005 cross-root sender: a team run ID message names the coordinator; another root's copy is not assignable  1717ms
+     ✓ EXC-E2E-007 AC-009: a copy whose saved conversation is gone is refused before any change  2653ms
+     ✓ TKD-AGY-001 Agent root: delegate_task by key in any case (recipient_address and target_agent_run_id) and by long ID, blocked Tasks delegated, 'a deleted Task', Temp tasks (task-keys AC-019, 022, 023, 027; REQ-019, 020)  6033ms
+ ✓ tests/e2e/agent-team-runs/team-run-follows-definition.e2e.test.ts (12 tests) 43998ms
+     ✓ TF-01 (AC-001, AC-006): an added member and rule reach the running team; the lead is told, the new member starts on its first message  1892ms
+     ✓ TF-02 (AC-002, AC-010, AC-006): a removed idle member is refused by address and run ID, leaves the view, keeps its history  1510ms
+     ✓ TF-03 (AC-003, DEC-002): a member removed mid-turn is leaving, refused at once, its send is delivered, then it is released  1606ms
+     ✓ TF-04 (DEC-007, AC-003): a removed member added back keeps its run and conversation; its interrupt works while leaving  5576ms
+     ✓ TF-05 (DEC-006): another agent at a busy member's address: the old one finishes, the new one is reached at the address  3279ms
+     ✓ TF-06 (AC-008): a new coordinator is the run's coordinator in the stored tree and the open view  2096ms
+     ✓ TF-07 (AC-007): an unusable Team definition leaves the run unchanged; the problem is reported  8508ms
+     ✓ TF-08 (AC-004): a change made while the run is stopped is applied when it is reopened, also after a server restart  4283ms
+     ✓ TF-09 (AC-005): a Team copy started by an agent's delegate_task follows the same edits  2587ms
+     ✓ TF-10 (AC-001 by the app's editor): a user's own Team saved through updateAgentTeamDefinition: its run follows  865ms
+     ✓ TF-11 (AC-003, SR-010): a Stop while a member is leaving shows no leaving row; reopening clears the marker  1839ms
+     ✓ TF-12 (AC-003, AC-004, SR-010): a server restart while a member is leaving shows no leaving row; reopening clears the marker  5021ms
+ ✓ tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts (3 tests | 1 skipped) 105925ms
+     ✓ in every root, a delegated copy starts only its coordinator; other members start on first work, through idle shutdown, DONE/reopen and a stopped root with a pre-fix saved tree  102247ms
+     ✓ Org root: a coordinator that cannot start fails delegate_task and starts no member (AC-004)  2768ms
+ ✓ tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts (1 test) 3625ms
+     ✓ a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself  2797ms
+      Tests  22 passed | 3 skipped (25)
+   Duration  414.96s (transform 9.24s, setup 278ms, import 22.35s, tests 391.37s, environment 0ms)

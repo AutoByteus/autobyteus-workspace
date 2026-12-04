@@ -27,7 +27,9 @@ export const createPeerRunStreams = () => {
     const stream: PeerRunStream = {
       // Reactive, as the stores' contexts are: the view follows its stream's changes.
       context: reactive(createPeerAgentContext(subject.agentRunId, subject.address, new Date().toISOString())) as AgentContext,
-      service: new AgentStreamingService(endpoint), timer: null, closed: false,
+      // A peer's run keeps its files on its node (autobyteus-278): its snapshot reads none here.
+      service: new AgentStreamingService(endpoint, { readSubject: { kind: 'peerRun', nodeId: subject.nodeId, runId: subject.runId, agentRunId: subject.agentRunId } }),
+      timer: null, closed: false,
     }
     stream.service.onConnectionChange((event) => {
       if (event.kind !== 'lost' || !event.retryable || stream.closed) return

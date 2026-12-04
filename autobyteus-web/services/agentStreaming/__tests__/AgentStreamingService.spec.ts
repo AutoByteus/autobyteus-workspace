@@ -4,8 +4,14 @@ import { primeRecentEventMonitorBaseline } from '~/services/eventMonitor/recentE
 import { AgentStatus } from '~/types/agent/AgentStatus';
 // import { AgentContext } from '~/types/agent/AgentContext'; // We can just mock the context interface for testing
 
-const { handleBrowserToolExecutionSucceededMock } = vi.hoisted(() => ({
+const { handleBrowserToolExecutionSucceededMock, activeContext } = vi.hoisted(() => ({
     handleBrowserToolExecutionSucceededMock: vi.fn(),
+    // The workspace's shown agent (DEC-009: browser focus follows it only).
+    activeContext: { shown: null as unknown },
+}));
+
+vi.mock('~/stores/activeContextStore', () => ({
+    useActiveContextStore: () => ({ get activeAgentContext() { return activeContext.shown; } }),
 }));
 
 // Mock WebSocketClient
@@ -38,6 +44,7 @@ describe('AgentStreamingService', () => {
 
     beforeEach(() => {
         handleBrowserToolExecutionSucceededMock.mockReset();
+        activeContext.shown = null;
         service = new AgentStreamingService('ws://localhost:8000/ws/agent');
         mockConversation = {
             messages: [],
@@ -138,7 +145,8 @@ describe('AgentStreamingService', () => {
         }
     });
 
-    it('routes successful tool execution through the browser-owned post-success handler', () => {
+    it('routes the shown run\'s successful tool execution through the browser-owned post-success handler (DEC-009)', () => {
+        activeContext.shown = mockAgentContext;
         const payload = {
             invocation_id: 'call-1',
             tool_name: 'open_tab',
@@ -161,6 +169,13 @@ describe('AgentStreamingService', () => {
         expect(handleBrowserToolExecutionSucceededMock).toHaveBeenCalledWith(payload);
     });
 
+    it('a run working unseen does not move the browser panel: its open_tab success focuses nothing (DEC-009, CR-688-09)', () => {
+        activeContext.shown = { state: {} };
+        (service as any).dispatchMessage({ type: 'TOOL_EXECUTION_SUCCEEDED', payload: { invocation_id: 'call-2', tool_name: 'open_tab',
+            result: { tab_id: 'browser-session-2', status: 'opened', url: 'https://example.com', title: 'Example' } } }, mockAgentContext);
+        expect(handleBrowserToolExecutionSucceededMock).not.toHaveBeenCalled();
+    });
+
     it('renders standalone system task notifications as conversation segments', () => {
         (service as any).dispatchMessage(
             {
@@ -180,6 +195,7 @@ describe('AgentStreamingService', () => {
             senderId: 'system.other_producer',
             content: 'Another producer finished its work for this run.',
             messageId: 'notice-1',
+            turnId: null,
         });
     });
 

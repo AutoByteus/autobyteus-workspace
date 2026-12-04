@@ -1,0 +1,103 @@
+# IMP-30
+# command: pnpm -C autobyteus-application-devkit test (plain gate, no server: devkit, installation, engine, cli-engine, config-engine (fake engines), config-format, hidden-line-editor)
+# commit: f9d039de28 (IR-007 code on the merge f3dc779d18 of origin/personal 76049d5fe1)
+# environment: Linux aarch64 container, Node v22.23.5, root; env -i, temp HOME
+# date: 2026-12-03T23:10:32Z
+
+ok 1 - openConfigureEngine: the capability is known first; run returns the result; the announcement goes to stderr
+ok 2 - an engine without configureStandaloneApplication: canConfigure is false, and the runner refuses at run too
+ok 3 - the export's error passes through unchanged, and an installation below the minimum is refused first
+ok 4 - config list: stdout holds only the command's lines; the engine's own output and the announcement go to stderr
+ok 5 - config set types the value by the kind the package declares; an unknown kind is sent as text
+ok 6 - config set-secret: the secret reaches the engine only over its private channel and appears in no output
+ok 7 - config set-secret with an engine that cannot configure: refused with the update line before any prompt
+ok 8 - config list from a newer engine: unknown words are shown as given, extra properties ignored, the command succeeds
+ok 9 - known secret states map to Set, Not set and Vault unavailable
+ok 10 - known value sources map to "= value", "= value (default)" and "(none)"
+ok 11 - an unknown secret state is shown as given, never as another state
+ok 12 - an unknown value source is shown with its word, or (none) without a value
+ok 13 - an unknown kind is shown as given
+ok 14 - extra properties are ignored and missing optional properties are (none)
+ok 15 - a field's readiness issues and its own issue are printed once each
+ok 16 - the changed field's line, or its key when the result does not have it
+ok 17 - values are typed by the declared kind; text that is not of the kind's form, and an unknown kind, stay text
+ok 18 - create materializes the canonical source/dist project layout
+ok 19 - create writes the starter .gitignore (kept as `gitignore` in the template: npm and pnpm never pack a .gitignore)
+ok 20 - create writes the starter pnpm-workspace.yaml that approves esbuild's build script (pnpm 11 and later fail the install without it)
+ok 21 - pack emits a valid importable package under dist/importable-package
+ok 22 - pack validates the real Brief Studio Team package through every current definition root
+ok 23 - pack builds a Team slot package without the engine's standalone Team-scope default check (validate runs it)
+ok 24 - atomic development pack keeps generated package metadata canonical after staging rename
+ok 25 - validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+ok 26 - validator accepts declared configuration fields of every kind
+ok 27 - validator reports actionable diagnostics for missing generated files
+ok 28 - validator rejects an explicit v6 backend-definition compatibility fixture
+ok 29 - pack rejects unsafe application ids before package writes
+ok 30 - pack validates generated application roots as direct applications children
+ok 31 - pack rejects agents and agent-teams source/output overlap before output cleanup
+ok 32 - validator reports unsafe local application ids in generated packages
+ok 33 - controlled development browser retains and explicitly reloads the active page
+ok 34 - project watcher replaces resolved input subscriptions after config changes
+ok 35 - Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+ok 36 - pack needs no AutoByteus installation, with standalone enabled
+ok 37 - validate --target package passes without an installation
+ok 38 - validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+ok 39 - validate runs the engine check in the given installation and names it
+ok 40 - AUTOBYTEUS_INSTALLATION selects the installation, and a built server folder needs no version
+ok 41 - validate fails with the engine message and exit code 1 when the engine refuses the package
+ok 42 - an installation older than the devkit minimum is refused before any engine work, by validate and start
+ok 43 - start serves through the engine and Ctrl-C stops the host once and leaves no process
+ok 44 - dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+ok 45 - dev reports an engine crash, keeps watching and starts a new host on the next change
+ok 46 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+ok 47 - closing the terminal that runs dev or start closes the host once and leaves no process
+ok 48 - start exits 1 when the engine stops by itself
+ok 49 - minimum check orders beta releases and names both versions on refusal
+ok 50 - the recorded minimum is a valid AutoByteus release version
+ok 51 - validate runs the engine check in a separate process and reports the installation version
+ok 52 - validate rejects with the engine message when the engine refuses the package
+ok 53 - a server folder runs under the developer Node with no version line and no minimum check
+ok 54 - an installation older than the minimum is refused before the engine is imported
+ok 55 - host starts, passes the input to the engine and stops by IPC with one close and a clean exit
+ok 56 - an engine that exits before it is ready is a failure that names the exit code
+ok 57 - an executable that cannot start is a failure, not a hang
+ok 58 - an engine that crashes after ready is reported through exited; stop then does nothing
+ok 59 - stop does not report the engine as crashed
+ok 60 - an engine that never finishes closing is force-killed after the stop timeout
+ok 61 - the runner gives up on a host that never closes after its own 10 s budget, before the controller would force-kill
+ok 62 - Ctrl-C: SIGINT to the process group closes the host once and leaves no process
+ok 63 - terminal close with the terminal gone: the host closes once, the engine process and the devkit exit, no process is left
+ok 64 - terminal close with an engine that never finishes closing: the devkit stays to force-kill it, then exits
+ok 65 - a write error on the runner's stdout during close does not end the close
+ok 66 - SIGTERM to the devkit stops the host once through IPC
+ok 67 - a devkit killed outright still closes the host: the lost IPC channel starts the close
+ok 68 - an engine crash ends the stand-in start command with an error
+ok 69 - an explicit .app path is an installation run in Node mode
+ok 70 - an extracted Linux AppImage folder is an installation
+ok 71 - a Windows install folder is an installation
+ok 72 - an executable path finds its resources folder, on macOS and elsewhere
+ok 73 - a built server folder is run by the developer Node and has no version source
+ok 74 - a server folder without a build says to build it
+ok 75 - a packed AppImage is refused with the extraction command
+ok 76 - a folder that is no installation and a missing path are refused with a fix
+ok 77 - an installation without an engine is refused
+ok 78 - the order is --autobyteus, then AUTOBYTEUS_INSTALLATION, then the standard location
+ok 79 - a wrong explicit location is refused and never falls through to the environment
+ok 80 - standard install locations per operating system
+ok 81 - the standard location is found on macOS and Windows, and a missing one says how to install
+ok 82 - Enter ends the line; printable text, pasted text and non-ASCII are kept as typed
+ok 83 - Backspace removes the last character; Ctrl-U clears the line
+ok 84 - arrow keys, Delete, Home, function keys and bracketed-paste markers are ignored as whole sequences
+ok 85 - a CSI or SS3 sequence split across writes is still ignored as a whole
+ok 86 - a bare Escape before the first character has no effect
+ok 87 - a bare Escape between characters has no effect on the text after it
+ok 88 - a bare Escape before a capital O or a [ does not start a sequence
+ok 89 - a bare Escape before Enter: the line still ends at that Enter
+ok 90 - ESC and one character in the same write (an Alt key) is still dropped as one key
+ok 91 - Ctrl-C cancels; Ctrl-D cancels on an empty line and is ignored otherwise; other control characters are ignored
+# tests 99
+# pass 99
+# fail 0
+# cancelled 0
+# skipped 0
+devkit test exit 0

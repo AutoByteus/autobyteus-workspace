@@ -95,6 +95,7 @@ export declare const runStatusServerMessageSchema: z.ZodDiscriminatedUnion<[z.Zo
                 running: "running";
             }>>;
             backgroundTasksRunning: z.ZodNumber;
+            lastActivityAt: z.ZodNullable<z.ZodISODateTime>;
         }, z.core.$strict>>;
     }, z.core.$strict>;
 }, z.core.$strict>, z.ZodObject<{
@@ -120,6 +121,7 @@ export declare const runStatusServerMessageSchema: z.ZodDiscriminatedUnion<[z.Zo
             running: "running";
         }>>;
         backgroundTasksRunning: z.ZodNumber;
+        lastActivityAt: z.ZodNullable<z.ZodISODateTime>;
     }, z.core.$strict>;
 }, z.core.$strict>, z.ZodObject<{
     type: z.ZodLiteral<"RUN_STATUS_CHANGED">;

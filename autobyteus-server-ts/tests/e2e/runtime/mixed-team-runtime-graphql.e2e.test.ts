@@ -15,6 +15,7 @@ import { getTeamMemberRunViewProjectionService } from "../../../src/run-history/
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { isE2eTeamCommunicationMessage } from "../helpers/team-communication-message-helpers.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import {
   E2E_TEAM_RUN_RESUME_CONFIG_DOCUMENT,
@@ -540,7 +541,8 @@ Rules:
     socket.on("message", (raw) => {
       const parsed = parseWsMessage(raw);
       if (parsed) {
-        messages.push(parsed);
+        // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
+        messages.push(...agentStreamFramesOf(parsed));
       }
     });
     await waitForSocketOpen(socket);

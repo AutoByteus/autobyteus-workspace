@@ -1,6 +1,5 @@
 import type { RunAgentObservation } from "../../agent-collaboration/execution/remote/run-agent-access.js";
-import type { RemoteAgentProjection } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
-import type { RunProjection } from "../../run-history/projection/run-projection-types.js";
+import type { HistoryRead } from "../../run-history/projection/history-window.js";
 import type { AgentStreamSequence, AgentStreamSequences } from "../../services/agent-streaming/agent-stream-sequence.js";
 import { activeRunSnapshot, storedRunSnapshot, type AgentStreamSnapshotPayload } from "../../services/agent-streaming/agent-stream-snapshot.js";
 
@@ -12,12 +11,6 @@ export type PeerAgentStreamFrame = Readonly<{
   frame: Record<string, unknown>;
 }>;
 
-/** The agent's stored read for its snapshot: its run-view projection, as the peer's own `agentProjection` reads it. */
-const runProjectionOf = (projection: RemoteAgentProjection): RunProjection => ({
-  runId: projection.agentRunId, conversation: [...projection.conversation] as RunProjection["conversation"],
-  activities: [...projection.activities] as RunProjection["activities"], summary: projection.summary,
-  lastActivityAt: projection.lastActivityAt, hasEarlierActiveTraceEvents: projection.hasEarlierActiveTraceEvents,
-});
 
 /**
  * Node B's own snapshot of one of its agents (autobyteus-461 SR-088, by 3b's rule): the base, the confirmed turns and the
@@ -27,9 +20,10 @@ const runProjectionOf = (projection: RemoteAgentProjection): RunProjection => ({
 export const peerAgentStreamSnapshot = async (
   sequences: Pick<AgentStreamSequences, "of">,
   agentRunId: string,
-  readStored: () => Promise<RemoteAgentProjection>,
+  readWindow: () => Promise<HistoryRead>,
 ): Promise<AgentStreamSnapshotPayload> => {
-  const read = async () => runProjectionOf(await readStored());
+  // Its earlier pages stay on this node (autobyteus-278, as before C-4): the peer's view offers none.
+  const read = async (): Promise<HistoryRead> => ({ ...await readWindow(), earlier: null });
   const sequence = sequences.of(agentRunId);
   if (!sequence) return storedRunSnapshot(agentRunId, read);
   // No input state: the observing peer reaches this run through `RunAgentAccess`, which has no input-state read, so its

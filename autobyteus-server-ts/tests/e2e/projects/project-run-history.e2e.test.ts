@@ -9,6 +9,7 @@ import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { callTool, segment, startCollaborationHarness, type CollaborationHarness, type Rec } from "../helpers/collaboration-root-harness.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // Runs started under a Project and the Project's runs (`projectRunHistory`): projects-left-navigation (autobyteus-347), with
 // projects-tree-one-place (autobyteus-353): a Project lists exactly the runs started under it (its `project_runs.json`).
 // Through the real Studio HTTP/WebSocket/GraphQL server, scoped MCP agent tools, Project/Task services, the Projects-owned
@@ -303,9 +304,10 @@ suite("Runs under a Project and projectRunHistory (real HTTP/WS/GraphQL/scoped M
     expect(listed).not.toContain(rootA.rootId); // rootA still hosts P1 (open)
     const workspace = (await workspaceAgentRuns()).get(`${h.workspace}|${ids.manager}`)!;
     expect(workspace.sort()).toEqual([...newer].sort());
-    const projection = (await h.graphql(`query($id:String!){getRunProjection(runId:$id){runId conversation}}`, { id: rootA.rootId })).getRunProjection;
-    expect(projection.runId).toBe(rootA.rootId);
-    expect(JSON.stringify(projection.conversation)).toContain("delegate_task");
+    // autobyteus-688 DEC-014: the run's stored history, through the one history read.
+    const rootAHistory = (await h.graphql(`query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}`, { id: rootA.rootId })).agentRunHistoryPage;
+    expect(Array.isArray(rootAHistory?.frames), "rootA's history reads").toBe(true);
+    expect(JSON.stringify(historyEntriesOfFrames(rootAHistory.frames))).toContain("delegate_task");
     evidence.prh07 = { listed, newer };
   }, 180_000);
 

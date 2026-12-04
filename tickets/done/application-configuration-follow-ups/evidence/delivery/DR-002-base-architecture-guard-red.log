@@ -1,0 +1,10 @@
+# DR-002: tests/architecture/application-framework-boundaries.test.ts on the BASE commit (detached worktree of origin/personal @ 76049d5fe1; no ticket code)
+# command: cd autobyteus-server-ts && pnpm exec vitest run tests/architecture/application-framework-boundaries.test.ts --testTimeout=60000 --no-watch
+
+     × guards the exact SR-011 host definition and public/general run authority 961ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority
+AssertionError: expected [ …(5) ] to deeply equal [ …(4) ]
++   "autobyteus-server-ts/src/services/agent-streaming/agent-run-follower.ts:getAgentRunService",
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)

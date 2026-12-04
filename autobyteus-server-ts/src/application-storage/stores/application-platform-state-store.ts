@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
+import { openApplicationDatabase } from "../utils/open-application-database.js";
 import type { ApplicationStorageLayout } from "../domain/models.js";
 import type { ApplicationStoragePathConfig } from "../utils/application-storage-paths.js";
 import { appConfigProvider } from "../../config/app-config-provider.js";
@@ -34,7 +35,7 @@ const decodeReadableStorageKey = (storageKey: string): string | null => {
 const readApplicationIdFromDatabase = (databasePath: string): string | null => {
   let db: DatabaseSync | null = null;
   try {
-    db = new DatabaseSync(databasePath, { readOnly: true });
+    db = openApplicationDatabase(databasePath, { readOnly: true });
     const tables = new Set(
       (db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all() as Array<{ name: string }>).
         map((table) => table.name),
@@ -147,7 +148,7 @@ export class ApplicationPlatformStateStore {
     fn: (db: DatabaseSync, layout: ApplicationStorageLayout) => T,
   ): Promise<T> {
     const layout = await this.storageLifecycleService.ensurePlatformStatePrepared(applicationId);
-    const db = new DatabaseSync(layout.platformDatabasePath);
+    const db = openApplicationDatabase(layout.platformDatabasePath);
     try {
       return fn(db, layout);
     } finally {
@@ -165,7 +166,7 @@ export class ApplicationPlatformStateStore {
       return null;
     }
 
-    const db = new DatabaseSync(layout.platformDatabasePath, { readOnly: true });
+    const db = openApplicationDatabase(layout.platformDatabasePath, { readOnly: true });
     try {
       return fn(db, layout);
     } finally {
@@ -193,7 +194,7 @@ export class ApplicationPlatformStateStore {
       return null;
     }
 
-    const db = new DatabaseSync(layout.platformDatabasePath);
+    const db = openApplicationDatabase(layout.platformDatabasePath);
     try {
       return this.runTransaction(db, layout, fn);
     } finally {

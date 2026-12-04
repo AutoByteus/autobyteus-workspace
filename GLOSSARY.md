@@ -258,6 +258,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Work entry** (of a Work Journal file): an entry that is not a notice: a
   request, a reply, an action or a note (`workEntryCount` in code). A file that
   a runtime switch left with only its hand-over notice has none.
+- **Work packet:** a delegation's Task text delivered as the delegated run's
+  first input (and as a follow-up Task's input), recorded as
+  `system_task_notification` with `sender_id: "system.task_delegation"`
+  (`TASK_DELEGATION_NOTICE_SENDER_ID`). Shown in the chat as the "New task"
+  notice.
 - **Episodic catalog** (of an agent): the system-maintained list of an agent
   definition's runs on this node, oldest first, pointing to their Work
   Journals: `<memory>/episodic/<definition folder name>/catalog.md`, the
@@ -407,6 +412,17 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **`ApplicationSecret`:** what `context.configuration.resolveSecret(key)`
   returns inside the worker: it renders as the redaction marker when
   stringified, serialized or inspected; only `reveal()` gives the value.
+- **Gone application:** an application that a committed catalog transition left
+  out of its package entirely: neither a valid application nor an invalid one
+  (a catalog diagnostic) in the new catalog, for example its folder deleted or
+  its `application.json` missing. Its configuration secrets are removed; its
+  values stay. An **invalid application** (manifest present but invalid) is
+  not gone and keeps its secrets.
+- **Standalone data dir:** the folder a standalone application host keeps its
+  mutable state in: `.env`, database and vault, logs and application data
+  (`.autobyteus/standalone-data` for `autobyteus-app start`,
+  `.autobyteus/dev/data` for `dev`). `autobyteus-app config` writes an
+  application's configuration there; it is not the node's own data dir.
 
 ## Extensions
 

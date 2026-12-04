@@ -1,0 +1,9 @@
+# API-01 rule files as committed, 2026-12-03 23:47:09, c3407672f4, 23:47  up 2 days,  6:11, 10 users, load averages: 13.83 19.85 20.30
+ ✓ tests/unit/standalone-agent-run-root/delegated-run-idle-shutdown-rules.test.ts (8 tests) 11ms
+ ✓ tests/unit/agent-team-execution/delegated-team-idle-shutdown-rules.test.ts (8 tests) 9ms
+
+ Test Files  2 passed (2)
+      Tests  12 passed | 4 expected fail (16)
+   Start at  23:47:09
+   Duration  956ms (transform 173ms, setup 151ms, import 197ms, tests 20ms, environment 0ms)
+

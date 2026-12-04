@@ -4,23 +4,22 @@ import { handleSegmentStart } from '../segmentHandler';
 import { handleToolExecutionStarted } from '../toolLifecycleHandler';
 import { handleSystemTaskNotification } from '../systemTaskNotificationHandler';
 import { handleError } from '../agentStatusHandler';
-import { buildConversationFromProjection, type RunProjectionConversationEntry } from '~/services/runHydration/runProjectionConversation';
 import type { AgentContext } from '~/types/agent/AgentContext';
+import { foldHistory, historyFrame, type HistoryFrame } from '~/test-support/historyFrames';
 
 /**
  * autobyteus-681 S-1 (REQ-003, AC-002): one response is one block across a load. A loaded block is complete and holds
- * its latest turn (the projection's `turnId`); live output of that turn continues it. Another turn after a notice, or
- * an event without a turn id after a finished block, starts a new block, as before.
+ * its latest turn (its frames' turn id, autobyteus-688 C-1); live output of that turn continues it. Another turn after
+ * a notice, or an event without a turn id after a finished block, starts a new block, as before.
  */
 const at = (seconds: number) => new Date(Date.UTC(2026, 11, 1, 9, 0, seconds)).toISOString();
-const loaded = (entries: RunProjectionConversationEntry[]): AgentContext => ({
-  state: { runId: 'run-1' },
-  conversation: buildConversationFromProjection('run-1', entries, { agentDefinitionId: 'agent-1', agentName: 'Agent', llmModelIdentifier: 'm' }),
-}) as any;
-const STORED: RunProjectionConversationEntry[] = [
-  { kind: 'message', role: 'user', content: 'Build it.', ts: 1 },
-  { kind: 'message', role: 'assistant', content: 'Starting.', turnId: 'turn-T', ts: 2 },
-  { kind: 'tool_call', role: null, invocationId: 'call-1', toolName: 'run_bash', toolArgs: { command: 'ls' }, toolStatus: 'success', turnId: 'turn-T', ts: 3 },
+const loaded = (frames: HistoryFrame[]): AgentContext => foldHistory('run-1', frames);
+const STORED: HistoryFrame[] = [
+  historyFrame.turnStarted('turn-T', 1),
+  historyFrame.user({ turnId: 'turn-T', messageId: 'u-1', content: 'Build it.', ts: 1 }),
+  ...historyFrame.segment({ turnId: 'turn-T', id: 's-1', content: 'Starting.', ts: 2 }),
+  ...historyFrame.tool({ turnId: 'turn-T', invocationId: 'call-1', toolName: 'run_bash', arguments: { command: 'ls' }, ts: 3 }),
+  historyFrame.turnCompleted('turn-T', 3),
 ];
 const blocks = (context: AgentContext) => context.conversation.messages.filter((message) => message.type === 'ai') as any[];
 const segmentStart = (id: string, turnId: string | undefined, seconds: number) => handleSegmentStart({ occurred_at: at(seconds), id, turn_id: turnId as string,
@@ -46,7 +45,8 @@ describe('a response stays one block across a load (autobyteus-681)', () => {
     handleSystemTaskNotification({ sender_id: 'system.background_task_notifier', content: 'Background tasks finished.', message_id: 'n-1', occurred_at: at(20) } as any, context);
     segmentStart('call-u', 'turn-U', 21);
     expect(blocks(context)).toHaveLength(2);
-    expect(blocks(context)[1].segments.map((segment: any) => segment.type)).toEqual(['system_task_notification', 'tool_call']);
+    // A run_bash call draws the terminal card, whichever segment opened it (autobyteus-688 DEC-011).
+    expect(blocks(context)[1].segments.map((segment: any) => segment.type)).toEqual(['system_task_notification', 'terminal_command']);
     expect(blocks(context)[1].turnId).toBe('turn-U');
     const other = loaded(STORED);
     context = other;
@@ -59,15 +59,18 @@ describe('a response stays one block across a load (autobyteus-681)', () => {
     expect(blocks(context)).toHaveLength(2);
   });
 
-  it('a block keeps the turn of its last agent-output entry; a notice or a person\'s message carries none', () => {
-    const conversation = buildConversationFromProjection('run-1', [
+  it('a loaded block keeps the turn of its last agent output, as live: a notice opens its own, and its turn\'s output joins it', () => {
+    const conversation = loaded([
       ...STORED,
-      { kind: 'system_task_notification', role: null, senderId: 'system.background_task_notifier', content: 'Done.', messageId: 'n-1', ts: 4 },
-      { kind: 'reasoning', role: null, content: 'Next.', turnId: 'turn-U', ts: 5 },
-      { kind: 'message', role: 'user', content: 'Thanks.', ts: 6 },
-      { kind: 'message', role: 'assistant', content: 'Without a turn.', ts: 7 },
-    ], { agentDefinitionId: 'agent-1', agentName: 'Agent', llmModelIdentifier: 'm' });
+      historyFrame.turnStarted('turn-U', 4),
+      historyFrame.notice({ turnId: 'turn-U', senderId: 'system.background_task_notifier', content: 'Done.', messageId: 'n-1', ts: 4 }),
+      ...historyFrame.segment({ turnId: 'turn-U', id: 's-2', type: 'reasoning', content: 'Next.', ts: 5 }),
+      historyFrame.turnCompleted('turn-U', 5),
+      historyFrame.turnStarted('turn-V', 6),
+      historyFrame.user({ turnId: 'turn-V', messageId: 'u-2', content: 'Thanks.', ts: 6 }),
+      ...historyFrame.segment({ turnId: 'turn-V', id: 's-3', content: 'Welcome.', ts: 7 }),
+    ]).conversation;
     const loadedBlocks = conversation.messages.filter((message) => message.type === 'ai') as any[];
-    expect(loadedBlocks.map((block) => block.turnId ?? null)).toEqual(['turn-U', null]);
+    expect(loadedBlocks.map((block) => block.turnId ?? null)).toEqual(['turn-T', 'turn-U', 'turn-V']);
   });
 });

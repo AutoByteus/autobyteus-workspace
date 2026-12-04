@@ -7,16 +7,21 @@ import {
 } from '../development/development-process-lifetime.js';
 import type { AutoByteusInstallation } from './autobyteus-installation.js';
 import type {
+  EngineConfigureRequest,
   EngineEvent,
   EngineHostRequest,
   EngineValidateRequest,
+  StandaloneConfigurationChange,
+  StandaloneConfigurationResult,
 } from './engine-protocol.js';
 import { MINIMUM_AUTOBYTEUS_VERSION } from './minimum-autobyteus-version.js';
 
 // The engine controller: the one devkit owner that starts, talks to and stops engine
 // processes. A command never spawns the runner or reads its events itself.
 //
-// One engine process per operation. It is stopped by the IPC `stop` command, the stop that
+// One engine process per operation. A configure engine's output belongs to stderr: its stdout
+// goes to the devkit's stderr and its announcement line too, so the `config` command's stdout
+// carries only the command's own lines (autobyteus-39 SR-007, SR-008). It is stopped by the IPC `stop` command, the stop that
 // works on every operating system; the controller waits for the process to exit (the runner
 // closes the host within 10 s), and only after ENGINE_STOP_TIMEOUT_MS force-kills it. It never
 // uses a signal as the graceful stop.
@@ -46,6 +51,22 @@ export type EngineHost = Readonly<{
   // Resolves only when the engine process ends without a requested stop (a crash).
   exited: Promise<Error>;
 }>;
+
+/** An engine started for `config` (autobyteus-39): its capability is known before `config` reads a secret. */
+export type ConfigureEngine = Readonly<{
+  autobyteusVersion: string | null;
+  // Whether the engine entry exports configureStandaloneApplication.
+  canConfigure: boolean;
+  // One call of the export; the engine process ends after it. A SET_SECRET change's secret travels only over IPC.
+  run: (changes: readonly StandaloneConfigurationChange[]) => Promise<StandaloneConfigurationResult>;
+  // Idempotent. Waits for the engine process to exit.
+  stop: () => Promise<void>;
+}>;
+
+/** The line `config` and the runner refuse with when the engine has no configure export. */
+export const CANNOT_CONFIGURE_MESSAGE = 'This AutoByteus cannot configure standalone applications. Update AutoByteus.';
+
+type EngineOperation = 'validate' | 'host' | 'configure';
 
 type ExitInfo = Readonly<{ code: number | null; signal: NodeJS.Signals | null }>;
 
@@ -84,17 +105,27 @@ class EngineProcess {
   constructor(
     private readonly installation: AutoByteusInstallation,
     private readonly options: EngineOptions,
+    private readonly operation: EngineOperation,
   ) {
+    const configure = operation === 'configure';
     this.child = spawn(
       installation.executable,
-      [RUNNER_PATH, '--kind', installation.kind],
+      configure
+        ? [RUNNER_PATH, '--kind', installation.kind, '--operation', 'configure', '--server-root', installation.serverRoot]
+        : [RUNNER_PATH, '--kind', installation.kind],
       {
-        stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
+        stdio: ['ignore', configure ? 2 : 'inherit', 'inherit', 'ipc'],
         env: installation.kind === 'installation'
           ? { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
           : process.env,
       },
     );
+    // `closed`: the runner closed the host on a stop it received itself (Ctrl-C reaches both processes).
+    this.child.on('message', (raw: unknown) => {
+      if ((raw as EngineEvent | null)?.event === 'closed') {
+        this.closedEventSeen = true;
+      }
+    });
     // The process has ended once it exited and its IPC channel is closed: the channel closes
     // after every message it carried was delivered, so a terminal event is never missed.
     this.ended = new Promise<ExitInfo>((resolve) => {
@@ -121,50 +152,63 @@ class EngineProcess {
     });
   }
 
+  // Resolves at the runner's `engine` event, after the announcement and the minimum-version
+  // check; a `failed` event or an early exit rejects with its cause.
+  async handshake(): Promise<{ autobyteusVersion: string | null; canConfigure: boolean }> {
+    const engine = await this.waitFor('engine', 'was ready');
+    this.announceAndCheck(engine.autobyteusVersion);
+    return { autobyteusVersion: engine.autobyteusVersion, canConfigure: engine.canConfigure === true };
+  }
+
+  // Sends the operation and resolves at its terminal event.
+  perform<Terminal extends 'valid' | 'ready' | 'configured'>(
+    request: EngineValidateRequest | EngineHostRequest | EngineConfigureRequest,
+    expected: Terminal,
+  ): Promise<Extract<EngineEvent, { event: Terminal }>> {
+    const terminal = this.waitFor(expected, expected === 'configured' ? 'finished' : 'was ready');
+    this.child.send({ command: 'run', ...request }, () => undefined);
+    return terminal;
+  }
+
   // Starts the operation and resolves at its terminal event: `valid` for validate, `ready`
   // for host. Everything else is a failure that names its cause.
-  execute<Terminal extends 'valid' | 'ready'>(
+  async execute<Terminal extends 'valid' | 'ready'>(
     request: EngineValidateRequest | EngineHostRequest,
     expected: Terminal,
   ): Promise<{ autobyteusVersion: string | null; terminal: Extract<EngineEvent, { event: Terminal }> }> {
+    const { autobyteusVersion } = await this.handshake();
+    return { autobyteusVersion, terminal: await this.perform(request, expected) };
+  }
+
+  private waitFor<Expected extends EngineEvent['event']>(
+    expected: Expected,
+    beforeWhat: string,
+  ): Promise<Extract<EngineEvent, { event: Expected }>> {
     return new Promise((resolve, reject) => {
-      let autobyteusVersion: string | null = null;
       let settled = false;
+      const onMessage = (raw: unknown): void => {
+        const message = raw as EngineEvent | null;
+        if (message?.event === expected) {
+          settle(() => resolve(message as Extract<EngineEvent, { event: Expected }>));
+        } else if (message?.event === 'failed') {
+          settle(() => reject(new Error(message.message)));
+        }
+      };
       const settle = (outcome: () => void): void => {
         if (!settled) {
           settled = true;
+          this.child.off('message', onMessage);
           outcome();
         }
       };
-      this.child.on('message', (raw: unknown) => {
-        const message = raw as EngineEvent | null;
-        if (message?.event === 'engine') {
-          autobyteusVersion = message.autobyteusVersion;
-          try {
-            this.announceAndCheck(autobyteusVersion);
-          } catch (error) {
-            settle(() => reject(error));
-            return;
-          }
-          this.child.send({ command: 'run', ...request }, () => undefined);
-        } else if (message?.event === expected) {
-          settle(() => resolve({
-            autobyteusVersion,
-            terminal: message as Extract<EngineEvent, { event: Terminal }>,
-          }));
-        } else if (message?.event === 'failed') {
-          settle(() => reject(new Error(message.message)));
-        } else if (message?.event === 'closed') {
-          this.closedEventSeen = true;
-        }
-      });
+      this.child.on('message', onMessage);
       void this.ended.then((exit) => {
         settle(() => reject(this.spawnError
           ? new Error(
             `Could not start the AutoByteus engine at ${this.installation.location}: ${this.spawnError.message}`,
           )
           : new Error(
-            `The AutoByteus engine at ${this.installation.location} exited before it was ready (${describeExit(exit)}).`,
+            `The AutoByteus engine at ${this.installation.location} exited before it ${beforeWhat} (${describeExit(exit)}).`,
           )));
       });
     });
@@ -188,11 +232,12 @@ class EngineProcess {
   }
 
   private announceAndCheck(autobyteusVersion: string | null): void {
+    const announce = this.operation === 'configure' ? console.error : console.log;
     if (autobyteusVersion === null) {
-      console.log(`Using the AutoByteus server at ${this.installation.location}`);
+      announce(`Using the AutoByteus server at ${this.installation.location}`);
       return;
     }
-    console.log(`Using AutoByteus ${autobyteusVersion} at ${this.installation.location}`);
+    announce(`Using AutoByteus ${autobyteusVersion} at ${this.installation.location}`);
     checkMinimumAutobyteusVersion({
       installedVersion: autobyteusVersion,
       minimumVersion: this.options.minimumAutobyteusVersion ?? MINIMUM_AUTOBYTEUS_VERSION,
@@ -232,7 +277,7 @@ export const validateWithEngine = async (
   input: { packageRoot: string; localApplicationId: string },
   options: EngineOptions = {},
 ): Promise<void> => {
-  const engine = new EngineProcess(installation, options);
+  const engine = new EngineProcess(installation, options, 'validate');
   try {
     await engine.execute({
       operation: 'validate',
@@ -257,7 +302,7 @@ export const startEngineHost = async (
   },
   options: EngineOptions = {},
 ): Promise<EngineHost> => {
-  const engine = new EngineProcess(installation, options);
+  const engine = new EngineProcess(installation, options, 'host');
   try {
     const ready = await engine.execute({
       operation: 'host',
@@ -274,6 +319,36 @@ export const startEngineHost = async (
       autobyteusVersion: ready.autobyteusVersion,
       stop: () => engine.stop(),
       exited: engine.unexpectedExit(),
+    };
+  } catch (error) {
+    await engine.stop();
+    throw error;
+  }
+};
+
+// Starts an engine for `config` and resolves once its capability is known (and the minimum
+// version checked), before `config` reads any secret. `run` calls configureStandaloneApplication
+// once; the caller always calls `stop`.
+export const openConfigureEngine = async (
+  installation: AutoByteusInstallation,
+  target: { packageRoot: string; localApplicationId: string; appDataDir: string },
+  options: EngineOptions = {},
+): Promise<ConfigureEngine> => {
+  const engine = new EngineProcess(installation, options, 'configure');
+  try {
+    const { autobyteusVersion, canConfigure } = await engine.handshake();
+    return {
+      autobyteusVersion,
+      canConfigure,
+      run: async (changes) => (await engine.perform({
+        operation: 'configure',
+        serverRoot: installation.serverRoot,
+        packageRoot: target.packageRoot,
+        localApplicationId: target.localApplicationId,
+        appDataDir: target.appDataDir,
+        changes,
+      }, 'configured')).result,
+      stop: () => engine.stop(),
     };
   } catch (error) {
     await engine.stop();

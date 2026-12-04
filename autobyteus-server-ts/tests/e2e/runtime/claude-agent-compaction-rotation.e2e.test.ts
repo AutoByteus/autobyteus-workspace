@@ -1,3 +1,4 @@
+import { historyView } from "../../helpers/history-entries.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -6,7 +7,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-store.js";
 import { AgentRunMemoryRecorder } from "../../../src/agent-memory/services/agent-run-memory-recorder.js";
 import { AgentRunViewProjectionService } from "../../../src/run-history/services/agent-run-view-projection-service.js";
-import type { RunProjection } from "../../../src/run-history/projection/run-projection-types.js";
 import type { AgentRunMetadata } from "../../../src/run-history/store/agent-run-metadata-types.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import type { TokenUsageUpdatedPayload } from "../../../src/agent-execution/domain/agent-run-token-usage.js";
@@ -65,13 +65,11 @@ const listMarkers = (store: RunMemoryFileStore) =>
     .filter((trace) => trace.traceType === "provider_compaction_boundary")
     .map((trace) => trace.toolResult as Record<string, unknown>);
 
-/**
- * Reopens the run through the production run-history service (local active-trace reader plus
- * the projection dedupe every GraphQL history path applies), as the web does on reopen.
- */
-const reopenHistory = (memoryDir: string, runId: string, workspaceRoot: string): Promise<RunProjection> =>
-  new AgentRunViewProjectionService(path.dirname(memoryDir)).getProjectionFromMetadata({
-    runId,
+/** Reopens the run through the production history read (its stored window's frames, autobyteus-688 DEC-014), as a view does. */
+type ReopenedHistory = ReturnType<typeof historyView>;
+const reopenHistory = async (memoryDir: string, runId: string, workspaceRoot: string): Promise<ReopenedHistory> =>
+  historyView(runId, (await new AgentRunViewProjectionService(path.dirname(memoryDir)).getHistoryFromMetadata({
+    runId, subject: { agentRunId: runId, root: null },
     metadata: {
       runId,
       agentDefinitionId: "agent-claude-live-e2e",
@@ -83,9 +81,9 @@ const reopenHistory = (memoryDir: string, runId: string, workspaceRoot: string):
       runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
       platformAgentRunId: null,
     } satisfies AgentRunMetadata,
-  });
+  })).replay);
 
-const conversationText = (projection: RunProjection): string =>
+const conversationText = (projection: ReopenedHistory): string =>
   projection.conversation.map((entry) => entry.content ?? "").join("\n");
 
 const filler = (lines: number): string =>
