@@ -160,10 +160,15 @@ describeLive("workspace skill links with real runtimes (REQ-105)", () => {
     return { socket, messages };
   };
 
-  /** Sends one message and returns the agent's reply text once its turn ends. */
-  const ask = async (stream: { socket: WebSocket; messages: WsMessage[] }, runId: string, content: string) => {
+  /**
+   * Sends one message and returns the agent's reply text once its turn ends. A Team member's message is sent on the
+   * Team stream (`sender`), as the app sends it, and its turn is read from the member's own stream (`stream`, opened
+   * before the send): the Team stream carries only its members' status and token usage (autobyteus-688 C-6).
+   */
+  const ask = async (sender: { socket: WebSocket; messages: WsMessage[] }, runId: string, content: string,
+    stream: { socket: WebSocket; messages: WsMessage[] } = sender) => {
     const from = stream.messages.length;
-    sendE2eSendMessageCommand(stream.socket, { agent_run_id: runId, content });
+    sendE2eSendMessageCommand(sender.socket, { agent_run_id: runId, content });
     const deadline = Date.now() + STEP_TIMEOUT_MS;
     const ofRun = (m: WsMessage) => !m.payload.agent_run_id || m.payload.agent_run_id === runId;
     while (!stream.messages.slice(from).some((m) => ofRun(m) && (m.type === "TURN_COMPLETED" || m.type === "ERROR"))) {
@@ -298,13 +303,15 @@ describeLive("workspace skill links with real runtimes (REQ-105)", () => {
       expect(designerFolderBefore).toEqual([]);
 
       const stream = await openSocket(`/ws/agent-team/${teamRunId}`);
+      const designerStream = await openSocket(`/ws/agent/${designerRunId}?root_kind=agent_team&root_run_id=${teamRunId}`);
       const reply = await ask(stream, designerRunId,
-        `What is the new-run link probe code? Use your ${skillName} skill. Reply with only the code.`);
+        `What is the new-run link probe code? Use your ${skillName} skill. Reply with only the code.`, designerStream);
       const memberFoldersAfter = await fs.readdir(teamMemoryDir).catch(() => [] as string[]);
       console.info(`SKILL_LINKS_LIVE_TEAM_MEMBER ${name}`, JSON.stringify({ designerRunId, text: reply.text.slice(0, 200),
         tools: reply.tools, memberFoldersAfter }));
       expect(reply.errors, turnErrors(reply.errors)).toEqual([]);
       expect(reply.text).toContain(newRunCode);
+      designerStream.socket.close();
       stream.socket.close();
     }, 900_000);
 
