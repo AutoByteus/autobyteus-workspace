@@ -22,5 +22,5 @@
 - Terminal return to the Solution Designer: `Not yet eligible`
 - Terminal return message/reference: —
 - Why this baseline was recorded: the merge plan goes to the PTM before any merge (CON-005, CON-006)
-- Next recipient/action: the PTM's go-ahead (and its answers on AC-D2a's user check and D.3), then fetch, rerun only for new base commits, Secret Gate, merge, push, archive and clean up
+- Next recipient/action: the PTM gave its go-ahead (2026-12-04; conditions met, see the release report; AC-D2a is a check the user owes after the next release; D.3 becomes its own Task). Then fetch, rerun only for new base commits, Secret Gate, merge, push, archive and clean up
 - Remaining blockers, rollback concerns, or untested scope: merge hold; DEC-012; AC-D2a Tailscale form (user); D.3 (DEC-005)

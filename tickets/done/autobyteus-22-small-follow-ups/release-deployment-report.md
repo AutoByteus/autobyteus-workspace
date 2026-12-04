@@ -50,6 +50,22 @@ Finalize onto `origin/personal` once the Project Task Manager says go (CON-005).
   - **Refresh 2** (`c0f7cfe7b0..02f76dacb0`, autobyteus-54 native tool search: `autobyteus-ts` tool search and one server application-tool file) touches no file and no module of this ticket. Reran only the server typecheck (`DEL-08`, pass). The web had no incoming change.
   - **Pre-existing failure:** `tests/agent-work-journal/services/work-journal-run-updater.test.ts` failed on the ticket's base (IMP-05/IMP-14, "TURN_STARTED has no valid turn origin"). It passes on the merged state, `Tests 6 passed (6)` (`DEL-05`), because the base fix `056f117a23` is now in.
   - **Stands:** every other recorded result of implementation (IMP-*) and API/E2E (API-01..18), as the execution report records them.
+- **Refresh 3** (`5b5cf02824` merges origin/personal `130b3056fa`): the only incoming change is a ticket document (autobyteus-54's finalization record), so nothing reran for it.
+- **The PTM's go-ahead conditions** (2026-12-04, agreed with the Mac PTM):
+  1. Merge `130b3056fa`: done (`5b5cf02824`).
+  2. Search the diff for TURN_STARTED and for every event the sign-in-failure paths create, and confirm `origin`:
+     - autobyteus-695 (`4ee91427f6`, `1c5bb8da07`) is already in this ticket's base `4a8c53c0f4`, so the ticket was built on it.
+     - The ticket's diff against `130b3056fa` has no line with `TURN_STARTED` or `origin`, and creates no `TURN_STARTED`.
+     - The events it creates are only `ERROR`s:
+       - Codex: `CodexSignInFailure` emits one local `ERROR` (`RUNTIME_NOT_SIGNED_IN`, `error_scope: "turn"`, `error_effect: "terminal"`, `turn_id`), then `markTurnFailed`. The handler drops Codex's own `TURN_COMPLETED`, failure and error for that turn. Codex's `turn/started` still passes through the base handler unchanged.
+       - Claude: only the payload of the existing terminal turn `ERROR` changes (`buildClaudeTurnTerminalErrorEvent`). Claude's `TURN_STARTED` (`claude-session.ts` L460–463, base code) carries `origin`.
+       - Grok Build, Antigravity CLI and the launch check create no events: they refuse before a run starts.
+     - API-04/API-15 showed the run returns to idle and accepts the next message. Finding: none.
+  3. Test runs:
+     - The whole `tests/architecture` folder (15 files here): `Tests 75 passed (75)`.
+     - The backend unit tests for claude, codex, acp, grok and antigravity: `Test Files 90 passed | 4 skipped (94)`, `Tests 1233 passed | 7 skipped (1240)` (`DEL-09`).
+     - The load was 1.28, so the whole server unit suite also ran: `Tests 1 failed | 9877 passed | 4 expected fail | 10 skipped (9892)` (`DEL-10`).
+     - The one failure is `tests/unit/application-agent-streaming/application-agent-runtime-source.test.ts`. It fails the same way on origin/personal `130b3056fa` in its own worktree, and both files are identical on the base and the ticket (`DEL-11`). It is the base's: autobyteus-688 `809acffadb` changed the team `subscribeToEvents` callback, and the test was not updated. Recorded as FU-010, urgent, sent to the Solution Designer.
 - Post-integration verification result: `Passed`
 - Delivery edits started only after integrated state was current: `Yes`. The docs edits were made after refresh 1. Refresh 2 touched none of the same files and brought no change to this ticket's areas.
 - Handoff state current with latest tracked remote base: `Yes` (`02f76dacb0`). Fetch again before finalizing.
@@ -79,7 +95,8 @@ Finalize onto `origin/personal` once the Project Task Manager says go (CON-005).
 
 - More evidence requested: `None`
 - User check needed: `Yes`, for AC-D2a at the Tailscale address only. API/E2E showed it cannot be reached without the user's tailnet account. The user's own app receives the change only through a release. Delivery proposes that this check happen after the next release that carries the change, and asks the PTM and the user in the merge plan. The LAN-address form of the same rule is proven live.
-- User check reference, when needed: pending the PTM's answer to the merge plan
+- User check reference, when needed: the PTM's answer, 2026-12-04: "AC-D2a: merge now. The user checks Phone Setup for docker-8001 after the next release that carries this change. Record it as a check the user owes after the release." **The user owes this check after that release.** It is not a gate on this merge.
+- D.3: the PTM's answer: archive this ticket as done for A to E; the PTM makes D.3 its own Task once the user answers DEC-005.
 - Re-verification after later re-integration: refresh 2 checked (server typecheck); fetch again before the merge
 
 ## Release Decision
@@ -95,7 +112,8 @@ Finalize onto `origin/personal` once the Project Task Manager says go (CON-005).
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/<ticket-name>`: `No`. Pending the PTM's go-ahead and its answer on D.3 (merge plan).
+- Ticket moved to `tickets/done/<ticket-name>`: `Yes`, done for A to E (the PTM's answer on D.3)
+- Archived ticket path: `tickets/done/autobyteus-22-small-follow-ups/`
 
 ## Version / Tag / Release Commit
 
@@ -105,12 +123,11 @@ Not applicable (no release).
 
 - Bootstrap context source: investigation-notes.md (finalization target origin/personal, merge hold) and RELEASE.md
 - Ticket branch: `fix/autobyteus-22-small-follow-ups`
-- Ticket branch commit result: the delivery documents are committed locally
-- Ticket branch push result: not yet. It waits for the go-ahead; the Secret Gate runs first.
+- The PTM's go-ahead: received 2026-12-04, agreed with the Mac PTM, on conditions 1 to 3 (above). Before any push, the results and the hash to push go to the PTM, which passes them to the Mac PTM.
+- Ticket branch commit result: committed. The ticket is archived to `tickets/done/` in the final ticket commit.
+- Ticket branch push result, finalize merge, Secret Gate results, target push and the user's checkout: recorded in the finalization record after the push. This file is part of the tree that is pushed, so it cannot hold its own merge hash.
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Repository finalization status: `Blocked`, held by CON-005 until the Project Task Manager confirms
-- Blocker: the merge hold (CON-005). Merge plan sent to the PTM.
 
 ## Release / Publication / Deployment
 
@@ -124,7 +141,7 @@ Not applicable (no release).
 
 ## Release Notes Summary
 
-- Release notes artifact: `tickets/in-progress/autobyteus-22-small-follow-ups/release-notes.md`
+- Release notes artifact: `tickets/done/autobyteus-22-small-follow-ups/release-notes.md`
 - Release notes status: `Updated`
 
 ## Environment Or Persisted-Data Transition Notes
@@ -138,10 +155,5 @@ Revert the merge on `personal`. No data migration, so a rollback is possible.
 
 ## Final Status
 
-- Verification complete: `Yes` from the evidence; AC-D2a's Tailscale form is a user check, pending the PTM's and the user's decision on when it happens
-- Repository finalization complete: `No` (held, CON-005)
-- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: `No` (after finalization)
-- Unresolved blocker: the merge hold (CON-005)
-- Successful terminal package eligible for return: `No`
-- Terminal package sent to the Solution Designer: `No`
+- Verification complete: `Yes`, from the evidence. AC-D2a's Tailscale form is a check the user owes after the next release (the PTM's decision). DEC-012 is an accepted risk.
+- Repository finalization, cleanup and terminal return: see the finalization record after the push.
