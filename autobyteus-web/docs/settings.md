@@ -392,7 +392,10 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   (`peer.paired` false) shows "Paired before the update" with Pair again (own: one click;
   someone else's: their Accept). A node this desktop has no key for shows "Needs connecting"
   with its access-code field (`NodeAccessNotice.vue`; a bare setup code from an older node is
-  still accepted)
+  still accepted). Its hint gives commands that work on the node's computer: `autobyteus-docker
+  status` to find the launcher's node name (the row with the node's port, taken from the address
+  this desktop uses), then `autobyteus-docker access-code --name <node>`; the app's own name for
+  the node is not the launcher's, so it is never put into the command (autobyteus-22)
   (`stores/nodeRowStatus.ts`, by priority: a step not finished [Try again]; not reachable
   with its cause [Check again]; a different node [Change address]; a node this node is not
   paired with: information only, with no button ("Agents here can't work with {name} yet.",
