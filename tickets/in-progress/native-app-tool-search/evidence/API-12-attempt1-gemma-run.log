@@ -1,0 +1,19 @@
+check: API-12 attempt 1 (gemma run that ended with no reply from the host: not a result)
+commit under test: production source 2a07accdb8 (unchanged to HEAD 4e70004124); node built from this worktree by 'pnpm -C autobyteus-server-ts build' at 2026-12-04T01:47Z
+environment: Linux aarch64 container as root, node v22.23.5, LM Studio host $LMSTUDIO_HOSTS (http://192.168.2.158:1234) behind probes/lm-proxy-full.mjs, application = Lead Radar release lead-radar-1.0.0.tar.gz (sha256 fa71da669f825b4dd36c889306856df72fad7c9b08e89918ef3ce285fd9c1d7d), no owner keys, no Tavily key, no test vault
+date: 2026-12-04
+command: env -i PATH HOME=<temp home with .codex/auth.json link> TMPDIR=/tmp AUTOBYTEUS_WORKTREE=/home/autobyteus/workspace/autobyteus-54 LIVE_RUN_SERVER_LOG=... node <lead-radar worktree>/tests/e2e/live/live-run.mjs <extracted release> http://127.0.0.1:18541 google/gemma-4-26b-a4b cal.com 600
+look for: 'startSearch', 'running stage=reading_product', then 'TIMED OUT while still running' 600 s later; the proxy log has the request and no reply (see API-12-attempt1-gemma-replay.log for why this is the host, not the request)
+----
+2026-12-04T01:52:03.278Z server up http://127.0.0.1:45327
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Froot%2F.autobyteus-e2e%2Fa54%2Frelease%2Flead-radar","applicationCount":1}]}}
+catalog models ["deepseek-ocr:lmstudio@127.0.0.1:18541","google/gemma-4-26b-a4b:lmstudio@127.0.0.1:18541","qwen/qwen3.6-35b-a3b:lmstudio@127.0.0.1:18541","text-embedding-nomic-embed-text-v1.5:lmstudio@127.0.0.1:18541"]
+chosen model google/gemma-4-26b-a4b:lmstudio@127.0.0.1:18541
+put slot 200 {"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246726f6f742532462e6175746f6279746575732d65326525324661353425324672656c656173652532466c6561642d7261646172__6c6561642d7261646172","s
+configuration state {"fields":[{"field":{"key":"disclosureName","label":"Your name in the disclosure line","description":"Used in each draft's disclosure, for example \"disclosure: I'm Ryan and I work on Cal.com\". Leave empty to write \"disclosure: I work on <product>\".","required":false,"kind":"text","maxLength":120},"state":{"kind":"VALUE","source":"NONE","value":null,"issue":null}},{"field":{"key":"draftTone","label":"Draft tone","required":true,"kind":"choice","default":"friendly","options":[{"value":"friendly","label":"Friendly"},{"value":"professional","label":"Professional"},{"value":"short","label":"Short"}]},"state":{"kind":"VALUE","source":"DEFAULT","value":"friendly","issue":null}},{"field":{"key":
+2026-12-04T01:52:04.981Z startSearch {"status":200,"body":{"result":{"searchId":"4d78a34d-c852-4515-99ee-be8e9e6beb7c"}}}
+2026-12-04T01:52:09.002Z running stage=reading_product kind=- leads=0 companies=0 drafts=0
+2026-12-04T02:02:07.431Z TIMED OUT while still running
+cleaned
+exit=0
+---- proxy record of attempt 1: one request, no reply (the file is API-12-attempt1-gemma-exchange.jsonl)

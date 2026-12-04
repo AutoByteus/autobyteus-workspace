@@ -1,0 +1,62 @@
+check: API-10 first two runs (they failed on my own assumptions, not on the product; kept for the record)
+commit under test: HEAD 4e70004124; same environment and command as API-10-native-app-tool-search-e2e.log (without --reporter=verbose)
+date: 2026-12-04
+look for: run 1: 'expected ... to match /^Error executing tool' against a result that starts 'Error: Error executing tool' (the provider prefixes failed results with 'Error: '; my anchor was wrong; the schema line was present). run 2: the search for 'lookup_ticket' returned lookup_record because the unchanged ranking is word-based ('lookup'); my assumption was wrong. The test was fixed for both; run 3 and the final run pass.
+----
+== run 1 (failure part) ==
+ FAIL  tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs
+AssertionError: expected 'Error: Error executing tool \'lookup_…' to match /^Error executing tool 'lookup_record'…/
+
+- Expected:
+/^Error executing tool 'lookup_record' \(ID: [^)]+\): Error: Invalid arguments for tool 'lookup_record': /
+
++ Received:
+"Error: Error executing tool 'lookup_record' (ID: call-finder-0): Error: Invalid arguments for tool 'lookup_record': data must have required property 'recordId'
+The argument schema of 'lookup_record': {\"name\":\"lookup_record\",\"description\":\"Look up one record of the NAT application by its id.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"limit\":{\"description\":\"How many entries to return.\",\"type\":\"integer\",\"minimum\":1,\"maximum\":10},\"recordId\":{\"description\":\"The id of the record.\",\"type\":\"string\"}},\"required\":[\"recordId\"],\"additionalProperties\":false}}. Call it again through call_tool with arguments that match it."
+
+ ❯ tests/e2e/applications/native-application-tool-search.e2e.test.ts:237:21
+    235|     // (a) arguments missing: the validation problem, then the definit…
+    236|     const missing = results[0]!;
+    237|     expect(missing).toMatch(/^Error executing tool 'lookup_record' \(I…
+       |                     ^
+    238|     expect(missing).toContain("recordId");
+    239|     const help = /\nThe argument schema of 'lookup_record': (\{.*\})\.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  01:56:14
+   Duration  9.45s (transform 195ms, setup 235ms, import 27ms, tests 8.23s, environment 0ms)
+
+exit=1
+
+== run 2 (failure part) ==
+ FAIL  tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs
+AssertionError: expected 'Found 1 tool. Call one with call_tool…' to match /^No searchable tool matches "lookup_t…/
+
+- Expected:
+/^No searchable tool matches "lookup_ticket"\. Searchable tools: /
+
++ Received:
+"Found 1 tool. Call one with call_tool: {\"name\": \"<tool name>\", \"arguments\": {<its arguments>}}.
+{\"name\":\"lookup_record\",\"description\":\"Look up one record of the NAT application by its id.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"limit\":{\"description\":\"How many entries to return.\",\"type\":\"integer\",\"minimum\":1,\"maximum\":10},\"recordId\":{\"description\":\"The id of the record.\",\"type\":\"string\"}},\"required\":[\"recordId\"],\"additionalProperties\":false}}"
+
+ ❯ tests/e2e/applications/native-application-tool-search.e2e.test.ts:257:24
+    255|
+    256|     // (c) the sibling agent's tool is not found; this agent's tool is…
+    257|     expect(results[2]).toMatch(/^No searchable tool matches "lookup_ti…
+       |                        ^
+    258|     const searchable = results[2]!.split("Searchable tools: ")[1]!.rep…
+    259|     expect(searchable).toContain("lookup_record");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  01:56:38
+   Duration  7.71s (transform 180ms, setup 214ms, import 27ms, tests 6.73s, environment 0ms)
+
+exit=1

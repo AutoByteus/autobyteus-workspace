@@ -1,0 +1,35 @@
+check: API-09 (gated get-project-task-worker-scope.e2e.test.ts: real Team roots, built server, scripted AGY CLI, emulated LM Studio; native route and exposure of get_project_task)
+commit under test: HEAD 4e70004124 (production source 2a07accdb8); built server output from this worktree (01:47Z)
+environment: Linux aarch64 container as root, node v22.23.5, env -i with PATH, HOME=<empty temp dir>, TMPDIR=/tmp, NO_COLOR=1, RUN_AGY_FAILURE_E2E=1, ANTIGRAVITY_CLI_COMMAND=autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs (the scripted CLI), SCOPE_E2E_EVIDENCE_DIR=<scratch folder; its JSON receipt is not committed); no keys, no provider inference
+date: 2026-12-04
+command: env -i PATH="$PATH" HOME="$(mktemp -d)" TMPDIR=/tmp NO_COLOR=1 RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs SCOPE_E2E_EVIDENCE_DIR=<scratch> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/get-project-task-worker-scope.e2e.test.ts --no-watch --reporter=verbose
+look for: six lines ' ✓ … SCP-E2E-001' to 'SCP-E2E-006' (SCP-E2E-003 native route, SCP-E2E-004 exposure on the native request), 'Test Files  1 passed (1)', 'Tests  6 passed (6)', 'exit=0'
+----
+
+ RUN  v4.1.12 /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+
+
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+
+(node:25589) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/e2e/projects/get-project-task-worker-scope.e2e.test.ts > get_project_task worker scope through real roots and runtimes (built server, scripted AGY, emulated LM Studio) > SCP-E2E-001 AC-015: each saved Task's first message names it and its Project (A
+ ✓ tests/e2e/projects/get-project-task-worker-scope.e2e.test.ts > get_project_task worker scope through real roots and runtimes (built server, scripted AGY, emulated LM Studio) > SCP-E2E-002 AC-012, AC-013 MCP route: workers read only their own Task; the man
+ ✓ tests/e2e/projects/get-project-task-worker-scope.e2e.test.ts > get_project_task worker scope through real roots and runtimes (built server, scripted AGY, emulated LM Studio) > SCP-E2E-003 AC-012, AC-013 native route: the native task agent reads only its T
+ ✓ tests/e2e/projects/get-project-task-worker-scope.e2e.test.ts > get_project_task worker scope through real roots and runtimes (built server, scripted AGY, emulated LM Studio) > SCP-E2E-004 AC-014: get_project_task is there only for agents whose definition 
+ ✓ tests/e2e/projects/get-project-task-worker-scope.e2e.test.ts > get_project_task worker scope through real roots and runtimes (built server, scripted AGY, emulated LM Studio) > SCP-E2E-005 AC-015, AR-006: a second saved Task to the existing copy names it a
+ ✓ tests/e2e/projects/get-project-task-worker-scope.e2e.test.ts > get_project_task worker scope through real roots and runtimes (built server, scripted AGY, emulated LM Studio) > SCP-E2E-006 MP-003: damaged run data found at start fails closed for the copy i
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  03:17:04
+   Duration  47.21s (transform 13.80s, setup 180ms, import 20.61s, tests 25.81s, environment 0ms)
+
+exit=0
