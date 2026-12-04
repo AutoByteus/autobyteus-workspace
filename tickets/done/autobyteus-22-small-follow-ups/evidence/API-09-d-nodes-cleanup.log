@@ -1,0 +1,10 @@
+# API-09 docker cleanup 2026-12-03T21:52:56+01:00
+removed ab22-api-d1
+removed volume ab22-api-d1-data
+removed ab22-api-d2
+removed volume ab22-api-d2-data
+removed ab22-api-d3
+removed volume ab22-api-d3-data
+-- docker ps -a
+autobyteus-server-0 autobyteus-server-1 
+-- ab22 volumes: 0 of 10

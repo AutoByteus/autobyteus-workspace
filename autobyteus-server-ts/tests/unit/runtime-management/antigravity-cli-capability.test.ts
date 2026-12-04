@@ -331,3 +331,18 @@ describe("AGY compaction detection version gate", () => {
     await expect(readAntigravityCliVersion()).resolves.toBeNull();
   });
 });
+
+describe("the one agy sign-in matcher (autobyteus-22 S-B4)", () => {
+  it.each([
+    ["authentication failed or timed out", true], // agy 1.5.23 refusing a signed-out run start (SD-B5)
+    ["Error: authentication required. Run 'agy' to log in, then retry.", true],
+    ["Error: Please sign in to view available models. Launch the CLI without arguments to sign in.", true],
+    ["You are not logged into Antigravity.", true],
+    ['conversation "abc" not found', false],
+    ["model not available", false],
+    ["Error: Eligibility check failed: connection refused", false],
+  ])("reads %j as a sign-in refusal: %s", async (text, expected) => {
+    const { isAgySignInRefusal } = await import("../../../src/runtime-management/antigravity-cli-capability.js");
+    expect(isAgySignInRefusal(text)).toBe(expected);
+  });
+});

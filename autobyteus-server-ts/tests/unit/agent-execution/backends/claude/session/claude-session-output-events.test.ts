@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { resolveClaudeTurnTerminalError } from "../../../../../../src/agent-execution/backends/claude/session/claude-session-output-events.js";
 import {
+  buildClaudeTurnTerminalErrorEvent,
+  isClaudeNoCredential,
+  resolveClaudeTurnTerminalError,
+} from "../../../../../../src/agent-execution/backends/claude/session/claude-session-output-events.js";
+import {
+  CLAUDE_NO_CREDENTIAL_FRAMES,
   CLAUDE_NORMAL_REPLY_MENTIONING_LOGIN_FRAMES,
   CLAUDE_NOT_LOGGED_IN_FRAMES,
   claudeResultFrame,
@@ -42,15 +47,47 @@ describe("Claude terminal error text", () => {
     expect(resolve(payload)?.message).toBe("Workspace service unavailable. token=<redacted>\nAuthorization: Bearer <redacted>");
   });
 
-  it("keeps authentication recognition with SDK errors[]", () => {
-    expect(resolve({ errors: ["Not logged in · Please run /login"] })).toEqual({
-      code: "CLAUDE_RUNTIME_AUTHENTICATION_FAILED", message: "Not logged in · Please run /login",
-    });
+  const NOT_SIGNED_IN = {
+    code: "RUNTIME_NOT_SIGNED_IN",
+    message: "Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.",
+    details: "Not logged in · Please run /login",
+  };
+
+  it("recognises not signed in with SDK errors[]", () => {
+    expect(resolve({ errors: ["Not logged in · Please run /login"] })).toEqual(NOT_SIGNED_IN);
   });
 
-  it("classifies the real not-logged-in SDK result as an authentication failure (AC-002)", () => {
-    expect(resolveClaudeTurnTerminalError(claudeResultFrame(CLAUDE_NOT_LOGGED_IN_FRAMES))).toEqual({
-      code: "CLAUDE_RUNTIME_AUTHENTICATION_FAILED", message: "Not logged in · Please run /login",
+  it.each([
+    ["Claude Code 2.1.335 (api_error no_credential, SD-B2)", CLAUDE_NO_CREDENTIAL_FRAMES],
+    ["SDK 0.3.280 / Claude Code 2.1.280 (no api_error field)", CLAUDE_NOT_LOGGED_IN_FRAMES],
+  ])("classifies the real not-logged-in result of %s as not signed in, with Claude's text as details (autobyteus-22 AC-B2)", (_label, frames) => {
+    expect(resolveClaudeTurnTerminalError(claudeResultFrame(frames))).toEqual(NOT_SIGNED_IN);
+    const synthetic = frames.find((frame) => frame.type === "assistant");
+    expect(isClaudeNoCredential(synthetic)).toBe(true);
+    expect(isClaudeNoCredential(claudeResultFrame(frames))).toBe(true);
+  });
+
+  it("keeps other authentication failures, such as an invalid API key, with their own code and text (AC-B2)", () => {
+    expect(resolve({ result: "Invalid API key · Please run /login", error: "authentication_failed" })).toEqual({
+      code: "CLAUDE_RUNTIME_AUTHENTICATION_FAILED", message: "Invalid API key · Please run /login",
+    });
+    expect(isClaudeNoCredential({ type: "assistant", is_api_error_message: true, error: "authentication_failed",
+      message: { content: [{ type: "text", text: "Invalid API key · Please run /login" }] } })).toBe(false);
+  });
+
+  it("never reads a reply that only mentions the words as no credential", () => {
+    for (const frame of CLAUDE_NORMAL_REPLY_MENTIONING_LOGIN_FRAMES) expect(isClaudeNoCredential(frame)).toBe(false);
+    expect(isClaudeNoCredential({ type: "assistant", message: { content: [{ type: "text", text: "Not logged in" }] } })).toBe(false);
+    expect(isClaudeNoCredential({ type: "assistant", api_error: "no_credential", message: { content: [] } })).toBe(false);
+  });
+
+  it("builds the run's terminal error: not signed in keeps its code, text and details; other failures are CLAUDE_RUNTIME_TURN_FAILED", () => {
+    expect(buildClaudeTurnTerminalErrorEvent("turn-1", NOT_SIGNED_IN).params).toEqual({
+      ...NOT_SIGNED_IN, error_scope: "turn", error_effect: "terminal", turn_id: "turn-1",
+    });
+    expect(buildClaudeTurnTerminalErrorEvent("turn-2", { code: "CLAUDE_RUNTIME_RESULT_ERROR", message: "Overloaded." }).params).toEqual({
+      code: "CLAUDE_RUNTIME_TURN_FAILED", message: "CLAUDE_RUNTIME_RESULT_ERROR: Overloaded.",
+      error_scope: "turn", error_effect: "terminal", turn_id: "turn-2",
     });
   });
 

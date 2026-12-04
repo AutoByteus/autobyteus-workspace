@@ -176,6 +176,8 @@ export class AcpSessionLauncher {
       return Object.freeze({ sessionId });
     } catch (error) {
       if (error instanceof SavedRuntimeSessionMissingError) throw error;
+      const notSignedIn = sessionProfile.notSignedInStartError?.(error);
+      if (notSignedIn) throw notSignedIn;
       const message = describeAcpActivationError(launchProfile.agentLabel, error);
       throw message ? new AgentCreationError(message) : error;
     }

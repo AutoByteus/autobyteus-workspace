@@ -1,0 +1,11 @@
+== docker before
+autobyteus-server-0 autobyteus-server-1 
+10
+== node up on 127.0.0.1:48543 after ~12 s
+== exit 0
+abps_<masked> 2026-12-03T20:38:44.376Z localhost:48543
+== decoded fields: ['address', 'expiresAt', 'nodeId', 'setupCode'] | address: localhost:48543 | nodeId starts: srv_ | setupCode length: 24
+== docker after
+autobyteus-server-0 autobyteus-server-1 
+10
+0

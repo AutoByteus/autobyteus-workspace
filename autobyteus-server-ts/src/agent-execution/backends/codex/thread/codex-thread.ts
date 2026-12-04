@@ -18,7 +18,8 @@ import type {
   CodexLocalDerivedEventInput,
 } from "./codex-app-server-message.js";
 import { CodexThreadEventName } from "../events/codex-thread-event-name.js";
-import type { CodexThreadStartupGate } from "./codex-thread-startup-gate.js";
+import { awaitCodexThreadStartupReady, type CodexThreadStartupGate } from "./codex-thread-startup-gate.js";
+import { CodexSignInFailure } from "./codex-sign-in-failure.js";
 import type { JsonObject } from "../codex-app-server-json.js";
 import type { CodexRunContext } from "../backend/codex-agent-run-context.js";
 import { dispatchRuntimeEvent } from "../../shared/runtime-event-dispatch.js";
@@ -41,7 +42,6 @@ import { CodexModelCallTiming } from "./codex-model-call-timing.js";
 
 export type { CodexPendingMcpToolCall } from "./codex-pending-mcp-tool-call-registry.js";
 
-const STARTUP_READY_TIMEOUT_MS = 60_000;
 const isRuntimeRawEventDebugEnabled = process.env.RUNTIME_RAW_EVENT_DEBUG === "1";
 const logger = {
   warn: (...args: unknown[]) => console.warn(...args),
@@ -93,6 +93,7 @@ export class CodexThread {
   private backgroundInspection: Promise<AgentBackgroundTaskObservation> | null = null;
   private backgroundViewClosed = false;
   private readonly segmentTurnRejections = new CodexSegmentTurnRejectionAccounts();
+  readonly signInFailure = new CodexSignInFailure(this, (event) => this.emitLocalDerivedEvent(event));
 
   constructor(input: {
     runContext: CodexRunContext;
@@ -496,31 +497,7 @@ export class CodexThread {
     this.pendingMcpToolCalls.clear();
   }
 
-  async awaitStartupReady(): Promise<void> {
-    if (this.startup.status === "ready") {
-      return;
-    }
-
-    let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
-    try {
-      await Promise.race([
-        this.startup.waitForReady,
-        new Promise<never>((_, reject) => {
-          timeoutHandle = setTimeout(() => {
-            reject(
-              new Error(
-                `Codex thread '${this.runId}' did not reach startup-ready state within ${String(STARTUP_READY_TIMEOUT_MS)}ms.`,
-              ),
-            );
-          }, STARTUP_READY_TIMEOUT_MS);
-        }),
-      ]);
-    } finally {
-      if (timeoutHandle) {
-        clearTimeout(timeoutHandle);
-      }
-    }
-  }
+  awaitStartupReady(): Promise<void> { return awaitCodexThreadStartupReady(this.startup, this.runId); }
 
   private emitLocalDerivedEvent(input: CodexLocalDerivedEventInput): void {
     const message: CodexLocalDerivedThreadEventMessage = Object.freeze({

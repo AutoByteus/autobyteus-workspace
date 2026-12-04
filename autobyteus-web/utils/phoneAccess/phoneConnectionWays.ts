@@ -9,7 +9,8 @@ export const CONNECTION_WAY_TABS: readonly ConnectionWay[] = ['local_network', '
 /**
  * - `embedded`: the desktop's own node; its facts are this computer's.
  * - `local_container`: a node in a container on this computer (it says it runs in a container and the desktop reaches it
- *   at a loopback address); this computer's facts come from the embedded node, the port from the node's address.
+ *   at a loopback address or one of this computer's own addresses); this computer's facts come from the embedded node,
+ *   the port from the node's address.
  * - `remote`: a node on another computer (or in a container there); its own facts plus the address the desktop uses.
  */
 export type PhoneNodeKind = 'embedded' | 'local_container' | 'remote';
@@ -63,15 +64,30 @@ const hostOfBaseUrl = (baseUrl: string): string => new URL(baseUrl).hostname.toL
 
 const httpUrl = (address: string, port: number): string => `http://${address}:${port}`;
 
-/** Recognises the node's kind from its window entry and its own network report. */
+/**
+ * This computer's own addresses, from the embedded node's network report: its Tailscale address, its local network
+ * addresses and its VPN addresses (autobyteus-22 D.2). None without the report.
+ */
+export const thisComputerAddressesOf = (network: NodeNetwork | null): string[] => network
+  ? [...(network.tailscale ? [network.tailscale.address] : []), ...(network.localNetwork?.addresses ?? []), ...network.vpnAddresses]
+    .map((address) => address.toLowerCase())
+  : [];
+
+/**
+ * Recognises the node's kind from its window entry and its own network report. A node in a container is on this
+ * computer when the desktop reaches it at a loopback address or at one of `thisComputerAddresses` (a Docker node added
+ * from its access code is at this computer's Tailscale or LAN address).
+ */
 export const recognizeNodeKind = (input: {
   isEmbeddedEntry: boolean;
   targetBaseUrl: string;
   targetNetwork: NodeNetwork;
+  thisComputerAddresses: readonly string[];
 }): PhoneNodeKind => {
   if (input.isEmbeddedEntry) return 'embedded';
-  if (input.targetNetwork.runsInContainer && isLoopbackHost(hostOfBaseUrl(input.targetBaseUrl))) return 'local_container';
-  return 'remote';
+  if (!input.targetNetwork.runsInContainer) return 'remote';
+  const host = hostOfBaseUrl(input.targetBaseUrl);
+  return isLoopbackHost(host) || input.thisComputerAddresses.includes(host) ? 'local_container' : 'remote';
 };
 
 const unique = (values: string[]): string[] => [...new Set(values)];

@@ -156,11 +156,6 @@ const waitFor = async (predicate: () => boolean, timeoutMs = 2_000): Promise<voi
     await new Promise((resolve) => setTimeout(resolve, 5));
   }
 };
-/** Lets the monitor finish what the reported events started, before checking that something did NOT happen. */
-const settle = async () => {
-  await monitor?.whenReady();
-  for (let turn = 0; turn < 20; turn += 1) await new Promise((resolve) => setImmediate(resolve));
-};
 
 beforeEach(async () => {
   base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "apar-monitor-")));
@@ -196,7 +191,8 @@ describe("AgentPackageFolderWatcher", () => {
     fakes.reportFile("addDir", docsFolder);
     await fs.writeFile(docsFile, "x");
     fakes.reportFile("add", docsFile);
-    await settle();
+    // A reported file event is handled as it is reported; the monitor's queued work and every watch's ready are done.
+    await monitor!.whenReady();
     expect(recorded.folders).toEqual([]);
 
     const agentFile = path.join(rootPath, "agents", "a", "agent.md");
@@ -347,7 +343,7 @@ describe("AgentPackageFolderWatcher", () => {
     const agentFile = path.join(rootPath, "agents", "a", "agent.md");
     await fs.writeFile(agentFile, "x");
     fakes.reportFile("add", agentFile);
-    await settle();
+    await monitor!.whenReady();
     expect(recorded.folders).toEqual([]);
   });
 });
@@ -367,23 +363,33 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     await monitor.syncPackageFolders([rootAt(rootPath)]);
     return { recorded, watches };
   };
-  /** Lets pending file-system work finish while the timers stay fake. */
-  const untilIdle = async (done: () => boolean) => {
-    for (let turn = 0; turn < 200 && !done(); turn += 1) await new Promise((resolve) => setImmediate(resolve));
-    expect(done()).toBe(true);
+  /**
+   * Waits for the catch-up's file-system work while setTimeout stays fake (autobyteus-22 C): polls `done` with
+   * setImmediate (not faked) under a Date.now() bound (Date is not faked), and fails with the label when the bound
+   * passes. The bound stays under the test timeout. It never moves the fake clock.
+   */
+  const until = async (done: () => boolean, label: string, boundMs = 4_000): Promise<void> => {
+    const deadline = Date.now() + boundMs;
+    while (!done()) {
+      if (Date.now() > deadline) throw new Error(`Timed out after ${boundMs} ms waiting for: ${label}.`);
+      await new Promise((resolve) => setImmediate(resolve));
+    }
   };
+  /**
+   * The sentinel before checking that something did NOT happen, for a root that is WATCHING or FOLDER_MISSING: the
+   * monitor runs its work one operation at a time, and a sync of the same, unchanged root (it only re-checks the
+   * folder) settles after everything queued before it, such as a catch-up that a timer started.
+   */
+  const queuedWorkDone = (rootPath: string): Promise<void> => monitor!.syncPackageFolders([rootAt(rootPath)]);
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
 
-  /** Moves the fake clock, then lets the catch-up's file-system work finish (the real event loop still runs). */
-  const advance = async (ms: number) => {
-    await vi.advanceTimersByTimeAsync(ms);
-    for (let turn = 0; turn < 50; turn += 1) await new Promise((resolve) => setImmediate(resolve));
-  };
+  /** Moves the fake clock; what a fired timer starts is waited for by the test's own condition. */
+  const advance = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
-  /** Runs the catch-up of the newest watch and lets its file-system work finish while timers stay fake. */
+  /** Starts the catch-up of `watch`: its ready, then the delay. The test waits for the catch-up's own result. */
   const catchUp = async (watch: FakeWatch) => {
     watch.emit("ready");
     await advance(PACKAGE_CATCH_UP_DELAY_MS);
@@ -404,10 +410,13 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
 
     watches[0]!.emit("ready");
     await advance(PACKAGE_CATCH_UP_DELAY_MS - 1);
+    await queuedWorkDone(rootPath);
     expect(recorded.reconciles).toEqual([]);
     await advance(1);
+    await until(() => recorded.reconciles.length === 1, "the catch-up's reconcile");
     expect(recorded.reconciles).toEqual([rootPath]);
     await advance(5_000);
+    await queuedWorkDone(rootPath);
     expect(recorded.reconciles).toEqual([rootPath]);
   });
 
@@ -418,7 +427,7 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     const watch = watches[0]!;
     watch.emit("ready");
     await advance(100);
-    expect(recorded.reconciles).toHaveLength(1);
+    await until(() => recorded.reconciles.length === 1, "the first catch-up's reconcile");
 
     for (let index = 0; index < 25; index += 1) {
       watch.emit("all", "addDir", path.join(rootPath, "agents", `a${index}`));
@@ -426,10 +435,12 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     }
     watch.emit("all", "unlinkDir", path.join(rootPath, "agents", "a0"));
     await advance(99);
+    await queuedWorkDone(rootPath);
     expect(recorded.reconciles).toHaveLength(1);
     await advance(1);
-    expect(recorded.reconciles).toHaveLength(2);
+    await until(() => recorded.reconciles.length === 2, "the quiet period's catch-up reconcile");
     await advance(1_000);
+    await queuedWorkDone(rootPath);
     expect(recorded.reconciles).toHaveLength(2);
     expect(recorded.folders).toContain("agent:a1");
   });
@@ -442,6 +453,7 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     watches[0]!.emit("all", "change", path.join(rootPath, "agents", "a", "agent.md"));
     watches[0]!.emit("all", "add", path.join(rootPath, "agents", "a", "agent-config.json"));
     await advance(5_000);
+    await queuedWorkDone(rootPath);
     expect(recorded.folders).toEqual(["agent:a", "agent:a"]);
     expect(recorded.reconciles).toEqual([]);
   });
@@ -453,6 +465,8 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     watches[0]!.emit("ready");
     await monitor!.close();
     await advance(5_000);
+    // No root is left: whenReady settles after the monitor's queued work.
+    await monitor!.whenReady();
     expect(recorded.reconciles).toEqual([]);
   });
 
@@ -504,8 +518,9 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     watches[0]!.emit("ready");
     await fs.rm(rootPath, { recursive: true });
     watches[0]!.emit("all", "unlinkDir", rootPath);
-    await untilIdle(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "FOLDER_MISSING");
+    await until(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "FOLDER_MISSING", "FOLDER_MISSING");
     await advance(5_000);
+    await queuedWorkDone(rootPath);
     expect(recorded.reconciles).toEqual([]);
   });
 
@@ -515,8 +530,10 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     const { recorded, watches } = await armWith(rootPath);
     watches[0]!.emit("ready");
     watches[0]!.emit("error", Object.assign(new Error("too many open files"), { code: "EMFILE" }));
-    await untilIdle(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "UNAVAILABLE");
+    await until(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "UNAVAILABLE", "UNAVAILABLE");
     await advance(5_000);
+    // An UNAVAILABLE root is ready: whenReady settles after the monitor's queued work (a sync would re-arm it).
+    await monitor!.whenReady();
     expect(recorded.reconciles).toEqual([]);
   });
 
@@ -529,7 +546,7 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     watches[0]!.watched = watching(rootPath);
 
     await catchUp(watches[0]!);
-    expect(watches).toHaveLength(2);
+    await until(() => watches.length === 2, "the re-armed watch");
     expect(watches[0]!.close).toHaveBeenCalled();
     expect(recorded.roots).toEqual([]);
     // The store is re-read at once; the repaired watch's catch-up re-reads again (quietly).
@@ -540,6 +557,8 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
       "agent-teams/squad/agents", "agent-teams/squad/agents/lead");
     watches[1]!.watched[path.join(rootPath, "agent-teams")] = [];
     await catchUp(watches[1]!);
+    await until(() => recorded.reconciles.length === 2, "the re-armed watch's catch-up reconcile");
+    await queuedWorkDone(rootPath);
     expect(watches).toHaveLength(2);
     expect(recorded.reconciles).toEqual([rootPath, rootPath]);
     expect(recorded.roots).toEqual([]);
@@ -556,10 +575,12 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     watches[0]!.watched = watching(rootPath);
 
     await catchUp(watches[0]!);
-    expect(watches).toHaveLength(2);
+    await until(() => watches.length === 2, "the repaired watch");
     watches[1]!.watched = watching(rootPath);
     await catchUp(watches[1]!);
+    await until(() => warn.mock.calls.length === 1, "the first unwatched-folder warning");
     await catchUp(watches[1]!);
+    await until(() => warn.mock.calls.length === 2, "the second unwatched-folder warning");
     expect(watches).toHaveLength(2);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("AGENT_PACKAGE_FOLDER_UNWATCHED"), [path.join(rootPath, "agents", "stubborn")]);
     expect(recorded.reconciles).toEqual([rootPath, rootPath, rootPath]);
@@ -571,12 +592,12 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     const { watches } = await armWith(rootPath);
     watches[0]!.watched = watching(rootPath);
     await catchUp(watches[0]!);
-    expect(watches).toHaveLength(2);
+    await until(() => watches.length === 2, "the first repair's watch");
     watches[1]!.watched = watching(rootPath);
 
     watches[1]!.emit("all", "addDir", path.join(rootPath, "agents", "other"));
     await advance(PACKAGE_CATCH_UP_DELAY_MS);
-    expect(watches).toHaveLength(3);
+    await until(() => watches.length === 3, "the second repair's watch");
   });
 
   it("does not re-arm when every definition folder on disk is watched, and ignores unwatched layouts", async () => {
@@ -590,6 +611,8 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     watches[0]!.watched = watching(rootPath, "agents/scout");
 
     await catchUp(watches[0]!);
+    await until(() => recorded.reconciles.length === 1, "the catch-up's reconcile");
+    await queuedWorkDone(rootPath);
     expect(watches).toHaveLength(1);
     expect(recorded.reconciles).toEqual([rootPath]);
   });
@@ -603,7 +626,8 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     await fs.rename(rootPath, path.join(base, "moved"));
 
     await catchUp(watches[0]!);
-    expect(monitor!.getPackageFolderWatchStatus(rootPath)?.state).toBe("FOLDER_MISSING");
+    await until(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "FOLDER_MISSING", "FOLDER_MISSING");
+    await queuedWorkDone(rootPath);
     expect(recorded.roots).toEqual([rootPath]);
     expect(recorded.reconciles).toEqual([]);
     expect(watches).toHaveLength(1);
@@ -624,11 +648,14 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     expect(watches[0]!.close).toHaveBeenCalled();
 
     await advance(5_000);
+    await queuedWorkDone(rootPath);
     expect(recorded.reconciles).toEqual([]);
     watches[1]!.watched = watching(rootPath, "agents/b");
     watches[0]!.emit("ready");
     watches[1]!.emit("ready");
     await advance(PACKAGE_CATCH_UP_DELAY_MS);
+    await until(() => recorded.reconciles.length === 1, "the new watch's catch-up reconcile");
+    await queuedWorkDone(rootPath);
     expect(recorded.reconciles).toEqual([rootPath]);
   });
 });

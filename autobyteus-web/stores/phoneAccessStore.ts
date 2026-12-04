@@ -21,6 +21,7 @@ import {
   recognizeNodeKind,
   recommendedWay as computeRecommendedWay,
   portOfBaseUrl,
+  thisComputerAddressesOf,
   type BlockedReason,
   type ComposedWays,
   type PhoneNodeKind,
@@ -121,14 +122,17 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
   async function readNetworkFacts(): Promise<void> {
     const response = await apiService.get<{ network: NodeNetwork }>('/remote-access/network');
     targetNetwork.value = response.data.network;
+    // This computer's facts (the embedded node's report) decide whether a node in a container runs on this computer.
+    const embeddedNetwork = !windowNodeContextStore.isEmbeddedWindow && response.data.network.runsInContainer && embeddedEntry.value
+      ? (await requestEmbeddedNode<{ network: NodeNetwork }>(embeddedEntry.value.baseUrl, '/remote-access/network')).network
+      : null;
     kind.value = recognizeNodeKind({
       isEmbeddedEntry: windowNodeContextStore.isEmbeddedWindow,
       targetBaseUrl: targetBaseUrl.value,
       targetNetwork: response.data.network,
+      thisComputerAddresses: thisComputerAddressesOf(embeddedNetwork),
     });
-    const hostNetwork = kind.value === 'local_container' && embeddedEntry.value
-      ? (await requestEmbeddedNode<{ network: NodeNetwork }>(embeddedEntry.value.baseUrl, '/remote-access/network')).network
-      : null;
+    const hostNetwork = kind.value === 'local_container' ? embeddedNetwork : null;
     composed.value = composeConnectionWays({
       kind: kind.value,
       targetBaseUrl: targetBaseUrl.value,

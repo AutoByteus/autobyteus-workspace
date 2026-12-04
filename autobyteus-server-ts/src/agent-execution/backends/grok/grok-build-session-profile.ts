@@ -1,4 +1,7 @@
 import { RequestError, type McpServer } from "@agentclientprotocol/sdk";
+import { RuntimeNotSignedInStartError } from "../../domain/runtime-not-signed-in-error.js";
+import { describeAcpError } from "../../../runtime-management/acp/acp-error-message.js";
+import { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
 import type { AgentToolMcpDescriptor } from "../../../agent-tools/mcp/agent-tool-mcp-session.js";
 import type {
   AcpAgentSessionProfile,
@@ -90,4 +93,10 @@ export const grokBuildSessionProfile: AcpAgentSessionProfile = Object.freeze({
   // session whose workspace folder was removed resumes normally (PRB-009), so the code alone is exact.
   isMissingSession: (error: unknown, _sessionId: string): boolean =>
     error instanceof RequestError && (error.data as { code?: unknown } | undefined)?.code === "FS_NOT_FOUND",
+  // Grok CLI 1.0.97 signed out (SD-B4): `session/new` answers -32000 "Authentication required", data "no auth method id
+  // provided". The code is generic, so the message decides.
+  notSignedInStartError: (error: unknown): RuntimeNotSignedInStartError | null =>
+    error instanceof RequestError && error.code === -32000 && /^authentication required\b/i.test(error.message)
+      ? new RuntimeNotSignedInStartError(RuntimeKind.GROK_BUILD, describeAcpError(error))
+      : null,
 });

@@ -1,0 +1,42 @@
+# API-03 server-settings-graphql.e2e.test.ts (whole file, new autobyteus-22 case), base e400c9d69a + working-tree test edit, 2026-12-03T20:30:57+01:00, Linux, Node 22.23.2, env -i
+# cmd: envrun.sh pnpm exec vitest run tests/e2e/server-settings/server-settings-graphql.e2e.test.ts --no-watch --reporter=verbose
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-VkgcMO
+Updated config file path to /tmp/autobyteus-server-settings-graphql-VkgcMO/.env
+stdout | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > saves and lists the two relay login-token settings, checks their values when saved, and keeps near-miss secret names refused (autobyteus-22 AC-A1, AC-A2)
+Loading environment from: /tmp/autobyteus-server-settings-graphql-VkgcMO/.env
+◇ injected env (0) from ../../../../../../../tmp/autobyteus-server-settings-graphql-VkgcMO/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-server-settings-graphql-VkgcMO
+DB DIRECTORY: /tmp/autobyteus-server-settings-graphql-VkgcMO/db
+LOGS DIRECTORY: /tmp/autobyteus-server-settings-graphql-VkgcMO/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-server-settings-graphql-VkgcMO/download
+MEMORY DIRECTORY: /tmp/autobyteus-server-settings-graphql-VkgcMO/memory
+============================================================
+stdout | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > saves and lists the two relay login-token settings, checks their values when saved, and keeps near-miss secret names refused (autobyteus-22 AC-A1, AC-A2)
+Server setting 'AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES' updated
+stdout | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > saves and lists the two relay login-token settings, checks their values when saved, and keeps near-miss secret names refused (autobyteus-22 AC-A1, AC-A2)
+Server setting 'AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS' updated
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > supports update/list/delete lifecycle for custom server settings 12ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > persists featured catalog items through the GraphQL settings boundary 4ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > rejects duplicate featured catalog items through GraphQL without replacing the saved value 4ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > validates and exposes Codex sandbox mode through the GraphQL settings boundary 6ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > saves the Claude one-hour prompt cache toggle through GraphQL, rejects other values, and the next Claude spawn follows it (autobyteus-273 AC-006) 9ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > discards and rejects the retired stream-parser key through the GraphQL settings boundary 4ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > persists and reports the effective live response interval through GraphQL 11ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > persists media default model identifiers as predefined GraphQL settings without catalog allow-list validation 4ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > lists effective Codex sandbox values with predefined metadata even when not persisted 2ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > keeps a compaction-model value saved before its removal inert, deletable, and not a compaction setting 4ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > saves the numeric compaction context ceiling through ordinary settings 2ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > keeps credential-like settings out of the ordinary numeric-control write path 2ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts > Server settings GraphQL e2e > saves and lists the two relay login-token settings, checks their values when saved, and keeps near-miss secret names refused (autobyteus-22 AC-A1, AC-A2) 8ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  20:30:58
+   Duration  62.43s (transform 16.77s, setup 202ms, import 21.99s, tests 207ms, environment 0ms)

@@ -1,0 +1,44 @@
+# API-13 earlier attempts (environment), for the record
+########## host attempt
+### STEP: versions
+### EXIT 0
+### STEP: Install workspace dependencies
+.../node-pty@1.1.0/node_modules/node-pty install: gyp ERR! stack Error: not found: make
+### EXIT 0
+### STEP: Prepare build-only trust
+### EXIT 0
+### STEP: Check native and signed-record units
+### EXIT 0
+### STEP: Build Electron Linux x64
+.../node-pty@1.1.0/node_modules/node-pty install: gyp ERR! stack Error: not found: make
+Error: not found: make
+Command failed (255): bash /home/ryan-ai/hdd_drive/ab22-api-scratch/fresh/autobyteus-web/scripts/prepare-server.sh
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+### EXIT 1
+########## container attempt 1
+### STEP: versions
+### EXIT 0
+### STEP: Install workspace dependencies
+### EXIT 0
+### STEP: Prepare build-only trust
+### EXIT 0
+### STEP: Check native and signed-record units
+not ok 42 - stdin-only exact destination; child diagnostics not surfaced on failure
+    SystemError [ERR_SYSTEM_ERROR]: A system error occurred: uv_os_get_passwd returned ENOENT (no such file or directory)
+# pass 83
+# fail 1
+### EXIT 1
+########## container attempt 2 (end)
+### STEP: versions
+### EXIT 0
+### STEP: Install workspace dependencies
+### EXIT 0
+### STEP: Prepare build-only trust
+### EXIT 0
+### STEP: Check native and signed-record units
+### EXIT 0
+### STEP: Build Electron Linux x64
+        throw new Error('Unable to resolve GitHub updater repository. Set AUTOBYTEUS_UPDATER_REPOSITORY=owner/repo.');
+Error: Unable to resolve GitHub updater repository. Set AUTOBYTEUS_UPDATER_REPOSITORY=owner/repo.
+### EXIT 1

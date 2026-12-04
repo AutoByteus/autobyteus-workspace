@@ -1,0 +1,14 @@
+# API-02 grok-build-runtime-replay AC-012 case (rewritten, second run), base commit e400c9d69a + working-tree test edit, 2026-12-03T20:29:18+01:00, Linux, Node 22.23.2, env -i
+# cmd: envrun.sh pnpm exec vitest run tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts -t AC-012 --no-watch
+Error in createAgentRun: RuntimeNotSignedInStartError: Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)
+
+stdout | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself
+Agent Definition with ID grok-replay-9e2df05f-73d5-4977-97e1-c1a2881c3efd deleted successfully.
+
+ ✓ tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts (11 tests | 10 skipped) 516ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 10 skipped (11)
+   Start at  20:29:18
+   Duration  71.67s (transform 24.28s, setup 192ms, import 31.68s, tests 516ms, environment 0ms)
+

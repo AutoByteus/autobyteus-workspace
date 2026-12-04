@@ -1,0 +1,19 @@
+$ vitest run tests/unit/application-agent-streaming/application-agent-runtime-source.test.ts (alone, 3x, HEAD 5b5cf02824)
+     × attributes nested current team-agent events through the closed producer envelope and filters selected members 11ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed (2)
+     × attributes nested current team-agent events through the closed producer envelope and filters selected members 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed (2)
+     × attributes nested current team-agent events through the closed producer envelope and filters selected members 13ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed (2)
+
+$ same file on the base commit 130b3056fa (own detached worktree, pnpm install --frozen-lockfile)
+     × attributes nested current team-agent events through the closed producer envelope and filters selected members 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [] to have a length of 1 but got +0
+      Tests  1 failed | 1 passed (2)
+
+git diff 130b3056fa HEAD -- src/application-agent-streaming tests/unit/application-agent-streaming: empty (identical)
+Cause: base 809acffadb (autobyteus-688) changed the team subscribeToEvents callback from ({ event }) to (event); the test still sends { changeSequence, event }, so event.eventSourceType is undefined and the event is dropped.

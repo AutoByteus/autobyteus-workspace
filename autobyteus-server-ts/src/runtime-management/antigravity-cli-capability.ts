@@ -50,11 +50,15 @@ export const antigravityCommand = (): string => COMMAND;
 type CommandOutput = Readonly<{ stdout: string; stderr: string }>;
 
 /**
- * Known `agy` sign-in phrasings in a failed command's output, e.g. 1.3.3 `agy models`:
- * "Please sign in to view available models. Launch the CLI without arguments to sign in."
- * Unrecognised wording stays the generic discovery failure.
+ * Known `agy` sign-in phrasings, e.g. 1.3.3 `agy models`: "Please sign in to view available models. Launch the CLI without
+ * arguments to sign in."; 1.5.23 refusing a run start signed out (SD-B5): "authentication failed or timed out".
+ * The one matcher for `agy models` output and for a refused run start. Unrecognised wording keeps the caller's generic
+ * failure.
  */
-const AGY_SIGN_IN_PATTERN = /\b(?:please (?:sign|log) ?in|not (?:signed|logged) ?in(?:to)?|(?:sign|log)[- ]?in required)\b/i;
+const AGY_SIGN_IN_PATTERN =
+  /\b(?:please (?:sign|log) ?in|not (?:signed|logged) ?in(?:to)?|(?:sign|log)[- ]?in required|authentication (?:required|failed))\b/i;
+
+export const isAgySignInRefusal = (text: string): boolean => AGY_SIGN_IN_PATTERN.test(text);
 
 /**
  * Child I/O is bounded and nonblocking; provider output never becomes a user-facing error.
@@ -99,7 +103,7 @@ const runCommand = (args: readonly string[], bound: CommandBound, outputLimit: n
     child.once("close", (code) => {
       const output = { stdout: stdout.toString("utf8"), stderr: stderr.toString("utf8") };
       if (code === 0) return finish(output);
-      finish(undefined, new AgyDiscoveryError(AGY_SIGN_IN_PATTERN.test(output.stdout + "\n" + output.stderr)
+      finish(undefined, new AgyDiscoveryError(isAgySignInRefusal(output.stdout + "\n" + output.stderr)
         ? "AGY_SIGN_IN_REQUIRED" : "AGY_MODEL_DISCOVERY_FAILED"));
     });
   });

@@ -1,0 +1,37 @@
+# SD-E4 run D: restricted context; bundled chrome-sandbox moved out of the extracted copy; UNCHANGED isolated baseline; CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox; 2026-12-03T18:01:11+01:00
+label: unconfined
+CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox
+start exit 5
+  "ok": false,
+    "code": "APP_EXITED_BEFORE_READY",
+    "message": "The app exited before it became ready.\nLast log lines (/tmp/autobyteus-isolated-app/iso-36885-af1e.log):\n[789580:1203/180111.693015:FATAL:content/browser/zygote_host/zygote_host_impl_linux.cc:128] No usable sandbox! If you are running on Ubuntu 23.10+ or another Linux distro that has disabled unprivileged user namespaces with AppArmor, see https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md. Otherwise see https://chromium.googlesource.com/chromium/src/+/main/docs/linux/suid_sandbox_development.md for more information on developing with the (older) SUID sandbox. If you want to live dangerously and need an immediate workaround, you can try using --no-sandbox.",
+      "logPath": "/tmp/autobyteus-isolated-app/iso-36885-af1e.log"
+## log lines (sandbox/namespace/FATAL)
+[789580:1203/180111.693015:FATAL:content/browser/zygote_host/zygote_host_impl_linux.cc:128] No usable sandbox! If you are running on Ubuntu 23.10+ or another Linux distro that has disabled unprivileged user namespaces with AppArmor, see https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md. Otherwise see https://chromium.googlesource.com/chromium/src/+/main/docs/linux/suid_sandbox_development.md for more information on developing with the (older) SUID sandbox. If you want to live dangerously and need an immediate workaround, you can try using --no-sandbox.
+pid 789549 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789552 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789553 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+
+
+# SD-E4 run C2: restricted context; bundled helper moved aside; TEMPORARY edit: CHROME_DEVEL_SANDBOX in isolatedBaselineEnv.json (reverted after); CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox
+label: unconfined
+CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox
+start exit 0
+  "ok": true,
+    "instanceId": "iso-33583-3fd6",
+    "logPath": "/tmp/autobyteus-isolated-app/iso-33583-3fd6.log"
+## log lines (sandbox/namespace/FATAL)
+pid 789549 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789642 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789643 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789670 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789681 --type=zygote Seccomp=0 NoNewPrivs=1 --no-sandbox=0
+pid 789682 --type=zygote Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789683 --type=zygote Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789685 --type=zygote Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789717 --type=gpu-process Seccomp=2 NoNewPrivs=1 --no-sandbox=0
+pid 789723 --type=utility Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789797 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789812 --type=broker Seccomp=2 NoNewPrivs=1 --no-sandbox=0
+pid 789919 --type=renderer Seccomp=2 NoNewPrivs=1 --no-sandbox=0
+  "ok": true,    "wasRunning": true,    "dataRootRemoved": true,

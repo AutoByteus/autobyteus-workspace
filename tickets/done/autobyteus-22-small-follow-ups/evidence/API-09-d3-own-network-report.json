@@ -1,0 +1,14 @@
+{
+ "network": {
+  "computerName": "04e5a9e8ec50",
+  "runsInContainer": true,
+  "configuredBaseUrl": null,
+  "tailscale": null,
+  "vpnAddresses": [],
+  "localNetwork": {
+   "networkId": "this-computer",
+   "addresses": [],
+   "allowed": false
+  }
+ }
+}

@@ -38,7 +38,7 @@ const routingOn: ModelRouterPort = {
   }),
 };
 
-const setup = (options: { codexEnabled?: boolean; prepareFails?: string; modelRouter?: ModelRouterPort } = {}) => {
+const setup = (options: { codexEnabled?: boolean; codexSignedOut?: boolean; prepareFails?: string; modelRouter?: ModelRouterPort } = {}) => {
   const agents = [
     agent("publisher", "Publisher", opus),
     agent("reviewer", "Reviewer"),
@@ -71,6 +71,9 @@ const setup = (options: { codexEnabled?: boolean; prepareFails?: string; modelRo
   } as unknown as RunModelSelectionValidator;
   const availability = {
     getRuntimeAvailability: vi.fn(async (runtimeKind: RuntimeKind) => {
+      if (runtimeKind === RuntimeKind.CODEX_APP_SERVER && options.codexSignedOut) {
+        return { runtimeKind, enabled: false, reason: "Codex is not signed in.", signedOut: true as const };
+      }
       const off = runtimeKind === RuntimeKind.CODEX_APP_SERVER && options.codexEnabled === false;
       return { runtimeKind, enabled: !off, reason: off ? "Codex App Server command 'codex' is not available." : null };
     }),
@@ -176,6 +179,16 @@ describe("RemoteDelegationReceiver resolves through the shared catalog admission
       message: "Codex App Server command 'codex' is not available.", target: { kind: "agent", name: "Coder" }, modelRouting: { state: "off" } });
     await expect(setup({ prepareFails: "The workspace is not writable." }).start("/publisher")).resolves.toEqual({ accepted: false,
       code: "AGENT_CANNOT_RUN", message: "The workspace is not writable.", target: { kind: "agent", name: "Publisher" } });
+  });
+
+  it("autobyteus-22 SR-004 (AC-B6): a default on a signed-out runtime is refused with the shared detail, which A words in full", async () => {
+    const detail = "Codex App Server isn't signed in on the node the agent would run on (sign in to Codex App Server in Settings → Agent Runtimes for that node).";
+    const refusal = await setup({ codexSignedOut: true }).start("/coder");
+    expect(refusal).toEqual({ accepted: false, code: "AGENT_CANNOT_RUN", message: detail, target: { kind: "agent", name: "Coder" }, modelRouting: { state: "off" } });
+    expect(peerRefusalText("beta", "AGENT_CANNOT_RUN", detail, { kind: "agent", name: "Coder" }, { modelRouting: { state: "off" } })).toBe(
+      'The Agent Coder on node "beta" cannot run there: Codex App Server isn\'t signed in on the node the agent would run on'
+      + ' (sign in to Codex App Server in Settings → Agent Runtimes for that node), and Model Routing is off on node "beta".');
+    expect(peerRefusalText("beta", "AGENT_CANNOT_RUN", detail, { kind: "agent", name: "Coder" })).toBe(`The Agent Coder on node "beta" cannot run there: ${detail}`);
   });
 });
 

@@ -272,4 +272,32 @@ describe('phoneAccessStore — local Docker node', () => {
     await store.load();
     expect(store.blockedReason).toBe('docker_unpublished');
   });
+  describe("autobyteus-22 D.2: added at one of this computer's own addresses", () => {
+    const addedAt = (baseUrl: string) => {
+      nodeEntries[1]!.baseUrl = baseUrl;
+      windowContext.nodeBaseUrl = baseUrl;
+    };
+
+    it("a Docker node added from its access code (this computer's Tailscale address) is on this computer: Tailscale is ready", async () => {
+      addedAt('http://100.101.102.103:8001');
+      mockWindowNode({ network: dockerNetwork, nodeId: DOCKER_NODE_ID });
+      statusAt('http://100.101.102.103:8001', DOCKER_NODE_ID);
+      const store = usePhoneAccessStore();
+      await store.load();
+
+      expect(store.kind).toBe('local_container');
+      expect(store.readiness.tailscale).toEqual({ ready: true, address: 'http://100.101.102.103:8001' });
+      expect(store.blockedReason).toBeNull();
+    });
+
+    it('a node in a container on another computer stays remote, with its own facts', async () => {
+      addedAt('http://100.70.0.9:8001');
+      mockWindowNode({ network: dockerNetwork, nodeId: DOCKER_NODE_ID });
+      const store = usePhoneAccessStore();
+      await store.load();
+
+      expect(store.kind).toBe('remote');
+      expect(store.readiness.tailscale.ready).toBe(false);
+    });
+  });
 });

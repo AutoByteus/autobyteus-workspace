@@ -1,0 +1,6 @@
+for f in /lib/libz.so /usr/lib/libz.so /lib/*-linux-gnu/libz.so /usr/lib/*-linux-gnu/libz.so; do
+  [ ! -e "$f" ] || { echo "clean image has $f" >&2; exit 3; }
+done
+cd "$(mktemp -d)"
+/autobyteus.AppImage --appimage-extract AppRun >/dev/null
+test -x squashfs-root/AppRun

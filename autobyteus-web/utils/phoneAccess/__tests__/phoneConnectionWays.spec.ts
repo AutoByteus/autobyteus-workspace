@@ -7,6 +7,7 @@ import {
   readinessFromChecks,
   recognizeNodeKind,
   recommendedWay,
+  thisComputerAddressesOf,
 } from '../phoneConnectionWays';
 
 // Synthetic facts; none belongs to a real machine.
@@ -34,10 +35,30 @@ const host = network({
 
 describe('phoneConnectionWays', () => {
   it('recognises the three node kinds', () => {
-    expect(recognizeNodeKind({ isEmbeddedEntry: true, targetBaseUrl: 'http://127.0.0.1:29695', targetNetwork: host })).toBe('embedded');
-    expect(recognizeNodeKind({ isEmbeddedEntry: false, targetBaseUrl: 'http://localhost:8001', targetNetwork: containerFacts() })).toBe('local_container');
-    expect(recognizeNodeKind({ isEmbeddedEntry: false, targetBaseUrl: 'http://192.168.1.50:8001', targetNetwork: containerFacts() })).toBe('remote');
-    expect(recognizeNodeKind({ isEmbeddedEntry: false, targetBaseUrl: 'http://localhost:29700', targetNetwork: host })).toBe('remote');
+    const thisComputerAddresses = thisComputerAddressesOf(host);
+    const kind = (isEmbeddedEntry: boolean, targetBaseUrl: string, targetNetwork: NodeNetwork) =>
+      recognizeNodeKind({ isEmbeddedEntry, targetBaseUrl, targetNetwork, thisComputerAddresses });
+    expect(kind(true, 'http://127.0.0.1:29695', host)).toBe('embedded');
+    expect(kind(false, 'http://localhost:8001', containerFacts())).toBe('local_container');
+    expect(kind(false, 'http://192.168.1.50:8001', containerFacts())).toBe('remote');
+    expect(kind(false, 'http://localhost:29700', host)).toBe('remote');
+  });
+
+  it("autobyteus-22 D.2: a node in a container at one of this computer's own addresses is on this computer", () => {
+    expect(thisComputerAddressesOf(host)).toEqual(['100.101.102.103', '192.168.1.20', '10.0.0.5', '10.8.0.2']);
+    expect(thisComputerAddressesOf(null)).toEqual([]);
+    const kind = (targetBaseUrl: string, targetNetwork: NodeNetwork, thisComputerAddresses = thisComputerAddressesOf(host)) =>
+      recognizeNodeKind({ isEmbeddedEntry: false, targetBaseUrl, targetNetwork, thisComputerAddresses });
+    // Added from its access code: this computer's Tailscale address; or its LAN or VPN address.
+    expect(kind('http://100.101.102.103:8001', containerFacts())).toBe('local_container');
+    expect(kind('http://192.168.1.20:8002', containerFacts())).toBe('local_container');
+    expect(kind('http://10.8.0.2:8001', containerFacts())).toBe('local_container');
+    // Unchanged (AC-D2b): a loopback address; a container on another computer; a node on this computer's address that
+    // does not run in a container; no report of this computer's addresses.
+    expect(kind('http://127.0.0.1:8001', containerFacts(), [])).toBe('local_container');
+    expect(kind('http://100.70.0.9:8001', containerFacts())).toBe('remote');
+    expect(kind('http://192.168.1.20:29700', network())).toBe('remote');
+    expect(kind('http://100.101.102.103:8001', containerFacts(), [])).toBe('remote');
   });
 
   it("desktop's own node: its facts with its port, https name first", () => {

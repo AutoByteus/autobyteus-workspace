@@ -1,0 +1,931 @@
+$ pnpm -C autobyteus-web test:nuxt --run <ticket web specs (group 3)> tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts (group 4)
+
+> autobyteus@1.5.15-beta.8 test:nuxt /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run components/settings/nodes/__tests__/NodeAccessNotice.spec.ts stores/__tests__/phoneAccessStore.spec.ts utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts components/settings/nodes/__tests__/NodeRow.spec.ts tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web
+
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/phoneAccessStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/NodeRow.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/NodeAccessNotice.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/nodes/__tests__/NodeAccessNotice.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/phoneAccessStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/nodes/__tests__/NodeRow.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts (9 tests) 12ms
+ ✓ stores/__tests__/phoneAccessStore.spec.ts (12 tests) 40ms
+stderr | components/settings/nodes/__tests__/NodeAccessNotice.spec.ts > NodeAccessNotice > REQ-010: a code for a private-network address waits for this computer to join first (no connect)
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="whitespace-nowrap font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="node-join-first-link" > 
+  at <NodeJoinFirstNotice key=0 inline="" class="mt-1.5 pl-6"  ... > 
+  at <NodeAccessNotice row= {
+  key: [32m'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'[39m,
+  nodeId: [32m'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'[39m,
+  entryIds: [ [32m'remote-1'[39m ],
+  windowAddress: [32m'http://100.88.1.2:8001'[39m,
+  peer: [1mnull[22m,
+  name: [32m'studio'[39m,
+  isEmbedded: [33mfalse[39m
+} ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="whitespace-nowrap font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="node-join-first-link" > 
+  at <NodeJoinFirstNotice key=0 inline="" class="mt-1.5 pl-6"  ... > 
+  at <NodeAccessNotice row= {
+  key: [32m'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'[39m,
+  nodeId: [32m'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'[39m,
+  entryIds: [ [32m'remote-1'[39m ],
+  windowAddress: [32m'http://100.88.1.2:8001'[39m,
+  peer: [1mnull[22m,
+  name: [32m'studio'[39m,
+  isEmbedded: [33mfalse[39m
+} ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ components/settings/nodes/__tests__/NodeAccessNotice.spec.ts (9 tests) 115ms
+ ✓ components/settings/nodes/__tests__/NodeRow.spec.ts (23 tests) 323ms
+stdout | tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:1265136) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts > Codex turn lifecycle native-to-live projection > keeps one active response and persists later same-turn work across a retry diagnostic
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts > Codex turn lifecycle native-to-live projection > keeps one active B response through late terminal and completion facts for A
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+ ✓ tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts (2 tests) 96ms
+
+ Test Files  5 passed (5)
+      Tests  55 passed (55)
+   Start at  04:40:05
+   Duration  20.18s (transform 12.53s, setup 47.81s, collect 10.61s, tests 586ms, environment 2.31s, prepare 1.51s)
+
+exit=0
+$ pnpm test:conversation-order (group 4: test-support/conversation-order)
+
+> autobyteus-workspace@ test:conversation-order /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups
+> pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web test:nuxt --config ../test-support/conversation-order/vitest.config.mts --run
+
+
+> autobyteus@1.5.15-beta.8 guard:web-boundary /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+> autobyteus@1.5.15-beta.8 test:nuxt /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web
+> cross-env NUXT_TEST=true vitest --config ../test-support/conversation-order/vitest.config.mts --run
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web
+
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | ../test-support/conversation-order/history-frames-writers.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | ../test-support/conversation-order/conversation-order.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | ../test-support/conversation-order/conversation-order.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-QIdAfp/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-QIdAfp/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-QIdAfp/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-QSfia5/run-long/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-QSfia5/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-QSfia5/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E1 live from the start shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-yLZoGZ/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-yLZoGZ/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-yLZoGZ/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-ewA2Tu/run-long/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-ewA2Tu/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-ewA2Tu/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-18iDZz/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-18iDZz/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-18iDZz/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-uynjii/run-long/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-uynjii/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-uynjii/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E3 active run opened mid-turn shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-jPDNQv/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-jPDNQv/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-jPDNQv/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-IwPqRY/run-long/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-IwPqRY/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-IwPqRY/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-86pVQy/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-86pVQy/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-86pVQy/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-BCNYWj/run-long/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-BCNYWj/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-BCNYWj/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-mqs08c/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-mqs08c/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-mqs08c/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-B2n1Us/run-long/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-B2n1Us/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-B2n1Us/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-jnlQBV/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-jnlQBV/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-jnlQBV/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-BaHPV3/run-long/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-BaHPV3/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-BaHPV3/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E6 scrolling up to the beginning shows the run's whole history in order
+Memory file missing: /tmp/conversation-order-OW1Irg/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E6 scrolling up to the beginning shows the run's whole history in order
+Memory file missing: /tmp/conversation-order-OW1Irg/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-long > E6 scrolling up to the beginning shows the run's whole history in order
+Memory file missing: /tmp/conversation-order-OW1Irg/run-long/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-4Lmwu5/run-handover/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-4Lmwu5/run-handover/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-4Lmwu5/run-handover/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E1 live from the start shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-JptgF5/run-handover/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-4K8fHB/run-handover/raw_traces_manifest.json
+
+(node:1265913) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E3 active run opened mid-turn shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-GcJVOl/run-handover/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-rfUAVz/run-handover/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-MWnWHa/run-handover/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-S3I9g7/run-handover/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-handover > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-NAYvRf/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-NAYvRf/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-RZPAmm/run-toolheavy/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-RZPAmm/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-RZPAmm/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E1 live from the start shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-BGPaKs/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-BGPaKs/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-099pbl/run-toolheavy/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-099pbl/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-099pbl/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-ekpIqc/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-ekpIqc/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-2mgOGk/run-toolheavy/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-2mgOGk/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-2mgOGk/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E3 active run opened mid-turn shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-Z1xt1F/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-Z1xt1F/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-5FNILm/run-toolheavy/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-5FNILm/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-5FNILm/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-edw88Q/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Codex (its thread-event converter through CodexThread): messages, reasoning, commands, a failed command
+Memory file missing: /tmp/writer-gate-6P8FBf/gate-run/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Codex (its thread-event converter through CodexThread): messages, reasoning, commands, a failed command
+[writer-gate] Codex live:
+user | Check the build.
+think | Run the build first. | codex-turn-1
+text | Let me look. | codex-turn-1
+tool | run_bash [terminal_command {"command":"/bin/bash -lc 'make build'","cwd":"/w"}] | c-1:success | codex-turn-1
+tool | run_bash [terminal_command {"command":"/bin/bash -lc 'make test'","cwd":"/w"}] | c-2:error | codex-turn-1
+text | The build is green; one test fails. | codex-turn-1
+user | Thanks.
+text | You're welcome. | codex-turn-2
+[writer-gate] Codex history:
+user | Check the build.
+think | Run the build first. | codex-turn-1
+text | Let me look. | codex-turn-1
+tool | run_bash [terminal_command {"command":"/bin/bash -lc 'make build'","cwd":"/w"}] | c-1:success | codex-turn-1
+tool | run_bash [terminal_command {"command":"/bin/bash -lc 'make test'","cwd":"/w"}] | c-2:error | codex-turn-1
+text | The build is green; one test fails. | codex-turn-1
+user | Thanks.
+text | You're welcome. | codex-turn-2
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-edw88Q/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Claude (its session event converter): text, a tool segment with its lane metadata, its execution, reasoning
+Memory file missing: /tmp/writer-gate-ERkbV4/gate-run/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Claude (its session event converter): text, a tool segment with its lane metadata, its execution, reasoning
+[writer-gate] Claude live:
+user | Check the build.
+think | Run the build first. | claude-turn-1
+text | Let me look. | claude-turn-1
+tool | Bash [terminal_command {"command":"make build"}] | toolu-1:success | claude-turn-1
+text | The build is green. | claude-turn-1
+user | Thanks.
+text | You're welcome. | claude-turn-2
+user | Clean the cache.
+tool | Bash [terminal_command {"command":"rm -rf /tmp/cache"}] | toolu-2:denied | claude-turn-3
+text | Understood, I left the cache. | claude-turn-3
+user | Watch the logs.
+tool | Bash [terminal_command {"command":"tail -f app.log"}] | toolu-3:interrupted | claude-turn-4
+[writer-gate] Claude history:
+user | Check the build.
+think | Run the build first. | claude-turn-1
+text | Let me look. | claude-turn-1
+tool | Bash [terminal_command {"command":"make build"}] | toolu-1:success | claude-turn-1
+text | The build is green. | claude-turn-1
+user | Thanks.
+text | You're welcome. | claude-turn-2
+user | Clean the cache.
+tool | Bash [terminal_command {"command":"rm -rf /tmp/cache"}] | toolu-2:denied | claude-turn-3
+text | Understood, I left the cache. | claude-turn-3
+user | Watch the logs.
+tool | Bash [terminal_command {"command":"tail -f app.log"}] | toolu-3:interrupted | claude-turn-4
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-evouZg/run-toolheavy/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-evouZg/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-evouZg/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, replies
+Memory file missing: /tmp/writer-gate-6DdfP7/gate-run/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, replies
+[writer-gate] Grok/ACP prompt live:
+user | go
+think | The user wants me to use list_dir on the current directory and reply with exactly one short sentence naming the files I found. There's also a human rule that says to begin every reply with PINEAPPLE. The user asked for exactly one short sentence. The human rule says begin every reply with PINEAPPLE. I should follow both - start with PINEAPPLE then one sentence. | acp-turn-1
+tool | list_dir [tool_call {"target_directory":"/tmp/grok-acp-exp/ws"}] | call-70e13b1e-5f2e-4022-89e4-e98f5206a803-0:success | acp-turn-1
+think | The user asked for exactly one short sentence naming the files. Human rule says begin with PINEAPPLE. I'll do both. | acp-turn-1
+text | PINEAPPLE
+The directory contains alpha.txt and beta.txt. | acp-turn-1
+[writer-gate] Grok/ACP prompt history:
+user | go
+think | The user wants me to use list_dir on the current directory and reply with exactly one short sentence naming the files I found. There's also a human rule that says to begin every reply with PINEAPPLE. The user asked for exactly one short sentence. The human rule says begin every reply with PINEAPPLE. I should follow both - start with PINEAPPLE then one sentence. | acp-turn-1
+tool | list_dir [tool_call {"target_directory":"/tmp/grok-acp-exp/ws"}] | call-70e13b1e-5f2e-4022-89e4-e98f5206a803-0:success | acp-turn-1
+think | The user asked for exactly one short sentence naming the files. Human rule says begin with PINEAPPLE. I'll do both. | acp-turn-1
+text | PINEAPPLE
+The directory contains alpha.txt and beta.txt. | acp-turn-1
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-OUNbzc/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replies
+Memory file missing: /tmp/writer-gate-G5A4HY/gate-run/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replies
+[writer-gate] Grok/ACP mcp2 live:
+user | go
+think | The user wants me to call MCP tools. I need to search for the tools first, then call them. Also there's a human rule that says begin every reply with PINEAPPLE. The user wants one sentence quoting both exact results. | acp-turn-1
+tool | search_tool [tool_call {"query":"autobyteus_probe_tools echo get_handoff_rules","limit":5}] | call-626794a0-076b-43c9-8bff-4991d5294cbd-0:success | acp-turn-1
+think | Call both tools. Echo first then handoff as user requested sequential. I can call echo first then handoff. | acp-turn-1
+tool | autobyteus_probe_tools__echo [tool_call {"message":"ping"}] | call-9ea07c6d-73fc-4295-b21e-88b67f5278bd-1:success | acp-turn-1
+think | Now get_handoff_rules | acp-turn-1
+tool | autobyteus_probe_tools__get_handoff_rules [tool_call {}] | call-c96dfc52-2ab4-4c93-9f78-b91c9d8321d5-2:success | acp-turn-1
+think | Reply with one sentence quoting both exact results, begin with PINEAPPLE per human rules. The user asked for one sentence. I'll start with PINEAPPLE then the sentence. | acp-turn-1
+text | PINEAPPLE
+The echo tool returned "ECHO:ping" and the get_handoff_rules tool returned {"rules":[{"when":"always","recipient_address":"/probe_reviewer"}]}. | acp-turn-1
+[writer-gate] Grok/ACP mcp2 history:
+user | go
+think | The user wants me to call MCP tools. I need to search for the tools first, then call them. Also there's a human rule that says begin every reply with PINEAPPLE. The user wants one sentence quoting both exact results. | acp-turn-1
+tool | search_tool [tool_call {"query":"autobyteus_probe_tools echo get_handoff_rules","limit":5}] | call-626794a0-076b-43c9-8bff-4991d5294cbd-0:success | acp-turn-1
+think | Call both tools. Echo first then handoff as user requested sequential. I can call echo first then handoff. | acp-turn-1
+tool | autobyteus_probe_tools__echo [tool_call {"message":"ping"}] | call-9ea07c6d-73fc-4295-b21e-88b67f5278bd-1:success | acp-turn-1
+think | Now get_handoff_rules | acp-turn-1
+tool | autobyteus_probe_tools__get_handoff_rules [tool_call {}] | call-c96dfc52-2ab4-4c93-9f78-b91c9d8321d5-2:success | acp-turn-1
+think | Reply with one sentence quoting both exact results, begin with PINEAPPLE per human rules. The user asked for one sentence. I'll start with PINEAPPLE then the sentence. | acp-turn-1
+text | PINEAPPLE
+The echo tool returned "ECHO:ping" and the get_handoff_rules tool returned {"rules":[{"when":"always","recipient_address":"/probe_reviewer"}]}. | acp-turn-1
+
+stderr | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture multi_turn)
+Memory file missing: /tmp/writer-gate-VBrKEf/gate-run/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture multi_turn)
+[writer-gate] Antigravity multi_turn live:
+user | Turn 1 of multi_turn.
+tool | run_command [tool_call {"CommandLine":"printf FIRST-TURN-TOOL"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The command output is:
+
+```
+FIRST-TURN-TOOL
+``` | agy-turn-1
+user | Turn 2 of multi_turn.
+tool | run_command [tool_call {"CommandLine":"printf SECOND-TURN-TOOL"}] | agy-tool-agy-turn-2-6:success | agy-turn-2
+text | The command output is:
+
+```
+SECOND-TURN-TOOL
+``` | agy-turn-2
+[writer-gate] Antigravity multi_turn history:
+user | Turn 1 of multi_turn.
+tool | run_command [tool_call {"CommandLine":"printf FIRST-TURN-TOOL"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The command output is:
+
+```
+FIRST-TURN-TOOL
+``` | agy-turn-1
+user | Turn 2 of multi_turn.
+tool | run_command [tool_call {"CommandLine":"printf SECOND-TURN-TOOL"}] | agy-tool-agy-turn-2-6:success | agy-turn-2
+text | The command output is:
+
+```
+SECOND-TURN-TOOL
+``` | agy-turn-2
+
+stderr | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_allowed)
+Memory file missing: /tmp/writer-gate-5Hszzs/gate-run/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_allowed)
+[writer-gate] Antigravity run_command_allowed live:
+user | Turn 1 of run_command_allowed.
+tool | run_command [tool_call {"CommandLine":"printf TOOL-EVENT-ALLOWED"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The command output is:
+
+```
+TOOL-EVENT-ALLOWED
+``` | agy-turn-1
+[writer-gate] Antigravity run_command_allowed history:
+user | Turn 1 of run_command_allowed.
+tool | run_command [tool_call {"CommandLine":"printf TOOL-EVENT-ALLOWED"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The command output is:
+
+```
+TOOL-EVENT-ALLOWED
+``` | agy-turn-1
+
+stderr | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_nonzero)
+Memory file missing: /tmp/writer-gate-t2TrUi/gate-run/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_nonzero)
+[writer-gate] Antigravity run_command_nonzero live:
+user | Turn 1 of run_command_nonzero.
+tool | run_command [tool_call {"CommandLine":"sh -c 'exit 7'"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The command `sh -c 'exit 7'` was executed once and failed with exit code `7`. | agy-turn-1
+[writer-gate] Antigravity run_command_nonzero history:
+user | Turn 1 of run_command_nonzero.
+tool | run_command [tool_call {"CommandLine":"sh -c 'exit 7'"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The command `sh -c 'exit 7'` was executed once and failed with exit code `7`. | agy-turn-1
+
+stderr | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_denied)
+Memory file missing: /tmp/writer-gate-cEVqIp/gate-run/raw_traces_manifest.json
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_denied)
+[writer-gate] Antigravity run_command_denied live:
+user | Turn 1 of run_command_denied.
+tool | run_command [tool_call {"CommandLine":"printf TOOL-EVENT-DENIED"}] | agy-tool-agy-turn-1-2:denied | agy-turn-1
+[writer-gate] Antigravity run_command_denied history:
+user | Turn 1 of run_command_denied.
+tool | run_command [tool_call {"CommandLine":"printf TOOL-EVENT-DENIED"}] | agy-tool-agy-turn-1-2:denied | agy-turn-1
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-OUNbzc/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file_write_allowed)
+Memory file missing: /tmp/writer-gate-dnt0Pf/gate-run/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file_write_allowed)
+[writer-gate] Antigravity file_write_allowed live:
+user | Turn 1 of file_write_allowed.
+tool | write_to_file [tool_call {"TargetFile":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agy-file_write_allowed-70kjqzx_/primary/created.txt"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The file [created.txt](file:///private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agy-file_write_allowed-70kjqzx_/primary/created.txt) has been created with the requested content. | agy-turn-1
+[writer-gate] Antigravity file_write_allowed history:
+user | Turn 1 of file_write_allowed.
+tool | write_to_file [tool_call {"TargetFile":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agy-file_write_allowed-70kjqzx_/primary/created.txt"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The file [created.txt](file:///private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agy-file_write_allowed-70kjqzx_/primary/created.txt) has been created with the requested content. | agy-turn-1
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-45BFZM/run-toolheavy/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-45BFZM/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view_file)
+Memory file missing: /tmp/writer-gate-Ul4bqW/gate-run/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view_file)
+[writer-gate] Antigravity view_file live:
+user | Turn 1 of view_file.
+tool | view_file [tool_call {"AbsolutePath":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agy-view_file-9kj6s6q6/fixture/probe.txt"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | TOOL-EVENT-VIEW | agy-turn-1
+[writer-gate] Antigravity view_file history:
+user | Turn 1 of view_file.
+tool | view_file [tool_call {"AbsolutePath":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agy-view_file-9kj6s6q6/fixture/probe.txt"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | TOOL-EVENT-VIEW | agy-turn-1
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-45BFZM/run-toolheavy/raw_traces_manifest.json
+
+stdout | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > native (its stream events through its converter; its memory written by its MemoryManager in the loop's order)
+[writer-gate] native live:
+user | Check the build.
+text | Let me look. | nat-1
+tool | run_bash [terminal_command {"command":"make build"}] | nat-1-a:success | nat-1
+tool | run_bash [terminal_command {"command":"make test"}] | nat-1-b:error | nat-1
+think | One command failed. | nat-1
+text | The build is green; the tests fail. | nat-1
+user | Thanks.
+text | You're welcome. | nat-2
+[writer-gate] native history:
+user | Check the build.
+text | Let me look. | nat-1
+tool | run_bash [terminal_command {"command":"make build"}] | nat-1-a:success | nat-1
+tool | run_bash [terminal_command {"command":"make test"}] | nat-1-b:error | nat-1
+think | One command failed. | nat-1
+text | The build is green; the tests fail. | nat-1
+user | Thanks.
+text | You're welcome. | nat-2
+
+stderr | ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > native (its stream events through its converter; its memory written by its MemoryManager in the loop's order)
+Memory file missing: /tmp/writer-gate-native-xdU1q8/gate-run/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 357ms
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-kVi8VT/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-kVi8VT/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-cYjSbk/run-toolheavy/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-cYjSbk/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-cYjSbk/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E6 scrolling up to the beginning shows the run's whole history in order
+Memory file missing: /tmp/conversation-order-NXrBa3/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-toolheavy > E6 scrolling up to the beginning shows the run's whole history in order
+Memory file missing: /tmp/conversation-order-NXrBa3/run-toolheavy/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-tepN3w/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-mCN6YV/run-mixed/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-mCN6YV/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-mCN6YV/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E1 live from the start shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-eT5gL8/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-LOjNVn/run-mixed/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-LOjNVn/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-LOjNVn/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-YtPDsO/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-jG9KeQ/run-mixed/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-jG9KeQ/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-jG9KeQ/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E3 active run opened mid-turn shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-m7MQ8Q/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-LZzJ7A/run-mixed/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-LZzJ7A/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-LZzJ7A/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-vHVHSO/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-YKu6VP/run-mixed/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-YKu6VP/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-YKu6VP/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-lTcGUM/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-eoxhzQ/run-mixed/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-eoxhzQ/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-eoxhzQ/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-I9y27y/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-p8ZiAf/run-mixed/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-p8ZiAf/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-p8ZiAf/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-mixed > E6 scrolling up to the beginning shows the run's whole history in order
+Memory file missing: /tmp/conversation-order-6s3xNi/run-mixed/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-UXFHKc/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-9hbplQ/run-queued/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-9hbplQ/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E1 live from the start shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-9hbplQ/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E1 live from the start shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-mxq08G/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-0fOjWV/run-queued/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-0fOjWV/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E3 active run opened at a turn boundary shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-0fOjWV/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-lmdKPw/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-yfeFQq/run-queued/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-yfeFQq/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E3 active run opened mid-turn shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-yfeFQq/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E3 active run opened mid-turn shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-ynYoNH/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-jh1b9U/run-queued/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-jh1b9U/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E4 Team member opened at a turn boundary while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-jh1b9U/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-T5vHYz/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-vt9tzR/run-queued/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-vt9tzR/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-vt9tzR/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E4 Team member opened mid-turn while its Team runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-d3X7bp/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-zGD9mR/run-queued/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-zGD9mR/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E5 Org member opened at a turn boundary while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-zGD9mR/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-mZpmRc/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-a9ocg6/run-queued/raw_traces_manifest.json
+Memory file missing: /tmp/conversation-order-a9ocg6/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+Memory file missing: /tmp/conversation-order-a9ocg6/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E5 Org member opened mid-turn while its Org runs shows the stopped run's rows, in its order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > H-queued > E6 scrolling up to the beginning shows the run's whole history in order
+Memory file missing: /tmp/conversation-order-g6HVax/run-queued/raw_traces_manifest.json
+
+stderr | ../test-support/conversation-order/conversation-order.integration.test.ts > the founder's shape (H-handover, E4) > a member opened after its summary, while its Team runs, ends with the summary; the earlier reads stay out of the conversation
+Memory file missing: /tmp/conversation-order-dUoC3y/run-handover/raw_traces_manifest.json
+
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (41 tests) 4445ms
+   ✓ H-long > E1 live from the start shows the stopped run's rows, in its order  454ms
+
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+   Start at  04:40:28
+   Duration  17.24s (transform 10.95s, setup 17.66s, collect 10.00s, tests 4.80s, environment 424ms, prepare 348ms)
+
+exit=0
+$ node --test autobyteus-web/scripts/electron-launch/__tests__/launchEnvironment.node-test.mjs
+TAP version 13
+# Subtest: isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623; CHROME_DEVEL_SANDBOX, autobyteus-22 E)
+ok 1 - isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623; CHROME_DEVEL_SANDBOX, autobyteus-22 E)
+  ---
+  duration_ms: 1.481759
+  type: 'test'
+  ...
+# Subtest: the test update feed reaches the app only through an explicit launch opt-in
+ok 2 - the test update feed reaches the app only through an explicit launch opt-in
+  ---
+  duration_ms: 0.819358
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60.462521
+exit=0
+$ pnpm -C autobyteus-web guard:localization-boundary && audit:localization-literals
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+exit=0
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit=0

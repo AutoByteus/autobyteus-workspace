@@ -2,13 +2,14 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildIsolatedLaunchEnvironment } from '../launchEnvironment.mjs'
 
-test('isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623)', () => {
+test('isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623; CHROME_DEVEL_SANDBOX, autobyteus-22 E)', () => {
   const sourceEnv = {
     PATH: '/bin',
     HOME: '/home/tester',
     LC_ALL: 'en_US.UTF-8',
     DISPLAY: ':0',
     XAUTHORITY: '/run/user/1000/.mutter-Xwaylandauth.ABC',
+    CHROME_DEVEL_SANDBOX: '/opt/google/chrome/chrome-sandbox',
     CODEX_HOME: '/caller/codex-home',
     CLAUDE_CONFIG_DIR: '/caller/claude-config',
     AUTOBYTEUS_TEST_VAULT: '/caller/test-vault',
@@ -42,6 +43,7 @@ test('isolated launch environment: the Electron main gets only the baseline, the
     LC_ALL: 'en_US.UTF-8',
     DISPLAY: ':0',
     XAUTHORITY: '/run/user/1000/.mutter-Xwaylandauth.ABC',
+    CHROME_DEVEL_SANDBOX: '/opt/google/chrome/chrome-sandbox',
     CODEX_HOME: '/caller/codex-home',
     CLAUDE_CONFIG_DIR: '/caller/claude-config',
     AUTOBYTEUS_TEST_VAULT: '/caller/test-vault',

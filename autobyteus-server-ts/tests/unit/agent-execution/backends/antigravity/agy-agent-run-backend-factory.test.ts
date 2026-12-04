@@ -12,6 +12,8 @@ import type { AgyStreamMessage } from "../../../../../src/agent-execution/backen
 import { AgyStartupRefusedError } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-startup-refused-error.js";
 import { Skill } from "../../../../../src/skills/domain/models.js";
 import { AgentCreationError, SavedRuntimeSessionMissingError } from "../../../../../src/agent-execution/errors.js";
+import { RuntimeNotSignedInStartError } from "../../../../../src/agent-execution/domain/runtime-not-signed-in-error.js";
+import { describeActivationFailure } from "../../../../../src/agent-collaboration/execution/backends/configured-agent-execution-support.js";
 import { createAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { AgentSemanticMemory } from "../../../../../src/agent-memory/services/agent-semantic-memory.js";
 const { start, stop, streamListeners, stderr } = vi.hoisted(() => ({ start: vi.fn(), stop: vi.fn(),
@@ -32,6 +34,8 @@ vi.mock("../../../../../src/agent-execution/backends/antigravity/stream/agy-stre
     stderrShows = vi.fn(async (text: string) => stderr.text.includes(text));
   },
 }));
+
+const NOT_SIGNED_IN = "Antigravity CLI isn't signed in on the node this agent runs on. Sign in to Antigravity CLI in Settings → Agent Runtimes for that node.";
 
 const prepareAndReleaseOnFailure = async (control: ReturnType<AgyAgentRunBackendFactory['beginPreparation']>) => {
   try { return await control.prepare(); }
@@ -270,11 +274,39 @@ describe("AGY backend capability admission and preserved bindings", () => {
     expect(start).not.toHaveBeenCalled();
   });
 
-  it("fails a run start on a signed-out CLI with the sign-in recovery text", async () => {
+  // autobyteus-22 DEC-009 (E-B12): a signed-out CLI fails at `agy models`; the shared text, with no agy text.
+  it("fails a run start on a signed-out CLI with the shared not-signed-in text, on new and restore", async () => {
+    const initial = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config: config, runId: "run" }));
+    await initial.terminate();
+    start.mockClear();
     vi.mocked(listAntigravityModels).mockRejectedValue(new AgyDiscoveryError("AGY_SIGN_IN_REQUIRED"));
-    await expect(prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config: config, runId: "run" }))).rejects.toThrow(
-      "Not signed in on this node. Run `agy` to sign in.");
+    for (const request of [{ kind: "new" as const, config, runId: "run-2" }, { kind: "restore" as const, context: initial.getContext() }]) {
+      const error = await prepareAndReleaseOnFailure(factory.beginPreparation(request)).catch((cause: unknown) => cause);
+      expect(error).toBeInstanceOf(RuntimeNotSignedInStartError);
+      expect(describeActivationFailure(error)).toEqual({ code: null, message: NOT_SIGNED_IN, description: NOT_SIGNED_IN });
+    }
     expect(start).not.toHaveBeenCalled();
+  });
+
+  it.each(["AGY_CLI_UNAVAILABLE", "AGY_MODEL_DISCOVERY_FAILED"] as const)("keeps the %s discovery failure as it is", async (code) => {
+    vi.mocked(listAntigravityModels).mockRejectedValue(new AgyDiscoveryError(code));
+    const error = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config: config, runId: "run" })).catch((cause: unknown) => cause);
+    expect(error).toBeInstanceOf(AgyDiscoveryError);
+    expect(error).not.toBeInstanceOf(RuntimeNotSignedInStartError);
+  });
+
+  // autobyteus-22 S-B4 (SD-B5): `agy models` passed, then agy refuses the start signed out, at once, before init.
+  it.each([["new"], ["restore"]] as const)("maps agy's signed-out start refusal of a %s run to the shared text ending with its reason", async (kind) => {
+    const initial = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config: config, runId: "run" }));
+    await initial.terminate();
+    start.mockRejectedValueOnce(new AgyStartupRefusedError("ERROR", "authentication failed or timed out"));
+    stop.mockClear();
+    const request = kind === "new" ? { kind, config, runId: "run-2" } : { kind, context: initial.getContext() };
+    const error = await prepareAndReleaseOnFailure(factory.beginPreparation(request)).catch((cause: unknown) => cause);
+    expect(error).toBeInstanceOf(RuntimeNotSignedInStartError);
+    expect((error as Error).message).toBe(`${NOT_SIGNED_IN} (Antigravity CLI said: authentication failed or timed out.)`);
+    expect((error as Error).message).not.toMatch(/https?:/);
+    expect(stop).toHaveBeenCalled(); // the preparation's release stops the refused process
   });
 
   it("rejects a mismatched restored conversation", async () => {

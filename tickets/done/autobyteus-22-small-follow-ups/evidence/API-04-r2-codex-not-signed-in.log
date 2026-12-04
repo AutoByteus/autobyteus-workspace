@@ -1,0 +1,27 @@
+# API-04 round 2: codex-not-signed-in e2e, commit e59cd3e6b5, 2026-12-03T22:50:48+01:00, Linux, Node 22.23.2, env -i, PATH + ~/.local/bin (codex codex-cli 0.173.0)
+# cmd: envrun.sh env PATH=...:~/.local/bin RUN_CODEX_E2E=1 CODEX_NOT_SIGNED_IN_E2E_EVIDENCE_DIR=<dir> pnpm exec vitest run tests/e2e/runtime/codex-not-signed-in.e2e.test.ts --no-watch
+
+[90mstderr[2m | tests/e2e/runtime/codex-not-signed-in.e2e.test.ts[2m > [22m[2mCodex not signed in on the node: one clear error per turn (live app server, no login)[2m > [22m[2mends each turn with one RUNTIME_NOT_SIGNED_IN error, Codex's 401 text as details, and lets the user send again (AC-B1, AC-B5)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-03T21:52:31.822201Z[0m [31mERROR[0m [2mcodex_api::endpoint::responses_websocket[0m[2m:[0m failed to connect to Responses WebSocket [3mstage[0m[2m=[0mUnknown
+
+[90mstderr[2m | tests/e2e/runtime/codex-not-signed-in.e2e.test.ts[2m > [22m[2mCodex not signed in on the node: one clear error per turn (live app server, no login)[2m > [22m[2mends each turn with one RUNTIME_NOT_SIGNED_IN error, Codex's 401 text as details, and lets the user send again (AC-B1, AC-B5)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-03T21:52:32.176947Z[0m [31mERROR[0m [2mcodex_api::endpoint::responses_websocket[0m[2m:[0m failed to connect to Responses WebSocket [3mstage[0m[2m=[0mUnknown
+
+[90mstdout[2m | tests/e2e/runtime/codex-not-signed-in.e2e.test.ts[2m > [22m[2mCodex not signed in on the node: one clear error per turn (live app server, no login)[2m > [22m[2mends each turn with one RUNTIME_NOT_SIGNED_IN error, Codex's 401 text as details, and lets the user send again (AC-B1, AC-B5)
+[22m[39mRun 'codex_not_signed_in_074c44e6_b527_48f7_8b6f_6502_224fa4fb180a48e1beb5661b012f2dea': Codex turn '01a23de5-0fdd-7f50-bab6-1627dbfd7731' got a 401 and Codex is not signed in: RUNTIME_NOT_SIGNED_IN.
+
+[90mstdout[2m | tests/e2e/runtime/codex-not-signed-in.e2e.test.ts[2m > [22m[2mCodex not signed in on the node: one clear error per turn (live app server, no login)
+[22m[39mClosed agent session 83a6dbf3-49e9-4ff4-80a7-827241912151
+Agent WebSocket disconnected: 83a6dbf3-49e9-4ff4-80a7-827241912151
+
+[90mstdout[2m | tests/e2e/runtime/codex-not-signed-in.e2e.test.ts[2m > [22m[2mCodex not signed in on the node: one clear error per turn (live app server, no login)
+[22m[39mAgent Definition with ID codex-not-signed-in-074c44e6-b527-48f7-8b6f-65020e80fb55 deleted successfully.
+
+ [32m✓[39m tests/e2e/runtime/codex-not-signed-in.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 52144[2mms[22m[39m
+     [33m[2m✓[22m[39m ends each turn with one RUNTIME_NOT_SIGNED_IN error, Codex's 401 text as details, and lets the user send again (AC-B1, AC-B5) [33m 51392[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 22:50:49
+[2m   Duration [22m 128.14s[2m (transform 28.15s, setup 182ms, import 36.45s, tests 52.14s, environment 0ms)[22m
+

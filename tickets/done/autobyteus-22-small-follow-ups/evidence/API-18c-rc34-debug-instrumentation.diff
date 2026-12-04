@@ -1,0 +1,28 @@
+diff --git a/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts b/tests/e2e/remote-collaboration/zz-ab22-rc34-debug.e2e.test.ts
+index d209c562d8..5a9433c9ad 100644
+--- a/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
++++ b/tests/e2e/remote-collaboration/zz-ab22-rc34-debug.e2e.test.ts
+@@ -3068,12 +3068,22 @@ suite("Remote collaboration slice 1 between two real server processes (scripted
+     // live on the row opened by its own identity (G-D1).
+     const opened = await peerRun("agent", ids.org.r5, ids.org.r5);
+     const view = await connect(alpha, "agent-org", ids.org.orgRunId, (frames) => frames.some((frame) => frame.type === "ROOT_EXECUTION_VIEW_SNAPSHOT"));
++    const r5ActiveOnBeta = (await beta.gql(`query($id:String!){getAgentRunResumeConfig(runId:$id){isActive}}`, { id: ids.org.r5 }).catch((e: unknown) => ({ error: String(e) })));
++    await fsp.writeFile(path.join(process.env.AB22_DEBUG_DIR ?? "/tmp", "rc34-r5-active.json"), JSON.stringify({ r5ActiveOnBeta, at: Date.now() }));
+     const beforeOwner = opened.frames.length;
+     const ack = await ackOf(view, rootCommand(view, { kind: "agent_org", runId: ids.org.orgRunId }, "SEND_MESSAGE", ids.org.r5,
+       ownerText(`Owner of alpha here. Marker OWNER-TO-ORG-REMOTE ${await replyWith("rc34-owner", "RC34-OWNER-ANSWER")}`)));
+     expect(ack, JSON.stringify(ack)).toMatchObject({ state: "accepted" });
+     await receives(composeOnBeta(ids.org.r5), "OWNER-TO-ORG-REMOTE");
+-    await until(() => opened.liveSince(beforeOwner, "RC34-OWNER-ANSWER"), "the answer live on alpha's /ws/peer-run", 15_000);
++    try { await until(() => opened.liveSince(beforeOwner, "RC34-OWNER-ANSWER"), "the answer live on alpha's /ws/peer-run", 15_000); }
++    catch (error) {
++      const dump = { after: opened.frames.slice(beforeOwner).map((f: Rec) => ({ type: f.type, at: f.at, payload: JSON.stringify(f.payload ?? null).slice(0, 600) })),
++        before: opened.frames.slice(0, beforeOwner).map((f: Rec) => f.type), beta: (await betaConversation(ids.org.r5).catch((e: unknown) => String(e))).slice(-3000),
++        viewAfter: view.frames.slice(-15).map((f: Rec) => ({ type: f.type, payload: JSON.stringify(f.payload ?? null).slice(0, 400) })) };
++      await fsp.writeFile(path.join(process.env.AB22_DEBUG_DIR ?? "/tmp", "rc34-debug.json"), JSON.stringify(dump, null, 2));
++      throw error;
++    }
++    await fsp.writeFile(path.join(process.env.AB22_DEBUG_DIR ?? "/tmp", "rc34-pass-frames.json"), JSON.stringify(opened.frames.slice(beforeOwner).map((f: Rec) => ({ type: f.type, payload: JSON.stringify(f.payload ?? null).slice(0, 300) })), null, 2));
+     const liveSeen = opened.liveSince(beforeOwner, "RC34-OWNER-ANSWER");
+     for (const socket of [r5Status.socket, opened.socket, view.socket]) socket.close();
+     record("RC-34", { row, ack, liveSeen });

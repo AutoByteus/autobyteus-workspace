@@ -1,0 +1,20 @@
+# API-08a launcher access-code suite against the fake Docker (no daemon), commit e400c9d69a (launcher unchanged by this ticket), 2026-12-03T20:42:30+01:00
+# cmd: PATH=<node22>:$PATH python3 -m unittest scripts/tests/test_public_docker_launcher_access_code.py -v
+test_a_node_older_than_access_codes_is_asked_to_update_at_once (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_a_node_older_than_access_codes_is_asked_to_update_at_once) ... ok
+test_ac001_recreate_path_shows_image_check_and_recreate_steps_on_stderr_only (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_ac001_recreate_path_shows_image_check_and_recreate_steps_on_stderr_only) ... ok
+test_ac002_still_waiting_cadence_after_about_10_seconds (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_ac002_still_waiting_cadence_after_about_10_seconds) ... ok
+test_ac002_waiting_message_after_first_failed_attempt_then_the_code (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_ac002_waiting_message_after_first_failed_attempt_then_the_code) ... ok
+test_ac003_running_current_node_answers_at_once_with_only_the_code_on_stdout (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_ac003_running_current_node_answers_at_once_with_only_the_code_on_stdout) ... ok
+test_ac004_one_silent_attempt_is_bounded_and_a_later_attempt_still_succeeds (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_ac004_one_silent_attempt_is_bounded_and_a_later_attempt_still_succeeds) ... ok
+test_ac005_bash_deadline_counts_wall_clock_seconds_not_attempts (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_ac005_bash_deadline_counts_wall_clock_seconds_not_attempts) ... ok
+test_ac006_powershell_text_contract_for_timeout_wait_and_no_url_block (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_ac006_powershell_text_contract_for_timeout_wait_and_no_url_block) ... ok
+test_ac008_new_container_shares_the_waiting_message_and_keeps_its_other_output (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_ac008_new_container_shares_the_waiting_message_and_keeps_its_other_output) ... ok
+test_nas_32_the_client_builds_the_access_code_from_the_node_s_parts (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_nas_32_the_client_builds_the_access_code_from_the_node_s_parts) ... ok
+test_nas_32_the_code_carries_the_address_the_launcher_published_the_node_on (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_nas_32_the_code_carries_the_address_the_launcher_published_the_node_on) ... ok
+test_powershell_launcher_parses_when_pwsh_is_available (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_powershell_launcher_parses_when_pwsh_is_available) ... skipped 'pwsh is not installed'
+test_setup_code_is_now_access_code (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_setup_code_is_now_access_code) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 35.817s
+
+OK (skipped=1)

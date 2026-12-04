@@ -1,0 +1,8 @@
+# IMP-14 server unit suite: pnpm -C autobyteus-server-ts test:unit; commit e59cd3e6b5; Linux 7.0.0-44 (Ubuntu), Node 22.23.2, HDD worktree ext4; 2026-12-03 22:20 (load 1.75)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > N1: attached after the recorder, the journal includes the assistant text the recorder flushes on TURN_COMPLETED
+Error: TURN_STARTED has no valid turn origin (origin: null).
+ Test Files  1 failed | 1165 passed | 5 skipped (1171)
+      Tests  1 failed | 9756 passed | 10 skipped (9767)
+   Duration  1040.40s (transform 40.27s, setup 57.34s, import 532.36s, tests 280.19s, environment 904ms)
+# Same single pre-existing failure as IMP-05 (fixed on origin/personal 056f117a23).
