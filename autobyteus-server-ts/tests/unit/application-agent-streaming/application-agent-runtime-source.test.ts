@@ -6,7 +6,9 @@ import { ApplicationAgentEventMapper } from "../../../src/application-agent-stre
 
 describe("ApplicationAgentStreamRuntimeSource team attribution", () => {
   it("attributes nested current team-agent events through the closed producer envelope and filters selected members", () => {
-    let listener!: (event: { changeSequence: number; event: any }) => void;
+    // A Team run's observer receives each event itself (autobyteus-688 809acffadb: `RootTeamRun.subscribeToEvents` observes
+    // every event, no `{ changeSequence, event }` envelope; 725 D6).
+    let listener!: (event: any) => void;
     const runtimeSource = new ApplicationAgentStreamRuntimeSource({
       agentRunManager: { getActiveRun: () => null },
       teamRunManager: {
@@ -22,35 +24,29 @@ describe("ApplicationAgentStreamRuntimeSource team attribution", () => {
     }, (event) => captured.push(event));
 
     listener({
-      changeSequence: 1,
-      event: {
-        eventSourceType: TeamRunEventSourceType.AGENT,
-        execution: {
-          rootTeamRunId: "team-run-1",
-          memberAddress: "/researcher/task-worker",
-          agentRunId: "task-run-1",
-        },
-        payload: {
-          eventType: AgentRunEventType.TURN_STARTED,
-          statusHint: null,
-          details: { turnId: "turn-1", providerThreadId: "secret" },
-        },
+      eventSourceType: TeamRunEventSourceType.AGENT,
+      execution: {
+        rootTeamRunId: "team-run-1",
+        memberAddress: "/researcher/task-worker",
+        agentRunId: "task-run-1",
+      },
+      payload: {
+        eventType: AgentRunEventType.TURN_STARTED,
+        statusHint: null,
+        details: { turnId: "turn-1", providerThreadId: "secret" },
       },
     });
     listener({
-      changeSequence: 2,
-      event: {
-        eventSourceType: TeamRunEventSourceType.AGENT,
-        execution: {
-          rootTeamRunId: "team-run-1",
-          memberAddress: "/writer",
-          agentRunId: "writer-run",
-        },
-        payload: {
-          eventType: AgentRunEventType.TURN_STARTED,
-          statusHint: null,
-          details: { turnId: "drop" },
-        },
+      eventSourceType: TeamRunEventSourceType.AGENT,
+      execution: {
+        rootTeamRunId: "team-run-1",
+        memberAddress: "/writer",
+        agentRunId: "writer-run",
+      },
+      payload: {
+        eventType: AgentRunEventType.TURN_STARTED,
+        statusHint: null,
+        details: { turnId: "drop" },
       },
     });
 
