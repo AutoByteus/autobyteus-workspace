@@ -131,6 +131,13 @@ suite("AGY linked skills and always auto-approve through the server (scripted CL
     await waitConnected(frames);
     return { socket, frames };
   };
+  /**
+   * A Team or Org member's own stream: its conversation (turns, text, tool results) comes here, not on the root's stream,
+   * which carries only its members' status and token usage (autobyteus-688 C-6). Opened before the message is sent on
+   * the root's stream, as the app sends it (the member stream refuses commands).
+   */
+  const memberStream = (rootKind: "agent_team" | "agent_org", rootRunId: string, memberRunId: string) =>
+    open(`/ws/agent/${memberRunId}?root_kind=${rootKind}&root_run_id=${rootRunId}`);
   const until = async (frames: Frame[], label: string, predicate: (frame: Frame) => boolean, ms = 30_000): Promise<Frame> => {
     const deadline = Date.now() + ms;
     while (Date.now() < deadline) {
@@ -293,13 +300,15 @@ suite("AGY linked skills and always auto-approve through the server (scripted CL
     expect(wire).not.toContain("Failed to prepare agent run");
     expect(await launchesFor(members.get("blocked")!)).toEqual([]);
 
-    const start = frames.length;
+    const lead = await memberStream("agent_team", teamRunId, members.get("lead")!);
+    const start = lead.frames.length;
     sendE2eSendMessageCommand(socket, { agent_run_id: members.get("lead"), content: "hello lead" });
     const deadline = Date.now() + 30_000;
-    while (Date.now() < deadline && !JSON.stringify(frames.slice(start)).includes("TURN_COMPLETED")) await wait(100);
-    expect(JSON.stringify(frames.slice(start))).toContain("TURN_COMPLETED");
-    const [lead] = await launchesFor(members.get("lead")!);
-    expect(lead?.argv).toContain(SKIP_PERMISSIONS);
+    while (Date.now() < deadline && !JSON.stringify(lead.frames.slice(start)).includes("TURN_COMPLETED")) await wait(100);
+    expect(JSON.stringify(lead.frames.slice(start))).toContain("TURN_COMPLETED");
+    const [leadLaunch] = await launchesFor(members.get("lead")!);
+    expect(leadLaunch?.argv).toContain(SKIP_PERMISSIONS);
+    lead.socket.close();
     socket.close();
   }, 90_000);
 
@@ -327,14 +336,16 @@ suite("AGY linked skills and always auto-approve through the server (scripted CL
     const directorRunId = String(director?.["agentRunId"]);
     const { socket, frames } = await open(`/ws/agent-org/${orgRunId}`);
     await until(frames, "org active", (f) => f.type === "ROOT_LIFECYCLE" && f.payload["is_active"] === true);
+    const directorStream = await memberStream("agent_org", orgRunId, directorRunId);
 
     socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId,
       target_agent_run_id: directorRunId, command_id: randomUUID(), content: "hello director", context_file_paths: [],
       image_urls: [], message_id: randomUUID(), dedupe_key: randomUUID() } }));
-    await until(frames, "director turn", (f) => f.type === "ROOT_EXECUTION_EVENT"
-      && JSON.stringify(f.payload).includes("TURN_COMPLETED") && JSON.stringify(f.payload).includes(directorRunId));
+    await until(directorStream.frames, "director turn", (f) => f.type === "TURN_COMPLETED"
+      && (f.payload["agent_run_id"] ?? directorRunId) === directorRunId);
     const [launch] = await launchesFor(directorRunId);
     expect(launch?.argv).toContain(SKIP_PERMISSIONS);
+    directorStream.socket.close();
     socket.close();
   }, 90_000);
 
@@ -374,9 +385,10 @@ suite("AGY linked skills and always auto-approve through the server (scripted CL
         instructions: "Follow the user's instructions.", category: "runtime-e2e", toolNames: [], skillNames: [], skillScope: "CONFIGURED" } });
     cleanup.push(() => graphql("mutation($id: String!) { deleteAgentDefinition(id: $id) { success } }", { id: outsider.createAgentDefinition.id }));
     const args = { recipient_address: `/${outsiderName}`, description: "Reply OK." };
+    const coordinator = await memberStream("agent_team", teamRunId, members.get("coordinator")!);
     sendE2eSendMessageCommand(socket, { agent_run_id: members.get("coordinator"), content: `DELEGATE:${JSON.stringify(args)}` });
     // Loose waits for the delegated child's cold start on a loaded machine (measured 1–34 s alone); still bounded.
-    const reply = await until(frames, "delegation result", (f) => JSON.stringify(f.payload).includes("DELEGATED:"), 90_000);
+    const reply = await until(coordinator.frames, "delegation result", (f) => JSON.stringify(f.payload).includes("DELEGATED:"), 90_000);
     const childRunId = /target_agent_run_id\\+":\\+"([^"\\]+)/.exec(JSON.stringify(reply.payload))?.[1];
     expect(childRunId, JSON.stringify(reply.payload)).toBeTruthy();
     expect(childRunId).not.toBe(members.get("helper"));
@@ -385,6 +397,7 @@ suite("AGY linked skills and always auto-approve through the server (scripted CL
     const [child] = await launchesFor(childRunId!);
     expect(child?.argv).toContain(SKIP_PERMISSIONS);
     expect((await launchesFor(members.get("coordinator")!))[0]?.argv).toContain(SKIP_PERMISSIONS);
+    coordinator.socket.close();
     socket.close();
   }, 180_000);
 
@@ -530,17 +543,22 @@ suite("AGY linked skills and always auto-approve through the server (scripted CL
     expect((await fs.readdir(teamMemoryDir).catch(() => [] as string[])).filter((entry) => entry.includes(designerRunId)))
       .toEqual([]);
     const { socket, frames } = await open(`/ws/agent-team/${teamRunId}`);
+    const designer = await memberStream("agent_team", teamRunId, designerRunId);
 
     sendE2eSendMessageCommand(socket, { agent_run_id: designerRunId, content: "READ_SKILLS" });
-    await until(frames, "designer TURN_COMPLETED", (f) => f.type === "TURN_COMPLETED" && f.payload["agent_run_id"] === designerRunId);
+    await until(designer.frames, "designer TURN_COMPLETED", (f) => f.type === "TURN_COMPLETED"
+      && (f.payload["agent_run_id"] ?? designerRunId) === designerRunId);
     await wait(200);
+    designer.socket.close();
     socket.close();
 
-    // The Team socket sends text as SEGMENT_CONTENT_BATCH items, each with its agent_run_id (taken as SEGMENT_CONTENT frames).
-    const designerText = frames.flatMap((f) => f.type === "SEGMENT_CONTENT" ? [f.payload as Record<string, unknown>] : [])
-      .filter((item) => item["agent_run_id"] === designerRunId);
+    // The member's own stream sends text as SEGMENT_CONTENT_BATCH items (taken as SEGMENT_CONTENT frames); an item that
+    // names its run must name the designer.
+    const designerText = designer.frames.flatMap((f) => f.type === "SEGMENT_CONTENT" ? [f.payload as Record<string, unknown>] : [])
+      .filter((item) => (item["agent_run_id"] ?? designerRunId) === designerRunId);
     expectPackageSkillLinked(designerText.map((payload) => ({ type: "SEGMENT_CONTENT", payload })), pkg);
     expect(JSON.stringify(frames)).not.toContain("Failed to prepare agent run");
+    expect(JSON.stringify(designer.frames)).not.toContain("Failed to prepare agent run");
     expect((await launchesFor(designerRunId))[0]?.argv).toContain("--new-project");
     await expectLinksUntouched(workspace, pkg.skillName, pkg.skillDir);
   }, 90_000);
