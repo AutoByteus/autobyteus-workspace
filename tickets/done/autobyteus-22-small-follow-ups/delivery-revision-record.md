@@ -4,7 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
-| DR-001 | CRR-004 Pass from `/code_reviewer` (API-REV-002 Pass) | N/A | Verified and integrated; finalization held (CON-005), merge plan sent to the PTM | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, release-notes.md, merge-plan.md |
+| DR-001 | CRR-004 Pass from `/code_reviewer` (API-REV-002 Pass) | N/A | Verified, integrated, merged into personal at `bc04333976` on the PTM's go-ahead; no release | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, release-notes.md, merge-plan.md |
 
 ## Revision Entries
 
@@ -19,7 +19,8 @@
 - Release/publication/deployment report: release-deployment-report.md
 - Integration and post-integration verification: two merges without conflicts; typechecks, licensing, hygiene, contract-dist, guards and the meeting-point tests pass
 - Verification and finalization state: verified; not finalized
-- Terminal return to the Solution Designer: `Not yet eligible`
+- Finalization: merged into personal at `bc04333976` (tree `183718675d` = branch tip); the user's checkout was fast-forwarded; see the release report's Finalization Record
+- Terminal return to the Solution Designer: `Sent` after the record push and cleanup
 - Terminal return message/reference: —
 - Why this baseline was recorded: the merge plan goes to the PTM before any merge (CON-005, CON-006)
 - Next recipient/action: the PTM gave its go-ahead (2026-12-04; conditions met, see the release report; AC-D2a is a check the user owes after the next release; D.3 becomes its own Task). Then fetch, rerun only for new base commits, Secret Gate, merge, push, archive and clean up

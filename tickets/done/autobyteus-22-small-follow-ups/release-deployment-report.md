@@ -157,3 +157,24 @@ Revert the merge on `personal`. No data migration, so a rollback is possible.
 
 - Verification complete: `Yes`, from the evidence. AC-D2a's Tailscale form is a check the user owes after the next release (the PTM's decision). DEC-012 is an accepted risk.
 - Repository finalization, cleanup and terminal return: see the finalization record after the push.
+
+## Finalization Record (after the push, 2026-12-04)
+
+- The PTM's word to push: 2026-12-04. It had verified the parents of `bc04333976`, its tree and the 58 files, and told the Mac PTM.
+- Secret Gate before the first push, `scripts/check_secrets.sh origin/personal..fix/autobyteus-22-small-follow-ups`: 36 commits, `PASS`, exit 0.
+  - gitleaks 8.30.1 is not installed on this host. The official linux_x64 tarball was downloaded and its SHA-256 `551f6fc8…f2470eb` checked against the release checksums file. Deviation from RELEASE.md's `brew install`.
+- Ticket branch push: `fix/autobyteus-22-small-follow-ups` → origin, a new branch at `5ad2bb5d51`.
+- Fetched again: origin/personal still `130b3056fa`.
+- Finalize branch: `finalize/autobyteus-22-small-follow-ups` = origin/personal plus `git merge --no-ff fix/autobyteus-22-small-follow-ups`. The merge is `bc04333976e45e8fb8195b75576c52b0cddcee4e`, with parents `130b3056fa` and `5ad2bb5d51`.
+- Secret Gate on the merged state (`origin/personal..HEAD`): 37 commits, `PASS`, exit 0.
+- Push of the target branch: `130b3056fa..bc04333976 → personal`.
+  - After a fetch, origin/personal = `bc04333976`.
+  - Tree check: the merge tree, the local branch-tip tree and the pushed ticket branch's tree are all `183718675d6724ca3c68c65dfaef57e249be3450`.
+  - 58 files outside `tickets/`, as listed in `merge-plan.md`.
+- User's checkout `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-workspace`, on `personal`, with no local commits:
+  - Before the merge it was at `d3205f3ec9`, 365 commits behind. `git merge --ff-only --no-overwrite-ignore origin/personal` brought it to `bc04333976`.
+  - Its 4 untracked entries (`.claude/`, `.codex/`, `computer-tools/`, `tickets/linux-electron-invisible-text/`) were left as they were.
+- This record is a separate commit on top of the merge. It is pushed after its own Secret Gate, and the user's checkout is fast-forwarded again. The final hash is in the terminal message.
+- FU-010 is the PTM's known base failure "D6 in autobyteus-725", owned by the Mac PTM, and needs no new Task (the PTM, 2026-12-04).
+- Release: none (no release, per the PTM).
+- Cleanup: the ticket worktree, the local ticket and finalize branches and the remote ticket branch are removed after this record is pushed. The scratch folder is removed too. The result is in the terminal message.
