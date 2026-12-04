@@ -1,0 +1,34 @@
+check: API-08 cause probes and the three failing files rerun alone on HEAD (Rule 9)
+commit under test: HEAD 4e70004124
+environment: Linux aarch64 container as root, node v22.23.5, env -i with PATH, HOME=<empty temp dir>, TMPDIR=/tmp, NO_COLOR=1
+date: 2026-12-04
+look for: part 1 the same four tests and the one suite fail alone ('Test Files  3 failed (3)', 'Tests  4 failed | 23 passed | 3 skipped (30)'); probe A 'no sqlite3 on PATH'; probe B 'removed a child of a 0555 folder as root'; probe C '/.dockerenv' exists, and the source line 'return snapshot.runsInContainer;'
+----
+== part 1: the three files alone on HEAD
+command: env -i … pnpm -C autobyteus-server-ts exec vitest run tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts tests/e2e/node-access/node-access-model.e2e.test.ts --no-watch
+     × E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued 9433ms
+     × E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record 9108ms
+     × NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included 14ms
+     × NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line 1ms
+ FAIL  tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data
+Error: spawnSync sqlite3 ENOENT
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work a
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal neve
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_R
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and
+ Test Files  3 failed (3)
+      Tests  4 failed | 23 passed | 3 skipped (30)
+exit=1
+
+== probe A (node-vocabulary-stored-names-startup, line 138: execFileSync("sqlite3", …))
+no sqlite3 on PATH
+
+== probe B (remove-built-in-project-task-manager-startup, blockRemoval = chmod 0o555 on the installed copy; E-002/E-004 expect the removal to FAIL)
+removed a child of a 0555 folder as root (uid 0)
+
+== probe C (node-access-model NAS-07/NAS-29: the client 203.0.113.9 must be refused; network-admission.ts ends "return snapshot.runsInContainer;": a node that runs in a container admits every client network)
+-rwxr-xr-x 1 root root 0 Dec  2 10:05 /.dockerenv
+93:    return snapshot.runsInContainer;
+6: * Whether this server runs in a container (one-nodes-tab REQ-708): Docker creates `/.dockerenv` in every container.
+9:export const runsInContainer = (): boolean => {
+10:  cached ??= fs.existsSync("/.dockerenv");

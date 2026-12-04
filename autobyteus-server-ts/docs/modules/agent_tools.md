@@ -115,7 +115,17 @@ has (configured, collaboration, platform-given, MCP-origin, application tools) i
 *searchable*: the agent finds it with `search_tools` and calls it with
 `call_tool`, and from the call on it is that tool for approval, events and the
 run's history. The request's tool set does not change during the run, so adding
-or removing a tool (a definition edit) changes only what search finds. See
+or removing a tool (a definition edit) changes only what search finds. The search
+describes each tool by the definition its own instance carries, which is how it
+finds a tool that no registry holds: an application tool (`ApplicationAgentTool`)
+is built for one run from its application's declaration and carries that
+declaration as its definition (category `Application`). When the arguments of an
+application tool do not satisfy its declared input schema, the adapter turns the
+shared gateway's refusal into a `ToolArgumentsError` that names the validation
+problems. When the call was made through `call_tool` (for any tool the agent has,
+listed or searchable), the tool phase adds the tool's definition to the answer; a
+direct call keeps the plain message. The gateway, its error text and the other
+runtimes are unchanged. See
 `autobyteus-ts/docs/tool_schema_and_configuration.md` §4.8 and the
 [Glossary](../../../GLOSSARY.md) terms *Listed tool*, *Searchable tool* and
 *Tool search*. Claude Agent SDK and Codex App Server keep their own tool

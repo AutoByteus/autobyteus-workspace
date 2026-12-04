@@ -1,0 +1,26 @@
+check: DEL-01 (delivery rerun plan after the base refresh)
+commit under test: merge commit 6c0036cffc (origin/personal c0f7cfe7b0 merged into the ticket branch 955b808a05); the docs edits of the delivery were made while this ran (documents only)
+environment: Linux aarch64 container as root, node v22.23.5, pnpm via corepack shim; E2E steps under env -i with an empty HOME, no keys
+date: 2026-12-04
+command: pnpm install --frozen-lockfile --offline (the base moved pnpm-lock.yaml by one workspace link)
+look for: 'exit=0'
+----
+### 01-install :: pnpm install --frozen-lockfile --offline
+started: 2026-12-04T03:25:13Z
+Scope: all 13 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+autobyteus-ts postinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 3.1s using pnpm v10.28.2
+exit=0
+finished: 2026-12-04T03:25:16Z

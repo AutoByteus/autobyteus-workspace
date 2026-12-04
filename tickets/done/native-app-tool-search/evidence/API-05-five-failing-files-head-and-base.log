@@ -1,0 +1,70 @@
+check: API-05-BASE (the five unit-suite failing files, run alone: on HEAD, then on the base commit)
+commit under test: part 1 HEAD 4e70004124; part 2 the base 1034a79d13 (detached worktree /tmp/a54-base, node_modules linked to this worktree's store, autobyteus-ts, application-sdk-contracts and application-backend-sdk built there by 'pnpm --filter ... build'; base server source)
+environment: Linux aarch64 container as root, node v22.23.5, env -i with PATH, HOME=<empty temp dir>, TMPDIR=/tmp, NO_COLOR=1
+date: 2026-12-04
+command: env -i ... pnpm exec vitest run tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts tests/unit/agent-package-definitions/unreadable-package-root.test.ts tests/unit/config/app-config.test.ts tests/unit/api/rest/user-file-routes.test.ts tests/unit/application-agent-streaming/application-agent-runtime-source.test.ts --no-watch   (in autobyteus-server-ts of each tree)
+look for: both parts end 'Test Files  5 failed (5)' and 'Tests  9 failed | 85 passed | 1 skipped (95)'; the same seven tests fail in both parts (folder-watcher x3, unreadable-package-root x2, app-config read-only x1, runtime-source team attribution x1) plus two of the F9..F14 'same-size, same-mtime rewrite gets a new ETag' tests, which differ run to run (a timing flake: whole run F10, F11, F14; HEAD alone F10, F14; base alone F9, F11)
+----
+== part 1: HEAD 4e70004124 ==
+     × F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 5ms
+     × F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 2ms
+     × re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready 8ms
+     × repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up 4ms
+     × allows another repair after a folder is added or removed 4ms
+     × keeps the retired key inert in-session when its persisted file is read-only 9ms
+     × does not block population: other packages, admission and Teams stay available 20ms
+     × keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 15ms
+     × attributes nested current team-agent events through the closed producer envelope and filters selected members 6ms
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+AssertionError: expected null to match object { …(3) }
+ FAIL  tests/unit/application-agent-streaming/application-agent-runtime-source.test.ts > ApplicationAgentStreamRuntimeSource team attribution > attributes nested current team-agent events through the closed producer envelope and filters selected members
+AssertionError: expected [] to have a length of 1 but got +0
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+AssertionError: expected 'AUTOBYTEUS_SERVER_HOST=http://localho…' to contain 'AUTOBYTEUS_STREAM_PARSER=json'
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+AssertionError: expected '"25-1796351251000-1796351251850.446-3…' not to be '"25-1796351251000-1796351251850.446-3…' // Object.is equality
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+AssertionError: expected '"25-1796351251000-1796351251862.446-3…' not to be '"25-1796351251000-1796351251862.446-3…' // Object.is equality
+ Test Files  5 failed (5)
+      Tests  9 failed | 85 passed | 1 skipped (95)
+exit=1
+
+== part 2: base 1034a79d13 ==
+     × F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 5ms
+     × F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 2ms
+     × re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready 8ms
+     × repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up 4ms
+     × allows another repair after a folder is added or removed 4ms
+     × keeps the retired key inert in-session when its persisted file is read-only 8ms
+     × does not block population: other packages, admission and Teams stay available 20ms
+     × keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 13ms
+     × attributes nested current team-agent events through the closed producer envelope and filters selected members 5ms
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+AssertionError: expected null to match object { …(3) }
+ FAIL  tests/unit/application-agent-streaming/application-agent-runtime-source.test.ts > ApplicationAgentStreamRuntimeSource team attribution > attributes nested current team-agent events through the closed producer envelope and filters selected members
+AssertionError: expected [] to have a length of 1 but got +0
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+AssertionError: expected 'AUTOBYTEUS_SERVER_HOST=http://localho…' to contain 'AUTOBYTEUS_STREAM_PARSER=json'
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+AssertionError: expected '"25-1796351346000-1796351346956.232-3…' not to be '"25-1796351346000-1796351346956.232-3…' // Object.is equality
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+AssertionError: expected '"25-1796351346000-1796351346964.232-3…' not to be '"25-1796351346000-1796351346964.232-3…' // Object.is equality
+ Test Files  5 failed (5)
+      Tests  9 failed | 85 passed | 1 skipped (95)
+exit=1

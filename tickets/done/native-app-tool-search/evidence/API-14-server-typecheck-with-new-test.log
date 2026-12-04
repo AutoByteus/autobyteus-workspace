@@ -1,0 +1,44 @@
+check: API-14 (server typecheck at HEAD with the new E2E test file)
+commit under test: HEAD 4e70004124 plus the uncommitted new test file autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts
+environment: Linux aarch64 container as root, node v22.23.5, env -i with PATH, HOME=<empty temp dir>, TMPDIR=/tmp, NO_COLOR=1
+date: 2026-12-04
+command: env -i PATH="$PATH" HOME="$(mktemp -d)" TMPDIR=/tmp NO_COLOR=1 pnpm -C autobyteus-server-ts typecheck
+look for: '[typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)' and '[typecheck] PASS' (the new test file adds no error)
+----
+
+> autobyteus-server-ts@0.1.1 pretypecheck /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 13 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 228ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Help us improve the Prisma ORM for everyone. Share your feedback in a short 2-min survey: https://pris.ly/orm/survey/release-5-22
+
+
+> autobyteus-server-ts@0.1.1 typecheck /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.8s
+[typecheck] server tests (tsconfig.tests.json): 925 errors, exit 2, 51.7s
+[typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+[typecheck] PASS
+exit=0

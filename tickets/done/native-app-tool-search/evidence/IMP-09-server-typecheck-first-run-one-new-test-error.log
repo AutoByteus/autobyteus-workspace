@@ -1,0 +1,48 @@
+check: IMP-09 (server-typecheck)
+command: (cd . && corepack pnpm -C autobyteus-server-ts typecheck 2>&1 | tail -40; exit ${PIPESTATUS[0]})
+commit: 2a07accdb8 (code commit 2a07accdb8; worktree clean of tracked changes except the two always-modified paths)
+environment: Linux 6.12.54-linuxkit, node v22.23.5, pnpm 10.28.2, NODE_ENV=production
+date: 2026-12-04T01:28:03Z
+-----
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 13 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 247ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+
+
+> autobyteus-server-ts@0.1.1 typecheck /home/autobyteus/workspace/autobyteus-54/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.3s
+[typecheck] server tests (tsconfig.tests.json): 926 errors, exit 2, 51.5s
+
+Test files above their baseline count:
+tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts(72,7): error TS2322: Type 'Mock<() => Promise<{ applicationId: string; bindingId: string; agentRunId: string; memberAddress: null; }>>' is not assignable to type '(identity: Readonly<{ applicationId: string; bindingId: string; producer: Readonly<{ kind: "agent"; agentRunId: string; }> | Readonly<{ kind: "team_member"; rootTeamRunId: string; memberAddress: AgentTeamAddress; agentRunId: string; }>; }>) => Promise<...>'.
+  Type 'Promise<{ applicationId: string; bindingId: string; agentRunId: string; memberAddress: null; }>' is not assignable to type 'Promise<Readonly<{ applicationId: string; bindingId: string; agentRunId: string; memberAddress?: string | undefined; }>>'.
+    Type '{ applicationId: string; bindingId: string; agentRunId: string; memberAddress: null; }' is not assignable to type 'Readonly<{ applicationId: string; bindingId: string; agentRunId: string; memberAddress?: string | undefined; }>'.
+      Types of property 'memberAddress' are incompatible.
+        Type 'null' is not assignable to type 'string | undefined'.
+tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts(199,49): error TS2345: Argument of type '{ name: string; description: string; toolNames: string[]; }' is not assignable to parameter of type '{ name: string; role?: string | undefined; description: string; instructions: string; category?: string | undefined; avatarUrl?: string | null | undefined; id?: string | null | undefined; ... 20 more ...; packageAvatar?: Readonly<...> | ... 1 more ... | undefined; }'.
+  Property 'instructions' is missing in type '{ name: string; description: string; toolNames: string[]; }' but required in type '{ name: string; role?: string | undefined; description: string; instructions: string; category?: string | undefined; avatarUrl?: string | null | undefined; id?: string | null | undefined; ... 20 more ...; packageAvatar?: Readonly<...> | ... 1 more ... | undefined; }'.
+[typecheck] more errors than the baseline: tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts (2, baseline 1)
+[typecheck] production errors: 0; test-file errors: 926 in 291 files (baseline 925 in 291 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+ ELIFECYCLE  Command failed with exit code 1.
+-----
+exit=1

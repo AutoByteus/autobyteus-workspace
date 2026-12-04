@@ -318,7 +318,12 @@ an authorization credential; local listener admission, the active in-memory
 record, and the application gateway's current binding/producer checks provide
 the live boundary. AutoByteus-native application runs receive bound local tools
 over the same application catalog, authorization, schema, worker, and result
-boundary. Application tools never enter the process-global registry.
+boundary. A native agent finds them with its `search_tools` and calls them with
+`call_tool`: the model reads the name, description and input schema exactly as
+the application declared them (a property without a description gets a generic
+one), and a call whose arguments do not satisfy the schema is answered with the
+validation problems and that schema. Write the descriptions for a model that
+sees nothing else. Application tools never enter the process-global registry.
 Platform/static names are reserved, and an application-local name can override
 a configured external MCP tool only inside that owning application's session;
 other applications and general-process runs do not inherit it.

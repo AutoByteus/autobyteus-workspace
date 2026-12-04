@@ -1,0 +1,76 @@
+check: IMP-01 (base-red-probe-and-new-tests)
+command: (cd /home/autobyteus/workspace/autobyteus-54 && /tmp/ab54/base-red.sh)
+commit: 2a07accdb8 (code commit 2a07accdb8; worktree clean of tracked changes except the two always-modified paths)
+environment: Linux 6.12.54-linuxkit, node v22.23.5, pnpm 10.28.2, NODE_ENV=production
+date: 2026-12-04T01:15:33Z
+-----
+=== P-01 probe on the base source ===
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+  "request": [],
+  "search": "There are no searchable tools.",
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+=== the committed AC-001/AC-002/AC-004 tests on the base source ===
+      1       Tests  28 failed | 30 passed (58)
+      1  Test Files  4 failed | 1 passed (5)
+      1      × sends the listed tools in listedToolNames order, then search_tools and call_tool (AC-001) 1ms
+      1      × sends a per-run tool in every request when every tool is listed (AC-004) 0ms
+      1      × says when nothing matches and lists the searchable names 0ms
+      1      × returns the definition of the tool the agent has, not a registered one of the same name (AC-002) 0ms
+      1      × returns every tool the query names exactly 0ms
+      1      × returns at most 5 tools 1ms
+      1      × returns an exactly named tool with its full definition 1ms
+      1    × P-01 on base (old signature): what the base answers 6ms
+      1      × never returns a listed tool, and finds a tool added after the agent started 1ms
+      1      × names the problems and carries the definition of a registered searchable tool (rejected in prepare) 9ms
+      1      × names a per-run tool in the searchable tools of a no-match answer, and answers as before for a tool it does not have (AC-001) 0ms
+      1      × matches words in names, argument names and descriptions, best first 1ms
+      1      × marks an argument mismatch with ToolArgumentsError and keeps the text a model reads (AC-003) 10ms
+      1      × lists every tool when listedToolNames is null, and has no runtime tools 6ms
+      1      × leaves out a tool that has neither its own definition nor a registered one, and keeps the others 0ms
+      1      × keeps the request bytes identical when searchable tools are added or removed (AC-005, QR-002) 1ms
+      1      × keeps a registered tool created from the registry byte-identical to the registry formatting (AC-006) 1ms
+      1      × gives the one tool's definition in the form search_tools returns 2ms
+      1      × gives nothing for a tool the agent does not have or cannot describe 0ms
+      1      × gives an agent with no searchable tool neither search_tools nor call_tool (AC-001 alternate) 1ms
+      1      × formats the runtime tools with the provider's own formatter 1ms
+      1      × finds a per-run tool by words of its name, argument names and description (AC-001) 0ms
+      1      × finds a per-run tool by exact name and returns its full definition (AC-001) 1ms
+      1  FAIL  tests/unit/tools/base-tool.test.ts > BaseTool > marks an argument mismatch with ToolArgumentsError and keeps the text a model reads (AC-003)
+      1  FAIL  tests/unit/agent/tool-search/tmp-probe-base.test.ts > P-01 on base (old signature): what the base answers
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: tools the agent has that are not registered (AC-001, AC-002, AC-004) > sends a per-run tool in every request when every tool is listed (AC-004)
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: tools the agent has that are not registered (AC-001, AC-002, AC-004) > returns the definition of the tool the agent has, not a registered one of the same name (AC-002)
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: tools the agent has that are not registered (AC-001, AC-002, AC-004) > names a per-run tool in the searchable tools of a no-match answer, and answers as before for a tool it does not have (AC-001)
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: tools the agent has that are not registered (AC-001, AC-002, AC-004) > leaves out a tool that has neither its own definition nor a registered one, and keeps the others
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: tools the agent has that are not registered (AC-001, AC-002, AC-004) > keeps a registered tool created from the registry byte-identical to the registry formatting (AC-006)
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: tools the agent has that are not registered (AC-001, AC-002, AC-004) > finds a per-run tool by words of its name, argument names and description (AC-001)
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: tools the agent has that are not registered (AC-001, AC-002, AC-004) > finds a per-run tool by exact name and returns its full definition (AC-001)
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: tools the agent has that are not registered (AC-001, AC-002, AC-004) > describes a registered tool the same whether its instance carries the definition or not (AC-006)
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: the request tool set (DS-001) > sends the listed tools in listedToolNames order, then search_tools and call_tool (AC-001)
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: the request tool set (DS-001) > lists every tool when listedToolNames is null, and has no runtime tools
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: the request tool set (DS-001) > keeps the request bytes identical when searchable tools are added or removed (AC-005, QR-002)
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: the request tool set (DS-001) > gives an agent with no searchable tool neither search_tools nor call_tool (AC-001 alternate)
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: the request tool set (DS-001) > formats the runtime tools with the provider's own formatter
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: the request tool set (DS-001) > drops a listed tool the agent no longer has
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: search (DS-004, AC-002) > says when nothing matches and lists the searchable names
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: search (DS-004, AC-002) > returns every tool the query names exactly
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: search (DS-004, AC-002) > returns at most 5 tools
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: search (DS-004, AC-002) > returns an exactly named tool with its full definition
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: search (DS-004, AC-002) > never returns a listed tool, and finds a tool added after the agent started
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: search (DS-004, AC-002) > matches words in names, argument names and descriptions, best first
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: arguments mismatch help (DS-002) > gives the one tool's definition in the form search_tools returns
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: arguments mismatch help (DS-002) > gives nothing for a tool the agent does not have or cannot describe
+      1  FAIL  tests/unit/agent/tool-search/agent-tool-search.test.ts > AgentToolSearch: arguments mismatch help (DS-002) > describes a registered tool whose instance carries no definition from the registry
+      1  FAIL  tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts > ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002) > names the problems and carries the definition of a registered searchable tool (rejected in prepare)
+      1  FAIL  tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts > ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002) > carries the definition of a per-run tool that refuses its arguments in its own execution
+      1  FAIL  tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts > ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002) > carries only that one tool's definition, never the whole tool set (QR-002)
+      1 ⎯⎯⎯⎯⎯⎯ Failed Tests 28 ⎯⎯⎯⎯⎯⎯⎯
+      1      × drops a listed tool the agent no longer has 1ms
+      1      × describes a registered tool whose instance carries no definition from the registry 0ms
+      1      × describes a registered tool the same whether its instance carries the definition or not (AC-006) 0ms
+      1      × carries the definition of a per-run tool that refuses its arguments in its own execution 1ms
+      1      × carries only that one tool's definition, never the whole tool set (QR-002) 2ms
+=== restored HEAD; tracked changes now: ===
+?? tickets/in-progress/native-app-tool-search/evidence/IMP-01-base-red-probe-and-new-tests.log
+-----
+exit=0

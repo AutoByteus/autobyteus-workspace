@@ -1,0 +1,17 @@
+check: API-01 (library targeted tests: tool search, loop phases, BaseTool, context)
+command: pnpm -C autobyteus-ts exec vitest run tests/unit/agent/tool-search tests/unit/agent/loop tests/unit/tools/base-tool.test.ts tests/unit/agent/context
+commit: 4e70004124 (production 2a07accdb8, tests 59190665fe)
+environment: Linux aarch64 container (root), node v22.23.5, NODE_ENV=production
+date: 2026-12-04T01:54:39Z
+look for: Test Files  21 passed (21), Tests  168 passed (168)
+----
+
+ RUN  v4.1.12 /home/autobyteus/workspace/autobyteus-54/autobyteus-ts
+
+
+ Test Files  21 passed (21)
+      Tests  168 passed (168)
+   Start at  01:54:40
+   Duration  5.04s (transform 8.16s, setup 1.70s, import 20.54s, tests 520ms, environment 2ms)
+
+exit=0

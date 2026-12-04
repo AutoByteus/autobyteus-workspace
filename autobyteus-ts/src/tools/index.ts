@@ -5,6 +5,7 @@ export {
   type ToolResultExecutionMode
 } from './base-tool.js';
 export { tool } from './functional-tool.js';
+export { ToolArgumentsError } from './tool-arguments-error.js';
 export { ToolConfig } from './tool-config.js';
 export { ToolOrigin } from './tool-origin.js';
 export { ToolCategory } from './tool-category.js';

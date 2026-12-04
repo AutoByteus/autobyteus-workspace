@@ -5,8 +5,12 @@ import {
   type ToolExecutionPreparation,
   type ToolResultExecutionMode,
 } from "autobyteus-ts/tools/base-tool.js";
+import { ToolDefinition } from "autobyteus-ts/tools/registry/tool-definition.js";
+import { ToolArgumentsError } from "autobyteus-ts/tools/tool-arguments-error.js";
+import { ToolOrigin } from "autobyteus-ts/tools/tool-origin.js";
 import type { ParameterSchema } from "autobyteus-ts/utils/parameter-schema.js";
 import type { ApplicationAgentToolResult } from "@autobyteus/application-sdk-contracts";
+import { ApplicationAgentToolError } from "../../../../application-agent-tools/domain/application-agent-tool-errors.js";
 import type { ApplicationAgentToolRoute } from "../../../../application-agent-tools/domain/application-agent-tool-route.js";
 import type { ApplicationAgentToolCapability } from "../../../../application-agent-tools/services/application-agent-tool-capability.js";
 
@@ -18,6 +22,15 @@ const normalizeApplicationAgentToolResultMode = (
   throw new Error(`Invalid tool result execution mode for tool '${toolName}': ${String(mode)}`);
 };
 
+/** The `ToolDefinition` category of an application tool; the library does not know application tools. */
+const APPLICATION_TOOL_CATEGORY = "Application";
+
+/**
+ * The native runtime's adapter of one application tool for one run. It carries its own
+ * `definition` (the application's declaration, which no registry holds), so the agent's tool
+ * search describes it, and it turns the shared gateway's refusal of unfitting arguments into a
+ * `ToolArgumentsError` that names the validation problems.
+ */
 export class ApplicationAgentTool extends BaseTool<
   AgentContext,
   Record<string, unknown>,
@@ -29,6 +42,15 @@ export class ApplicationAgentTool extends BaseTool<
     private readonly argumentSchema: ParameterSchema,
   ) {
     super();
+    this.definition = new ToolDefinition(
+      this.getName(),
+      this.getDescription(),
+      ToolOrigin.LOCAL,
+      APPLICATION_TOOL_CATEGORY,
+      () => this.argumentSchema,
+      () => null,
+      { customFactory: () => this },
+    );
   }
 
   public override getName(): string {
@@ -62,11 +84,22 @@ export class ApplicationAgentTool extends BaseTool<
     return { toolName, args, resultExecutionMode };
   }
 
-  protected override _execute(
+  protected override async _execute(
     _context: AgentContext,
     args: Record<string, unknown> = {},
     _options: ToolExecutionOptions = {},
   ): Promise<ApplicationAgentToolResult> {
-    return this.capability.invoke({ route: this.route, arguments: args });
+    try {
+      return await this.capability.invoke({ route: this.route, arguments: args });
+    } catch (error) {
+      if (error instanceof ApplicationAgentToolError && error.code === "APPLICATION_TOOL_INVALID_INPUT") {
+        const problems = error.cause instanceof Error ? error.cause.message : error.message;
+        throw new ToolArgumentsError(
+          `Invalid arguments for tool '${this.getName()}': ${problems}`,
+          { cause: error },
+        );
+      }
+      throw error;
+    }
   }
 }

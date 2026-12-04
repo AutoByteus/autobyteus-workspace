@@ -1,6 +1,7 @@
 import { EventEmitter } from 'events';
 import { ParameterSchema, ParameterDefinition, ParameterType } from '../utils/parameter-schema.js';
 import { ToolConfig } from './tool-config.js';
+import { ToolArgumentsError } from './tool-arguments-error.js';
 import { ToolState } from './tool-state.js';
 import type { ToolDefinition } from './registry/tool-definition.js';
 
@@ -307,7 +308,7 @@ export abstract class BaseTool<
        if (!isValid || combinedErrors.length > 0) {
          const errorMessage = `Invalid arguments for tool '${toolName}': ${combinedErrors.join('; ')}`;
          console.error(errorMessage);
-         throw new Error(errorMessage);
+         throw new ToolArgumentsError(errorMessage);
        }
      } else if (Object.keys(coercedArgs).length > 0) {
        console.warn(
