@@ -1,0 +1,42 @@
+# SD-E1 run A: unchanged worktree at 4a8c53c0f4; CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox; app = extracted copy of the installed AppImage in /tmp/ab22-e; 2026-12-03T17:59:49+01:00
+    "testUpdateFeedUrl": null,
+    "databaseUrl": "file:/tmp/autobyteus-isolated-root-oqMLed/server-data/db/production.db",
+    "logPath": "/tmp/autobyteus-isolated-app/iso-32963-4f37.log"
+  }
+}
+## log lines about sandbox
+[2026-12-03T16:59:52.568Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'create_sandbox'
+[2026-12-03T16:59:52.568Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'run_in_sandbox'
+[2026-12-03T16:59:52.568Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'destroy_sandbox'
+[2026-12-03T16:59:52.568Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Sandbox Tools
+## processes of the instance (squashfs-root/autobyteus)
+pid 788227 main Seccomp=0 NoNewPrivs=0 no-sandbox=0 CHROME_DEVEL_SANDBOX_in_env=0
+pid 788231 --type=zygote Seccomp=0 NoNewPrivs=1 no-sandbox=0 CHROME_DEVEL_SANDBOX_in_env=0
+pid 788232 --type=zygote Seccomp=0 NoNewPrivs=1 no-sandbox=0 CHROME_DEVEL_SANDBOX_in_env=0
+pid 788234 --type=zygote Seccomp=0 NoNewPrivs=1 no-sandbox=0 CHROME_DEVEL_SANDBOX_in_env=0
+pid 788265 --type=gpu-process Seccomp=2 NoNewPrivs=1 no-sandbox=0 CHROME_DEVEL_SANDBOX_in_env=0
+pid 788270 --type=utility Seccomp=0 NoNewPrivs=0 no-sandbox=0 CHROME_DEVEL_SANDBOX_in_env=0
+pid 788343 main Seccomp=0 NoNewPrivs=0 no-sandbox=0 CHROME_DEVEL_SANDBOX_in_env=0
+pid 788358 --type=broker Seccomp=2 NoNewPrivs=1 no-sandbox=0 CHROME_DEVEL_SANDBOX_in_env=0
+pid 788464 --type=renderer Seccomp=2 NoNewPrivs=1 no-sandbox=0 CHROME_DEVEL_SANDBOX_in_env=0
+pid 788497 --type=utility Seccomp=0 NoNewPrivs=0 no-sandbox=0 CHROME_DEVEL_SANDBOX_in_env=0
+pid 788607 --type= Seccomp=0 NoNewPrivs=0 no-sandbox=1 CHROME_DEVEL_SANDBOX_in_env=0
+## namespaces (user, pid) main vs zygote vs renderer
+pid 788227 user=user:[4026531837] pid=pid:[4026531836]
+pid 788231 user=user:[4026531837] pid=pid:[4026531836]
+pid 788464 user=user:[4026533611] pid=pid:[4026533186]
+## the process with --no-sandbox
+/bin/bash: Zeile 1: /proc/788607/cmdline: Datei oder Verzeichnis nicht gefunden
+
+## AppArmor label of main and renderer
+autobyteus-desktop-1000 (unconfined)
+
+autobyteus-desktop-1000 (unconfined)
+
+## host: sysctl and unshare
+kernel.apparmor_restrict_unprivileged_userns = 1
+kernel.apparmor_restrict_unprivileged_unconfined = 1
+CapEff:	000001ffffffffff
+autobyteus-desktop-1000
+chrome
+unprivileged_userns

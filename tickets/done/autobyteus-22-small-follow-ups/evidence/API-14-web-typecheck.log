@@ -1,0 +1,7 @@
+# API-14 web typecheck, commit 4caada6c88, env -i
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.1s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 40.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0

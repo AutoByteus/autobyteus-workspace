@@ -1,0 +1,14 @@
+# SD-E3 run C: restricted context (systemd-run --user); TEMPORARY diagnostic edit: CHROME_DEVEL_SANDBOX appended to autobyteus-web/electron/server/isolatedBaselineEnv.json (reverted after this run); CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox; 2026-12-03T18:00:53+01:00
+label: unconfined
+CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox
+start exit 5
+  "ok": false,
+    "code": "APP_EXITED_BEFORE_READY",
+    "message": "The app exited before it became ready.\nLast log lines (/tmp/autobyteus-isolated-app/iso-38439-5b53.log):\n[789411:1203/180053.787513:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:166] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need to make sure that /tmp/ab22-e/squashfs-root/chrome-sandbox is owned by root and has mode 4755.",
+      "logPath": "/tmp/autobyteus-isolated-app/iso-38439-5b53.log"
+## log lines (sandbox/namespace/FATAL)
+[789411:1203/180053.787513:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:166] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need to make sure that /tmp/ab22-e/squashfs-root/chrome-sandbox is owned by root and has mode 4755.
+pid 789379 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789383 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+pid 789384 main Seccomp=0 NoNewPrivs=0 --no-sandbox=0
+

@@ -37,3 +37,32 @@ export const createCodexThreadStartupGate = (): CodexThreadStartupGate => {
   void state.waitForReady.catch(() => {});
   return state;
 };
+
+const STARTUP_READY_TIMEOUT_MS = 60_000;
+
+/** Waits until the gate is ready, for at most a minute; a gate that failed or stays pending rejects. */
+export const awaitCodexThreadStartupReady = async (gate: CodexThreadStartupGate, runId: string): Promise<void> => {
+  if (gate.status === "ready") {
+    return;
+  }
+
+  let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
+  try {
+    await Promise.race([
+      gate.waitForReady,
+      new Promise<never>((_, reject) => {
+        timeoutHandle = setTimeout(() => {
+          reject(
+            new Error(
+              `Codex thread '${runId}' did not reach startup-ready state within ${String(STARTUP_READY_TIMEOUT_MS)}ms.`,
+            ),
+          );
+        }, STARTUP_READY_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timeoutHandle) {
+      clearTimeout(timeoutHandle);
+    }
+  }
+};

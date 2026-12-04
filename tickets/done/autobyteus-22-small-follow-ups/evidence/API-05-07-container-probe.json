@@ -1,0 +1,562 @@
+{
+  "startedAt": "2026-12-03T20:04:33.269Z",
+  "cases": {
+    "API-05a grok standalone first message (alpha)": {
+      "runId": "grok_agent_fadcb1a52ccf45a288823b4033d25eac",
+      "ack": {
+        "command_type": "SEND_MESSAGE",
+        "run_id": "grok_agent_fadcb1a52ccf45a288823b4033d25eac",
+        "message_id": "ab22-55406201-2f3a-4ea6-ba83-9fdc06096364",
+        "dedupe_key": "agent_run_input:ab22:ab22-55406201-2f3a-4ea6-ba83-9fdc06096364",
+        "state": "failed",
+        "accepted": false,
+        "duplicate": false,
+        "code": "ACTIVATION_FAILED",
+        "message": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)",
+        "status": {
+          "status": "error",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "grok_agent_fadcb1a52ccf45a288823b4033d25eac",
+          "error_message": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+        },
+        "occurred_at": "2026-12-03T20:05:06.148Z"
+      },
+      "elapsedMs": 312,
+      "carriers": [
+        {
+          "type": "AGENT_STATUS",
+          "where": "payload.error_message",
+          "value": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+        },
+        {
+          "type": "AGENT_COMMAND_ACK",
+          "where": "payload.message",
+          "value": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+        },
+        {
+          "type": "AGENT_COMMAND_ACK",
+          "where": "payload.status.error_message",
+          "value": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+        }
+      ],
+      "frameTypes": [
+        [
+          "CONNECTED",
+          null
+        ],
+        [
+          "AGENT_STATUS",
+          "offline"
+        ],
+        [
+          "AGENT_STREAM_SNAPSHOT",
+          null
+        ],
+        [
+          "AGENT_STATUS",
+          "initializing"
+        ],
+        [
+          "AGENT_STATUS",
+          "error"
+        ],
+        [
+          "AGENT_COMMAND_ACK",
+          "ACTIVATION_FAILED"
+        ]
+      ]
+    },
+    "API-05b grok GraphQL createAgentRun (alpha)": {
+      "success": false,
+      "message": "RuntimeNotSignedInStartError: Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)",
+      "runId": null,
+      "elapsedMs": 280
+    },
+    "API-05c grok team member (alpha)": {
+      "teamRunId": "grok_team_684c81_496a093b54fe4d34a23eaf19ff0518e3",
+      "mateRunId": "grok_agent_28c2a2fcd51f438e82dcf76f40a8a79e",
+      "carriers": [
+        {
+          "type": "ERROR",
+          "where": "payload.message",
+          "value": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "where": "payload.error_message",
+          "value": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+        },
+        {
+          "type": "ERROR",
+          "where": "payload.message",
+          "value": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+        }
+      ],
+      "acks": [],
+      "frameTypes": [
+        [
+          "CONNECTED",
+          null
+        ],
+        [
+          "TEAM_EXECUTION_VIEW_SNAPSHOT",
+          null
+        ],
+        [
+          "RUN_TREE_SNAPSHOT",
+          null
+        ],
+        [
+          "TEAM_RUN_LIFECYCLE",
+          null
+        ],
+        [
+          "AGENT_STATUS",
+          "initializing"
+        ],
+        [
+          "ERROR",
+          "COLLABORATION_AGENT_ACTIVATION_FAILED"
+        ],
+        [
+          "AGENT_STATUS",
+          "error"
+        ],
+        [
+          "ERROR",
+          "TEAM_SEND_MESSAGE_REJECTED"
+        ]
+      ],
+      "projectionCarries": false
+    },
+    "API-05d grok delegated (alpha → alpha)": {
+      "args": {
+        "recipient_address": "/grok_agent",
+        "description": "Say hi."
+      },
+      "elapsedMs": 3647,
+      "result": {
+        "delegated": false,
+        "message": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+      },
+      "errors": [],
+      "carries": true
+    },
+    "API-06a agy standalone first message (beta)": {
+      "runId": "agy_agent_431196ad04ea4f7d85c12482aa1b7074",
+      "ack": {
+        "command_type": "SEND_MESSAGE",
+        "run_id": "agy_agent_431196ad04ea4f7d85c12482aa1b7074",
+        "message_id": "ab22-04feea8c-8149-47ae-84b2-a83aabd65599",
+        "dedupe_key": "agent_run_input:ab22:ab22-04feea8c-8149-47ae-84b2-a83aabd65599",
+        "state": "failed",
+        "accepted": false,
+        "duplicate": false,
+        "code": "ACTIVATION_FAILED",
+        "message": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node.",
+        "status": {
+          "status": "error",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "agy_agent_431196ad04ea4f7d85c12482aa1b7074",
+          "error_message": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."
+        },
+        "occurred_at": "2026-12-03T20:05:23.959Z"
+      },
+      "elapsedMs": 622,
+      "carriers": [
+        {
+          "type": "AGENT_STATUS",
+          "where": "payload.error_message",
+          "value": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."
+        },
+        {
+          "type": "AGENT_COMMAND_ACK",
+          "where": "payload.message",
+          "value": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."
+        },
+        {
+          "type": "AGENT_COMMAND_ACK",
+          "where": "payload.status.error_message",
+          "value": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."
+        }
+      ],
+      "frameTypes": [
+        [
+          "CONNECTED",
+          null
+        ],
+        [
+          "AGENT_STATUS",
+          "offline"
+        ],
+        [
+          "AGENT_STREAM_SNAPSHOT",
+          null
+        ],
+        [
+          "AGENT_STATUS",
+          "initializing"
+        ],
+        [
+          "AGENT_STATUS",
+          "error"
+        ],
+        [
+          "AGENT_COMMAND_ACK",
+          "ACTIVATION_FAILED"
+        ]
+      ]
+    },
+    "API-06b agy GraphQL createAgentRun (beta)": {
+      "success": false,
+      "message": "RuntimeNotSignedInStartError: Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node.",
+      "runId": null,
+      "elapsedMs": 3275
+    },
+    "API-06c agy team member (beta)": {
+      "teamRunId": "agy_team_1dd95f_f085def64bd4458e93c5668578de1703",
+      "mateRunId": "agy_agent_cfce279d8e3a4ecbafcb884a29150b37",
+      "carriers": [
+        {
+          "type": "ERROR",
+          "where": "payload.message",
+          "value": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."
+        },
+        {
+          "type": "AGENT_STATUS",
+          "where": "payload.error_message",
+          "value": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."
+        },
+        {
+          "type": "ERROR",
+          "where": "payload.message",
+          "value": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."
+        }
+      ],
+      "acks": [],
+      "frameTypes": [
+        [
+          "CONNECTED",
+          null
+        ],
+        [
+          "TEAM_EXECUTION_VIEW_SNAPSHOT",
+          null
+        ],
+        [
+          "RUN_TREE_SNAPSHOT",
+          null
+        ],
+        [
+          "TEAM_RUN_LIFECYCLE",
+          null
+        ],
+        [
+          "AGENT_STATUS",
+          "initializing"
+        ],
+        [
+          "ERROR",
+          "COLLABORATION_AGENT_ACTIVATION_FAILED"
+        ],
+        [
+          "AGENT_STATUS",
+          "error"
+        ],
+        [
+          "ERROR",
+          "TEAM_SEND_MESSAGE_REJECTED"
+        ]
+      ],
+      "projectionCarries": false
+    },
+    "API-06d agy restore of a stopped run (beta)": {
+      "runId": "agy_agent_54913a0a15f04fc5a8c4cda4b71883f4",
+      "ack": {
+        "command_type": "SEND_MESSAGE",
+        "run_id": "agy_agent_54913a0a15f04fc5a8c4cda4b71883f4",
+        "message_id": "ab22-4d4b1071-916e-43a9-aa7b-6ab46329531e",
+        "dedupe_key": "agent_run_input:ab22:ab22-4d4b1071-916e-43a9-aa7b-6ab46329531e",
+        "state": "failed",
+        "accepted": false,
+        "duplicate": false,
+        "code": "ACTIVATION_FAILED",
+        "message": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node.",
+        "status": {
+          "status": "error",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "agy_agent_54913a0a15f04fc5a8c4cda4b71883f4",
+          "error_message": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."
+        },
+        "occurred_at": "2026-12-03T20:05:50.780Z"
+      },
+      "elapsedMs": 9492,
+      "carriers": [
+        {
+          "type": "AGENT_STATUS",
+          "where": "payload.error_message",
+          "value": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."
+        },
+        {
+          "type": "AGENT_COMMAND_ACK",
+          "where": "payload.message",
+          "value": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."
+        },
+        {
+          "type": "AGENT_COMMAND_ACK",
+          "where": "payload.status.error_message",
+          "value": "Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node."
+        }
+      ],
+      "frameTypes": [
+        [
+          "CONNECTED",
+          null
+        ],
+        [
+          "AGENT_STATUS",
+          "offline"
+        ],
+        [
+          "AGENT_STREAM_SNAPSHOT",
+          null
+        ],
+        [
+          "AGENT_STATUS",
+          "initializing"
+        ],
+        [
+          "AGENT_STATUS",
+          "error"
+        ],
+        [
+          "AGENT_COMMAND_ACK",
+          "ACTIVATION_FAILED"
+        ]
+      ]
+    },
+    "API-05e grok restore of a stopped run (beta)": {
+      "runId": "grok_agent_717c665f9ff44395bcf40dc6a2bfebd9",
+      "ack": {
+        "command_type": "SEND_MESSAGE",
+        "run_id": "grok_agent_717c665f9ff44395bcf40dc6a2bfebd9",
+        "message_id": "ab22-fc7fd36e-32d1-4cb4-8344-41aca66e49d0",
+        "dedupe_key": "agent_run_input:ab22:ab22-fc7fd36e-32d1-4cb4-8344-41aca66e49d0",
+        "state": "failed",
+        "accepted": false,
+        "duplicate": false,
+        "code": "ACTIVATION_FAILED",
+        "message": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)",
+        "status": {
+          "status": "error",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "grok_agent_717c665f9ff44395bcf40dc6a2bfebd9",
+          "error_message": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+        },
+        "occurred_at": "2026-12-03T20:05:58.235Z"
+      },
+      "elapsedMs": 3660,
+      "carriers": [
+        {
+          "type": "AGENT_STATUS",
+          "where": "payload.error_message",
+          "value": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+        },
+        {
+          "type": "AGENT_COMMAND_ACK",
+          "where": "payload.message",
+          "value": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+        },
+        {
+          "type": "AGENT_COMMAND_ACK",
+          "where": "payload.status.error_message",
+          "value": "Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+        }
+      ],
+      "frameTypes": [
+        [
+          "CONNECTED",
+          null
+        ],
+        [
+          "AGENT_STATUS",
+          "offline"
+        ],
+        [
+          "AGENT_STREAM_SNAPSHOT",
+          null
+        ],
+        [
+          "AGENT_STATUS",
+          "initializing"
+        ],
+        [
+          "AGENT_STATUS",
+          "error"
+        ],
+        [
+          "AGENT_COMMAND_ACK",
+          "ACTIVATION_FAILED"
+        ]
+      ]
+    },
+    "API-07a grok delegated to the peer (alpha → beta)": {
+      "args": {
+        "node": "beta",
+        "recipient_address": "/grok_agent",
+        "description": "Say hi."
+      },
+      "elapsedMs": 3664,
+      "result": {
+        "delegated": false,
+        "message": "Node \"beta\" refused the request: Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"
+      },
+      "errors": [],
+      "carries": true
+    },
+    "API-07b agy delegated to the peer (alpha → beta)": {
+      "args": {
+        "node": "beta",
+        "recipient_address": "/agy_agent",
+        "description": "Say hi."
+      },
+      "elapsedMs": 496,
+      "result": {
+        "delegated": false,
+        "message": "The Agent Agy Agent on node \"beta\" cannot run there: Not signed in on this node. Run `agy` to sign in, and Model Routing is off on node \"beta\"."
+      },
+      "errors": [],
+      "carries": false
+    }
+  },
+  "docker": {
+    "before": {
+      "ps": "autobyteus-server-1 autobyteus/autobyteus-server:beta Up 39 hours\nautobyteus-server-0 autobyteus/autobyteus-server:beta Up 36 hours",
+      "volumes": "autobyteus-server-0-chromium-profile\nautobyteus-server-0-data\nautobyteus-server-0-root-home\nautobyteus-server-0-server-packages\nautobyteus-server-0-workspace\nautobyteus-server-1-chromium-profile\nautobyteus-server-1-data\nautobyteus-server-1-root-home\nautobyteus-server-1-server-packages\nautobyteus-server-1-workspace"
+    },
+    "after": {
+      "ps": "autobyteus-server-1 autobyteus/autobyteus-server:beta Up 39 hours\nautobyteus-server-0 autobyteus/autobyteus-server:beta Up 36 hours",
+      "volumes": "autobyteus-server-0-chromium-profile\nautobyteus-server-0-data\nautobyteus-server-0-root-home\nautobyteus-server-0-server-packages\nautobyteus-server-0-workspace\nautobyteus-server-1-chromium-profile\nautobyteus-server-1-data\nautobyteus-server-1-root-home\nautobyteus-server-1-server-packages\nautobyteus-server-1-workspace"
+    }
+  },
+  "subnet": "172.18.0.0/16",
+  "versions": {
+    "alpha": [
+      "grok 1.0.97 (945b2101f8a1)",
+      "1.5.21"
+    ],
+    "beta": [
+      "grok 1.0.97 (945b2101f8a1)",
+      "1.5.21"
+    ]
+  },
+  "b0": {
+    "grok": {
+      "runId": "grok_agent_717c665f9ff44395bcf40dc6a2bfebd9",
+      "stopped": {
+        "success": true,
+        "message": "Agent run terminated successfully."
+      }
+    },
+    "agy": {
+      "runId": "agy_agent_54913a0a15f04fc5a8c4cda4b71883f4",
+      "stopped": {
+        "success": true,
+        "message": "Agent run terminated successfully."
+      }
+    }
+  },
+  "listAvailableAgentsAlpha": {
+    "agents": [
+      {
+        "name": "Daily Assistant",
+        "kind": "agent",
+        "address": "/daily_assistant",
+        "description": "General-purpose agent for practical tasks, with awareness of available specialist agents and teams."
+      },
+      {
+        "name": "Grok Agent",
+        "kind": "agent",
+        "address": "/grok_agent",
+        "description": "Grok Agent (ab22 probe)"
+      },
+      {
+        "name": "grok team 684c81",
+        "kind": "agent_team",
+        "address": "/grok_team_684c81",
+        "description": "ab22 probe team"
+      }
+    ]
+  },
+  "grokAddressAlpha": "/grok_agent",
+  "pairing": {
+    "state": "paired",
+    "peer": {
+      "nodeId": "srv_qliohrdboxRuJ0zB6APsXIWKb_f1uFss",
+      "name": "beta",
+      "address": "http://ab22-api-beta:8000",
+      "paired": true,
+      "relation": "own"
+    }
+  },
+  "listAvailableAgentsBeta": {
+    "agents": [
+      {
+        "name": "Agy Agent",
+        "kind": "agent",
+        "address": "/agy_agent",
+        "description": "Agy Agent (ab22 probe)"
+      },
+      {
+        "name": "Daily Assistant",
+        "kind": "agent",
+        "address": "/daily_assistant",
+        "description": "General-purpose agent for practical tasks, with awareness of available specialist agents and teams."
+      },
+      {
+        "name": "Grok Agent",
+        "kind": "agent",
+        "address": "/grok_agent",
+        "description": "Grok Agent (ab22 probe)"
+      },
+      {
+        "name": "Lead",
+        "kind": "agent",
+        "address": "/lead",
+        "description": "Lead (ab22 probe)"
+      },
+      {
+        "name": "agy team 1dd95f",
+        "kind": "agent_team",
+        "address": "/agy_team_1dd95f",
+        "description": "ab22 probe team"
+      }
+    ]
+  },
+  "peerAddresses": {
+    "peerGrok": "/grok_agent",
+    "peerAgy": "/agy_agent"
+  },
+  "logsTail": {
+    "alpha": "Memory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:04,539 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:04,795 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:05,056 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:05,314 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:05,576 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:05,834 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:06,093 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:06,355 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:06,613 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:06,869 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:07,128 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:07,141 DEBG 'autobyteus_server' stdout output:\nAgent websocket attached for run delegator_55c134d6b5124f4c89c6167b440b51e4\n\n2026-12-03 20:06:07,141 DEBG 'autobyteus_server' stdout output:\nCreated agent session 3aa643ee-e269-4fb5-b92d-ad9a23422520 for run delegator_55c134d6b5124f4c89c6167b440b51e4\n\n2026-12-03 20:06:07,142 DEBG 'autobyteus_server' stdout output:\nAgent WebSocket connected: session=3aa643ee-e269-4fb5-b92d-ad9a23422520, run=delegator_55c134d6b5124f4c89c6167b440b51e4\n\n2026-12-03 20:06:07,143 DEBG 'autobyteus_server' stdout output:\nClosed agent session 23ba3c1a-7c5d-47d6-a7e7-40269651cb43\nAgent WebSocket disconnected: 23ba3c1a-7c5d-47d6-a7e7-40269651cb43\n\n2026-12-03 20:06:07,145 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:07,911 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:08,169 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json\n\n2026-12-03 20:06:08,422 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/delegator_55c134d6b5124f4c89c6167b440b51e4/raw_traces_manifest.json",
+    "beta": "2026-12-03 20:05:40,537 DEBG 'autobyteus_server' stdout output:\nAgent websocket attached for run agy_agent_54913a0a15f04fc5a8c4cda4b71883f4\n\n2026-12-03 20:05:40,538 DEBG 'autobyteus_server' stdout output:\nCreated agent session 016a3a4f-1fbc-4ce1-b305-260f689a53bc for run agy_agent_54913a0a15f04fc5a8c4cda4b71883f4\n\n2026-12-03 20:05:40,539 DEBG 'autobyteus_server' stdout output:\nAgent WebSocket connected: session=016a3a4f-1fbc-4ce1-b305-260f689a53bc, run=agy_agent_54913a0a15f04fc5a8c4cda4b71883f4\n\n2026-12-03 20:05:40,542 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/agy_agent_54913a0a15f04fc5a8c4cda4b71883f4/raw_traces_manifest.json\n\n2026-12-03 20:05:46,638 DEBG 'autobyteus_server' stdout output:\nCreating new workspace for rootPath: /home/autobyteus/workspace\n\n2026-12-03 20:05:46,638 DEBG 'autobyteus_server' stdout output:\nCreated metadata-only FileSystemWorkspace at /home/autobyteus/workspace.\nReusing registered workspace ID: agent_ws_35771023054595e056f9171635a8ad87b916a76da7d279e295450c1e758f66e1\n\n2026-12-03 20:05:50,780 DEBG 'autobyteus_server' stderr output:\nSEND_MESSAGE command not accepted for agent run agy_agent_54913a0a15f04fc5a8c4cda4b71883f4: [ACTIVATION_FAILED] Antigravity isn't signed in on the node this agent runs on. Sign in to Antigravity in Settings → Agent Runtimes for that node.\n\n2026-12-03 20:05:53,784 INFO reaped unknown pid 700 (exit status 0)\n2026-12-03 20:05:53,784 DEBG received SIGCHLD indicating a child quit\n2026-12-03 20:05:53,820 DEBG 'autobyteus_server' stdout output:\nAgent websocket attached for run grok_agent_717c665f9ff44395bcf40dc6a2bfebd9\n\n2026-12-03 20:05:53,822 DEBG 'autobyteus_server' stdout output:\nClosed agent session 016a3a4f-1fbc-4ce1-b305-260f689a53bc\n\n2026-12-03 20:05:53,822 DEBG 'autobyteus_server' stdout output:\nAgent WebSocket disconnected: 016a3a4f-1fbc-4ce1-b305-260f689a53bc\n\n2026-12-03 20:05:53,823 DEBG 'autobyteus_server' stdout output:\nCreated agent session bfee570f-b39f-4ac7-b6de-90e28118afff for run grok_agent_717c665f9ff44395bcf40dc6a2bfebd9\n\n2026-12-03 20:05:53,823 DEBG 'autobyteus_server' stdout output:\nAgent WebSocket connected: session=bfee570f-b39f-4ac7-b6de-90e28118afff, run=grok_agent_717c665f9ff44395bcf40dc6a2bfebd9\n\n2026-12-03 20:05:53,824 DEBG 'autobyteus_server' stderr output:\nMemory file missing: /home/autobyteus/data/memory/agents/grok_agent_717c665f9ff44395bcf40dc6a2bfebd9/raw_traces_manifest.json\n\n2026-12-03 20:05:57,844 DEBG 'autobyteus_server' stdout output:\nCreating new workspace for rootPath: /home/autobyteus/workspace\n\n2026-12-03 20:05:57,844 DEBG 'autobyteus_server' stdout output:\nCreated metadata-only FileSystemWorkspace at /home/autobyteus/workspace.\n\n2026-12-03 20:05:57,844 DEBG 'autobyteus_server' stdout output:\nReusing registered workspace ID: agent_ws_35771023054595e056f9171635a8ad87b916a76da7d279e295450c1e758f66e1\n\n2026-12-03 20:05:58,029 DEBG 'autobyteus_server' stderr output:\nRUNTIME_SESSION_LOST {\n  runId: 'grok_agent_717c665f9ff44395bcf40dc6a2bfebd9',\n  runtimeKind: 'grok_build',\n  lostPlatformAgentRunId: '01a0dbce-11be-7b02-9c23-5d8a7a3a1172'\n}\n\n2026-12-03 20:05:58,029 DEBG 'autobyteus_server' stdout output:\nCreating new workspace for rootPath: /home/autobyteus/workspace\n\n2026-12-03 20:05:58,030 DEBG 'autobyteus_server' stdout output:\nCreated metadata-only FileSystemWorkspace at /home/autobyteus/workspace.\n\n2026-12-03 20:05:58,030 DEBG 'autobyteus_server' stdout output:\nReusing registered workspace ID: agent_ws_35771023054595e056f9171635a8ad87b916a76da7d279e295450c1e758f66e1\n\n2026-12-03 20:05:58,235 DEBG 'autobyteus_server' stderr output:\nSEND_MESSAGE command not accepted for agent run grok_agent_717c665f9ff44395bcf40dc6a2bfebd9: [ACTIVATION_FAILED] Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)\n\n2026-12-03 20:06:01,336 DEBG 'autobyteus_server' stdout output:\nClosed agent session bfee570f-b39f-4ac7-b6de-90e28118afff\nAgent WebSocket disconnected: bfee570f-b39f-4ac7-b6de-90e28118afff\n\n2026-12-03 20:06:06,614 DEBG 'autobyteus_server' stdout output:\nResolved configured temp workspace root to TempWorkspace.\n\n2026-12-03 20:06:06,673 DEBG 'autobyteus_server' stdout output:\nResolved configured temp workspace root to TempWorkspace."
+  },
+  "noUrl": {
+    "API-05a grok standalone first message (alpha)": true,
+    "API-05b grok GraphQL createAgentRun (alpha)": true,
+    "API-05c grok team member (alpha)": true,
+    "API-05d grok delegated (alpha → alpha)": true,
+    "API-06a agy standalone first message (beta)": true,
+    "API-06b agy GraphQL createAgentRun (beta)": true,
+    "API-06c agy team member (beta)": true,
+    "API-06d agy restore of a stopped run (beta)": true,
+    "API-05e grok restore of a stopped run (beta)": true,
+    "API-07a grok delegated to the peer (alpha → beta)": true,
+    "API-07b agy delegated to the peer (alpha → beta)": true
+  },
+  "result": "completed"
+}

@@ -1,0 +1,27 @@
+# API-02 grok-build-runtime-replay AC-012 case (rewritten), commit e400c9d69a + working-tree test edit, 2026-12-03T20:27:29+01:00, Linux, Node 22.23.2, env -i
+# cmd: envrun.sh pnpm exec vitest run tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts -t AC-012 --no-watch
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22mfails run creation with the shared not-signed-in text, closed by Grok's own text, when Grok is not logged in (AC-012; autobyteus-22 AC-B3, AC-B5)
+[31m[1mAssertionError[22m: expected 'RuntimeNotSignedInStartError: Grok is…' to be 'Grok isn\'t signed in on the node thi…' // Object.is equality[39m
+
+Expected: [32m"Grok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"[39m
+Received: [31m"[7mRuntimeNotSignedInStartError: [27mGrok isn't signed in on the node this agent runs on. Sign in to Grok in Settings → Agent Runtimes for that node. (Grok said: Authentication required: no auth method id provided.)"[39m
+
+[36m [2m❯[22m tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts:[2m335:46[22m[39m
+    [90m333|[39m       expect(started.createAgentRun).toMatchObject({ success: false, r…
+    [90m334|[39m       // One message, as every client shows it: the shared text, then …
+    [90m335|[39m       [34mexpect[39m(started[33m.[39mcreateAgentRun[33m.[39mmessage)[33m.[39m[34mtoBe[39m(
+    [90m   |[39m                                              [31m^[39m
+    [90m336|[39m         "Grok isn't signed in on the node this agent runs on. Sign in …
+    [90m337|[39m         + " (Grok said: Authentication required: no auth method id pro…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m10 skipped[39m[90m (11)[39m
+[2m   Start at [22m 20:27:30
+[2m   Duration [22m 70.21s[2m (transform 21.38s, setup 189ms, import 27.93s, tests 541ms, environment 0ms)[22m
+

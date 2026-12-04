@@ -1,0 +1,13 @@
+# IMP-C1 mutation check: repairCoverage's closeWatcher + arm removed (the catch-up re-arm broken), 2026-12-03T18:53:27+01:00, worktree /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts (HDD, ext4), base dc47365179 + item C test change; load: 1.08 1.18 1.05
+     × re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready 4004ms
+     × repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up 4003ms
+     × allows another repair after a folder is added or removed 4003ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready
+Error: Timed out after 4000 ms waiting for: the re-armed watch.
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up
+Error: Timed out after 4000 ms waiting for: the repaired watch.
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed
+Error: Timed out after 4000 ms waiting for: the first repair's watch.
+ Test Files  1 failed (1)
+      Tests  3 failed | 19 passed (22)

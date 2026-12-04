@@ -73,7 +73,7 @@ const privateNetworkNodesMessages = {
   'nodes.controlledBy.revoke': "Revoke",
   'nodes.controlledBy.revoking': "Revoking…",
   'nodes.controlledBy.confirm': "{{name}} loses control of this node; it can control it again only with a new access code.",
-  'nodes.nodeCode.needsText': "This AutoByteus does not control {{name}} yet. Run the access-code command on {{name}}’s computer: “autobyteus-docker access-code {{name}}” (Docker node) or “node dist/node-access-cli.js access-code --data-dir <data folder>” (server install). Or create one in an AutoByteus that controls it: This node → Create access code. Then paste it here.",
+  'nodes.nodeCode.needsText': "This AutoByteus does not control {{name}} yet. On the computer it runs on, run “autobyteus-docker status” to find its node name (the one with port {{port}}), then “autobyteus-docker access-code --name <node>” (Docker node), or “node dist/node-access-cli.js access-code --data-dir <data folder>” (server install). Or create one in an AutoByteus that controls it: This node → Create access code. Then paste it here.",
   'nodes.dockerGuide.connectTitle': "Connect the new node to AutoByteus",
   'nodes.dockerGuide.connectStep1': "new-container prints an access code at the end (or run autobyteus-docker access-code <node-name> for a new one).",
   'nodes.dockerGuide.connectStep2': "In AutoByteus: Manage Nodes → Add node → paste it in Access code (it fills in the address) → Add node. This AutoByteus controls the node.",

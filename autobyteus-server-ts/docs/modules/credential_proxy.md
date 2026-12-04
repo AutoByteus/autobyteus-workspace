@@ -280,6 +280,15 @@ A runtime listed in the third setting uses `loginToken` on its relay, otherwise
 endpoints) stay direct. Antigravity cannot be relayed and is signed out on a
 relayed node. A malformed value stops startup (`PROVIDER_RELAY_SETTINGS_INVALID`).
 
+`AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES` and `AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS`
+hold no secret although their names contain `TOKEN`: the sensitive-name rule
+(`services/server-setting-secret-names.ts`) exempts them by exact name, so they save and list from
+Settings and GraphQL `updateServerSetting` like `AUTOBYTEUS_PROVIDER_RELAY_PEER`; every other name
+the rule matches stays refused and hidden. Each is checked when saved, with the startup parser's
+messages: the runtime list is trimmed and may name only the runtimes above, and the switch accepts
+`true` or `false` (stored lowercase) (autobyteus-22). The peer and the relay list are still checked
+only at startup, and like every C1 setting a saved value applies after a restart.
+
 **A run's access.** `prepareForRun(run, relayId, runtimeKind)` grants the relay on
 the run's pass with its relay credential kind and returns the relay's base URL,
 the pass and the kind. Unrelayed, it refuses with `RELAY_KEY_NOT_SET` when the

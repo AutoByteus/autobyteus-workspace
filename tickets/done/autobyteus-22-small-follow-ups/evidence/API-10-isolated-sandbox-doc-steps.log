@@ -1,0 +1,80 @@
+# API-10 (AC-E1, AC-E2): docs/isolated-app-instances.md 'Linux: keep the sandbox without changing the host', followed verbatim on this host
+# AppImage: fresh-start build of 4caada6c88 (API-13), extracted with ./AutoByteus_personal_linux-x64-1.5.15-beta.8.AppImage --appimage-extract; repo for 'pnpm --dir' = the worktree (4caada6c88)
+# context: systemd-run --user transient unit (a contributor's terminal; AppArmor label below), own Xvnc display :47; host: kernel.apparmor_restrict_unprivileged_userns=1
+
+label: unconfined | user: ryan-ai | 2026-12-03T21:44:27+01:00
+HOME=/home/ryan-ai/hdd_drive/ab22-api-scratch/inst/home PATH=/home/ryan-ai/hdd_drive/ab22-api-scratch/inst/bin:/tmp/ab22-bin:/home/ryan-ai/.nvm/versions/node/v22.23.2/bin:/usr/local/bin:/usr/bin:/bin CODEX_HOME=/home/ryan-ai/hdd_drive/ab22-api-scratch/inst/codex-home TMPDIR=/home/ryan-ai/hdd_drive/ab22-api-scratch/inst/tmp
+display :47 up (pid 964581)
+## doc step 1: mv <dir>/squashfs-root/chrome-sandbox <dir>/chrome-sandbox.unused
+-rwxr-xr-x 1 ryan-ai ryan-ai 15232 Dec  3 21:44 /home/ryan-ai/hdd_drive/ab22-api-scratch/appimage/chrome-sandbox.unused
+-rwsr-xr-x 1 root    root    15232 Aug 19 20:19 /opt/google/chrome/chrome-sandbox
+## doc step 2: CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox pnpm --dir <repo> isolated-app start --app <dir>/squashfs-root/autobyteus
+start exit 0
+
+> autobyteus-workspace@ isolated-app /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups
+> node autobyteus-web/scripts/isolated-app/cli.mjs start --app /home/ryan-ai/hdd_drive/ab22-api-scratch/appimage/squashfs-root/autobyteus
+
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "start",
+  "result": {
+    "instanceId": "iso-34269-ac8b",
+    "pid": 964613,
+    "executablePath": "/home/ryan-ai/hdd_drive/ab22-api-scratch/appimage/squashfs-root/autobyteus",
+    "backendUrl": "http://127.0.0.1:38293",
+    "graphqlUrl": "http://127.0.0.1:38293/graphql",
+    "controlEndpoint": "http://127.0.0.1:34269",
+    "controlPort": 34269,
+    "serverPort": 38293,
+    "dataRoot": "/home/ryan-ai/hdd_drive/ab22-api-scratch/inst/tmp/autobyteus-isolated-root-1Ujq5C",
+    "ownsDataRoot": true,
+    "keepDataRoot": false,
+    "testUpdateFeedUrl": null,
+    "databaseUrl": "file:/home/ryan-ai/hdd_drive/ab22-api-scratch/inst/tmp/autobyteus-isolated-root-1Ujq5C/server-data/db/production.db",
+    "logPath": "/home/ryan-ai/hdd_drive/ab22-api-scratch/inst/tmp/autobyteus-isolated-app/iso-34269-ac8b.log"
+  }
+}
+## Confirm (doc): renderer Seccomp/NoNewPrivs, no --no-sandbox, no sandbox FATAL in the log
+pid 964613 main NoNewPrivs: 0 Seccomp: 0 
+pid 964617 --type=zygote NoNewPrivs: 1 Seccomp: 0 
+pid 964618 --type=zygote NoNewPrivs: 0 Seccomp: 0 
+pid 964619 --type=zygote NoNewPrivs: 0 Seccomp: 0 
+pid 964621 --type=zygote NoNewPrivs: 0 Seccomp: 0 
+pid 964655 --type=gpu-process NoNewPrivs: 1 Seccomp: 0 
+pid 964661 --type=utility NoNewPrivs: 0 Seccomp: 0 
+pid 964737 main NoNewPrivs: 0 Seccomp: 0 
+pid 965193 --type=renderer NoNewPrivs: 1 Seccomp: 2 
+pid 965237 --type=utility NoNewPrivs: 0 Seccomp: 0 
+pid 965238 --type=utility NoNewPrivs: 0 Seccomp: 0 
+pgrep -af -- '--type=renderer' (this instance):
+965193 /home/ryan-ai/hdd_drive/ab22-api-scratch/appimage/squashfs-root/autobyteus --type=renderer --enable-crash-reporter=f40f460a-188d-41bc-8f91-f9ec3d486929,n
+pgrep -af -- '--no-sandbox' (this instance): 0
+pgrep -af -- '--no-sandbox' (all, count): 0
+READY 
+
+## Confirm, keyed on the instance's process tree (descendants of main pid 964613; the session's pgrep sampling above is by pattern)
+pid 964613 ppid 10886 main NoNewPrivs: 0 Seccomp: 0 no-sandbox-arg=0 exe=autobyteus
+pid 964617 ppid 964613 --type=zygote NoNewPrivs: 1 Seccomp: 0 no-sandbox-arg=0 exe=autobyteus
+pid 964618 ppid 964613 --type=zygote NoNewPrivs: 0 Seccomp: 0 no-sandbox-arg=0 exe=chrome-sandbox
+pid 964661 ppid 964613 --type=utility NoNewPrivs: 0 Seccomp: 0 no-sandbox-arg=0 exe=autobyteus
+pid 964737 ppid 964613 main NoNewPrivs: 0 Seccomp: 0 no-sandbox-arg=0 exe=autobyteus
+pid 965237 ppid 964613 --type=utility NoNewPrivs: 0 Seccomp: 0 no-sandbox-arg=0 exe=autobyteus
+pid 964655 ppid 964617 --type=gpu-process NoNewPrivs: 1 Seccomp: 0 no-sandbox-arg=0 exe=autobyteus
+pid 964619 ppid 964618 --type=zygote NoNewPrivs: 0 Seccomp: 0 no-sandbox-arg=0 exe=autobyteus
+pid 964621 ppid 964619 --type=zygote NoNewPrivs: 0 Seccomp: 0 no-sandbox-arg=0 exe=autobyteus
+pid 965193 ppid 964621 --type=renderer NoNewPrivs: 1 Seccomp: 2 no-sandbox-arg=0 exe=autobyteus
+zygote via: /opt/google/chrome/chrome-sandbox
+
+## the app log (/home/ryan-ai/hdd_drive/ab22-api-scratch/inst/tmp/autobyteus-isolated-app/iso-34269-ac8b.log)
+sandbox FATAL lines: 0
+any FATAL line: 0
+## AC-E2: the variable reached the app
+- The Electron main's /proc/<pid>/environ is overwritten by Chromium's process title, so it cannot be read there.
+- The zygote runs through the helper the variable names (bundled helper moved away in step 1): zygote pid 964618 exe = /opt/google/chrome/chrome-sandbox
+- The embedded server (pid 964737, Electron as node, environment built from the same isolated baseline) holds CHROME_DEVEL_SANDBOX: 1 match
+- Its variable names (no live-app data/settings variable; the systemd user manager supplies DBUS/WAYLAND/XAUTHORITY/SSH_AUTH_SOCK, all baseline names):
+  AUTOBYTEUS_BROWSER_BRIDGE_BASE_URL AUTOBYTEUS_BROWSER_BRIDGE_TOKEN AUTOBYTEUS_DESKTOP_EMBEDDED_NODE AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL AUTOBYTEUS_RELEASE_VERSION AUTOBYTEUS_SERVER_HOST CHROME_DEVEL_SANDBOX CODEX_HOME DBUS_SESSION_BUS_ADDRESS DISPLAY ELECTRON_RUN_AS_NODE HOME LANG LOGNAME PATH SHELL SSH_AUTH_SOCK TMPDIR USER WAYLAND_DISPLAY XAUTHORITY XDG_RUNTIME_DIR 
+## The window is on the run's own display (not the user's desktop): DISPLAY=:47 xwininfo -root -tree
+     0x200003 "autobyteus": ("autobyteus" "autobyteus")  1200x800+200+150  +200+150
+     0x400001 "autobyteus": ("autobyteus" "Autobyteus")  10x10+10+10  +10+10

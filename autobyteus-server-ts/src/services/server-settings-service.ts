@@ -1,9 +1,12 @@
 import {
+  normalizeLoginTokenRuntimesForPersistence,
+  normalizeLoginTokensForPersistence,
   PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES_SETTING,
   PROVIDER_RELAY_LOGIN_TOKENS_SETTING,
   PROVIDER_RELAY_PEER_SETTING,
   PROVIDER_RELAYS_SETTING,
 } from "../credential-proxy/provider-relays/provider-relay-settings.js";
+import { ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY, isSensitiveSettingName } from "./server-setting-secret-names.js";
 import { SANDBOX_IMAGE_SETTING } from "../sandboxes/sandbox-settings.js";
 import { appConfigProvider } from "../config/app-config-provider.js";
 import { APPLICATIONS_CAPABILITY_SETTING_KEY } from "../application-capability/domain/models.js";
@@ -101,11 +104,6 @@ type ServerSettingValueValidation = {
 };
 
 const CUSTOM_SETTING_DESCRIPTION = "Custom user-defined setting";
-const ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY = "AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE";
-const SENSITIVE_SETTING_NAME = /(API[_-]?KEY|TOKEN|PASSWORD|SECRET|PRIVATE[_-]?KEY|CREDENTIAL)/i;
-const isSensitiveSettingName = (key: string): boolean =>
-  // This exact public key counts context tokens; it does not contain an access token.
-  key !== ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY && SENSITIVE_SETTING_NAME.test(key);
 
 export class ServerSettingsService {
   private settingsInfo = new Map<string, ServerSettingDescription>();
@@ -312,9 +310,11 @@ export class ServerSettingsService {
     this.registerPredefinedSetting(PROVIDER_RELAYS_SETTING,
       "On a relayed node: the relays the relay node has API keys for (comma-separated: anthropic, openai, xai, deepseek, gemini, kimi, glm, qwen, mistral, minimax). Restart to apply.");
     this.registerPredefinedSetting(PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES_SETTING,
-      "On a relayed node: the runtimes that run on the relay node's login token (claude_agent_sdk, codex_app_server, grok_build). Restart to apply.");
+      "On a relayed node: the runtimes that run on the relay node's login token (claude_agent_sdk, codex_app_server, grok_build). Restart to apply.",
+      true, { normalizeForPersistence: normalizeLoginTokenRuntimesForPersistence });
     this.registerPredefinedSetting(PROVIDER_RELAY_LOGIN_TOKENS_SETTING,
-      "On a relay node: true lets relayed calls use this node's login tokens (Claude, Codex, Grok) instead of API keys. Off by default.");
+      "On a relay node: true lets relayed calls use this node's login tokens (Claude, Codex, Grok) instead of API keys. Off by default.",
+      true, { normalizeForPersistence: normalizeLoginTokensForPersistence });
     this.registerPredefinedSetting(SANDBOX_IMAGE_SETTING,
       "The server image sandboxes start from; default: this node's own release (autobyteus/autobyteus-server:<version>).");
 

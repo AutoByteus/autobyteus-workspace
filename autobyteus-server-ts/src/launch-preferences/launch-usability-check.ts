@@ -13,6 +13,7 @@ import type { RunModelSelection } from "../llm-management/domain/run-model-selec
 import { isUnavailableModelSelection, runModelSelectionRefusal } from "../llm-management/services/run-model-selection-refusal.js";
 import type { RuntimeAvailabilityService } from "../runtime-management/runtime-availability-service.js";
 import type { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
+import { runtimeSignedOutDetail } from "../agent-execution/domain/runtime-not-signed-in-error.js";
 import type { DefaultLaunchConfig } from "./default-launch-config.js";
 import type { RuntimeExhaustionPort } from "./launch-fallback-ports.js";
 
@@ -51,6 +52,9 @@ export class LaunchModelCheckError extends Error {
     this.name = "LaunchModelCheckError";
   }
 }
+
+/** An unavailable runtime: its reason, and whether it is unavailable because it is not signed in. */
+type UnavailableRuntime = Readonly<{ reason: string; signedOut: boolean }>;
 
 const messageOf = (error: unknown): string => error instanceof Error ? error.message : String(error);
 
@@ -107,8 +111,9 @@ const exhaustedUntil = (exhaustion: RuntimeExhaustionPort | null, launch: AgentL
  * The one owner of "is this runtime/model usable on this node now" for delegated launches (supplement § 2): U1
  * complete, U2 available (each distinct runtime checked once, concurrently), U3 signed in, U4 offered and U5 settings
  * valid (one `validateMany` over the inherited launch and every remaining candidate, which shares the catalog
- * evidence, QR-001), U4b not blocked by a used-up limit. U3 and U4b come from the node's runtime facts and apply only
- * when they are given (Model Routing on, DEC-022); without them the check is today's. The inherited launch keeps
+ * evidence, QR-001), U4b not blocked by a used-up limit. U3 comes from the runtime's availability (a runtime that says
+ * it is signed out, autobyteus-22 SR-004) and from the node's runtime facts; U4b only from the facts. The facts apply
+ * only when they are given (Model Routing on, DEC-022). The inherited launch keeps
  * today's model check only. Every usable launch it returns (a candidate's, the inherited one) carries the validated,
  * canonical model selection, so a launched copy never takes a setting its model does not declare.
  */
@@ -214,26 +219,32 @@ export class LaunchUsabilityCheck {
     return Object.freeze({ verdicts: Object.freeze(verdicts as LaunchVerdict[]), inherited });
   }
 
-  /** U2 available, then U3 signed in (only with the node's facts): why the runtime cannot be used, or null. */
-  private runtimeVerdict(runtimeKind: string, unavailable: ReadonlyMap<string, string>, facts: NodeRuntimesReading | null): LaunchVerdict | null {
-    const reason = unavailable.get(runtimeKind);
-    if (reason) return Object.freeze({ usable: false, reason: "runtime_unavailable", detail: reason });
-    if (facts?.signedOutRuntimes.has(runtimeKind)) {
-      return Object.freeze({ usable: false, reason: "signed_out", detail: `${agentRuntimeName(runtimeKind)} is signed out.` });
+  /**
+   * U3 signed in, then U2 available: why the runtime cannot be used, or null. Signed out comes first, from the runtime's
+   * availability or from the node's facts (Model Routing on), so a signed-out runtime is never "unavailable" (SR-004).
+   */
+  private runtimeVerdict(runtimeKind: string, unavailable: ReadonlyMap<string, UnavailableRuntime>, facts: NodeRuntimesReading | null): LaunchVerdict | null {
+    const availability = unavailable.get(runtimeKind);
+    if (availability?.signedOut || facts?.signedOutRuntimes.has(runtimeKind)) {
+      return Object.freeze({ usable: false, reason: "signed_out", detail: runtimeSignedOutDetail(runtimeKind as RuntimeKind) });
     }
+    if (availability) return Object.freeze({ usable: false, reason: "runtime_unavailable", detail: availability.reason });
     return null;
   }
 
-  /** Each distinct runtime's availability once, concurrently: the unavailable ones with their reason. */
-  private async unavailableRuntimes(runtimes: readonly RuntimeKind[]): Promise<Map<RuntimeKind, string>> {
-    const checked = await Promise.all(runtimes.map(async (runtimeKind) => {
+  /** Each distinct runtime's availability once, concurrently: the unavailable ones with their reason and whether they are signed out. */
+  private async unavailableRuntimes(runtimes: readonly RuntimeKind[]): Promise<Map<RuntimeKind, UnavailableRuntime>> {
+    const checked = await Promise.all(runtimes.map(async (runtimeKind): Promise<readonly [RuntimeKind, UnavailableRuntime | null]> => {
       try {
         const result = await this.dependencies.availability.getRuntimeAvailability(runtimeKind);
-        return [runtimeKind, result.enabled ? null : result.reason ?? `${agentRuntimeName(runtimeKind)} is not available.`] as const;
+        return [runtimeKind, result.enabled ? null : Object.freeze({
+          reason: result.reason ?? `${agentRuntimeName(runtimeKind)} is not available.`,
+          signedOut: result.signedOut === true,
+        })];
       } catch (error) {
-        return [runtimeKind, `${agentRuntimeName(runtimeKind)} could not be checked: ${messageOf(error)}`] as const;
+        return [runtimeKind, Object.freeze({ reason: `${agentRuntimeName(runtimeKind)} could not be checked: ${messageOf(error)}`, signedOut: false })];
       }
     }));
-    return new Map(checked.filter((entry): entry is readonly [RuntimeKind, string] => entry[1] !== null));
+    return new Map(checked.filter((entry): entry is readonly [RuntimeKind, UnavailableRuntime] => entry[1] !== null));
   }
 }

@@ -64,3 +64,52 @@ describe("LaunchUsabilityCheck canonical launches", () => {
     expect(result).toEqual({ verdicts: [], inherited: null });
   });
 });
+
+describe("LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-010)", () => {
+  const AGY_DETAIL = "Antigravity CLI isn't signed in on the node the agent would run on (sign in to Antigravity CLI in Settings → Agent Runtimes for that node).";
+  const checkWith = (availabilityOf: (runtimeKind: RuntimeKind) => Record<string, unknown>) => {
+    const catalog = { runtimeModelSelectionCatalog: vi.fn(async () => view([{ model_identifier: "plain", config_schema: null }])) };
+    const validator = new RunModelSelectionService(catalog as never, NO_ON_DEMAND_MODELS, { resolveMany: vi.fn() } as never);
+    const availability = { getRuntimeAvailability: vi.fn(async (runtimeKind: RuntimeKind) => ({ runtimeKind, ...availabilityOf(runtimeKind) })) };
+    return new LaunchUsabilityCheck({ availability: availability as never, validator });
+  };
+  const facts = (signedOut: string[]) => ({ report: { agentRuntimes: [] }, signedOutRuntimes: new Set(signedOut) }) as never;
+  const signedOutAgy = (runtimeKind: RuntimeKind) => runtimeKind === RuntimeKind.ANTIGRAVITY_CLI
+    ? { enabled: false, reason: "Not signed in on this node. Run `agy` to sign in.", signedOut: true }
+    : { enabled: true, reason: null };
+
+  it("a runtime whose availability says signed out is refused as signed_out with the shared detail, with or without the node's facts", async () => {
+    for (const nodeFacts of [null, facts([])]) {
+      const result = await checkWith(signedOutAgy).check({
+        candidates: [{ runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "plain", llmConfig: null }],
+        context, inherited: null, facts: nodeFacts, exhaustion: null,
+      });
+      expect(result.verdicts).toEqual([{ usable: false, reason: "signed_out", detail: AGY_DETAIL }]);
+    }
+  });
+
+  it("a runtime-only default on a signed-out runtime is refused the same way", async () => {
+    const result = await checkWith(signedOutAgy).check({
+      candidates: [{ runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: null, llmConfig: null }],
+      context, inherited: null, facts: facts([]), exhaustion: null,
+    });
+    expect(result.verdicts).toEqual([{ usable: false, reason: "signed_out", detail: AGY_DETAIL }]);
+  });
+
+  it("a runtime the node's facts list as signed out gets the same detail, for any runtime", async () => {
+    const result = await checkWith(() => ({ enabled: true, reason: null })).check({
+      candidates: [{ runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "plain", llmConfig: null }],
+      context, inherited: null, facts: facts([RuntimeKind.CODEX_APP_SERVER]), exhaustion: null,
+    });
+    expect(result.verdicts).toEqual([{ usable: false, reason: "signed_out",
+      detail: "Codex App Server isn't signed in on the node the agent would run on (sign in to Codex App Server in Settings → Agent Runtimes for that node)." }]);
+  });
+
+  it("an unavailable runtime that is not signed out keeps runtime_unavailable with its own reason", async () => {
+    const result = await checkWith((runtimeKind) => ({ enabled: false, reason: `'${runtimeKind}' command is not available.` })).check({
+      candidates: [{ runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "plain", llmConfig: null }],
+      context, inherited: null, facts: null, exhaustion: null,
+    });
+    expect(result.verdicts).toEqual([{ usable: false, reason: "runtime_unavailable", detail: "'antigravity_cli' command is not available." }]);
+  });
+});

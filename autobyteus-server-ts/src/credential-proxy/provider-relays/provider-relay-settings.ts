@@ -46,6 +46,28 @@ export class ProviderRelaySettingsError extends Error {
 const list = (value: string | undefined): string[] =>
   (value ?? "").split(",").map((entry) => entry.trim()).filter((entry) => entry.length > 0);
 
+const unknownLoginTokenRuntimeMessage = (runtime: string): string =>
+  `${PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES_SETTING} names '${runtime}'; allowed: ${LOGIN_TOKEN_RUNTIME_KINDS.join(", ")}.`;
+
+/** The first entry that is not a login-token runtime, if any: the one per-value check at save time and at startup. */
+const findUnknownLoginTokenRuntime = (runtimes: readonly string[]): string | undefined =>
+  runtimes.find((runtime) => !isLoginTokenRuntimeKind(runtime));
+
+/** Save-time check of the login-token runtime list: known runtimes only, stored comma-joined; empty clears it. */
+export const normalizeLoginTokenRuntimesForPersistence = (raw: string): [true, string] | [false, string] => {
+  const runtimes = list(raw);
+  const unknownRuntime = findUnknownLoginTokenRuntime(runtimes);
+  return unknownRuntime === undefined ? [true, runtimes.join(",")] : [false, unknownLoginTokenRuntimeMessage(unknownRuntime)];
+};
+
+/** Save-time check of the login-token switch: `true` or `false` in any letter case, stored lowercase. */
+export const normalizeLoginTokensForPersistence = (raw: string): [true, string] | [false, string] => {
+  const value = raw.trim().toLowerCase();
+  return value === "true" || value === "false"
+    ? [true, value]
+    : [false, `${PROVIDER_RELAY_LOGIN_TOKENS_SETTING} must be true or false.`];
+};
+
 /**
  * C1 from one reading of the settings: `null` when the relay peer is not set. A malformed value is refused with the
  * reason (it stops startup), never read as "not relayed".
@@ -65,10 +87,8 @@ export const parseRelayedNodeSettings = (read: (key: string) => string | undefin
   }
   const unknownRelay = relays.find((relay) => !RELAYED_PROVIDER_RELAY_IDS.includes(relay));
   if (unknownRelay) throw new ProviderRelaySettingsError(`${PROVIDER_RELAYS_SETTING} names an unknown relay '${unknownRelay}'.`);
-  const unknownRuntime = runtimes.find((runtime) => !isLoginTokenRuntimeKind(runtime));
-  if (unknownRuntime) {
-    throw new ProviderRelaySettingsError(`${PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES_SETTING} names '${unknownRuntime}'; allowed: ${LOGIN_TOKEN_RUNTIME_KINDS.join(", ")}.`);
-  }
+  const unknownRuntime = findUnknownLoginTokenRuntime(runtimes);
+  if (unknownRuntime !== undefined) throw new ProviderRelaySettingsError(unknownLoginTokenRuntimeMessage(unknownRuntime));
   return Object.freeze({
     relayPeerNodeId: peer,
     relays: new Set(relays),

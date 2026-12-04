@@ -1,0 +1,8 @@
+-- docker ps -a
+autobyteus-server-0 autobyteus-server-1 
+-- ab22 volumes: 0 of 10
+d1 http://localhost:38967 | d2 100.100.151.112:35847 (code in /home/ryan-ai/hdd_drive/ab22-api-scratch/inst/state/d2-access-code, 221 bytes)
+d2 answers at 100.100.151.112:35847
+-- docker ps -a
+ab22-api-d1 ab22-api-d2 autobyteus-server-0 autobyteus-server-1 
+-- ab22 volumes: 2 of 12

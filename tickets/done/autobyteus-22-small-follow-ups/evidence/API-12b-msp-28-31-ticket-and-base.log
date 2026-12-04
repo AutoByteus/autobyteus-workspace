@@ -1,0 +1,24 @@
+# API-12b MSP-28..31 rerun: ticket e59cd3e6b5 and base 162e9680ea (own worktree, build:mobile-web), env -i, 2026-12-04T04:10:57+01:00
+## ticket
+[mobile-shell] MSP-28 Pass
+[mobile-shell] MSP-29 Pass
+[mobile-shell] MSP-30 Pass
+[mobile-shell] MSP-31 Fail: the new link, the same old link and the Files tab each show VERSION-TWO (AC-003)
+mobile-shell probe: Fail
+"MSP-31": {"result": "Fail", "seconds": 23.3, "error": "the new link, the same old link and the Files tab each show VERSION-TWO (AC-003)", "details": {"first": "VERSION-ONE-1111", "newLink": "none", "sameOldLink": "none", "filesTab": "VERSION-TWO-2222", "editToggles": [{"width": 28, "height": 28, "x": 1331, "y": 463, "inView": true}], "unsavedEdit": {"typed": true, "previewAfterLink": "VERSION-THREE-3333", "keptAfterRewriteAndOpen": true, "editorAfter": "# Reopen VERSION-TWO-2222 the rewritten post. UNSAVED-EDIT-450"}}}}, "browserErrors": [{"case": "file-open-setup", "line": "phone-epsilon console: Failed to load resource: the server responded with a status of 401 (Unauthorized)", "known": t
+## base
+[mobile-shell] MSP-28 Pass
+[mobile-shell] MSP-29 Pass
+[mobile-shell] MSP-30 Pass
+[mobile-shell] MSP-31 Fail: the new link, the same old link and the Files tab each show VERSION-TWO (AC-003)
+mobile-shell probe: Fail
+"MSP-31": {"result": "Fail", "seconds": 34.9, "error": "the new link, the same old link and the Files tab each show VERSION-TWO (AC-003)", "details": {"first": "VERSION-ONE-1111", "newLink": "none", "sameOldLink": "VERSION-TWO-2222", "filesTab": "VERSION-TWO-2222", "editToggles": [{"width": 28, "height": 28, "x": 1331, "y": 463, "inView": true}], "unsavedEdit": {"typed": true, "previewAfterLink": "VERSION-THREE-3333", "keptAfterRewriteAndOpen": true, "editorAfter": "# Reopen VERSION-TWO-2222 the rewritten post. UNSAVED-EDIT-450"}}}}, "browserErrors": [{"case": "file-open-setup", "line": "phone-epsilon console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+
+## API-12c repeats (Solution Designer's request): MSP-28..31, 3 runs each, ticket and base alternating, one at a time, env -i; ticket worktree HEAD bb52d96455 = code e59cd3e6b5 + ticket documents
+run 1 ticket bb52d96455 04:13:34 (86s): Fail newLink= none sameOldLink= none filesTab= VERSION-TWO-2222 s= 23.3
+run 1 base 162e9680ea 04:15:01 (87s): Fail newLink= none sameOldLink= none filesTab= VERSION-TWO-2222 s= 23.2
+run 2 ticket bb52d96455 04:16:27 (86s): Fail newLink= none sameOldLink= none filesTab= VERSION-TWO-2222 s= 23.3
+run 2 base 162e9680ea 04:17:53 (86s): Fail newLink= none sameOldLink= none filesTab= VERSION-TWO-2222 s= 23.4
+run 3 ticket bb52d96455 04:19:19 (86s): Fail newLink= none sameOldLink= VERSION-TWO-2222 filesTab= VERSION-TWO-2222 s= 23.1
+run 3 base 162e9680ea 04:20:45 (86s): Fail newLink= none sameOldLink= none filesTab= VERSION-TWO-2222 s= 23.4
+- Totals with API-12b: sameOldLink VERSION-TWO in 1 of 4 ticket runs and 1 of 4 base runs; newLink none and filesTab VERSION-TWO in all 8. MSP-28..30 Pass in all. A timing variation within FU-009, not a difference of this ticket.

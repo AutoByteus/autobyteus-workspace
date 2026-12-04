@@ -1,5 +1,6 @@
 import type { ClaudeRunContext } from "../backend/claude-agent-run-context.js";
 import { asObject, asString } from "../claude-runtime-shared.js";
+import { isClaudeNoCredential } from "./claude-session-output-events.js";
 import type { ClaudeSessionToolUseCoordinator } from "./claude-session-tool-use-coordinator.js";
 import type { ClaudeTextSegmentProjector } from "./claude-text-segment-projector.js";
 
@@ -23,9 +24,11 @@ export const processOrderedClaudeContentBlocks = (input: {
   }
 
   const messageType = asString(payload.type);
+  // Claude's synthetic "Not logged in" message is not a reply: the turn's RUNTIME_NOT_SIGNED_IN error says it instead.
+  const projectsText = messageType === "assistant" && !isClaudeNoCredential(payload);
   for (let index = 0; index < contentBlocks.length; index += 1) {
     const block = contentBlocks[index];
-    if (messageType === "assistant") {
+    if (projectsText) {
       input.textProjector.processAssistantContentBlock({
         chunk: payload,
         message: messagePayload ?? {},

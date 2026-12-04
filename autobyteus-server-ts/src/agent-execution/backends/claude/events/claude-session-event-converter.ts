@@ -96,6 +96,7 @@ const resolveSegmentMetadata = (
 const buildErrorPayload = (payload: Record<string, unknown>): Record<string, unknown> => ({
   code: asString(payload.code) ?? "RUNTIME_ERROR",
   message: asString(payload.message) ?? "Claude runtime emitted an error.",
+  ...(asString(payload.details) ? { details: asString(payload.details) } : {}),
   ...(asString(payload.error_scope) ? { error_scope: asString(payload.error_scope) } : {}),
   ...(asString(payload.error_effect) ? { error_effect: asString(payload.error_effect) } : {}),
   ...(resolveTurnId(payload) ? { turn_id: resolveTurnId(payload) } : {}),

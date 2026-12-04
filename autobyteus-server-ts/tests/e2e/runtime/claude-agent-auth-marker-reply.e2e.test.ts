@@ -30,8 +30,8 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
  * Cases:
  *  - A logged-in turn whose final reply says "Not logged in · Please run /login" and
  *    "authentication_failed" completes normally and the run returns to idle.
- *  - A turn on a CLI with no credentials ends in a terminal CLAUDE_RUNTIME_AUTHENTICATION_FAILED
- *    error and the run status is error.
+ *  - A turn on a CLI with no credentials ends in one terminal RUNTIME_NOT_SIGNED_IN error (the
+ *    shared text, Claude's own text as details, none of it as agent text) and the run status is error.
  */
 const cliCandidates = resolveClaudeCliExecutableCandidates();
 const describeLiveClaudeRuntime =
@@ -111,7 +111,7 @@ describeLiveClaudeRuntime("Claude auth-marker reply classification (live E2E)", 
   );
 
   it.each(cliCases)(
-    "reports a turn on a CLI without credentials as CLAUDE_RUNTIME_AUTHENTICATION_FAILED (AC-002) [%s]",
+    "reports a turn on a CLI without credentials as RUNTIME_NOT_SIGNED_IN, with Claude's own text as details (autobyteus-22 B) [%s]",
     async (_label, candidate) => {
       useStandaloneClaudeCli(candidate);
       vi.stubEnv("CLAUDE_CONFIG_DIR", await tempDir("no-login-config"));
@@ -125,7 +125,13 @@ describeLiveClaudeRuntime("Claude auth-marker reply classification (live E2E)", 
       await new Promise((resolve) => setTimeout(resolve, 1_000));
 
       const error = harness.messages[errorIndex]!.payload ?? {};
-      expect(String(error.message)).toContain("CLAUDE_RUNTIME_AUTHENTICATION_FAILED: Not logged in · Please run /login");
+      expect(error).toMatchObject({
+        code: "RUNTIME_NOT_SIGNED_IN",
+        message: "Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.",
+      });
+      expect(String(error.details)).toContain("Not logged in · Please run /login");
+      expect(countOf(harness, "ERROR")).toBe(1);
+      expect(assistantTextSince(harness, 0)).not.toContain("Not logged in");
       expect(error).toMatchObject({ error_scope: "turn", error_effect: "terminal" });
       expect(countOf(harness, "TURN_COMPLETED")).toBe(0);
       // The run streams AGENT_STATUS error before the ERROR frame, so check the last status overall.

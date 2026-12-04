@@ -1,0 +1,7 @@
+# API-04 negative control: src/agent-execution/backends/codex/thread/codex-thread-notification-handler.ts replaced by its base version (162e9680ea) (no sign-in check), 2026-12-03T20:36:29+01:00, env -i, empty CODEX_HOME; restored with git checkout afterwards
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/runtime/codex-not-signed-in.e2e.test.ts > Codex not signed in on the node: one clear error per turn (live app server, no login) > ends each turn with one RUNTIME_NOT_SIGNED_IN error, Codex's 401 text as details, and lets the user send again (AC-B1, AC-B5)
+AssertionError: [["AGENT_STREAM_SNAPSHOT",null,null],["AGENT_STATUS",null,null],["AGENT_INPUT_STATE",null,null],["AGENT_COMMAND_ACK",null,null],["SYSTEM_INSTRUCTIONS_SUPPLIED",null,null],["AGENT_INPUT_STATE",null,null],["AGENT_STATUS",null,null],["TURN_STARTED",null,null],["ERROR","RUNTIME_ERROR","Reconnecting... 2/5"],["ERROR","RUNTIME_ERROR","Reconnecting... 3/5"],["ERROR","RUNTIME_ERROR","Recon
+- Expected
++ Received
+      Tests  1 failed (1)

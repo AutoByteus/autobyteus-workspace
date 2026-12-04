@@ -313,7 +313,7 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
     }
   }, 60_000);
 
-  it("fails run creation with Grok's own authentication error text when Grok is not logged in (AC-012)", async () => {
+  it("fails run creation with the shared not-signed-in text, closed by Grok's own text, when Grok is not logged in (AC-012; autobyteus-22 AC-B3, AC-B5)", async () => {
     // Recorded handshake; `session/new` answered with the error real Grok 1.0.41 returns
     // without a login (evidence/api-e2e/ac012-noauth-acp-wire).
     const rows = await readFixture("handshake");
@@ -332,7 +332,12 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
           llmConfig: null, autoExecuteTools: true, runtimeKind: "grok_build" } },
       );
       expect(started.createAgentRun).toMatchObject({ success: false, runId: null });
-      expect(started.createAgentRun.message).toContain("Grok Build: Authentication required: no auth method id provided");
+      // The shared text, then Grok's own words (DEC-008), with no error code in it. This API answers
+      // `String(error)`, so the error's class name stands in front, as it does for every createAgentRun failure.
+      expect(started.createAgentRun.message).toContain(
+        "Grok Build isn't signed in on the node this agent runs on. Sign in to Grok Build in Settings → Agent Runtimes for that node."
+        + " (Grok Build said: Authentication required: no auth method id provided.)");
+      expect(started.createAgentRun.message).not.toContain("RUNTIME_NOT_SIGNED_IN");
       expect(started.createAgentRun.message).not.toContain(workspace);
     } finally {
       restore();

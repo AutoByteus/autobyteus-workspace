@@ -1,0 +1,8 @@
+# IMP-10 web specs for D.1/D.2; tree committed unchanged as 88c2cfd8c3; Linux 7.0.0-44 (Ubuntu), Node 22.23.2, HDD worktree ext4; 2026-12-03 19:1x
+# cd autobyteus-web && pnpm exec cross-env NUXT_TEST=true vitest run components/settings/nodes/__tests__/NodeAccessNotice.spec.ts components/settings/nodes/__tests__/NodeRow.spec.ts utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts stores/__tests__/phoneAccessStore.spec.ts --maxWorkers=2
+ ✓ utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts (9 tests)
+ ✓ stores/__tests__/phoneAccessStore.spec.ts (12 tests)
+ ✓ components/settings/nodes/__tests__/NodeRow.spec.ts (23 tests)
+ NodeAccessNotice.spec.ts: 8 of 9 passed on the first run; the en case failed on a double space from the template ("Needs connecting.  This"); the spec now collapses whitespace; rerun:
+ Test Files  1 passed (1)
+      Tests  9 passed (9)

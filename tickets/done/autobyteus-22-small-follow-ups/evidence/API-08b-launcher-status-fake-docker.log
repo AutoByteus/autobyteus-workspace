@@ -1,0 +1,8 @@
+# API-08b launcher 'status' output for two nodes against the fake Docker (no daemon), commit e400c9d69a, 2026-12-03T20:43:24+01:00
+# cmd: python3 launcher_status_probe.py <worktree> (script copied next to this log)
+NODE                     CONTAINER                STATUS         BACKEND                         
+autobyteus-server-0      autobyteus-server-0      running        http://localhost:8001 (autobyteus/test:v1)
+  server: not available (no starter answer; images before the starter have none)
+autobyteus-server-1      autobyteus-server-1      running        http://localhost:8001 (autobyteus/test:v1)
+  server: not available (no starter answer; images before the starter have none)
+
