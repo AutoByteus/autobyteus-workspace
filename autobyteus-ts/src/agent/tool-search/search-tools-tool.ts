@@ -8,7 +8,7 @@ import type { AgentToolSearch } from './agent-tool-search.js';
 export const SEARCH_TOOLS_NAME = 'search_tools';
 
 /** What the tool reads of the agent it runs in: the tools the agent has now. */
-type SearchToolsContext = { toolInstances: Record<string, unknown> };
+type SearchToolsContext = { toolInstances: Record<string, BaseTool> };
 type SearchToolsArgs = { query: string };
 
 const searchToolsArgumentSchema = (): ParameterSchema => new ParameterSchema([
@@ -45,7 +45,7 @@ export class SearchToolsTool extends BaseTool<SearchToolsContext, SearchToolsArg
   }
 
   protected async _execute(context: SearchToolsContext, args?: SearchToolsArgs): Promise<string> {
-    return this.toolSearch.search(args?.query ?? '', Object.keys(context.toolInstances));
+    return this.toolSearch.search(args?.query ?? '', context.toolInstances);
   }
 }
 

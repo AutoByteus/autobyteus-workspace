@@ -16,6 +16,9 @@ const NAME_WEIGHT = 3;
 const ARGUMENT_WEIGHT = 2;
 const DESCRIPTION_WEIGHT = 1;
 
+/** The tool instances the agent has now, by the name it calls them by (`context.toolInstances`). */
+type AgentTools = Readonly<Record<string, BaseTool>>;
+
 const words = (text: string): string[] => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 
 /** `term` from a query matches `word` of a tool exactly, or as a prefix of 4+ letters ("task" ~ "tasks"). */
@@ -56,12 +59,18 @@ export class AgentToolSearch {
   }
 
   /** The request's tool definitions, given the tools the agent has now. */
-  requestToolSchemas(toolNames: readonly string[], provider: LLMProvider | null): Array<Record<string, unknown>> {
+  requestToolSchemas(tools: AgentTools, provider: LLMProvider | null): Array<Record<string, unknown>> {
     const schemaProvider = new ToolSchemaProvider();
-    if (this.listedToolNames === null) return schemaProvider.buildSchema(toolNames, provider);
+    const toolNames = Object.keys(tools);
+    if (this.listedToolNames === null) {
+      return schemaProvider.formatDefinitions(this.definitionsOf(toolNames, tools), provider);
+    }
     const present = new Set(toolNames);
     return [
-      ...schemaProvider.buildSchema(this.listedToolNames.filter((name) => present.has(name)), provider),
+      ...schemaProvider.formatDefinitions(
+        this.definitionsOf(this.listedToolNames.filter((name) => present.has(name)), tools),
+        provider,
+      ),
       ...schemaProvider.formatDefinitions(this.runtimeToolDefinitions, provider),
     ];
   }
@@ -72,14 +81,13 @@ export class AgentToolSearch {
   }
 
   /**
-   * Searches the agent's searchable tools (`toolNames`, the tools it has now, minus the listed
-   * ones). Exact names in the query return those tools; otherwise words are matched against
-   * names, argument names and descriptions. At most 5 results, each with its full definition.
+   * Searches the agent's searchable tools (`tools`, the tools it has now, minus the listed ones),
+   * each described by its own definition. Exact names in the query return those tools; otherwise
+   * words are matched against names, argument names and descriptions. At most 5 results, each with
+   * its full definition.
    */
-  search(query: string, toolNames: readonly string[]): string {
-    const definitions = this.searchableToolNames(toolNames)
-      .map((name) => defaultToolRegistry.getToolDefinition(name))
-      .filter((definition): definition is ToolDefinition => Boolean(definition));
+  search(query: string, tools: AgentTools): string {
+    const definitions = this.definitionsOf(this.searchableToolNames(Object.keys(tools)), tools);
     const found = findExactNames(query, definitions) ?? rankByWords(query, definitions);
     if (!found.length) {
       const names = definitions.map((definition) => definition.name);
@@ -87,14 +95,38 @@ export class AgentToolSearch {
         ? `No searchable tool matches "${query}". Searchable tools: ${names.join(', ')}.`
         : 'There are no searchable tools.';
     }
-    const functions = new ToolSchemaProvider()
-      .formatDefinitions(found, null)
-      .map((schema) => JSON.stringify(schema.function));
     return [
       `Found ${found.length} tool${found.length === 1 ? '' : 's'}. Call one with call_tool: ` +
         '{"name": "<tool name>", "arguments": {<its arguments>}}.',
-      ...functions,
+      ...definitionLines(found),
     ].join('\n');
+  }
+
+  /**
+   * What to tell a model whose `call_tool` call to `toolName` had arguments that do not fit: that
+   * tool's definition, as `search_tools` returns it. `null` when the agent has no such tool or it
+   * cannot be described.
+   */
+  argumentsMismatchHelp(toolName: string, tools: AgentTools): string | null {
+    if (!Object.hasOwn(tools, toolName)) return null;
+    const [definition] = this.definitionsOf([toolName], tools);
+    if (!definition) return null;
+    return `The argument schema of '${toolName}': ${definitionLines([definition])[0]}. ` +
+      'Call it again through call_tool with arguments that match it.';
+  }
+
+  /**
+   * The definition of a tool the agent has: its own, else the registered one by that name. A
+   * tool with neither is left out, with a warning.
+   */
+  private definitionsOf(toolNames: readonly string[], tools: AgentTools): ToolDefinition[] {
+    const definitions: ToolDefinition[] = [];
+    for (const name of toolNames) {
+      const definition = tools[name]?.definition ?? defaultToolRegistry.getToolDefinition(name);
+      if (definition) definitions.push(definition);
+      else console.warn(`Tool '${name}' has no definition: it carries none and is not registered. Leaving it out.`);
+    }
+    return definitions;
   }
 
   private searchableToolNames(toolNames: readonly string[]): string[] {
@@ -103,6 +135,10 @@ export class AgentToolSearch {
     return toolNames.filter((name) => !listed.has(name) && name !== SEARCH_TOOLS_NAME && name !== CALL_TOOL_NAME);
   }
 }
+
+/** Each definition as the one JSON `{name, description, parameters}` line a model reads. */
+const definitionLines = (definitions: readonly ToolDefinition[]): string[] =>
+  new ToolSchemaProvider().formatDefinitions(definitions, null).map((schema) => JSON.stringify(schema.function));
 
 /** The tools named exactly in the query, or `null` when it names none. */
 const findExactNames = (query: string, definitions: readonly ToolDefinition[]): ToolDefinition[] | null => {
