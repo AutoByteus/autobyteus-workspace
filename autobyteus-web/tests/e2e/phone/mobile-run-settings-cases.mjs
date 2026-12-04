@@ -27,8 +27,7 @@
 //   MSP-63 AC-006  A live idle agent: the red stop icon ("Stop run"), the rows and Save disabled; one tap stops it; the rows
 //                  open; a change saves.
 //   MSP-64 AC-006  A working agent (a turn held open): the stop icon; one tap stops it; the rows open.
-//   MSP-65 REQ-008 A live Org member (the Org's planner, a run of the case's own): the stop, "Stop <the Org's name>" in visible
-//                  text on its own row (autobyteus-729 REQ-002); one tap stops the Org run;
+//   MSP-65 REQ-008 A live Org member (the Org's planner, a run of the case's own): the stop icon; one tap stops the Org run;
 //                  the phone stays on Settings with the rows open (no desktop route, no "Unsupported on phone"). Added by
 //                  API/E2E (autobyteus-458 round 1, F-1).
 import { randomUUID } from 'node:crypto';
@@ -601,8 +600,7 @@ export const runRunSettingsCases = async (probe) => {
     assert(created.success, created.message);
     const orgRunId = created.agentOrgRunId;
     const orgConfig = async () => (await gql('query($id:String!){getAgentOrgRunConfig(orgRunId:$id){isActive executionTree}}', { id: orgRunId })).getAgentOrgRunConfig;
-    const orgTree = (await orgConfig()).executionTree.rootOrg;
-    const planner = orgTree.members.find((member) => member.address === '/planner')?.agentRunId;
+    const planner = (await orgConfig()).executionTree.rootOrg.members.find((member) => member.address === '/planner')?.agentRunId;
     assert(planner, 'the Org\'s planner');
     await sendOver(stack.wsUrl(`agent-org/${orgRunId}`), { root_subject_kind: 'agent_org', root_run_id: orgRunId, target_agent_run_id: planner,
       command_id: randomUUID(), message_id: randomUUID(), dedupe_key: randomUUID(), content: 'SETTINGS-458-ORG HOLD_TURN', context_file_paths: [], image_urls: [] });
@@ -617,7 +615,7 @@ export const runRunSettingsCases = async (probe) => {
     await openRow(page, key);
     await page.locator(sel('mobile-run-conversation')).waitFor({ timeout: 20_000 });
     await openSettings();
-    await waitFor('the stop', async () => Boolean((await settingsState()).stop), 20_000).catch(() => undefined);
+    await waitFor('the stop icon', async () => Boolean((await settingsState()).stop), 20_000).catch(() => undefined);
     const live = await settingsState();
     await shot(page, 'MSP-65-settings-org-member-live');
     await page.locator(sel('mobile-run-settings-stop')).click();
@@ -628,9 +626,8 @@ export const runRunSettingsCases = async (probe) => {
     const nodeAfterStop = (await orgConfig()).isActive;
     await shot(page, 'MSP-65-settings-org-member-after-stop');
     if (stopped.open) await page.goBack();
-    const details = { orgRunId, orgName: orgTree.orgDefinitionName, live, stopped, url: new URL(url).pathname + new URL(url).search, nodeAfterStop };
-    assert(live.stop?.text === `Stop ${orgTree.orgDefinitionName}` && live.stop.label === null && live.subject?.startsWith('planner') && /in Delivery Org$/.test(live.status ?? ''),
-      'REQ-008, autobyteus-729 REQ-002 the live Org member: the stop names the Org in visible text', details);
+    const details = { orgRunId, live, stopped, url: new URL(url).pathname + new URL(url).search, nodeAfterStop };
+    assert(live.stop?.label === 'Stop run' && live.subject?.startsWith('planner') && /in Delivery Org$/.test(live.status ?? ''), 'REQ-008 the live Org member: the stop icon', details);
     assert(nodeAfterStop === false, 'REQ-008 one tap stops the Org run', details);
     assert(!/unsupported=/.test(url) && stopped.open && !stopped.stop && stopped.runtimeDisabled === false, 'REQ-008 after the stop the phone stays on Settings with the rows open', details);
     return details;

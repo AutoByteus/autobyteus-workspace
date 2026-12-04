@@ -346,10 +346,6 @@ export type SavedRunMemberTree = Readonly<{
 
 const nameAt = (address: string): string => address.split('/').filter(Boolean).at(-1) ?? address
 
-/** A saved Team or Org run's name, as Settings name the run (its tree on the desktop, its stop on both; autobyteus-729). */
-export const savedRunName = (input: Readonly<{ kind: 'team'; tree: TeamRunExecutionTreeDto }> | Readonly<{ kind: 'agent_org'; tree: AgentOrgExecutionTree }>): string =>
-  input.kind === 'team' ? input.tree.root_team.team_definition_name : input.tree.rootOrg.orgDefinitionName
-
 /**
  * A saved Team or Org run: what each scope was saved with, with this edit's model and thinking
  * (`planner.draftSelection`, with its agent runtime; non-customized members follow their parent's edit) and, for a
@@ -382,7 +378,7 @@ export const buildSavedRunMemberTree = (
     // Teams are flat: the root Team's members are its Agents.
     const coordinator = input.tree.root_team.coordinator_address
     return Object.freeze({
-      name: savedRunName(input),
+      name: input.tree.root_team.team_definition_name,
       root,
       nodes: Object.freeze(input.tree.root_team.members.map((member) => memberNode({
         key: member.address, kind: 'agent', name: nameAt(member.address), agentRunId: member.agent_run_id, isCoordinator: member.address === coordinator,
@@ -415,5 +411,5 @@ export const buildSavedRunMemberTree = (
       }, deps)),
     }, deps)
   })
-  return Object.freeze({ name: savedRunName(input), root, nodes: Object.freeze(nodes) })
+  return Object.freeze({ name: org.orgDefinitionName, root, nodes: Object.freeze(nodes) })
 }

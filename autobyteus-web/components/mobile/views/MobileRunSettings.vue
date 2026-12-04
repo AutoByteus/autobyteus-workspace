@@ -1,7 +1,6 @@
 <template>
   <!-- Settings (autobyteus-458, UIS-003): the open run's runtime and model, changed while the run is stopped; a live run
-       shows its stop first: an agent run the desktop's small red stop icon at the right of its name, a member of a Team or
-       Org run a row of its own that names that run (autobyteus-729). The rows are New run's; the selection, Save
+       shows the desktop's small red stop icon at the right of its name first. The rows are New run's; the selection, Save
        and the node's refusal are the desktop's saved-run settings (`useExistingRunConfigStore`). Every run has it
        (autobyteus-522): a run on another node shows one sentence instead of the rows and Save. -->
   <section class="fixed inset-0 z-20 flex h-[100dvh] flex-col bg-white text-slate-900" data-testid="mobile-run-settings">
@@ -14,9 +13,9 @@
           <span class="block truncate text-base font-semibold leading-5">{{ displayName }}</span>
           <span class="block truncate text-xs leading-4 text-slate-500" data-testid="mobile-run-settings-status">{{ subjectLine.subtitle }}</span>
         </span>
-        <!-- A live agent run (the node changes a stopped run only): the desktop's small red stop icon; one tap, no confirmation. -->
+        <!-- A live run (the node changes a stopped run only): the desktop's small red stop icon; one tap, no confirmation. -->
         <button
-          v-if="live && scope.kind === 'agent'"
+          v-if="live"
           type="button"
           class="-mr-2 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-red-500 active:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 disabled:opacity-50"
           :aria-label="t('mobile.settings.stopRun')"
@@ -28,20 +27,6 @@
           <Icon icon="heroicons:stop-20-solid" class="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-
-      <!-- A live Team's or Org's member (autobyteus-729 REQ-002): the stop stops that whole run, so it says so by the run's
-           name, in words, on a row of its own; one tap, no confirmation. Its accessible name is its text. -->
-      <button
-        v-if="namedStop"
-        type="button"
-        class="mb-2 flex min-h-[2.75rem] w-full items-center justify-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-[0.9375rem] font-semibold leading-5 text-red-600 active:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 disabled:opacity-50"
-        :disabled="stopAction.pending.value"
-        data-testid="mobile-run-settings-stop"
-        @click="stopAction.stop"
-      >
-        <Icon icon="heroicons:stop-20-solid" class="h-5 w-5 flex-shrink-0" aria-hidden="true" />
-        <span class="min-w-0 break-words">{{ namedStop }}</span>
-      </button>
 
       <!-- A run on another node: this node cannot change it (REQ-004). -->
       <p v-if="scope.kind === 'remote'" class="py-3 text-[0.9375rem] leading-6 text-slate-600" data-testid="mobile-run-settings-remote">{{ t('mobile.settings.remoteRun', { node: remoteView.remote.value?.nodeName ?? '' }) }}</p>
@@ -95,7 +80,6 @@ import type { ExistingAgentRunSelection } from '~/types/agent/ExistingRunModelCo
 import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWorkspaceTarget';
 import { mobileRunSettingsScope, type MobileRunSettingsScope } from '~/utils/mobile/mobileRunSettingsScope';
 import { mobileRunSubjectLine } from '~/utils/mobile/mobileRunSubjectLine';
-import { savedRunName } from '~/utils/runSettings/runMemberTree';
 
 const props = defineProps<{ target: ActiveAgentWorkspaceTarget; parentName: string | null }>();
 const emit = defineEmits<{ (event: 'back'): void }>();
@@ -199,14 +183,4 @@ const stopSubject = computed<RunStopSubject | null>(() => {
   return { kind: 'agent_org', orgRunId: open.orgRunId };
 });
 const stopAction = useRunStopAction(stopSubject, { shell: 'mobile', onStopped: async () => { await store.reloadCanonical(); } });
-
-/** A live Team's or Org's member: the stop's words, naming the run it stops (autobyteus-729 REQ-002); `null` otherwise. */
-const namedStop = computed<string | null>(() => {
-  const current = draft.value;
-  if (!live.value || !current || current.kind === 'agent' || current.kind !== scope.value.kind) return null;
-  const name = current.kind === 'team'
-    ? savedRunName({ kind: 'team', tree: current.executionTree })
-    : savedRunName({ kind: 'agent_org', tree: current.executionTree });
-  return t(stopAction.pending.value ? 'runSettings.stoppingNamed' : 'runSettings.stopNamed', { name });
-});
 </script>

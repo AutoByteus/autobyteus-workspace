@@ -190,11 +190,11 @@ describe('the phone Settings for the open run (autobyteus-458)', () => {
     expect(wrapper.emitted('back')).toBeUndefined();
   });
 
-  it.each(['idle', 'running'])('REQ-008 a live %s agent run: the red stop icon in its subject row (729 REQ-003: unchanged), rows and Save disabled; one tap stops, the run is read again, the rows open', async (status) => {
+  it.each(['idle', 'running'])('REQ-008 a live %s run: the red stop icon, rows and Save disabled; one tap stops, the run is read again, the rows open', async (status) => {
     mocks.store = makeStore(agentDraft(true));
     mocks.store.reloadCanonical = vi.fn(async () => { mocks.store.draft = agentDraft(false); return true; });
     const wrapper = await mountSettings(agentTarget(status));
-    const stop = wrapper.get('[data-testid="mobile-run-settings-subject"]').get('[data-testid="mobile-run-settings-stop"]');
+    const stop = wrapper.get('[data-testid="mobile-run-settings-stop"]');
     expect(stop.attributes('aria-label')).toBe('Stop run');
     expect(stop.attributes('title')).toBe('Stop run');
     expect(stop.text()).toBe('');
@@ -296,62 +296,6 @@ describe('the phone Settings for the open run (autobyteus-458)', () => {
     expect(mocks.store.loadAgentCanonical).not.toHaveBeenCalled();
     expect(mocks.store.clear).toHaveBeenCalled();
     expect(mocks.stop.subject.value).toBeNull();
-  });
-
-  // autobyteus-729 REQ-002 (AC-003, QR-001): with a member of a Team or Org run open, the stop names that run in visible
-  // text on its own row, never beside the member's name.
-  const memberSelection = { runtimeKind: 'antigravity_cli', llmModelIdentifier: 'gemini-3.8-flash-low', llmConfig: null };
-  const liveTeamDraft = (isActive = true) => reactive({ kind: 'team', teamRunId: 'team-3', isActive, editability: { editable: !isActive, reason: null },
-    executionTree: { root_team: { team_definition_name: 'Stop Three' } },
-    planner: { scopesByAddress: { '/b': { originalSelection: memberSelection, draftSelection: { ...memberSelection } } } } });
-  const memberBTarget = () => ({ kind: 'standalone_team_member', access: 'live', context: reactive({
-    config: { agentDefinitionId: 'def', agentDefinitionName: 'Member B', runtimeKind: 'antigravity_cli' }, state: { runId: 'b-run', currentStatus: 'running' } }),
-  browse: { kind: 'teamMember', teamRunId: 'team-3', memberAddress: '/b', agentRunId: 'b-run' }, workspaceRootPath: null,
-  team: { rootRunId: 'team-3', focusedMemberAddress: '/b', teamDefinitionName: 'Stop Three' }, collaborationMessages: { memberIdentityByAgentRunId: () => ({}) } });
-
-  it('729 a live Team\'s member: "Stop <Team name>" in visible text on its own row, none in the member\'s row; one tap stops the Team', async () => {
-    mocks.store = makeStore(liveTeamDraft());
-    const wrapper = await mountSettings(memberBTarget(), 'Stop Three');
-    const subject = wrapper.get('[data-testid="mobile-run-settings-subject"]');
-    expect(subject.text()).toContain('Member B');
-    expect(subject.find('button').exists()).toBe(false);
-    const stop = wrapper.get('[data-testid="mobile-run-settings-stop"]');
-    expect(stop.text()).toBe('Stop Stop Three');
-    // Its accessible name is its text: no label or title that says otherwise.
-    expect(stop.attributes('aria-label')).toBeUndefined();
-    expect(stop.attributes('title')).toBeUndefined();
-    await stop.trigger('click');
-    await flushPromises();
-    expect(mocks.stop.stop).toHaveBeenCalledTimes(1);
-    expect(mocks.stop.subject.value).toEqual({ kind: 'team', teamRunId: 'team-3' });
-  });
-
-  it('729 while the Team stops: "Stopping <Team name>…", disabled', async () => {
-    mocks.store = makeStore(liveTeamDraft());
-    mocks.stop.pending.value = true;
-    const wrapper = await mountSettings(memberBTarget(), 'Stop Three');
-    const stop = wrapper.get('[data-testid="mobile-run-settings-stop"]');
-    expect(stop.text()).toBe('Stopping Stop Three…');
-    expect(stop.attributes('disabled')).toBeDefined();
-  });
-
-  it('729 a live Org\'s member: "Stop <Org name>"', async () => {
-    mocks.store = makeStore(reactive({ kind: 'agent_org', orgRunId: 'org-1', isActive: true, editability: { editable: false, reason: null },
-      executionTree: { rootOrg: { orgDefinitionName: 'Launch Org' } },
-      planner: { scopesByAddress: { '/research/lead': { originalSelection: memberSelection, draftSelection: { ...memberSelection } } } } }));
-    const target = { kind: 'agent_org_team_member', access: 'live', context: contextOf('member-2', 'idle'),
-      browse: { kind: 'agentOrgMember', orgRunId: 'org-1', memberAddress: '/research/lead', agentRunId: 'member-2' },
-      workspaceRootPath: null, root: { orgRunId: 'org-1' }, address: '/research/lead',
-      team: { rootRunId: 'org-1', focusedMemberAddress: '/lead', teamDefinitionName: 'Research' }, collaborationMessages: { memberIdentityByAgentRunId: () => ({}) } };
-    const wrapper = await mountSettings(target);
-    expect(wrapper.get('[data-testid="mobile-run-settings-stop"]').text()).toBe('Stop Launch Org');
-    expect(wrapper.get('[data-testid="mobile-run-settings-subject"]').find('button').exists()).toBe(false);
-  });
-
-  it('729 a stopped Team\'s member: no stop', async () => {
-    mocks.store = makeStore(liveTeamDraft(false));
-    const wrapper = await mountSettings(memberBTarget(), 'Stop Three');
-    expect(wrapper.find('[data-testid="mobile-run-settings-stop"]').exists()).toBe(false);
   });
 
   it('leaving clears the store (unsaved choices are dropped)', async () => {

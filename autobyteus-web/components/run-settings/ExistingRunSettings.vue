@@ -5,7 +5,7 @@
         <RunSubjectHeader :kind="headerKind" :name="headerName" :status="subjectFailed ? 'error' : headerActive ? 'active' : 'stopped'">
           <!-- REQ-014: a running run has a small red stop icon right after its status; on a copy it stops that copy. -->
           <button
-            v-if="headerStop && !headerStop.named"
+            v-if="headerStop"
             type="button"
             class="-ml-1 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-red-500 transition-colors hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 disabled:cursor-default disabled:opacity-60"
             :disabled="headerStop.pending"
@@ -23,21 +23,6 @@
             <RemoteNodeChip v-if="subjectNode.remoteNode" :node-name="subjectNode.remoteNode" />
           </template>
         </RunSubjectHeader>
-
-        <!-- autobyteus-729 REQ-002: the header shows an agent of the run the stop stops (a member, a Team copy's member), so the
-             stop says which run, by name, on a line of its own. Its accessible name is its text. -->
-        <div v-if="headerStop?.named" class="-mt-2 mb-4">
-          <button
-            type="button"
-            class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-red-200 px-2.5 py-1 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 disabled:cursor-default disabled:opacity-60"
-            :disabled="headerStop.pending"
-            :data-test="headerStop.testId"
-            @click="headerStop.run"
-          >
-            <Icon icon="heroicons:stop-20-solid" class="h-3.5 w-3.5 flex-shrink-0" :class="headerStop.pending ? 'animate-pulse motion-reduce:animate-none' : ''" aria-hidden="true" />
-            <span class="min-w-0 break-words">{{ headerStop.label }}</span>
-          </button>
-        </div>
 
         <!-- A member or a Team copy's member: this agent, or its group's settings (DEC-002). -->
         <div v-if="groupLabel" class="mb-4 inline-flex rounded-lg bg-gray-100 p-0.5 text-xs font-medium" role="group" data-test="run-settings-switch">
@@ -272,25 +257,16 @@ const headerActive = computed(() => {
   if (props.subject.origin === 'delegated') return props.subjectActive
   return props.isActive
 })
-/** The stop's words naming the run it stops (autobyteus-729). */
-const namedStopLabel = (name: string, pending: boolean) => t(pending ? 'runSettings.stoppingNamed' : 'runSettings.stopNamed', { name })
-/**
- * What the header's stop stops: the run, or for a copy that copy (a Team copy's member: its Team copy). A remote copy has
- * none. `named` (autobyteus-729 REQ-002): the header shows another agent than the run it stops, so it is a line that names
- * that run; the run's own view keeps the icon with its label (REQ-003).
- */
+/** What the header's stop icon stops: the run, or for a copy that copy (a Team copy's member: its Team copy). A remote copy has none. */
 const headerStop = computed(() => {
   if (props.subject.origin !== 'delegated') {
-    if (!props.isActive) return null
-    const named = cardNode.value !== null
-    return { named, label: named ? namedStopLabel(props.name, props.stop.pending) : props.stop.label, pending: props.stop.pending,
-      testId: 'existing-run-stop', run: () => emit('stop') }
+    return props.isActive ? { label: props.stop.label, pending: props.stop.pending, testId: 'existing-run-stop', run: () => emit('stop') } : null
   }
   const owner = props.subject.subject.delegated?.stop ? props.subject.subject : props.subject.group
   const facts = owner?.delegated
   if (!owner || !facts?.stop || !(facts.running || facts.stopping)) return null
   const reference = facts.stop
-  return { named: owner !== cardNode.value, label: namedStopLabel(owner.name, facts.stopping), pending: facts.stopping,
+  return { label: t(facts.stopping ? 'runSettings.delegated.stopping' : 'runSettings.delegated.stop', { name: owner.name }), pending: facts.stopping,
     testId: 'run-member-stop', run: () => emit('stop-delegated', reference) }
 })
 const saveText = computed(() => {

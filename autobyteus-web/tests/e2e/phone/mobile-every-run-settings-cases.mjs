@@ -5,9 +5,7 @@
 // stack's run on beta.
 //
 //   MSP-67 AC-001  The founder's case: a PTM run delegates a Team; the phone opens the task team's member, live: ⋮ has
-//                  Settings; the stop reads "Stop <the task team's name>" in visible text (its accessible name too) on a
-//                  row of its own, not in the member's row (autobyteus-729 REQ-002, AC-003); it stops the task team's run
-//                  (the PTM run as it was); the rows open; Grok Build /
+//                  Settings; the stop icon stops the task team's run (the PTM run as it was); the rows open; Grok Build /
 //                  grok-4.7 saved: back in the conversation; the node holds the member's new launch, the other member as it
 //                  was; Settings again shows it; a message from the phone continues the task team.
 //   MSP-68 AC-002  The PTM's task agent, live: the stop stops that agent run only; then stopped, Save changes that run only.
@@ -45,7 +43,7 @@ export const runEveryRunSettingsCases = async (probe) => {
   };
   const teamRun = async (id) => {
     const r = (await gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){isActive executionTree}}', { id })).getTeamRunResumeConfig;
-    return { isActive: r.isActive, name: r.executionTree.root_team?.team_definition_name ?? null, members: Object.fromEntries((r.executionTree.root_team?.members ?? []).map((m) => [m.address,
+    return { isActive: r.isActive, members: Object.fromEntries((r.executionTree.root_team?.members ?? []).map((m) => [m.address,
       { agentRunId: m.agent_run_id, runtimeKind: m.launch_configuration?.runtime_kind, model: m.launch_configuration?.llm_model_identifier }])) };
   };
   const orgRun = async (id) => {
@@ -91,11 +89,6 @@ export const runEveryRunSettingsCases = async (probe) => {
       save: Boolean(root?.querySelector('[data-testid="mobile-run-settings-save"]')),
       saveDisabled: root?.querySelector('[data-testid="mobile-run-settings-save"]')?.disabled ?? null,
       stop: Boolean(root?.querySelector('[data-testid="mobile-run-settings-stop"]')),
-      // autobyteus-729: what the stop says on screen, its accessible name, and whether it sits in the member's own row.
-      stopText: text('mobile-run-settings-stop'),
-      stopName: (() => { const stop = root?.querySelector('[data-testid="mobile-run-settings-stop"]');
-        return stop ? (stop.getAttribute('aria-label') ?? stop.textContent?.replace(/\s+/g, ' ').trim() ?? null) : null; })(),
-      stopInSubject: Boolean(root?.querySelector('[data-testid="mobile-run-settings-subject"] [data-testid="mobile-run-settings-stop"]')),
       remote: text('mobile-run-settings-remote'), error: text('mobile-run-settings-error'),
     };
   });
@@ -157,9 +150,9 @@ export const runEveryRunSettingsCases = async (probe) => {
     await option.click();
     await sheet.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => undefined);
   };
-  /** Settings open on a live run: one tap on its stop (an icon, or a member's named stop row); `stopped` says when the node let the run go. */
+  /** Settings open on a live run: one tap on the stop icon; `stopped` says when the node let the run go. */
   const stopFromSettings = async (stopped) => {
-    await waitFor('the stop', async () => (await settingsState()).stop, 30_000).catch(() => undefined);
+    await waitFor('the stop icon', async () => (await settingsState()).stop, 30_000).catch(() => undefined);
     const live = await settingsState();
     if (live.stop) await page.locator(sel('mobile-run-settings-stop')).click();
     await waitFor('the run stopped on the node', stopped, 60_000).catch(() => undefined);
@@ -217,9 +210,7 @@ export const runEveryRunSettingsCases = async (probe) => {
     await terminate.team(team).catch(() => undefined);
     const details = { entries, stop, before, afterStop, saved, after: after.members, again, continued: { isActive: continued.isActive, reviewer: continued.members['/reviewer'] } };
     assert(entries.at(-1) === 'settings', 'REQ-001 ⋮ → Settings, the last entry (autobyteus-534), on a task team\'s member', details);
-    assert(stop.live.stop && /^reviewer/.test(stop.live.subject ?? ''), 'REQ-003 the live member: the stop', details);
-    assert(stop.live.stopText === `Stop ${before.team.name}` && stop.live.stopName === stop.live.stopText && !stop.live.stopInSubject,
-      'autobyteus-729 REQ-002 the stop says "Stop <the task team\'s name>" in visible text on its own row, not in the member\'s row', details);
+    assert(stop.live.stop && /^reviewer/.test(stop.live.subject ?? ''), 'REQ-003 the live member: the stop icon', details);
     assert(afterStop.team === false && afterStop.ptm.isActive === before.ptm.isActive, 'REQ-003 the stop stops the task team\'s run; the PTM run as it was', details);
     assert(stop.stopped.runtimeDisabled === false, 'REQ-003 then the rows open', details);
     assert(saved.back && grok(after.members['/reviewer']) && !grok(after.members['/editor']) && after.members['/editor']?.runtimeKind === before.team.members['/editor']?.runtimeKind,
