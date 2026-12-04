@@ -227,6 +227,7 @@ None.
 | CON-004 | Merge plan names every file outside `tickets/` and every user-visible text change (release-note lines) | PTM/Mac, 2026-12-03 |
 | CON-005 | No merge or push to origin/personal before the PTM confirms; no release; disposable instances only; docker-8001/8002 and the running desktop app untouched | Task |
 | CON-006 | Before the merge plan goes to the PTM: refresh the branch onto the current origin/personal head (at the time of the message, 76049d5fe1, after autobyteus-688 Part B, 667 files; 144 commits ahead of this ticket's base 4a8c53c0f4) and re-run the checks the refresh affects, reusing the other recorded results (reusing-test-results.md). The merge hold stands; a beta.9 release may come first | PTM, 2026-12-03 |
+| CON-007 | `autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts` is a shared file (Mac's 725, the Applications PTM's autobyteus-16, autobyteus-23). This branch must not change it. The RC-34 debug instrumentation (`evidence/API-18c-rc34-debug-instrumentation.diff`) stays evidence only. Checked 2026-12-04: no commit since base 4a8c53c0f4 and no uncommitted change touches it | PTM / Mac release coordinator, 2026-12-04 |
 
 ## Architecture Phase Input
 
