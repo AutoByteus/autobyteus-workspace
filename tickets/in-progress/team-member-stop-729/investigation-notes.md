@@ -1,0 +1,165 @@
+# Investigation Notes — autobyteus-729
+
+## Investigation Meta
+
+- Package identifier: `team-member-stop-729`
+- Request / ticket: autobyteus-729 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`): "Stop on a Team member seems to stop the WHOLE Team, not just that member"
+- Workspace root: `/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729`
+- Repository mode: `Git`
+- Task worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729`, `codex/autobyteus-729-team-member-stop`
+- Resolved base remote / branch / revision: `origin/personal` @ `130b3056fa` (fetched 2026-12-04 05:16)
+- Finalization target remote / branch: `origin/personal` (merge only on the PM's merge go; no release)
+- Bootstrap result: worktree created from `origin/personal` 130b3056fa
+- Bootstrap blocker: None
+- Current solution revision ID: `SR-001`
+- Authorities read (requirements reading gate; 2026-12-04): `references/requirements-engineering.md`, `references/finding-the-cause.md`, `references/ticket-scope.md`; TESTING.md "Machine load"; global memory founder rules; my lessons L1–L9
+- Investigation status: reproduction done (see Runtime findings); requirements Ready for Approval (one `Needs user` decision)
+
+## Initial Request And Clarifications
+
+- Original request (founder, 2026-12-04 ~05:12, phone, docker-8001): "I feel currently the stop button stop the whole team not individual, please ask the software engineering team to find out". Screenshot: the phone run list with the delegated Team "job application team" (under a Project Task Manager run), its member "job application agent" selected with the blue running dot, the two other members grey.
+- Clarifications: he did not say which stop he pressed. The PM's note (2026-12-04): reproduce first; say in plain words which control did what; check beta.8 (his node) and current personal; red test first; extend the stop probe with a three-member case; rule files only with the founder's yes; do not read his run.
+- User-supplied facts: node docker-8001 runs beta.8 (`v1.5.15-beta.8`, `0aa999bdc2`), which serves the phone web.
+- Initial ambiguity: which control; whether anything on the server cascades.
+
+## Product And Domain Understanding
+
+- Product area: stopping work in a Team run, on the phone and the desktop.
+- Two kinds of "stop" exist:
+  1. **The composer's Stop** ("Stop generation", the square button where Send is): ends the current turn of the agent the conversation shows. The run stays live; the agent waits for the next message.
+  2. **The run's stop** (the small red square icon): ends the run. For a Team it ends the whole Team run, all members ("Terminate team"); the run can be resumed by a message.
+- Grey dot = offline (not started or stopped); green = idle (live, waiting); blue pulsing = running (`utils/agentActivityPresentation.ts`). In the screenshot the two grey members had not started (a Team starts a member at its first message).
+
+## Source Log
+
+| Date | Source Type | Exact Source / Command / Query | Why Consulted | Relevant Finding | Follow-Up |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-04 | User | Task screenshot `ctx_15208bfda73c__12.jpg` | What he saw | Delegated Team under a PTM run; member "job application agent" selected and running; b, c grey (offline) | Which screen he pressed on is not shown |
+| 2026-12-04 | Code | `autobyteus-web/components/agentInput/AgentUserInputTextArea.vue:318` handleStop → `composables/agentInput/useComposerTarget.ts:78` → `stores/activeContextStore.ts:256` | Composer Stop path | Calls the active target's `interaction.interrupt()` | — |
+| 2026-12-04 | Code | `stores/activeContextStore.ts:96-120` (Team view), `stores/agentRunCollaborationStore.ts:218` childTargetFor + `stores/delegatedRunsStore.ts:139-150` (a delegated Team's member) | Which member the Stop names | Both build the member target from the member the view shows (`context.state.runId` / `subject.agentRunId`) → `agentTeamRunStore.interruptFocusedMemberGeneration({teamRunId, agentRunId})` | — |
+| 2026-12-04 | Code | `services/agentStreaming/TeamStreamingService.ts:170` | Wire | Sends `INTERRUPT_GENERATION {command_id, agent_run_id}` on that Team's `/ws/agent-team/<id>` | — |
+| 2026-12-04 | Code | server `services/agent-streaming/agent-team-stream-handler.ts:131,154-176`, `team-interrupt-generation-command-handler.ts`, `agent-team-execution/local/flat-team-execution-manager.ts:124-133` → `flat-team-agent-execution-handle.ts:78` → `agent-execution/domain/agent-run.ts:309` → `agent-run-interrupt-state.ts` | Server effect | One member's `AgentRun.interrupt()`; no Team-level action; the interrupt state is per run | Reproduce |
+| 2026-12-04 | Code | `components/mobile/views/MobileRunSettings.vue:10-27,153-161`, `utils/mobile/mobileRunSettingsScope.ts`, `composables/runSettings/useRunStopAction.ts` | Phone Settings stop | The screen's first line shows the **member's** name, "Running · in <Team>", and a red stop icon (accessible name "Stop run", no visible text, one tap, no confirmation). For a Team member the stop subject is `{kind:'team', teamRunId}` → `agentTeamRunStore.terminateTeamRun` → `TerminateAgentTeamRun`: the **whole Team**. Shown whenever the Team run is live (`draft.isActive`), also when this member is idle or not started | Wording / placement |
+| 2026-12-04 | Code | `components/run-settings/ExistingRunSettings.vue:5-17,243-266`, `components/workspace/config/ExistingRunConfigEditor.vue:170-177` | Desktop Settings stop | With a member open, the header shows the **member's** name (`headerName = cardNode.name`) with the red stop icon right after it; its tooltip says "Terminate team" (a standalone Team) or "Stop <Team name>" (a delegated Team copy, `runSettings.delegated.stop`); it stops the whole Team | Wording / placement |
+| 2026-12-04 | Code | `components/runList/RunListRow.vue:66-79,210-217`, `RunListRowActions.vue` | Desktop run list | The Team row's stop: "Terminate team", whole Team. Member rows have no stop | — |
+| 2026-12-04 | Code | `components/workspace/history/WorkspaceDelegatedRunRow.vue:172-181,327-332`, `DelegatedStopButton.vue` | Delegated rows (desktop tree under the PTM) | Only a Task agent row and a task Team row get a stop ("Stop <name>"); a member of a Team copy has none ("A copy itself, never one member of a Team copy") | — |
+| 2026-12-04 | Code | `components/mobile/runList/*.vue` (grep for stop) | Phone run list | No stop control on the phone's run list | — |
+| 2026-12-04 | Doc | `tickets/done/phone-run-model-runtime-458/requirements-doc.md` REQ-008, DEC-003, DEC-004; `tickets/done/phone-settings-every-run-522/requirements-doc.md` REQ-003, DEC-002 | Why the Settings stop stops the Team | Approved: "For a Team or Org member the stop stops the Team or Org run, as on the desktop"; one tap, no confirmation (founder, DEC-003); shown for every live run (DEC-004); a task team member's stop stops the task team's run (522 DEC-002). Reason: the node changes runtime/model only on a stopped run | The behavior is by design; its wording next to the member's name is what misleads |
+| 2026-12-04 | Code | server `agent-execution/services/agent-run-manager.ts:287`, `agent-run-service.ts:144` | Is there a "stop one member" operation? | `terminateAgentRun` stops standalone runs (and peers); no operation ends one member of a live Team. A member's only own stop is the interrupt (its turn) | A per-member terminate would be new server behavior |
+| 2026-12-04 | Command | `git diff v1.5.15-beta.8 HEAD -- <the stop files above>` | beta.8 vs personal | `MobileRunSettings.vue`, `mobileRunSettingsScope.ts`, `useRunStopAction.ts`, `ExistingRunSettings.vue`, `WorkspaceDelegatedRunRow.vue`, `DelegatedStopButton.vue`: no change. `delegatedRunsStore.ts`/`agentTeamRunStore.ts`/`TeamStreamingService.ts`: 688 Part B changes (member conversation from the member's stream; tool approval names the member); `interrupt: () => teams.interruptFocusedMemberGeneration(member)` identical in both. Server interrupt path: refactors only | beta.8 behaves as personal for every stop (Read) |
+| 2026-12-04 | Code | `autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.ts:136-148` | Runtime-specific result of a Stop | On AGY a Stop also ends the member's CLI process (`active=false`, phase `error`): the member shows **offline (grey)** after its Stop, and its next message restores it. Codex/Claude/native: the member stays live and goes idle (green) | Explains how one member's Stop can make the whole Team look stopped |
+
+| 2026-12-04 | Code | `autobyteus-collaboration-stream-contracts/src/team-aggregate-status.ts:27` `foldTeamAggregateStatus`; server `agent-collaboration/execution/run-status-service.ts:142`; web `utils/workspaceTeamAggregateStatus.ts`, `components/workspace/history/workspaceHistoryTeamBranchStatus.ts` `teamRunStatus` | The Team row's dot | A Team's own status is the highest of its members' statuses only (offline < idle < error < initializing < running); a live Team whose members are all offline shows **offline**, like a stopped Team (also a live Team before its first message) | DEC-004 |
+
+## Relevant Existing Behavior And Supported Product Paths
+
+| Behavior ID | Kind | Supported Trigger Or Governing Contract | Current Supported Product Behavior Path / Lifecycle | Current Outcome / Invariants | Evidence | Confidence / Unknown |
+| --- | --- | --- | --- | --- | --- | --- |
+| BEH-001 | User | The composer's Stop in a Team member's conversation (standalone Team or a delegated Team copy; phone and desktop) | Press Stop → one `INTERRUPT_GENERATION` for the member the view shows → that member's turn ends | Only that member's turn ends; the other members and the Team run are untouched | Code (rows above); Reproduced R1/R2 | High |
+| BEH-002 | User | The phone's Settings (⋮ → Settings) with a Team member open, Team live | Red stop icon next to the member's name, "Stop run", one tap → `TerminateAgentTeamRun` | The whole Team run ends: every member offline, the Team stopped | Code; Reproduced R3 | High |
+| BEH-003 | User | The desktop's run Settings with a Team member open | Red stop icon right after the member's name; tooltip "Terminate team" / "Stop <Team>"; one click | The whole Team run (or the whole Team copy) ends | Code | High (Read) |
+| BEH-004 | User | Desktop run list: Team row stop ("Terminate team"); a Team copy row's stop ("Stop <Team>") | One click | The whole Team ends; member rows have no stop | Code | High (Read) |
+| BEH-005 | System | A Stop on an AGY member | The member's process ends with the turn | That member shows offline; when the others never started, every dot is grey and the Team row shows offline | Code; Reproduced R2 (AGY) | High |
+
+## Relevant Codebase And Technical Facts
+
+| Path / Component / Contract | Current Responsibility Or Behavior | Requirement Implication | Architecture Question / Design Implication |
+| --- | --- | --- | --- |
+| `autobyteus-web/components/mobile/views/MobileRunSettings.vue` | Phone Settings: subject line (member name + status "· in <Team>") with the run's stop icon | The control that most plausibly produced the report; change its wording/placement | Show what it stops, by name, in visible text |
+| `autobyteus-web/composables/runSettings/useRunStopAction.ts` | Label per run kind ("Terminate run"/"Terminate team"/"Stop Agent Org") and the terminate call | Already has the right per-kind label; the phone ignores it (uses `mobile.settings.stopRun`) | Reuse its label owner |
+| `autobyteus-web/components/run-settings/ExistingRunSettings.vue` | Desktop Settings header: subject's name + stop icon whose label names the Team | Same ambiguity on the desktop (icon after the member's name, label only in the tooltip) | Same fix shape |
+| `autobyteus-web/components/agentInput/*` composer Stop | Member-only interrupt | Preserve | — |
+| `autobyteus-web/tests/e2e/stop-generation-probe.mjs` | Stop probe on a 2-member Team (coordinator only) | Extend: 3-member Team, prove only that member stopped | Implementation |
+
+## Runtime, Probe, Or Reproduction Findings
+
+Isolated node built from this worktree (`origin/personal` 130b3056fa; `pnpm install --frozen-lockfile`, `pnpm -C autobyteus-server-ts prepare:source && build`), temp data root and HOME, test data only, started under `env -i PATH HOME=<mktemp> TMPDIR`. Three-member Team `Stop Three` (a = coordinator, b, c), a fresh Team run per case; "working" = each member holds a scripted turn (`HOLD_TURN`). The script sends exactly what the app's controls send (mapping Read in the Source Log). Live = `/ws/run-status`; stored = `listWorkspaceRunHistory`. Recorded 2.5 s after each press. 2026-12-04 04:26 (AGY) and 04:29 (Codex) UTC.
+
+| Method / Command | Scenario | Observation | Established | Requirement Implication | Artifact |
+| --- | --- | --- | --- | --- | --- |
+| repro R1, scripted AGY (`agy-failure-cli.mjs`) | Composer Stop on a; a, b, c working | Answer `accepted`. Live after: a **offline**, b running, c running, Team running. Stored: Team active, not terminated; /a offline, /b running, /c running | Reproduced | Only a stopped (REQ-001 holds today) | `evidence/repro/evidence-antigravity_cli.json` |
+| repro R2, AGY | Composer Stop on a; only a working (b, c never started: the screenshot's state) | Live after: a, b, c **offline**, Team **offline** (grey). Stored: Team **active**, not terminated | Reproduced | The Team looks stopped though it runs (DEC-004) | same |
+| repro R3, AGY | Settings stop with a open (= `terminateAgentTeamRun`, the same call as "Terminate team" and a Team copy's "Stop <Team>"); a, b, c working | `success`. Live after: all offline, Team offline. Stored: Team **not active, terminated**; all offline | Reproduced | The whole Team stops: by design (458/522), wording misleads (REQ-002) | same |
+| repro R1, scripted Codex (`codex-scripted-notification-cli.mjs`) | as R1 | a **idle**, b running, c running, Team running; stored the same | Reproduced | Only a stopped | `evidence/repro/evidence-codex_app_server.json` |
+| repro R2, Codex | as R2 | a idle, b offline, c offline, Team **idle** (green); stored active | Reproduced | On Codex the Team does not look stopped | same |
+| repro R3, Codex | as R3 | all offline, Team offline; stored terminated | Reproduced | as R3 AGY | same |
+| `git diff v1.5.15-beta.8 HEAD` on the stop path (web: composer, Settings, run lists; server: team stream handler, interrupt handler, team execution, AgentRun, AGY backend, run-status service, the shared Team status fold) | beta.8 vs personal | No change to any stop's target or effect; differences are 688's last-activity times, input-row events and stream egress refactors | Read (not run on beta.8) | beta.8 behaves as personal for every stop | — |
+| Read: phone/desktop run lists | Member rows | No stop on any member row (desktop: only a Team row / Team copy row; phone: none) | Read | Nothing to fix there | — |
+
+Not covered by a run: a delegated Team copy under an agent run (its member's composer Stop goes through the same `interruptFocusedMemberGeneration` → the Team copy's own `/ws/agent-team/<id>`, Read in the Source Log); the browser clicks themselves (the probe extension, REQ-004, covers the composer on the desktop renderer).
+
+- Temporary diagnostics: None.
+- Reproduction for implementation to start from: `tickets/in-progress/team-member-stop-729/evidence/repro/team-member-stop-repro.mjs` (`node <it> --worktree <repo> --out <dir> --runtime antigravity_cli|codex_app_server`; needs `pnpm -C autobyteus-server-ts build`). It shows what each call does; the red tests for the wording are the web unit tests named in the design.
+
+## Stakeholder And User Evidence
+
+| Source / Actor | Need, Problem, Or Constraint | Evidence Strength | Requirement Implication | Open Question |
+| --- | --- | --- | --- | --- |
+| Founder | Stopping one member must not stop the whole Team; he cannot tell which stop does what | His words + screenshot | Each stop must say what it stops; a member's stop stops only that member | Which button he pressed (not needed to fix; asked through the PM as optional) |
+| Founder (458 DEC-003) | One tap, no confirmation for the Settings stop | Approved decision | A confirmation would change his decision: `Needs user` | — |
+
+## External Contracts, Standards, And Dependencies
+
+| Contract / Dependency | Version / Authority | Relevant Behavior Or Constraint | Evidence | Unknown / Risk |
+| --- | --- | --- | --- | --- |
+| Node rule "only a stopped run changes runtime/model" | 458 DEC-004; `studio-run-model-config-service.ts` | The Settings stop must stop the run that holds the member, i.e. the Team | 458/522 docs | — |
+
+## Persisted Data And State Facts
+
+- Affected stored or external subject: none (labels and placement only). No data contract change.
+
+## Product Design Request Context
+
+- Product Design request in the current input: `Not stated`.
+
+## Supplemental Artifact Inventory
+
+| Artifact Path | Owner | Purpose | Scope | Related Requirement / AC IDs | Status | Approval Applicability / State |
+| --- | --- | --- | --- | --- | --- | --- |
+| `evidence/repro/team-member-stop-repro.mjs` | Solution Designer | Reproduction of each stop's effect on a 3-member Team | Investigation | REQ-001…003 | Current | Evidence, no approval |
+| `evidence/repro/evidence-*.json`, `backend-*.log` | Solution Designer | Its results | Investigation | same | Current | Evidence |
+
+## Assumptions, Unknowns, And Risks
+
+| ID | Type | Description | Why It Matters | Resolution / Owner | Status |
+| --- | --- | --- | --- | --- | --- |
+| U-001 | Unknown | Which stop the founder pressed | Decides whether the report is wording (Settings) or the AGY grey look (composer) | Not needed for the fix: both are covered. The PM may ask him; his run is not read | Open (optional) |
+| U-002 | Unknown | The runtime of his Team | On AGY one member's Stop makes it grey | Not read (his data) | Open (optional) |
+
+## Requirement Implications
+
+- No server cascade: a member's composer Stop stops only that member on both runtimes (R1). Nothing to fix there; the probe extension (REQ-004) keeps it proved.
+- Two ways the founder can see "the whole Team stopped":
+  1. **The Settings stop** (⋮ → Settings on the phone; the Settings panel on the desktop) really stops the whole Team (R3), by an approved design, but it sits next to the member's name and says "Stop run" (phone) or only shows "Terminate team"/"Stop <Team>" as a tooltip (desktop) → REQ-002.
+  2. **The composer's Stop on an AGY Team** whose other members have not started: every dot, the Team's included, turns grey (R2 AGY), although the Team still runs → DEC-004 (`Needs user`).
+- The run lists offer no stop on a member row (desktop and phone): consistent with the Task's rule.
+
+## Notes For Architecture Design
+
+- REQ-002: the name of the run the stop stops comes from the loaded Settings draft (Team: `executionTree.root_team.team_definition_name`, as the desktop's `buildSavedRunMemberTree` names it, `utils/runSettings/runMemberTree.ts:383`; Org: `orgDefinitionName`, :416; a Team copy: its own Team draft on the phone, the group node's name on the desktop, `ExistingRunSettings.vue:261`).
+- One label owner: `useRunStopAction` already owns the per-kind labels for both surfaces; the phone overrides it with `mobile.settings.stopRun`.
+- DEC-004 option (b), if approved: one rule in `foldTeamAggregateStatus`'s caller for a live run (`run-status-service.ts:142`), not in each view.
+
+## Architecture Investigation (design round, SR-002, 2026-12-04)
+
+Read after the requirements were approved (SR-002). Base check: `origin/personal` moved from 130b3056fa to c4552efb5b; `git diff --stat 130b3056fa origin/personal` over every path this design touches shows no change (only `privateNetworkNodes` and `phoneConnectionWays` changed nearby).
+
+| ID | Source | Observation | Design use |
+| --- | --- | --- | --- |
+| A-01 | `autobyteus-collaboration-stream-contracts/src/team-aggregate-status.ts:27-38` | `foldTeamAggregateStatus(statuses, authority)`: the highest member status, `offline` when none ranks higher; the one team status rule, shared by server and web | The new live-run rule goes beside it, in the same file |
+| A-02 | `autobyteus-server-ts/src/agent-collaboration/execution/run-status-service.ts:139-145` | `RunStatusEntry.state`: an `agent` run → its agent's status; `agent_team` / `agent_org` → `foldTeamAggregateStatus(..., "live")` over its own agents. No notion of whether the run itself is live | Where the rule is applied for `/ws/run-status` |
+| A-03 | same file `:218-245` (`startLocal`) | A local run is live when its root is registered: `registrations.resolve(root)` at start; `onRegistrationChanged(root, registered => …)` later (registered → observe; unregistered → `allOffline()`). `allOffline()` tells a state only through `set()`, i.e. only when a member's status changes (`:197-206`) | The entry keeps one `rootLive` flag from these two points and tells its state when it changes (an all-offline AGY Team's unregistration changes no member) |
+| A-04 | same file `:249-262` (`startPeer`) | A peer run has no liveness signal: `RemoteRunSummaryEvent` holds `{nodeId, runId, reachable, title, statuses, launches}` | Peer Teams keep today's fold: FU-729-01 |
+| A-05 | `autobyteus-server-ts/src/agent-collaboration/execution/task/task-run-control.ts:41-53` | `runOwnStatus`: an active team (`getActiveTeamRun` non-null) folds its leaf statuses with `foldTeamAggregateStatus(..., "live")`; `null` (offline) when not running. The Task page shows it | Same gap; the active branch uses the new rule |
+| A-06 | `autobyteus-web` readers of `runStateOf({kind:'agent_team'}).status`: `useMobileRunTree.ts:81`, `WorkspaceTeamExecutionTree.vue:115`, `AgentRunTaskRows.vue:82`, `AgentOrgRunMemberTree.vue:152`, `workspaceHistoryTeamBranchStatus.ts:41` (`teamRunStatus`, used by `RunListRow.vue`, `mobileRunListRows.ts`), `runTreeDisplayRows.ts:87` | Every reader shows the value as a dot and status word; none decides liveness or a stop from it (liveness: `isActive`, `runStatus.isLive(agentRunId)`) | The meaning change reaches only displays; no reader changes |
+| A-07 | `workspaceHistoryTeamBranchStatus.ts:46-47` `teamDefinitionGroupStatus` | A Team group row: the highest over its runs' own states (`resolveTeamStatus(..., true)`) | A group with a live idle run now reads idle, not offline: correct ("has a live run") |
+| A-08 | `autobyteus-web/utils/workspaceTeamAggregateStatus.ts:23-30` `resolveTeamStatus(statuses, runAlive)`; callers `useMobileRunTree.ts:82` and `AgentOrgRunMemberTree.vue:158` (an Org's mounted Team, `runAlive` hard-coded `true`, also for a stopped Org), `teamDefinitionGroupStatus` | The web folds an Org's mounted Team from its members, with no liveness input; applying the live rule there would show a stopped Org's Team green | Not changed here: FU-729-02 (an Org's mounted Team needs its liveness from the node first) |
+| A-09 | `WorkspaceTeamExecutionTree.vue:31,180-181` + `runTreeDisplayRows.ts:87` + `WorkspaceDelegatedRunRow.vue:266-268` | `displayRow.teamStatus ?? teamStatusOf(row)`: `teamStatus` is set for every Team row, so `teamBranchStatus` runs only for agent rows, where it returns `Offline` at once (`workspaceHistoryTeamBranchStatus.ts:25`) and the row shows `currentStatus` instead | Dead code outside the touched files: FU-729-03 |
+| A-10 | `utils/runSettings/delegatedLaunchRows.ts:196,211` + `useDelegatedRunRows.ts:53` | A Team copy's `running` in Settings = any member `runStatus.isLive`; an AGY copy whose members were all stopped reads not running, so Settings offers no stop for it | Adjacent, not REQ-002's wording: FU-729-04 |
+| A-11 | `components/mobile/views/MobileRunSettings.vue:10-29, 125-161`; `utils/mobile/mobileRunSettingsScope.ts` | Phone Settings: subject row (member's name + status) with the red icon button `mobile-run-settings-stop`, label `mobile.settings.stopRun`; `live = draft.isActive`; `stopSubject` by scope kind (`team` → the Team run, `agent_org` → the Org run); the draft (`useExistingRunConfigStore().draft`) is the run's `ExistingTeamRunModelConfigDraft` with `executionTree` (or the Org's) | The phone reads the run's name from the same draft |
+| A-12 | `components/run-settings/ExistingRunSettings.vue:5-24, 232-266` | Desktop: `RunSubjectHeader` with `headerName = cardNode?.name ?? props.name`; `headerStop`: origin `member`/`root` → `props.stop.label` ("Terminate team" / "Stop Agent Org"), test id `existing-run-stop`; origin `delegated` → the subject's own stop or its group's (Team copy), label `runSettings.delegated.stop` with the owner's name, test id `run-member-stop`; the icon sits in the header's slot right after the name | The text form applies when the header shows a node other than the run the stop stops |
+| A-13 | `utils/runSettings/runMemberTree.ts:339-347, 383, 416`; caller `ExistingRunConfigEditor.vue:222-231` | `buildSavedRunMemberTree` names a saved run: Team `tree.root_team.team_definition_name`, Org `tree.rootOrg.orgDefinitionName`; the desktop passes it as `name` | One exported name function, used by it and by the phone |
+| A-14 | `runSettings.delegated.stop` / `.stopping` (`localization/messages/en/runSettings.ts:34-35`, `zh-CN/runSettings.ts:19-20`); used by `DelegatedStopButton.vue:34`, `RunMemberRow.vue:232`, `ExistingRunSettings.vue:265` | "Stop {{name}}" / "Stopping {{name}}…" under a `delegated` key; this ticket uses it for a member's own Team too | Renamed to a neutral key (one word, one meaning) |
+| A-15 | `tests/e2e/stop-generation-probe.mjs:150-176, 210-230, 279` | The probe builds a 2-member AGY Team (`lead`, `mate`) through GraphQL and runs SGD-01…08 on an agent run and on the Team's coordinator; `open()` clicks the Team row (focuses the coordinator); `holdTurn` sends `HOLD_TURN` and waits for Stop; the page's sockets pass through the wire | SGD-09 adds a 3-member Team on the same stack; members are opened by their rows (`workspace-team-member-<teamRunId>-<address>`) |
+| A-16 | `tests/e2e/mobile-every-run-settings-cases.mjs:91, 153-160, 199-215` (MSP-67, MSP-70) | The phone cases press `mobile-run-settings-stop` on a task team's member and assert it stops the task team | The test id stays on the stop control; MSP-67 gains the visible-text assertion |
+| A-17 | `GLOSSARY.md:715-723` ("Busy run", "Background task running": "a Team shows its agents' sum, ranked busy > background > error > idle > offline") | The glossary's words stay true: "live run" is its word for a run that runs; offline still ranks last for a stopped run | No glossary change (none allowed this round) |
