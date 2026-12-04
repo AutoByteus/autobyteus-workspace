@@ -9,6 +9,7 @@
 | API-REV-003 | Code Reviewer / `code-review-report.md` (CRR-007) / Round B rerun, round 2 | SR-006, ARCH-REV-004, IR-005, CR-005, CR-006, CRR-006, CRR-007 | Fail / 89% (API-REV-002: F-1, F-2) | Fail / 91% (F-1 and F-2 fixed; F-3 new) |
 | API-REV-004 | Code Reviewer / `code-review-report.md` (CRR-009) / Round B rerun 2, round 3 | CR-007, CRR-008, IR-006, CRR-009 | Fail / 91% (API-REV-003: F-3) | Pass / 93% |
 | API-REV-005 | Code Reviewer / `api-e2e-test-review-report.md` (CRR-010, test-code review `Fail`) / Round B rerun 3, round 4 | CRR-009, CRR-010 | Pass / 93% (API-REV-004) | Pass / 93% (TR-001, TR-002 fixed) |
+| API-REV-006 | Code Reviewer / `code-review-report.md` (CRR-012 Pass, IR-007 and FU-014) / Round B rerun 4, round 5 | SR-007, SR-008, ARCH-REV-006, IR-007, CRR-011, CRR-012, DR-002 | Pass / 93% (API-REV-005) | Pass / 94% |
 
 ## Revision Entries
 
@@ -135,5 +136,28 @@ None (Round A had no open failure).
 - New or remaining failure IDs: none
 - Recommended owner: `/code_reviewer` for the second pass of the test-code review
 - Remaining risks, blocked evidence, or untested scope: as API-REV-004; the implementation's own busy-lock case overlaps lock-wait case 2 (the reviewer's note; both kept)
+
+### API-REV-006 — Round B rerun 4: the merged base and `config` through the engine boundary
+
+- Triggering role, report path, and round: `/code_reviewer`, `tickets/in-progress/application-configuration-follow-ups/code-review-report.md` (CRR-012 Pass for IR-007 and FU-014), Round B rerun 4, round 5
+- Triggering finding or case IDs: Delivery's `DR-002` (the base merge blocked as a Design Impact: the command imported the server, which the base's autobyteus-45 no longer lets the devkit do), answered by SR-007 and SR-008 (ARCH-REV-006 Pass); IR-007 implements them on the merged base. The reviewer's list: AC-009 through a real engine (a built server folder and, if possible, an installation), the capability refusal on an engine without the export, list/set/set-secret/clear, the busy and lock-wait cases, the secret in no output, argv or log, stdout carrying only the command's lines, my terminal and lock-wait tests under `test:engine-config`, AC-010 with the `update` kind
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: SR-007, SR-008, ARCH-REV-006, IR-007, CRR-011, CRR-012, DR-002 (merge `f3dc779d18`; code `f9d039de28`; FU-014 `822638dd26`; commit tested `6a7f979178`)
+- Why this coverage/execution revision was recorded: the command's boundary and the base under it both changed; the earlier results had to be sorted by what the delta reaches (`reusing-test-results.md`, four groups) and the new boundary proven on real engines
+- Coverage decisions or durable test paths changed:
+  - No repository test file added or changed by me. The implementer's engine-boundary tests ran (plain gate 99/99, `test:engine-config` 32/32 including my terminal and lock-wait files unchanged)
+  - Ticket-owned automation added: `probes/API-B20-config-engine-scenarios.mjs` (18 checks), `probes/API-B21-engine-installations.mjs` (an older engine, 6 checks; a packaged installation, 15 checks); changed: `probes/API-B-config-load-probe.mjs` (through `--autobyteus <server folder>`, `APP_ENV=test`)
+- Cases added, changed, removed, or rechecked: added `API-B20`, `API-B21`, `API-B22`, `API-B23`; rerun `API-B02`, `API-B03`, `API-B04`, `API-B05` (`API-29`, `API-31`, `API-46-11`, page isolation), `API-B10`, `API-B10-wait`, `API-B11` (3 samples), `API-B13`, `API-B14`; `API-B24` folded into the plain gate (case 8, cases 11–14) and `API-B20` S3; reused API-REV-002…005 for what the delta does not reach
+- Commands, environment, fixture, or broader-validation delta: the engine is now the built server folder (`--autobyteus`), an older engine from a detached worktree of `76049d5fe1` and an extracted Linux AppImage of the merged build; `APP_ENV=test` for commands and hosts that share a data dir (autobyteus-623); TESTING.md Rule 13 for the installation
+
+#### Prior Failure Resolution
+
+- None open from API-REV-005 (Pass). The two failures seen on this commit (`FU-013`, `FU-010`) fail on the base alone (`B-rerun4-30-failures-on-base.log`) and are already recorded and sent; the new row `FU-015` (the base's engine tests leave temp folders) is not urgent
+
+- Canonical artifacts and sections updated: `api-e2e-coverage-investigation.md` (the rerun 4 plan, at the top), `api-e2e-execution-coverage-report.md` (the rerun 4 part, above rerun 3's), `api-e2e-test-progress.md`, `follow-ups.md` (`FU-015`), `evidence/B-rerun4-*`
+- Prior result and confidence: `Pass` / 93% (API-REV-005)
+- Current result and confidence: `Pass`, overall final confidence 94% (below the 95% target: the packaged proof is Linux aarch64 only, the terminals are pseudo-terminals)
+- New or remaining failure IDs: none (the two base failures are `FU-010`, `FU-013`)
+- Recommended owner: `/code_reviewer` for the proportional test-code review of the cumulative package (High risk), with one non-blocking note: `application-config-engine.test.mjs` leaves `abx-config-engine-*` temp folders
+- Remaining risks, blocked evidence, or untested scope: macOS and Windows installations and terminals; the Electron window of the merged build was not launched this round; a real model under `config`
 
 Keep prior entries. Add a new entry for later rework instead of rewriting history, except to correct a factual error.

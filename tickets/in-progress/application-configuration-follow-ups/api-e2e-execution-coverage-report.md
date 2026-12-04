@@ -1,6 +1,153 @@
 # API/E2E Execution Coverage Report — application-configuration-follow-ups (autobyteus-39)
 
-The run record and the result: what ran, what it proves, how confident I am, and the outcome. This file holds the Round B rerun 3 (the current round, `API-REV-005`, `Pass`: the test-code corrections of CRR-010) first, then the Round B rerun 2 (`API-REV-004`, `Pass`), then the Round B rerun (`API-REV-003`, `Fail`: F-3 only), then Round B's first run (`API-REV-002`, `Fail`, superseded by the rerun for every case the rerun repeats), and Round A (delivered, `API-REV-001`) below them. The coverage investigation (`api-e2e-coverage-investigation.md`) is the plan; `api-e2e-revision-record.md` is the history across rounds.
+The run record and the result: what ran, what it proves, how confident I am, and the outcome. This file holds the Round B rerun 4 (the current round, `API-REV-006`, `Pass`: the merged base and `config` through the engine boundary) first, then the Round B rerun 3 (`API-REV-005`, `Pass`: the test-code corrections of CRR-010), then the Round B rerun 2 (`API-REV-004`, `Pass`), then the Round B rerun (`API-REV-003`, `Fail`: F-3 only), then Round B's first run (`API-REV-002`, `Fail`, superseded by the rerun for every case the rerun repeats), and Round A (delivered, `API-REV-001`) below them. The coverage investigation (`api-e2e-coverage-investigation.md`) is the plan; `api-e2e-revision-record.md` is the history across rounds.
+
+# Round B rerun 4 (API-REV-006) — the merged base and `config` through the engine boundary (SR-007, SR-008, IR-007)
+
+## Round
+
+- Coverage investigation: `tickets/in-progress/application-configuration-follow-ups/api-e2e-coverage-investigation.md` (Round B rerun 4 part, at the top)
+- API/E2E revision record and current revision ID: `tickets/in-progress/application-configuration-follow-ups/api-e2e-revision-record.md` / `API-REV-006`
+- Test progress log: `tickets/in-progress/application-configuration-follow-ups/api-e2e-test-progress.md` (the rows of rerun 4)
+- Round and trigger: Round B rerun 4, triggered by code review CRR-012 Pass (IR-007, with FU-014): Delivery's `DR-002` had blocked the base merge as a Design Impact; SR-007 and SR-008 (ARCH-REV-006 Pass) answered it. `autobyteus-app config` now runs through the devkit's engine boundary (autobyteus-45): `openConfigureEngine`, `canConfigure` before any prompt, the secret only in the engine runner's IPC `run` message, the server's new frozen export `configureStandaloneApplication`, the reader rule for open words, a value-free refusal of an unknown change action
+- Prior round reviewed: API-REV-005 (`Pass`, 93%), validated at `4e01528789`
+- Base merged since the prior round: `Yes` (merge `f3dc779d18` of `origin/personal` @ `76049d5fe1`: autobyteus-45 (the devkit runs the installed AutoByteus as an engine), autobyteus-46 (the `update` kind), autobyteus-623 (the data dir's database named after `APP_ENV`), autobyteus-688 (host lifecycle, root views))
+- Commit under test: `6a7f979178` (merge `f3dc779d18`; IR-007 code `f9d039de28`; FU-014 `822638dd26`; later commits add ticket documents only)
+- **The merge plan (`reusing-test-results.md`, four groups), as run:**
+
+| Group | Held | Result |
+| --- | --- | --- |
+| 1. Whole-tree checks | install, typechecks, codegen, declared imports | reused from `IMP-29`/`IMP-33` (typecheck baselines 925/291 server and 85/35 web unchanged, codegen current, declared imports pass). `git diff --name-only f9d039de28 HEAD -- . ':!tickets'` lists only `autobyteus-web/package.json` and `pnpm-lock.yaml` (FU-014's declared dependency, which `IMP-33` checks) |
+| 2. Tests of files resolved by hand | devkit `cli.ts`, `start.ts`, `standalone-development-session.ts`, `package.json`, README; server transition service, `start-standalone-application-host.ts`, `application-configuration.e2e.test.ts`; web `ApplicationShell.vue`; `docs/design-cases.md` | rerun and passed: the devkit plain gate 99/99 (`B-rerun4-02`), the engine-config gate 32/32 (`B-rerun4-10`), the server E2E subset (`B-rerun4-06`: `application-configuration` 14/14, `standalone-application-configuration` 1/1, `application-listing-lifecycle` 10/10), the header probe (`B-rerun4-13`), web specs and guards (`B-rerun4-03`) |
+| 3. This ticket's tests whose code or data the base changed | host lifecycle (688), the transition service (46's `update` kind), the database location (623), `ApplicationShell.spec.ts`, Round A's page-isolation E2E and probe | rerun and passed: server unit and architecture (`B-rerun4-04`: 434 pass, 1 base failure), whole integration (`B-rerun4-05`: 96 files, 548 tests), the E2E subset including `application-page-isolation` 8/8, the page-isolation probe (`B-rerun4-14`), the update case with a negative control (`B-rerun4-23`) |
+| 4. Incoming tests that exercise code this ticket changed | autobyteus-46's listing and packages tests, the base's devkit engine tests | run inside the groups above (the plain gate holds the base's engine tests; the E2E subset holds the listing lifecycle); Delivery's `DR-002` results stand for the server and web suites outside the subset (the ticket's delta since reaches only the devkit, the server's standalone configuration module and its exports) |
+
+- **Failures of the run and where they were run on the base** (`reusing-test-results.md`: a failure is run on the base): two cases fail on this commit, both also on `origin/personal` @ `76049d5fe1` in a detached worktree with no ticket code (`B-rerun4-30-failures-on-base.log`): the architecture guard "guards the exact SR-011 host definition and public/general run authority" (`FU-013`, found by Delivery) and `remove-built-in-project-task-manager-startup` E-002 and E-004 (`FU-010`: they block the removal with `chmod 0o555`, which root ignores). Both rows exist and were sent; no new urgent row
+- **What stands from API-REV-002…005** (the code this round did not touch): the gone rule and its E2E (`API-31`, `API-46-11`), `HiddenLineEditor` and F-1/F-2/F-3 (the terminal file reran: 24/24), the bounded wait (the lock-wait file reran: 2/2, the load probe reran), DEC-009 (the header probe reran), Round A's Electron cases `API-20…API-26` (the base's Electron changes do not reach the frame, token or credential path; the page-isolation E2E and probe reran)
+- Deviations from the investigation's plan, and why: (1) `API-B24` (the reader rule at the real CLI with a fake newer engine) is proven by the plain gate's case 8 (`config list` from a fake newer engine at the real CLI: unknown words shown as given, extra properties ignored, exit 0) and cases 11–14 (rerun in `B-rerun4-02`) and by `API-B20` S3 (the real export refuses an unknown action) rather than a new case; (2) the packaged installation is the Linux AppImage extracted with `--appimage-extract` as `TESTING.md` Rule 13 says (`B-rerun4-22`), on aarch64 Linux only; (3) AC-010's `update` kind cannot be reached through a product surface (the file and listing installers need exactly one application folder and a matching application id), so it is proven by the implementer's integration case with my negative control, and `API-46-11` proves the converse (an update keeps the secret, a remove clears it)
+- Evidence folder (absolute path; the handoff message gives the commit that holds it): `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups/evidence` (files `B-rerun4-*`)
+
+## Routing Classification
+
+- Task size (`Small`/`Medium`/`Large`): `Medium` (carried)
+- Architectural risk (`Low`/`High`): `High` (carried)
+- Input route (`Reviewed`/`Direct Low-Risk`): `Reviewed`
+- Successful-output route (`Code Review`/`Delivery`): `Code Review`
+- Proportional test-code review decision: `Required` (High risk). No repository test file was added or changed by me this round; the durable files of Round B (`application-config-terminal.test.mjs`, `application-config-lock-wait.test.mjs`, the extended header probe, `API-31`'s comment) were already reviewed (CRR-010, CRR-011) and are unchanged since. The cumulative package for the review is the implementer's new engine-boundary tests (`application-config-engine`, `-export`, `-format`, `-command`, `fake-autobyteus.mjs`, `pty-terminal.py`) and the ticket-owned scripts `probes/API-B20-config-engine-scenarios.mjs` and `probes/API-B21-engine-installations.mjs`, with one non-blocking test note below
+
+## Tested Builds And Environments
+
+| Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
+| --- | --- | --- | --- | --- |
+| ENV-1 | `6a7f979178` | Linux aarch64 Docker container (`/.dockerenv`), root; load average 3 to 5 (shared with other agents) | Node v22.23.5; the built devkit (`pnpm build`) and the built server (`pnpm -C autobyteus-server-ts build`); `env -i` with a temp HOME | the engine is the built server folder (`--autobyteus <worktree>/autobyteus-server-ts`); `APP_ENV=test` |
+| ENV-2 | `76049d5fe1` (detached worktree, no ticket code) | same container | the server of `origin/personal`, built (`pnpm install --frozen-lockfile --offline`, `test:integration:prepare`): it has `validateStandaloneApplicationPackage` and `startStandaloneApplicationHost`, no `configureStandaloneApplication` (`grep -c` = 0) | the older engine of `API-B21`; the base side of the two failures |
+| ENV-3 | `6a7f979178` | same container | the Linux desktop built from this commit by the release build command (`pnpm build:electron:linux`, build-only trust), `AutoByteus_personal_linux-arm64-1.5.15-beta.8.AppImage` extracted with `--appimage-extract` into `squashfs-root` (given with `--autobyteus`); its runner is its own `autobyteus` executable with `ELECTRON_RUN_AS_NODE=1` (Electron's Node) | the installation of `API-B22`; removed afterwards |
+| ENV-4 | `6a7f979178` | same container | headless Chromium `/usr/bin/chromium`, probe-owned built node and Nuxt dev server; python 3.13 `pty.fork()` for the terminal | the browser and terminal surfaces |
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-B02-devkit | AC-009; group 2 | devkit plain gate (the base's engine tests and the implementer's fake-engine tests) | `pnpm -C autobyteus-application-devkit test` | ENV-1 | Pass | `B-rerun4-02-devkit-plain-gate.log` | `# tests 99`, `# pass 99`, `# fail 0` | includes the reader rule (case 8 at the real CLI, cases 11–14 on the formatter), the capability refusal before any prompt, the secret only in the IPC message |
+| API-B10 / B10-wait | AC-009; REQ-008; CR-005, CR-006, CR-007, SR-007 | `test:engine-config`: the real export, the built CLI against a running host and a stopped one, `--dev`, a read-only test vault, the 24 pseudo-terminal cases, the lock-wait file | `pnpm -C autobyteus-application-devkit test:engine-config` | ENV-1 | Pass | `B-rerun4-10-engine-config-gate.log` | `# tests 32`, `# pass 32`, `# fail 0`; `the command refused 5107 ms after its data dir was open (the bound is 5000 ms)` | the terminal and lock-wait files are mine (API-REV-004, -005), unchanged; they now run against the engine |
+| API-B20 | AC-009; SR-007, SR-008 | my scenario script: the built CLI through the built server folder | `node probes/API-B20-config-engine-scenarios.mjs --output-dir=<dir>` | ENV-1 | Pass (18/18) | `B-rerun4-20-engine-config-scenarios.log` | S1 stdout only the command's lines, the announcement and the vault lines on stderr, refusal exit 1 with stdout empty; S2 the secret in no argv or environ of the devkit and the runner (both scanned while the run waited behind a held lock), no output, no plaintext file; S3 an unknown action `ROTATE` refused with the fixed line and nothing written, the result holds only the frozen members; S4 `set` on a secret field refused value-free; S5 a command with another `APP_ENV` sees `Not set` and the data dir holds one database per `APP_ENV` (the documented limit); S6 a bad `--autobyteus` path exits 1 with an empty stdout | two faults of my own script fixed on the way (an announcement regex; `data/applications` does not exist before a first save) |
+| API-B11 | AC-009 "busy"; SR-006; the escalation trigger | `config` against a host under write load, through the engine | `node probes/API-B-config-load-probe.mjs --idle=20 --load=40 --burst=20 --runs=3`, three separate runs | ENV-1 | Pass (3 of 3) | `B-rerun4-11-config-load-probe.log` | per run: idle 20/20 ok, load with a person's gaps 40/40, no gap 20/20, four in parallel 4/4: 252 commands, 0 busy, 0 other; host logs: 0 busy or locked lines; the secret in no output; the host healthy (200) after about 717 inputs and about 710 turns answered per run | the wait is working through the engine (each command takes about 3.9 s: the engine starts per command) |
+| API-B21 | AC-009 "refusal"; SR-007 | an older AutoByteus engine (`76049d5fe1`: no configure export) | `node probes/API-B21-engine-installations.mjs --older=<server folder>` | ENV-2 | Pass (6/6) | `B-rerun4-21-older-engine.log` | piped secret: exit 1, stdout empty, `This AutoByteus cannot configure standalone applications. Update AutoByteus.`; on a pseudo-terminal the prompt `Secret for` is never shown and nothing hangs; `list`, `set`, `clear` are refused alike; nothing is stored (the data dir is never created); `validate --target standalone` still passes on that engine | the refusal comes before any secret is asked for |
+| API-B22 | AC-009; Rule 13; SR-007 | a packaged AutoByteus installation on its own Node | `node probes/API-B21-engine-installations.mjs --installation=<squashfs-root>` | ENV-3 | Pass (15/15) | `B-rerun4-22-installation-config.log` | `Using AutoByteus 1.5.15-beta.8 at …` on stderr; list; set text, number, multiChoice, boolean; a refused value exit 1 with its field line; the hidden prompt on a pty (shown, never echoed, `Set`); the piped secret behind a lock released after 1.5 s (waited, saved) with both processes scanned: no argv or environ holds it; `clear`; a lock held past the bound: the fixed busy line after 5153 ms from the data dir opening (Electron's Node honours the 5 s timeout); no plaintext file | one fault of my own script fixed on the way (a column-width regex); the synthetic secrets of `API-B20`/`B21` were renamed to plain words after the repository's secret gate flagged the key-shaped ones, so the build, the extraction and the three scripts were run again on the committed scripts (the logs are those runs) |
+| API-B23 | AC-010 (the `update` kind) | real vault and `platform.sqlite`, the transition service | the implementer's integration case; negative control: the removal after the commit commented out in `application-catalog-transition-service.ts` | ENV-1 | Pass (with a negative control) | `B-rerun4-23-update-kind-ac010.log` | as committed 8/8; with the removal off the reload, update and remove cases fail (3 failed, 5 passed); the file restored (`git diff --quiet`) | no E2E case can drop an application through an `update`; `API-46-11` proves the converse |
+| API-B02 | group 3 | server unit and architecture | `vitest run tests/architecture tests/unit/application-storage … tests/unit/standalone-application-host --testTimeout=60000` | ENV-1 | Pass (1 base failure) | `B-rerun4-04-server-unit-architecture.log`, `B-rerun4-30-failures-on-base.log` | 77 files and 434 tests pass; the one failure is FU-013 and fails on the base alone | |
+| API-B04 | group 3 | whole server integration | `pnpm -C autobyteus-server-ts test:integration` | ENV-1 | Pass | `B-rerun4-05-server-integration-suite.log` | 96 files / 548 tests pass, 21 files skipped; the previous run had 97 / 556: the base (`809acffadb`, autobyteus-688) deleted `chat-socket-content-cadence.integration.test.ts` and changed others | |
+| API-B05 / API-29 / API-31 / API-46-11 | AC-010…AC-012; group 2, 3 | built-server E2E subset (`env -i`) | `vitest run tests/e2e/applications tests/e2e/runtime/application-import-codex-launch… application-reload-repair… agent-runtimes-running-agents… tests/e2e/projects/projects-startup-migration… tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup…` | ENV-1 | Pass (2 base failures) | `B-rerun4-06-server-e2e-subset.log`, `B-rerun4-06-api31-receipt.json`, `B-rerun4-30-failures-on-base.log` | 9 files pass, 62 tests; the two failures are E-002 and E-004 of the removal suite (FU-010, root), the same two fail on the base | |
+| API-B03 | group 2 | web specs and guards | `vitest run components/applications utils/application localization stores/__tests__/applicationStore.spec.ts pages scripts/__tests__/mobileBuildChecks.spec.ts`, then the three guards | ENV-1 | Pass | `B-rerun4-03-web-specs-and-guards.log` | 44 files / 215 tests (previously 45 / 215: the base deleted the three `services/eventMonitor` specs, one of which the `pages` glob matched; `settings.spec.ts` +2 and `applicationStore.spec.ts` +1 come from the base); the localization audit has zero unresolved findings | |
+| API-B13 | AC-013, DEC-006, DEC-009; group 2 (`ApplicationShell.vue` resolved by hand) | header probe in headless Chromium against a built node | `pnpm -C autobyteus-web test:e2e:application-setup-header -- --output-dir=<dir> --browser-executable=/usr/bin/chromium` | ENV-4 | Pass | `B-rerun4-13-header-probe-result.log` and three screenshots | `result: Pass`: three apps in English and Chinese, setup page and Configure panel, the loading moment | |
+| API-B14 | Round A AC-001…AC-005; FU-014; group 3 | Round A's page-isolation probe in headless Chromium | `pnpm -C autobyteus-web test:e2e:application-page-isolation -- --output-dir=<dir> --browser-executable=/usr/bin/chromium` | ENV-4 | Pass | `B-rerun4-14-page-isolation-probe-result.log` and a screenshot | `result: Pass` with cases `a` to `f` and the descriptor; the browser errors are the expected blocks of the sandboxed frame (origin `null`: CORS, no `localStorage`, ws 403); no token in the console or the backend log | the probe now resolves the frontend SDK through the web package's declared dependency (FU-014) |
+| Everything else | all | — | — | — | Reused (API-REV-002…005) | — | no code or test changed since in the paths they reach (see "What stands" above) | |
+
+## Acceptance-Criteria Proof
+
+| Acceptance-Criteria ID | Critical (`Yes`/`No`) | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part: What You Tried And Why It Could Not Be Proven Here |
+| --- | --- | --- | --- | --- |
+| AC-009 (the standalone configuration command, hidden prompt, stdin, bounded wait, refusals, secret hygiene) | Yes | API-B02-devkit, API-B10/B10-wait, API-B20, API-B11, API-B21, API-B22 (the engine boundary on three real engines: the built server folder, an older engine, a packaged installation), API-REV-002…005 for the editor | Proven | the terminals are Linux pseudo-terminals driven from python; no macOS or Windows terminal and no macOS or Windows packaged installation could be run here |
+| AC-010 (a gone application's secrets are removed, including the base's `update` kind) | Yes | API-B23, API-B04, API-B05 (`API-31`, `API-46-11`) | Proven | an `update` cannot drop an application through a product surface; the case runs only in the integration test (with a negative control) |
+| AC-011, AC-012 | Yes | API-B04, API-B05 | Proven (rerun) | |
+| AC-013 (setup header, DEC-006/DEC-009) | Yes | API-B13 | Proven (rerun) | |
+| AC-014 and Round A AC-001…AC-007 | as before | API-B14, API-B05 (`application-page-isolation`); Round A's Electron cases stand | Proven (reused and rerun) | the Electron window was not rerun: no code or build input of its frame, token or credential path changed |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 95% | 95% | API-B10, B20, B21, B22, B23 on top of API-REV-002…005 | none material | — |
+| Changed-boundary execution directness | 95% | 95% | the real devkit CLI through a real engine runner into a real server export and a real vault, on three engines | none material | — |
+| Cross-boundary integration realism and mock gap | 92% | 94% | the packaged installation on its own Node (API-B22) and the older engine (API-B21) replaced the fake engines of the repository tests; the load probe through the engine | the fake LM Studio model of the load probe; one platform | a real model; a macOS or Windows installation |
+| Environment, configuration, identity, and fixture fidelity | 90% | 91% | API-B22 (Rule 13), API-B20 S5 | a Linux aarch64 container only; no macOS or Windows installation; hand-written key bytes; no terminal emulator installed | macOS and Windows runs of `API-B22` and `API-B10` |
+| Failure, edge-case, lifecycle, and recovery evidence | 93% | 94% | the capability refusal before any prompt (API-B21), the unknown action (S3), the lock wait on three runtimes (API-B10-wait, API-B11, API-B22), the bad `--autobyteus` path (S6), the `update` negative control | keys not tried cannot be excluded | — |
+| User-surface, browser, and desktop-shell confidence | 92% | 92% | API-B13, API-B14, the installation as a user would hand it to `config` | the Electron window not rerun this round | an Electron window run of the merged build |
+| Durable regression coverage quality and relevance | 94% | 94% | `test:engine-config` 32/32, the plain gate 99/99, the update case with its negative control | the load and holds measurements and the scenario scripts stay ticket-owned (timing-dependent, heavy); one non-blocking test note on `application-config-engine.test.mjs` (leaves `abx-config-engine-*` temp folders) | the implementer's cleanup of those folders |
+
+- Overall post-repository confidence: 93% (simple average of 95, 95, 92, 90, 93, 92, 94 = 93.0)
+- Overall final confidence: 94% (simple average of 95, 95, 94, 91, 94, 92, 94 = 93.6)
+- Calculation method: simple average of the seven categories
+- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `Yes`
+- Any final applicable category below `90%`: `No`
+- Default final confidence target of `95%` met: `No`. The gap: the proof of the packaged `config` stops at Linux (aarch64): a macOS app and a Windows install, the other two layouts the installation resolver reads, were not run, and the terminal is a pseudo-terminal driven from python (no terminal emulator). I closed the part I could: a real packaged AutoByteus installation on its own Node (Rule 13) and a real older engine, both through the real CLI
+- Confidence-limiting residual risks: the macOS and Windows installation layouts and terminals; the Electron window of the merged build; a real model under `config`
+
+## Broader Validation Decision (Mandatory)
+
+- Decision: `Done`
+- Rationale: the delta is the merge of a large base and a change of the command's boundary, so the whole server unit and architecture suite, the whole integration suite, the E2E subset around applications, the web specs and guards, both browser probes and the devkit gates were run, and the new boundary was run on three real engines. Two failures remain and both fail on the base alone (`FU-010`, `FU-013`)
+
+## Desktop Application Validation (When Applicable)
+
+The merged Linux desktop was built and its extracted installation was driven by `config` as an engine (`API-B22`). The Electron window itself was not launched this round (no change reaches the application frame, token or credential path; `git diff` of the desktop sources against `4e01528789` is the base's own changes); Round A's window results (`API-20…API-26`, API-REV-001) stand. The build outputs (`electron-dist`, `resources/server`) and the extracted folder were removed.
+
+## Persisted-Data Transition Checks (When Applicable)
+
+Applicable and covered: the base's `update` kind removes the secrets of a dropped application (`API-B23`); a data dir shared by a host and `config` holds one database per `APP_ENV` (`API-B20` S5: `test.db`, `development.db`, `production.db`), so a command and a host started with different values of `APP_ENV` do not see each other's values or vault (documented, not detected: autobyteus-623).
+
+## Compatibility / Legacy Scope Check
+
+- Reviewed requirements/design introduce, tolerate, or ambiguously describe backward compatibility in scope: `Yes` (SR-007/SR-008: an older AutoByteus is refused with an update line; an unknown word of a newer engine is shown as given)
+- Compatibility-only or legacy-retention behavior observed in implementation: `No` (the refusal and the reader rule are the approved behavior, not a legacy path)
+- Durable coverage added or retained only for compatibility-only behavior: `No` (`API-B21` and the reader-rule cases prove the approved forward and backward behavior at its boundary)
+
+## Durable Coverage Changed In The Codebase
+
+- Repository-resident durable coverage added, updated, or removed this round: `No` by me (the implementer's IR-007 added the engine-boundary tests; I ran them). Ticket-owned automation added (not repository coverage): `probes/API-B20-config-engine-scenarios.mjs`, `probes/API-B21-engine-installations.mjs`; changed: `probes/API-B-config-load-probe.mjs` (the commands go through `--autobyteus <server folder>` with `APP_ENV=test`)
+- Added or updated paths attached for proportional test-code review: `Yes`, the implementer's new tests and the two ticket-owned scripts (see Routing Classification)
+- **Non-blocking test note for the reviewer (this ticket's own file):** `autobyteus-application-devkit/tests/application-config-engine.test.mjs` creates a folder in the OS temp (`abx-config-engine-*`, `tempDirectory`) for each case and never removes it (18 left on this machine). It does not change a result; `autobyteus-cli-engine.test.mjs` shows the clean pattern (`fs.rm(tempRoot)` in `after`). The same flaw in the base's two engine test files is `FU-015`
+
+## Dependencies Mocked Or Emulated
+
+The typist is a pseudo-terminal; the other writer's lock is a second `DatabaseSync` connection; the model of the load probe is a fake LM Studio server; the implementer's repository tests use fake engines (the real engines run in `API-B20`, `API-B21`, `API-B22`). The installation is the real built desktop, unsigned, built with a build-only trust.
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run (`Yes`/`No`) | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| The negative control's one-line change in `application-catalog-transition-service.ts` | Yes | restored from a backup; `git diff --quiet` | clean |
+| `autobyteus-web/electron-dist`, `autobyteus-web/resources/server`, the extracted `squashfs-root` | Yes | removed | removed |
+| The detached worktree `/root/.autobyteus-e2e/a39/r4/older-engine` | Yes | `git worktree remove --force`, `git worktree prune` | removed (`git worktree list` has no entry) |
+| `/tmp/a39-*` probe roots; each probe's own data dirs, hosts and locks | Yes | each script removes its root; the host is closed by the probe | no leftover process of mine |
+| `/tmp/abx-*` folders (about 870) | No | left (made by the devkit's engine tests of other runs and agents; none from my runs, which used their own TMPDIR) | `FU-015` |
+
+## Preliminary Classification (On `Fail`)
+
+Not applicable: the result is `Pass`.
+
+## Latest Authoritative Result
+
+- Result: `Pass` (API-REV-006)
+- Criteria not proven, parts only the user can check, or accepted as unverified risk (IDs, with `DEC-*`): none open; the platform limits of AC-009 are named in the scorecard
+- Evidence decisions requested (criterion, date sent, `DEC-*` once decided): `None`
+- Next recipient from `get_handoff_rules` (`Blocked`: none): `/code_reviewer` (proportional test-code review of the cumulative package, High risk)
+- Notes:
+  - `config` works through the engine boundary on a built server folder, an older engine (refused before any prompt) and a packaged installation; the secret never leaves the IPC message and the vault; stdout carries only the command's lines; the wait works under load (252 commands, 0 busy).
+  - Two failures on the commit fail on the base alone (`FU-010`, `FU-013`; both already sent). `FU-015` (a test-hygiene row for the base's engine tests) is new and not urgent.
+  - One non-blocking test note for the reviewer: `application-config-engine.test.mjs` leaves its temp folders.
+
+---
 
 # Round B rerun 3 (API-REV-005) — the test-code corrections of CRR-010 (TR-001, TR-002)
 

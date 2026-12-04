@@ -80,8 +80,10 @@ const startModel = async () => {
 /** The operator's command, as a person runs it (the built CLI, its own process, the project as the working folder). */
 const config = (args, { stdin = '' } = {}) => new Promise(resolve => {
   const startedAt = Date.now();
-  const child = spawn(process.execPath, [cliPath, 'config', ...args, '--package-root', packageRoot, '--data-dir', dataDir],
-    { cwd: projectRoot, env: { PATH: process.env.PATH, HOME: home, TMPDIR: root, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '' }, stdio: ['pipe', 'pipe', 'pipe'] });
+  // Since SR-007 the command runs through the engine of an AutoByteus: here the built server folder (`--autobyteus`), and the
+  // same APP_ENV as the host (the data dir's database, which holds the vault, is named after it: autobyteus-623).
+  const child = spawn(process.execPath, [cliPath, 'config', ...args, '--package-root', packageRoot, '--data-dir', dataDir, '--autobyteus', serverDir],
+    { cwd: projectRoot, env: { PATH: process.env.PATH, HOME: home, TMPDIR: root, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', APP_ENV: 'test' }, stdio: ['pipe', 'pipe', 'pipe'] });
   let stdout = ''; let stderr = '';
   child.stdout.on('data', chunk => { stdout += chunk; });
   child.stderr.on('data', chunk => { stderr += chunk; });

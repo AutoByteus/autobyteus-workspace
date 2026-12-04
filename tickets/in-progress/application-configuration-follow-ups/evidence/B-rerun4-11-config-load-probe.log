@@ -1,0 +1,353 @@
+# B-rerun4-11 — API-B11 `config` through the engine boundary against a host under write load (3 samples)
+# Commit under test: 6a7f979178. Probe: probes/API-B-config-load-probe.mjs --idle=20 --load=40 --burst=20 --runs=3 (three separate runs)
+# The operator: the built devkit CLI with `--autobyteus <built autobyteus-server-ts>` and APP_ENV=test (same as the host); one process per command
+# The host: startStandaloneApplicationHost on the configuration fixture, 3 agent runs fed continuously (fake LM Studio model streaming ~120 chunks/call)
+# Env: linux aarch64 container, Node v22.23.5, env -i with its own HOME; machine load ~3
+# Expected: 0 busy answers and 0 "other" failures for every command; 0 busy/locked lines in the host's logs; the secret in no output; host healthy afterwards
+# Result: Pass in all three samples (252 commands: 252 ok, 0 busy, 0 other; host busy lines 0; secret in output 0)
+
+## sample 1
+{
+  "startedAt": "2026-12-03T23:38:39.403Z",
+  "result": "Pass",
+  "environment": {
+    "platform": "linux-arm64",
+    "node": "v22.23.5"
+  },
+  "phases": {
+    "idle": {
+      "commands": 20,
+      "ok": 20,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3762,
+      "msMedian": 3843,
+      "msMax": 4554,
+      "failures": []
+    },
+    "loadWithPersonGaps": {
+      "commands": 40,
+      "ok": 40,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3821,
+      "msMedian": 3989,
+      "msMax": 4592,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 490,
+        "chunksStreamed": 58942
+      }
+    },
+    "loadNoGap": {
+      "commands": 20,
+      "ok": 20,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3867,
+      "msMedian": 3988,
+      "msMax": 4490,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 199,
+        "chunksStreamed": 23821
+      }
+    },
+    "loadParallel4": {
+      "commands": 4,
+      "ok": 4,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 9346,
+      "msMedian": 9441,
+      "msMax": 9443,
+      "failures": []
+    }
+  },
+  "host": {
+    "runs": 3,
+    "inputsSent": 720,
+    "feeder": {
+      "calls": 2424,
+      "failures": 0,
+      "maxMs": 221,
+      "over500ms": 0,
+      "samples": []
+    },
+    "chatCalls": 716,
+    "chunksStreamed": 85710,
+    "turnsAnswered": 713,
+    "healthStatus": 200,
+    "hostLogLinesBusy": 0,
+    "hostLogLinesWithSecret": 0,
+    "hostReadsLastGreeting": "parallel-3"
+  },
+  "error": null,
+  "vault": {
+    "appConfigEntries": 0,
+    "referencedByRows": 1,
+    "orphanEntries": 0
+  },
+  "overall": {
+    "commands": 84,
+    "ok": 84,
+    "busy": 0,
+    "other": 0,
+    "secretInOutput": 0,
+    "msMin": 3762,
+    "msMedian": 3947,
+    "msMax": 9443,
+    "failures": []
+  },
+  "mode": "commands",
+  "serverDir": "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts",
+  "machineLoad": [
+    4.3,
+    3.9,
+    3.5
+  ],
+  "hostSide": {
+    "journalEvents": 3,
+    "journalTurnCompleted": 0,
+    "journalDispatchErrors": 0,
+    "logFilesSearched": 77,
+    "logBusyLines": 0,
+    "sample": [],
+    "modelCalls": 716
+  },
+  "finishedAt": "2026-12-03T23:44:49.691Z"
+}
+## sample 2
+{
+  "startedAt": "2026-12-03T23:45:07.615Z",
+  "result": "Pass",
+  "environment": {
+    "platform": "linux-arm64",
+    "node": "v22.23.5"
+  },
+  "phases": {
+    "idle": {
+      "commands": 20,
+      "ok": 20,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3707,
+      "msMedian": 3925,
+      "msMax": 4466,
+      "failures": []
+    },
+    "loadWithPersonGaps": {
+      "commands": 40,
+      "ok": 40,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3843,
+      "msMedian": 3943,
+      "msMax": 4552,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 487,
+        "chunksStreamed": 58620
+      }
+    },
+    "loadNoGap": {
+      "commands": 20,
+      "ok": 20,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3880,
+      "msMedian": 3976,
+      "msMax": 4456,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 198,
+        "chunksStreamed": 23747
+      }
+    },
+    "loadParallel4": {
+      "commands": 4,
+      "ok": 4,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 9252,
+      "msMedian": 9312,
+      "msMax": 9324,
+      "failures": []
+    }
+  },
+  "host": {
+    "runs": 3,
+    "inputsSent": 717,
+    "feeder": {
+      "calls": 2423,
+      "failures": 0,
+      "maxMs": 203,
+      "over500ms": 0,
+      "samples": []
+    },
+    "chatCalls": 712,
+    "chunksStreamed": 85248,
+    "turnsAnswered": 710,
+    "healthStatus": 200,
+    "hostLogLinesBusy": 0,
+    "hostLogLinesWithSecret": 0,
+    "hostReadsLastGreeting": "parallel-3"
+  },
+  "error": null,
+  "vault": {
+    "appConfigEntries": 0,
+    "referencedByRows": 1,
+    "orphanEntries": 0
+  },
+  "overall": {
+    "commands": 84,
+    "ok": 84,
+    "busy": 0,
+    "other": 0,
+    "secretInOutput": 0,
+    "msMin": 3707,
+    "msMedian": 3953,
+    "msMax": 9324,
+    "failures": []
+  },
+  "mode": "commands",
+  "serverDir": "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts",
+  "machineLoad": [
+    6.7,
+    5.3,
+    4.3
+  ],
+  "hostSide": {
+    "journalEvents": 3,
+    "journalTurnCompleted": 0,
+    "journalDispatchErrors": 0,
+    "logFilesSearched": 77,
+    "logBusyLines": 0,
+    "sample": [],
+    "modelCalls": 713
+  },
+  "finishedAt": "2026-12-03T23:51:18.665Z"
+}
+## sample 3
+{
+  "startedAt": "2026-12-03T23:51:18.758Z",
+  "result": "Pass",
+  "environment": {
+    "platform": "linux-arm64",
+    "node": "v22.23.5"
+  },
+  "phases": {
+    "idle": {
+      "commands": 20,
+      "ok": 20,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3795,
+      "msMedian": 3912,
+      "msMax": 4395,
+      "failures": []
+    },
+    "loadWithPersonGaps": {
+      "commands": 40,
+      "ok": 40,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3855,
+      "msMedian": 3969,
+      "msMax": 4675,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 487,
+        "chunksStreamed": 58531
+      }
+    },
+    "loadNoGap": {
+      "commands": 20,
+      "ok": 20,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3879,
+      "msMedian": 4034,
+      "msMax": 4572,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 199,
+        "chunksStreamed": 23905
+      }
+    },
+    "loadParallel4": {
+      "commands": 4,
+      "ok": 4,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 9055,
+      "msMedian": 9150,
+      "msMax": 9155,
+      "failures": []
+    }
+  },
+  "host": {
+    "runs": 3,
+    "inputsSent": 717,
+    "feeder": {
+      "calls": 2426,
+      "failures": 0,
+      "maxMs": 273,
+      "over500ms": 0,
+      "samples": []
+    },
+    "chatCalls": 712,
+    "chunksStreamed": 85279,
+    "turnsAnswered": 709,
+    "healthStatus": 200,
+    "hostLogLinesBusy": 0,
+    "hostLogLinesWithSecret": 0,
+    "hostReadsLastGreeting": "parallel-3"
+  },
+  "error": null,
+  "vault": {
+    "appConfigEntries": 0,
+    "referencedByRows": 1,
+    "orphanEntries": 0
+  },
+  "overall": {
+    "commands": 84,
+    "ok": 84,
+    "busy": 0,
+    "other": 0,
+    "secretInOutput": 0,
+    "msMin": 3795,
+    "msMedian": 3962,
+    "msMax": 9155,
+    "failures": []
+  },
+  "mode": "commands",
+  "serverDir": "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts",
+  "machineLoad": [
+    4.2,
+    4.6,
+    4.3
+  ],
+  "hostSide": {
+    "journalEvents": 3,
+    "journalTurnCompleted": 0,
+    "journalDispatchErrors": 0,
+    "logFilesSearched": 77,
+    "logBusyLines": 0,
+    "sample": [],
+    "modelCalls": 712
+  },
+  "finishedAt": "2026-12-03T23:57:29.870Z"
+}

@@ -1,0 +1,89 @@
+# B-rerun4-21 — API-B21 (older part): `autobyteus-app config` against an AutoByteus engine WITHOUT the configure export
+# Engine: the built server of origin/personal 76049d5fe1 (has validateStandaloneApplicationPackage/startStandaloneApplicationHost, no configureStandaloneApplication; `grep -c configureStandaloneApplication dist/index.js` = 0)
+# Devkit: commit 6a7f979178 built; Linux aarch64 container, Node v22.23.5, root; pty by python3 pty.fork; synthetic secrets (plain-word markers)
+# Run 2026-12-04T00:44Z with the committed script (the first run, 2026-12-04T00:15Z, passed 6/6 with key-shaped synthetic secrets; renamed for the secret gate and rerun)
+# Expected: refusal "This AutoByteus cannot configure standalone applications. Update AutoByteus." before any secret is asked for (exit 1, stdout empty), the prompt never shown on a terminal, nothing stored, list/set/clear refused alike, validate still passes
+# Result: Pass (6/6)
+
+PASS O1.piped: exit 1, stdout empty, the fixed refusal on stderr, the secret in no output — {"code":1,"stdout":"","refusal":true,"announce":["Using the AutoByteus server at /root/.autobyteus-e2e/a39/r4/older-engine/autobyteus-server-ts"]}
+PASS O2.terminal: exit 1, the fixed refusal, the prompt "Secret for apiKey:" never shown, no hang — {"status":1,"timedOut":false,"promptShown":false,"refusal":true}
+PASS O2.terminal: the secret is in no output
+PASS O3.list, set and clear are refused the same way (exit 1, stdout empty, the fixed line) — [{"args":"list","code":1,"stdout":"","refusal":true},{"args":"set greeting x","code":1,"stdout":"","refusal":true},{"args":"clear greeting","code":1,"stdout":"","refusal":true}]
+PASS O3.nothing is stored by the refused commands (no application storage, no database, no vault key) — {"files":null}
+PASS O4.validate --target standalone passes on the older engine (unchanged) — {"code":0,"lastStderr":"(Use `node --trace-warnings ...` to show where the warning was created)"}
+
+{
+  "startedAt": "2026-12-04T00:44:45.475Z",
+  "node": "v22.23.5",
+  "older": "/root/.autobyteus-e2e/a39/r4/older-engine/autobyteus-server-ts",
+  "installation": null,
+  "result": "Pass",
+  "failed": [],
+  "results": [
+    {
+      "id": "O1.piped: exit 1, stdout empty, the fixed refusal on stderr, the secret in no output",
+      "passed": true,
+      "detail": {
+        "code": 1,
+        "stdout": "",
+        "refusal": true,
+        "announce": [
+          "Using the AutoByteus server at /root/.autobyteus-e2e/a39/r4/older-engine/autobyteus-server-ts"
+        ]
+      }
+    },
+    {
+      "id": "O2.terminal: exit 1, the fixed refusal, the prompt \"Secret for apiKey:\" never shown, no hang",
+      "passed": true,
+      "detail": {
+        "status": 1,
+        "timedOut": false,
+        "promptShown": false,
+        "refusal": true
+      }
+    },
+    {
+      "id": "O2.terminal: the secret is in no output",
+      "passed": true
+    },
+    {
+      "id": "O3.list, set and clear are refused the same way (exit 1, stdout empty, the fixed line)",
+      "passed": true,
+      "detail": [
+        {
+          "args": "list",
+          "code": 1,
+          "stdout": "",
+          "refusal": true
+        },
+        {
+          "args": "set greeting x",
+          "code": 1,
+          "stdout": "",
+          "refusal": true
+        },
+        {
+          "args": "clear greeting",
+          "code": 1,
+          "stdout": "",
+          "refusal": true
+        }
+      ]
+    },
+    {
+      "id": "O3.nothing is stored by the refused commands (no application storage, no database, no vault key)",
+      "passed": true,
+      "detail": {
+        "files": null
+      }
+    },
+    {
+      "id": "O4.validate --target standalone passes on the older engine (unchanged)",
+      "passed": true,
+      "detail": {
+        "code": 0,
+        "lastStderr": "(Use `node --trace-warnings ...` to show where the warning was created)"
+      }
+    }
+  ]
+}
