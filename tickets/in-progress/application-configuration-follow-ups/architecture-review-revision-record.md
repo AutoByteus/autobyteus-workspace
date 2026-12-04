@@ -10,6 +10,8 @@ The latest `design-review-report.md` is authoritative.
 | ARCH-REV-002 | Round 2 / Round B design (items 2, 3, 4), Medium / High | SR-004 | Pass (Round A) | Fail (Design Impact) | not recorded | AR-B01 |
 | ARCH-REV-003 | Round 3 / SR-005 revision of Round B | SR-004, SR-005 | Fail | Pass | not recorded | AR-B01 (resolved) |
 | ARCH-REV-004 | Round 4 / SR-006 revision of Round B (CR-006, DEC-009) | SR-004, SR-005, SR-006 | Pass | Pass | 9.9; category 1 at 9 | AR-B02 (Low) |
+| ARCH-REV-005 | Round 5 / SR-007 revision of Round B (DR-002) | SR-004…SR-007 | Pass | Fail (Design Impact) | 9.8; category 2 at 8 | AR-B02 (resolved), AR-B03 (Medium), AR-B04 (Low) |
+| ARCH-REV-006 | Round 6 / SR-008 revision of Round B | SR-004…SR-008 | Fail | Pass | 10.0; all categories 10 | AR-B03, AR-B04 (resolved) |
 
 ## Revision Entries
 
@@ -110,3 +112,52 @@ None open before this round (ARCH-REV-003 had no open findings). CR-006 is the c
 - Score change and the resolved or new findings behind it: first scorecard on this ticket, 9.9 overall. Category 1 is at 9 because of AR-B02 (Low); all others are 10.
 - Recommended recipient: Implementation Engineer (with AR-B02, N-B3, N-B4); informational pass to the Solution Designer.
 - Remaining risks or uncertainty: a host event-loop wait of up to 5 s on a cross-process lock (stated in the design); FU-007.
+
+### ARCH-REV-005 — Round B revision SR-007: `config` through the devkit's engine boundary
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups/design-review-report.md`
+- Review round and trigger: round 5; SR-007, commit `35e4a99d5c`, answering delivery DR-002 (Blocked, Design Impact: TS2307 after autobyteus-45 moved the devkit behind an engine runner).
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff.md`; DR-002 (`delivery-base-integration-findings-round-b.md`).
+- Relevant solution revision IDs: SR-004…SR-007.
+- Prior authoritative decision: Pass (ARCH-REV-004).
+- Current authoritative decision: Fail, `Design Impact`. Medium / High confirmed.
+- What changed:
+  - Checked on the base (`76049d5fe1`): rule 9's third exception, the engine protocol, the runner and the controller; on the branch, the SDK view and change types and the devkit formatter.
+  - Sound: one engine operation, the capability check in the devkit's own runner, the secret's path (IPC `run` only, after the version check; no echo; value-free errors owned by the export), the stdout routing of the child, and the merge items.
+  - Not settled: the proposed rule 9 text freezes the whole SDK view. That includes the embedded manifest declarations (package format, which the same exception keeps a clean cut) and closed unions, with no reader rule for unknown members (AR-B03, MP-B04).
+  - The controller's version announcement goes to stdout, contrary to the stdout statement (AR-B04).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-B02 | Open (Low, for implementation) | Resolved | IR-005 (F-29 corrected); SR-007 design l.711 | Node ≥ 22.16 is stated where it applies: a server-folder engine on the developer's Node; an installation brings Node 24 |
+
+- New or remaining finding IDs: AR-B03 (Medium, category 2), AR-B04 (Low, category 2).
+- Material classification changes: none.
+- Score change and the resolved or new findings behind it: 9.9 → 9.8. Category 1 goes 9 → 10 (AR-B02 resolved). Category 2 goes 10 → 8 (AR-B03 Medium, AR-B04 Low).
+- Recommended recipient: Solution Designer.
+- Remaining risks or uncertainty: F-29's runtime sentence predates the engine boundary (residual note); the suggestion to report the capability before the secret prompt.
+
+### ARCH-REV-006 — Round B revision SR-008: a dedicated, minimal frozen shape for `configure`
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups/design-review-report.md`
+- Review round and trigger: round 6; SR-008, commit `85f106dfbc`, answering ARCH-REV-005.
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff.md`; AR-B03, AR-B04, and the capability suggestion.
+- Relevant solution revision IDs: SR-004…SR-008.
+- Prior authoritative decision: Fail (ARCH-REV-005).
+- Current authoritative decision: Pass. Medium / High confirmed.
+- What changed: the export uses its own small shapes with open words. The reader and engine rules are written in a normative doc subsection, and the rule 9 text freezes only those fields. The announcement goes to stderr. The runner reports `canConfigure` before the secret prompt.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-B03 | Open (Medium) | Resolved | SR-008 l.767-829 | Dedicated `StandaloneConfigurationChange` / `StandaloneConfigurationResult`. Open word fields with the current words listed; no `state.kind`. Reader rule and engine rule stated. Two examples, one with an unknown kind, state and member. The normative doc is the owner, and both copies are proved by `test:engine-config`. The rule 9 text freezes only those fields and keeps the declarations a clean cut. |
+| AR-B04 | Open (Low) | Resolved | SR-008 l.837-839 | The announcement goes to stderr for `configure`; the base controller's `console.log` at l.190-195 is the line in question. |
+
+- New or remaining finding IDs: none. New implementation note N-B6, keeping the base order for `validate`, `start` and `dev` (MP-B05 Unclear).
+- Material classification changes: none.
+- Score change and the resolved or new findings behind it: 9.8 → 10.0. Category 2 goes 8 → 10 (AR-B03, AR-B04 resolved).
+- Recommended recipient: Implementation Engineer; informational pass to the Solution Designer.
+- Remaining risks or uncertainty: N-B6; engine output next to the hidden prompt (cosmetic); `set` typing on an unknown kind (one doc line).

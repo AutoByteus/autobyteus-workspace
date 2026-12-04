@@ -1,155 +1,161 @@
-# Design Review Report — application-configuration-follow-ups (autobyteus-39), Round B (revision SR-006)
+# Design Review Report — application-configuration-follow-ups (autobyteus-39), Round B (revision SR-008)
 
-Round A's review is ARCH-REV-001 (Pass, delivered). Round B was reviewed in ARCH-REV-002 (Fail, AR-B01) and ARCH-REV-003 (Pass, SR-005). This report is the latest result. It covers SR-006, which revises Round B after the code reviewer's failure-origin review CRR-006 (CR-006) and decision DEC-009. Verdicts on Round B sections that SR-006 does not touch are carried from ARCH-REV-003 and marked so.
+Earlier results:
+
+- Round A: ARCH-REV-001 (Pass, delivered).
+- Round B: ARCH-REV-002 (Fail), ARCH-REV-003 (Pass), ARCH-REV-004 (Pass, SR-006), ARCH-REV-005 (Fail, SR-007: AR-B03, AR-B04).
+
+This report is the latest result. It covers SR-008, which answers ARCH-REV-005. Verdicts on sections that SR-008 does not touch are carried from ARCH-REV-005, which reviewed SR-007's engine operation, capability check and secret path and found them sound.
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-006: REQ-010/AC-013 widened by DEC-009; AC-009 given its load condition)
-- Upstream Investigation Notes: `investigation-notes.md` (F-28…F-32)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-006)
-- Reviewed Design Spec: `design-spec.md`, section "Round B revision SR-006" (l.607-663), commit `d6d134f625`
-- Supplemental Task Artifacts Reviewed:
-  - `evidence/SD-03-sqlite-busy-timeout-probe.log` (`probes/sd03/run.sh`);
-  - `evidence/SD-04-prisma-busy-probe.log`;
-  - `evidence/B-11-config-under-write-load.log` (API/E2E).
-- Relevant Solution Revision IDs: SR-004, SR-005, SR-006
+- Upstream Requirements Doc: `requirements-doc.md` (SR-007: REQ-008/AC-009 and AC-010 refined)
+- Upstream Investigation Notes: `investigation-notes.md` (F-33…F-39, read on the base)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-007)
+- Reviewed Design Spec: `design-spec.md`, sections "Round B revision SR-007" (l.665-757, reviewed in ARCH-REV-005) and "Round B revision SR-008" (l.759-857), commit `85f106dfbc`
+- Supplemental Task Artifacts Reviewed: `delivery-base-integration-findings-round-b.md` (DR-002)
+- Relevant Solution Revision IDs: SR-004…SR-008
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-004`
-- Current Review Round: 4 (third round of Round B)
-- Trigger: SR-006, Design Impact CR-006 (CRR-006, from API-REV-002 F-2) and DEC-009 (from API/E2E FU-008)
-- Prior Review Round Reviewed: ARCH-REV-003 (Pass, no open findings)
-- Latest Authoritative Round: 4
+- Current Architecture Review Revision ID: `ARCH-REV-006`
+- Current Review Round: 6 (fifth round of Round B)
+- Trigger: SR-008, answering ARCH-REV-005 (AR-B03, AR-B04; suggestion taken; F-29 note corrected; AC-009 refined)
+- Prior Review Round Reviewed: ARCH-REV-005 (Fail: AR-B03 Medium, AR-B04 Low)
+- Latest Authoritative Round: 6
 - Current-State Evidence Basis:
-  - code at `d6d134f625`: every `new DatabaseSync(` in `autobyteus-server-ts/src` (grep); `applicationSetupHeader.ts`; `ApplicationShell.vue` pill and gate uses; Node and image pins (`TESTING.md` l.182, workflows, `Dockerfile.monorepo`);
-  - a local `node:sqlite` probe of a lock held on the same thread (below).
+  - the base `origin/personal` @ `76049d5fe1`, read with `git show`: `DESIGN.md` rule 9 (third and fourth exceptions); devkit `src/engine/engine-protocol.ts`, `autobyteus-engine-runner.ts`, `autobyteus-engine-controller.ts`;
+  - the branch: SDK `application-configuration.ts` (view and change types) and the devkit's `commands/config.ts` formatter.
 
 ## Routing Classification Review
 
-- Task size: `Medium`. Architectural risk: `High` (unchanged). SR-006 changes the open behavior of every application-storage database in both hosts, and the cross-process write path.
+- Task size: `Medium`. Architectural risk: `High`. SR-007 adds to a cross-version frozen contract and carries a secret across a process boundary.
 - Independent review required: `Yes`.
 - Correction required: none.
 
 ## Upstream Behavior And Production-Path Basis Confirmation
 
 - Overall Basis Status: `Confirmed`
-- Approved intent:
-  - REQ-008 / AC-009: the command works while the host runs. Under agent write load, B-11 measured 8 busy answers in 146 (F-28), so the earlier premise "short transactions make collisions unlikely" is contradicted, and the design's own escalation trigger fired.
-  - REQ-010 / AC-013: widened by DEC-009 under Ryan's delegation. The card pill and the entry gate on the setup page follow the setup kind.
-- Scope guardrail: unchanged. WAL is explicitly out of scope, with a recorded reason. CR-005 (hidden-prompt control keys) is a Local Fix owned by implementation and is not under review here.
-- Statements about existing code, opened at their lines:
-  - **F-31.** Exactly 16 `node:sqlite` open sites in application storage pass no timeout. Verified by grep:
-    - `application-platform-state-store.ts` l.37, 150, 168, 196;
-    - `application-global-platform-state-store.ts` l.16, 40;
-    - `application-storage-lifecycle-service.ts` l.108, 128, 148, 149;
-    - `application-migration-service.ts` l.73, 74;
-    - `application-execution-event-journal-store.ts` l.100;
-    - `application-run-binding-store.ts` l.82;
-    - `application-engine-storage-health.ts` l.13.
+- Approved intent: REQ-008 (SR-007). `config` uses the AutoByteus found like the devkit's other commands. An AutoByteus without the capability is refused with one line and nothing changes. The secret reaches it only over the devkit's private channel. AC-010 now also covers an `update` that drops an app.
+- Prior finding recheck: AR-B02 (Low, ARCH-REV-004) is resolved. The Node ≥ 22.16 requirement is placed where it applies (design l.711: a server-folder engine on the developer's Node; an installation brings Node 24), and IR-005 corrected F-29.
+- Statements about existing code (base), opened:
+  - **Rule 9, third exception.** It freezes `dist/index.js` exporting `validateStandaloneApplicationPackage` and `startStandaloneApplicationHost` "with their inputs and the `{ url, close }` they return". It "grows only by optional fields; nothing is renamed or removed". It also says: **"The application package format itself (manifest, backend bundle and SDK contract versions) stays a clean cut."** Confirmed. This matters for AR-B03.
+  - **Runner** (`autobyteus-engine-runner.ts`). It loads `<serverRoot>/dist/index.js` on `run`. `fail` sends `describeError(error)`, the error's message. It logs no request. The runner is devkit code running inside the engine's executable, so the capability check runs in the devkit's own (current) code even against an old engine. Confirmed.
+  - **Controller** (`autobyteus-engine-controller.ts`):
+    - one process per operation;
+    - `stdio: ['ignore', 'inherit', 'inherit', 'ipc']` (l.92);
+    - the `run` command, carrying the request, is sent only after the `engine` event and the minimum-version check (l.141-149);
+    - `announceAndCheck` prints `Using AutoByteus <v> at <location>` (or `Using the AutoByteus server at …`) with `console.log`, to the **devkit's stdout** (l.190-195).
     
-    The only other site, `custom-provider-readable-id-application-selector-migrator.ts` l.160, is excluded with its reason. The configuration value store and the launch-override store open through the platform state store, so they are covered. Confirmed.
-  - **F-29.** Timeout 0: the command got 92/200 busy and the writer 105/1,057. Timeout 5000: 0/0, longest wait 141 ms. Confirmed from the log.
-  - **F-30.** Prisma waits about 5 s: a 2 s lock passed after 2,085 ms, and an 8 s lock failed at 5,093 ms. Confirmed from the log.
-  - **F-32.** The kind is decided once in `buildApplicationSetupHeader` (`applicationSetupHeader.ts` l.15-28). The shell's fixed keys are at `ApplicationShell.vue` l.46 (pill), l.101 and l.104 (gate title and description through `preEntryGateDescription`, l.345-348), and l.233 (starting canvas). Confirmed. The grep finds no other use of the gate keys outside the shell.
-  - F-29's runtime sentence names the Docker builder image (`node:22-bookworm`). The image that runs a Docker node is `autobyteus/chrome-vnc` (`Dockerfile.monorepo` l.73). See AR-B02.
+    Confirmed. This matters for AR-B04.
+  - **The SDK view the export would return** (`application-configuration.ts` l.77-129) embeds each field's full **declaration** (`field: ApplicationConfigurationFieldDeclaration`: the manifest's `configurationFields` entry with label, description, options and validation properties). Its unions are closed: `state.kind`, `source`, `secretState`, `readiness.status`, issue `code`, change `action`. The devkit formatter reads only `field.key`, `field.kind` and `field.required`; `state.kind`, `secretState`, `source` and `value`; `readiness.status`; and `issues[].fieldKey` and `message` (`config.ts` l.45-81). Confirmed.
 
 | Behavior ID | Kind | Design Alignment | Trigger / Evidence | Target Path / Spine | Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| BEH-005 | Operational | Pass | Pass (F-28…F-31 measured) | Pass (DS-B1: every application-storage open waits up to 5 s in both processes) | Confirmed | AR-B02 (Low) |
-| BEH-007 | User | Pass | Pass (F-32) | Pass (DS-B3 extended: panel → `setup-kind-change` → shell texts) | Confirmed | — |
-| BEH-006, BEH-008 | — | carried from ARCH-REV-003 | — | — | Confirmed | — |
+| BEH-005 | Operational | Pass | Pass (F-33…F-38) | Pass (SR-008: dedicated frozen shapes; announcement to stderr; refusal before the prompt) | Confirmed | — |
+| BEH-006 | System | Pass | Pass (F-37) | Pass (the post-commit clean-up already runs for every kind; AC-010 extended) | Confirmed | — |
+| BEH-007, BEH-008 | — | carried from ARCH-REV-004 | — | — | Confirmed | — |
 
-### The bounded wait
+### The three review-focus questions
 
-- **Both directions.** `openApplicationDatabase` is shared code, so the host's writes wait for the command's short transactions just as the command waits for the host's. SD-03 measured the failure in both directions.
-- **One bound for the data dir.** Prisma already waits about 5 s on the vault and operational database (SD-04). Using the same 5000 ms for application storage gives every store the two processes share the same bound. A lock held longer than that is a stuck holder, and the existing value-free busy line remains the answer.
-- **Event-loop blocking in the host (the stated residual risk).** I checked whether the wait can turn into a freeze inside one process. `node:sqlite` waits synchronously:
-  - A probe holding `BEGIN IMMEDIATE` on connection A and opening a writer B on the same thread made B fail after the full timeout (313 ms with a 300 ms bound). A reader B under A's RESERVED lock succeeded at once.
-  - So a nested *write* to the same file inside an open host transaction would now freeze the process for 5 s before failing, where today it fails at once.
-  - Today such a nesting fails on every call (timeout 0), so no working path contains it. Every store opens, runs its synchronous callback and closes, with no `await` in between (`application-platform-state-store.ts` l.145-200). Nested reads are unaffected.
-  
-  The premise is `Not Reachable` on current code (MP-B03). The design's residual risk, a 5 s bound on a cross-process wait, stands as stated.
-- **WAL stays out.** WAL would change the journal mode of every stored application database (`-wal`/`-shm` files, read-only opens needing `-shm`), which is a Principle 5 transition. The measured problem does not need it. The decision is evidence-based. `Not Affected` is correct for this revision: a busy timeout changes no stored byte or file mode.
+1. **Is one function the right size?** Yes. `list` is `changes: []`; `set`, `set-secret` and `clear` are one change each. One engine operation matches `validate`. The export owns its value-free errors, and the internal `openStandaloneApplicationConfiguration` stops being exported. Round 5 found that the frozen scope was too wide (AR-B03). SR-008 narrows it to dedicated shapes; see Prior Findings Recheck.
 
-### Setup-kind texts (DEC-009)
+2. **Capability check versus a version floor:** sound. Adding an export is growth, not a break, so rule 9's "raised minimum" for deliberate breaks does not apply. A version floor cannot be set before the release is known and cannot apply to server folders. The check sits in the devkit's own runner, so it works against any engine. Its refusal is an explicit result with its own message (Principle 13). The existing minimum-version check still runs first.
+   - Suggestion only: with `set-secret` at a terminal, the user would type the secret before learning that the engine cannot accept it. The engine protocol is devkit-internal, not frozen, so the runner could report the capability in its `engine` event, and the command could prompt only after that.
 
-- The panel's `buildApplicationSetupHeader` stays the one owner of the kind (Principle 11). It gains `kind` in its result, and the panel emits it beside `setup-state-change`.
-- The shell keeps the received kind and maps it to texts with `applicationSetupGateTexts(kind)`, in the same file as the header builder. It does not recompute the kind.
-- Both shell mounts of the panel (l.91 setup page, l.173 Configure panel) emit for the same application. The shell's gate texts are shown only on the setup page.
-- The loading state uses the "both" title and the existing waiting reason, as REQ-010 states. A slots-only app shows "App setup" until it loads, then "Launch setup". That is approved (REQ-010: "Until the setup has loaded, the pills show 'App setup'").
+3. **Does the secret's path keep REQ-008 across the process boundary?** Yes:
+   - The secret is read in the devkit (hidden prompt or stdin).
+   - It is sent only inside the IPC `run` message, after the version check: not argv, not the environment (the controller passes `process.env` unchanged), not a file.
+   - Neither the controller nor the runner logs or echoes a request.
+   - The runner's `failed` message is the error's message, and the export guarantees that every error it throws is value-free (it owns them, with a generic fallback that names only the error class).
+   - The engine's stdout and stderr carry only server log lines, which are value-free (autobyteus-37 redaction and logging rules).
+   - A failed capability check reaches the runner with the secret in memory but sends nothing back except the update line.
+   
+   The planned fake-engine test ("the secret appears in no output") and the real-engine run cover it, with an escalation trigger.
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose/Scope | Linked | Complete | Consistent | Status/Approval | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| SD-03 probe + log | Pass | Pass (F-29) | Pass | Pass | Pass (evidence) | — |
-| SD-04 probe + log | Pass | Pass (F-30) | Pass | Pass | Pass (evidence) | — |
-| B-11 log (API/E2E) | Pass | Pass (F-28) | Pass | Pass | Pass (evidence) | — |
+| `delivery-base-integration-findings-round-b.md` | Pass | Pass (SR-007 trigger) | Pass | Pass. Its five questions are each answered in SR-007. | Pass (evidence) | — |
 
 ## Task Design Health Assessment Verdict
 
 | Assessment Area | Result | Evidence | Required Action |
 | --- | --- | --- | --- |
-| Present | Pass | SR-006 Decision: a rule missing at every site | — |
-| Root cause evidence-backed | Pass | Measured (SD-03) rather than read. The earlier unmeasured premise is named as the cause of the miss. | — |
-| Refactor decision explicit | Pass | One owner for how databases are opened, applied at 16 sites | — |
-| Reflected in design | Pass | Change Inventory | — |
+| Present | Pass | DR-002 trigger, base boundary | — |
+| Root cause evidence-backed | Pass | TS2307 on the merged devkit (F-35) | — |
+| Refactor decision explicit | Pass | Third engine operation; export replaces the in-process call | — |
+| Reflected in design | Pass | Change Inventory, tests | — |
+
+## Prior Findings Recheck (ARCH-REV-005)
+
+- **AR-B03: resolved.**
+  - The export now takes and returns shapes that the entry owns: `StandaloneConfigurationChange` and `StandaloneConfigurationResult` (design l.771-791). They hold only what `config` prints. The export translates them from the internal view at the boundary.
+  - Nothing about the manifest declarations, the SDK types or the Studio REST view is frozen. The rule 9 text (l.829) freezes only those fields and says that the declarations behind them stay the package format's clean cut. That matches the exception's own clause.
+  - The word fields (`kind`, `valueSource`, `secretState`) are open strings with their current words listed, and `state.kind` is no longer carried.
+  - The design states the reader rule (unknown word printed as given, never mapped to another state; extra properties ignored; a missing optional property shown as `(none)`; nothing throws) and the engine rule (an unknown action refuses the whole call with a value-free update line, before anything is written).
+  - Two examples are given, one with an unknown member and an unknown word. The normative text lives in `docs/modules/applications.md`.
+  - The server and the devkit declare their own types, because the devkit may not depend on the server (F-33). The real-engine `test:engine-config` run proves they agree. That deviation is recorded with its reason, and the reason holds.
+- **AR-B04: resolved.** The announcement line goes to stderr for `configure` (l.839), so stdout holds only the command's lines.
+- **Suggestion taken.** The runner reports `canConfigure` in its `engine` event, and `config` refuses before any secret prompt. The runner's check at `run` stays as a second guard. See note N-B6 on the order change this brings.
+- **F-29 corrected.** The runtime that matters is the engine's. AC-009 is refined to match.
 
 ## Data Contract Verdict
 
-`N/A` for SR-006. No stored or exchanged shape changes: the busy timeout is connection behavior, and the setup kind is an in-component event within the web host. The command's operator contract is unchanged except for the load condition on AC-009. The Round B contract verdicts are carried from ARCH-REV-003.
+| Record / Message | Field / Writer / Reader | Identities / Lifecycle | Walked With Examples | Checked Against Real Dependencies | Layers Follow It | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| Engine protocol `configure` / `configured`, plus `canConfigure` in `engine` (devkit-internal) | Pass | Pass | Pass | Pass (base protocol) | Pass | Pass |
+| Frozen `StandaloneConfigurationChange` / `StandaloneConfigurationResult` (cross-version) | Pass: each field has its writer (the export's translation) and its reader (the devkit formatter) | Pass: open words, reader rule, engine rule for changes | Pass: two examples, one with unknown members | Pass: the real-engine run proves both copies agree | Pass: the translation sits at a real boundary, not as a second copy inside one owner | Pass |
+| `list` operator output | Pass (the announcement goes to stderr) | Pass | Pass | Pass | Pass | Pass |
 
 ## Spine Inventory Verdict
 
 | Spine ID | Scope | Readable | Narrative | Facade vs Owner | Naming | One Owner / Call Order | Off-Spine Off Main Line | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-B1 | Primary | Pass | Pass | Pass | Pass | Pass. The open rule is an off-spine concern owned by `openApplicationDatabase`, which every store calls. | Pass | Pass |
-| DS-B3 | Primary | Pass | Pass | N/A | Pass | Pass: panel (kind) → `setup-kind-change` → shell (texts) | Pass | Pass |
-| DS-B2 | Primary | carried from ARCH-REV-003 | | | | | | Pass |
+| DS-B1 (SR-007) | Primary | Pass | Pass | Pass | Pass | Pass: `config` → `resolveAutoByteusInstallation` + `resolveStandaloneApplicationTarget` → secret input → controller (spawn, version check, `run`) → runner (capability check, export) → export (validate → Part 1 → Part 2 → Prisma → vault → save or view → close) → `configured` → print | Pass | Pass |
+| DS-B2, DS-B3 | Primary | carried from ARCH-REV-004 | | | | | | Pass |
 
 ## Boundary Encapsulation Verdict
 
 | Boundary / Owner | Entry Clear | Internals Internal | Bypass Controlled | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `openApplicationDatabase` | Pass | Pass | Pass (all 16 sites; the migrator is excluded with a reason) | Pass | A new `new DatabaseSync(` in application storage would bypass it. Worth a guard test (note N-B4). |
-| `buildApplicationSetupHeader` (kind owner) | Pass | Pass | Pass (the shell does not recompute) | Pass | — |
+| Engine controller (the only spawner) | Pass | Pass | Pass | Pass | `config` never spawns or reads events itself |
+| Frozen export (owns value-free errors) | Pass | Pass (`openStandaloneApplicationConfiguration` internal) | Pass | Pass | — |
 
 ## Dependency Direction / Forbidden Shortcut Verdict
 
-`Pass`. The orchestration stores and the engine's storage health already depend on application storage for their paths. Using its open function keeps the same direction.
+`Pass`. The devkit reaches the server only through the runner and the frozen entry, as on the base. The plain `test` gate stays server-free. The real-engine script builds the server through the server's build owner (rule 12).
 
-Composition (Principle 16): `Pass`. A module function with a constant, and no lookup.
+Composition (Principle 16): `Pass`.
 
 ## Interface Boundary Verdict
 
 | Interface | Subject | Singular | Identity | Generic Risk | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `openApplicationDatabase(filePath, { readOnly })` | one application-storage database | Pass | Pass | Low | Pass |
-| `setup-kind-change` / `applicationSetupGateTexts(kind)` | setup kind | Pass | Pass | Low | Pass |
+| `configureStandaloneApplication(input)` | one standalone app's configuration | Pass | Pass (package root + local id + data dir) | Low | Pass. Its frozen input and result are the dedicated shapes (SR-008). |
+| `configureWithEngine(installation, request)` | one engine call | Pass | Pass | Low | Pass |
 
-Empty indirection check: `Pass`. `openApplicationDatabase` owns the wait, an invariant that today is missing at every caller. It is not a forwarder.
+Empty indirection: `Pass`. The export composes validation, data-dir opening, the service and error ownership across a process boundary.
 
 ## Existing Capability / Subsystem Reuse Verdict
 
 `Pass`:
 
-- Prisma's existing wait is reused as the bound's reference rather than changed;
-- the header builder is extended rather than duplicated in the shell.
+- the base's installation resolution, controller, runner and fake engine are reused;
+- Round B's target resolver, service and value-free errors are reused.
 
 ## Subsystem / Capability-Area Allocation Verdict
 
-`Pass`. `application-storage/utils/` owns how application storage is opened. The web util owns the setup kind and its texts.
+`Pass`.
 
 ## Reusable Owned Structures / Shared Structure Tightness
 
-`Pass`. There is one constant and one function. `kind` is a closed union (`loading | slots | settings | both`) in the existing header result.
+`Pass`. The SDK shapes stay internal, and the frozen entry owns its own two small shapes. The translation sits at the cross-version boundary, so it is not a second copy inside one owner.
 
-Derived consumers: `Pass`. The shell's four text positions are listed (pill l.46, gate l.101 and l.104, canvas l.233).
-
-Vocabulary: `Pass`. "Setup kind" is used consistently, and the localization keys follow the existing pattern.
+Vocabulary: `Pass`.
 
 ## File Responsibility Mapping Verdict
 
-`Pass`. One new file. Each modified file keeps its concern.
+`Pass`.
 
 ## Subsystem / Folder / File Placement Verdict
 
@@ -157,38 +163,54 @@ Vocabulary: `Pass`. "Setup kind" is used consistently, and the localization keys
 
 ## Removal / Decommission Completeness Verdict
 
-`Pass`. The 16 bare `new DatabaseSync(` calls are replaced, and the shell's fixed pill and gate keys are replaced by kind-based texts. No dead code is introduced.
+`Pass`:
+
+- the `openStandaloneApplicationConfiguration` export is removed;
+- the in-process server import in `config.ts` is removed;
+- the stale comment and the design-case renumbering are listed.
 
 ## Legacy / Backward-Compatibility Verdict
 
-`Pass`. Nothing is kept side by side.
+`Pass`. The new frozen addition is rule 9's own sanctioned exception, not legacy retention. No dual path.
 
 ## Persisted-Data Transition Verdict
 
-`Not Affected` for SR-006: the busy timeout changes no file. WAL is excluded for exactly this reason. `Pass`.
+`Not Affected` (unchanged).
 
 ## Change / Refactor Safety Verdict
 
 | Area | Sequence Realistic | Temporary Seams | Cleanup | Verdict |
 | --- | --- | --- | --- | --- |
-| SR-006 change inventory + verification (unit wait test, B-11 rerun, specs per kind and locale, escalation trigger) | Pass | Pass | Pass | Pass |
+| Merge items + engine operation + tests | Pass | Pass | Pass | Pass |
 
 ## Example Adequacy Verdict
 
-`Pass`. The function is given in full, and the texts are in the requirements doc.
+| Topic | Needed | Present | Bad Shape | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| What crosses the frozen boundary, and an unknown member | Yes | Pass (l.808-825) | Pass (SR-007's whole-view freeze named as the avoided shape) | Pass | — |
 
 ## Material Premise Validation
 
-### MP-B03 — A host transaction meets its own process's lock and freezes the event loop for the full wait
+### MP-B04 — A newer AutoByteus returns a view member an older devkit does not know
 
-- Related: SR-006 residual risk; BEH-005.
-- Initiating basis: `System`. A host store opens a second connection to the same file and writes while its own transaction is open.
-- Path: measured. On one thread, a writer blocked by a held `BEGIN IMMEDIATE` waits the full timeout and then fails. A reader is not blocked.
-- Lifecycle evidence:
-  - The stores open, run a synchronous callback and close, with no `await` while a connection is open (`application-platform-state-store.ts` l.145-200).
-  - A nested same-file write inside a transaction fails on every call today (timeout 0), so no working path contains one.
-- Reachability: `Not Reachable` on current code.
-- Consequence: no finding. Note N-B4 asks for a guard against new bare opens.
+- Related: rule 9, third exception ("grows only by optional fields"; devkit and AutoByteus released separately); REQ-008.
+- Initiating basis: `Contract`. The devkit is published to npm separately, and an installed AutoByteus can be newer than the devkit. That is the very reason the exception exists.
+- Path: a later release adds a configuration field kind or a secret state; the manifest and SDK change as a clean cut. A developer with an older devkit runs `config list`. The newer engine returns the new member, and the older formatter handles it by accident:
+  - unknown `secretState` prints "Vault unavailable";
+  - unknown `state.kind` is formatted as a value with `source` undefined (`config.ts` l.62-66).
+- Reachability: `Reachable` under the governing contract.
+- Consequence: AR-B03 in round 5, resolved in SR-008. Open words and the reader rule make the new member print as given (example l.820-825).
+
+### MP-B05 — Loading the engine entry before the version check hides the update message for an installation below the minimum
+
+- Related: rule 9, third exception ("…a raised minimum AutoByteus version, which the devkit enforces with a message to update"); the base runner and controller order (the entry is imported only at `run`, after the controller's minimum-version check, `autobyteus-engine-controller.ts` l.141-149).
+- Initiating basis: `Operational`. A developer with an AutoByteus below the devkit's minimum runs `validate`, `start`, `dev` or `config`.
+- Path:
+  - SR-008 has the runner import `<serverRoot>/dist/index.js` before its `engine` event, for every operation, because the runner learns the operation only at `run`.
+  - Installation resolution already guarantees that the file exists (`autobyteus-installation.ts` l.69-86).
+  - So the update message is lost only if importing an older server's entry throws, or hangs, in the runner. A load failure would then be reported instead of "Update AutoByteus".
+- Reachability: `Unclear`. No evidence that an older entry fails to import, and it normally imports cleanly.
+- Consequence: not a finding. Note N-B6 keeps the base order at no cost.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -196,48 +218,32 @@ None.
 
 ## Review Decision
 
-`Pass` (ARCH-REV-004). The measured cause, the single-owner fix at all 16 sites, the bound shared with Prisma, the WAL exclusion and the DEC-009 wording flow are sound. One `Low` finding (AR-B02) is named for implementation.
+`Pass` (ARCH-REV-006). AR-B03 and AR-B04 are resolved, as verified against SR-008 and the base code. The rest of SR-007 (one engine operation, the capability check, the secret's path, the merge items) stands from ARCH-REV-005. Round B is ready for implementation.
 
 ## Findings
 
-### AR-B02 — The wait depends on a Node version the design does not state for the standalone runtime
-
-- Type: `Design Impact`
-- Severity: `Low`. It changes neither what is built nor how it behaves on the project's Node. Category 1.
-- Protects: REQ-008 / AC-009 (the command works under load).
-- Scope status: `Within Approved Scope`. Changes approved behavior: `No`.
-- Problem:
-  - `node:sqlite`'s `timeout` option exists from Node v22.16.0 and v23.10.0. On earlier 22.x releases (from 22.5, where `node:sqlite` exists) the option is ignored, so the busy answers would silently remain.
-  - F-29 states support for "the Docker image `node:22-bookworm`". That is the builder stage; the runtime image is `autobyteus/chrome-vnc` (`Dockerfile.monorepo` l.10, l.73).
-  - The runtime that matters for CR-006 is the operator's Node running `autobyteus-app start|dev|config`. The project pins only "Node 22" (`TESTING.md` l.182; workflows `node-version: 22`).
-- Required update, in implementation, no design round:
-  - state the minimum (Node ≥ 22.16) where the devkit documents its requirements;
-  - correct F-29's sentence to name the operator's Node.
-  
-  A runtime check is not required.
-- Why proportionate: one documentation line. The measured fix holds on the project's Node.
-- Recommended recipient: Implementation Engineer, named in the pass handoff.
+None open. AR-B03 and AR-B04 are resolved (see `architecture-review-revision-record.md` ARCH-REV-006).
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Behavior Basis And Product Reality | 9 | AR-B02 (Low) |
-| 2 | Data Contract And Persisted-Data Transition | 10 | — |
+| 1 | Behavior Basis And Product Reality | 10 | — |
+| 2 | Data Contract And Persisted-Data Transition | 10 | — (AR-B03, AR-B04 resolved) |
 | 3 | Data-Flow Spine Inventory and Clarity | 10 | — |
-| 4 | Ownership Clarity and Boundary Encapsulation | 10 | — |
+| 4 | Ownership Clarity and Boundary Encapsulation | 10 (carried from ARCH-REV-005) | — |
 | 5 | API / Interface / Query / Command Clarity | 10 | — |
-| 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — |
-| 7 | Separation of Concerns and File Placement | 10 | — |
-| 8 | No Backward-Compatibility / No Legacy Retention | 10 | — |
-| 9 | Cleanup Completeness | 10 | — |
+| 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10. The two declared copies have a reason that holds: the devkit may not depend on the server, the doc is the normative owner, and the real-engine test proves they agree. | — |
+| 7 | Separation of Concerns and File Placement | 10 (carried from ARCH-REV-005) | — |
+| 8 | No Backward-Compatibility / No Legacy Retention | 10 (carried from ARCH-REV-005) | — |
+| 9 | Cleanup Completeness | 10 (carried from ARCH-REV-005) | — |
 | 10 | Design Actionability | 10 | — |
 
-- Overall: 9.9 / 10. Every category is at 9 or above, so this is a clean pass. ARCH-REV-003 recorded no scorecard, so every category is scored this round.
+- Overall: 10.0 / 10. A clean pass.
 
 ## Classification
 
-N/A (Pass).
+N/A (Pass). Round 5 was `Design Impact`.
 
 ## Recommended Recipient
 
@@ -245,14 +251,14 @@ Implementation Engineer (`/implementation_engineer`). The Solution Designer gets
 
 ## Residual Risks
 
-- N-B4 (implementation guidance): add a guard (an architecture or unit test) that application storage (`application-storage/`, `application-orchestration/stores/`, `application-engine/services/`) has no bare `new DatabaseSync(` outside `open-application-database.ts`. A new bare open would quietly drop the wait. The excluded migrator should be listed in the guard, not left implicit.
-- N-B3 (from ARCH-REV-003) still applies: `AppConfig` prints `console.info` to stdout, so the command routes it to stderr.
-- The host's event loop can wait up to 5 s on a lock held by another process (the design's stated residual risk). Today the same moment is a failed write.
-- FU-007 is unchanged.
+- N-B6 (implementation guidance): keep the base order for `validate`, `start` and `dev`, where the minimum-version check comes before the engine entry is imported. Do it by loading the entry early only when the runner is started for `configure`, for example a `--operation configure` argument from the controller, which already passes `--kind`. Alternatively, report `canConfigure` in a short exchange after the version check. Either keeps rule 9's update message first for installations below the minimum (MP-B05) and costs nothing.
+- Between the capability check and the hidden prompt, the engine process is idle but alive. Its log lines go to stderr, the same terminal as the prompt. If the entry's import prints anything, it can show up next to the prompt. This is cosmetic, but worth one check in the pseudo-terminal cases.
+- `set` on an unknown `kind`: the devkit sends the value as text and the engine's validator decides. This follows from today's typing rule; worth one line in the normative subsection.
+- Interrupting `config` mid-save is out of scope by default (vault-first ordering leaves at most an unreferenced entry).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (ARCH-REV-004)
-- Material-Premise Gate: `Pass` (MP-B03 Not Reachable)
-- Score: 9.9 / 10; lowest category 1 (9, AR-B02 Low)
-- Notes: Medium / High confirmed. CR-005 is implementation's Local Fix, folded into the same implementation round.
+- Review Decision: `Pass` (ARCH-REV-006)
+- Material-Premise Gate: `Pass` (MP-B04 resolved by the reader rule; MP-B05 Unclear, no finding, note N-B6)
+- Score: 10.0 / 10
+- Notes: Medium / High confirmed. The rule 9 addition is being flagged to Ryan by the Solution Designer.
