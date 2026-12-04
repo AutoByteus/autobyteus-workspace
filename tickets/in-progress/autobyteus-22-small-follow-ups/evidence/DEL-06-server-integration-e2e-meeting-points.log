@@ -1,0 +1,1086 @@
+$ pnpm test:integration:prepare
+Generated importable package at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/applications/brief-studio/dist/importable-package
+Generated application root at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/applications/brief-studio/dist/importable-package/applications/brief-studio
+Integration test prerequisites are present.
+$ vitest run tests/integration/agent-execution/codex-command-failure-transport.integration.test.ts tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts (group 4)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.0-rc.39                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+[90mstdout[2m | tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:1263974) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts[2m > [22m[2mAgentRun-owned Team segment lifecycle[2m > [22m[2memits a diagnostic for missing identity and accepts a later valid sequence without generated identity
+[22m[39m[AgentSegmentLifecycleRejected] {
+  runtimeKind: [32m'autobyteus'[39m,
+  runId: [32m'teacher-agent-run'[39m,
+  turnId: [32m'turn-1'[39m,
+  eventType: [32m'SEGMENT_START'[39m,
+  segmentId: [1mnull[22m,
+  reason: [32m'PAYLOAD_INVALID'[39m
+}
+
+[90mstderr[2m | tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts[2m > [22m[2mAgentRun-owned Team segment lifecycle[2m > [22m[2mrejects content before start, then correlates the same exact identity after start
+[22m[39m[AgentSegmentLifecycleRejected] {
+  runtimeKind: [32m'autobyteus'[39m,
+  runId: [32m'teacher-agent-run'[39m,
+  turnId: [32m'turn-1'[39m,
+  eventType: [32m'SEGMENT_CONTENT'[39m,
+  segmentId: [32m'segment-late'[39m,
+  reason: [32m'SEGMENT_NOT_STARTED'[39m
+}
+
+[90mstderr[2m | tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts[2m > [22m[2mAgentRun-owned Team segment lifecycle[2m > [22m[2mrejects conflicting type and preserves the original exact segment lifecycle
+[22m[39m[AgentSegmentLifecycleRejected] {
+  runtimeKind: [32m'autobyteus'[39m,
+  runId: [32m'teacher-agent-run'[39m,
+  turnId: [32m'turn-1'[39m,
+  eventType: [32m'SEGMENT_START'[39m,
+  segmentId: [32m'segment-shared'[39m,
+  reason: [32m'SEGMENT_TYPE_CONFLICT'[39m
+}
+
+[90mstderr[2m | tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts[2m > [22m[2mAgentRun-owned Team segment lifecycle[2m > [22m[2msuppresses exact start/end replays and rejects content after terminal end
+[22m[39m[AgentSegmentLifecycleRejected] {
+  runtimeKind: [32m'autobyteus'[39m,
+  runId: [32m'teacher-agent-run'[39m,
+  turnId: [32m'turn-1'[39m,
+  eventType: [32m'SEGMENT_CONTENT'[39m,
+  segmentId: [32m'segment-terminal'[39m,
+  reason: [32m'SEGMENT_ENDED'[39m
+}
+
+[90mstderr[2m | tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts[2m > [22m[2mAgentRun-owned Team segment lifecycle[2m > [22m[2mrejects source content carrying a surplus type instead of treating canonical output as source input
+[22m[39m[AgentSegmentLifecycleRejected] {
+  runtimeKind: [32m'autobyteus'[39m,
+  runId: [32m'teacher-agent-run'[39m,
+  turnId: [32m'turn-1'[39m,
+  eventType: [32m'SEGMENT_CONTENT'[39m,
+  segmentId: [32m'segment-surplus'[39m,
+  reason: [32m'PAYLOAD_INVALID'[39m
+}
+
+[90mstderr[2m | tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts[2m > [22m[2mAgentRun-owned Team segment lifecycle[2m > [22m[2mretires an ended turn and accepts a fresh exact segment on the next run-owned turn
+[22m[39m[AgentSegmentLifecycleRejected] {
+  runtimeKind: [32m'autobyteus'[39m,
+  runId: [32m'teacher-agent-run'[39m,
+  turnId: [32m'turn-1'[39m,
+  eventType: [32m'SEGMENT_CONTENT'[39m,
+  segmentId: [32m'segment-turn-1'[39m,
+  reason: [32m'TURN_ENDED'[39m
+}
+
+ [32m✓[39m tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+ [32m✓[39m tests/integration/agent-execution/codex-command-failure-transport.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 53[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 04:36:13
+[2m   Duration [22m 50.62s[2m (transform 9.07s, setup 258ms, import 12.19s, tests 101ms, environment 0ms)[22m
+
+exit=0
+$ vitest run tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts tests/e2e/server-settings/server-settings-graphql.e2e.test.ts tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts (groups 3 and 4)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:1264307) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/grok-replay-e2e-LW7e78
+Updated config file path to /tmp/grok-replay-e2e-LW7e78/.env
+Loading environment from: /tmp/grok-replay-e2e-LW7e78/.env
+◇ injected env (2) from ../../../../../../../tmp/grok-replay-e2e-LW7e78/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/grok-replay-e2e-LW7e78
+DB DIRECTORY: /tmp/grok-replay-e2e-LW7e78/db
+LOGS DIRECTORY: /tmp/grok-replay-e2e-LW7e78/logs
+DOWNLOAD DIRECTORY: /tmp/grok-replay-e2e-LW7e78/download
+MEMORY DIRECTORY: /tmp/grok-replay-e2e-LW7e78/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39m[2026-12-04T03:38:15.420Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mCreating temp workspace at: /tmp/grok-replay-e2e-LW7e78/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/temp_workspace.
+Initialized TempWorkspace at /tmp/grok-replay-e2e-LW7e78/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mAgent Definition created successfully with ID: grok-replay-8c9eb2f9-4599-486b-9946-dbf983ea68a3
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mstreams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-GPBiE4
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-GPBiE4.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mstreams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009)
+[22m[39mCreated and registered workspace ID: agent_ws_5fe801290ac704e9f528ce51d0e0e0ae289f4ce6c7a648f71ba2416fb5467184
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mstreams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-GPBiE4
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-GPBiE4.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mstreams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009)
+[22m[39mReusing registered workspace ID: agent_ws_5fe801290ac704e9f528ce51d0e0e0ae289f4ce6c7a648f71ba2416fb5467184
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mstreams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_e884f91163184a23bad776395f0be0f1/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mstreams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009)
+[22m[39mAgent websocket attached for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_e884f91163184a23bad776395f0be0f1
+Created agent session a2743d53-89e9-4225-9b41-1a9e40305b59 for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_e884f91163184a23bad776395f0be0f1
+Agent WebSocket connected: session=a2743d53-89e9-4225-9b41-1a9e40305b59, run=grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_e884f91163184a23bad776395f0be0f1
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mstreams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_e884f91163184a23bad776395f0be0f1/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mstreams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009)
+[22m[39mprisma:info Starting a sqlite pool with 9 connections.
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mstreams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_e884f91163184a23bad776395f0be0f1/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns a recorded Grok permission request into a run_bash approval answered over the WebSocket (AC-004)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-kfzAHX
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-kfzAHX.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns a recorded Grok permission request into a run_bash approval answered over the WebSocket (AC-004)
+[22m[39mCreated and registered workspace ID: agent_ws_ec37567f60dabe47f92af9978334c427068a28da0b63aed41c8d6156235b9311
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns a recorded Grok permission request into a run_bash approval answered over the WebSocket (AC-004)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-kfzAHX
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-kfzAHX.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns a recorded Grok permission request into a run_bash approval answered over the WebSocket (AC-004)
+[22m[39mReusing registered workspace ID: agent_ws_ec37567f60dabe47f92af9978334c427068a28da0b63aed41c8d6156235b9311
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns a recorded Grok permission request into a run_bash approval answered over the WebSocket (AC-004)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_714b8581501b4243a482eb86df045a2a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns a recorded Grok permission request into a run_bash approval answered over the WebSocket (AC-004)
+[22m[39mAgent websocket attached for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_714b8581501b4243a482eb86df045a2a
+Created agent session 53b26cd1-2292-41a8-bf7e-990730c164d3 for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_714b8581501b4243a482eb86df045a2a
+Agent WebSocket connected: session=53b26cd1-2292-41a8-bf7e-990730c164d3, run=grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_714b8581501b4243a482eb86df045a2a
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns a recorded Grok permission request into a run_bash approval answered over the WebSocket (AC-004)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_714b8581501b4243a482eb86df045a2a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mcompletes the turn when Grok ends it after a denied run_bash, and the run takes the next message (AC-004)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-Mkb0bn
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-Mkb0bn.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mcompletes the turn when Grok ends it after a denied run_bash, and the run takes the next message (AC-004)
+[22m[39mCreated and registered workspace ID: agent_ws_d1f972759a9d6da8226be50ea514f9b925b6cdbd56bec50bb3af5e6185620dec
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mcompletes the turn when Grok ends it after a denied run_bash, and the run takes the next message (AC-004)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-Mkb0bn
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-Mkb0bn.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mcompletes the turn when Grok ends it after a denied run_bash, and the run takes the next message (AC-004)
+[22m[39mReusing registered workspace ID: agent_ws_d1f972759a9d6da8226be50ea514f9b925b6cdbd56bec50bb3af5e6185620dec
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mcompletes the turn when Grok ends it after a denied run_bash, and the run takes the next message (AC-004)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_2aa62f5cd7704a7eaabf0391183ecaaa/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mcompletes the turn when Grok ends it after a denied run_bash, and the run takes the next message (AC-004)
+[22m[39mAgent websocket attached for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_2aa62f5cd7704a7eaabf0391183ecaaa
+Created agent session a9c84e57-d72a-4b57-a01b-5419c91e2de0 for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_2aa62f5cd7704a7eaabf0391183ecaaa
+Agent WebSocket connected: session=a9c84e57-d72a-4b57-a01b-5419c91e2de0, run=grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_2aa62f5cd7704a7eaabf0391183ecaaa
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mcompletes the turn when Grok ends it after a denied run_bash, and the run takes the next message (AC-004)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_2aa62f5cd7704a7eaabf0391183ecaaa/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mfails run creation with the shared not-signed-in text, closed by Grok's own text, when Grok is not logged in (AC-012; autobyteus-22 AC-B3, AC-B5)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-kTyOUT
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-kTyOUT.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mfails run creation with the shared not-signed-in text, closed by Grok's own text, when Grok is not logged in (AC-012; autobyteus-22 AC-B3, AC-B5)
+[22m[39mCreated and registered workspace ID: agent_ws_dc1f01eadc9b696bced6222730f80b16b0ad02f896cef6fdd650e32aeb7eac3c
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mfails run creation with the shared not-signed-in text, closed by Grok's own text, when Grok is not logged in (AC-012; autobyteus-22 AC-B3, AC-B5)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-kTyOUT
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-kTyOUT.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mfails run creation with the shared not-signed-in text, closed by Grok's own text, when Grok is not logged in (AC-012; autobyteus-22 AC-B3, AC-B5)
+[22m[39mReusing registered workspace ID: agent_ws_dc1f01eadc9b696bced6222730f80b16b0ad02f896cef6fdd650e32aeb7eac3c
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mfails run creation with the shared not-signed-in text, closed by Grok's own text, when Grok is not logged in (AC-012; autobyteus-22 AC-B3, AC-B5)
+[22m[39mError in createAgentRun: RuntimeNotSignedInStartError: Grok Build isn't signed in on the node this agent runs on. Sign in to Grok Build in Settings → Agent Runtimes for that node. (Grok Build said: Authentication required: no auth method id provided.)
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mwaits for a Grok that answers initialize after 35 s: the model list reads grok-4.7, and a run starts and completes a turn (autobyteus-551 AC-001, AC-002)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-KNxLKi
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-KNxLKi.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mwaits for a Grok that answers initialize after 35 s: the model list reads grok-4.7, and a run starts and completes a turn (autobyteus-551 AC-001, AC-002)
+[22m[39mCreated and registered workspace ID: agent_ws_3ab1cde62e34e8ab19b7d655e6f7e4f7266ba6abcc7ad8d3a89218cc2f22ccc6
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mwaits for a Grok that answers initialize after 35 s: the model list reads grok-4.7, and a run starts and completes a turn (autobyteus-551 AC-001, AC-002)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-KNxLKi
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-KNxLKi.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mwaits for a Grok that answers initialize after 35 s: the model list reads grok-4.7, and a run starts and completes a turn (autobyteus-551 AC-001, AC-002)
+[22m[39mReusing registered workspace ID: agent_ws_3ab1cde62e34e8ab19b7d655e6f7e4f7266ba6abcc7ad8d3a89218cc2f22ccc6
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mwaits for a Grok that answers initialize after 35 s: the model list reads grok-4.7, and a run starts and completes a turn (autobyteus-551 AC-001, AC-002)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_d426a3c8f9f948c683d8ad2b7b357dff/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mwaits for a Grok that answers initialize after 35 s: the model list reads grok-4.7, and a run starts and completes a turn (autobyteus-551 AC-001, AC-002)
+[22m[39mAgent websocket attached for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_d426a3c8f9f948c683d8ad2b7b357dff
+Created agent session a22fba3f-16f5-4760-ad5b-1944cf893db1 for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_d426a3c8f9f948c683d8ad2b7b357dff
+Agent WebSocket connected: session=a22fba3f-16f5-4760-ad5b-1944cf893db1, run=grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_d426a3c8f9f948c683d8ad2b7b357dff
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mwaits for a Grok that answers initialize after 35 s: the model list reads grok-4.7, and a run starts and completes a turn (autobyteus-551 AC-001, AC-002)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_d426a3c8f9f948c683d8ad2b7b357dff/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mwaits for a Grok that answers initialize after 35 s: the model list reads grok-4.7, and a run starts and completes a turn (autobyteus-551 AC-001, AC-002)
+[22m[39mGROK_SLOW_INITIALIZE {"readMs":38147,"createMs":35088,"turnCompletedAfterCreateMs":469}
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mends the turn as interrupted with an explicit runtime error when the Grok process exits mid-turn (QR-006)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-KSBRe6
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-KSBRe6.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mends the turn as interrupted with an explicit runtime error when the Grok process exits mid-turn (QR-006)
+[22m[39mCreated and registered workspace ID: agent_ws_e58b86784f7f17c679245e2072912417867512054b9cb95df12c100464d93db4
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mends the turn as interrupted with an explicit runtime error when the Grok process exits mid-turn (QR-006)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-KSBRe6
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-KSBRe6.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mends the turn as interrupted with an explicit runtime error when the Grok process exits mid-turn (QR-006)
+[22m[39mReusing registered workspace ID: agent_ws_e58b86784f7f17c679245e2072912417867512054b9cb95df12c100464d93db4
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mends the turn as interrupted with an explicit runtime error when the Grok process exits mid-turn (QR-006)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_5eff3777252442ecb8d7cb9a102f4f2d/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mends the turn as interrupted with an explicit runtime error when the Grok process exits mid-turn (QR-006)
+[22m[39mAgent websocket attached for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_5eff3777252442ecb8d7cb9a102f4f2d
+Created agent session 4446e101-68f2-4630-9853-5471edf19951 for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_5eff3777252442ecb8d7cb9a102f4f2d
+Agent WebSocket connected: session=4446e101-68f2-4630-9853-5471edf19951, run=grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_5eff3777252442ecb8d7cb9a102f4f2d
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mends the turn as interrupted with an explicit runtime error when the Grok process exits mid-turn (QR-006)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_5eff3777252442ecb8d7cb9a102f4f2d/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mshows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-zTL7Yj
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-zTL7Yj.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mshows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003)
+[22m[39mCreated and registered workspace ID: agent_ws_a76ab0daf79b6c0845760cd2a75c3573a06203589f697069ea73442eb32ca147
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mshows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-zTL7Yj
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-zTL7Yj.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mshows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003)
+[22m[39mReusing registered workspace ID: agent_ws_a76ab0daf79b6c0845760cd2a75c3573a06203589f697069ea73442eb32ca147
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mshows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_82e378f80a1b404bb320dd25fe8f5de7/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mshows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003)
+[22m[39mAgent websocket attached for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_82e378f80a1b404bb320dd25fe8f5de7
+Created agent session 4897fdd0-c811-41b6-b18b-275c430d5a3b for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_82e378f80a1b404bb320dd25fe8f5de7
+Agent WebSocket connected: session=4897fdd0-c811-41b6-b18b-275c430d5a3b, run=grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_82e378f80a1b404bb320dd25fe8f5de7
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mshows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_82e378f80a1b404bb320dd25fe8f5de7/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mshows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_82e378f80a1b404bb320dd25fe8f5de7/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-FxjnjA
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-FxjnjA.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mCreated and registered workspace ID: agent_ws_e6fa4967fa0ee437cdcf854b76c72cffadb977f7b33ec1d0f84ec12f1fb9ed4d
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-FxjnjA
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-FxjnjA.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mReusing registered workspace ID: agent_ws_e6fa4967fa0ee437cdcf854b76c72cffadb977f7b33ec1d0f84ec12f1fb9ed4d
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_ba07d416d75d448aa93163ed253220f4/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mAgent websocket attached for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_ba07d416d75d448aa93163ed253220f4
+Created agent session 6e81c664-3e28-4224-ab0d-eaf94a2e65dd for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_ba07d416d75d448aa93163ed253220f4
+Agent WebSocket connected: session=6e81c664-3e28-4224-ab0d-eaf94a2e65dd, run=grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_ba07d416d75d448aa93163ed253220f4
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_ba07d416d75d448aa93163ed253220f4/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-Q0ZSw4
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-Q0ZSw4.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mCreated and registered workspace ID: agent_ws_a62641c673b2de2edb157e2bcbf1023a85c8a27ac72be959ab3f0706df22ecc2
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-Q0ZSw4
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-Q0ZSw4.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mReusing registered workspace ID: agent_ws_a62641c673b2de2edb157e2bcbf1023a85c8a27ac72be959ab3f0706df22ecc2
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_dc989cc6ba2a4bb9bd06c125fbc2f011/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mAgent websocket attached for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_dc989cc6ba2a4bb9bd06c125fbc2f011
+Created agent session c5c272f6-9cf3-4a7e-9f28-e961dd77aa20 for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_dc989cc6ba2a4bb9bd06c125fbc2f011
+Agent WebSocket connected: session=c5c272f6-9cf3-4a7e-9f28-e961dd77aa20, run=grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_dc989cc6ba2a4bb9bd06c125fbc2f011
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mholds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_dc989cc6ba2a4bb9bd06c125fbc2f011/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message held through the hand-over when a job ends during an input turn, and sends it after Grok's own turn (AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-8v3JY3
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-8v3JY3.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message held through the hand-over when a job ends during an input turn, and sends it after Grok's own turn (AC-006)
+[22m[39mCreated and registered workspace ID: agent_ws_fe25853d0288ebf50135550506d4e57c11d01b9d7d3f74e83c5fc70454b07c9d
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message held through the hand-over when a job ends during an input turn, and sends it after Grok's own turn (AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-8v3JY3
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-8v3JY3.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message held through the hand-over when a job ends during an input turn, and sends it after Grok's own turn (AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_fe25853d0288ebf50135550506d4e57c11d01b9d7d3f74e83c5fc70454b07c9d
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message held through the hand-over when a job ends during an input turn, and sends it after Grok's own turn (AC-006)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_6ab03fcd014c4326aacac0e509234e67/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message held through the hand-over when a job ends during an input turn, and sends it after Grok's own turn (AC-006)
+[22m[39mAgent websocket attached for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_6ab03fcd014c4326aacac0e509234e67
+Created agent session 1c5a6bdd-4e54-4c31-827e-74b204b8f07c for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_6ab03fcd014c4326aacac0e509234e67
+Agent WebSocket connected: session=1c5a6bdd-4e54-4c31-827e-74b204b8f07c, run=grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_6ab03fcd014c4326aacac0e509234e67
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message held through the hand-over when a job ends during an input turn, and sends it after Grok's own turn (AC-006)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_6ab03fcd014c4326aacac0e509234e67/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message sent in the hand-over's gap (after Grok ended the input prompt, before its response) held through Grok's own turn (AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-zwHQxK
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-zwHQxK.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message sent in the hand-over's gap (after Grok ended the input prompt, before its response) held through Grok's own turn (AC-006)
+[22m[39mCreated and registered workspace ID: agent_ws_0e0d292bf46df569542a89371816753237296ed032a0260b52eb0d4bef1cc5ff
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message sent in the hand-over's gap (after Grok ended the input prompt, before its response) held through Grok's own turn (AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/grok-replay-e2e-LW7e78/workspace-zwHQxK
+Created metadata-only FileSystemWorkspace at /tmp/grok-replay-e2e-LW7e78/workspace-zwHQxK.
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message sent in the hand-over's gap (after Grok ended the input prompt, before its response) held through Grok's own turn (AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_0e0d292bf46df569542a89371816753237296ed032a0260b52eb0d4bef1cc5ff
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message sent in the hand-over's gap (after Grok ended the input prompt, before its response) held through Grok's own turn (AC-006)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_727bcc3e60a847ec9e104d70a27724a4/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message sent in the hand-over's gap (after Grok ended the input prompt, before its response) held through Grok's own turn (AC-006)
+[22m[39mAgent websocket attached for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_727bcc3e60a847ec9e104d70a27724a4
+Created agent session 7ba813d4-74bd-4422-80c8-dd42f67caec4 for run grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_727bcc3e60a847ec9e104d70a27724a4
+Agent WebSocket connected: session=7ba813d4-74bd-4422-80c8-dd42f67caec4, run=grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_727bcc3e60a847ec9e104d70a27724a4
+
+[90mstderr[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)[2m > [22m[2mturns Grok starts itself[2m > [22m[2mkeeps a message sent in the hand-over's gap (after Grok ended the input prompt, before its response) held through Grok's own turn (AC-006)
+[22m[39mMemory file missing: /tmp/grok-replay-e2e-LW7e78/memory/agents/grok_replay_8c9eb2f9_4599_486b_9946_dbf983ea68a3_727bcc3e60a847ec9e104d70a27724a4/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mClosed agent session 7ba813d4-74bd-4422-80c8-dd42f67caec4
+Agent WebSocket disconnected: 7ba813d4-74bd-4422-80c8-dd42f67caec4
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mClosed agent session 1c5a6bdd-4e54-4c31-827e-74b204b8f07c
+Agent WebSocket disconnected: 1c5a6bdd-4e54-4c31-827e-74b204b8f07c
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mClosed agent session c5c272f6-9cf3-4a7e-9f28-e961dd77aa20
+Agent WebSocket disconnected: c5c272f6-9cf3-4a7e-9f28-e961dd77aa20
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mClosed agent session 6e81c664-3e28-4224-ab0d-eaf94a2e65dd
+Agent WebSocket disconnected: 6e81c664-3e28-4224-ab0d-eaf94a2e65dd
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mClosed agent session 4897fdd0-c811-41b6-b18b-275c430d5a3b
+Agent WebSocket disconnected: 4897fdd0-c811-41b6-b18b-275c430d5a3b
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mClosed agent session 4446e101-68f2-4630-9853-5471edf19951
+Agent WebSocket disconnected: 4446e101-68f2-4630-9853-5471edf19951
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mClosed agent session a22fba3f-16f5-4760-ad5b-1944cf893db1
+Agent WebSocket disconnected: a22fba3f-16f5-4760-ad5b-1944cf893db1
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mClosed agent session a9c84e57-d72a-4b57-a01b-5419c91e2de0
+Agent WebSocket disconnected: a9c84e57-d72a-4b57-a01b-5419c91e2de0
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mClosed agent session 53b26cd1-2292-41a8-bf7e-990730c164d3
+Agent WebSocket disconnected: 53b26cd1-2292-41a8-bf7e-990730c164d3
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mClosed agent session a2743d53-89e9-4225-9b41-1a9e40305b59
+Agent WebSocket disconnected: a2743d53-89e9-4225-9b41-1a9e40305b59
+
+[90mstdout[2m | tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts[2m > [22m[2mGrok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)
+[22m[39mAgent Definition with ID grok-replay-8c9eb2f9-4599-486b-9946-dbf983ea68a3 deleted successfully.
+
+ [32m✓[39m tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 92275[2mms[22m[39m
+     [33m[2m✓[22m[39m lists the Grok Build catalog from the agent handshake with the reasoning-effort schema (AC-002) [33m 3114[2mms[22m[39m
+     [33m[2m✓[22m[39m streams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009) [33m 865[2mms[22m[39m
+     [33m[2m✓[22m[39m turns a recorded Grok permission request into a run_bash approval answered over the WebSocket (AC-004) [33m 591[2mms[22m[39m
+     [33m[2m✓[22m[39m completes the turn when Grok ends it after a denied run_bash, and the run takes the next message (AC-004) [33m 415[2mms[22m[39m
+     [33m[2m✓[22m[39m waits for a Grok that answers initialize after 35 s: the model list reads grok-4.7, and a run starts and completes a turn (autobyteus-551 AC-001, AC-002) [33m 73709[2mms[22m[39m
+       [33m[2m✓[22m[39m shows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003) [33m 1807[2mms[22m[39m
+       [33m[2m✓[22m[39m holds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002) [33m 3437[2mms[22m[39m
+       [33m[2m✓[22m[39m keeps a message held through the hand-over when a job ends during an input turn, and sends it after Grok's own turn (AC-006) [33m 2997[2mms[22m[39m
+       [33m[2m✓[22m[39m keeps a message sent in the hand-over's gap (after Grok ended the input prompt, before its response) held through Grok's own turn (AC-006) [33m 4530[2mms[22m[39m
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:1264966) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msupports update/list/delete lifecycle for custom server settings
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-Q62Z9x
+Updated config file path to /tmp/autobyteus-server-settings-graphql-Q62Z9x/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msupports update/list/delete lifecycle for custom server settings
+[22m[39mInitialized server settings service with 39 predefined settings
+Added new custom server setting: CUSTOM_SETTING_1796355589981_65nmw2
+Server setting 'CUSTOM_SETTING_1796355589981_65nmw2' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msupports update/list/delete lifecycle for custom server settings
+[22m[39mServer setting 'CUSTOM_SETTING_1796355589981_65nmw2' deleted
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mpersists featured catalog items through the GraphQL settings boundary
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-6LfqBj
+Updated config file path to /tmp/autobyteus-server-settings-graphql-6LfqBj/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mpersists featured catalog items through the GraphQL settings boundary
+[22m[39mServer setting 'AUTOBYTEUS_FEATURED_CATALOG_ITEMS' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mrejects duplicate featured catalog items through GraphQL without replacing the saved value
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-pvYBD0
+Updated config file path to /tmp/autobyteus-server-settings-graphql-pvYBD0/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mrejects duplicate featured catalog items through GraphQL without replacing the saved value
+[22m[39mServer setting 'AUTOBYTEUS_FEATURED_CATALOG_ITEMS' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mvalidates and exposes Codex sandbox mode through the GraphQL settings boundary
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-VhFaDB
+Updated config file path to /tmp/autobyteus-server-settings-graphql-VhFaDB/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mvalidates and exposes Codex sandbox mode through the GraphQL settings boundary
+[22m[39mServer setting 'CODEX_APP_SERVER_SANDBOX' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mvalidates and exposes Codex sandbox mode through the GraphQL settings boundary
+[22m[39mServer setting 'CODEX_APP_SERVER_SANDBOX' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mvalidates and exposes Codex sandbox mode through the GraphQL settings boundary
+[22m[39mServer setting 'CODEX_APP_SERVER_SANDBOX' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msaves the Claude one-hour prompt cache toggle through GraphQL, rejects other values, and the next Claude spawn follows it (autobyteus-273 AC-006)
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-fAgFqF
+Updated config file path to /tmp/autobyteus-server-settings-graphql-fAgFqF/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msaves the Claude one-hour prompt cache toggle through GraphQL, rejects other values, and the next Claude spawn follows it (autobyteus-273 AC-006)
+[22m[39mServer setting 'CLAUDE_AGENT_SDK_ONE_HOUR_PROMPT_CACHE' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msaves the Claude one-hour prompt cache toggle through GraphQL, rejects other values, and the next Claude spawn follows it (autobyteus-273 AC-006)
+[22m[39mServer setting 'CLAUDE_AGENT_SDK_ONE_HOUR_PROMPT_CACHE' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mdiscards and rejects the retired stream-parser key through the GraphQL settings boundary
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-Wwnr8p
+Updated config file path to /tmp/autobyteus-server-settings-graphql-Wwnr8p/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mdiscards and rejects the retired stream-parser key through the GraphQL settings boundary
+[22m[39mLoading environment from: /tmp/autobyteus-server-settings-graphql-Wwnr8p/.env
+◇ injected env (2) from ../../../../../../../tmp/autobyteus-server-settings-graphql-Wwnr8p/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-server-settings-graphql-Wwnr8p
+DB DIRECTORY: /tmp/autobyteus-server-settings-graphql-Wwnr8p/db
+LOGS DIRECTORY: /tmp/autobyteus-server-settings-graphql-Wwnr8p/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-server-settings-graphql-Wwnr8p/download
+MEMORY DIRECTORY: /tmp/autobyteus-server-settings-graphql-Wwnr8p/memory
+============================================================
+
+[90mstderr[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mdiscards and rejects the retired stream-parser key through the GraphQL settings boundary
+[22m[39mError updating server setting 'AUTOBYTEUS_STREAM_PARSER'
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mpersists and reports the effective live response interval through GraphQL
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-3qJONK
+Updated config file path to /tmp/autobyteus-server-settings-graphql-3qJONK/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mpersists and reports the effective live response interval through GraphQL
+[22m[39mServer setting 'AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mpersists and reports the effective live response interval through GraphQL
+[22m[39mServer setting 'AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mpersists and reports the effective live response interval through GraphQL
+[22m[39mServer setting 'AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mpersists and reports the effective live response interval through GraphQL
+[22m[39mServer setting 'AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mpersists and reports the effective live response interval through GraphQL
+[22m[39mServer setting 'AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mpersists media default model identifiers as predefined GraphQL settings without catalog allow-list validation
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-x26Y5D
+Updated config file path to /tmp/autobyteus-server-settings-graphql-x26Y5D/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mpersists media default model identifiers as predefined GraphQL settings without catalog allow-list validation
+[22m[39mServer setting 'DEFAULT_IMAGE_EDIT_MODEL' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mpersists media default model identifiers as predefined GraphQL settings without catalog allow-list validation
+[22m[39mServer setting 'DEFAULT_IMAGE_GENERATION_MODEL' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mpersists media default model identifiers as predefined GraphQL settings without catalog allow-list validation
+[22m[39mServer setting 'DEFAULT_SPEECH_GENERATION_MODEL' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mlists effective Codex sandbox values with predefined metadata even when not persisted
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-uOrdGy
+Updated config file path to /tmp/autobyteus-server-settings-graphql-uOrdGy/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mkeeps a compaction-model value saved before its removal inert, deletable, and not a compaction setting
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-DBa6Ss
+Updated config file path to /tmp/autobyteus-server-settings-graphql-DBa6Ss/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mkeeps a compaction-model value saved before its removal inert, deletable, and not a compaction setting
+[22m[39mLoading environment from: /tmp/autobyteus-server-settings-graphql-DBa6Ss/.env
+◇ injected env (0) from ../../../../../../../tmp/autobyteus-server-settings-graphql-DBa6Ss/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-server-settings-graphql-DBa6Ss
+DB DIRECTORY: /tmp/autobyteus-server-settings-graphql-DBa6Ss/db
+LOGS DIRECTORY: /tmp/autobyteus-server-settings-graphql-DBa6Ss/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-server-settings-graphql-DBa6Ss/download
+MEMORY DIRECTORY: /tmp/autobyteus-server-settings-graphql-DBa6Ss/memory
+============================================================
+Platform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-DBa6Ss
+Updated config file path to /tmp/autobyteus-server-settings-graphql-DBa6Ss/.env
+Loading environment from: /tmp/autobyteus-server-settings-graphql-DBa6Ss/.env
+◇ injected env (1) from ../../../../../../../tmp/autobyteus-server-settings-graphql-DBa6Ss/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-server-settings-graphql-DBa6Ss
+DB DIRECTORY: /tmp/autobyteus-server-settings-graphql-DBa6Ss/db
+LOGS DIRECTORY: /tmp/autobyteus-server-settings-graphql-DBa6Ss/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-server-settings-graphql-DBa6Ss/download
+MEMORY DIRECTORY: /tmp/autobyteus-server-settings-graphql-DBa6Ss/memory
+============================================================
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mkeeps a compaction-model value saved before its removal inert, deletable, and not a compaction setting
+[22m[39mServer setting 'AUTOBYTEUS_COMPACTION_MODEL_SETTINGS' deleted
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msaves the numeric compaction context ceiling through ordinary settings
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-xlX16a
+Updated config file path to /tmp/autobyteus-server-settings-graphql-xlX16a/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msaves the numeric compaction context ceiling through ordinary settings
+[22m[39mLoading environment from: /tmp/autobyteus-server-settings-graphql-xlX16a/.env
+◇ injected env (0) from ../../../../../../../tmp/autobyteus-server-settings-graphql-xlX16a/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-server-settings-graphql-xlX16a
+DB DIRECTORY: /tmp/autobyteus-server-settings-graphql-xlX16a/db
+LOGS DIRECTORY: /tmp/autobyteus-server-settings-graphql-xlX16a/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-server-settings-graphql-xlX16a/download
+MEMORY DIRECTORY: /tmp/autobyteus-server-settings-graphql-xlX16a/memory
+============================================================
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msaves the numeric compaction context ceiling through ordinary settings
+[22m[39mServer setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mkeeps credential-like settings out of the ordinary numeric-control write path
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-TFj1lr
+Updated config file path to /tmp/autobyteus-server-settings-graphql-TFj1lr/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2mkeeps credential-like settings out of the ordinary numeric-control write path
+[22m[39mLoading environment from: /tmp/autobyteus-server-settings-graphql-TFj1lr/.env
+◇ injected env (0) from ../../../../../../../tmp/autobyteus-server-settings-graphql-TFj1lr/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-server-settings-graphql-TFj1lr
+DB DIRECTORY: /tmp/autobyteus-server-settings-graphql-TFj1lr/db
+LOGS DIRECTORY: /tmp/autobyteus-server-settings-graphql-TFj1lr/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-server-settings-graphql-TFj1lr/download
+MEMORY DIRECTORY: /tmp/autobyteus-server-settings-graphql-TFj1lr/memory
+============================================================
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msaves and lists the two relay login-token settings, checks their values when saved, and keeps near-miss secret names refused (autobyteus-22 AC-A1, AC-A2)
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/autobyteus-server-settings-graphql-VTQy7q
+Updated config file path to /tmp/autobyteus-server-settings-graphql-VTQy7q/.env
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msaves and lists the two relay login-token settings, checks their values when saved, and keeps near-miss secret names refused (autobyteus-22 AC-A1, AC-A2)
+[22m[39mLoading environment from: /tmp/autobyteus-server-settings-graphql-VTQy7q/.env
+◇ injected env (0) from ../../../../../../../tmp/autobyteus-server-settings-graphql-VTQy7q/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-server-settings-graphql-VTQy7q
+DB DIRECTORY: /tmp/autobyteus-server-settings-graphql-VTQy7q/db
+LOGS DIRECTORY: /tmp/autobyteus-server-settings-graphql-VTQy7q/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-server-settings-graphql-VTQy7q/download
+MEMORY DIRECTORY: /tmp/autobyteus-server-settings-graphql-VTQy7q/memory
+============================================================
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msaves and lists the two relay login-token settings, checks their values when saved, and keeps near-miss secret names refused (autobyteus-22 AC-A1, AC-A2)
+[22m[39mServer setting 'AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES' updated
+
+[90mstdout[2m | tests/e2e/server-settings/server-settings-graphql.e2e.test.ts[2m > [22m[2mServer settings GraphQL e2e[2m > [22m[2msaves and lists the two relay login-token settings, checks their values when saved, and keeps near-miss secret names refused (autobyteus-22 AC-A1, AC-A2)
+[22m[39mServer setting 'AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS' updated
+
+ [32m✓[39m tests/e2e/server-settings/server-settings-graphql.e2e.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 171[2mms[22m[39m
+[90mstdout[2m | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:1264974) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts[2m > [22m[2mRun projection tool-call GraphQL e2e
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/run-projection-toolcalls-gql-4w0z3o
+Updated config file path to /tmp/run-projection-toolcalls-gql-4w0z3o/.env
+AgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts[2m > [22m[2mRun projection tool-call GraphQL e2e[2m > [22m[2mserves local replay dynamic and MCP Codex tool rows through getRunProjection
+[22m[39mMemory file missing: /tmp/run-projection-toolcalls-gql-4w0z3o/memory/agents/run-codex-toolcalls-graphql/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts[2m > [22m[2mRun projection tool-call GraphQL e2e[2m > [22m[2mreopens a newly recorded provider-shaped Codex command failure with its enriched diagnostic
+[22m[39mMemory file missing: /tmp/run-projection-toolcalls-gql-4w0z3o/memory/agents/run-codex-command-failure-local-replay/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts[2m > [22m[2mRun projection tool-call GraphQL e2e[2m > [22m[2mpreserves Codex reasoning across runtime writes and reloads through getRunProjection
+[22m[39mMemory file missing: /tmp/run-projection-toolcalls-gql-4w0z3o/memory/agents/run-codex-reasoning-durability-graphql/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts[2m > [22m[2mRun projection tool-call GraphQL e2e[2m > [22m[2mpreserves the exact packaged tool-update reasoning sequence through GraphQL reload
+[22m[39m[AgentSegmentLifecycleRejected] {
+  runtimeKind: [32m'codex_app_server'[39m,
+  runId: [32m'run-codex-ordered-tool-reasoning-graphql'[39m,
+  turnId: [32m'turn-result-first'[39m,
+  eventType: [32m'SEGMENT_END'[39m,
+  segmentId: [32m'tool-result-first'[39m,
+  reason: [32m'SEGMENT_NOT_STARTED'[39m
+}
+[AgentSegmentLifecycleRejected] {
+  runtimeKind: [32m'codex_app_server'[39m,
+  runId: [32m'run-codex-ordered-tool-reasoning-graphql'[39m,
+  turnId: [32m'turn-unseen-insufficient-terminal'[39m,
+  eventType: [32m'SEGMENT_END'[39m,
+  segmentId: [32m'web-search-insufficient'[39m,
+  reason: [32m'SEGMENT_NOT_STARTED'[39m
+}
+[RuntimeToolTraceSequencer] deferred terminal tool event 'web-search-insufficient' in turn 'turn-unseen-insufficient-terminal' because authoritative call arguments were unavailable.
+[AgentSegmentLifecycleRejectedSummary] {
+  runtimeKind: [32m'codex_app_server'[39m,
+  runId: [32m'run-codex-ordered-tool-reasoning-graphql'[39m,
+  turnId: [32m'turn-unseen-insufficient-terminal'[39m,
+  count: [33m1[39m
+}
+
+[90mstderr[2m | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts[2m > [22m[2mRun projection tool-call GraphQL e2e[2m > [22m[2mpreserves the exact packaged tool-update reasoning sequence through GraphQL reload
+[22m[39mMemory file missing: /tmp/run-projection-toolcalls-gql-4w0z3o/memory/agents/run-codex-ordered-tool-reasoning-graphql/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts[2m > [22m[2mRun projection tool-call GraphQL e2e[2m > [22m[2mreturns empty standalone Codex projection instead of native recovery when local replay is absent
+[22m[39mMemory file missing: /tmp/run-projection-toolcalls-gql-4w0z3o/memory/agents/run-codex-local-replay-absent/raw_traces_manifest.json
+
+ [32m✓[39m tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 170[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m30 passed[39m[22m[90m (30)[39m
+[2m   Start at [22m 04:37:05
+[2m   Duration [22m 167.29s[2m (transform 25.71s, setup 288ms, import 37.23s, tests 92.62s, environment 0ms)[22m
+
+exit=0
