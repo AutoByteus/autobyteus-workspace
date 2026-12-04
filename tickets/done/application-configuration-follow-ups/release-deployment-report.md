@@ -260,7 +260,7 @@ The Round B section above (`DR-002`) is the first attempt, blocked at the base i
 ## Initial Delivery Integration Refresh (Round B, DR-003)
 
 - Bootstrap base reference: `origin/personal` @ `fb5ee68322` (the Round A finalization).
-- Latest tracked remote base reference checked: `origin/personal` @ `8340b9069a`; fetched again before the ticket-branch push, the merge and the push to `personal`: @@BASEUNCHANGED@@.
+- Latest tracked remote base reference checked: `origin/personal` @ `8340b9069a`; fetched again before the ticket-branch push, before the merge and before the push to `personal`: unchanged each time.
 - Base advanced since bootstrap or previous refresh: `Yes`. Implementation merged `76049d5fe1` (`f3dc779d18`, resolving `DR-002`'s conflicts per SR-007's merge items); the base then moved ten commits (autobyteus-725 Round C, test-only).
 - New base commits integrated into the ticket branch: `Yes`, merge `f69d920efd` of `8340b9069a`: clean, no conflict. No file of the ten commits is a file the ticket changed (checked: the two sets do not intersect).
 - Local checkpoint commit result: `Completed`: `4079e9e2f8`, the architecture reviewer's finished `ARCH-REV-005` (Fail, Design Impact) and `ARCH-REV-006` (Pass, 10.0) documents, which had been left uncommitted in the worktree, committed verbatim before merging (as `dd7efaaa5f` did for `ARCH-REV-004`).
@@ -297,7 +297,7 @@ The Round B section above (`DR-002`) is the first attempt, blocked at the base i
 - More evidence requested (from whom, what, result): `None`.
 - User check needed: `No`. Final confidence 94 % is below the team's 95 % default; delivery accepts it as bounded by what this machine can reach: the packaged proof is Linux aarch64 only and the terminals are pseudo-terminals. The macOS and Windows installation layouts are covered by the base's resolver tests (`autobyteus-installation.test.mjs`: the `.app`, the Windows install folder, the AppImage, the standard locations per system), which `config` uses through the same `resolveAutoByteusInstallation`. No `DEC-*` accepts an unverified risk.
 - User check reference, when needed: not applicable.
-- Re-verification after later re-integration: `Not needed` (@@BASEUNCHANGED@@).
+- Re-verification after later re-integration: `Not needed` (the base did not move after the integration; `7486737f3a` has the verified tree).
 
 ## Release Decision (Round B, DR-003)
 
@@ -320,16 +320,16 @@ The Round B section above (`DR-002`) is the first attempt, blocked at the base i
 
 - Bootstrap context source: `handoff.md` and `RELEASE.md` ("Finalization Target").
 - Ticket branch: `codex/application-configuration-follow-ups`.
-- Ticket branch commit result: @@TICKETCOMMIT@@
-- Ticket branch push result: @@TICKETPUSH@@
+- Ticket branch commit result: `Completed`: `4079e9e2f8` (the architecture reviewer's `ARCH-REV-005`/`006` documents, checkpoint), `f69d920efd` (integration merge of `8340b9069a`), `2cc7146d13` (docs sync, handoff summary, release notes, archive to `tickets/done/`)
+- Ticket branch push result: `Completed`: `58246e1729..2cc7146d13` (fast-forward of the existing remote ticket branch), after the Secret Gate over `origin/personal..HEAD` (46 commits) passed and the base was unchanged
 - Finalization target remote: `origin`. Finalization target branch: `personal`.
-- Target advanced after verification / acceptance: @@BASEUNCHANGED@@
+- Target advanced after verification / acceptance: `No` (`8340b9069a` at every fetch)
 - Delivery-owned edits protected before re-integration: `Not needed`. Re-integration before final merge result: `Not needed`.
-- Target branch update result: @@FINALIZEBRANCH@@
-- Merge into target result: @@MERGERESULT@@
-- Push target branch result: @@MERGEPUSH@@
-- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): @@USERCHECKOUT@@
-- Repository finalization status: @@FINALSTATUS@@
+- Target branch update result: `Completed`: `finalize/application-configuration-follow-ups` created from `origin/personal` @ `8340b9069a`
+- Merge into target result: `Completed`: `git merge --no-ff codex/application-configuration-follow-ups` → `7486737f3a480ed9f9388633866b652e5a0187c3`; `git diff --exit-code` against the ticket branch: identical tree; Secret Gate on the merged state (47 commits): pass
+- Push target branch result: `Completed`: `8340b9069a..7486737f3a  HEAD -> personal`; this record's commit follows
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): `Updated to 7486737f3a` after the merge push: `git merge --ff-only origin/personal` fast-forwarded it from `4a8c53c0f4` (201 commits; it was on `personal`, with no commit the remote lacked). The stale 0-byte `.git/index.lock` of 2026-11-21 that refused this update after `application-configuration-vault` and Round A is gone (it moved on without delivery's doing). The one tracked change there, `autobyteus-web/docker-compose.yml`, is stat-only (empty `git diff`) and was left. After this record commit's push the same fast-forward is repeated; its result is in the terminal message
+- Repository finalization status: `Completed`
 - Blocker (if applicable): `None`
 
 ## Release / Publication / Deployment (Round B, DR-003)
@@ -339,8 +339,8 @@ The Round B section above (`DR-002`) is the first attempt, blocked at the base i
 ## Post-Finalization Cleanup (Round B, DR-003)
 
 - Dedicated ticket worktree path: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups`
-- Worktree cleanup result: @@WORKTREE@@
-- Local ticket branch cleanup result: @@BRANCHES@@
+- Worktree cleanup result: `Executed after this record commit's push` (`git worktree remove --force`; the ticket is complete; only untracked, git-ignored build outputs are in it; the archived ticket folder is extracted first for the terminal message)
+- Local ticket branch cleanup result: `Executed after this record commit's push` (`codex/application-configuration-follow-ups`, `finalize/application-configuration-follow-ups`)
 - Remote branch cleanup result: `Not required` (the remote ticket branch is kept, as the repository's practice is)
 - Delivery's own probe worktree of `DR-002` (`/tmp/ac39-base-wt`): removed and pruned in that round.
 - Temporary files of this delivery: `/tmp/ac39-merge` and `/tmp/ac39-b2-*.txt` (logs and scripts); nothing of the user's was touched.
@@ -360,18 +360,18 @@ Not used: final handoff is eligible. The `DR-002` escalation is resolved by SR-0
 
 ## Verification Checks (Round B, DR-003)
 
-- The rerun plan above; the Secret Gate (gitleaks 8.30.1): @@GATE@@; `check_repository_artifact_hygiene.py`: @@HYGIENE@@; `check_licensing.py`: @@LICENSING@@.
+- The rerun plan above; the Secret Gate (gitleaks 8.30.1): pass on the ticket branch (46 commits) and on the merged state (47 commits), (API/E2E's evidence records that its own local gate run flagged key-shaped synthetic secrets and that it renamed them to plain words; delivery's gate over all the commits found nothing); `check_repository_artifact_hygiene.py`: passed (112,104 tracked files, longest path 200 characters, no name a supported system cannot check out); `check_licensing.py`: consistent (9,275 files). Screenshots of Round B (the setup pages and Configure panels, the entered applications) were opened by delivery: no credential, token or secret in any.
 
 ## Rollback Criteria (Round B, DR-003)
 
-- Revert the Round B finalization merge (`git revert -m 1 @@MERGE@@`) and finalize the revert as any change. Effect: `autobyteus-app config` and the frozen `configureStandaloneApplication` export go away (the engine entry returns to two exports), gone applications keep their secrets again, the setup page says "launch setup" for every application again, application storage opens without the 5 s wait. No data step: nothing stored changes shape. Rollback criteria: a standalone host that cannot open its data dir after the change, or a `config` run that prints or stores a secret outside the vault.
+- Revert the Round B finalization merge (`git revert -m 1 7486737f3a480ed9f9388633866b652e5a0187c3`) and finalize the revert as any change. Effect: `autobyteus-app config` and the frozen `configureStandaloneApplication` export go away (the engine entry returns to two exports), gone applications keep their secrets again, the setup page says "launch setup" for every application again, application storage opens without the 5 s wait. No data step: nothing stored changes shape. Rollback criteria: a standalone host that cannot open its data dir after the change, or a `config` run that prints or stores a secret outside the vault.
 
 ## Final Status (Round B, DR-003)
 
 - Verification complete (from the evidence, or the user's check where needed): `Yes`
-- Repository finalization complete: @@FINALCOMPLETE@@
+- Repository finalization complete: `Yes` (`7486737f3a` pushed to `origin/personal`; this record commit follows)
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: @@CLEANUPCOMPLETE@@
+- Applicable safe cleanup complete or not required: `Executed after this record commit's push`
 - Unresolved blocker: `None`
 - Successful terminal package eligible for return: `Yes` (after this record's push, the user's checkout and the cleanup)
 - Terminal package sent to the Solution Designer: `Yes` (sent after this record's push)
