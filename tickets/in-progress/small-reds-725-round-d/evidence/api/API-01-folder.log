@@ -1,0 +1,7 @@
+# API-01 tests/unit/application-agent-streaming, 2026-12-04 05:28:02, 202564c05c,  5:28  up 2 days, 11:52, 10 users, load averages: 25.71 31.88 23.92
+
+ Test Files  3 passed (3)
+      Tests  25 passed (25)
+   Start at  05:28:03
+   Duration  1.07s (transform 169ms, setup 189ms, import 147ms, tests 26ms, environment 0ms)
+
